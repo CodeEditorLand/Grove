@@ -159,6 +159,19 @@ pub struct WASMInstance {
 	pub module:Arc<Module>,
 }
 
+/// A compiled module together with the metadata describing it
+///
+/// Compilation is the expensive half of loading, so the compiled [`Module`]
+/// travels back to the caller instead of being dropped on the floor: a caller
+/// that instantiates must not pay for a second compile of the same bytes.
+pub struct CompiledModule {
+	/// Metadata extracted from the compiled module
+	pub metadata:WASMModule,
+
+	/// The compiled module, ready to instantiate
+	pub module:Module,
+}
+
 /// WASM Module Loader
 pub struct ModuleLoaderImpl {
 	runtime:Arc<WASMRuntime>,
@@ -185,34 +198,120 @@ impl ModuleLoaderImpl {
 	}
 
 	/// Load a WASM module from a file
-	pub async fn load_from_file(&self, path:&Path) -> Result<WASMModule> {
+	///
+	/// The read, the validation and the cranelift compile all run on a
+	/// blocking thread. Compilation is CPU-bound and long enough to stall
+	/// every task sharing the calling thread, so it does not belong on the
+	/// reactor; the compiled module is handed back so the caller does not
+	/// compile the same bytes a second time.
+	pub async fn load_from_file(&self, path:&Path) -> Result<CompiledModule> {
 		dev_log!("wasm", "Loading WASM module from file: {:?}", path);
 
-		let wasm_bytes = fs::read(path).context(format!("Failed to read WASM file: {:?}", path))?;
+		let source_path = path.to_path_buf();
 
-		self.load_from_memory(&wasm_bytes, ModuleSourceType::File)
+		let read_path = source_path.clone();
+
+		let runtime = Arc::clone(&self.runtime);
+
+		let (wasm_bytes, module) = tokio::task::spawn_blocking(move || -> Result<(Vec<u8>, Module)> {
+			let wasm_bytes = fs::read(&read_path)
+				.context(format!("Failed to read WASM file: {:?}", read_path))?;
+
+			let module = compile_bytes(&runtime, &wasm_bytes)?;
+
+			Ok((wasm_bytes, module))
+		})
+		.await
+		.map_err(|error| anyhow::anyhow!("WASM load task did not complete: {}", error))??;
+
+		self.finish_load(&wasm_bytes, module, ModuleSourceType::File, Some(source_path))
 			.await
-			.map(|mut module| {
-				module.path = Some(path.to_path_buf());
-
-				module
-			})
 	}
 
 	/// Load a WASM module from memory
-	pub async fn load_from_memory(&self, wasm_bytes:&[u8], source_type:ModuleSourceType) -> Result<WASMModule> {
+	///
+	/// The compile runs on a blocking thread for the same reason it does in
+	/// [`Self::load_from_file`]: it is CPU-bound work that would otherwise
+	/// occupy a reactor worker.
+	pub async fn load_from_memory(
+		&self,
+
+		wasm_bytes:&[u8],
+
+		source_type:ModuleSourceType,
+	) -> Result<CompiledModule> {
 		dev_log!("wasm", "Loading WASM module from memory ({} bytes)", wasm_bytes.len());
 
-		// Validate if option is set
-		if ModuleLoadOptions::default().validate {
-			if !self.runtime.validate_module(wasm_bytes)? {
-				return Err(anyhow::anyhow!("WASM module validation failed"));
-			}
+		let bytes = wasm_bytes.to_vec();
+
+		let runtime = Arc::clone(&self.runtime);
+
+		let module = tokio::task::spawn_blocking(move || compile_bytes(&runtime, &bytes))
+			.await
+			.map_err(|error| anyhow::anyhow!("WASM compile task did not complete: {}", error))??;
+
+		self.finish_load(wasm_bytes, module, source_type, None).await
+	}
+
+	/// Load a WASM module from a URL
+	pub async fn load_from_url(&self, url:&str) -> Result<CompiledModule> {
+		dev_log!("wasm", "Loading WASM module from URL: {}", url);
+
+		// Fetch the module
+		let response = reqwest::get(url)
+			.await
+			.context(format!("Failed to fetch WASM module from: {}", url))?;
+
+		if !response.status().is_success() {
+			return Err(anyhow::anyhow!("Failed to fetch WASM module: HTTP {}", response.status()));
 		}
 
-		// Compile the module
-		let module = self.runtime.compile_module(wasm_bytes)?;
+		let wasm_bytes = response.bytes().await?;
 
+		self.load_from_memory(&wasm_bytes, ModuleSourceType::Url).await
+	}
+
+	/// Instantiate a loaded module
+	///
+	/// Synchronous on purpose: every call in the body is synchronous, and a
+	/// caller running on a blocking thread cannot drive a future without
+	/// nesting an executor inside the runtime. The linker stays owned by the
+	/// runtime, so WASI imports and shadowing are decided in one place.
+	pub fn instantiate(&self, module:&Module, mut store:Store<StoreData>) -> Result<WASMInstance> {
+		dev_log!("wasm", "Instantiating WASM module");
+
+		// The linker is typed on the store data so the WASI imports it may
+		// carry resolve against this store's context.
+		let linker = self.runtime.create_linker(true)?;
+
+		// Instantiate. The error is propagated untouched: a guest trap travels
+		// inside it as a `wasmtime::Trap`, and formatting it here would
+		// destroy the type the activation path classifies on.
+		let instance = linker.instantiate(&mut store, module)?;
+
+		let instance_id = generate_instance_id();
+
+		dev_log!("wasm", "WASM module instantiated: {}", instance_id);
+
+		Ok(WASMInstance { instance, store, id:instance_id, module:Arc::new(module.clone()) })
+	}
+
+	/// Extract the metadata for a compiled module and record it as loaded
+	///
+	/// Shared by every load entry point so the metadata shape and the
+	/// bookkeeping cannot drift between "from file", "from memory" and
+	/// "from url".
+	async fn finish_load(
+		&self,
+
+		wasm_bytes:&[u8],
+
+		module:Module,
+
+		source_type:ModuleSourceType,
+
+		path:Option<PathBuf>,
+	) -> Result<CompiledModule> {
 		// Extract module information
 		let module_info = self.extract_module_info(&module);
 
@@ -222,7 +321,7 @@ impl ModuleLoaderImpl {
 
 			name:module_info.name,
 
-			path:None,
+			path,
 
 			source_type,
 
@@ -248,45 +347,7 @@ impl ModuleLoaderImpl {
 
 		dev_log!("wasm", "WASM module loaded successfully: {}", wasm_module.id);
 
-		Ok(wasm_module)
-	}
-
-	/// Load a WASM module from a URL
-	pub async fn load_from_url(&self, url:&str) -> Result<WASMModule> {
-		dev_log!("wasm", "Loading WASM module from URL: {}", url);
-
-		// Fetch the module
-		let response = reqwest::get(url)
-			.await
-			.context(format!("Failed to fetch WASM module from: {}", url))?;
-
-		if !response.status().is_success() {
-			return Err(anyhow::anyhow!("Failed to fetch WASM module: HTTP {}", response.status()));
-		}
-
-		let wasm_bytes = response.bytes().await?;
-
-		self.load_from_memory(&wasm_bytes, ModuleSourceType::Url).await
-	}
-
-	/// Instantiate a loaded module
-	pub async fn instantiate(&self, module:&Module, mut store:Store<StoreData>) -> Result<WASMInstance> {
-		dev_log!("wasm", "Instantiating WASM module");
-
-		// The linker is typed on the store data so the WASI imports it may
-		// carry resolve against this store's context.
-		let linker = self.runtime.create_linker(true)?;
-
-		// Instantiate. The error is propagated untouched: a guest trap travels
-		// inside it as a `wasmtime::Trap`, and formatting it here would
-		// destroy the type the activation path classifies on.
-		let instance = linker.instantiate(&mut store, module)?;
-
-		let instance_id = generate_instance_id();
-
-		dev_log!("wasm", "WASM module instantiated: {}", instance_id);
-
-		Ok(WASMInstance { instance, store, id:instance_id, module:Arc::new(module.clone()) })
+		Ok(CompiledModule { metadata:wasm_module, module })
 	}
 
 	/// Get a reference to the underlying WASM runtime
@@ -403,6 +464,22 @@ struct Exports {
 	globals:Vec<String>,
 }
 
+/// Validate and compile WASM bytes
+///
+/// The one place bytes become a [`Module`]: validation and compilation stay
+/// together so a load can never compile a module it would have rejected, and
+/// there is no second compile path for a caller to drift onto. Both are
+/// synchronous and CPU-bound - the load entry points run this on a blocking
+/// thread.
+fn compile_bytes(runtime:&WASMRuntime, wasm_bytes:&[u8]) -> Result<Module> {
+	// Validate if option is set
+	if ModuleLoadOptions::default().validate && !runtime.validate_module(wasm_bytes)? {
+		return Err(anyhow::anyhow!("WASM module validation failed"));
+	}
+
+	runtime.compile_module(wasm_bytes)
+}
+
 fn generate_module_id(name:&Option<String>) -> String {
 	match name {
 		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
@@ -437,6 +514,37 @@ mod tests {
 		assert_eq!(options.validate, true);
 
 		assert_eq!(options.enable_cache, true);
+	}
+
+	#[tokio::test]
+	async fn test_load_from_memory_returns_compiled_module() {
+		let runtime = Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
+
+		let loader = ModuleLoaderImpl::new(runtime, WASMConfig::default());
+
+		// The smallest module that validates: the header and no sections.
+		let empty_wasm = b"\0asm\x01\0\0\0";
+
+		let compiled = loader
+			.load_from_memory(empty_wasm, ModuleSourceType::Memory)
+			.await
+			.expect("an empty module compiles");
+
+		assert_eq!(compiled.metadata.size, empty_wasm.len());
+
+		assert_eq!(compiled.metadata.source_type, ModuleSourceType::Memory);
+
+		assert_eq!(loader.get_loaded_modules().await.len(), 1);
+
+		// The module that came back is the compiled one, not a placeholder:
+		// it instantiates without the bytes being compiled again.
+		let store = loader.runtime().create_store().unwrap();
+
+		let instance = loader
+			.instantiate(&compiled.module, store)
+			.expect("an empty module instantiates");
+
+		assert!(instance.id.starts_with("instance-"));
 	}
 
 	#[test]

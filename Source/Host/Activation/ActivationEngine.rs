@@ -338,9 +338,12 @@ impl ActivationEngine {
 	/// Guest failures leave here as a typed `ActivationError` boxed in the
 	/// returned error, so the trap survives to whoever decides the exit code.
 	///
-	/// The guest call itself runs on a blocking thread, behind one permit from
-	/// `activation_slots`, so a spinning guest occupies a thread from that pool
-	/// instead of a reactor worker.
+	/// The guest lifecycle runs on blocking threads, never on a reactor
+	/// worker: the loader reads and compiles the module on one, then the
+	/// store, the instantiation and the `activate` call run on another
+	/// behind one permit from `activation_slots`. A spinning guest occupies
+	/// a thread from that pool instead of a reactor worker, and N concurrent
+	/// callers cannot allocate N stores before the bound throttles them.
 	async fn perform_activation(
 		&self,
 
@@ -356,55 +359,76 @@ impl ActivationEngine {
 
 		match extension_info.extension_type {
 			ExtensionType::WASM => {
-				let wasm_module = self
+				// The loader reads, validates and compiles on a blocking
+				// thread and hands back the compiled `Module`, so no cranelift
+				// work runs on a reactor worker and the bytes are compiled
+				// once per activation instead of once here and once below.
+				let compiled = self
 					.module_loader
 					.load_from_file(&extension_info.entry_point)
 					.await
 					.with_context(|| format!("Failed to load WASM for {}", extension_id))?;
 
-				// Re-read bytes to compile a wasmtime::Module for instantiation
-				let wasm_bytes = tokio::fs::read(&extension_info.entry_point).await?;
+				let has_activate = compiled.metadata.exported_functions.iter().any(|f| f == "activate");
 
-				let module = self.module_loader.runtime().compile_module(&wasm_bytes)?;
+				let module = compiled.module;
 
-				let store = self.module_loader.runtime().create_store()?;
+				// Instantiation is owned by the loader: it builds the linker
+				// through `WASMRuntime::create_linker`, which is where every
+				// linker decision - WASI imports, shadowing - is made.
+				let loader = Arc::clone(&self.module_loader);
 
-				let mut instance = self
-					.module_loader
-					.instantiate(&module, store)
+				let runtime = Arc::clone(self.module_loader.runtime());
+
+				// One permit for the whole guest lifecycle: the store does not
+				// exist until the closure below creates it, so no caller can
+				// hold a store (with its own memory ceiling and fuel budget)
+				// outside the bound.
+				let permit = Arc::clone(&self.activation_slots)
+					.acquire_owned()
 					.await
-					.map_err(ActivationError::from_instantiation)?;
+					.map_err(|_| anyhow::anyhow!("activation permit pool closed"))?;
 
-				if wasm_module.exported_functions.iter().any(|f| f == "activate") {
-					let activate = instance
+				// Everything that touches the guest runs on this blocking
+				// thread, never on a reactor worker: the store, the
+				// instantiation (which runs the module's start function) and
+				// the `activate` call. Only the compiled `Module` crosses the
+				// boundary; the store, the linker and the instance are created
+				// inside it.
+				//
+				// The permit lives inside the closure, so it is released
+				// when the guest returns, traps, or the blocking task
+				// unwinds - every exit path, by RAII.
+				let called = tokio::task::spawn_blocking(move || -> Result<bool, ActivationError> {
+					let _permit = permit;
+
+					let store = runtime.create_store().map_err(ActivationError::Other)?;
+
+					let mut guest = loader
+						.instantiate(&module, store)
+						.map_err(ActivationError::from_instantiation)?;
+
+					if !has_activate {
+						return Ok(false);
+					}
+
+					let activate = guest
 						.instance
-						.get_typed_func::<(), ()>(&mut instance.store, "activate")
+						.get_typed_func::<(), ()>(&mut guest.store, "activate")
 						.map_err(ActivationError::from_export)?;
 
-					// One guest occupies one blocking thread, never a reactor
-					// thread: `call` is synchronous Wasmtime and runs until the
-					// guest returns or its fuel/epoch budget traps it.
-					let permit = Arc::clone(&self.activation_slots)
-						.acquire_owned()
-						.await
-						.map_err(|_| anyhow::anyhow!("activation permit pool closed"))?;
-
-					// The permit lives inside the closure, so it is released
-					// when the guest returns, traps, or the blocking task
-					// unwinds - every exit path, by RAII.
-					//
 					// The trap keeps its own type here: a caller can tell an
 					// exhausted budget from an `unreachable` without parsing
 					// the rendered message.
-					tokio::task::spawn_blocking(move || {
-						let _permit = permit;
+					activate.call(&mut guest.store, ()).map_err(ActivationError::from_call)?;
 
-						activate.call(&mut instance.store, ()).map_err(ActivationError::from_call)
-					})
-					.await
-					.map_err(|error| anyhow::anyhow!("activation task did not complete: {}", error))?
-					.map_err(|error| anyhow::Error::new(error))?;
+					Ok(true)
+				})
+				.await
+				.map_err(|error| anyhow::anyhow!("activation task did not complete: {}", error))?
+				.map_err(anyhow::Error::new)?;
 
+				if called {
 					dev_log!("extensions", "WASM activate() called for {}", extension_id);
 				} else {
 					dev_log!("extensions", "no activate export in WASM module for {}", extension_id);
