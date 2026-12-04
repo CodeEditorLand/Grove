@@ -59,7 +59,7 @@ pub struct HostConfig {
 	/// Enable API logging
 	pub api_logging:bool,
 
-	// `activation_timeout_ms` was removed here (kanban t_4ec834e5): it was set
+	// `activation_timeout_ms` was removed here: it was set
 	// from the CLI but read by nothing in Grove, so it advertised a bound that
 	// never existed. The effective execution bound is
 	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::build_host`

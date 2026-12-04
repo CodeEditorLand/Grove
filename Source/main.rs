@@ -193,7 +193,9 @@ async fn run_standalone(
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
 
-		"wasm" => TransportEnum::WASM(WASMTransportImpl::new(wasi, memory_limit_mb, max_execution_time_ms)?),
+		"wasm" => TransportEnum::WASM(
+			WASMTransportImpl::new(wasi, memory_limit_mb, max_execution_time_ms).await?,
+		),
 
 		_ => TransportEnum::default(),
 	};

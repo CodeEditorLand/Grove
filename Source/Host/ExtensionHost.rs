@@ -10,7 +10,13 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::{Activation, ExtensionManager::ExtensionManagerImpl, HostConfig},
+	Host::{
+		Activation,
+		Activation::ActivationReport::{ActivationFailure, ActivationReport},
+		ActivationResult,
+		ExtensionManager::ExtensionManagerImpl,
+		HostConfig,
+	},
 	Transport::Strategy::Transport,
 	WASM::Runtime::{WASMConfig, WASMRuntime},
 	dev_log,
@@ -120,7 +126,7 @@ impl ExtensionHostImpl {
 	///
 	/// The supplied runtime is the one the host uses, so its
 	/// `memory_limit_mb`, `max_execution_time_ms` and `enable_wasi` are the live
-	/// limits. This module never overrides them (kanban t_4ec834e5).
+	/// limits. This module never overrides them.
 	pub async fn with_runtime(
 		transport:Transport,
 
@@ -189,7 +195,11 @@ impl ExtensionHostImpl {
 	}
 
 	/// Activate an extension
-	pub async fn activate(&self, extension_id:&str) -> Result<()> {
+	///
+	/// Returns the result the activation engine produced. A guest that traps
+	/// while `activate` runs is an `Err` whose chain still carries the typed
+	/// `ActivationError`, so the trap code is not lost on the way out.
+	pub async fn activate(&self, extension_id:&str) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
 		let start = std::time::Instant::now();
@@ -217,7 +227,7 @@ impl ExtensionHostImpl {
 			dev_log!("extensions", "error: extension activation failed: {}", extension_id);
 		}
 
-		Ok(())
+		Ok(result)
 	}
 
 	/// Deactivate an extension
@@ -240,23 +250,34 @@ impl ExtensionHostImpl {
 	}
 
 	/// Activate all loaded extensions
-	pub async fn activate_all(&self) -> Result<Vec<String>> {
+	///
+	/// Every extension is attempted and every outcome is reported: the
+	/// returned report carries the ones that activated and the ones that did
+	/// not, each failure with its typed reason. A caller that needs a non-zero
+	/// exit on failure inspects `is_complete` instead of counting log lines.
+	pub async fn activate_all(&self) -> Result<ActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.list_extensions().await;
 
-		let mut activated = Vec::new();
-
-		let mut failed = Vec::new();
+		let mut report = ActivationReport::new();
 
 		for extension_id in extensions {
 			match self.activate(&extension_id).await {
-				Ok(_) => activated.push(extension_id),
+				Ok(result) if result.success => report.activated.push(result),
 
-				Err(e) => {
-					dev_log!("extensions", "error: failed to activate {}: {}", extension_id, e);
+				Ok(result) => {
+					let reason = result.error.unwrap_or_else(|| "activation reported failure".to_string());
 
-					failed.push(extension_id);
+					dev_log!("extensions", "error: failed to activate {}: {}", extension_id, reason);
+
+					report.failed.push(ActivationFailure { extension_id, error:anyhow::anyhow!(reason) });
+				},
+
+				Err(error) => {
+					dev_log!("extensions", "error: failed to activate {}: {:#}", extension_id, error);
+
+					report.failed.push(ActivationFailure { extension_id, error });
 				},
 			}
 		}
@@ -264,11 +285,11 @@ impl ExtensionHostImpl {
 		dev_log!(
 			"extensions",
 			"warn: activated {} extensions, {} failed",
-			activated.len(),
-			failed.len()
+			report.activated.len(),
+			report.failed.len()
 		);
 
-		Ok(activated)
+		Ok(report)
 	}
 
 	/// Deactivate all active extensions

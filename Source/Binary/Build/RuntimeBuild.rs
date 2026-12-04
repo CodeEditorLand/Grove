@@ -79,8 +79,7 @@ impl RuntimeBuild {
 			return Err(anyhow::anyhow!("max_extensions must be at least 1"));
 		}
 
-		// The execution bound is no longer a HostConfig field (kanban
-		// t_4ec834e5): it lives in WASMConfig::max_execution_time_ms and is
+		// The execution bound is no longer a HostConfig field: it lives in WASMConfig::max_execution_time_ms and is
 		// enforced by the WASM runtime, not by the host.
 
 		Ok(())

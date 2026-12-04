@@ -7,11 +7,15 @@ pub mod ActivationContext;
 
 pub mod ActivationEngine;
 
+pub mod ActivationError;
+
 pub mod ActivationEvent;
 
 pub(crate) mod ActivationHandler;
 
 pub mod ActivationRecord;
+
+pub mod ActivationReport;
 
 pub(crate) mod WildMatch;
 

@@ -5,7 +5,10 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::Arc,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
 };
 
 use async_trait::async_trait;
@@ -32,7 +35,14 @@ pub struct IPCTransport {
 	Configuration:TransportConfig,
 
 	/// Whether the transport is currently connected.
-	Connected:Arc<RwLock<bool>>,
+	///
+	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// synchronous trait method, so a lock here could only be read by blocking
+	/// on it - which panics when the caller is a runtime thread (`send` and
+	/// `send_no_response` are async). An atomic removes the lock, the panic, and
+	/// the false `NotConnected` that a non-blocking `try_read` would report
+	/// under contention.
+	Connected:Arc<AtomicBool>,
 
 	/// Transport statistics.
 	Statistics:Arc<RwLock<TransportStats>>,
@@ -49,7 +59,7 @@ impl IPCTransport {
 				SocketPath:Some(SocketPath),
 				PipeName:None,
 				Configuration:TransportConfig::default(),
-				Connected:Arc::new(RwLock::new(false)),
+				Connected:Arc::new(AtomicBool::new(false)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -60,7 +70,7 @@ impl IPCTransport {
 				SocketPath:None,
 				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
 				Configuration:TransportConfig::default(),
-				Connected:Arc::new(RwLock::new(false)),
+				Connected:Arc::new(AtomicBool::new(false)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -79,7 +89,7 @@ impl IPCTransport {
 				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
 				PipeName:None,
 				Configuration:TransportConfig::default(),
-				Connected:Arc::new(RwLock::new(false)),
+				Connected:Arc::new(AtomicBool::new(false)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -137,13 +147,13 @@ impl TransportStrategy for IPCTransport {
 				.await
 				.map_err(|E| IPCTransportError::ConnectionFailed(E.to_string()))?;
 
-			*self.Connected.write().await = true;
+			self.Connected.store(true, Ordering::Relaxed);
 			dev_log!("transport", "IPC connection established: {:?}", self.SocketPath);
 		}
 
 		#[cfg(windows)]
 		{
-			*self.Connected.write().await = true;
+			self.Connected.store(true, Ordering::Relaxed);
 			dev_log!("transport", "IPC connection established via named pipe");
 		}
 
@@ -190,7 +200,7 @@ impl TransportStrategy for IPCTransport {
 	async fn close(&self) -> Result<(), Self::Error> {
 		dev_log!("transport", "Closing IPC connection");
 
-		*self.Connected.write().await = false;
+		self.Connected.store(false, Ordering::Relaxed);
 
 		#[cfg(unix)]
 		{
@@ -210,7 +220,7 @@ impl TransportStrategy for IPCTransport {
 		Ok(())
 	}
 
-	fn is_connected(&self) -> bool { *self.Connected.blocking_read() }
+	fn is_connected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
 
 	fn transport_type(&self) -> TransportType { TransportType::IPC }
 }

@@ -276,10 +276,10 @@ impl ModuleLoaderImpl {
 		// Create linker with StoreLimits type
 		let linker = self.runtime.create_linker::<StoreLimits>(true)?;
 
-		// Instantiate
-		let instance = linker
-			.instantiate(&mut store, module)
-			.map_err(|e| anyhow::anyhow!("Failed to instantiate WASM module: {}", e))?;
+		// Instantiate. The error is propagated untouched: a guest trap travels
+		// inside it as a `wasmtime::Trap`, and formatting it here would
+		// destroy the type the activation path classifies on.
+		let instance = linker.instantiate(&mut store, module)?;
 
 		let instance_id = generate_instance_id();
 

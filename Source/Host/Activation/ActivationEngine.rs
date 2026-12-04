@@ -7,7 +7,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Activation::{ActivationContext, ActivationEvent, ActivationHandler, ActivationRecord, WildMatch},
+		Activation::{
+			ActivationContext, ActivationError::ActivationError, ActivationEvent, ActivationHandler,
+			ActivationRecord, WildMatch,
+		},
 		ActivationResult,
 		ExtensionManager::{ExtensionManagerImpl, ExtensionState, ExtensionType},
 		HostConfig,
@@ -103,35 +106,38 @@ impl ActivationEngine {
 
 		// Perform activation (in real implementation, this would call the
 		// extension's activate function)
-		let activation_result = self
-			.perform_activation(extension_id, &context)
-			.await
-			.context("Activation failed")?;
+		let activation_result = match self.perform_activation(extension_id, &context).await {
+			Ok(result) => result,
+
+			Err(error) => {
+				// A failed activation is still an activation: it is recorded
+				// before the error is returned, so the history is not a list
+				// of successes only.
+				self.record_activation(
+					extension_id,
+					&extension_info.activation_events,
+					start.elapsed().as_millis() as u64,
+					false,
+					Some(format!("{:#}", error)),
+				)
+				.await;
+
+				return Err(error.context("Activation failed"));
+			},
+		};
 
 		let elapsed_ms = start.elapsed().as_millis() as u64;
 
-		// Record activation
-		let record = ActivationRecord::ActivationRecord {
-			extension_id:extension_id.to_string(),
-
-			events:extension_info.activation_events.clone(),
-
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
-
-			duration_ms:elapsed_ms,
-
-			success:activation_result.success,
-
-			error:None,
-		};
-
-		// Save timestamp for later use
-		let activation_timestamp = record.timestamp;
-
-		self.activation_history.write().await.push(record);
+		// Record activation, keeping the timestamp for the event handler
+		let activation_timestamp = self
+			.record_activation(
+				extension_id,
+				&extension_info.activation_events,
+				elapsed_ms,
+				activation_result.success,
+				activation_result.error.clone(),
+			)
+			.await;
 
 		// Update extension state
 		self.extension_manager
@@ -156,11 +162,52 @@ impl ActivationEngine {
 
 		Ok(ActivationResult {
 			extension_id:extension_id.to_string(),
-			success:true,
+			success:activation_result.success,
 			time_ms:elapsed_ms,
-			error:None,
+			error:activation_result.error,
 			contributes:extension_info.capabilities.clone(),
 		})
+	}
+
+	/// Append one entry to the activation history
+	///
+	/// Returns the timestamp the record was stamped with, which the event
+	/// handler keeps as its `last_activation`.
+	async fn record_activation(
+		&self,
+
+		extension_id:&str,
+
+		events:&[String],
+
+		duration_ms:u64,
+
+		success:bool,
+
+		error:Option<String>,
+	) -> u64 {
+		let record = ActivationRecord::ActivationRecord {
+			extension_id:extension_id.to_string(),
+
+			events:events.to_vec(),
+
+			timestamp:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|d| d.as_secs())
+				.unwrap_or(0),
+
+			duration_ms,
+
+			success,
+
+			error,
+		};
+
+		let timestamp = record.timestamp;
+
+		self.activation_history.write().await.push(record);
+
+		timestamp
 	}
 
 	/// Deactivate an extension
@@ -185,6 +232,10 @@ impl ActivationEngine {
 	}
 
 	/// Trigger activation for certain events
+	///
+	/// Returns one result per extension the event reached, including the ones
+	/// that failed to activate: a failure is carried in the entry's `error`
+	/// instead of being logged and dropped.
 	pub async fn trigger_activation(
 		&self,
 
@@ -212,14 +263,24 @@ impl ActivationEngine {
 				match self.activate(extension_id).await {
 					Ok(result) => results.push(result),
 
-					Err(e) => {
+					Err(error) => {
 						dev_log!(
 							"extensions",
-							"warn: failed to activate extension {} for event {}: {}",
+							"warn: failed to activate extension {} for event {}: {:#}",
 							extension_id,
 							event,
-							e
+							error
 						);
+
+						// The result list is the caller's only view of this
+						// event, so a failure is an entry, not a log line.
+						results.push(ActivationResult {
+							extension_id:extension_id.clone(),
+							success:false,
+							time_ms:0,
+							error:Some(format!("{:#}", error)),
+							contributes:Vec::new(),
+						});
 					},
 				}
 			}
@@ -279,17 +340,24 @@ impl ActivationEngine {
 
 				let store = self.module_loader.runtime().create_store()?;
 
-				let mut instance = self.module_loader.instantiate(&module, store).await?;
+				let mut instance = self
+					.module_loader
+					.instantiate(&module, store)
+					.await
+					.map_err(ActivationError::from_instantiation)?;
 
 				if wasm_module.exported_functions.iter().any(|f| f == "activate") {
 					let activate = instance
 						.instance
 						.get_typed_func::<(), ()>(&mut instance.store, "activate")
-						.map_err(|e| anyhow::anyhow!("activate func error: {}", e))?;
+						.map_err(ActivationError::from_export)?;
 
+					// The trap keeps its own type here: a caller can tell an
+					// exhausted budget from an `unreachable` without parsing
+					// the rendered message.
 					activate
 						.call(&mut instance.store, ())
-						.map_err(|e| anyhow::anyhow!("activate call failed: {}", e))?;
+						.map_err(ActivationError::from_call)?;
 
 					dev_log!("extensions", "WASM activate() called for {}", extension_id);
 				} else {

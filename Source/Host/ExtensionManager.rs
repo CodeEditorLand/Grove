@@ -157,7 +157,7 @@ impl ExtensionManagerImpl {
 		}
 
 		// Parse manifest
-		let manifest = self.parse_manifest(path)?;
+		let manifest = self.parse_manifest(path).await?;
 
 		let extension_id = self.extract_extension_id(&manifest)?;
 
@@ -351,20 +351,23 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Parse extension manifest
-	fn parse_manifest(&self, path:&Path) -> Result<serde_json::Value> {
+	///
+	/// Async: the previous body built a throwaway tokio runtime per read and
+	/// blocked on it, which panics when `load_extension` runs on a reactor
+	/// thread ("Cannot block the current thread from within a runtime").
+	/// Awaiting `tokio::fs` uses the caller's reactor.
+	async fn parse_manifest(&self, path:&Path) -> Result<serde_json::Value> {
 		let manifest_path = path.join("package.json");
 
 		let alt_manifest_path = path.join("manifest.json");
 
 		let manifest_content = if manifest_path.exists() {
-			tokio::runtime::Runtime::new()
-				.unwrap()
-				.block_on(tokio::fs::read_to_string(&manifest_path))
+			tokio::fs::read_to_string(&manifest_path)
+				.await
 				.context("Failed to read package.json")?
 		} else if alt_manifest_path.exists() {
-			tokio::runtime::Runtime::new()
-				.unwrap()
-				.block_on(tokio::fs::read_to_string(&alt_manifest_path))
+			tokio::fs::read_to_string(&alt_manifest_path)
+				.await
 				.context("Failed to read manifest.json")?
 		} else {
 			return Err(anyhow::anyhow!("No manifest found in extension path"));
@@ -476,11 +479,8 @@ mod tests {
 	#[tokio::test]
 	async fn test_extension_manager_creation() {
 		let wasm_runtime = Arc::new(
-			tokio::runtime::Runtime::new()
-				.unwrap()
-				.block_on(crate::WASM::Runtime::WASMRuntime::new(
-					crate::WASM::Runtime::WASMConfig::default(),
-				))
+			crate::WASM::Runtime::WASMRuntime::new(crate::WASM::Runtime::WASMConfig::default())
+				.await
 				.unwrap(),
 		);
 

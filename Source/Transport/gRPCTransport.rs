@@ -3,7 +3,10 @@
 //! Provides gRPC-based communication for Grove.
 //! Connects to Mountain or other gRPC services.
 
-use std::sync::Arc;
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering},
+};
 
 use async_trait::async_trait;
 use tokio::sync::RwLock;
@@ -30,7 +33,14 @@ pub struct gRPCTransport {
 	Configuration:TransportConfig,
 
 	/// Whether the transport is currently connected.
-	Connected:Arc<RwLock<bool>>,
+	///
+	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// synchronous trait method, so a lock here could only be read by blocking
+	/// on it - which panics when the caller is a runtime thread (`send` and
+	/// `send_no_response` are async). An atomic removes the lock, the panic, and
+	/// the false `NotConnected` that a non-blocking `try_read` would report
+	/// under contention.
+	Connected:Arc<AtomicBool>,
 
 	/// Transport statistics.
 	Statistics:Arc<RwLock<TransportStats>>,
@@ -43,7 +53,7 @@ impl gRPCTransport {
 			Endpoint:Address.to_string(),
 			Channel:Arc::new(RwLock::new(None)),
 			Configuration:TransportConfig::default(),
-			Connected:Arc::new(RwLock::new(false)),
+			Connected:Arc::new(AtomicBool::new(false)),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -54,7 +64,7 @@ impl gRPCTransport {
 			Endpoint:Address.to_string(),
 			Channel:Arc::new(RwLock::new(None)),
 			Configuration,
-			Connected:Arc::new(RwLock::new(false)),
+			Connected:Arc::new(AtomicBool::new(false)),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -103,7 +113,7 @@ impl TransportStrategy for gRPCTransport {
 			.map_err(|E| gRPCTransportError::ConnectionFailed(E.to_string()))?;
 
 		*self.Channel.write().await = Some(ChannelValue);
-		*self.Connected.write().await = true;
+		self.Connected.store(true, Ordering::Relaxed);
 
 		dev_log!("grpc", "gRPC connection established: {}", self.Endpoint);
 
@@ -152,13 +162,13 @@ impl TransportStrategy for gRPCTransport {
 		dev_log!("grpc", "Closing gRPC connection: {}", self.Endpoint);
 
 		*self.Channel.write().await = None;
-		*self.Connected.write().await = false;
+		self.Connected.store(false, Ordering::Relaxed);
 		dev_log!("grpc", "gRPC connection closed: {}", self.Endpoint);
 
 		Ok(())
 	}
 
-	fn is_connected(&self) -> bool { *self.Connected.blocking_read() }
+	fn is_connected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
 
 	fn transport_type(&self) -> TransportType { TransportType::gRPC }
 }

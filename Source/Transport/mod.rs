@@ -154,18 +154,24 @@ pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
 }
 
 /// Creates a WASM transport with the given configuration.
-pub fn CreateWASMTransport(
+///
+/// Async because the WASM runtime is built on the ambient reactor, so the
+/// epoch ticker outlives the constructor.
+pub async fn CreateWASMTransport(
 	EnableWASI:bool,
 
 	MemoryLimitMegabytes:u64,
 
 	MaxExecutionTimeMilliseconds:u64,
 ) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::WASM(WASMTransport::WASMTransportImpl::new(
-		EnableWASI,
-		MemoryLimitMegabytes,
-		MaxExecutionTimeMilliseconds,
-	)?))
+	Ok(Strategy::Transport::WASM(
+		WASMTransport::WASMTransportImpl::new(
+			EnableWASI,
+			MemoryLimitMegabytes,
+			MaxExecutionTimeMilliseconds,
+		)
+		.await?,
+	))
 }
 
 #[cfg(test)]

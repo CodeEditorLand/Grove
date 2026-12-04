@@ -3,7 +3,14 @@
 //! Provides direct communication with WASM modules.
 //! Handles calls to and from WebAssembly instances.
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
 
 use async_trait::async_trait;
 use base64::Engine;
@@ -44,7 +51,14 @@ pub struct WASMTransportImpl {
 	config:TransportConfig,
 
 	/// Connection state
-	connected:Arc<RwLock<bool>>,
+	///
+	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// synchronous trait method, so a lock here could only be read by blocking
+	/// on it - which panics when the caller is a runtime thread (`send` and
+	/// `send_no_response` are async). An atomic removes the lock, the panic, and
+	/// the false `NotConnected` that a non-blocking `try_read` would report
+	/// under contention.
+	connected:Arc<AtomicBool>,
 
 	/// Transport statistics
 	stats:Arc<RwLock<TransportStats>>,
@@ -110,43 +124,40 @@ impl Default for FunctionCallStats {
 
 impl WASMTransportImpl {
 	/// Create a new WASM transport with default configuration
-	pub fn new(enable_wasi:bool, memory_limit_mb:u64, max_execution_time_ms:u64) -> anyhow::Result<Self> {
-		let config = WASMConfig::new(memory_limit_mb, max_execution_time_ms, enable_wasi);
-
-		// Create runtime - this would normally be async, but for now we do it
-		// synchronously In production, this would need to be properly awaited
-		let runtime_result = tokio::runtime::Runtime::new()
-			.map_err(|e| anyhow::anyhow!("Failed to create tokio runtime: {}", e))?
-			.block_on(WASMRuntime::new(config.clone()))
-			.map_err(|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e))?;
-
-		let runtime = Arc::new(runtime_result);
-
-		let memory_limits = MemoryLimits::new(memory_limit_mb, (memory_limit_mb as f64 * 0.75) as u64, 100);
-
-		let memory_manager = Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
-
-		let bridge = Arc::new(HostBridgeImpl::new());
-
-		Ok(Self {
-			runtime,
-			memory_manager,
-			bridge,
-			modules:Arc::new(RwLock::new(HashMap::new())),
-			config:TransportConfig::default(),
-			connected:Arc::new(RwLock::new(true)), // WASM transport is always "connected" locally
-			stats:Arc::new(RwLock::new(TransportStats::default())),
-		})
+	pub async fn new(
+		enable_wasi:bool,
+		memory_limit_mb:u64,
+		max_execution_time_ms:u64,
+	) -> anyhow::Result<Self> {
+		Self::with_config(
+			WASMConfig::new(memory_limit_mb, max_execution_time_ms, enable_wasi),
+			TransportConfig::default(),
+		)
+		.await
 	}
 
 	/// Create a new WASM transport with custom configuration
-	pub fn with_config(wasm_config:WASMConfig, transport_config:TransportConfig) -> anyhow::Result<Self> {
-		let runtime_result = tokio::runtime::Runtime::new()
-			.map_err(|e| anyhow::anyhow!("Failed to create tokio runtime: {}", e))?
-			.block_on(WASMRuntime::new(wasm_config.clone()))
-			.map_err(|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e))?;
-
-		let runtime = Arc::new(runtime_result);
+	///
+	/// Async because the runtime must be built on the *ambient* reactor. The
+	/// previous version created a private tokio runtime and blocked on
+	/// `WASMRuntime::new` inside it, which (a) panicked when called from a
+	/// runtime context ("Cannot block the current thread from within a
+	/// runtime") and (b) spawned the epoch ticker on that temporary runtime,
+	/// which was dropped at the end of the statement - killing the ticker, so
+	/// the per-store epoch deadline never advanced and the wall-clock bound
+	/// silently degraded to fuel-only.
+	pub async fn with_config(
+		wasm_config:WASMConfig,
+		transport_config:TransportConfig,
+	) -> anyhow::Result<Self> {
+		// `WASMRuntime::new` spawns its epoch ticker via
+		// `Handle::try_current()`, so awaiting it here puts the ticker on the
+		// caller's reactor, whose lifetime outlives this constructor.
+		let runtime = Arc::new(
+			WASMRuntime::new(wasm_config.clone())
+				.await
+				.map_err(|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e))?,
+		);
 
 		let memory_limits = MemoryLimits::new(
 			wasm_config.memory_limit_mb,
@@ -164,7 +175,7 @@ impl WASMTransportImpl {
 			bridge,
 			modules:Arc::new(RwLock::new(HashMap::new())),
 			config:transport_config,
-			connected:Arc::new(RwLock::new(true)),
+			connected:Arc::new(AtomicBool::new(true)), // WASM transport is always "connected" locally
 			stats:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -260,7 +271,7 @@ impl TransportStrategy for WASMTransportImpl {
 		dev_log!("transport", "WASM transport connecting");
 
 		// WASM transport is always "connected" locally
-		*self.connected.write().await = true;
+		self.connected.store(true, Ordering::Relaxed);
 
 		dev_log!("transport", "WASM transport connected");
 
@@ -339,14 +350,19 @@ impl TransportStrategy for WASMTransportImpl {
 	async fn close(&self) -> Result<(), Self::Error> {
 		dev_log!("transport", "Closing WASM transport");
 
-		*self.connected.write().await = false;
+		self.connected.store(false, Ordering::Relaxed);
 
 		dev_log!("transport", "WASM transport closed");
 
 		Ok(())
 	}
 
-	fn is_connected(&self) -> bool { self.connected.blocking_read().to_owned() }
+	/// Sync by trait contract (`TransportStrategy::is_connected`), so it must
+	/// not touch a `tokio::sync` lock: reading one by blocking panics on a
+	/// runtime thread, and both call sites (`send`, `send_no_response`) are
+	/// async. A relaxed atomic load is correct here - the flag carries no
+	/// invariant beyond itself.
+	fn is_connected(&self) -> bool { self.connected.load(Ordering::Relaxed) }
 
 	fn transport_type(&self) -> TransportType { TransportType::WASM }
 }
@@ -397,9 +413,9 @@ mod tests {
 	use super::*;
 	use crate::Transport::Strategy::TransportStrategy;
 
-	#[test]
-	fn test_wasm_transport_creation() {
-		let result = WASMTransportImpl::new(true, 512, 30000);
+	#[tokio::test]
+	async fn test_wasm_transport_creation() {
+		let result = WASMTransportImpl::new(true, 512, 30000).await;
 
 		assert!(result.is_ok());
 
@@ -424,7 +440,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_wasm_transport_not_connected_after_close() {
-		let transport = WASMTransportImpl::new(true, 512, 30000).unwrap();
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
 
 		let _:anyhow::Result<()> = transport.close().await.map_err(|e| anyhow::anyhow!(e.to_string()));
 
@@ -433,7 +449,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_get_wasm_stats() {
-		let transport = WASMTransportImpl::new(true, 512, 30000).unwrap();
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
 
 		let stats = transport.get_wasm_stats().await;
 

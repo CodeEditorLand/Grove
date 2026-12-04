@@ -39,11 +39,11 @@ impl Entry {
 		dev_log!("grove", "Starting Grove in standalone mode");
 
 		// Create transport
-		let transport = Self::create_transport(&args)?;
+		let transport = Self::create_transport(&args).await?;
 
 		// Create extension host from the CLI-supplied limits. The runtime built
 		// inside is the one the host runs, so --memory-limit-mb,
-		// --max-execution-time and --wasi are live (kanban t_4ec834e5).
+		// --max-execution-time and --wasi are live.
 		let host = RuntimeBuild::build_host_with_defaults(
 			transport,
 			args.wasi,
@@ -59,7 +59,29 @@ impl Entry {
 
 			host.load_extension(&path).await?;
 
-			host.activate_all().await?;
+			let report = host.activate_all().await?;
+
+			if !report.is_complete() {
+				for failure in &report.failed {
+					dev_log!(
+						"extensions",
+						"error: extension failed to activate: {}: {:#}",
+						failure.extension_id,
+						failure.error
+					);
+				}
+
+				let ids:Vec<&str> = report.failed.iter().map(|failure| failure.extension_id.as_str()).collect();
+
+				return Err(anyhow::anyhow!(
+					"{} of {} extension(s) failed to activate: {}",
+					report.failed.len(),
+					report.attempted(),
+					ids.join(", ")
+				));
+			}
+
+			dev_log!("extensions", "Activated {} extension(s)", report.activated.len());
 		} else {
 			dev_log!("grove", "No extension specified, running in daemon mode");
 		}
@@ -206,7 +228,10 @@ impl Entry {
 	}
 
 	/// Create transport based on arguments
-	fn create_transport(args:&CliArgs) -> Result<Transport> {
+	///
+	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
+	/// reactor.
+	async fn create_transport(args:&CliArgs) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
 				use crate::Transport::gRPCTransport::gRPCTransport;
@@ -227,6 +252,7 @@ impl Entry {
 
 				Ok(Transport::WASM(
 					WASMTransportImpl::new(args.wasi, args.memory_limit_mb, args.max_execution_time_ms)
+						.await
 						.context("Failed to create WASM transport")?,
 				))
 			},
