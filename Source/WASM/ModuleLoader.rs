@@ -12,10 +12,10 @@ use std::{
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
-use wasmtime::{Instance, Linker, Module, Store, StoreLimits};
+use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
-	WASM::Runtime::{WASMConfig, WASMRuntime},
+	WASM::Runtime::{StoreData, WASMConfig, WASMRuntime},
 	dev_log,
 };
 
@@ -150,7 +150,7 @@ pub struct WASMInstance {
 	pub instance:Instance,
 
 	/// The associated store
-	pub store:Store<StoreLimits>,
+	pub store:Store<StoreData>,
 
 	/// Instance ID
 	pub id:String,
@@ -270,11 +270,12 @@ impl ModuleLoaderImpl {
 	}
 
 	/// Instantiate a loaded module
-	pub async fn instantiate(&self, module:&Module, mut store:Store<StoreLimits>) -> Result<WASMInstance> {
+	pub async fn instantiate(&self, module:&Module, mut store:Store<StoreData>) -> Result<WASMInstance> {
 		dev_log!("wasm", "Instantiating WASM module");
 
-		// Create linker with StoreLimits type
-		let linker = self.runtime.create_linker::<StoreLimits>(true)?;
+		// The linker is typed on the store data so the WASI imports it may
+		// carry resolve against this store's context.
+		let linker = self.runtime.create_linker(true)?;
 
 		// Instantiate. The error is propagated untouched: a guest trap travels
 		// inside it as a `wasmtime::Trap`, and formatting it here would

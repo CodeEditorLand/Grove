@@ -15,6 +15,10 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use wasmtime::{Engine, Linker, Module, Store, StoreLimits, StoreLimitsBuilder, WasmBacktraceDetails};
+use wasmtime_wasi::{
+	p1::{self, WasiP1Ctx},
+	WasiCtxBuilder,
+};
 
 /// Wall-clock granularity, in milliseconds, of the epoch ticker that drives
 /// Wasmtime's epoch-interruption deadline. The configured
@@ -87,16 +91,13 @@ impl WASMConfig {
 		// Enable WASM
 		builder.wasm_component_model(false);
 
-		// WASI support is configured later through the linker
-		// In Wasmtime 20.0.2, WASI is enabled via wasmtime_wasi crate
-		// integration The actual WASI preview1 and preview2 support is
-		// added at runtime when the linker is configured with WASI
-		// modules
+		// WASI has no engine-level switch: `wasi_snapshot_preview1` imports
+		// resolve only when the linker carries them, so the flag is honoured
+		// in `create_linker` through
+		// `wasmtime_wasi::p1::add_to_linker_sync`. Logging it here keeps the
+		// engine-side view of the configuration honest.
 		if self.enable_wasi {
-			// WASI preview1 support is now handled through
-			// wasmtime_wasi::add_to_linker which will be called in
-			// create_linker()
-			dev_log!("wasm", "[WASMRuntime] WASI support enabled, will be configured in linker");
+			dev_log!("wasm", "[WASMRuntime] WASI support enabled, imports added in create_linker");
 		}
 
 		// Enable fuel metering for execution limits
@@ -133,6 +134,27 @@ impl WASMConfig {
 
 		Ok(builder)
 	}
+}
+
+/// Store-local state for a single guest instance.
+///
+/// A `Store<T>` carries exactly one `T`, and two pieces of state have to reach
+/// it: the resource limiter Wasmtime enforces through `Store::limiter`, and the
+/// WASI context that the `wasi_snapshot_preview1` host functions project from.
+/// They live in one value: `limits` is the limiter projection target, `wasi` is
+/// the WASI one.
+pub struct StoreData {
+	/// Enforced memory, table and instance ceilings for this store.
+	pub limits:StoreLimits,
+
+	/// WASI preview1 context for this store.
+	///
+	/// Built from an empty [`WasiCtxBuilder`]: no inherited stdio, no preopened
+	/// directories, no environment, no sockets. Every WASI capability is
+	/// therefore denied until a caller grants one explicitly. The context
+	/// exists even when `enable_wasi` is off; the flag only decides whether the
+	/// linker exposes the imports that would reach it.
+	pub wasi:WasiP1Ctx,
 }
 
 /// WASM Runtime - manages WASMtime engine and stores
@@ -253,7 +275,7 @@ impl WASMRuntime {
 	pub fn memory_manager(&self) -> Arc<RwLock<MemoryManagerImpl>> { Arc::clone(&self.memory_manager) }
 
 	/// Create a new WASM store with limits
-	pub fn create_store(&self) -> Result<Store<StoreLimits>> {
+	pub fn create_store(&self) -> Result<Store<StoreData>> {
 		let store_limits = StoreLimitsBuilder::new()
 	        .memory_size((self.config.memory_limit_mb * 1024 * 1024) as usize) // Convert MB to bytes
 	        .table_elements(1024)
@@ -262,12 +284,18 @@ impl WASMRuntime {
 	        .tables(10)
 	        .build();
 
-		let mut store = Store::new(&self.engine, store_limits);
+		// The limiter and the WASI context share one store data value, so this
+		// is the single place that builds both: a store never exists without
+		// its limiter installed, and never without the WASI context its linker
+		// imports project from.
+		let data = StoreData { limits:store_limits, wasi:WasiCtxBuilder::new().build_p1() };
 
-		// Install the ResourceLimiter accessor. `StoreLimits` is the store data
-		// and implements `ResourceLimiter`, but Wasmtime only enforces the
-		// configured memory/table/instance ceilings once this is called.
-		store.limiter(|limits: &mut StoreLimits| limits);
+		let mut store = Store::new(&self.engine, data);
+
+		// Install the ResourceLimiter accessor. `StoreData::limits` implements
+		// `ResourceLimiter`, but Wasmtime only enforces the configured
+		// memory/table/instance ceilings once this is called.
+		store.limiter(|data:&mut StoreData| &mut data.limits);
 
 		// Install a wall-clock epoch deadline derived from the existing
 		// configured execution budget. `epoch_interruption` is enabled on the
@@ -320,27 +348,31 @@ impl WASMRuntime {
 		Ok(store)
 	}
 
-	/// Create a linker for the runtime
-	pub fn create_linker<T>(&self, async_support:bool) -> Result<Linker<T>>
-	where
-		T: Send, {
+	/// Create a linker for the runtime.
+	///
+	/// The linker is typed on [`StoreData`] rather than generic over `T`: the
+	/// WASI imports project from the store's data through a closure from
+	/// `&mut T` to `&mut WasiP1Ctx`, which only a concrete data type can
+	/// provide.
+	///
+	/// The synchronous WASI variants are deliberate. This engine does not
+	/// enable Wasmtime's async support, and activation calls guests through
+	/// `Func::call` on a blocking thread, so async host functions would be the
+	/// wrong side of the store's mode.
+	pub fn create_linker(&self, async_support:bool) -> Result<Linker<StoreData>> {
 		let mut linker = Linker::new(&self.engine);
 
-		// Configure WASI support if enabled using Wasmtime 20.0.2 API
+		// `enable_wasi` is observable exactly here. With the flag on, the
+		// linker carries `wasi_snapshot_preview1` and a guest that imports it
+		// instantiates; with the flag off, the same guest fails with "unknown
+		// import" rather than silently running without the interface it asked
+		// for.
 		if self.config.enable_wasi {
-			// In Wasmtime 20.0.2, WASI is configured via wasmtime_wasi crate
-			// The configuration involves:
-			// 1. Creating a WasiCtxBuilder with the desired configuration
-			// 2. Adding it to the linker using wasmtime_wasi::add_to_linker
-			//
-			// Note: Actual WASI implementation requires:
-			// - Runtime-dependent context (stdin, stdout, stderr, filesystem,
-			//   etc.)
-			// - This is typically done per-store when creating WASM instances
-			//
-			// For now, we log that WASI is available and will be configured
-			// when actual WASM instances with WASI requirements are loaded
-			dev_log!("wasm", "[WASMRuntime] WASI support enabled, will be configured per-instance");
+			p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| &mut data.wasi).map_err(
+				|e| anyhow::anyhow!("Failed to add WASI preview1 imports to the linker: {}", e),
+			)?;
+
+			dev_log!("wasm", "[WASMRuntime] WASI preview1 imports added to linker");
 		}
 
 		// Configure async support
