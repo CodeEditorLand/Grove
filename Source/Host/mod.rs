@@ -59,8 +59,11 @@ pub struct HostConfig {
 	/// Enable API logging
 	pub api_logging:bool,
 
-	/// Activation timeout in milliseconds
-	pub activation_timeout_ms:u64,
+	// `activation_timeout_ms` was removed here (kanban t_4ec834e5): it was set
+	// from the CLI but read by nothing in Grove, so it advertised a bound that
+	// never existed. The effective execution bound is
+	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::build_host`
+	// now threads into `ExtensionHostImpl` as the live WASM runtime.
 }
 
 impl Default for HostConfig {
@@ -75,8 +78,6 @@ impl Default for HostConfig {
 			discovery_paths:vec!["~/.vscode/extensions".to_string(), "~/.grove/extensions".to_string()],
 
 			api_logging:false,
-
-			activation_timeout_ms:30000,
 		}
 	}
 }
@@ -102,13 +103,6 @@ impl HostConfig {
 	/// Enable or disable hot reloading
 	pub fn with_hot_reload(mut self, enabled:bool) -> Self {
 		self.hot_reload = enabled;
-
-		self
-	}
-
-	/// Set activation timeout
-	pub fn with_activation_timeout(mut self, timeout_ms:u64) -> Self {
-		self.activation_timeout_ms = timeout_ms;
 
 		self
 	}
@@ -156,16 +150,11 @@ mod tests {
 
 	#[test]
 	fn test_host_config_builder() {
-		let config = HostConfig::default()
-			.with_max_extensions(50)
-			.with_lazy_activation(false)
-			.with_activation_timeout(60000);
+		let config = HostConfig::default().with_max_extensions(50).with_lazy_activation(false);
 
 		assert_eq!(config.max_extensions, 50);
 
 		assert_eq!(config.lazy_activation, false);
-
-		assert_eq!(config.activation_timeout_ms, 60000);
 	}
 
 	#[test]

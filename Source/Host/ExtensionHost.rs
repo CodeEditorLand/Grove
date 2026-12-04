@@ -105,16 +105,35 @@ impl ExtensionHostImpl {
 	pub async fn new(transport:Transport) -> Result<Self> { Self::with_config(transport, HostConfig::default()).await }
 
 	/// Create a new extension host with custom configuration
+	///
+	/// Convenience constructor: the WASM runtime is built from
+	/// [`WASMConfig::default()`]. Callers carrying limits from the command line
+	/// (memory limit, execution time, WASI) must use [`Self::with_runtime`] or
+	/// go through `RuntimeBuild`, which builds the runtime from those values.
 	pub async fn with_config(transport:Transport, config:HostConfig) -> Result<Self> {
+		let wasm_runtime = Arc::new(WASMRuntime::new(WASMConfig::default()).await?);
+
+		Self::with_runtime(transport, wasm_runtime, config).await
+	}
+
+	/// Create a new extension host around an already-built WASM runtime
+	///
+	/// The supplied runtime is the one the host uses, so its
+	/// `memory_limit_mb`, `max_execution_time_ms` and `enable_wasi` are the live
+	/// limits. This module never overrides them (kanban t_4ec834e5).
+	pub async fn with_runtime(
+		transport:Transport,
+
+		wasm_runtime:Arc<WASMRuntime>,
+
+		config:HostConfig,
+	) -> Result<Self> {
 		dev_log!("grove", "Creating extension host with config: {:?}", config);
+
+		dev_log!("grove", "Using WASM runtime config: {:?}", wasm_runtime.config());
 
 		// Connect transport
 		transport.connect().await.context("Failed to connect transport")?;
-
-		// Create WASM runtime
-		let wasm_config = WASMConfig::new(512, 30000, true);
-
-		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
 
 		// Create extension manager
 		let extension_manager = Arc::new(ExtensionManagerImpl::new(Arc::clone(&wasm_runtime), config.clone()));

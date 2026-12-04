@@ -8,8 +8,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 
 use crate::{
-	Binary::Main::CliArgs,
-	Host::{ExtensionHost::ExtensionHostImpl, HostConfig},
+	Binary::{Build::RuntimeBuild::RuntimeBuild, Main::CliArgs},
 	Transport::Strategy::Transport,
 	dev_log,
 };
@@ -42,13 +41,17 @@ impl Entry {
 		// Create transport
 		let transport = Self::create_transport(&args)?;
 
-		// Create host configuration
-		let host_config = HostConfig::default().with_activation_timeout(args.max_execution_time_ms);
-
-		// Create extension host
-		let host = ExtensionHostImpl::with_config(transport, host_config)
-			.await
-			.context("Failed to create extension host")?;
+		// Create extension host from the CLI-supplied limits. The runtime built
+		// inside is the one the host runs, so --memory-limit-mb,
+		// --max-execution-time and --wasi are live (kanban t_4ec834e5).
+		let host = RuntimeBuild::build_host_with_defaults(
+			transport,
+			args.wasi,
+			args.memory_limit_mb,
+			args.max_execution_time_ms,
+		)
+		.await
+		.context("Failed to create extension host")?;
 
 		// Load and activate extension if specified
 		if let Some(extension_path) = args.extension {

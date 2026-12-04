@@ -22,16 +22,15 @@ impl RuntimeBuild {
 	pub async fn build_host(
 		transport:Transport,
 
-		_wasm_runtime:Arc<WASMRuntime>,
+		wasm_runtime:Arc<WASMRuntime>,
 
 		host_config:HostConfig,
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building Grove extension host");
 
-		// In a real implementation, we would use the provided wasm_runtime
-		// For now, we create the host with default configuration
-
-		let host = ExtensionHostImpl::with_config(transport, host_config.clone())
+		// The supplied runtime is the live one: it carries the limits the CLI
+		// asked for (memory_limit_mb, max_execution_time_ms, enable_wasi).
+		let host = ExtensionHostImpl::with_runtime(transport, wasm_runtime, host_config)
 			.await
 			.context("Failed to build extension host")?;
 
@@ -56,7 +55,7 @@ impl RuntimeBuild {
 
 		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
 
-		let host_config = HostConfig::default().with_activation_timeout(max_execution_time_ms);
+		let host_config = HostConfig::default();
 
 		Self::build_host(transport, wasm_runtime, host_config).await
 	}
@@ -80,9 +79,9 @@ impl RuntimeBuild {
 			return Err(anyhow::anyhow!("max_extensions must be at least 1"));
 		}
 
-		if config.activation_timeout_ms == 0 {
-			return Err(anyhow::anyhow!("activation_timeout_ms must be at least 1"));
-		}
+		// The execution bound is no longer a HostConfig field (kanban
+		// t_4ec834e5): it lives in WASMConfig::max_execution_time_ms and is
+		// enforced by the WASM runtime, not by the host.
 
 		Ok(())
 	}
