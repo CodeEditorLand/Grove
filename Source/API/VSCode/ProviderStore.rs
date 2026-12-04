@@ -13,7 +13,8 @@ use super::{Disposable::Disposable, DocumentSelector::DocumentSelector};
 #[derive(Debug, Default)]
 pub struct ProviderStore {
 	/// Map from handle → (provider_type, selector) for diagnostics.
-	pub entries:std::sync::Mutex<std::collections::HashMap<u32, (String, String)>>,
+	pub entries:
+		std::sync::Mutex<std::collections::HashMap<u32, (String, String)>>,
 
 	/// Monotonically increasing handle counter.
 	pub next_handle:AtomicU32,
@@ -25,7 +26,10 @@ impl ProviderStore {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
 		if let Ok(mut Guard) = self.entries.lock() {
-			Guard.insert(Handle, (provider_type.to_string(), selector.to_string()));
+			Guard.insert(
+				Handle,
+				(provider_type.to_string(), selector.to_string()),
+			);
 		}
 
 		Handle
@@ -39,5 +43,7 @@ impl ProviderStore {
 	}
 
 	/// Returns the number of active registrations.
-	pub fn len(&self) -> usize { self.entries.lock().map(|G| G.len()).unwrap_or(0) }
+	pub fn len(&self) -> usize {
+		self.entries.lock().map(|G| G.len()).unwrap_or(0)
+	}
 }

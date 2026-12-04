@@ -40,7 +40,11 @@ mod websocket {
 	}
 
 	impl std::fmt::Debug for MistTransport {
-		fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		fn fmt(
+			&self,
+
+			Formatter:&mut std::fmt::Formatter<'_>,
+		) -> std::fmt::Result {
 			Formatter
 				.debug_struct("MistTransport")
 				.field("Address", &self.Address)
@@ -57,17 +61,24 @@ mod websocket {
 		}
 
 		/// Returns the stored client if connected, else `None`.
-		async fn GetClient(&self) -> Option<Arc<Mist::WebSocket::Client>> { self.Client.lock().await.clone() }
+		async fn GetClient(&self) -> Option<Arc<Mist::WebSocket::Client>> {
+			self.Client.lock().await.clone()
+		}
 
 		/// Opens a fresh Mist client to `Address`, attaching the
 		/// per-spawn shared secret from `MountainWebSocketSecret`
 		/// (inherited from Mountain's environment) when present.
 		async fn Dial(&self) -> anyhow::Result<Arc<Mist::WebSocket::Client>> {
-			match std::env::var("MountainWebSocketSecret")
-				.ok()
-				.and_then(|Hex| Mist::WebSocket::SharedSecret::from_hex(&Hex).ok())
-			{
-				Some(Secret) => Mist::WebSocket::Client::ConnectWithSecret(&self.Address, &Secret).await,
+			match std::env::var("MountainWebSocketSecret").ok().and_then(
+				|Hex| Mist::WebSocket::SharedSecret::from_hex(&Hex).ok(),
+			) {
+				Some(Secret) => {
+					Mist::WebSocket::Client::ConnectWithSecret(
+						&self.Address,
+						&Secret,
+					)
+					.await
+				},
 
 				None => Mist::WebSocket::Client::connect(&self.Address).await,
 			}
@@ -76,13 +87,16 @@ mod websocket {
 		/// Reconnects with exponential backoff (100/200/400/1000/2000 ms,
 		/// 5 attempts), storing and returning the fresh client. Propagates
 		/// the last connect error once the attempts are exhausted.
-		async fn Reconnect(&self) -> Result<Arc<Mist::WebSocket::Client>, MistTransportError> {
+		async fn Reconnect(
+			&self,
+		) -> Result<Arc<Mist::WebSocket::Client>, MistTransportError> {
 			const BackoffMilliseconds:[u64; 5] = [100, 200, 400, 1000, 2000];
 
 			let mut LastError:Option<anyhow::Error> = None;
 
 			for Delay in BackoffMilliseconds {
-				tokio::time::sleep(std::time::Duration::from_millis(Delay)).await;
+				tokio::time::sleep(std::time::Duration::from_millis(Delay))
+					.await;
 
 				match self.Dial().await {
 					Ok(Client) => {
@@ -95,17 +109,22 @@ mod websocket {
 				}
 			}
 
-			Err(MistTransportError::ConnectionFailed(
-				LastError.unwrap_or_else(|| anyhow::anyhow!("reconnect attempts exhausted")),
-			))
+			Err(MistTransportError::ConnectionFailed(LastError.unwrap_or_else(
+				|| anyhow::anyhow!("reconnect attempts exhausted"),
+			)))
 		}
 
 		/// Returns the live client, transparently reconnecting when the
 		/// stored one has dropped its connection. A `None` slot means
 		/// `connect()` was never called (or `close()` was) - that stays
 		/// a hard `NotConnected` error rather than an implicit dial.
-		async fn LiveClient(&self) -> Result<Arc<Mist::WebSocket::Client>, MistTransportError> {
-			let Client = self.GetClient().await.ok_or(MistTransportError::NotConnected)?;
+		async fn LiveClient(
+			&self,
+		) -> Result<Arc<Mist::WebSocket::Client>, MistTransportError> {
+			let Client = self
+				.GetClient()
+				.await
+				.ok_or(MistTransportError::NotConnected)?;
 
 			if Client.is_closed() { self.Reconnect().await } else { Ok(Client) }
 		}
@@ -114,7 +133,9 @@ mod websocket {
 	/// Returns `true` when a Mist invoke/notify error string indicates a
 	/// dropped connection (as opposed to a server-side handler error).
 	fn IsDisconnect(Error:&str) -> bool {
-		Error.contains("connection closed") || Error.contains("send failed") || Error.contains("request cancelled")
+		Error.contains("connection closed")
+			|| Error.contains("send failed")
+			|| Error.contains("request cancelled")
 	}
 
 	/// Transport error type for MistTransport.
@@ -138,7 +159,10 @@ mod websocket {
 		type Error = MistTransportError;
 
 		async fn connect(&self) -> Result<(), Self::Error> {
-			let Client = self.Dial().await.map_err(MistTransportError::ConnectionFailed)?;
+			let Client = self
+				.Dial()
+				.await
+				.map_err(MistTransportError::ConnectionFailed)?;
 
 			*self.Client.lock().await = Some(Client);
 
@@ -148,9 +172,14 @@ mod websocket {
 		async fn send(&self, Request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 			let Msg:serde_json::Value = serde_json::from_slice(Request)?;
 
-			let Method = Msg.get("method").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let Method = Msg
+				.get("method")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let Params = Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
+			let Params =
+				Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 
@@ -160,21 +189,35 @@ mod websocket {
 				Err(Error) if IsDisconnect(&Error) => {
 					let Fresh = self.Reconnect().await?;
 
-					Fresh.invoke(&Method, Params).await.map_err(MistTransportError::RequestFailed)?
+					Fresh
+						.invoke(&Method, Params)
+						.await
+						.map_err(MistTransportError::RequestFailed)?
 				},
 
-				Err(Error) => return Err(MistTransportError::RequestFailed(Error)),
+				Err(Error) => {
+					return Err(MistTransportError::RequestFailed(Error));
+				},
 			};
 
 			Ok(serde_json::to_vec(&Result)?)
 		}
 
-		async fn send_no_response(&self, Data:&[u8]) -> Result<(), Self::Error> {
+		async fn send_no_response(
+			&self,
+
+			Data:&[u8],
+		) -> Result<(), Self::Error> {
 			let Msg:serde_json::Value = serde_json::from_slice(Data)?;
 
-			let Method = Msg.get("method").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let Method = Msg
+				.get("method")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let Params = Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
+			let Params =
+				Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 
@@ -184,7 +227,10 @@ mod websocket {
 				Err(Error) if IsDisconnect(&Error) => {
 					let Fresh = self.Reconnect().await?;
 
-					Fresh.notify(&Method, Params).await.map_err(MistTransportError::RequestFailed)
+					Fresh
+						.notify(&Method, Params)
+						.await
+						.map_err(MistTransportError::RequestFailed)
 				},
 
 				Err(Error) => Err(MistTransportError::RequestFailed(Error)),

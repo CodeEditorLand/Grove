@@ -47,7 +47,12 @@ use tokio::sync::RwLock;
 use tonic::transport::Channel;
 
 use crate::{
-	Protocol::SpineActionClient::{ConnectionStatus, HostInfo, SpineConfig, calculate_backoff},
+	Protocol::SpineActionClient::{
+		ConnectionStatus,
+		HostInfo,
+		SpineConfig,
+		calculate_backoff,
+	},
 	api::vscode::APIBridge,
 	dev_log,
 	vine::generated::vine::{
@@ -122,7 +127,11 @@ impl SpineActionClient {
 	///  ☀️ 🟡 MOUNTAIN_GROVE_WASM
 
 	pub async fn connect(&mut self) -> Result<()> {
-		dev_log!("grpc", "Connecting to Mountain at: {}", self.config.mountain_url);
+		dev_log!(
+			"grpc",
+			"Connecting to Mountain at: {}",
+			self.config.mountain_url
+		);
 
 		// Create gRPC channel
 		let channel = Channel::from_static(self.config.mountain_url.as_str())
@@ -181,9 +190,15 @@ impl SpineActionClient {
 		// Build registration request
 		let mut capabilities = HashMap::new();
 
-		capabilities.insert("wasm_enabled".to_string(), self.config.capabilities.wasm_enabled.to_string());
+		capabilities.insert(
+			"wasm_enabled".to_string(),
+			self.config.capabilities.wasm_enabled.to_string(),
+		);
 
-		capabilities.insert("rhai_enabled".to_string(), self.config.capabilities.rhai_enabled.to_string());
+		capabilities.insert(
+			"rhai_enabled".to_string(),
+			self.config.capabilities.rhai_enabled.to_string(),
+		);
 
 		capabilities.insert(
 			"native_bridge_enabled".to_string(),
@@ -200,29 +215,50 @@ impl SpineActionClient {
 			self.config.capabilities.max_rhai_scripts.to_string(),
 		);
 
-		capabilities.insert("supports_terminals".to_string(), "false".to_string());
+		capabilities
+			.insert("supports_terminals".to_string(), "false".to_string());
 
-		capabilities.insert("supports_processes".to_string(), "false".to_string());
+		capabilities
+			.insert("supports_processes".to_string(), "false".to_string());
 
 		capabilities.insert("supports_debug".to_string(), "false".to_string());
 
 		capabilities.insert("supports_scm".to_string(), "false".to_string());
 
-		capabilities.insert("supports_webviews".to_string(), "true".to_string());
+		capabilities
+			.insert("supports_webviews".to_string(), "true".to_string());
 
 		let metadata = crate::vine::generated::vine::HostMetadata {
 			version:env!("CARGO_PKG_VERSION").to_string(),
 
-			build_hash:option_env!("BUILD_HASH").unwrap_or("unknown").to_string(),
+			build_hash:option_env!("BUILD_HASH")
+				.unwrap_or("unknown")
+				.to_string(),
 
-			supported_extensions:self.config.capabilities.supported_extensions.clone(),
+			supported_extensions:self
+				.config
+				.capabilities
+				.supported_extensions
+				.clone(),
 
 			max_memory_mb:self.config.capabilities.wasm_memory_limit_mb,
 
 			enabled_features:vec![
-				if cfg!(feature = "wasm") { "wasm".to_string() } else { String::new() },
-				if cfg!(feature = "rhai") { "rhai".to_string() } else { String::new() },
-				if cfg!(feature = "bridge") { "bridge".to_string() } else { String::new() },
+				if cfg!(feature = "wasm") {
+					"wasm".to_string()
+				} else {
+					String::new()
+				},
+				if cfg!(feature = "rhai") {
+					"rhai".to_string()
+				} else {
+					String::new()
+				},
+				if cfg!(feature = "bridge") {
+					"bridge".to_string()
+				} else {
+					String::new()
+				},
 			]
 			.into_iter()
 			.filter(|s| !s.is_empty())
@@ -246,7 +282,11 @@ impl SpineActionClient {
 			.context("Failed to register Grove host")?
 			.into_inner();
 
-		dev_log!("grove", "Grove host registered: {}", response.host_registry_id);
+		dev_log!(
+			"grove",
+			"Grove host registered: {}",
+			response.host_registry_id
+		);
 
 		let host_info = HostInfo {
 			host_id:self.host_id.clone(),
@@ -273,7 +313,11 @@ impl SpineActionClient {
 	///
 	///  ☀️ 🟡 MOUNTAIN_GROVE_WASM
 
-	pub async fn send_echo_action(&self, action:EchoAction) -> Result<EchoActionResponse> {
+	pub async fn send_echo_action(
+		&self,
+
+		action:EchoAction,
+	) -> Result<EchoActionResponse> {
 		let client = self
 			.echo_client
 			.as_ref()
@@ -354,7 +398,15 @@ impl SpineActionClient {
 	/// Send event via EchoAction
 	///
 	///  ☀️ 🟡 MOUNTAIN_GROVE_WASM
-	pub async fn send_event(&self, event_name:&str, payload:Vec<u8>, metadata:HashMap<String, String>) -> Result<()> {
+	pub async fn send_event(
+		&self,
+
+		event_name:&str,
+
+		payload:Vec<u8>,
+
+		metadata:HashMap<String, String>,
+	) -> Result<()> {
 		let mut headers = vec![
 			("event_name".to_string(), event_name.to_string()),
 			("host_type".to_string(), "grove".to_string()),
@@ -400,7 +452,10 @@ impl SpineActionClient {
 
 		tokio::spawn(async move {
 			loop {
-				tokio::time::sleep(tokio::time::Duration::from_secs(interval_sec)).await;
+				tokio::time::sleep(tokio::time::Duration::from_secs(
+					interval_sec,
+				))
+				.await;
 
 				if *connected.read().await {
 					*last_heartbeat.write().await = Utc::now();
@@ -447,7 +502,10 @@ impl SpineActionClient {
 		// For now, we log that the listener is ready for future implementation
 		dev_log!("grove", "[SpineConnection] EchoAction listener initialized");
 
-		dev_log!("grove", "[SpineConnection] Waiting for EchoAction protocol implementation");
+		dev_log!(
+			"grove",
+			"[SpineConnection] Waiting for EchoAction protocol implementation"
+		);
 
 		Ok(())
 	}
@@ -476,12 +534,16 @@ impl SpineActionClient {
 	/// Set WASM runtime
 	///
 	///  ☀️ 🟡 MOUNTAIN_GROVE_WASM
-	pub fn set_wasm_runtime(&mut self, runtime:Arc<WASMRuntime>) { self.wasm_runtime = Some(runtime); }
+	pub fn set_wasm_runtime(&mut self, runtime:Arc<WASMRuntime>) {
+		self.wasm_runtime = Some(runtime);
+	}
 
 	/// Set API Bridge
 	///
 	///  ☀️ 🟡 MOUNTAIN_GROVE_WASM
-	pub fn set_api_bridge(&mut self, bridge:Arc<APIBridge>) { self.api_bridge = Some(bridge); }
+	pub fn set_api_bridge(&mut self, bridge:Arc<APIBridge>) {
+		self.api_bridge = Some(bridge);
+	}
 
 	/// Attempt to reconnect
 	///

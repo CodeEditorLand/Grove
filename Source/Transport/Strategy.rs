@@ -9,7 +9,11 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
-use crate::Transport::{IPCTransport::IPCTransport, WASMTransport::WASMTransportImpl, gRPCTransport::gRPCTransport};
+use crate::Transport::{
+	IPCTransport::IPCTransport,
+	WASMTransport::WASMTransportImpl,
+	gRPCTransport::gRPCTransport,
+};
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::MistTransport;
 
@@ -154,10 +158,9 @@ impl Transport {
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				transport
-					.connect()
-					.await
-					.map_err(|e| anyhow::anyhow!("WebSocket connect error: {}", e))
+				transport.connect().await.map_err(|e| {
+					anyhow::anyhow!("WebSocket connect error: {}", e)
+				})
 			},
 		}
 	}
@@ -233,18 +236,32 @@ impl Transport {
 	/// Close the transport
 	pub async fn close(&self) -> anyhow::Result<()> {
 		match self {
-			Self::gRPC(transport) => transport.close().await.map_err(|e| anyhow::anyhow!("gRPC close error: {}", e)),
-
-			Self::IPC(transport) => transport.close().await.map_err(|e| anyhow::anyhow!("IPC close error: {}", e)),
-
-			Self::WASM(transport) => transport.close().await.map_err(|e| anyhow::anyhow!("WASM close error: {}", e)),
-
-			#[cfg(feature = "websocket")]
-			Self::WebSocket(transport) => {
+			Self::gRPC(transport) => {
 				transport
 					.close()
 					.await
-					.map_err(|e| anyhow::anyhow!("WebSocket close error: {}", e))
+					.map_err(|e| anyhow::anyhow!("gRPC close error: {}", e))
+			},
+
+			Self::IPC(transport) => {
+				transport
+					.close()
+					.await
+					.map_err(|e| anyhow::anyhow!("IPC close error: {}", e))
+			},
+
+			Self::WASM(transport) => {
+				transport
+					.close()
+					.await
+					.map_err(|e| anyhow::anyhow!("WASM close error: {}", e))
+			},
+
+			#[cfg(feature = "websocket")]
+			Self::WebSocket(transport) => {
+				transport.close().await.map_err(|e| {
+					anyhow::anyhow!("WebSocket close error: {}", e)
+				})
 			},
 		}
 	}
@@ -293,16 +310,17 @@ impl Transport {
 
 impl Default for Transport {
 	fn default() -> Self {
-		Self::gRPC(
-			gRPCTransport::New("127.0.0.1:50050").unwrap_or_else(|_| {
-				gRPCTransport::New("0.0.0.0:50050").expect("Failed to create default gRPC transport")
-			}),
-		)
+		Self::gRPC(gRPCTransport::New("127.0.0.1:50050").unwrap_or_else(|_| {
+			gRPCTransport::New("0.0.0.0:50050")
+				.expect("Failed to create default gRPC transport")
+		}))
 	}
 }
 
 impl fmt::Display for Transport {
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "Transport({})", self.transport_type()) }
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "Transport({})", self.transport_type())
+	}
 }
 
 /// Transport message wrapper
@@ -352,7 +370,9 @@ impl TransportMessage {
 
 	/// Serialize the message to bytes
 	pub fn to_bytes(&self) -> anyhow::Result<Bytes> {
-		serde_json::to_vec(self).map(Bytes::from).map_err(|e| anyhow::anyhow!("{}", e))
+		serde_json::to_vec(self)
+			.map(Bytes::from)
+			.map_err(|e| anyhow::anyhow!("{}", e))
 	}
 
 	/// Deserialize message from bytes
@@ -395,7 +415,9 @@ impl TransportStats {
 
 		// Update average latency
 		if self.messages_sent > 0 {
-			self.avg_latency_us = (self.avg_latency_us * (self.messages_sent - 1) + latency_us) / self.messages_sent;
+			self.avg_latency_us =
+				(self.avg_latency_us * (self.messages_sent - 1) + latency_us)
+					/ self.messages_sent;
 		}
 	}
 
@@ -426,11 +448,17 @@ mod tests {
 
 	#[test]
 	fn test_transport_type_from_str() {
-		assert_eq!("grpc".parse::<TransportType>().unwrap(), TransportType::gRPC);
+		assert_eq!(
+			"grpc".parse::<TransportType>().unwrap(),
+			TransportType::gRPC
+		);
 
 		assert_eq!("ipc".parse::<TransportType>().unwrap(), TransportType::IPC);
 
-		assert_eq!("wasm".parse::<TransportType>().unwrap(), TransportType::WASM);
+		assert_eq!(
+			"wasm".parse::<TransportType>().unwrap(),
+			TransportType::WASM
+		);
 
 		assert!("unknown".parse::<TransportType>().is_err());
 	}

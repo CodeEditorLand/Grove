@@ -30,9 +30,13 @@ impl RuntimeBuild {
 
 		// The supplied runtime is the live one: it carries the limits the CLI
 		// asked for (memory_limit_mb, max_execution_time_ms, enable_wasi).
-		let host = ExtensionHostImpl::with_runtime(transport, wasm_runtime, host_config)
-			.await
-			.context("Failed to build extension host")?;
+		let host = ExtensionHostImpl::with_runtime(
+			transport,
+			wasm_runtime,
+			host_config,
+		)
+		.await
+		.context("Failed to build extension host")?;
 
 		dev_log!("grove", "Extension host built successfully");
 
@@ -51,7 +55,8 @@ impl RuntimeBuild {
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building Grove extension host with defaults");
 
-		let wasm_config = WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
+		let wasm_config =
+			WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
 
 		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
 
@@ -61,10 +66,14 @@ impl RuntimeBuild {
 	}
 
 	/// Build a minimal extension host for testing
-	pub async fn build_minimal_host(transport:Transport) -> Result<ExtensionHostImpl> {
+	pub async fn build_minimal_host(
+		transport:Transport,
+	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building minimal extension host");
 
-		let host_config = HostConfig::default().with_max_extensions(10).with_lazy_activation(true);
+		let host_config = HostConfig::default()
+			.with_max_extensions(10)
+			.with_lazy_activation(true);
 
 		let wasm_config = WASMConfig::new(64, 10000, false);
 
@@ -79,8 +88,9 @@ impl RuntimeBuild {
 			return Err(anyhow::anyhow!("max_extensions must be at least 1"));
 		}
 
-		// The execution bound is no longer a HostConfig field: it lives in WASMConfig::max_execution_time_ms and is
-		// enforced by the WASM runtime, not by the host.
+		// The execution bound is no longer a HostConfig field: it lives in
+		// WASMConfig::max_execution_time_ms and is enforced by the WASM
+		// runtime, not by the host.
 
 		Ok(())
 	}

@@ -37,9 +37,9 @@ pub struct gRPCTransport {
 	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic, and
-	/// the false `NotConnected` that a non-blocking `try_read` would report
-	/// under contention.
+	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// and the false `NotConnected` that a non-blocking `try_read` would
+	/// report under contention.
 	Connected:Arc<AtomicBool>,
 
 	/// Transport statistics.
@@ -59,7 +59,11 @@ impl gRPCTransport {
 	}
 
 	/// Creates a new gRPC transport with custom configuration.
-	pub fn WithConfiguration(Address:&str, Configuration:TransportConfig) -> anyhow::Result<Self> {
+	pub fn WithConfiguration(
+		Address:&str,
+
+		Configuration:TransportConfig,
+	) -> anyhow::Result<Self> {
 		Ok(Self {
 			Endpoint:Address.to_string(),
 			Channel:Arc::new(RwLock::new(None)),
@@ -83,7 +87,9 @@ impl gRPCTransport {
 	}
 
 	/// Returns a snapshot of transport statistics.
-	pub async fn Statistics(&self) -> TransportStats { self.Statistics.read().await.clone() }
+	pub async fn Statistics(&self) -> TransportStats {
+		self.Statistics.read().await.clone()
+	}
 
 	/// Builds an endpoint from the address string.
 	fn BuildEndpoint(&self) -> anyhow::Result<Endpoint> {
@@ -163,6 +169,7 @@ impl TransportStrategy for gRPCTransport {
 
 		*self.Channel.write().await = None;
 		self.Connected.store(false, Ordering::Relaxed);
+
 		dev_log!("grpc", "gRPC connection closed: {}", self.Endpoint);
 
 		Ok(())
@@ -202,11 +209,15 @@ pub enum gRPCTransportError {
 }
 
 impl From<tonic::transport::Error> for gRPCTransportError {
-	fn from(Error:tonic::transport::Error) -> Self { gRPCTransportError::ConnectionFailed(Error.to_string()) }
+	fn from(Error:tonic::transport::Error) -> Self {
+		gRPCTransportError::ConnectionFailed(Error.to_string())
+	}
 }
 
 impl From<tonic::Status> for gRPCTransportError {
-	fn from(Status:tonic::Status) -> Self { gRPCTransportError::Error(Status.to_string()) }
+	fn from(Status:tonic::Status) -> Self {
+		gRPCTransportError::Error(Status.to_string())
+	}
 }
 
 #[cfg(test)]

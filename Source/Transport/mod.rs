@@ -76,7 +76,9 @@ pub struct TransportConfig {
 impl Default for TransportConfig {
 	fn default() -> Self {
 		Self {
-			ConnectionTimeout:Duration::from_millis(DEFAULT_CONNECTION_TIMEOUT_MS),
+			ConnectionTimeout:Duration::from_millis(
+				DEFAULT_CONNECTION_TIMEOUT_MS,
+			),
 
 			RequestTimeout:Duration::from_millis(DEFAULT_REQUEST_TIMEOUT_MS),
 
@@ -132,7 +134,9 @@ impl TransportConfig {
 }
 
 /// Creates the default transport (gRPC to localhost).
-pub fn CreateDefaultTransport() -> Strategy::Transport { Strategy::Transport::default() }
+pub fn CreateDefaultTransport() -> Strategy::Transport {
+	Strategy::Transport::default()
+}
 
 /// Creates a gRPC transport connecting to the given address.
 pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
@@ -150,7 +154,9 @@ pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
 /// connected with `.connect().await` before use.
 #[cfg(feature = "websocket")]
 pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::WebSocket(MistTransport::MistTransport::New(Address)))
+	Ok(Strategy::Transport::WebSocket(MistTransport::MistTransport::New(
+		Address,
+	)))
 }
 
 /// Creates a WASM transport with the given configuration.
@@ -205,7 +211,9 @@ mod tests {
 		let TransportValue = CreateDefaultTransport();
 
 		match TransportValue {
-			Strategy::Transport::gRPC(_) | Strategy::Transport::IPC(_) | Strategy::Transport::WASM(_) => {},
+			Strategy::Transport::gRPC(_)
+			| Strategy::Transport::IPC(_)
+			| Strategy::Transport::WASM(_) => {},
 		}
 	}
 }

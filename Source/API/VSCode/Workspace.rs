@@ -17,7 +17,9 @@ impl Workspace {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a Workspace wired to a Mountain transport.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self { Self { transport:Some(transport) } }
+	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+		Self { transport:Some(transport) }
+	}
 
 	/// Get workspace folders (sync).
 	///
@@ -27,7 +29,8 @@ impl Workspace {
 	pub fn workspace_folders(&self) -> Vec<WorkspaceFolder> {
 		dev_log!(
 			"workspace",
-			"[Workspace::workspace_folders] transport wired but called synchronously"
+			"[Workspace::workspace_folders] transport wired but called \
+			 synchronously"
 		);
 
 		Vec::new()
@@ -48,7 +51,10 @@ impl Workspace {
 		};
 
 		match t.send(&bytes).await {
-			Ok(response) => serde_json::from_slice::<Vec<WorkspaceFolder>>(&response).unwrap_or_default(),
+			Ok(response) => {
+				serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
+					.unwrap_or_default()
+			},
 
 			Err(e) => {
 				dev_log!("workspace", "[workspace_folders_async] error: {}", e);
@@ -59,9 +65,18 @@ impl Workspace {
 	}
 
 	/// Get workspace configuration
-	pub fn get_configuration(&self, section:Option<String>) -> WorkspaceConfiguration {
+	pub fn get_configuration(
+		&self,
+
+		section:Option<String>,
+	) -> WorkspaceConfiguration {
 		match &self.transport {
-			Some(t) => WorkspaceConfiguration::new_with_transport(section, Arc::clone(t)),
+			Some(t) => {
+				WorkspaceConfiguration::new_with_transport(
+					section,
+					Arc::clone(t),
+				)
+			},
 
 			None => WorkspaceConfiguration::new(section),
 		}

@@ -146,8 +146,18 @@ impl LifecycleManager {
 
 	/// Register an extension for lifecycle management
 
-	pub async fn register_extension(&self, extension_id:&str, initial_state:LifecycleState) -> Result<()> {
-		dev_log!("extensions", "Registering extension for lifecycle management: {}", extension_id);
+	pub async fn register_extension(
+		&self,
+
+		extension_id:&str,
+
+		initial_state:LifecycleState,
+	) -> Result<()> {
+		dev_log!(
+			"extensions",
+			"Registering extension for lifecycle management: {}",
+			extension_id
+		);
 
 		let mut handlers = self.handlers.write().await;
 
@@ -209,16 +219,27 @@ impl LifecycleManager {
 
 	/// Transition an extension to a new state
 
-	pub async fn transition(&self, extension_id:&str, event:LifecycleEvent) -> Result<LifecycleState> {
-		dev_log!("lifecycle", "Transitioning extension {} with event: {:?}", extension_id, event);
+	pub async fn transition(
+		&self,
+
+		extension_id:&str,
+
+		event:LifecycleEvent,
+	) -> Result<LifecycleState> {
+		dev_log!(
+			"lifecycle",
+			"Transitioning extension {} with event: {:?}",
+			extension_id,
+			event
+		);
 
 		let start = std::time::Instant::now();
 
 		// Get current state
-		let current_state = self
-			.get_state(extension_id)
-			.await
-			.ok_or_else(|| anyhow::anyhow!("Extension not found: {}", extension_id))?;
+		let current_state =
+			self.get_state(extension_id).await.ok_or_else(|| {
+				anyhow::anyhow!("Extension not found: {}", extension_id)
+			})?;
 
 		// Clone event for later use before moving it
 		let event_clone = event.clone();
@@ -228,8 +249,12 @@ impl LifecycleManager {
 
 		// Perform state transition (in real implementation, this would call
 		// extension)
-		self.perform_state_transition(extension_id, event_clone.clone(), new_state)
-			.await?;
+		self.perform_state_transition(
+			extension_id,
+			event_clone.clone(),
+			new_state,
+		)
+		.await?;
 
 		let elapsed_ms = start.elapsed().as_millis() as u64;
 
@@ -270,29 +295,48 @@ impl LifecycleManager {
 	}
 
 	/// Determine the next state based on current state and event
-	fn determine_next_state(&self, current_state:LifecycleState, event:LifecycleEvent) -> Result<LifecycleState> {
+	fn determine_next_state(
+		&self,
+
+		current_state:LifecycleState,
+
+		event:LifecycleEvent,
+	) -> Result<LifecycleState> {
 		match (current_state, event.clone()) {
-			(LifecycleState::Created, LifecycleEvent::Initialize) => Ok(LifecycleState::Initializing),
+			(LifecycleState::Created, LifecycleEvent::Initialize) => {
+				Ok(LifecycleState::Initializing)
+			},
 
-			(LifecycleState::Initializing, LifecycleEvent::Start) => Ok(LifecycleState::Running),
+			(LifecycleState::Initializing, LifecycleEvent::Start) => {
+				Ok(LifecycleState::Running)
+			},
 
-			(LifecycleState::Running, LifecycleEvent::Suspend) => Ok(LifecycleState::Suspending),
+			(LifecycleState::Running, LifecycleEvent::Suspend) => {
+				Ok(LifecycleState::Suspending)
+			},
 
 			(LifecycleState::Suspending, _) => Ok(LifecycleState::Suspended),
 
-			(LifecycleState::Suspended, LifecycleEvent::Resume) => Ok(LifecycleState::Running),
+			(LifecycleState::Suspended, LifecycleEvent::Resume) => {
+				Ok(LifecycleState::Running)
+			},
 
-			(LifecycleState::Running, LifecycleEvent::Stop) => Ok(LifecycleState::Stopping),
+			(LifecycleState::Running, LifecycleEvent::Stop) => {
+				Ok(LifecycleState::Stopping)
+			},
 
 			(LifecycleState::Stopping, _) => Ok(LifecycleState::Stopped),
 
-			(LifecycleState::Stopped | LifecycleState::Suspended, LifecycleEvent::Dispose) => {
-				Ok(LifecycleState::Disposing)
-			},
+			(
+				LifecycleState::Stopped | LifecycleState::Suspended,
+				LifecycleEvent::Dispose,
+			) => Ok(LifecycleState::Disposing),
 
 			(LifecycleState::Disposing, _) => Ok(LifecycleState::Disposed),
 
-			(LifecycleState::Running, LifecycleEvent::Reload) => Ok(LifecycleState::Running),
+			(LifecycleState::Running, LifecycleEvent::Reload) => {
+				Ok(LifecycleState::Running)
+			},
 
 			_ => {
 				Err(anyhow::anyhow!(
@@ -350,8 +394,19 @@ impl LifecycleManager {
 
 	/// Trigger a lifecycle event for an extension
 
-	pub async fn trigger_event(&self, extension_id:&str, event:LifecycleEvent) -> Result<()> {
-		dev_log!("lifecycle", "Triggering lifecycle event for {}: {:?}", extension_id, event);
+	pub async fn trigger_event(
+		&self,
+
+		extension_id:&str,
+
+		event:LifecycleEvent,
+	) -> Result<()> {
+		dev_log!(
+			"lifecycle",
+			"Triggering lifecycle event for {}: {:?}",
+			extension_id,
+			event
+		);
 
 		self.transition(extension_id, event).await?;
 
@@ -359,10 +414,16 @@ impl LifecycleManager {
 	}
 
 	/// Get event history
-	pub async fn get_event_history(&self) -> Vec<LifecycleEventRecord> { self.event_history.read().await.clone() }
+	pub async fn get_event_history(&self) -> Vec<LifecycleEventRecord> {
+		self.event_history.read().await.clone()
+	}
 
 	/// Get event history for a specific extension
-	pub async fn get_event_history_for_extension(&self, extension_id:&str) -> Vec<LifecycleEventRecord> {
+	pub async fn get_event_history_for_extension(
+		&self,
+
+		extension_id:&str,
+	) -> Vec<LifecycleEventRecord> {
 		self.event_history
 			.read()
 			.await
@@ -378,7 +439,11 @@ impl LifecycleManager {
 	}
 
 	/// Get extensions in a specific state
-	pub async fn get_extensions_in_state(&self, state:LifecycleState) -> Vec<String> {
+	pub async fn get_extensions_in_state(
+		&self,
+
+		state:LifecycleState,
+	) -> Vec<String> {
 		self.states
 			.read()
 			.await
@@ -421,31 +486,46 @@ mod tests {
 	async fn test_lifecycle_manager_registration() {
 		let manager = LifecycleManager::new();
 
-		let result = manager.register_extension("test.ext", LifecycleState::Created).await;
+		let result = manager
+			.register_extension("test.ext", LifecycleState::Created)
+			.await;
 
 		assert!(result.is_ok());
 
-		assert_eq!(manager.get_state("test.ext").await, Some(LifecycleState::Created));
+		assert_eq!(
+			manager.get_state("test.ext").await,
+			Some(LifecycleState::Created)
+		);
 	}
 
 	#[tokio::test]
 	async fn test_state_transitions() {
 		let manager = LifecycleManager::new();
 
-		manager.register_extension("test.ext", LifecycleState::Created).await.unwrap();
+		manager
+			.register_extension("test.ext", LifecycleState::Created)
+			.await
+			.unwrap();
 
 		// Initialize
-		let state = manager.transition("test.ext", LifecycleEvent::Initialize).await.unwrap();
+		let state = manager
+			.transition("test.ext", LifecycleEvent::Initialize)
+			.await
+			.unwrap();
 
 		assert_eq!(state, LifecycleState::Initializing);
 
 		// Start
-		let state = manager.transition("test.ext", LifecycleEvent::Start).await.unwrap();
+		let state = manager
+			.transition("test.ext", LifecycleEvent::Start)
+			.await
+			.unwrap();
 
 		assert_eq!(state, LifecycleState::Running);
 
 		// Stop
-		let state = manager.transition("test.ext", LifecycleEvent::Stop).await.unwrap();
+		let state =
+			manager.transition("test.ext", LifecycleEvent::Stop).await.unwrap();
 
 		assert_eq!(state, LifecycleState::Stopping);
 	}

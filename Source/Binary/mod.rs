@@ -72,7 +72,8 @@ mod tests {
 
 	#[test]
 	fn test_binary_config_builder() {
-		let config = BinaryConfig::default().with_verbose(true).with_debug(true);
+		let config =
+			BinaryConfig::default().with_verbose(true).with_debug(true);
 
 		assert!(config.verbose);
 

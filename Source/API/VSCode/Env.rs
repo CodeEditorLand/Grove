@@ -7,7 +7,9 @@ impl Env {
 	pub fn new() -> Self { Self }
 
 	/// Get environment variable
-	pub fn get_env_var(&self, name:String) -> Option<String> { std::env::var(name).ok() }
+	pub fn get_env_var(&self, name:String) -> Option<String> {
+		std::env::var(name).ok()
+	}
 
 	/// Check if running on a specific platform
 	pub fn is_windows(&self) -> bool { cfg!(windows) }
@@ -22,5 +24,7 @@ impl Env {
 	pub fn app_name(&self) -> String { "VS Code".to_string() }
 
 	/// Get the app root
-	pub fn app_root(&self) -> Option<String> { std::env::var("VSCODE_APP_ROOT").ok() }
+	pub fn app_root(&self) -> Option<String> {
+		std::env::var("VSCODE_APP_ROOT").ok()
+	}
 }

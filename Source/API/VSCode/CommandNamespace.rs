@@ -16,10 +16,18 @@ impl CommandNamespace {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a CommandNamespace wired to a Mountain transport.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self { Self { transport:Some(transport) } }
+	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+		Self { transport:Some(transport) }
+	}
 
 	/// Register a command
-	pub fn register_command(&self, command_id:String, _callback:CommandCallback) -> Result<Command, String> {
+	pub fn register_command(
+		&self,
+
+		command_id:String,
+
+		_callback:CommandCallback,
+	) -> Result<Command, String> {
 		Ok(Command { id:command_id.clone() })
 	}
 
@@ -33,7 +41,10 @@ impl CommandNamespace {
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
 		let Some(transport) = &self.transport else {
-			return Err(format!("No transport - cannot execute command: {}", command_id));
+			return Err(format!(
+				"No transport - cannot execute command: {}",
+				command_id
+			));
 		};
 
 		let payload = serde_json::to_vec(&serde_json::json!({
@@ -42,14 +53,22 @@ impl CommandNamespace {
 		}))
 		.map_err(|e| format!("serialise: {}", e))?;
 
-		let response = transport.send(&payload).await.map_err(|e| format!("transport: {}", e))?;
+		let response = transport
+			.send(&payload)
+			.await
+			.map_err(|e| format!("transport: {}", e))?;
 
-		serde_json::from_slice::<T>(&response).map_err(|e| format!("deserialise: {}", e))
+		serde_json::from_slice::<T>(&response)
+			.map_err(|e| format!("deserialise: {}", e))
 	}
 }
 
 /// Command callback type
-pub type CommandCallback = Box<dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String> + Send + Sync>;
+pub type CommandCallback = Box<
+	dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String>
+		+ Send
+		+ Sync,
+>;
 
 /// Command representation
 #[derive(Debug, Clone)]

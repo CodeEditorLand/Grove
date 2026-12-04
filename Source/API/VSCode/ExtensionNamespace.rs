@@ -13,7 +13,9 @@ impl ExtensionNamespace {
 	pub fn all(&self) -> Vec<Extension> { Vec::new() }
 
 	/// Get an extension by id
-	pub fn get_extension(&self, _extension_id:String) -> Option<Extension> { None }
+	pub fn get_extension(&self, _extension_id:String) -> Option<Extension> {
+		None
+	}
 }
 
 /// Extension representation

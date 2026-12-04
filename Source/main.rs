@@ -132,24 +132,51 @@ async fn main() -> Result<()> {
 
 	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP). No-op
 	// in release builds and when `Capture=false`.
-	CommonLibrary::Telemetry::Initialize::Fn(CommonLibrary::Telemetry::Tier::Tier::Grove).await;
+	CommonLibrary::Telemetry::Initialize::Fn(
+		CommonLibrary::Telemetry::Tier::Tier::Grove,
+	)
+	.await;
 
 	// Initialize logging
 	init_logging(cli.verbose, &cli.log_format)?;
 
 	// Start based on mode
 	match cli.mode {
-		Mode::Standalone { extension, transport, grpc_address, wasi, memory_limit_mb, max_execution_time_ms } => {
-			run_standalone(extension, transport, grpc_address, wasi, memory_limit_mb, max_execution_time_ms).await
+		Mode::Standalone {
+			extension,
+
+			transport,
+
+			grpc_address,
+
+			wasi,
+
+			memory_limit_mb,
+
+			max_execution_time_ms,
+		} => {
+			run_standalone(
+				extension,
+				transport,
+				grpc_address,
+				wasi,
+				memory_limit_mb,
+				max_execution_time_ms,
+			)
+			.await
 		},
 
 		Mode::Service { mountain_address, service_name, auto_reconnect } => {
 			run_service(mountain_address, service_name, auto_reconnect).await
 		},
 
-		Mode::Validate { manifest_path, detailed } => run_validation(manifest_path, detailed).await,
+		Mode::Validate { manifest_path, detailed } => {
+			run_validation(manifest_path, detailed).await
+		},
 
-		Mode::Build { source, output, opt_level, target } => run_build(source, output, opt_level, target).await,
+		Mode::Build { source, output, opt_level, target } => {
+			run_build(source, output, opt_level, target).await
+		},
 
 		Mode::List { detailed } => run_list(detailed).await,
 	}
@@ -193,18 +220,29 @@ async fn run_standalone(
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
 
-		"wasm" => TransportEnum::WASM(
-			WASMTransportImpl::new(wasi, memory_limit_mb, max_execution_time_ms).await?,
-		),
+		"wasm" => {
+			TransportEnum::WASM(
+				WASMTransportImpl::new(
+					wasi,
+					memory_limit_mb,
+					max_execution_time_ms,
+				)
+				.await?,
+			)
+		},
 
 		_ => TransportEnum::default(),
 	};
 
 	dev_log!("transport", "Using transport: {:?}", transport_type);
 
-	let host =
-		RuntimeBuild::RuntimeBuild::build_host_with_defaults(transport, wasi, memory_limit_mb, max_execution_time_ms)
-			.await?;
+	let host = RuntimeBuild::RuntimeBuild::build_host_with_defaults(
+		transport,
+		wasi,
+		memory_limit_mb,
+		max_execution_time_ms,
+	)
+	.await?;
 
 	if let Some(path) = extension {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
@@ -215,7 +253,11 @@ async fn run_standalone(
 			e
 		})?;
 
-		dev_log!("extensions", "Extension loaded successfully with ID: {}", ext_id);
+		dev_log!(
+			"extensions",
+			"Extension loaded successfully with ID: {}",
+			ext_id
+		);
 
 		host.activate(&ext_id).await?;
 
@@ -230,7 +272,13 @@ async fn run_standalone(
 }
 
 /// Run Grove as a service connected to Mountain
-async fn run_service(mountain_address:String, service_name:Option<String>, auto_reconnect:bool) -> Result<()> {
+async fn run_service(
+	mountain_address:String,
+
+	service_name:Option<String>,
+
+	auto_reconnect:bool,
+) -> Result<()> {
 	dev_log!("grove", "Starting Grove as service...");
 
 	let name = service_name.unwrap_or_else(|| "grove-host".to_string());
@@ -240,7 +288,12 @@ async fn run_service(mountain_address:String, service_name:Option<String>, auto_
 	dev_log!("grove", "Mountain address: {}", mountain_address);
 
 	// Register with Mountain
-	ServiceRegister::ServiceRegister::register_with_mountain(&name, &mountain_address, auto_reconnect).await?;
+	ServiceRegister::ServiceRegister::register_with_mountain(
+		&name,
+		&mountain_address,
+		auto_reconnect,
+	)
+	.await?;
 
 	keep_running().await;
 
@@ -249,9 +302,14 @@ async fn run_service(mountain_address:String, service_name:Option<String>, auto_
 
 /// Validate an extension manifest
 async fn run_validation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
-	dev_log!("extensions", "Validating extension manifest: {:?}", manifest_path);
+	dev_log!(
+		"extensions",
+		"Validating extension manifest: {:?}",
+		manifest_path
+	);
 
-	let result:ValidationResult = Entry::validate_extension(&manifest_path, detailed).await?;
+	let result:ValidationResult =
+		Entry::validate_extension(&manifest_path, detailed).await?;
 
 	if result.is_valid {
 		dev_log!("extensions", "Extension manifest is valid");
@@ -269,14 +327,23 @@ async fn run_validation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
 }
 
 /// Build a WASM module from Rust source
-async fn run_build(source:PathBuf, output:PathBuf, opt_level:String, target:Option<String>) -> Result<()> {
+async fn run_build(
+	source:PathBuf,
+
+	output:PathBuf,
+
+	opt_level:String,
+
+	target:Option<String>,
+) -> Result<()> {
 	dev_log!("wasm", "Building WASM module from: {:?}", source);
 
 	dev_log!("wasm", "Output path: {:?}", output);
 
 	dev_log!("wasm", "Optimization level: {}", opt_level);
 
-	let result:BuildResult = Entry::build_wasm_module(source, output, opt_level, target).await?;
+	let result:BuildResult =
+		Entry::build_wasm_module(source, output, opt_level, target).await?;
 
 	if result.success() {
 		dev_log!("wasm", "WASM module built successfully");
@@ -293,7 +360,8 @@ async fn run_build(source:PathBuf, output:PathBuf, opt_level:String, target:Opti
 async fn run_list(detailed:bool) -> Result<()> {
 	dev_log!("extensions", "Listing extensions...");
 
-	let extensions:Vec<ExtensionInfo> = Entry::list_extensions(detailed).await?;
+	let extensions:Vec<ExtensionInfo> =
+		Entry::list_extensions(detailed).await?;
 
 	if extensions.is_empty() {
 		dev_log!("extensions", "No extensions loaded");
@@ -328,7 +396,14 @@ mod tests {
 
 	#[test]
 	fn test_cli_parsing() {
-		let cli = Cli::try_parse_from(["grove", "standalone", "--extension", "/tmp/ext", "--transport", "wasm"]);
+		let cli = Cli::try_parse_from([
+			"grove",
+			"standalone",
+			"--extension",
+			"/tmp/ext",
+			"--transport",
+			"wasm",
+		]);
 
 		assert!(cli.is_ok());
 	}

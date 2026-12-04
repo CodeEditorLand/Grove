@@ -78,7 +78,9 @@ pub struct HeartbeatConfig {
 
 /// Heartbeat configuration for connection monitoring
 impl Default for HeartbeatConfig {
-	fn default() -> Self { Self { interval_seconds:30, max_missed:3, enabled:true } }
+	fn default() -> Self {
+		Self { interval_seconds:30, max_missed:3, enabled:true }
+	}
 }
 
 /// Connection metrics for monitoring
@@ -191,7 +193,13 @@ impl SpineConnectionImpl {
 	///
 	/// * `method` - The method name to call
 	/// * `payload` - The request payload
-	pub async fn SendRequest(&self, method:&str, _payload:Vec<u8>) -> Result<Vec<u8>> {
+	pub async fn SendRequest(
+		&self,
+
+		method:&str,
+
+		_payload:Vec<u8>,
+	) -> Result<Vec<u8>> {
 		if self.GetState().await != ConnectionState::Connected {
 			return Err(anyhow::anyhow!("Not connected to Spine"));
 		}
@@ -208,10 +216,14 @@ impl SpineConnectionImpl {
 	}
 
 	/// Get the connection metrics
-	pub async fn GetMetrics(&self) -> ConnectionMetrics { self.metrics.read().await.clone() }
+	pub async fn GetMetrics(&self) -> ConnectionMetrics {
+		self.metrics.read().await.clone()
+	}
 
 	/// Set the heartbeat configuration
-	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) { self.heartbeat_config = config; }
+	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
+		self.heartbeat_config = config;
+	}
 }
 
 #[cfg(feature = "grove_echo")]
@@ -238,15 +250,18 @@ impl SpineConnectionImpl {
 		Ok(())
 	}
 
-	pub async fn SendEchoAction(&self, action:EchoAction) -> Result<EchoActionResponse> {
+	pub async fn SendEchoAction(
+		&self,
+
+		action:EchoAction,
+	) -> Result<EchoActionResponse> {
 		if self.GetState().await != ConnectionState::Connected {
 			return Err(anyhow::anyhow!("Not connected to Spine"));
 		}
 
-		let client = self
-			.echo_client
-			.as_ref()
-			.ok_or_else(|| anyhow::anyhow!("EchoAction client not connected"))?;
+		let client = self.echo_client.as_ref().ok_or_else(|| {
+			anyhow::anyhow!("EchoAction client not connected")
+		})?;
 
 		let response = client
 			.send_echo_action(action)
@@ -359,7 +374,10 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_spine_connection_creation() {
-		let config = ProtocolConfig { mountain_endpoint:"http://127.0.0.1:50051".to_string(), ..Default::default() };
+		let config = ProtocolConfig {
+			mountain_endpoint:"http://127.0.0.1:50051".to_string(),
+			..Default::default()
+		};
 
 		let connection = SpineConnectionImpl::new(config);
 

@@ -52,7 +52,7 @@
 //! # Quick Start
 //!
 //! ```rust,no_run
-//! use Grove::{init, Struct};
+//! use Grove::{Struct, init};
 //!
 //! fn main() -> anyhow::Result<()> {
 //! 	init()?;
@@ -110,14 +110,21 @@ pub struct Struct {
 	/// Library version string.
 	pub version:&'static str,
 
-	/// Build timestamp (embedded at compile time via `VERGEN_BUILD_TIMESTAMP`).
+	/// Build timestamp (embedded at compile time via
+	/// `VERGEN_BUILD_TIMESTAMP`).
 	#[allow(dead_code)]
 	build_timestamp:String,
 }
 
 impl Struct {
 	/// Creates a new `Struct` with the current build information.
-	pub fn new() -> Self { Self { version:VERSION, build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string() } }
+	pub fn new() -> Self {
+		Self {
+			version:VERSION,
+
+			build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string(),
+		}
+	}
 
 	/// Returns the Grove library version string.
 	pub fn version(&self) -> &'static str { self.version }

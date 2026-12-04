@@ -50,9 +50,12 @@ _"An extension can only touch what you explicitly grant. The sandbox is enforced
 by the hardware, not a policy."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Grove/blob/Current/LICENSE)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Edition](https://img.shields.io/badge/Edition-2024-orange.svg)](https://www.rust-lang.org/)
-[![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-blue.svg)](https://webassembly.org/) [![WASMtime Version](https://img.shields.io/badge/WASMtime-v45-blue.svg)](https://wasmtime.dev/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Edition](https://img.shields.io/badge/Edition-2024-orange.svg)](https://www.rust-lang.org/)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-blue.svg)](https://webassembly.org/)
+[![WASMtime Version](https://img.shields.io/badge/WASMtime-v45-blue.svg)](https://wasmtime.dev/)
 
 **[Rust API Documentation](https://rust.documentation.grove.editor.land/)** 📖
 
@@ -60,12 +63,11 @@ by the hardware, not a policy."_
 
 ## Overview 📋
 
-**Grove** 🌳 is the high-performance `Rust`/`WebAssembly` extension host
-for the **Land** 🏞️ Code Editor. It complements `Cocoon` 🦋
-(`Node.js`) by providing a native environment for running `Rust` and
-`WASM`-compiled VS Code extensions. Grove offers secure sandboxing through
-`WASMtime`, multiple transport strategies (`gRPC`, `IPC`, `WASM`), and full
-compatibility with the VS Code API surface.
+**Grove** 🌳 is the high-performance `Rust`/`WebAssembly` extension host for the
+**Land** 🏞️ Code Editor. It complements `Cocoon` 🦋 (`Node.js`) by providing a
+native environment for running `Rust` and `WASM`-compiled VS Code extensions.
+Grove offers secure sandboxing through `WASMtime`, multiple transport strategies
+(`gRPC`, `IPC`, `WASM`), and full compatibility with the VS Code API surface.
 
 VS Code extensions run with full `Node.js` capabilities in a shared process - a
 malicious or buggy extension can access any file, make any network request, and
@@ -77,10 +79,10 @@ hardware level: an extension can only touch what you explicitly grant.
 1. **Provide Native Extension Hosting** - Execute `Rust` extensions with zero
    overhead through static linking or `WASM` sandboxing.
 2. **Enable Secure Sandboxing** - Isolate untrusted extensions using
-   `WASMtime`'s capability-based isolation with configurable memory limits
-   and resource controls.
-3. **Support Multiple Transports** - Communicate with `Mountain` ⛰️ via
-   `gRPC`, `IPC`, or direct `WASM` host function calls for flexible deployment.
+   `WASMtime`'s capability-based isolation with configurable memory limits and
+   resource controls.
+3. **Support Multiple Transports** - Communicate with `Mountain` ⛰️ via `gRPC`,
+   `IPC`, or direct `WASM` host function calls for flexible deployment.
 4. **Maintain Cocoon Compatibility** - Share the same VS Code API surface and
    activation semantics for seamless extension porting between the `Node.js` and
    native hosting environments.
@@ -95,15 +97,15 @@ metering to bound execution time, and explicit host-function grants. Extensions
 are sandboxed at the hardware level.
 
 **Multiple Transport Strategies** - A strategy-pattern transport layer
-supporting `gRPC` (to `Mountain` ⛰️'s `Vine` 🌿 server on port
-50051), `IPC` (Unix socket for local communication), `WASM` (direct host
-function calls), and `Mist` 🌫️ (message-bus integration with the `Mist`
-pub/sub system, behind the `websocket` Cargo feature).
+supporting `gRPC` (to `Mountain` ⛰️'s `Vine` 🌿 server on port 50051), `IPC`
+(Unix socket for local communication), `WASM` (direct host function calls), and
+`Mist` 🌫️ (message-bus integration with the `Mist` pub/sub system, behind the
+`websocket` Cargo feature).
 
 **Standalone Operation** - Can run as an independent process with its own
-lifecycle, or connect to `Mountain` ⛰️ via `gRPC` for distributed
-deployment. The `Transport/CommonAdapter` unifies all transport backends behind
-a single interface.
+lifecycle, or connect to `Mountain` ⛰️ via `gRPC` for distributed deployment.
+The `Transport/CommonAdapter` unifies all transport backends behind a single
+interface.
 
 **Cross-Platform** - Native support for `macOS`, `Linux`, and `Windows` with
 platform-specific optimizations. The `Binary/Main/` entry point handles platform
@@ -124,9 +126,9 @@ explicit host-function grants ensure no extension can escape its sandbox.
 
 | Principle                 | Description                                                                                                                                    | Key Components                                                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Security First**        | Isolate extensions via `WASMtime`'s capability-based isolation with configurable resource limits. Unsafe code is denied at the crate level.              | `WASM/Runtime`, `WASM/MemoryManager`, `WASM/HostBridge`                                                                                                    |
+| **Security First**        | Isolate extensions via `WASMtime`'s capability-based isolation with configurable resource limits. Unsafe code is denied at the crate level.    | `WASM/Runtime`, `WASM/MemoryManager`, `WASM/HostBridge`                                                                                                    |
 | **Transport Agnosticism** | Multiple communication strategies behind a unified `Transport/Strategy` trait so deployment choice is a config flag, not a code change.        | `Transport/Strategy`, `Transport/CommonAdapter`, `Transport/gRPCTransport`, `Transport/IPCTransport`, `Transport/WASMTransport`, `Transport/MistTransport` |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` 🦋 and `Grove` 🌳.       | `API/VSCode`, `API/Types`, `Host/APIBridge`, `Host/Activation`                                                                                             |
+| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` 🦋 and `Grove` 🌳.                     | `API/VSCode`, `API/Types`, `Host/APIBridge`, `Host/Activation`                                                                                             |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer, and protocol handling. Each module can be compiled and tested independently. | `Host/*`, `WASM/*`, `Transport/*`, `Protocol/*`, `API/*`                                                                                                   |
 
 ---
@@ -206,14 +208,14 @@ graph LR
 
 **Connection paths:**
 
-| Path                                            | Protocol                                  | Use Case                                                 |
-| ----------------------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| Path                              | Protocol                                  | Use Case                                                 |
+| --------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
 | Grove 🌳 → Mountain ⛰️ via `gRPC` | Protobuf over `gRPC` on port 50051        | Distributed deployment, remote extensions                |
-| Grove → Mountain via `IPC`                      | Unix domain socket                        | Local single-machine communication                       |
-| Grove → Mountain via `Mist` 🌫️           | Message-bus pub/sub (`websocket` feature) | Event-driven, decoupled workflows                        |
-| Grove → Cocoon 🦋                        | Shared API surface                        | Extension portability between native and `Node.js` hosts |
-| Extension → `WASMtime`                          | `WASM` host functions                     | Sandboxed extension execution                            |
-| `APIBridge` → `API/VSCode`                      | Direct call                               | Typed VS Code API wrappers                               |
+| Grove → Mountain via `IPC`        | Unix domain socket                        | Local single-machine communication                       |
+| Grove → Mountain via `Mist` 🌫️    | Message-bus pub/sub (`websocket` feature) | Event-driven, decoupled workflows                        |
+| Grove → Cocoon 🦋                 | Shared API surface                        | Extension portability between native and `Node.js` hosts |
+| Extension → `WASMtime`            | `WASM` host functions                     | Sandboxed extension execution                            |
+| `APIBridge` → `API/VSCode`        | Direct call                               | Typed VS Code API wrappers                               |
 
 ---
 
@@ -362,19 +364,19 @@ Element/Grove/
 
 ## In the Land Project 🔌
 
-Grove serves as the native `Rust`/`WASM` extension host alongside
-`Cocoon` 🦋 (the `Node.js` host). Together they provide the two execution
-environments for the Land 🏞️ editor's extension system:
+Grove serves as the native `Rust`/`WASM` extension host alongside `Cocoon` 🦋
+(the `Node.js` host). Together they provide the two execution environments for
+the Land 🏞️ editor's extension system:
 
-| Host                 | Language                   | Runtime                   | Sandboxing                             |
-| -------------------- | -------------------------- | ------------------------- | -------------------------------------- |
+| Host          | Language                   | Runtime                   | Sandboxing                     |
+| ------------- | -------------------------- | ------------------------- | ------------------------------ |
 | **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities |
-| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level process isolation          |
+| **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level process isolation  |
 
-Grove communicates with `Mountain` ⛰️ via `gRPC` (port 50051), `IPC`
-(Unix socket), or the `Mist` 🌫️ message bus for event-driven workflows.
-It shares the same VS Code API surface as `Cocoon`, enabling seamless porting of
-extensions between the `Node.js` and native hosting environments.
+Grove communicates with `Mountain` ⛰️ via `gRPC` (port 50051), `IPC` (Unix
+socket), or the `Mist` 🌫️ message bus for event-driven workflows. It shares the
+same VS Code API surface as `Cocoon`, enabling seamless porting of extensions
+between the `Node.js` and native hosting environments.
 
 The `Transport/CommonAdapter` abstracts all communication strategies behind a
 single interface, allowing deployment flexibility - standalone process,
@@ -465,10 +467,10 @@ Grove enforces security at multiple layers:
 
 Grove is designed to be compatible with:
 
-| Target                 | Integration                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------- |
+| Target          | Integration                                                                      |
+| --------------- | -------------------------------------------------------------------------------- |
 | **Cocoon** 🦋   | Shares VS Code API surface, activation semantics, and manifest parsing           |
-| **VS Code**            | Implements `vscode.d.ts` type definitions                                        |
+| **VS Code**     | Implements `vscode.d.ts` type definitions                                        |
 | **Mountain** ⛰️ | Integrates via the `GroveService` `gRPC` protocol defined in `Proto/Grove.proto` |
 | **Mist** 🌫️     | Connects via `MistTransport` for event-driven pub/sub workflows                  |
 
@@ -476,7 +478,8 @@ Grove is designed to be compatible with:
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) - transport strategies, WASM runtime and feature gates
+- [Architecture](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+  transport strategies, WASM runtime and feature gates
 
 - **[Rust API Documentation](https://rust.documentation.grove.editor.land/)** 📖
 
@@ -484,16 +487,16 @@ Grove is designed to be compatible with:
 
 ## Related Documentation 📖
 
-- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️
-  system architecture
+- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️ system
+  architecture
 - [Why WebAssembly](https://Editor.Land/Doc/why-wasm) - Why `WASM` for extension
   sandboxing
-- [Mountain](https://github.com/CodeEditorLand/Mountain) ⛰️ - Native
-  desktop shell and `gRPC` backend
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon) 🦋 -
-  `Node.js`/`Effect-TS` extension host
-- [Mist](https://github.com/CodeEditorLand/Mist) 🌫️ - Pub/sub message bus
-  for event-driven workflows
+- [Mountain](https://github.com/CodeEditorLand/Mountain) ⛰️ - Native desktop
+  shell and `gRPC` backend
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon) 🦋 - `Node.js`/`Effect-TS`
+  extension host
+- [Mist](https://github.com/CodeEditorLand/Mist) 🌫️ - Pub/sub message bus for
+  event-driven workflows
 
 ---
 
@@ -502,8 +505,8 @@ Grove is designed to be compatible with:
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
 this work for any purpose, without any restrictions. For the full legal text,
-see the [`LICENSE`](https://github.com/CodeEditorLand/Grove/tree/Current/LICENSE)
-file.
+see the
+[`LICENSE`](https://github.com/CodeEditorLand/Grove/tree/Current/LICENSE) file.
 
 ---
 
@@ -517,9 +520,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

@@ -199,17 +199,39 @@ pub enum GroveError {
 impl GroveError {
 	/// Create extension not found error
 	pub fn extension_not_found(extension_id:impl Into<String>) -> Self {
-		Self::ExtensionNotFound { extension_id:extension_id.into(), message:None }
+		Self::ExtensionNotFound {
+			extension_id:extension_id.into(),
+
+			message:None,
+		}
 	}
 
 	/// Create extension load failed error
-	pub fn extension_load_failed(extension_id:impl Into<String>, reason:impl Into<String>) -> Self {
-		Self::ExtensionLoadFailed { extension_id:extension_id.into(), reason:reason.into(), path:None }
+	pub fn extension_load_failed(
+		extension_id:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::ExtensionLoadFailed {
+			extension_id:extension_id.into(),
+
+			reason:reason.into(),
+
+			path:None,
+		}
 	}
 
 	/// Create activation failed error
-	pub fn activation_failed(extension_id:impl Into<String>, reason:impl Into<String>) -> Self {
-		Self::ActivationFailed { extension_id:extension_id.into(), reason:reason.into() }
+	pub fn activation_failed(
+		extension_id:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::ActivationFailed {
+			extension_id:extension_id.into(),
+
+			reason:reason.into(),
+		}
 	}
 
 	/// Create WASM runtime error
@@ -218,18 +240,40 @@ impl GroveError {
 	}
 
 	/// Create transport error
-	pub fn transport_error(transport_type:impl Into<String>, reason:impl Into<String>) -> Self {
-		Self::TransportError { transport_type:transport_type.into(), reason:reason.into() }
+	pub fn transport_error(
+		transport_type:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::TransportError {
+			transport_type:transport_type.into(),
+
+			reason:reason.into(),
+		}
 	}
 
 	/// Create connection error
-	pub fn connection_error(endpoint:impl Into<String>, reason:impl Into<String>) -> Self {
+	pub fn connection_error(
+		endpoint:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
 		Self::ConnectionError { endpoint:endpoint.into(), reason:reason.into() }
 	}
 
 	/// Create API error
-	pub fn api_error(api_method:impl Into<String>, reason:impl Into<String>) -> Self {
-		Self::APIError { api_method:api_method.into(), reason:reason.into(), error_code:None }
+	pub fn api_error(
+		api_method:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::APIError {
+			api_method:api_method.into(),
+
+			reason:reason.into(),
+
+			error_code:None,
+		}
 	}
 
 	/// Create timeout error
@@ -238,12 +282,22 @@ impl GroveError {
 	}
 
 	/// Create invalid argument error
-	pub fn invalid_argument(argument_name:impl Into<String>, reason:impl Into<String>) -> Self {
-		Self::InvalidArgument { argument_name:argument_name.into(), reason:reason.into() }
+	pub fn invalid_argument(
+		argument_name:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::InvalidArgument {
+			argument_name:argument_name.into(),
+
+			reason:reason.into(),
+		}
 	}
 
 	/// Create not implemented error
-	pub fn not_implemented(feature:impl Into<String>) -> Self { Self::NotImplemented { feature:feature.into() } }
+	pub fn not_implemented(feature:impl Into<String>) -> Self {
+		Self::NotImplemented { feature:feature.into() }
+	}
 
 	/// Get error code for categorization
 	pub fn error_code(&self) -> &'static str {
@@ -305,7 +359,9 @@ impl GroveError {
 	pub fn is_transient(&self) -> bool {
 		matches!(
 			self,
-			Self::Timeout { .. } | Self::TransportError { .. } | Self::ConnectionError { .. }
+			Self::Timeout { .. }
+				| Self::TransportError { .. }
+				| Self::ConnectionError { .. }
 		)
 	}
 }
@@ -323,23 +379,43 @@ impl fmt::Display for GroveError {
 
 			Self::ExtensionLoadFailed { extension_id, reason, path } => {
 				if let Some(path) = path {
-					write!(f, "Failed to load extension #{:?}: {} - {}", path, extension_id, reason)
+					write!(
+						f,
+						"Failed to load extension #{:?}: {} - {}",
+						path, extension_id, reason
+					)
 				} else {
-					write!(f, "Failed to load extension {}: {}", extension_id, reason)
+					write!(
+						f,
+						"Failed to load extension {}: {}",
+						extension_id, reason
+					)
 				}
 			},
 
 			Self::ActivationFailed { extension_id, reason } => {
-				write!(f, "Activation failed for extension {}: {}", extension_id, reason)
+				write!(
+					f,
+					"Activation failed for extension {}: {}",
+					extension_id, reason
+				)
 			},
 
 			Self::DeactivationFailed { extension_id, reason } => {
-				write!(f, "Deactivation failed for extension {}: {}", extension_id, reason)
+				write!(
+					f,
+					"Deactivation failed for extension {}: {}",
+					extension_id, reason
+				)
 			},
 
 			Self::WASMRuntimeError { reason, module_id } => {
 				if let Some(id) = module_id {
-					write!(f, "WASM runtime error for module {}: {}", id, reason)
+					write!(
+						f,
+						"WASM runtime error for module {}: {}",
+						id, reason
+					)
 				} else {
 					write!(f, "WASM runtime error: {}", reason)
 				}
@@ -347,7 +423,11 @@ impl fmt::Display for GroveError {
 
 			Self::WASMCompilationFailed { reason, module_path } => {
 				if let Some(path) = module_path {
-					write!(f, "WASM compilation failed for {:?}: {}", path, reason)
+					write!(
+						f,
+						"WASM compilation failed for {:?}: {}",
+						path, reason
+					)
 				} else {
 					write!(f, "WASM compilation failed: {}", reason)
 				}
@@ -378,15 +458,27 @@ impl fmt::Display for GroveError {
 			},
 
 			Self::SerializationError { type_name, reason } => {
-				write!(f, "Serialization error for type '{}': {}", type_name, reason)
+				write!(
+					f,
+					"Serialization error for type '{}': {}",
+					type_name, reason
+				)
 			},
 
 			Self::DeserializationError { type_name, reason } => {
-				write!(f, "Deserialization error for type '{}': {}", type_name, reason)
+				write!(
+					f,
+					"Deserialization error for type '{}': {}",
+					type_name, reason
+				)
 			},
 
 			Self::Timeout { operation, timeout_ms } => {
-				write!(f, "Timeout after {}ms for operation: {}", timeout_ms, operation)
+				write!(
+					f,
+					"Timeout after {}ms for operation: {}",
+					timeout_ms, operation
+				)
 			},
 
 			Self::InvalidArgument { argument_name, reason } => {
@@ -417,7 +509,13 @@ impl std::error::Error for GroveError {}
 /// Convert from std::io::Error
 impl From<std::io::Error> for GroveError {
 	fn from(err:std::io::Error) -> Self {
-		Self::IoError { path:None, operation:"unknown".to_string(), reason:err.to_string() }
+		Self::IoError {
+			path:None,
+
+			operation:"unknown".to_string(),
+
+			reason:err.to_string(),
+		}
 	}
 }
 
@@ -425,9 +523,19 @@ impl From<std::io::Error> for GroveError {
 impl From<serde_json::Error> for GroveError {
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
-			Self::IoError { path:None, operation:"serde_json".to_string(), reason:err.to_string() }
+			Self::IoError {
+				path:None,
+
+				operation:"serde_json".to_string(),
+
+				reason:err.to_string(),
+			}
 		} else {
-			Self::DeserializationError { type_name:"unknown".to_string(), reason:err.to_string() }
+			Self::DeserializationError {
+				type_name:"unknown".to_string(),
+
+				reason:err.to_string(),
+			}
 		}
 	}
 }
@@ -446,7 +554,9 @@ where
 		self.map_err(|e| {
 			GroveError::InternalError {
 				reason:format!("{}: {}", context.into(), e),
-				backtrace:std::backtrace::Backtrace::capture().to_string().into(),
+				backtrace:std::backtrace::Backtrace::capture()
+					.to_string()
+					.into(),
 			}
 		})
 	}
@@ -490,7 +600,8 @@ mod tests {
 
 	#[test]
 	fn test_io_error_conversion() {
-		let io_err = std::io::Error::new(std::io::ErrorKind::NotFound, "file not found");
+		let io_err =
+			std::io::Error::new(std::io::ErrorKind::NotFound, "file not found");
 
 		let grove_err = GroveError::from(io_err);
 

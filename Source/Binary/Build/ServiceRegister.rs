@@ -85,7 +85,8 @@ impl ServiceRegister {
 		);
 
 		// Create Spine configuration
-		let spine_config = ProtocolConfig::new().with_mountain_endpoint(service_name.to_string());
+		let spine_config = ProtocolConfig::new()
+			.with_mountain_endpoint(service_name.to_string());
 
 		// Create Spine connection
 		let mut connection = SpineConnectionImpl::new(spine_config);
@@ -139,16 +140,22 @@ impl ServiceRegister {
 
 	/// Unregister Grove from Mountain
 	pub async fn unregister_from_mountain(service_id:&str) -> Result<()> {
-		dev_log!("grove", "Unregistering service from Mountain: {}", service_id);
+		dev_log!(
+			"grove",
+			"Unregistering service from Mountain: {}",
+			service_id
+		);
 
-		let spine_config = ProtocolConfig::new().with_mountain_endpoint(service_id.to_string());
+		let spine_config = ProtocolConfig::new()
+			.with_mountain_endpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;
 
-		let payload = serde_json::to_vec(&serde_json::json!({ "serviceId": service_id }))
-			.context("Failed to serialize unregister payload")?;
+		let payload =
+			serde_json::to_vec(&serde_json::json!({ "serviceId": service_id }))
+				.context("Failed to serialize unregister payload")?;
 
 		connection
 			.SendRequest("grove:unregisterService", payload)
@@ -162,7 +169,8 @@ impl ServiceRegister {
 	pub async fn send_heartbeat(service_id:&str) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
 
-		let spine_config = ProtocolConfig::new().with_mountain_endpoint(service_id.to_string());
+		let spine_config = ProtocolConfig::new()
+			.with_mountain_endpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -173,8 +181,10 @@ impl ServiceRegister {
 			.unwrap_or_default()
 			.as_secs();
 
-		let payload = serde_json::to_vec(&serde_json::json!({ "serviceId": service_id, "timestamp": timestamp }))
-			.context("Failed to serialize heartbeat payload")?;
+		let payload = serde_json::to_vec(
+			&serde_json::json!({ "serviceId": service_id, "timestamp": timestamp }),
+		)
+		.context("Failed to serialize heartbeat payload")?;
 
 		connection
 			.SendRequest("grove:heartbeat", payload)
@@ -209,14 +219,16 @@ impl ServiceRegister {
 	pub async fn query_service(service_id:&str) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
 
-		let spine_config = ProtocolConfig::new().with_mountain_endpoint(service_id.to_string());
+		let spine_config = ProtocolConfig::new()
+			.with_mountain_endpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
 		connection.Connect().await.context("query_service: connect")?;
 
 		let payload =
-			serde_json::to_vec(&serde_json::json!({ "serviceId": service_id })).context("query_service: serialise")?;
+			serde_json::to_vec(&serde_json::json!({ "serviceId": service_id }))
+				.context("query_service: serialise")?;
 
 		let response_bytes = connection
 			.SendRequest("grove:getServiceInfo", payload)
@@ -234,20 +246,23 @@ impl ServiceRegister {
 			});
 		}
 
-		serde_json::from_slice::<ServiceRegistration>(&response_bytes).context("query_service: deserialise response")
+		serde_json::from_slice::<ServiceRegistration>(&response_bytes)
+			.context("query_service: deserialise response")
 	}
 
 	/// List all registered services from Mountain via SpineConnection.
 	pub async fn list_services() -> Result<Vec<ServiceRegistration>> {
 		dev_log!("grove", "Listing all registered services");
 
-		let spine_config = ProtocolConfig::new().with_mountain_endpoint("grove:list".to_string());
+		let spine_config = ProtocolConfig::new()
+			.with_mountain_endpoint("grove:list".to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
 		connection.Connect().await.context("list_services: connect")?;
 
-		let payload = serde_json::to_vec(&serde_json::json!({})).context("list_services: serialise")?;
+		let payload = serde_json::to_vec(&serde_json::json!({}))
+			.context("list_services: serialise")?;
 
 		let response_bytes = connection
 			.SendRequest("grove:getAllServices", payload)
@@ -263,7 +278,11 @@ impl ServiceRegister {
 	}
 
 	/// Start heartbeat loop
-	pub async fn start_heartbeat_loop(service_id:&str, interval_sec:u64) -> Result<()> {
+	pub async fn start_heartbeat_loop(
+		service_id:&str,
+
+		interval_sec:u64,
+	) -> Result<()> {
 		dev_log!(
 			"grove",
 			"Starting heartbeat loop for service: {} (interval: {}s)",
@@ -275,7 +294,10 @@ impl ServiceRegister {
 
 		tokio::spawn(async move {
 			loop {
-				tokio::time::sleep(tokio::time::Duration::from_secs(interval_sec)).await;
+				tokio::time::sleep(tokio::time::Duration::from_secs(
+					interval_sec,
+				))
+				.await;
 
 				if let Err(e) = Self::send_heartbeat(&service_id_owned).await {
 					dev_log!("grove", "warn: heartbeat failed: {}", e);

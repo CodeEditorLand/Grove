@@ -17,13 +17,18 @@ impl Window {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a Window instance with a transport for notification forwarding
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self { Self { transport:Some(transport) } }
+	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+		Self { transport:Some(transport) }
+	}
 
 	/// Show an information message
-	pub async fn show_information_message(&self, message:String) -> Result<String, String> {
+	pub async fn show_information_message(
+		&self,
+
+		message:String,
+	) -> Result<String, String> {
 		if let Some(t) = &self.transport {
-			let msg =
-				serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
+			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
 
 			if let Ok(bytes) = serde_json::to_vec(&msg) {
 				let t = Arc::clone(t);
@@ -38,10 +43,13 @@ impl Window {
 	}
 
 	/// Show a warning message
-	pub async fn show_warning_message(&self, message:String) -> Result<String, String> {
+	pub async fn show_warning_message(
+		&self,
+
+		message:String,
+	) -> Result<String, String> {
 		if let Some(t) = &self.transport {
-			let msg =
-				serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
+			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
 
 			if let Ok(bytes) = serde_json::to_vec(&msg) {
 				let t = Arc::clone(t);
@@ -56,10 +64,13 @@ impl Window {
 	}
 
 	/// Show an error message
-	pub async fn show_error_message(&self, message:String) -> Result<String, String> {
+	pub async fn show_error_message(
+		&self,
+
+		message:String,
+	) -> Result<String, String> {
 		if let Some(t) = &self.transport {
-			let msg =
-				serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
+			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
 
 			if let Ok(bytes) = serde_json::to_vec(&msg) {
 				let t = Arc::clone(t);

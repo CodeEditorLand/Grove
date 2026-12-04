@@ -21,5 +21,7 @@ pub enum ReconnectStrategy {
 }
 
 impl Default for ReconnectStrategy {
-	fn default() -> Self { Self::ExponentialBackoff { initial_delay_ms:1000, max_delay_ms:30000 } }
+	fn default() -> Self {
+		Self::ExponentialBackoff { initial_delay_ms:1000, max_delay_ms:30000 }
+	}
 }

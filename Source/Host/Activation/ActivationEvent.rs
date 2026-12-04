@@ -40,19 +40,35 @@ impl ActivationEvent {
 		match event_str {
 			"*" => Ok(Self::Star),
 
-			e if e.starts_with("onCommand:") => Ok(Self::Command(e.trim_start_matches("onCommand:").to_string())),
-
-			e if e.starts_with("onLanguage:") => Ok(Self::Language(e.trim_start_matches("onLanguage:").to_string())),
-
-			e if e.starts_with("workspaceContains:") => {
-				Ok(Self::WorkspaceContains(e.trim_start_matches("workspaceContains:").to_string()))
+			e if e.starts_with("onCommand:") => {
+				Ok(Self::Command(
+					e.trim_start_matches("onCommand:").to_string(),
+				))
 			},
 
-			e if e.starts_with("onView:") => Ok(Self::OnView(e.trim_start_matches("onView:").to_string())),
+			e if e.starts_with("onLanguage:") => {
+				Ok(Self::Language(
+					e.trim_start_matches("onLanguage:").to_string(),
+				))
+			},
 
-			e if e.starts_with("onUri:") => Ok(Self::OnUri(e.trim_start_matches("onUri:").to_string())),
+			e if e.starts_with("workspaceContains:") => {
+				Ok(Self::WorkspaceContains(
+					e.trim_start_matches("workspaceContains:").to_string(),
+				))
+			},
 
-			e if e.starts_with("onFiles:") => Ok(Self::OnFiles(e.trim_start_matches("onFiles:").to_string())),
+			e if e.starts_with("onView:") => {
+				Ok(Self::OnView(e.trim_start_matches("onView:").to_string()))
+			},
+
+			e if e.starts_with("onUri:") => {
+				Ok(Self::OnUri(e.trim_start_matches("onUri:").to_string()))
+			},
+
+			e if e.starts_with("onFiles:") => {
+				Ok(Self::OnFiles(e.trim_start_matches("onFiles:").to_string()))
+			},
 
 			_ => Ok(Self::Custom(event_str.to_string())),
 		}
@@ -69,7 +85,9 @@ impl ActivationEvent {
 
 			Self::Language(lang) => format!("onLanguage:{}", lang),
 
-			Self::WorkspaceContains(pattern) => format!("workspaceContains:{}", pattern),
+			Self::WorkspaceContains(pattern) => {
+				format!("workspaceContains:{}", pattern)
+			},
 
 			Self::OnView(view) => format!("onView:{}", view),
 

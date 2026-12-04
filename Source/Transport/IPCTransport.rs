@@ -39,9 +39,9 @@ pub struct IPCTransport {
 	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic, and
-	/// the false `NotConnected` that a non-blocking `try_read` would report
-	/// under contention.
+	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// and the false `NotConnected` that a non-blocking `try_read` would
+	/// report under contention.
 	Connected:Arc<AtomicBool>,
 
 	/// Transport statistics.
@@ -115,18 +115,24 @@ impl IPCTransport {
 	pub fn GetSocketPath(&self) -> Option<&Path> { self.SocketPath.as_deref() }
 
 	/// Returns a snapshot of transport statistics.
-	pub async fn GetStatistics(&self) -> TransportStats { self.Statistics.read().await.clone() }
+	pub async fn GetStatistics(&self) -> TransportStats {
+		self.Statistics.read().await.clone()
+	}
 
 	/// Removes the socket file if it exists.
 	#[cfg(unix)]
 	async fn CleanupSocket(&self) -> anyhow::Result<()> {
 		if let Some(SocketPath) = &self.SocketPath {
 			if SocketPath.exists() {
-				tokio::fs::remove_file(SocketPath)
-					.await
-					.map_err(|E| anyhow::anyhow!("Failed to remove socket: {}", E))?;
+				tokio::fs::remove_file(SocketPath).await.map_err(|E| {
+					anyhow::anyhow!("Failed to remove socket: {}", E)
+				})?;
 
-				dev_log!("transport", "Removed existing socket: {:?}", SocketPath);
+				dev_log!(
+					"transport",
+					"Removed existing socket: {:?}",
+					SocketPath
+				);
 			}
 		}
 
@@ -143,17 +149,23 @@ impl TransportStrategy for IPCTransport {
 
 		#[cfg(unix)]
 		{
-			self.CleanupSocket()
-				.await
-				.map_err(|E| IPCTransportError::ConnectionFailed(E.to_string()))?;
+			self.CleanupSocket().await.map_err(|E| {
+				IPCTransportError::ConnectionFailed(E.to_string())
+			})?;
 
 			self.Connected.store(true, Ordering::Relaxed);
-			dev_log!("transport", "IPC connection established: {:?}", self.SocketPath);
+
+			dev_log!(
+				"transport",
+				"IPC connection established: {:?}",
+				self.SocketPath
+			);
 		}
 
 		#[cfg(windows)]
 		{
 			self.Connected.store(true, Ordering::Relaxed);
+
 			dev_log!("transport", "IPC connection established via named pipe");
 		}
 
@@ -188,7 +200,11 @@ impl TransportStrategy for IPCTransport {
 			return Err(IPCTransportError::NotConnected);
 		}
 
-		dev_log!("transport", "Sending IPC notification ({} bytes)", data.len());
+		dev_log!(
+			"transport",
+			"Sending IPC notification ({} bytes)",
+			data.len()
+		);
 
 		let mut Stats = self.Statistics.write().await;
 
@@ -207,7 +223,11 @@ impl TransportStrategy for IPCTransport {
 			if let Some(SocketPath) = &self.SocketPath {
 				if SocketPath.exists() {
 					tokio::fs::remove_file(SocketPath).await.map_err(|E| {
-						dev_log!("transport", "warn: failed to remove socket: {}", E);
+						dev_log!(
+							"transport",
+							"warn: failed to remove socket: {}",
+							E
+						);
 
 						IPCTransportError::CleanupFailed(E.to_string())
 					})?;
@@ -285,7 +305,10 @@ mod tests {
 
 		let Transport = Result.unwrap();
 
-		assert_eq!(Transport.GetSocketPath(), Some(Path::new("/tmp/test.sock")));
+		assert_eq!(
+			Transport.GetSocketPath(),
+			Some(Path::new("/tmp/test.sock"))
+		);
 	}
 
 	#[tokio::test]

@@ -25,7 +25,9 @@ impl Disposable {
 	pub fn new() -> Self { Self { callback:None } }
 
 	/// Create a disposable with a callback invoked on `dispose()`.
-	pub fn with_callback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self { Self { callback:Some(callback) } }
+	pub fn with_callback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self {
+		Self { callback:Some(callback) }
+	}
 
 	/// Dispose the resource, invoking the registered callback if present.
 	pub fn dispose(mut self) {

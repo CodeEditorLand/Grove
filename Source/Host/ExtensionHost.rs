@@ -108,7 +108,9 @@ impl ExtensionHostImpl {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn new(transport:Transport) -> Result<Self> { Self::with_config(transport, HostConfig::default()).await }
+	pub async fn new(transport:Transport) -> Result<Self> {
+		Self::with_config(transport, HostConfig::default()).await
+	}
 
 	/// Create a new extension host with custom configuration
 	///
@@ -116,8 +118,13 @@ impl ExtensionHostImpl {
 	/// [`WASMConfig::default()`]. Callers carrying limits from the command line
 	/// (memory limit, execution time, WASI) must use [`Self::with_runtime`] or
 	/// go through `RuntimeBuild`, which builds the runtime from those values.
-	pub async fn with_config(transport:Transport, config:HostConfig) -> Result<Self> {
-		let wasm_runtime = Arc::new(WASMRuntime::new(WASMConfig::default()).await?);
+	pub async fn with_config(
+		transport:Transport,
+
+		config:HostConfig,
+	) -> Result<Self> {
+		let wasm_runtime =
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await?);
 
 		Self::with_runtime(transport, wasm_runtime, config).await
 	}
@@ -125,8 +132,8 @@ impl ExtensionHostImpl {
 	/// Create a new extension host around an already-built WASM runtime
 	///
 	/// The supplied runtime is the one the host uses, so its
-	/// `memory_limit_mb`, `max_execution_time_ms` and `enable_wasi` are the live
-	/// limits. This module never overrides them.
+	/// `memory_limit_mb`, `max_execution_time_ms` and `enable_wasi` are the
+	/// live limits. This module never overrides them.
 	pub async fn with_runtime(
 		transport:Transport,
 
@@ -136,19 +143,27 @@ impl ExtensionHostImpl {
 	) -> Result<Self> {
 		dev_log!("grove", "Creating extension host with config: {:?}", config);
 
-		dev_log!("grove", "Using WASM runtime config: {:?}", wasm_runtime.config());
+		dev_log!(
+			"grove",
+			"Using WASM runtime config: {:?}",
+			wasm_runtime.config()
+		);
 
 		// Connect transport
 		transport.connect().await.context("Failed to connect transport")?;
 
 		// Create extension manager
-		let extension_manager = Arc::new(ExtensionManagerImpl::new(Arc::clone(&wasm_runtime), config.clone()));
-
-		// Create activation engine
-		let activation_engine = Arc::new(Activation::ActivationEngine::ActivationEngine::new(
-			Arc::clone(&extension_manager),
+		let extension_manager = Arc::new(ExtensionManagerImpl::new(
+			Arc::clone(&wasm_runtime),
 			config.clone(),
 		));
+
+		// Create activation engine
+		let activation_engine =
+			Arc::new(Activation::ActivationEngine::ActivationEngine::new(
+				Arc::clone(&extension_manager),
+				config.clone(),
+			));
 
 		dev_log!("grove", "Extension host created successfully");
 
@@ -199,7 +214,11 @@ impl ExtensionHostImpl {
 	/// Returns the result the activation engine produced. A guest that traps
 	/// while `activate` runs is an `Err` whose chain still carries the typed
 	/// `ActivationError`, so the trap code is not lost on the way out.
-	pub async fn activate(&self, extension_id:&str) -> Result<ActivationResult> {
+	pub async fn activate(
+		&self,
+
+		extension_id:&str,
+	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
 		let start = std::time::Instant::now();
@@ -213,7 +232,12 @@ impl ExtensionHostImpl {
 		let elapsed = start.elapsed().as_millis() as u64;
 
 		if result.success {
-			dev_log!("extensions", "Extension activated in {}ms: {}", elapsed, extension_id);
+			dev_log!(
+				"extensions",
+				"Extension activated in {}ms: {}",
+				elapsed,
+				extension_id
+			);
 
 			// Track active extension
 			let mut active = self.active_extensions.write().await;
@@ -224,7 +248,11 @@ impl ExtensionHostImpl {
 
 			*self.state.write().await = HostState::Running;
 		} else {
-			dev_log!("extensions", "error: extension activation failed: {}", extension_id);
+			dev_log!(
+				"extensions",
+				"error: extension activation failed: {}",
+				extension_id
+			);
 		}
 
 		Ok(result)
@@ -267,17 +295,34 @@ impl ExtensionHostImpl {
 				Ok(result) if result.success => report.activated.push(result),
 
 				Ok(result) => {
-					let reason = result.error.unwrap_or_else(|| "activation reported failure".to_string());
+					let reason = result.error.unwrap_or_else(|| {
+						"activation reported failure".to_string()
+					});
 
-					dev_log!("extensions", "error: failed to activate {}: {}", extension_id, reason);
+					dev_log!(
+						"extensions",
+						"error: failed to activate {}: {}",
+						extension_id,
+						reason
+					);
 
-					report.failed.push(ActivationFailure { extension_id, error:anyhow::anyhow!(reason) });
+					report.failed.push(ActivationFailure {
+						extension_id,
+						error:anyhow::anyhow!(reason),
+					});
 				},
 
 				Err(error) => {
-					dev_log!("extensions", "error: failed to activate {}: {:#}", extension_id, error);
+					dev_log!(
+						"extensions",
+						"error: failed to activate {}: {:#}",
+						extension_id,
+						error
+					);
 
-					report.failed.push(ActivationFailure { extension_id, error });
+					report
+						.failed
+						.push(ActivationFailure { extension_id, error });
 				},
 			}
 		}
@@ -300,7 +345,12 @@ impl ExtensionHostImpl {
 
 		for extension_id in active {
 			if let Err(e) = self.deactivate(&extension_id).await {
-				dev_log!("extensions", "error: failed to deactivate {}: {}", extension_id, e);
+				dev_log!(
+					"extensions",
+					"error: failed to deactivate {}: {}",
+					extension_id,
+					e
+				);
 			}
 		}
 
@@ -313,7 +363,8 @@ impl ExtensionHostImpl {
 	pub async fn stats(&self) -> HostStats {
 		let active_extensions = self.active_extensions.read().await.len();
 
-		let loaded_extensions = self.extension_manager.list_extensions().await.len();
+		let loaded_extensions =
+			self.extension_manager.list_extensions().await.len();
 
 		let extension_stats = self.extension_manager.stats().await;
 
@@ -341,10 +392,16 @@ impl ExtensionHostImpl {
 	pub fn transport(&self) -> &Transport { &self.transport }
 
 	/// Get the extension manager
-	pub fn extension_manager(&self) -> &Arc<ExtensionManagerImpl> { &self.extension_manager }
+	pub fn extension_manager(&self) -> &Arc<ExtensionManagerImpl> {
+		&self.extension_manager
+	}
 
 	/// Get the activation engine
-	pub fn activation_engine(&self) -> &Arc<Activation::ActivationEngine::ActivationEngine> { &self.activation_engine }
+	pub fn activation_engine(
+		&self,
+	) -> &Arc<Activation::ActivationEngine::ActivationEngine> {
+		&self.activation_engine
+	}
 
 	/// Get the WASM runtime
 	pub fn wasm_runtime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
@@ -357,12 +414,20 @@ impl ExtensionHostImpl {
 
 		// Deactivate all extensions
 		if let Err(e) = self.deactivate_all().await {
-			dev_log!("lifecycle", "error: error deactivating extensions during shutdown: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: error deactivating extensions during shutdown: {}",
+				e
+			);
 		}
 
 		// Close transport
 		if let Err(e) = self.transport.close().await {
-			dev_log!("lifecycle", "error: error closing transport during shutdown: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: error closing transport during shutdown: {}",
+				e
+			);
 		}
 
 		// Shutdown WASM runtime

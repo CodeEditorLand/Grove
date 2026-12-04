@@ -5,7 +5,9 @@ use anyhow::Result;
 use super::{IPCTransport, Strategy, WASMTransport, gRPCTransport};
 
 /// Creates the default transport (gRPC to localhost).
-pub fn CreateDefaultTransport() -> Strategy::Transport { Strategy::Transport::default() }
+pub fn CreateDefaultTransport() -> Strategy::Transport {
+	Strategy::Transport::default()
+}
 
 /// Creates a gRPC transport connecting to the given address.
 pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
@@ -25,7 +27,9 @@ pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
 pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
 	use super::MistTransport;
 
-	Ok(Strategy::Transport::WebSocket(MistTransport::MistTransport::New(Address)))
+	Ok(Strategy::Transport::WebSocket(MistTransport::MistTransport::New(
+		Address,
+	)))
 }
 
 /// Creates a WASM transport with the given configuration.

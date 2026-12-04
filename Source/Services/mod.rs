@@ -25,10 +25,14 @@ pub trait Service: Send + Sync {
 	fn name(&self) -> &str;
 
 	/// Start the service
-	fn start(&self) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
+	fn start(
+		&self,
+	) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
 
 	/// Stop the service
-	fn stop(&self) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
+	fn stop(
+		&self,
+	) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
 
 	/// Check if service is running
 	fn is_running(&self) -> impl std::future::Future<Output = bool> + Send;
@@ -41,7 +45,8 @@ mod tests {
 
 	#[test]
 	fn test_service_config() {
-		let config = ServiceConfig { enabled:true, name:"test-service".to_string() };
+		let config =
+			ServiceConfig { enabled:true, name:"test-service".to_string() };
 
 		assert_eq!(config.name, "test-service");
 

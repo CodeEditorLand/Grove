@@ -213,19 +213,30 @@ impl ModuleLoaderImpl {
 
 		let runtime = Arc::clone(&self.runtime);
 
-		let (wasm_bytes, module) = tokio::task::spawn_blocking(move || -> Result<(Vec<u8>, Module)> {
-			let wasm_bytes = fs::read(&read_path)
-				.context(format!("Failed to read WASM file: {:?}", read_path))?;
+		let (wasm_bytes, module) = tokio::task::spawn_blocking(
+			move || -> Result<(Vec<u8>, Module)> {
+				let wasm_bytes = fs::read(&read_path).context(format!(
+					"Failed to read WASM file: {:?}",
+					read_path
+				))?;
 
-			let module = compile_bytes(&runtime, &wasm_bytes)?;
+				let module = compile_bytes(&runtime, &wasm_bytes)?;
 
-			Ok((wasm_bytes, module))
-		})
+				Ok((wasm_bytes, module))
+			},
+		)
 		.await
-		.map_err(|error| anyhow::anyhow!("WASM load task did not complete: {}", error))??;
+		.map_err(|error| {
+			anyhow::anyhow!("WASM load task did not complete: {}", error)
+		})??;
 
-		self.finish_load(&wasm_bytes, module, ModuleSourceType::File, Some(source_path))
-			.await
+		self.finish_load(
+			&wasm_bytes,
+			module,
+			ModuleSourceType::File,
+			Some(source_path),
+		)
+		.await
 	}
 
 	/// Load a WASM module from memory
@@ -240,15 +251,23 @@ impl ModuleLoaderImpl {
 
 		source_type:ModuleSourceType,
 	) -> Result<CompiledModule> {
-		dev_log!("wasm", "Loading WASM module from memory ({} bytes)", wasm_bytes.len());
+		dev_log!(
+			"wasm",
+			"Loading WASM module from memory ({} bytes)",
+			wasm_bytes.len()
+		);
 
 		let bytes = wasm_bytes.to_vec();
 
 		let runtime = Arc::clone(&self.runtime);
 
-		let module = tokio::task::spawn_blocking(move || compile_bytes(&runtime, &bytes))
-			.await
-			.map_err(|error| anyhow::anyhow!("WASM compile task did not complete: {}", error))??;
+		let module = tokio::task::spawn_blocking(move || {
+			compile_bytes(&runtime, &bytes)
+		})
+		.await
+		.map_err(|error| {
+			anyhow::anyhow!("WASM compile task did not complete: {}", error)
+		})??;
 
 		self.finish_load(wasm_bytes, module, source_type, None).await
 	}
@@ -263,7 +282,10 @@ impl ModuleLoaderImpl {
 			.context(format!("Failed to fetch WASM module from: {}", url))?;
 
 		if !response.status().is_success() {
-			return Err(anyhow::anyhow!("Failed to fetch WASM module: HTTP {}", response.status()));
+			return Err(anyhow::anyhow!(
+				"Failed to fetch WASM module: HTTP {}",
+				response.status()
+			));
 		}
 
 		let wasm_bytes = response.bytes().await?;
@@ -277,7 +299,13 @@ impl ModuleLoaderImpl {
 	/// caller running on a blocking thread cannot drive a future without
 	/// nesting an executor inside the runtime. The linker stays owned by the
 	/// runtime, so WASI imports and shadowing are decided in one place.
-	pub fn instantiate(&self, module:&Module, mut store:Store<StoreData>) -> Result<WASMInstance> {
+	pub fn instantiate(
+		&self,
+
+		module:&Module,
+
+		mut store:Store<StoreData>,
+	) -> Result<WASMInstance> {
 		dev_log!("wasm", "Instantiating WASM module");
 
 		// The linker is typed on the store data so the WASI imports it may
@@ -293,7 +321,12 @@ impl ModuleLoaderImpl {
 
 		dev_log!("wasm", "WASM module instantiated: {}", instance_id);
 
-		Ok(WASMInstance { instance, store, id:instance_id, module:Arc::new(module.clone()) })
+		Ok(WASMInstance {
+			instance,
+			store,
+			id:instance_id,
+			module:Arc::new(module.clone()),
+		})
 	}
 
 	/// Extract the metadata for a compiled module and record it as loaded
@@ -335,7 +368,9 @@ impl ModuleLoaderImpl {
 
 			imports:module_info.imports,
 
-			compiled_at:std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+			compiled_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)?
+				.as_secs(),
 
 			hash:self.compute_hash(wasm_bytes),
 		};
@@ -354,7 +389,9 @@ impl ModuleLoaderImpl {
 	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
 
 	/// Get all loaded modules
-	pub async fn get_loaded_modules(&self) -> Vec<WASMModule> { self.loaded_modules.read().await.clone() }
+	pub async fn get_loaded_modules(&self) -> Vec<WASMModule> {
+		self.loaded_modules.read().await.clone()
+	}
 
 	/// Get a loaded module by ID
 	pub async fn get_module_by_id(&self, id:&str) -> Option<WASMModule> {
@@ -382,19 +419,35 @@ impl ModuleLoaderImpl {
 
 	/// Extract module information from a compiled module
 	fn extract_module_info(&self, module:&Module) -> ModuleInfo {
-		let mut exports = Exports { functions:Vec::new(), memories:Vec::new(), tables:Vec::new(), globals:Vec::new() };
+		let mut exports = Exports {
+			functions:Vec::new(),
+
+			memories:Vec::new(),
+
+			tables:Vec::new(),
+
+			globals:Vec::new(),
+		};
 
 		let mut imports = Vec::new();
 
 		for export in module.exports() {
 			match export.ty() {
-				wasmtime::ExternType::Func(_) => exports.functions.push(export.name().to_string()),
+				wasmtime::ExternType::Func(_) => {
+					exports.functions.push(export.name().to_string())
+				},
 
-				wasmtime::ExternType::Memory(_) => exports.memories.push(export.name().to_string()),
+				wasmtime::ExternType::Memory(_) => {
+					exports.memories.push(export.name().to_string())
+				},
 
-				wasmtime::ExternType::Table(_) => exports.tables.push(export.name().to_string()),
+				wasmtime::ExternType::Table(_) => {
+					exports.tables.push(export.name().to_string())
+				},
 
-				wasmtime::ExternType::Global(_) => exports.globals.push(export.name().to_string()),
+				wasmtime::ExternType::Global(_) => {
+					exports.globals.push(export.name().to_string())
+				},
 
 				_ => {},
 			}
@@ -473,7 +526,9 @@ struct Exports {
 /// thread.
 fn compile_bytes(runtime:&WASMRuntime, wasm_bytes:&[u8]) -> Result<Module> {
 	// Validate if option is set
-	if ModuleLoadOptions::default().validate && !runtime.validate_module(wasm_bytes)? {
+	if ModuleLoadOptions::default().validate
+		&& !runtime.validate_module(wasm_bytes)?
+	{
 		return Err(anyhow::anyhow!("WASM module validation failed"));
 	}
 
@@ -488,7 +543,9 @@ fn generate_module_id(name:&Option<String>) -> String {
 	}
 }
 
-fn generate_instance_id() -> String { format!("instance-{}", uuid::Uuid::new_v4()) }
+fn generate_instance_id() -> String {
+	format!("instance-{}", uuid::Uuid::new_v4())
+}
 
 #[cfg(test)]
 mod tests {
@@ -497,7 +554,8 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_module_loader_creation() {
-		let runtime = Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
+		let runtime =
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
 
 		let config = WASMConfig::default();
 
@@ -518,7 +576,8 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_load_from_memory_returns_compiled_module() {
-		let runtime = Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
+		let runtime =
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
 
 		let loader = ModuleLoaderImpl::new(runtime, WASMConfig::default());
 

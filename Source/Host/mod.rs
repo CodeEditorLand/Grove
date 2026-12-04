@@ -46,10 +46,10 @@ pub mod Lifecycle;
 /// A guest's `activate` export is synchronous Wasmtime work: the call runs
 /// until the guest returns or its fuel/epoch budget traps it. Each running
 /// guest therefore owns one blocking thread, and this constant is the ceiling
-/// on how many of those may exist at once. [`HostConfig::activation_concurrency`]
-/// clamps the configured capacity to it, and the transport capability reports
-/// this same constant, so the advertised concurrency cannot drift from the
-/// mechanism that enforces it.
+/// on how many of those may exist at once.
+/// [`HostConfig::activation_concurrency`] clamps the configured capacity to it,
+/// and the transport capability reports this same constant, so the advertised
+/// concurrency cannot drift from the mechanism that enforces it.
 pub const MAX_CONCURRENT_ACTIVATIONS:usize = 100;
 
 /// Host configuration
@@ -69,7 +69,6 @@ pub struct HostConfig {
 
 	/// Enable API logging
 	pub api_logging:bool,
-
 	// `activation_timeout_ms` was removed here: it was set
 	// from the CLI but read by nothing in Grove, so it advertised a bound that
 	// never existed. The effective execution bound is
@@ -86,7 +85,10 @@ impl Default for HostConfig {
 
 			hot_reload:false,
 
-			discovery_paths:vec!["~/.vscode/extensions".to_string(), "~/.grove/extensions".to_string()],
+			discovery_paths:vec![
+				"~/.vscode/extensions".to_string(),
+				"~/.grove/extensions".to_string(),
+			],
 
 			api_logging:false,
 		}
@@ -132,7 +134,9 @@ impl HostConfig {
 	/// guest occupies one blocking thread, and a host configured above that
 	/// ceiling would be advertising a pool it does not have. A zero is raised
 	/// to one so the permit pool is never unusable.
-	pub fn activation_concurrency(&self) -> usize { self.max_extensions.clamp(1, MAX_CONCURRENT_ACTIVATIONS) }
+	pub fn activation_concurrency(&self) -> usize {
+		self.max_extensions.clamp(1, MAX_CONCURRENT_ACTIVATIONS)
+	}
 }
 
 /// Extension activation result
@@ -170,7 +174,9 @@ mod tests {
 
 	#[test]
 	fn test_host_config_builder() {
-		let config = HostConfig::default().with_max_extensions(50).with_lazy_activation(false);
+		let config = HostConfig::default()
+			.with_max_extensions(50)
+			.with_lazy_activation(false);
 
 		assert_eq!(config.max_extensions, 50);
 

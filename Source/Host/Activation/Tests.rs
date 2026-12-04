@@ -1,21 +1,40 @@
 #[cfg(test)]
 mod tests {
 
-	use crate::Host::Activation::{ActivationContext, ActivationEvent, WildMatch};
+	use crate::Host::Activation::{
+		ActivationContext,
+		ActivationEvent,
+		WildMatch,
+	};
 
 	#[test]
 	fn test_activation_event_parsing() {
-		let event = ActivationEvent::ActivationEvent::Struct::from_str("*").unwrap();
+		let event =
+			ActivationEvent::ActivationEvent::Struct::from_str("*").unwrap();
 
 		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
 
-		let event = ActivationEvent::ActivationEvent::Struct::from_str("onCommand:test.command").unwrap();
+		let event = ActivationEvent::ActivationEvent::Struct::from_str(
+			"onCommand:test.command",
+		)
+		.unwrap();
 
-		assert_eq!(event, ActivationEvent::ActivationEvent::Command("test.command".to_string()));
+		assert_eq!(
+			event,
+			ActivationEvent::ActivationEvent::Command(
+				"test.command".to_string()
+			)
+		);
 
-		let event = ActivationEvent::ActivationEvent::Struct::from_str("onLanguage:rust").unwrap();
+		let event = ActivationEvent::ActivationEvent::Struct::from_str(
+			"onLanguage:rust",
+		)
+		.unwrap();
 
-		assert_eq!(event, ActivationEvent::ActivationEvent::Language("rust".to_string()));
+		assert_eq!(
+			event,
+			ActivationEvent::ActivationEvent::Language("rust".to_string())
+		);
 	}
 
 	#[test]
@@ -23,12 +42,14 @@ mod tests {
 		assert_eq!(ActivationEvent::ActivationEvent::Star.to_string(), "*");
 
 		assert_eq!(
-			ActivationEvent::ActivationEvent::Command("test".to_string()).to_string(),
+			ActivationEvent::ActivationEvent::Command("test".to_string())
+				.to_string(),
 			"onCommand:test"
 		);
 
 		assert_eq!(
-			ActivationEvent::ActivationEvent::Language("rust".to_string()).to_string(),
+			ActivationEvent::ActivationEvent::Language("rust".to_string())
+				.to_string(),
 			"onLanguage:rust"
 		);
 	}

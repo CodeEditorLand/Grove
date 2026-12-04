@@ -13,7 +13,9 @@ async fn test_extension_loading() {
 	// Create a minimal extension host
 	let transport = Transport::default();
 
-	let host = ExtensionHost::with_config(transport, HostConfig::default()).await.unwrap();
+	let host = ExtensionHost::with_config(transport, HostConfig::default())
+		.await
+		.unwrap();
 
 	// Test listing extensions (should be empty initially)
 	let extensions = host.extension_manager().list_extensions().await;
@@ -32,7 +34,9 @@ async fn test_extension_activation() {
 	// Create host
 	let transport = Transport::default();
 
-	let host = ExtensionHost::with_config(transport, HostConfig::default()).await.unwrap();
+	let host = ExtensionHost::with_config(transport, HostConfig::default())
+		.await
+		.unwrap();
 
 	// Test activation of non-existent extension should fail
 	let result = host.activate("nonexistent.ext").await;
@@ -52,7 +56,8 @@ async fn test_extension_manager_operations() {
 			.unwrap(),
 	);
 
-	let manager = grove::ExtensionManager::new(wasm_runtime, HostConfig::default());
+	let manager =
+		grove::ExtensionManager::new(wasm_runtime, HostConfig::default());
 
 	// Test listing extensions
 	let extensions = manager.list_extensions().await;
@@ -68,9 +73,11 @@ async fn test_extension_manager_operations() {
 /// Test WASM runtime creation
 #[tokio::test]
 async fn test_wasm_runtime_creation() {
-	let runtime = grove::WASM::Runtime::WASMRuntime::new(grove::WASM::Runtime::WASMConfig::default())
-		.await
-		.unwrap();
+	let runtime = grove::WASM::Runtime::WASMRuntime::new(
+		grove::WASM::Runtime::WASMConfig::default(),
+	)
+	.await
+	.unwrap();
 
 	// Test that runtime is created
 	assert_eq!(runtime.instance_count().await, 0);

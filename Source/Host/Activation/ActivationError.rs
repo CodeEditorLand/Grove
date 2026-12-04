@@ -48,7 +48,9 @@ impl ActivationError {
 		match error.downcast_ref::<Trap>() {
 			Some(trap) => Self::InstantiationTrap(trap.clone()),
 
-			None => Self::Other(error.context("Failed to instantiate WASM module")),
+			None => {
+				Self::Other(error.context("Failed to instantiate WASM module"))
+			},
 		}
 	}
 
@@ -68,11 +70,21 @@ impl ActivationError {
 impl fmt::Display for ActivationError {
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Self::Trap(trap) => write!(formatter, "guest trapped during activation: {}", trap),
+			Self::Trap(trap) => {
+				write!(formatter, "guest trapped during activation: {}", trap)
+			},
 
-			Self::InstantiationTrap(trap) => write!(formatter, "guest trapped during instantiation: {}", trap),
+			Self::InstantiationTrap(trap) => {
+				write!(
+					formatter,
+					"guest trapped during instantiation: {}",
+					trap
+				)
+			},
 
-			Self::Export(error) => write!(formatter, "activate export unavailable: {}", error),
+			Self::Export(error) => {
+				write!(formatter, "activate export unavailable: {}", error)
+			},
 
 			Self::Other(error) => write!(formatter, "{}", error),
 		}

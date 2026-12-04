@@ -39,12 +39,16 @@ fn main() -> anyhow::Result<()> {
 
 	let proto_dir = manifest_dir.join("Proto");
 
-	println!("cargo:rerun-if-changed={}", proto_dir.join("Grove.proto").display());
+	println!(
+		"cargo:rerun-if-changed={}",
+		proto_dir.join("Grove.proto").display()
+	);
 
 	println!("cargo:rerun-if-changed={}", proto_dir.display());
 
 	// Detect if we're building for WASM
-	let is_wasm = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default() == "wasm32";
+	let is_wasm =
+		env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default() == "wasm32";
 
 	// Check if grpc feature is enabled
 	let grpc_enabled = env::var("CARGO_FEATURE_GRPC").is_ok();
@@ -54,11 +58,17 @@ fn main() -> anyhow::Result<()> {
 		compile_protos();
 	} else {
 		if is_wasm {
-			println!("cargo:warning=Building for WASM target, skipping gRPC proto compilation");
+			println!(
+				"cargo:warning=Building for WASM target, skipping gRPC proto \
+				 compilation"
+			);
 		}
 
 		if !grpc_enabled {
-			println!("cargo:warning=grpc feature not enabled, skipping gRPC proto compilation");
+			println!(
+				"cargo:warning=grpc feature not enabled, skipping gRPC proto \
+				 compilation"
+			);
 		}
 	}
 
@@ -78,7 +88,8 @@ fn compile_protos() {
 	let out_dir = manifest_dir.join("Source/Protocol/Generated");
 
 	// Create the output directory if it doesn't exist
-	std::fs::create_dir_all(&out_dir).expect(&format!("Failed to create directory: {:?}", out_dir));
+	std::fs::create_dir_all(&out_dir)
+		.expect(&format!("Failed to create directory: {:?}", out_dir));
 
 	// tonic-build 0.14 split the `configure()` → `Builder` → `compile_protos`
 	// flow into `tonic-prost-build`. Same fluent surface (`build_server`,

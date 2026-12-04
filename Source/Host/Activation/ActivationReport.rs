@@ -35,5 +35,7 @@ impl ActivationReport {
 	pub fn is_complete(&self) -> bool { self.failed.is_empty() }
 
 	/// How many extensions were attempted
-	pub fn attempted(&self) -> usize { self.activated.len() + self.failed.len() }
+	pub fn attempted(&self) -> usize {
+		self.activated.len() + self.failed.len()
+	}
 }

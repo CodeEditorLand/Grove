@@ -60,7 +60,8 @@ pub struct ConfigurationServiceImpl {
 }
 
 /// Configuration watcher callback
-type ConfigurationWatcherCallback = Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>;
+type ConfigurationWatcherCallback =
+	Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>;
 
 impl ConfigurationServiceImpl {
 	/// Create a new configuration service
@@ -92,18 +93,34 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get a configuration value with a default
-	pub async fn get_with_default(&self, key:&str, default:Value) -> Value { self.get(key).await.unwrap_or(default) }
+	pub async fn get_with_default(&self, key:&str, default:Value) -> Value {
+		self.get(key).await.unwrap_or(default)
+	}
 
 	/// Set a configuration value
-	pub async fn set(&self, key:String, value:Value, scope:ConfigurationScope) -> Result<()> {
-		dev_log!("config", "Setting configuration value: {} = {:?}", key, value);
+	pub async fn set(
+		&self,
+
+		key:String,
+
+		value:Value,
+
+		scope:ConfigurationScope,
+	) -> Result<()> {
+		dev_log!(
+			"config",
+			"Setting configuration value: {} = {:?}",
+			key,
+			value
+		);
 
 		let now = std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|d| d.as_secs())
 			.unwrap_or(0);
 
-		let config_value = ConfigurationValue { value:value.clone(), scope, modified_at:now };
+		let config_value =
+			ConfigurationValue { value:value.clone(), scope, modified_at:now };
 
 		self.config.write().await.insert(key.clone(), config_value);
 
@@ -133,7 +150,11 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get all configuration values in a scope
-	pub async fn get_all_in_scope(&self, scope:ConfigurationScope) -> HashMap<String, Value> {
+	pub async fn get_all_in_scope(
+		&self,
+
+		scope:ConfigurationScope,
+	) -> HashMap<String, Value> {
 		self.config
 			.read()
 			.await
@@ -144,14 +165,21 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Load configuration from a file
-	pub async fn load_from_file(&self, path:&Path, scope:ConfigurationScope) -> Result<()> {
+	pub async fn load_from_file(
+		&self,
+
+		path:&Path,
+
+		scope:ConfigurationScope,
+	) -> Result<()> {
 		dev_log!("config", "Loading configuration from: {:?}", path);
 
 		let content = tokio::fs::read_to_string(path)
 			.await
 			.context("Failed to read configuration file")?;
 
-		let config:Value = serde_json::from_str(&content).context("Failed to parse configuration file")?;
+		let config:Value = serde_json::from_str(&content)
+			.context("Failed to parse configuration file")?;
 
 		self.load_from_value(config, scope).await?;
 
@@ -164,7 +192,13 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Load configuration from a value
-	pub async fn load_from_value(&self, value:Value, scope:ConfigurationScope) -> Result<()> {
+	pub async fn load_from_value(
+		&self,
+
+		value:Value,
+
+		scope:ConfigurationScope,
+	) -> Result<()> {
 		if let Value::Object(object) = value {
 			let mut config = self.config.write().await;
 
@@ -174,7 +208,10 @@ impl ConfigurationServiceImpl {
 				.unwrap_or(0);
 
 			for (key, val) in object {
-				config.insert(key, ConfigurationValue { value:val, scope, modified_at:now });
+				config.insert(
+					key,
+					ConfigurationValue { value:val, scope, modified_at:now },
+				);
 			}
 		}
 
@@ -182,14 +219,22 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Save configuration to a file
-	pub async fn save_to_file(&self, path:&Path, scope:ConfigurationScope) -> Result<()> {
+	pub async fn save_to_file(
+		&self,
+
+		path:&Path,
+
+		scope:ConfigurationScope,
+	) -> Result<()> {
 		dev_log!("config", "Saving configuration to: {:?}", path);
 
 		let config = self.get_all_in_scope(scope).await;
 
-		let config_value = Value::Object(config.into_iter().map(|(k, v)| (k, v)).collect());
+		let config_value =
+			Value::Object(config.into_iter().map(|(k, v)| (k, v)).collect());
 
-		let content = serde_json::to_string_pretty(&config_value).context("Failed to serialize configuration")?;
+		let content = serde_json::to_string_pretty(&config_value)
+			.context("Failed to serialize configuration")?;
 
 		tokio::fs::write(path, content)
 			.await
@@ -213,7 +258,11 @@ impl ConfigurationServiceImpl {
 			.or_insert_with(Vec::new)
 			.push(Arc::new(RwLock::new(callback)));
 
-		dev_log!("config", "Registered configuration watcher for: {}", key_clone);
+		dev_log!(
+			"config",
+			"Registered configuration watcher for: {}",
+			key_clone
+		);
 	}
 
 	/// Unregister a configuration watcher
@@ -231,15 +280,23 @@ impl ConfigurationServiceImpl {
 
 		if let Some(callbacks) = watchers.get(&key) {
 			for callback in callbacks {
-				if let Err(e) = callback.read().await(key.clone(), value.clone()) {
-					dev_log!("config", "warn: configuration watcher callback failed: {}", e);
+				if let Err(e) =
+					callback.read().await(key.clone(), value.clone())
+				{
+					dev_log!(
+						"config",
+						"warn: configuration watcher callback failed: {}",
+						e
+					);
 				}
 			}
 		}
 	}
 
 	/// Get configuration paths
-	pub async fn get_config_paths(&self) -> HashMap<ConfigurationScope, PathBuf> {
+	pub async fn get_config_paths(
+		&self,
+	) -> HashMap<ConfigurationScope, PathBuf> {
 		self.config_paths.read().await.clone()
 	}
 }
@@ -303,7 +360,8 @@ mod tests {
 
 		let default = serde_json::json!("default-value");
 
-		let value = service.get_with_default("nonexistent.key", default.clone()).await;
+		let value =
+			service.get_with_default("nonexistent.key", default.clone()).await;
 
 		assert_eq!(value, default);
 	}
@@ -313,18 +371,30 @@ mod tests {
 		let service = ConfigurationServiceImpl::new(None);
 
 		let _:anyhow::Result<()> = service
-			.set("key1".to_string(), serde_json::json!("value1"), ConfigurationScope::Global)
+			.set(
+				"key1".to_string(),
+				serde_json::json!("value1"),
+				ConfigurationScope::Global,
+			)
 			.await;
 
 		let _:anyhow::Result<()> = service
-			.set("key2".to_string(), serde_json::json!("value2"), ConfigurationScope::Workspace)
+			.set(
+				"key2".to_string(),
+				serde_json::json!("value2"),
+				ConfigurationScope::Workspace,
+			)
 			.await;
 
-		let global_values = service.get_all_in_scope(ConfigurationScope::Global).await;
+		let global_values =
+			service.get_all_in_scope(ConfigurationScope::Global).await;
 
 		assert_eq!(global_values.len(), 1);
 
-		assert_eq!(global_values.get("key1"), Some(&serde_json::json!("value1")));
+		assert_eq!(
+			global_values.get("key1"),
+			Some(&serde_json::json!("value1"))
+		);
 	}
 
 	#[test]

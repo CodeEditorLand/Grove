@@ -114,7 +114,11 @@ impl TransportAdapter {
 	}
 
 	/// Creates a new `TransportAdapter` with custom configuration.
-	pub fn with_config(transport:GroveTransport, config:GroveTransportConfig) -> Self {
+	pub fn with_config(
+		transport:GroveTransport,
+
+		config:GroveTransportConfig,
+	) -> Self {
 		let CommonConfig = Self::BuildCommonConfig(&config);
 
 		Self {
@@ -168,7 +172,9 @@ impl TransportAdapter {
 	pub fn config(&self) -> &GroveTransportConfig { &self.config }
 
 	/// Converts a Grove `TransportType` to a Common `TransportType`.
-	fn translate_transport_type(grove_type:GroveTransportType) -> CommonTransportType {
+	fn translate_transport_type(
+		grove_type:GroveTransportType,
+	) -> CommonTransportType {
 		match grove_type {
 			GroveTransportType::gRPC => CommonTransportType::Grpc,
 
@@ -181,11 +187,17 @@ impl TransportAdapter {
 	}
 
 	/// Converts a Grove `TransportStats` to a Common `TransportMetrics`.
-	fn translate_metrics(stats:GroveTransportStats, notifications_sent:u64) -> TransportMetrics {
+	fn translate_metrics(
+		stats:GroveTransportStats,
+
+		notifications_sent:u64,
+	) -> TransportMetrics {
 		TransportMetrics {
 			requests_total:stats.messages_sent + stats.messages_received,
 
-			requests_successful:stats.messages_received, // Assume received = successful for now
+			requests_successful:stats.messages_received, /* Assume received =
+			                                              * successful for
+			                                              * now */
 
 			requests_failed:stats.errors,
 
@@ -201,9 +213,9 @@ impl TransportAdapter {
 
 			circuit_breaker_state:1, // Assume closed (1)
 
-			latency_ms_histogram:stats
-				.avg_latency_us
-				.map(|us| (1, us as f64 / 1000.0, (us as f64 / 1000.0).powi(2))),
+			latency_ms_histogram:stats.avg_latency_us.map(|us| {
+				(1, us as f64 / 1000.0, (us as f64 / 1000.0).powi(2))
+			}),
 
 			active_connections:1,
 
@@ -221,10 +233,15 @@ impl TransportAdapter {
 			return;
 		}
 
-		let RawMillis = u64::try_from(Started.elapsed().as_millis()).unwrap_or_else(|_| {
-			tracing::warn!("Grove transport latency exceeded u64 milliseconds; clamping sample");
-			u64::MAX
-		});
+		let RawMillis = u64::try_from(Started.elapsed().as_millis())
+			.unwrap_or_else(|_| {
+				tracing::warn!(
+					"Grove transport latency exceeded u64 milliseconds; \
+					 clamping sample"
+				);
+
+				u64::MAX
+			});
 
 		// `0` is reserved for "no sample yet"; a sub-millisecond exchange is
 		// still a fast sample and must not look like an empty metric.
@@ -238,20 +255,33 @@ impl TransportAdapter {
 impl TransportStrategy for TransportAdapter {
 	async fn connect(&mut self) -> Result<(), TransportError> {
 		self.transport.connect().await.map_err(|e| {
-			TransportError::connection(format!("Failed to connect transport: {}", e)).with_transport_type("grove")
+			TransportError::connection(format!(
+				"Failed to connect transport: {}",
+				e
+			))
+			.with_transport_type("grove")
 		})
 	}
 
 	async fn disconnect(&mut self) -> Result<(), TransportError> {
 		self.transport.close().await.map_err(|e| {
-			TransportError::connection(format!("Failed to disconnect transport: {}", e)).with_transport_type("grove")
+			TransportError::connection(format!(
+				"Failed to disconnect transport: {}",
+				e
+			))
+			.with_transport_type("grove")
 		})
 	}
 
-	async fn send_request(&mut self, request:UnifiedRequest) -> Result<UnifiedResponse, TransportError> {
+	async fn send_request(
+		&mut self,
+
+		request:UnifiedRequest,
+	) -> Result<UnifiedResponse, TransportError> {
 		// Validate request
 		request.validate().map_err(|e| {
-			TransportError::invalid_request(format!("Invalid request: {}", e)).with_transport_type("grove")
+			TransportError::invalid_request(format!("Invalid request: {}", e))
+				.with_transport_type("grove")
 		})?;
 
 		// Determine timeout
@@ -263,7 +293,10 @@ impl TransportStrategy for TransportAdapter {
 		// Serialize request as a JSON envelope: {"method": method, "payload":
 		// base64(payload)} so the receiver can dispatch to the right handler by
 		// method name.
-		let payload_b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &request.payload);
+		let payload_b64 = base64::Engine::encode(
+			&base64::engine::general_purpose::STANDARD,
+			&request.payload,
+		);
 
 		let envelope = serde_json::json!({
 			"method": request.method,
@@ -272,44 +305,62 @@ impl TransportStrategy for TransportAdapter {
 		});
 
 		let request_data = serde_json::to_vec(&envelope).map_err(|e| {
-			TransportError::serialization(format!("envelope serialisation: {}", e)).with_transport_type("grove")
+			TransportError::serialization(format!(
+				"envelope serialisation: {}",
+				e
+			))
+			.with_transport_type("grove")
 		})?;
 
 		let Started = std::time::Instant::now();
 
-		let result = self
-			.transport
-			.send(&request_data)
-			.await
-			.map_err(|e| TransportError::from(e).with_transport_type("grove"));
+		let result =
+			self.transport.send(&request_data).await.map_err(|e| {
+				TransportError::from(e).with_transport_type("grove")
+			});
 
 		// Async stats path: a successful exchange is the only source of a
 		// latency sample. Failures keep the last good sample (if any).
 		self.record_latency(Started, result.is_ok());
 
 		if result.is_err() && !self.is_connected() {
-			tracing::warn!("Grove transport is closed; latency metric keeps its last sample");
+			tracing::warn!(
+				"Grove transport is closed; latency metric keeps its last \
+				 sample"
+			);
 		}
 
 		// Build response
 		match result {
 			Ok(response_bytes) => {
-				let correlation_id = request.correlation_id.unwrap_or_else(|| (self.correlation_generator)());
+				let correlation_id = request
+					.correlation_id
+					.unwrap_or_else(|| (self.correlation_generator)());
 
 				Ok(UnifiedResponse::success(correlation_id, response_bytes))
 			},
 
 			Err(e) => {
-				let correlation_id = request.correlation_id.unwrap_or_else(|| (self.correlation_generator)());
+				let correlation_id = request
+					.correlation_id
+					.unwrap_or_else(|| (self.correlation_generator)());
 
 				Ok(UnifiedResponse::from_transport_error(correlation_id, &e))
 			},
 		}
 	}
 
-	async fn send_notification(&mut self, notification:UnifiedRequest) -> Result<(), TransportError> {
+	async fn send_notification(
+		&mut self,
+
+		notification:UnifiedRequest,
+	) -> Result<(), TransportError> {
 		notification.validate().map_err(|e| {
-			TransportError::invalid_request(format!("Invalid notification: {}", e)).with_transport_type("grove")
+			TransportError::invalid_request(format!(
+				"Invalid notification: {}",
+				e
+			))
+			.with_transport_type("grove")
 		})?;
 
 		// Serialize notification
@@ -317,14 +368,14 @@ impl TransportStrategy for TransportAdapter {
 
 		data.extend_from_slice(&notification.payload);
 
-		let result = self
-			.transport
-			.send_no_response(&data)
-			.await
-			.map_err(|e| TransportError::from(e).with_transport_type("grove"));
+		let result =
+			self.transport.send_no_response(&data).await.map_err(|e| {
+				TransportError::from(e).with_transport_type("grove")
+			});
 
 		if result.is_ok() {
-			self.notifications_sent.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+			self.notifications_sent
+				.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 		}
 
 		result
@@ -332,11 +383,16 @@ impl TransportStrategy for TransportAdapter {
 
 	fn stream_events(
 		&self,
-	) -> std::result::Result<futures::stream::BoxStream<'static, UnifiedResponse>, TransportError> {
+	) -> std::result::Result<
+		futures::stream::BoxStream<'static, UnifiedResponse>,
+		TransportError,
+	> {
 		// Grove transports currently don't support streaming in the same way.
 		// This would need to be implemented if any transport supports server
 		// push.
-		Err(TransportError::not_supported("Streaming not implemented in Grove transports"))
+		Err(TransportError::not_supported(
+			"Streaming not implemented in Grove transports",
+		))
 	}
 
 	fn is_connected(&self) -> bool {
@@ -372,13 +428,18 @@ impl TransportStrategy for TransportAdapter {
 	}
 
 	fn latency_ms(&self) -> u64 {
-		let Sample = self.last_latency_ms.load(std::sync::atomic::Ordering::SeqCst);
+		let Sample =
+			self.last_latency_ms.load(std::sync::atomic::Ordering::SeqCst);
 
 		if Sample == 0 {
 			// No async stats sample has been recorded yet. `0` is a documented
 			// "no sample" sentinel, not a claim that the transport is fast:
 			// real samples are clamped to at least 1 ms.
-			tracing::warn!("Grove latency requested before any successful sample; returning 0 (no sample)");
+			tracing::warn!(
+				"Grove latency requested before any successful sample; \
+				 returning 0 (no sample)"
+			);
+
 			0
 		} else {
 			Sample
@@ -422,7 +483,8 @@ impl TransportStrategy for TransportAdapter {
 			// guests; this value is the most it can ever run at once.
 			max_concurrent:crate::Host::MAX_CONCURRENT_ACTIVATIONS,
 
-			requires_network:self.transport.transport_type() != GroveTransportType::IPC,
+			requires_network:self.transport.transport_type()
+				!= GroveTransportType::IPC,
 
 			supports_encryption:false,
 
@@ -435,7 +497,8 @@ impl TransportStrategy for TransportAdapter {
 		// is the only metric we can read without blocking.
 		let mut m = TransportMetrics::new();
 
-		m.notifications_sent = self.notifications_sent.load(std::sync::atomic::Ordering::Relaxed);
+		m.notifications_sent =
+			self.notifications_sent.load(std::sync::atomic::Ordering::Relaxed);
 
 		m
 	}
@@ -460,6 +523,7 @@ fn timeout(Message:impl Into<String>) -> TransportError {
 fn canceled(Message:impl Into<String>) -> TransportError {
 	TransportError::New(
 		CommonLibrary::Transport::TransportStrategy::TransportErrorCode::InternalError,
+
 		Message,
 	)
 	.WithContext(ERROR_KIND_KEY, "canceled")
@@ -485,23 +549,36 @@ fn connection(Message:impl Into<String>) -> TransportError {
 /// internal fault is not relabelled by an incidental word.
 fn message_is_canceled(Message:&str) -> bool {
 	let Lower = Message.to_ascii_lowercase();
-	Lower.contains("canceled") || Lower.contains("cancelled") || Lower.contains("disposed")
+
+	Lower.contains("canceled")
+		|| Lower.contains("cancelled")
+		|| Lower.contains("disposed")
 }
 
 /// An unknown kind warns, then degrades to `internal`; it is never flattened
 /// into a success or into a more specific known variant.
 fn unknown(Kind:&str, Message:&str) -> TransportError {
-	tracing::warn!("Unclassified Grove transport error kind '{}': {}", Kind, Message);
+	tracing::warn!(
+		"Unclassified Grove transport error kind '{}': {}",
+		Kind,
+		Message
+	);
+
 	internal(format!("{} transport error: {}", Kind, Message))
 }
 
-// Implement conversion from Grove's gRPC TransportError to Common's TransportError
+// Implement conversion from Grove's gRPC TransportError to Common's
+// TransportError
 impl From<crate::Transport::GrpcTransportError> for TransportError {
 	fn from(err:crate::Transport::GrpcTransportError) -> Self {
 		match err {
-			crate::Transport::GrpcTransportError::Timeout => timeout("gRPC operation timed out"),
+			crate::Transport::GrpcTransportError::Timeout => {
+				timeout("gRPC operation timed out")
+			},
 
-			crate::Transport::GrpcTransportError::ConnectionFailed(msg) => connection(msg),
+			crate::Transport::GrpcTransportError::ConnectionFailed(msg) => {
+				connection(msg)
+			},
 
 			crate::Transport::GrpcTransportError::NotConnected => {
 				connection("gRPC transport is closed")
@@ -531,15 +608,19 @@ impl From<IPCTransportError> for TransportError {
 		match err {
 			IPCTransportError::Timeout => timeout("IPC operation timed out"),
 
-			IPCTransportError::NotSupported => TransportError::NotSupported(
-				"IPC is not supported on this platform",
-			)
-			.WithTransportKind("grove"),
+			IPCTransportError::NotSupported => {
+				TransportError::NotSupported(
+					"IPC is not supported on this platform",
+				)
+				.WithTransportKind("grove")
+			},
 
 			IPCTransportError::ConnectionFailed(msg)
 			| IPCTransportError::SocketError(msg) => connection(msg),
 
-			IPCTransportError::NotConnected => connection("IPC transport is closed"),
+			IPCTransportError::NotConnected => {
+				connection("IPC transport is closed")
+			},
 
 			IPCTransportError::SendFailed(msg)
 			| IPCTransportError::ReceiveFailed(msg)
@@ -568,19 +649,25 @@ impl From<WASMTransportError> for TransportError {
 				TransportError::InvalidRequest(msg).WithTransportKind("grove")
 			},
 
-			WASMTransportError::ModuleNotFound(Name) => TransportError::NotFound(format!(
-				"WASM module not found: {}",
-				Name
-			))
-			.WithTransportKind("grove"),
+			WASMTransportError::ModuleNotFound(Name) => {
+				TransportError::NotFound(format!(
+					"WASM module not found: {}",
+					Name
+				))
+				.WithTransportKind("grove")
+			},
 
-			WASMTransportError::FunctionNotFound(Name) => TransportError::NotFound(format!(
-				"WASM function not found: {}",
-				Name
-			))
-			.WithTransportKind("grove"),
+			WASMTransportError::FunctionNotFound(Name) => {
+				TransportError::NotFound(format!(
+					"WASM function not found: {}",
+					Name
+				))
+				.WithTransportKind("grove")
+			},
 
-			WASMTransportError::NotConnected => connection("WASM transport is closed"),
+			WASMTransportError::NotConnected => {
+				connection("WASM transport is closed")
+			},
 
 			WASMTransportError::FunctionCallFailed(msg)
 			| WASMTransportError::MemoryError(msg)
@@ -606,7 +693,9 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_adapter_creation() {
-		let grove_transport = GroveTransport::gRPC(GrpcTransport::new("127.0.0.1:50050").unwrap());
+		let grove_transport = GroveTransport::gRPC(
+			GrpcTransport::new("127.0.0.1:50050").unwrap(),
+		);
 
 		let adapter = TransportAdapter::new(grove_transport);
 

@@ -56,13 +56,19 @@ impl VSCodeAPI {
 	/// `send_no_response`.
 	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
 		Self {
-			commands:Arc::new(CommandNamespace::new_with_transport(Arc::clone(&transport))),
+			commands:Arc::new(CommandNamespace::new_with_transport(
+				Arc::clone(&transport),
+			)),
 
 			window:Arc::new(Window::new_with_transport(Arc::clone(&transport))),
 
-			workspace:Arc::new(Workspace::new_with_transport(Arc::clone(&transport))),
+			workspace:Arc::new(Workspace::new_with_transport(Arc::clone(
+				&transport,
+			))),
 
-			languages:Arc::new(LanguageNamespace::new_with_transport(Arc::clone(&transport))),
+			languages:Arc::new(LanguageNamespace::new_with_transport(
+				Arc::clone(&transport),
+			)),
 
 			extensions:Arc::new(ExtensionNamespace::new()),
 

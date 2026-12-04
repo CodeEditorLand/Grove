@@ -1,11 +1,18 @@
 #[cfg(test)]
 mod tests {
 
-	use crate::Protocol::SpineActionClient::{ReconnectStrategy, calculate_backoff};
+	use crate::Protocol::SpineActionClient::{
+		ReconnectStrategy,
+		calculate_backoff,
+	};
 
 	#[test]
 	fn test_calculate_backoff_exponential() {
-		let strategy = ReconnectStrategy::ExponentialBackoff { initial_delay_ms:1000, max_delay_ms:10000 };
+		let strategy = ReconnectStrategy::ExponentialBackoff {
+			initial_delay_ms:1000,
+
+			max_delay_ms:10000,
+		};
 
 		assert_eq!(calculate_backoff(1, &strategy).as_millis(), 1000);
 
@@ -18,7 +25,11 @@ mod tests {
 
 	#[test]
 	fn test_calculate_backoff_linear() {
-		let strategy = ReconnectStrategy::LinearBackoff { increment_ms:500, max_delay_ms:2000 };
+		let strategy = ReconnectStrategy::LinearBackoff {
+			increment_ms:500,
+
+			max_delay_ms:2000,
+		};
 
 		assert_eq!(calculate_backoff(1, &strategy).as_millis(), 500);
 

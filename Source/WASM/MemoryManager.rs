@@ -56,18 +56,39 @@ impl Default for MemoryLimits {
 
 impl MemoryLimits {
 	/// Create custom memory limits
-	pub fn new(max_memory_mb:u64, initial_memory_mb:u64, max_instances:usize) -> Self {
-		Self { max_memory_mb, initial_memory_mb, max_instances, ..Default::default() }
+	pub fn new(
+		max_memory_mb:u64,
+
+		initial_memory_mb:u64,
+
+		max_instances:usize,
+	) -> Self {
+		Self {
+			max_memory_mb,
+
+			initial_memory_mb,
+
+			max_instances,
+			..Default::default()
+		}
 	}
 
 	/// Convert max memory to bytes
 	pub fn max_memory_bytes(&self) -> u64 { self.max_memory_mb * 1024 * 1024 }
 
 	/// Convert initial memory to bytes
-	pub fn initial_memory_bytes(&self) -> u64 { self.initial_memory_mb * 1024 * 1024 }
+	pub fn initial_memory_bytes(&self) -> u64 {
+		self.initial_memory_mb * 1024 * 1024
+	}
 
 	/// Validate memory request
-	pub fn validate_request(&self, requested_bytes:u64, current_usage:u64) -> Result<()> {
+	pub fn validate_request(
+		&self,
+
+		requested_bytes:u64,
+
+		current_usage:u64,
+	) -> Result<()> {
 		if current_usage + requested_bytes > self.max_memory_bytes() {
 			return Err(anyhow::anyhow!(
 				"Memory request exceeds limit: {} + {} > {} bytes",
@@ -157,7 +178,8 @@ impl MemoryStats {
 			self.peak_memory_bytes = self.total_allocated;
 		}
 
-		self.total_allocated_mb = self.total_allocated as f64 / (1024.0 * 1024.0);
+		self.total_allocated_mb =
+			self.total_allocated as f64 / (1024.0 * 1024.0);
 
 		self.peak_memory_mb = self.peak_memory_bytes as f64 / (1024.0 * 1024.0);
 	}
@@ -168,7 +190,8 @@ impl MemoryStats {
 
 		self.deallocation_count += 1;
 
-		self.total_allocated_mb = self.total_allocated as f64 / (1024.0 * 1024.0);
+		self.total_allocated_mb =
+			self.total_allocated as f64 / (1024.0 * 1024.0);
 	}
 }
 
@@ -205,16 +228,24 @@ impl MemoryManagerImpl {
 	pub fn stats(&self) -> &MemoryStats { &self.stats }
 
 	/// Get peak memory usage
-	pub fn peak_usage_bytes(&self) -> u64 { self.peak_usage.load(Ordering::Relaxed) }
+	pub fn peak_usage_bytes(&self) -> u64 {
+		self.peak_usage.load(Ordering::Relaxed)
+	}
 
 	/// Get peak memory usage in MB
-	pub fn peak_usage_mb(&self) -> f64 { self.peak_usage.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0) }
+	pub fn peak_usage_mb(&self) -> f64 {
+		self.peak_usage.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0)
+	}
 
 	/// Get current memory usage in bytes
-	pub fn current_usage_bytes(&self) -> u64 { self.allocations.iter().map(|a| a.size_bytes).sum() }
+	pub fn current_usage_bytes(&self) -> u64 {
+		self.allocations.iter().map(|a| a.size_bytes).sum()
+	}
 
 	/// Get current memory usage in MB
-	pub fn current_usage_mb(&self) -> f64 { self.current_usage_bytes() as f64 / (1024.0 * 1024.0) }
+	pub fn current_usage_mb(&self) -> f64 {
+		self.current_usage_bytes() as f64 / (1024.0 * 1024.0)
+	}
 
 	/// Check if memory can be allocated
 	pub fn can_allocate(&self, requested_bytes:u64) -> bool {
@@ -224,7 +255,15 @@ impl MemoryManagerImpl {
 	}
 
 	/// Allocate memory for a WASM instance
-	pub fn allocate_memory(&mut self, instance_id:&str, memory_type:&str, requested_bytes:u64) -> Result<u64> {
+	pub fn allocate_memory(
+		&mut self,
+
+		instance_id:&str,
+
+		memory_type:&str,
+
+		requested_bytes:u64,
+	) -> Result<u64> {
 		dev_log!(
 			"wasm",
 			"Allocating {} bytes for instance {} (type: {})",
@@ -260,7 +299,9 @@ impl MemoryManagerImpl {
 
 			max_size_bytes:self.limits.max_memory_bytes() - current_usage,
 
-			allocated_at:std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+			allocated_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)?
+				.as_secs(),
 
 			is_shared:false,
 		};
@@ -289,8 +330,19 @@ impl MemoryManagerImpl {
 	}
 
 	/// Deallocate memory for a WASM instance
-	pub fn deallocate_memory(&mut self, instance_id:&str, memory_id:&str) -> Result<bool> {
-		dev_log!("wasm", "Deallocating memory {} for instance {}", memory_id, instance_id);
+	pub fn deallocate_memory(
+		&mut self,
+
+		instance_id:&str,
+
+		memory_id:&str,
+	) -> Result<bool> {
+		dev_log!(
+			"wasm",
+			"Deallocating memory {} for instance {}",
+			memory_id,
+			instance_id
+		);
 
 		let pos = self
 			.allocations
@@ -301,7 +353,8 @@ impl MemoryManagerImpl {
 			let allocation = self.allocations.remove(pos);
 
 			// Update stats
-			Arc::make_mut(&mut self.stats).record_deallocation(allocation.size_bytes);
+			Arc::make_mut(&mut self.stats)
+				.record_deallocation(allocation.size_bytes);
 
 			dev_log!(
 				"wasm",
@@ -324,7 +377,11 @@ impl MemoryManagerImpl {
 
 	/// Deallocate all memory for an instance
 	pub fn deallocate_all_for_instance(&mut self, instance_id:&str) -> usize {
-		dev_log!("wasm", "Deallocating all memory for instance {}", instance_id);
+		dev_log!(
+			"wasm",
+			"Deallocating all memory for instance {}",
+			instance_id
+		);
 
 		let initial_count = self.allocations.len();
 
@@ -345,7 +402,15 @@ impl MemoryManagerImpl {
 	}
 
 	/// Grow existing memory allocation
-	pub fn grow_memory(&mut self, instance_id:&str, memory_id:&str, additional_bytes:u64) -> Result<u64> {
+	pub fn grow_memory(
+		&mut self,
+
+		instance_id:&str,
+
+		memory_id:&str,
+
+		additional_bytes:u64,
+	) -> Result<u64> {
 		dev_log!(
 			"wasm",
 			"Growing memory {} for instance {} by {} bytes",
@@ -370,22 +435,37 @@ impl MemoryManagerImpl {
 
 		allocation.size_bytes += additional_bytes;
 
-		dev_log!("wasm", "Memory grown successfully. New size: {} bytes", allocation.size_bytes);
+		dev_log!(
+			"wasm",
+			"Memory grown successfully. New size: {} bytes",
+			allocation.size_bytes
+		);
 
 		Ok(allocation.size_bytes)
 	}
 
 	/// Get all allocations for an instance
-	pub fn get_allocations_for_instance(&self, instance_id:&str) -> Vec<&MemoryAllocation> {
-		self.allocations.iter().filter(|a| a.instance_id == instance_id).collect()
+	pub fn get_allocations_for_instance(
+		&self,
+
+		instance_id:&str,
+	) -> Vec<&MemoryAllocation> {
+		self.allocations
+			.iter()
+			.filter(|a| a.instance_id == instance_id)
+			.collect()
 	}
 
 	/// Check if memory limits are exceeded
-	pub fn is_exceeded(&self) -> bool { self.current_usage_bytes() > self.limits.max_memory_bytes() }
+	pub fn is_exceeded(&self) -> bool {
+		self.current_usage_bytes() > self.limits.max_memory_bytes()
+	}
 
 	/// Get memory usage percentage
 	pub fn usage_percentage(&self) -> f64 {
-		(self.current_usage_bytes() as f64 / self.limits.max_memory_bytes() as f64) * 100.0
+		(self.current_usage_bytes() as f64
+			/ self.limits.max_memory_bytes() as f64)
+			* 100.0
 	}
 
 	/// Reset all allocations and stats (use with caution)

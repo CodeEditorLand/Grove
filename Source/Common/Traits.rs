@@ -158,7 +158,11 @@ pub trait Disposable {
 /// Trait for objects that can be cloned with additional context.
 pub trait ContextClone {
 	/// Clones the object with additional context data.
-	fn clone_with_context(&self, context:&serde_json::Value) -> anyhow::Result<Self>
+	fn clone_with_context(
+		&self,
+
+		context:&serde_json::Value,
+	) -> anyhow::Result<Self>
 	where
 		Self: Sized;
 }
@@ -200,19 +204,22 @@ pub trait Validatable {
 pub trait Serializable: Serialize + for<'de> Deserialize<'de> {
 	/// Serializes to a JSON string.
 	fn to_json(&self) -> anyhow::Result<String> {
-		serde_json::to_string(self).map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
+		serde_json::to_string(self)
+			.map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
 	}
 
 	/// Serializes to a pretty-printed JSON string.
 	fn to_json_pretty(&self) -> anyhow::Result<String> {
-		serde_json::to_string_pretty(self).map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
+		serde_json::to_string_pretty(self)
+			.map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
 	}
 
 	/// Deserializes from a JSON string.
 	fn from_json(json:&str) -> anyhow::Result<Self>
 	where
 		Self: Sized, {
-		serde_json::from_str(json).map_err(|e| anyhow::anyhow!("Deserialization failed: {}", e))
+		serde_json::from_str(json)
+			.map_err(|e| anyhow::anyhow!("Deserialization failed: {}", e))
 	}
 }
 
@@ -242,7 +249,15 @@ pub trait Retryable {
 	/// ## Returns
 	///
 	/// The operation result, or an error after all retries are exhausted.
-	fn execute_with_retry<F, T, E>(&self, mut operation:F, max_retries:u32, delay_ms:u64) -> anyhow::Result<T>
+	fn execute_with_retry<F, T, E>(
+		&self,
+
+		mut operation:F,
+
+		max_retries:u32,
+
+		delay_ms:u64,
+	) -> anyhow::Result<T>
 	where
 		F: FnMut() -> Result<T, E> + Send,
 		E: std::fmt::Display + Send + 'static,
@@ -257,7 +272,9 @@ pub trait Retryable {
 					last_error = Some(e.to_string());
 
 					if attempt < max_retries {
-						std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+						std::thread::sleep(std::time::Duration::from_millis(
+							delay_ms,
+						));
 					}
 				},
 			}

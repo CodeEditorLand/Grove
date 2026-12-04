@@ -71,7 +71,11 @@ impl Entry {
 					);
 				}
 
-				let ids:Vec<&str> = report.failed.iter().map(|failure| failure.extension_id.as_str()).collect();
+				let ids:Vec<&str> = report
+					.failed
+					.iter()
+					.map(|failure| failure.extension_id.as_str())
+					.collect();
 
 				return Err(anyhow::anyhow!(
 					"{} of {} extension(s) failed to activate: {}",
@@ -81,7 +85,11 @@ impl Entry {
 				));
 			}
 
-			dev_log!("extensions", "Activated {} extension(s)", report.activated.len());
+			dev_log!(
+				"extensions",
+				"Activated {} extension(s)",
+				report.activated.len()
+			);
 		} else {
 			dev_log!("grove", "No extension specified, running in daemon mode");
 		}
@@ -114,13 +122,22 @@ impl Entry {
 			{
 				Ok(_) => dev_log!("grove", "Registered with Mountain"),
 
-				Err(e) => dev_log!("grove", "warn: failed to register with Mountain: {}", e),
+				Err(e) => {
+					dev_log!(
+						"grove",
+						"warn: failed to register with Mountain: {}",
+						e
+					)
+				},
 			}
 		}
 
 		#[cfg(not(feature = "gRPC"))]
 		{
-			dev_log!("grpc", "gRPC feature not enabled, skipping Mountain registration");
+			dev_log!(
+				"grpc",
+				"gRPC feature not enabled, skipping Mountain registration"
+			);
 		}
 
 		// Keep running
@@ -133,9 +150,9 @@ impl Entry {
 	async fn run_validation(args:CliArgs) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 
-		let extension_path = args
-			.extension
-			.ok_or_else(|| anyhow::anyhow!("Extension path required for validation"))?;
+		let extension_path = args.extension.ok_or_else(|| {
+			anyhow::anyhow!("Extension path required for validation")
+		})?;
 
 		let path = PathBuf::from(extension_path);
 
@@ -153,12 +170,19 @@ impl Entry {
 	}
 
 	/// Validate an extension manifest
-	pub async fn validate_extension(path:&PathBuf, detailed:bool) -> Result<ValidationResult> {
+	pub async fn validate_extension(
+		path:&PathBuf,
+
+		detailed:bool,
+	) -> Result<ValidationResult> {
 		dev_log!("extensions", "Validating extension at: {:?}", path);
 
 		// Check if path exists
 		if !path.exists() {
-			return Ok(ValidationResult { is_valid:false, errors:vec![format!("Path does not exist: {:?}", path)] });
+			return Ok(ValidationResult {
+				is_valid:false,
+				errors:vec![format!("Path does not exist: {:?}", path)],
+			});
 		}
 
 		let mut errors = Vec::new();
@@ -237,23 +261,31 @@ impl Entry {
 				use crate::Transport::gRPCTransport::gRPCTransport;
 
 				Ok(Transport::gRPC(
-					gRPCTransport::New(&args.grpc_address).context("Failed to create gRPC transport")?,
+					gRPCTransport::New(&args.grpc_address)
+						.context("Failed to create gRPC transport")?,
 				))
 			},
 
 			"ipc" => {
 				use crate::Transport::IPCTransport::IPCTransport;
 
-				Ok(Transport::IPC(IPCTransport::New().context("Failed to create IPC transport")?))
+				Ok(Transport::IPC(
+					IPCTransport::New()
+						.context("Failed to create IPC transport")?,
+				))
 			},
 
 			"wasm" => {
 				use crate::Transport::WASMTransport::WASMTransportImpl;
 
 				Ok(Transport::WASM(
-					WASMTransportImpl::new(args.wasi, args.memory_limit_mb, args.max_execution_time_ms)
-						.await
-						.context("Failed to create WASM transport")?,
+					WASMTransportImpl::new(
+						args.wasi,
+						args.memory_limit_mb,
+						args.max_execution_time_ms,
+					)
+					.await
+					.context("Failed to create WASM transport")?,
 				))
 			},
 
@@ -334,9 +366,12 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_validate_extension_nonexistent() {
-		let result = Entry::validate_extension(&PathBuf::from("/nonexistent/path"), false)
-			.await
-			.unwrap();
+		let result = Entry::validate_extension(
+			&PathBuf::from("/nonexistent/path"),
+			false,
+		)
+		.await
+		.unwrap();
 
 		assert!(!result.is_valid);
 

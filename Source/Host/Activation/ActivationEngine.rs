@@ -8,11 +8,19 @@ use tokio::sync::{RwLock, Semaphore};
 use crate::{
 	Host::{
 		Activation::{
-			ActivationContext, ActivationError::ActivationError, ActivationEvent, ActivationHandler,
-			ActivationRecord, WildMatch,
+			ActivationContext,
+			ActivationError::ActivationError,
+			ActivationEvent,
+			ActivationHandler,
+			ActivationRecord,
+			WildMatch,
 		},
 		ActivationResult,
-		ExtensionManager::{ExtensionManagerImpl, ExtensionState, ExtensionType},
+		ExtensionManager::{
+			ExtensionManagerImpl,
+			ExtensionState,
+			ExtensionType,
+		},
 		HostConfig,
 	},
 	WASM::ModuleLoader::ModuleLoaderImpl,
@@ -41,7 +49,8 @@ pub struct ActivationEngine {
 	activation_slots:Arc<Semaphore>,
 
 	/// Event handlers mapping
-	event_handlers:Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
+	event_handlers:
+		Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
 
 	/// Activation history
 	activation_history:Arc<RwLock<Vec<ActivationRecord::ActivationRecord>>>,
@@ -49,8 +58,15 @@ pub struct ActivationEngine {
 
 impl ActivationEngine {
 	/// Create a new activation engine
-	pub fn new(extension_manager:Arc<ExtensionManagerImpl>, config:HostConfig) -> Self {
-		use crate::WASM::{ModuleLoader::ModuleLoaderImpl, Runtime::WASMConfig};
+	pub fn new(
+		extension_manager:Arc<ExtensionManagerImpl>,
+
+		config:HostConfig,
+	) -> Self {
+		use crate::WASM::{
+			ModuleLoader::ModuleLoaderImpl,
+			Runtime::WASMConfig,
+		};
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
 			Arc::clone(extension_manager.wasm_runtime()),
@@ -83,7 +99,11 @@ impl ActivationEngine {
 	pub fn max_concurrent_activations(&self) -> usize { self.activation_bound }
 
 	/// Activate an extension
-	pub async fn activate(&self, extension_id:&str) -> Result<ActivationResult> {
+	pub async fn activate(
+		&self,
+
+		extension_id:&str,
+	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
 		let start = std::time::Instant::now();
@@ -93,14 +113,20 @@ impl ActivationEngine {
 			.extension_manager
 			.get_extension(extension_id)
 			.await
-			.ok_or_else(|| anyhow::anyhow!("Extension not found: {}", extension_id))?;
+			.ok_or_else(|| {
+				anyhow::anyhow!("Extension not found: {}", extension_id)
+			})?;
 
 		// Check if already active
 		let handlers = self.event_handlers.read().await;
 
 		if let Some(handler) = handlers.get(extension_id) {
 			if handler.is_active {
-				dev_log!("extensions", "warn: extension already active: {}", extension_id);
+				dev_log!(
+					"extensions",
+					"warn: extension already active: {}",
+					extension_id
+				);
 
 				return Ok(ActivationResult {
 					extension_id:extension_id.to_string(),
@@ -115,38 +141,41 @@ impl ActivationEngine {
 		drop(handlers);
 
 		// Parse activation events
-		let activation_events:Result<Vec<ActivationEvent::ActivationEvent>> = extension_info
-			.activation_events
-			.iter()
-			.map(|e| ActivationEvent::ActivationEvent::from_str(e))
-			.collect();
+		let activation_events:Result<Vec<ActivationEvent::ActivationEvent>> =
+			extension_info
+				.activation_events
+				.iter()
+				.map(|e| ActivationEvent::ActivationEvent::from_str(e))
+				.collect();
 
-		let activation_events = activation_events.with_context(|| "Failed to parse activation events")?;
+		let activation_events = activation_events
+			.with_context(|| "Failed to parse activation events")?;
 
 		// Create activation context
 		let context = ActivationContext::ActivationContext::default();
 
 		// Perform activation (in real implementation, this would call the
 		// extension's activate function)
-		let activation_result = match self.perform_activation(extension_id, &context).await {
-			Ok(result) => result,
+		let activation_result =
+			match self.perform_activation(extension_id, &context).await {
+				Ok(result) => result,
 
-			Err(error) => {
-				// A failed activation is still an activation: it is recorded
-				// before the error is returned, so the history is not a list
-				// of successes only.
-				self.record_activation(
-					extension_id,
-					&extension_info.activation_events,
-					start.elapsed().as_millis() as u64,
-					false,
-					Some(format!("{:#}", error)),
-				)
-				.await;
+				Err(error) => {
+					// A failed activation is still an activation: it is
+					// recorded before the error is returned, so the history is
+					// not a list of successes only.
+					self.record_activation(
+						extension_id,
+						&extension_info.activation_events,
+						start.elapsed().as_millis() as u64,
+						false,
+						Some(format!("{:#}", error)),
+					)
+					.await;
 
-				return Err(error.context("Activation failed"));
-			},
-		};
+					return Err(error.context("Activation failed"));
+				},
+			};
 
 		let elapsed_ms = start.elapsed().as_millis() as u64;
 
@@ -180,7 +209,12 @@ impl ActivationEngine {
 			},
 		);
 
-		dev_log!("extensions", "Extension activated in {}ms: {}", elapsed_ms, extension_id);
+		dev_log!(
+			"extensions",
+			"Extension activated in {}ms: {}",
+			elapsed_ms,
+			extension_id
+		);
 
 		Ok(ActivationResult {
 			extension_id:extension_id.to_string(),
@@ -267,7 +301,8 @@ impl ActivationEngine {
 	) -> Result<Vec<ActivationResult>> {
 		dev_log!("extensions", "Triggering activation for event: {}", event);
 
-		let activation_event = ActivationEvent::ActivationEvent::from_str(event)?;
+		let activation_event =
+			ActivationEvent::ActivationEvent::from_str(event)?;
 
 		let handlers = self.event_handlers.read().await;
 
@@ -280,7 +315,12 @@ impl ActivationEngine {
 			}
 
 			if self.should_activate(&activation_event, &handler.events) {
-				dev_log!("extensions", "Activating extension {} for event: {}", extension_id, event);
+				dev_log!(
+					"extensions",
+					"Activating extension {} for event: {}",
+					extension_id,
+					event
+				);
 
 				match self.activate(extension_id).await {
 					Ok(result) => results.push(result),
@@ -288,7 +328,8 @@ impl ActivationEngine {
 					Err(error) => {
 						dev_log!(
 							"extensions",
-							"warn: failed to activate extension {} for event {}: {:#}",
+							"warn: failed to activate extension {} for event \
+							 {}: {:#}",
 							extension_id,
 							event,
 							error
@@ -323,7 +364,8 @@ impl ActivationEngine {
 			match (e, activation_event) {
 				(ActivationEvent::ActivationEvent::Star, _) => true,
 				(ActivationEvent::ActivationEvent::Custom(pattern), _) => {
-					WildMatch::WildMatch::new(pattern).matches(activation_event.to_string().as_str())
+					WildMatch::WildMatch::new(pattern)
+						.matches(activation_event.to_string().as_str())
 				},
 				_ => e == activation_event,
 			}
@@ -351,11 +393,17 @@ impl ActivationEngine {
 
 		_context:&ActivationContext::ActivationContext,
 	) -> Result<ActivationResult> {
-		let extension_info = match self.extension_manager.get_extension(extension_id).await {
-			Some(info) => info,
+		let extension_info =
+			match self.extension_manager.get_extension(extension_id).await {
+				Some(info) => info,
 
-			None => return Err(anyhow::anyhow!("Extension not found: {}", extension_id)),
-		};
+				None => {
+					return Err(anyhow::anyhow!(
+						"Extension not found: {}",
+						extension_id
+					));
+				},
+			};
 
 		match extension_info.extension_type {
 			ExtensionType::WASM => {
@@ -367,9 +415,15 @@ impl ActivationEngine {
 					.module_loader
 					.load_from_file(&extension_info.entry_point)
 					.await
-					.with_context(|| format!("Failed to load WASM for {}", extension_id))?;
+					.with_context(|| {
+						format!("Failed to load WASM for {}", extension_id)
+					})?;
 
-				let has_activate = compiled.metadata.exported_functions.iter().any(|f| f == "activate");
+				let has_activate = compiled
+					.metadata
+					.exported_functions
+					.iter()
+					.any(|f| f == "activate");
 
 				let module = compiled.module;
 
@@ -387,7 +441,9 @@ impl ActivationEngine {
 				let permit = Arc::clone(&self.activation_slots)
 					.acquire_owned()
 					.await
-					.map_err(|_| anyhow::anyhow!("activation permit pool closed"))?;
+					.map_err(|_| {
+						anyhow::anyhow!("activation permit pool closed")
+					})?;
 
 				// Everything that touches the guest runs on this blocking
 				// thread, never on a reactor worker: the store, the
@@ -399,39 +455,61 @@ impl ActivationEngine {
 				// The permit lives inside the closure, so it is released
 				// when the guest returns, traps, or the blocking task
 				// unwinds - every exit path, by RAII.
-				let called = tokio::task::spawn_blocking(move || -> Result<bool, ActivationError> {
-					let _permit = permit;
+				let called = tokio::task::spawn_blocking(
+					move || -> Result<bool, ActivationError> {
+						let _permit = permit;
 
-					let store = runtime.create_store().map_err(ActivationError::Other)?;
+						let store = runtime
+							.create_store()
+							.map_err(ActivationError::Other)?;
 
-					let mut guest = loader
-						.instantiate(&module, store)
-						.map_err(ActivationError::from_instantiation)?;
+						let mut guest = loader
+							.instantiate(&module, store)
+							.map_err(ActivationError::from_instantiation)?;
 
-					if !has_activate {
-						return Ok(false);
-					}
+						if !has_activate {
+							return Ok(false);
+						}
 
-					let activate = guest
-						.instance
-						.get_typed_func::<(), ()>(&mut guest.store, "activate")
-						.map_err(ActivationError::from_export)?;
+						let activate = guest
+							.instance
+							.get_typed_func::<(), ()>(
+								&mut guest.store,
+								"activate",
+							)
+							.map_err(ActivationError::from_export)?;
 
-					// The trap keeps its own type here: a caller can tell an
-					// exhausted budget from an `unreachable` without parsing
-					// the rendered message.
-					activate.call(&mut guest.store, ()).map_err(ActivationError::from_call)?;
+						// The trap keeps its own type here: a caller can tell
+						// an exhausted budget from an `unreachable` without
+						// parsing the rendered message.
+						activate
+							.call(&mut guest.store, ())
+							.map_err(ActivationError::from_call)?;
 
-					Ok(true)
-				})
+						Ok(true)
+					},
+				)
 				.await
-				.map_err(|error| anyhow::anyhow!("activation task did not complete: {}", error))?
+				.map_err(|error| {
+					anyhow::anyhow!(
+						"activation task did not complete: {}",
+						error
+					)
+				})?
 				.map_err(anyhow::Error::new)?;
 
 				if called {
-					dev_log!("extensions", "WASM activate() called for {}", extension_id);
+					dev_log!(
+						"extensions",
+						"WASM activate() called for {}",
+						extension_id
+					);
 				} else {
-					dev_log!("extensions", "no activate export in WASM module for {}", extension_id);
+					dev_log!(
+						"extensions",
+						"no activate export in WASM module for {}",
+						extension_id
+					);
 				}
 
 				Ok(ActivationResult {
@@ -443,8 +521,14 @@ impl ActivationEngine {
 				})
 			},
 
-			ExtensionType::JavaScript | ExtensionType::Native | ExtensionType::Unknown => {
-				dev_log!("extensions", "non-WASM extension activation deferred to host: {}", extension_id);
+			ExtensionType::JavaScript
+			| ExtensionType::Native
+			| ExtensionType::Unknown => {
+				dev_log!(
+					"extensions",
+					"non-WASM extension activation deferred to host: {}",
+					extension_id
+				);
 
 				Ok(ActivationResult {
 					extension_id:extension_id.to_string(),
@@ -458,7 +542,9 @@ impl ActivationEngine {
 	}
 
 	/// Get activation history
-	pub async fn get_activation_history(&self) -> Vec<ActivationRecord::ActivationRecord> {
+	pub async fn get_activation_history(
+		&self,
+	) -> Vec<ActivationRecord::ActivationRecord> {
 		self.activation_history.read().await.clone()
 	}
 

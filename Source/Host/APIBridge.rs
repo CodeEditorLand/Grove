@@ -82,7 +82,13 @@ pub struct APIMethodInfo {
 	total_time_us:u64,
 
 	/// Registered handler function
-	handler:Option<Arc<dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value> + Send + Sync>>,
+	handler: Option<
+		Arc<
+			dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
+				+ Send
+				+ Sync,
+		>,
+	>,
 }
 
 /// VS Code API bridge for Grove
@@ -155,7 +161,9 @@ pub struct Selection {
 }
 
 impl Default for Selection {
-	fn default() -> Self { Self { start_line:0, start_character:0, end_line:0, end_character:0 } }
+	fn default() -> Self {
+		Self { start_line:0, start_character:0, end_line:0, end_character:0 }
+	}
 }
 
 impl APIBridgeImpl {
@@ -201,12 +209,22 @@ impl APIBridgeImpl {
 
 		is_async:bool,
 
-		handler:Option<Arc<dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value> + Send + Sync>>,
+		handler:Option<
+			Arc<
+				dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
+					+ Send
+					+ Sync,
+			>,
+		>,
 	) -> Result<()> {
 		let mut methods = self.api_methods.write().await;
 
 		if methods.contains_key(name) {
-			dev_log!("extensions", "warn: API method already registered: {}", name);
+			dev_log!(
+				"extensions",
+				"warn: API method already registered: {}",
+				name
+			);
 		}
 
 		methods.insert(
@@ -229,7 +247,11 @@ impl APIBridgeImpl {
 	}
 
 	/// Create an API context for an extension
-	pub async fn create_context(&self, extension_id:&str) -> Result<APIContext> {
+	pub async fn create_context(
+		&self,
+
+		extension_id:&str,
+	) -> Result<APIContext> {
 		let context_id = format!("{}-{}", extension_id, uuid::Uuid::new_v4());
 
 		let context = APIContext {
@@ -258,7 +280,11 @@ impl APIBridgeImpl {
 
 		stats.active_contexts = contexts.len();
 
-		dev_log!("extensions", "Created API context for extension: {}", extension_id);
+		dev_log!(
+			"extensions",
+			"Created API context for extension: {}",
+			extension_id
+		);
 
 		Ok(context)
 	}
@@ -293,7 +319,11 @@ impl APIBridgeImpl {
 	}
 
 	/// Handle an API call from an extension
-	pub async fn Call(&self, request:APICallRequest) -> Result<APICallResponse> {
+	pub async fn Call(
+		&self,
+
+		request:APICallRequest,
+	) -> Result<APICallResponse> {
 		let start = std::time::Instant::now();
 
 		dev_log!(
@@ -314,7 +344,10 @@ impl APIBridgeImpl {
 			return Ok(APICallResponse {
 				success:false,
 				data:None,
-				error:Some(format!("API method not found: {}", request.api_method)),
+				error:Some(format!(
+					"API method not found: {}",
+					request.api_method
+				)),
 				correlation_id:request.correlation_id,
 			});
 		}
@@ -322,7 +355,11 @@ impl APIBridgeImpl {
 		// Execute the API method (in real implementation, this would call the
 		// actual handler)
 		let result = self
-			.execute_method(&request.extension_id, &request.api_method, &request.arguments)
+			.execute_method(
+				&request.extension_id,
+				&request.api_method,
+				&request.arguments,
+			)
 			.await;
 
 		let elapsed_us = start.elapsed().as_micros() as u64;
@@ -336,8 +373,10 @@ impl APIBridgeImpl {
 			stats.successful_calls += 1;
 
 			// Update average latency
-			stats.avg_latency_us =
-				(stats.avg_latency_us * (stats.successful_calls - 1) + elapsed_us) / stats.successful_calls;
+			stats.avg_latency_us = (stats.avg_latency_us
+				* (stats.successful_calls - 1)
+				+ elapsed_us)
+				/ stats.successful_calls;
 		}
 
 		// Update method statistics
@@ -351,18 +390,21 @@ impl APIBridgeImpl {
 			}
 		}
 
-		dev_log!("extensions", "API call {} completed in {}µs", request.api_method, elapsed_us);
+		dev_log!(
+			"extensions",
+			"API call {} completed in {}µs",
+			request.api_method,
+			elapsed_us
+		);
 
 		match result {
 			Ok(data) => {
-				Ok(
-					APICallResponse {
-						success:true,
-						data:Some(data),
-						error:None,
-						correlation_id:request.correlation_id,
-					},
-				)
+				Ok(APICallResponse {
+					success:true,
+					data:Some(data),
+					error:None,
+					correlation_id:request.correlation_id,
+				})
 			},
 
 			Err(e) => {
@@ -473,7 +515,14 @@ mod tests {
 		let bridge = APIBridgeImpl::new();
 
 		let result:Result<()> = bridge
-			.register_method("test.method", "Test method", None, None, false, None)
+			.register_method(
+				"test.method",
+				"Test method",
+				None,
+				None,
+				false,
+				None,
+			)
 			.await;
 
 		assert!(result.is_ok());

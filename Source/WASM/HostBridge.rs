@@ -66,7 +66,9 @@ pub struct FunctionSignature {
 }
 
 /// Parameter types for WASM functions
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
+)]
 pub enum ParamType {
 	/// 32-bit signed integer parameter
 	I32,
@@ -88,7 +90,9 @@ pub enum ParamType {
 }
 
 /// Return types for WASM functions
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
+)]
 pub enum ReturnType {
 	/// 32-bit signed integer return type
 	I32,
@@ -142,7 +146,9 @@ pub struct HostResponse {
 #[derive(Clone)]
 pub struct AsyncCallback {
 	/// Sender for transmitting the response
-	sender:Arc<tokio::sync::Mutex<Option<tokio::sync::oneshot::Sender<HostResponse>>>>,
+	sender: Arc<
+		tokio::sync::Mutex<Option<tokio::sync::oneshot::Sender<HostResponse>>>,
+	>,
 
 	/// Message ID for correlation
 	message_id:String,
@@ -150,7 +156,9 @@ pub struct AsyncCallback {
 
 impl std::fmt::Debug for AsyncCallback {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		f.debug_struct("AsyncCallback").field("message_id", &self.message_id).finish()
+		f.debug_struct("AsyncCallback")
+			.field("message_id", &self.message_id)
+			.finish()
 	}
 }
 
@@ -183,8 +191,11 @@ pub struct WASMMessage {
 pub type HostFunctionCallback = fn(Vec<Bytes>) -> Result<Bytes>;
 
 /// Async host function callback type
-pub type AsyncHostFunctionCallback =
-	fn(Vec<Bytes>) -> Box<dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin>;
+pub type AsyncHostFunctionCallback = fn(
+	Vec<Bytes>,
+) -> Box<
+	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,
+>;
 
 /// Host function definition
 #[derive(Debug)]
@@ -260,12 +271,21 @@ impl HostBridgeImpl {
 		let mut functions = self.host_functions.write().await;
 
 		if functions.contains_key(name) {
-			dev_log!("wasm", "warn: host function already registered: {}", name);
+			dev_log!(
+				"wasm",
+				"warn: host function already registered: {}",
+				name
+			);
 		}
 
 		functions.insert(
 			name.to_string(),
-			HostFunction { name:name.to_string(), signature, callback:Some(callback), async_callback:None },
+			HostFunction {
+				name:name.to_string(),
+				signature,
+				callback:Some(callback),
+				async_callback:None,
+			},
 		);
 
 		dev_log!("wasm", "Host function registered successfully: {}", name);
@@ -289,28 +309,47 @@ impl HostBridgeImpl {
 
 		functions.insert(
 			name.to_string(),
-			HostFunction { name:name.to_string(), signature, callback:None, async_callback:Some(callback) },
+			HostFunction {
+				name:name.to_string(),
+				signature,
+				callback:None,
+				async_callback:Some(callback),
+			},
 		);
 
-		dev_log!("wasm", "Async host function registered successfully: {}", name);
+		dev_log!(
+			"wasm",
+			"Async host function registered successfully: {}",
+			name
+		);
 
 		Ok(())
 	}
 
 	/// Call a host function from WASM
-	pub async fn call_host_function(&self, function_name:&str, args:Vec<Bytes>) -> BridgeResult<Bytes> {
+	pub async fn call_host_function(
+		&self,
+
+		function_name:&str,
+
+		args:Vec<Bytes>,
+	) -> BridgeResult<Bytes> {
 		dev_log!("wasm", "Calling host function: {}", function_name);
 
 		let functions = self.host_functions.read().await;
 
-		let func = functions
-			.get(function_name)
-			.ok_or_else(|| BridgeError::FunctionNotFound(function_name.to_string()))?;
+		let func = functions.get(function_name).ok_or_else(|| {
+			BridgeError::FunctionNotFound(function_name.to_string())
+		})?;
 
 		if let Some(callback) = func.callback {
 			// Synchronous call
-			let result =
-				callback(args).map_err(|e| BridgeError::HostFunctionError(format!("{}: {}", function_name, e)))?;
+			let result = callback(args).map_err(|e| {
+				BridgeError::HostFunctionError(format!(
+					"{}: {}",
+					function_name, e
+				))
+			})?;
 
 			dev_log!("wasm", "Host function call completed: {}", function_name);
 
@@ -319,11 +358,18 @@ impl HostBridgeImpl {
 			// Async call
 			let future = async_callback(args);
 
-			let result = future
-				.await
-				.map_err(|e| BridgeError::HostFunctionError(format!("{}: {}", function_name, e)))?;
+			let result = future.await.map_err(|e| {
+				BridgeError::HostFunctionError(format!(
+					"{}: {}",
+					function_name, e
+				))
+			})?;
 
-			dev_log!("wasm", "Async host function call completed: {}", function_name);
+			dev_log!(
+				"wasm",
+				"Async host function call completed: {}",
+				function_name
+			);
 
 			Ok(result)
 		} else {
@@ -338,7 +384,9 @@ impl HostBridgeImpl {
 	pub async fn send_to_wasm(&self, message:WASMMessage) -> BridgeResult<()> {
 		let function_name = message.function.clone();
 
-		self.host_to_wasm_tx.send(message).map_err(|_| BridgeError::BridgeClosed)?;
+		self.host_to_wasm_tx
+			.send(message)
+			.map_err(|_| BridgeError::BridgeClosed)?;
 
 		dev_log!("wasm", "Message sent to WASM: {}", function_name);
 
@@ -346,11 +394,19 @@ impl HostBridgeImpl {
 	}
 
 	/// Receive a message from WASM (blocking)
-	pub async fn receive_from_wasm(&mut self) -> Option<WASMMessage> { self.wasm_to_host_rx.recv().await }
+	pub async fn receive_from_wasm(&mut self) -> Option<WASMMessage> {
+		self.wasm_to_host_rx.recv().await
+	}
 
 	/// Create async callback
-	pub async fn create_async_callback(&self, message_id:String) -> (AsyncCallback, u64) {
-		let token = self.next_callback_token.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+	pub async fn create_async_callback(
+		&self,
+
+		message_id:String,
+	) -> (AsyncCallback, u64) {
+		let token = self
+			.next_callback_token
+			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 		let (tx, _rx) = oneshot::channel();
 
@@ -372,7 +428,9 @@ impl HostBridgeImpl {
 	}
 
 	/// Get all registered host functions
-	pub async fn get_host_functions(&self) -> Vec<String> { self.host_functions.read().await.keys().cloned().collect() }
+	pub async fn get_host_functions(&self) -> Vec<String> {
+		self.host_functions.read().await.keys().cloned().collect()
+	}
 
 	/// Unregister a host function
 	pub async fn unregister_host_function(&self, name:&str) -> bool {
@@ -410,7 +468,8 @@ pub fn serialize_to_bytes<T:Serialize>(data:&T) -> Result<Bytes> {
 
 /// Utility function to deserialize Bytes to data
 pub fn deserialize_from_bytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
-	serde_json::from_slice(bytes).map_err(|e| anyhow::anyhow!("Deserialization error: {}", e))
+	serde_json::from_slice(bytes)
+		.map_err(|e| anyhow::anyhow!("Deserialization error: {}", e))
 }
 
 /// Marshal arguments for WASM function call
@@ -510,7 +569,9 @@ mod tests {
 		};
 
 		let result = bridge
-			.register_host_function("echo", signature, |args| Ok(args[0].clone()))
+			.register_host_function("echo", signature, |args| {
+				Ok(args[0].clone())
+			})
 			.await;
 
 		assert!(result.is_ok());
@@ -531,7 +592,10 @@ mod tests {
 
 	#[test]
 	fn test_marshal_unmarshal() {
-		let args = vec![serialize_to_bytes(&42i32).unwrap(), serialize_to_bytes(&3.14f64).unwrap()];
+		let args = vec![
+			serialize_to_bytes(&42i32).unwrap(),
+			serialize_to_bytes(&3.14f64).unwrap(),
+		];
 
 		// Test that marshaling works (we don't assert on exact type conversion)
 		let marshaled = marshal_args(args);

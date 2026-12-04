@@ -3,13 +3,17 @@
 		<td colspan="1">
 			<h3 align="center">
 				<picture>
-					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 				</picture>
 			</h3>
 		</td>
-		<td colspan="3" valign="top"><h3 align="center">Grove 🌳</h3></td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Grove&#x2001;🌳
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -143,7 +147,6 @@ graph LR
     IPC --> MOUNTAIN
     WASM --> ENGINE["WASMtime engine"]
 ```
-
 
 `Grove` supports three transport strategies for communicating with `Mountain`:
 

@@ -5,7 +5,18 @@
 use serde::{Deserialize, Serialize};
 
 /// Position in a text document
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+	Debug,
+	Clone,
+	Copy,
+	PartialEq,
+	Eq,
+	PartialOrd,
+	Ord,
+	Hash,
+	Serialize,
+	Deserialize,
+)]
 pub struct Position {
 	/// Line position in a document (0-based)
 	pub line:u32,
@@ -46,10 +57,14 @@ impl Range {
 	pub fn new(start:Position, end:Position) -> Self { Self { start, end } }
 
 	/// Create a range covering a single position
-	pub fn empty(position:Position) -> Self { Self { start:position, end:position } }
+	pub fn empty(position:Position) -> Self {
+		Self { start:position, end:position }
+	}
 
 	/// Check if the position is in this range
-	pub fn contains(&self, position:Position) -> bool { position >= self.start && position <= self.end }
+	pub fn contains(&self, position:Position) -> bool {
+		position >= self.start && position <= self.end
+	}
 }
 
 impl Default for Range {
@@ -176,16 +191,24 @@ pub struct TextEdit {
 
 impl TextEdit {
 	/// Create a new text edit
-	pub fn new(range:Range, new_text:String) -> Self { Self { range, new_text } }
+	pub fn new(range:Range, new_text:String) -> Self {
+		Self { range, new_text }
+	}
 
 	/// Delete the text at the given range
-	pub fn delete(range:Range) -> Self { Self { range, new_text:String::new() } }
+	pub fn delete(range:Range) -> Self {
+		Self { range, new_text:String::new() }
+	}
 
 	/// Insert the given text at the given position
-	pub fn insert(position:Position, new_text:String) -> Self { Self { range:Range::empty(position), new_text } }
+	pub fn insert(position:Position, new_text:String) -> Self {
+		Self { range:Range::empty(position), new_text }
+	}
 
 	/// Replace the text at the given range with the given text
-	pub fn replace(range:Range, new_text:String) -> Self { Self { range, new_text } }
+	pub fn replace(range:Range, new_text:String) -> Self {
+		Self { range, new_text }
+	}
 }
 
 /// Workspace edit
@@ -197,7 +220,9 @@ pub struct WorkspaceEdit {
 
 impl WorkspaceEdit {
 	/// Create a new workspace edit
-	pub fn new() -> Self { Self { changes:Some(std::collections::HashMap::new()) } }
+	pub fn new() -> Self {
+		Self { changes:Some(std::collections::HashMap::new()) }
+	}
 }
 
 impl Default for WorkspaceEdit {
@@ -413,7 +438,15 @@ pub struct TextDocumentItem {
 
 impl TextDocumentItem {
 	/// Create a new text document item
-	pub fn new(uri:String, language_id:String, version:i32, text:String) -> Self {
+	pub fn new(
+		uri:String,
+
+		language_id:String,
+
+		version:i32,
+
+		text:String,
+	) -> Self {
 		Self { uri, language_id, version, text }
 	}
 }
@@ -494,7 +527,8 @@ mod tests {
 
 		assert_eq!(delete.new_text, "");
 
-		let insert = TextEdit::insert(Position::new(0, 0), "inserted".to_string());
+		let insert =
+			TextEdit::insert(Position::new(0, 0), "inserted".to_string());
 
 		assert_eq!(insert.new_text, "inserted");
 	}

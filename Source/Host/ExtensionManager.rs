@@ -153,7 +153,10 @@ impl ExtensionManagerImpl {
 
 		// Validate path
 		if !path.exists() {
-			return Err(anyhow::anyhow!("Extension path does not exist: {:?}", path));
+			return Err(anyhow::anyhow!(
+				"Extension path does not exist: {:?}",
+				path
+			));
 		}
 
 		// Parse manifest
@@ -165,7 +168,11 @@ impl ExtensionManagerImpl {
 		let extensions = self.extensions.read().await;
 
 		if extensions.contains_key(&extension_id) {
-			dev_log!("extensions", "warn: extension already loaded: {}", extension_id);
+			dev_log!(
+				"extensions",
+				"warn: extension already loaded: {}",
+				extension_id
+			);
 
 			return Ok(extension_id);
 		}
@@ -179,17 +186,38 @@ impl ExtensionManagerImpl {
 		let extension_info = ExtensionInfo {
 			id:extension_id.clone(),
 
-			display_name:manifest.get("displayName").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+			display_name:manifest
+				.get("displayName")
+				.and_then(|v| v.as_str())
+				.unwrap_or("")
+				.to_string(),
 
-			description:manifest.get("description").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+			description:manifest
+				.get("description")
+				.and_then(|v| v.as_str())
+				.unwrap_or("")
+				.to_string(),
 
-			version:manifest.get("version").and_then(|v| v.as_str()).unwrap_or("0.0.0").to_string(),
+			version:manifest
+				.get("version")
+				.and_then(|v| v.as_str())
+				.unwrap_or("0.0.0")
+				.to_string(),
 
-			publisher:manifest.get("publisher").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+			publisher:manifest
+				.get("publisher")
+				.and_then(|v| v.as_str())
+				.unwrap_or("")
+				.to_string(),
 
 			path:path.clone(),
 
-			entry_point:path.join(manifest.get("main").and_then(|v| v.as_str()).unwrap_or("dist/extension.js")),
+			entry_point:path.join(
+				manifest
+					.get("main")
+					.and_then(|v| v.as_str())
+					.unwrap_or("dist/extension.js"),
+			),
 
 			activation_events:self.extract_activation_events(&manifest),
 
@@ -221,7 +249,11 @@ impl ExtensionManagerImpl {
 
 		stats.total_loaded += 1;
 
-		dev_log!("extensions", "Extension loaded successfully: {}", extension_id);
+		dev_log!(
+			"extensions",
+			"Extension loaded successfully: {}",
+			extension_id
+		);
 
 		Ok(extension_id)
 	}
@@ -240,15 +272,25 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Get an extension by ID
-	pub async fn get_extension(&self, extension_id:&str) -> Option<ExtensionInfo> {
+	pub async fn get_extension(
+		&self,
+
+		extension_id:&str,
+	) -> Option<ExtensionInfo> {
 		self.extensions.read().await.get(extension_id).cloned()
 	}
 
 	/// List all loaded extensions
-	pub async fn list_extensions(&self) -> Vec<String> { self.extensions.read().await.keys().cloned().collect() }
+	pub async fn list_extensions(&self) -> Vec<String> {
+		self.extensions.read().await.keys().cloned().collect()
+	}
 
 	/// List extensions in a specific state
-	pub async fn list_extensions_by_state(&self, state:ExtensionState) -> Vec<ExtensionInfo> {
+	pub async fn list_extensions_by_state(
+		&self,
+
+		state:ExtensionState,
+	) -> Vec<ExtensionInfo> {
 		self.extensions
 			.read()
 			.await
@@ -259,7 +301,13 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Update extension state
-	pub async fn update_state(&self, extension_id:&str, state:ExtensionState) -> Result<()> {
+	pub async fn update_state(
+		&self,
+
+		extension_id:&str,
+
+		state:ExtensionState,
+	) -> Result<()> {
 		let mut extensions = self.extensions.write().await;
 
 		if let Some(info) = extensions.get_mut(extension_id) {
@@ -289,7 +337,9 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Get extension manager statistics
-	pub async fn stats(&self) -> ExtensionStats { self.stats.read().await.clone() }
+	pub async fn stats(&self) -> ExtensionStats {
+		self.stats.read().await.clone()
+	}
 
 	/// Discover extensions in configured paths
 	pub async fn discover_extensions(&self) -> Result<Vec<PathBuf>> {
@@ -302,7 +352,12 @@ impl ExtensionManagerImpl {
 				Ok(mut found) => extensions.append(&mut found),
 
 				Err(e) => {
-					dev_log!("extensions", "warn: failed to discover extensions in {}: {}", discovery_path, e);
+					dev_log!(
+						"extensions",
+						"warn: failed to discover extensions in {}: {}",
+						discovery_path,
+						e
+					);
 				},
 			}
 		}
@@ -343,7 +398,11 @@ impl ExtensionManagerImpl {
 			if manifest_path.exists() || alt_manifest_path.exists() {
 				extensions.push(entry_path.clone());
 
-				dev_log!("extensions", "Discovered extension: {:?}", entry_path);
+				dev_log!(
+					"extensions",
+					"Discovered extension: {:?}",
+					entry_path
+				);
 			}
 		}
 
@@ -373,13 +432,19 @@ impl ExtensionManagerImpl {
 			return Err(anyhow::anyhow!("No manifest found in extension path"));
 		};
 
-		let manifest:serde_json::Value = serde_json::from_str(&manifest_content).context("Failed to parse manifest")?;
+		let manifest:serde_json::Value =
+			serde_json::from_str(&manifest_content)
+				.context("Failed to parse manifest")?;
 
 		Ok(manifest)
 	}
 
 	/// Extract extension ID from manifest
-	fn extract_extension_id(&self, manifest:&serde_json::Value) -> Result<String> {
+	fn extract_extension_id(
+		&self,
+
+		manifest:&serde_json::Value,
+	) -> Result<String> {
 		let publisher = manifest
 			.get("publisher")
 			.and_then(|v| v.as_str())
@@ -394,7 +459,13 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Determine extension type
-	fn determine_extension_type(&self, path:&Path, manifest:&serde_json::Value) -> Result<ExtensionType> {
+	fn determine_extension_type(
+		&self,
+
+		path:&Path,
+
+		manifest:&serde_json::Value,
+	) -> Result<ExtensionType> {
 		// Check for WASM file
 		let wasm_path = path.join("extension.wasm");
 
@@ -415,7 +486,9 @@ impl ExtensionManagerImpl {
 		if let Some(main) = main {
 			let main_path = path.join(main);
 
-			if main_path.exists() && (main.ends_with(".js") || main.ends_with(".ts")) {
+			if main_path.exists()
+				&& (main.ends_with(".js") || main.ends_with(".ts"))
+			{
 				return Ok(ExtensionType::JavaScript);
 			}
 		}
@@ -424,11 +497,19 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Extract activation events from manifest
-	fn extract_activation_events(&self, manifest:&serde_json::Value) -> Vec<String> {
+	fn extract_activation_events(
+		&self,
+
+		manifest:&serde_json::Value,
+	) -> Vec<String> {
 		manifest
 			.get("activationEvents")
 			.and_then(|v| v.as_array())
-			.map(|arr| arr.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+			.map(|arr| {
+				arr.iter()
+					.filter_map(|v| v.as_str().map(|s| s.to_string()))
+					.collect()
+			})
 			.unwrap_or_default()
 	}
 
@@ -446,7 +527,11 @@ impl ExtensionManagerImpl {
 		manifest
 			.get("extensionDependencies")
 			.and_then(|v| v.as_array())
-			.map(|arr| arr.iter().filter_map(|v| v.as_str().map(|s| s.to_string())).collect())
+			.map(|arr| {
+				arr.iter()
+					.filter_map(|v| v.as_str().map(|s| s.to_string()))
+					.collect()
+			})
 			.unwrap_or_default()
 	}
 }
@@ -479,9 +564,11 @@ mod tests {
 	#[tokio::test]
 	async fn test_extension_manager_creation() {
 		let wasm_runtime = Arc::new(
-			crate::WASM::Runtime::WASMRuntime::new(crate::WASM::Runtime::WASMConfig::default())
-				.await
-				.unwrap(),
+			crate::WASM::Runtime::WASMRuntime::new(
+				crate::WASM::Runtime::WASMConfig::default(),
+			)
+			.await
+			.unwrap(),
 		);
 
 		let config = HostConfig::default();

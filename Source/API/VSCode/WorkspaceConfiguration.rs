@@ -20,7 +20,9 @@ impl WorkspaceConfiguration {
 	/// # Arguments
 	///
 	/// * `section` - Optional section name to retrieve
-	pub fn new(section:Option<String>) -> Self { Self { section, transport:None } }
+	pub fn new(section:Option<String>) -> Self {
+		Self { section, transport:None }
+	}
 
 	/// Create a workspace configuration wired to a Mountain transport.
 	///
@@ -28,18 +30,30 @@ impl WorkspaceConfiguration {
 	///
 	/// * `section` - Optional section name to retrieve
 	/// * `transport` - Active Mountain transport
-	pub fn new_with_transport(section:Option<String>, transport:Arc<Transport>) -> Self {
+	pub fn new_with_transport(
+		section:Option<String>,
+
+		transport:Arc<Transport>,
+	) -> Self {
 		Self { section, transport:Some(transport) }
 	}
 
 	/// Get a configuration value (sync stub - returns Err; use
 	/// `get_async` when a transport is available).
-	pub fn get<T:serde::de::DeserializeOwned>(&self, _key:String) -> Result<T, String> {
+	pub fn get<T:serde::de::DeserializeOwned>(
+		&self,
+
+		_key:String,
+	) -> Result<T, String> {
 		Err("Configuration not implemented".to_string())
 	}
 
 	/// Get a configuration value via Mountain `configuration:get`.
-	pub async fn get_async<T:serde::de::DeserializeOwned>(&self, key:String) -> Result<T, String> {
+	pub async fn get_async<T:serde::de::DeserializeOwned>(
+		&self,
+
+		key:String,
+	) -> Result<T, String> {
 		let Some(t) = &self.transport else {
 			return Err("No transport wired".to_string());
 		};
@@ -61,7 +75,13 @@ impl WorkspaceConfiguration {
 
 	/// Update a configuration value via Mountain `configuration:update`
 	/// (fire-and-forget).
-	pub async fn update(&self, key:String, value:serde_json::Value) -> Result<(), String> {
+	pub async fn update(
+		&self,
+
+		key:String,
+
+		value:serde_json::Value,
+	) -> Result<(), String> {
 		let Some(t) = &self.transport else {
 			return Err("No transport wired".to_string());
 		};

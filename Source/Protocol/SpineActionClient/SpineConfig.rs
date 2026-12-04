@@ -2,7 +2,10 @@
 //!
 //!  ☀️ 🟡 MOUNTAIN_GROVE_WASM
 
-use crate::Protocol::SpineActionClient::{GroveCapabilities, ReconnectStrategy};
+use crate::Protocol::SpineActionClient::{
+	GroveCapabilities,
+	ReconnectStrategy,
+};
 
 /// Spine configuration
 ///
@@ -42,7 +45,10 @@ impl Default for SpineConfig {
 
 				max_rhai_scripts:100,
 
-				supported_extensions:vec!["wsix".to_string(), "rix".to_string()],
+				supported_extensions:vec![
+					"wsix".to_string(),
+					"rix".to_string(),
+				],
 			},
 		}
 	}

@@ -5,8 +5,8 @@
 
 use std::{
 	sync::{
-		atomic::{AtomicBool, Ordering},
 		Arc,
+		atomic::{AtomicBool, Ordering},
 	},
 	time::Duration,
 };
@@ -14,10 +14,18 @@ use std::{
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
-use wasmtime::{Engine, Linker, Module, Store, StoreLimits, StoreLimitsBuilder, WasmBacktraceDetails};
+use wasmtime::{
+	Engine,
+	Linker,
+	Module,
+	Store,
+	StoreLimits,
+	StoreLimitsBuilder,
+	WasmBacktraceDetails,
+};
 use wasmtime_wasi::{
-	p1::{self, WasiP1Ctx},
 	WasiCtxBuilder,
+	p1::{self, WasiP1Ctx},
 };
 
 /// Wall-clock granularity, in milliseconds, of the epoch ticker that drives
@@ -82,12 +90,29 @@ impl Default for WASMConfig {
 
 impl WASMConfig {
 	/// Create a new WASM configuration with custom settings
-	pub fn new(memory_limit_mb:u64, max_execution_time_ms:u64, enable_wasi:bool) -> Self {
-		Self { memory_limit_mb, max_execution_time_ms, enable_wasi, ..Default::default() }
+	pub fn new(
+		memory_limit_mb:u64,
+
+		max_execution_time_ms:u64,
+
+		enable_wasi:bool,
+	) -> Self {
+		Self {
+			memory_limit_mb,
+
+			max_execution_time_ms,
+
+			enable_wasi,
+			..Default::default()
+		}
 	}
 
 	/// Apply this configuration to a WASMtime engine builder
-	fn apply_to_engine_builder(&self, mut builder:wasmtime::Config) -> Result<wasmtime::Config> {
+	fn apply_to_engine_builder(
+		&self,
+
+		mut builder:wasmtime::Config,
+	) -> Result<wasmtime::Config> {
 		// Enable WASM
 		builder.wasm_component_model(false);
 
@@ -97,7 +122,11 @@ impl WASMConfig {
 		// `wasmtime_wasi::p1::add_to_linker_sync`. Logging it here keeps the
 		// engine-side view of the configuration honest.
 		if self.enable_wasi {
-			dev_log!("wasm", "[WASMRuntime] WASI support enabled, imports added in create_linker");
+			dev_log!(
+				"wasm",
+				"[WASMRuntime] WASI support enabled, imports added in \
+				 create_linker"
+			);
 		}
 
 		// Enable fuel metering for execution limits
@@ -149,11 +178,11 @@ pub struct StoreData {
 
 	/// WASI preview1 context for this store.
 	///
-	/// Built from an empty [`WasiCtxBuilder`]: no inherited stdio, no preopened
-	/// directories, no environment, no sockets. Every WASI capability is
-	/// therefore denied until a caller grants one explicitly. The context
-	/// exists even when `enable_wasi` is off; the flag only decides whether the
-	/// linker exposes the imports that would reach it.
+	/// Built from an empty [`WasiCtxBuilder`]: no inherited stdio, no
+	/// preopened directories, no environment, no sockets. Every WASI
+	/// capability is therefore denied until a caller grants one explicitly.
+	/// The context exists even when `enable_wasi` is off; the flag only
+	/// decides whether the linker exposes the imports that would reach it.
 	pub wasi:WasiP1Ctx,
 }
 
@@ -172,9 +201,9 @@ pub struct WASMRuntime {
 	/// instead of lingering until the runtime is dropped.
 	epoch_ticker_stop:Arc<AtomicBool>,
 
-	/// Keepalive held only by this runtime. The ticker holds a `Weak` to it, so
-	/// the ticker's lifetime ends together with the last handle to this runtime
-	/// (and therefore with the engine it drives).
+	/// Keepalive held only by this runtime. The ticker holds a `Weak` to it,
+	/// so the ticker's lifetime ends together with the last handle to this
+	/// runtime (and therefore with the engine it drives).
 	ticker_keepalive:Arc<()>,
 }
 
@@ -188,8 +217,9 @@ impl WASMRuntime {
 
 		let engine_config = config.apply_to_engine_builder(engine_config)?;
 
-		let engine =
-			Engine::new(&engine_config).map_err(|e| anyhow::anyhow!("Failed to create WASMtime engine: {}", e))?;
+		let engine = Engine::new(&engine_config).map_err(|e| {
+			anyhow::anyhow!("Failed to create WASMtime engine: {}", e)
+		})?;
 
 		// Initialize memory manager
 		let memory_limits = MemoryLimits {
@@ -208,46 +238,64 @@ impl WASMRuntime {
 			max_tables:10,
 		};
 
-		let memory_manager = Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
+		let memory_manager =
+			Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
 
 		let epoch_ticker_stop = Arc::new(AtomicBool::new(false));
+
 		let ticker_keepalive = Arc::new(());
 
 		// Drive Wasmtime's epoch counter on a wall-clock ticker so that the
 		// per-store epoch deadline installed in `create_store` is actually
-		// reached. The task holds only a `Weak` keepalive and a stop flag, so it
-		// exits when the last runtime handle drops or `shutdown()` is called;
-		// its lifetime is therefore tied to the engine it drives.
+		// reached. The task holds only a `Weak` keepalive and a stop flag, so
+		// it exits when the last runtime handle drops or `shutdown()` is
+		// called; its lifetime is therefore tied to the engine it drives.
 		match tokio::runtime::Handle::try_current() {
 			Ok(handle) => {
 				let tick_engine = engine.clone();
+
 				let tick_stop = Arc::clone(&epoch_ticker_stop);
+
 				let tick_keepalive = Arc::downgrade(&ticker_keepalive);
+
 				let _ = handle.spawn(async move {
-					let mut ticker =
-						tokio::time::interval(Duration::from_millis(EPOCH_TICK_MS));
-					// `interval` fires immediately once; consume that tick so the
-					// epoch only advances with real elapsed time.
+					let mut ticker = tokio::time::interval(
+						Duration::from_millis(EPOCH_TICK_MS),
+					);
+
+					// `interval` fires immediately once; consume that tick so
+					// the epoch only advances with real elapsed time.
 					ticker.tick().await;
+
 					loop {
 						ticker.tick().await;
+
 						if tick_stop.load(Ordering::Relaxed)
 							|| tick_keepalive.upgrade().is_none()
 						{
 							dev_log!("wasm", "epoch ticker stopping");
+
 							break;
 						}
+
 						tick_engine.increment_epoch();
 					}
 				});
-				dev_log!("wasm", "epoch ticker started ({}ms ticks)", EPOCH_TICK_MS);
+
+				dev_log!(
+					"wasm",
+					"epoch ticker started ({}ms ticks)",
+					EPOCH_TICK_MS
+				);
 			},
+
 			Err(e) => {
 				// No reactor to drive the ticker: degrade gracefully. Fuel
 				// metering still bounds executed instructions.
 				dev_log!(
 					"wasm",
-					"warn: no tokio runtime available for epoch ticker ({}); wall-clock bound falls back to fuel only",
+					"warn: no tokio runtime available for epoch ticker ({}); \
+					 wall-clock bound falls back to fuel only",
 					e
 				);
 			},
@@ -272,23 +320,29 @@ impl WASMRuntime {
 	pub fn config(&self) -> &WASMConfig { &self.config }
 
 	/// Get the memory manager
-	pub fn memory_manager(&self) -> Arc<RwLock<MemoryManagerImpl>> { Arc::clone(&self.memory_manager) }
+	pub fn memory_manager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
+		Arc::clone(&self.memory_manager)
+	}
 
 	/// Create a new WASM store with limits
 	pub fn create_store(&self) -> Result<Store<StoreData>> {
 		let store_limits = StoreLimitsBuilder::new()
-	        .memory_size((self.config.memory_limit_mb * 1024 * 1024) as usize) // Convert MB to bytes
-	        .table_elements(1024)
-	        .instances(100)
-	        .memories(10)
-	        .tables(10)
-	        .build();
+			.memory_size((self.config.memory_limit_mb * 1024 * 1024) as usize) // Convert MB to bytes
+			.table_elements(1024)
+			.instances(100)
+			.memories(10)
+			.tables(10)
+			.build();
 
 		// The limiter and the WASI context share one store data value, so this
 		// is the single place that builds both: a store never exists without
 		// its limiter installed, and never without the WASI context its linker
 		// imports project from.
-		let data = StoreData { limits:store_limits, wasi:WasiCtxBuilder::new().build_p1() };
+		let data = StoreData {
+			limits:store_limits,
+
+			wasi:WasiCtxBuilder::new().build_p1(),
+		};
 
 		let mut store = Store::new(&self.engine, data);
 
@@ -302,32 +356,44 @@ impl WASMRuntime {
 		// engine and the ticker in `new()` advances the epoch, so a guest that
 		// runs past this budget traps - including one blocked in a host import.
 		let deadline_ms = self.config.max_execution_time_ms;
+
 		let ticks = if deadline_ms == 0 {
 			dev_log!(
 				"wasm",
-				"warn: max_execution_time_ms is 0; epoch deadline set to 0 ticks (guest will trap immediately)"
+				"warn: max_execution_time_ms is 0; epoch deadline set to 0 \
+				 ticks (guest will trap immediately)"
 			);
+
 			0u64
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
 			deadline_ms.saturating_add(EPOCH_TICK_MS - 1) / EPOCH_TICK_MS
 		};
+
 		store.set_epoch_deadline(ticks);
+
 		// The activation call is synchronous, so it cannot yield: expiry must
-		// terminate with a trap. Log a clear warning at the moment of expiry and
-		// return an error, which Wasmtime turns into that trap (no panic, no
-		// hang). This is the synchronous-trap behaviour of `epoch_deadline_trap`
-		// with an explicit warning attached.
+		// terminate with a trap. Log a clear warning at the moment of expiry
+		// and return an error, which Wasmtime turns into that trap (no panic,
+		// no hang). This is the synchronous-trap behaviour of
+		// `epoch_deadline_trap` with an explicit warning attached.
 		store.epoch_deadline_callback(|_ctx| {
 			dev_log!(
 				"wasm",
-				"warn: WASM epoch deadline exceeded (wall-clock execution budget exhausted); trapping guest"
+				"warn: WASM epoch deadline exceeded (wall-clock execution \
+				 budget exhausted); trapping guest"
 			);
-			Err(anyhow::anyhow!("WASM epoch deadline exceeded: wall-clock execution budget exhausted"))
+
+			Err(anyhow::anyhow!(
+				"WASM epoch deadline exceeded: wall-clock execution budget \
+				 exhausted"
+			))
 		});
+
 		dev_log!(
 			"wasm",
-			"store limits installed: {}MiB memory ceiling (limiter active), epoch deadline {} ticks (~{}ms), fuel metering {}",
+			"store limits installed: {}MiB memory ceiling (limiter active), \
+			 epoch deadline {} ticks (~{}ms), fuel metering {}",
 			self.config.memory_limit_mb,
 			ticks,
 			deadline_ms,
@@ -340,9 +406,9 @@ impl WASMRuntime {
 			// 1000 ns)
 			let fuel = self.config.max_execution_time_ms * 1_000; // Convert ms to fuel
 
-			store
-				.set_fuel(fuel)
-				.map_err(|e| anyhow::anyhow!("Failed to set fuel limit: {}", e))?;
+			store.set_fuel(fuel).map_err(|e| {
+				anyhow::anyhow!("Failed to set fuel limit: {}", e)
+			})?;
 		}
 
 		Ok(store)
@@ -359,7 +425,11 @@ impl WASMRuntime {
 	/// enable Wasmtime's async support, and activation calls guests through
 	/// `Func::call` on a blocking thread, so async host functions would be the
 	/// wrong side of the store's mode.
-	pub fn create_linker(&self, async_support:bool) -> Result<Linker<StoreData>> {
+	pub fn create_linker(
+		&self,
+
+		async_support:bool,
+	) -> Result<Linker<StoreData>> {
 		let mut linker = Linker::new(&self.engine);
 
 		// `enable_wasi` is observable exactly here. With the flag on, the
@@ -368,11 +438,20 @@ impl WASMRuntime {
 		// import" rather than silently running without the interface it asked
 		// for.
 		if self.config.enable_wasi {
-			p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| &mut data.wasi).map_err(
-				|e| anyhow::anyhow!("Failed to add WASI preview1 imports to the linker: {}", e),
-			)?;
+			p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| {
+				&mut data.wasi
+			})
+			.map_err(|e| {
+				anyhow::anyhow!(
+					"Failed to add WASI preview1 imports to the linker: {}",
+					e
+				)
+			})?;
 
-			dev_log!("wasm", "[WASMRuntime] WASI preview1 imports added to linker");
+			dev_log!(
+				"wasm",
+				"[WASMRuntime] WASI preview1 imports added to linker"
+			);
 		}
 
 		// Configure async support
@@ -387,8 +466,10 @@ impl WASMRuntime {
 	pub fn compile_module(&self, wasm_bytes:&[u8]) -> Result<Module> {
 		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
 
-		let module = Module::from_binary(&self.engine, wasm_bytes)
-			.map_err(|e| anyhow::anyhow!("Failed to compile WASM module: {}", e))?;
+		let module =
+			Module::from_binary(&self.engine, wasm_bytes).map_err(|e| {
+				anyhow::anyhow!("Failed to compile WASM module: {}", e)
+			})?;
 
 		dev_log!("wasm", "WASM module compiled successfully");
 
@@ -422,7 +503,10 @@ impl WASMRuntime {
 
 		// Check if we've exceeded the maximum number of instances
 		if instances.len() >= self.config.memory_limit_mb as usize * 100 {
-			return Err(anyhow::anyhow!("Maximum number of instances exceeded: {}", instances.len()));
+			return Err(anyhow::anyhow!(
+				"Maximum number of instances exceeded: {}",
+				instances.len()
+			));
 		}
 
 		instances.push(instance_id);
@@ -446,7 +530,9 @@ impl WASMRuntime {
 	}
 
 	/// Get the number of active instances
-	pub async fn instance_count(&self) -> usize { self.instances.read().await.len() }
+	pub async fn instance_count(&self) -> usize {
+		self.instances.read().await.len()
+	}
 
 	/// Shutdown the runtime and cleanup resources
 	pub async fn shutdown(&self) -> Result<()> {
@@ -458,7 +544,11 @@ impl WASMRuntime {
 		let instance_count = self.instance_count().await;
 
 		if instance_count > 0 {
-			dev_log!("wasm", "warn: shutting down with {} active instances", instance_count);
+			dev_log!(
+				"wasm",
+				"warn: shutting down with {} active instances",
+				instance_count
+			);
 		}
 
 		// Clear instances
@@ -533,5 +623,7 @@ mod tests {
 }
 
 impl std::fmt::Debug for WASMRuntime {
-	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "WASMRuntime") }
+	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "WASMRuntime")
+	}
 }

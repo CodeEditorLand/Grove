@@ -21,9 +21,11 @@ pub const MAX_VS_CODE_API_VERSION:&str = "1.90.0";
 pub fn is_api_version_supported(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
-			let min = MIN_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
+			let min =
+				MIN_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
 
-			let max = MAX_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
+			let max =
+				MAX_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
 
 			v >= min && v <= max
 		},
@@ -36,17 +38,25 @@ pub fn is_api_version_supported(version:&str) -> bool {
 pub mod utils {
 
 	/// Convert a JSON Value to a specific type
-	pub fn from_json_value<T:serde::de::DeserializeOwned>(value:&serde_json::Value) -> Result<T, String> {
-		serde_json::from_value(value.clone()).map_err(|e| format!("Failed to deserialize JSON value: {}", e))
+	pub fn from_json_value<T:serde::de::DeserializeOwned>(
+		value:&serde_json::Value,
+	) -> Result<T, String> {
+		serde_json::from_value(value.clone())
+			.map_err(|e| format!("Failed to deserialize JSON value: {}", e))
 	}
 
 	/// Convert a value to a JSON Value
-	pub fn to_json_value<T:serde::Serialize>(value:&T) -> Result<serde_json::Value, String> {
-		serde_json::to_value(value).map_err(|e| format!("Failed to serialize to JSON value: {}", e))
+	pub fn to_json_value<T:serde::Serialize>(
+		value:&T,
+	) -> Result<serde_json::Value, String> {
+		serde_json::to_value(value)
+			.map_err(|e| format!("Failed to serialize to JSON value: {}", e))
 	}
 
 	/// Check if a JSON value is null
-	pub fn is_null(value:&serde_json::Value) -> bool { matches!(value, serde_json::Value::Null) }
+	pub fn is_null(value:&serde_json::Value) -> bool {
+		matches!(value, serde_json::Value::Null)
+	}
 }
 
 #[cfg(test)]

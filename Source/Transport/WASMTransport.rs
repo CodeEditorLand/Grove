@@ -55,9 +55,9 @@ pub struct WASMTransportImpl {
 	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic, and
-	/// the false `NotConnected` that a non-blocking `try_read` would report
-	/// under contention.
+	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// and the false `NotConnected` that a non-blocking `try_read` would
+	/// report under contention.
 	connected:Arc<AtomicBool>,
 
 	/// Transport statistics
@@ -119,18 +119,26 @@ impl FunctionCallStats {
 }
 
 impl Default for FunctionCallStats {
-	fn default() -> Self { Self { call_count:0, total_time_us:0, last_call_at:None, error_count:0 } }
+	fn default() -> Self {
+		Self { call_count:0, total_time_us:0, last_call_at:None, error_count:0 }
+	}
 }
 
 impl WASMTransportImpl {
 	/// Create a new WASM transport with default configuration
 	pub async fn new(
 		enable_wasi:bool,
+
 		memory_limit_mb:u64,
+
 		max_execution_time_ms:u64,
 	) -> anyhow::Result<Self> {
 		Self::with_config(
-			WASMConfig::new(memory_limit_mb, max_execution_time_ms, enable_wasi),
+			WASMConfig::new(
+				memory_limit_mb,
+				max_execution_time_ms,
+				enable_wasi,
+			),
 			TransportConfig::default(),
 		)
 		.await
@@ -148,16 +156,16 @@ impl WASMTransportImpl {
 	/// silently degraded to fuel-only.
 	pub async fn with_config(
 		wasm_config:WASMConfig,
+
 		transport_config:TransportConfig,
 	) -> anyhow::Result<Self> {
 		// `WASMRuntime::new` spawns its epoch ticker via
 		// `Handle::try_current()`, so awaiting it here puts the ticker on the
 		// caller's reactor, whose lifetime outlives this constructor.
-		let runtime = Arc::new(
-			WASMRuntime::new(wasm_config.clone())
-				.await
-				.map_err(|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e))?,
-		);
+		let runtime =
+			Arc::new(WASMRuntime::new(wasm_config.clone()).await.map_err(
+				|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e),
+			)?);
 
 		let memory_limits = MemoryLimits::new(
 			wasm_config.memory_limit_mb,
@@ -165,7 +173,8 @@ impl WASMTransportImpl {
 			100,
 		);
 
-		let memory_manager = Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
+		let memory_manager =
+			Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
 
 		let bridge = Arc::new(HostBridgeImpl::new());
 
@@ -175,7 +184,9 @@ impl WASMTransportImpl {
 			bridge,
 			modules:Arc::new(RwLock::new(HashMap::new())),
 			config:transport_config,
-			connected:Arc::new(AtomicBool::new(true)), // WASM transport is always "connected" locally
+			connected:Arc::new(AtomicBool::new(true)), /* WASM transport is
+			                                            * always "connected"
+			                                            * locally */
 			stats:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -184,13 +195,17 @@ impl WASMTransportImpl {
 	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
 
 	/// Get a reference to the memory manager
-	pub fn memory_manager(&self) -> &Arc<RwLock<MemoryManagerImpl>> { &self.memory_manager }
+	pub fn memory_manager(&self) -> &Arc<RwLock<MemoryManagerImpl>> {
+		&self.memory_manager
+	}
 
 	/// Get a reference to the host bridge
 	pub fn bridge(&self) -> &Arc<HostBridgeImpl> { &self.bridge }
 
 	/// Get all loaded modules
-	pub async fn get_modules(&self) -> HashMap<String, WASMModuleInfo> { self.modules.read().await.clone() }
+	pub async fn get_modules(&self) -> HashMap<String, WASMModuleInfo> {
+		self.modules.read().await.clone()
+	}
 
 	/// Get WASM runtime statistics
 	pub async fn get_wasm_stats(&self) -> WASMStats {
@@ -201,7 +216,8 @@ impl WASMTransportImpl {
 		WASMStats {
 			modules_loaded:managers.len(),
 
-			active_instances:managers.len(), // In real implementation, track instances
+			active_instances:managers.len(), /* In real implementation, track
+			                                  * instances */
 
 			total_memory_mb:memory_manager.current_usage_mb() as u64,
 
@@ -233,9 +249,9 @@ impl WASMTransportImpl {
 
 		let modules = self.modules.read().await;
 
-		let _module = modules
-			.get(module_id)
-			.ok_or_else(|| anyhow::anyhow!("Module not found: {}", module_id))?;
+		let _module = modules.get(module_id).ok_or_else(|| {
+			anyhow::anyhow!("Module not found: {}", module_id)
+		})?;
 
 		// In a real implementation, this would call the actual WASM function
 		// For now, we return a mock response
@@ -245,7 +261,10 @@ impl WASMTransportImpl {
 		let mut modules_mut = self.modules.write().await;
 
 		if let Some(module) = modules_mut.get_mut(module_id) {
-			let stats = module.function_stats.entry(function_name.to_string()).or_default();
+			let stats = module
+				.function_stats
+				.entry(function_name.to_string())
+				.or_default();
 
 			stats.record_call(start.elapsed().as_micros() as u64);
 		}
@@ -255,7 +274,10 @@ impl WASMTransportImpl {
 		// Update transport statistics
 		let mut stats = self.stats.write().await;
 
-		stats.record_sent(args.iter().map(|b| b.len() as u64).sum(), start.elapsed().as_micros() as u64);
+		stats.record_sent(
+			args.iter().map(|b| b.len() as u64).sum(),
+			start.elapsed().as_micros() as u64,
+		);
 
 		stats.record_received(response.len() as u64);
 
@@ -285,18 +307,24 @@ impl TransportStrategy for WASMTransportImpl {
 			return Err(WASMTransportError::NotConnected);
 		}
 
-		dev_log!("transport", "Sending WASM transport request ({} bytes)", request.len());
+		dev_log!(
+			"transport",
+			"Sending WASM transport request ({} bytes)",
+			request.len()
+		);
 
 		// Parse request - it should contain module ID and function name
 		// For simplicity, we use a minimal format:
 		// module_id:function_name:base64_args
-		let request_str =
-			std::str::from_utf8(request).map_err(|e| WASMTransportError::InvalidRequest(e.to_string()))?;
+		let request_str = std::str::from_utf8(request)
+			.map_err(|e| WASMTransportError::InvalidRequest(e.to_string()))?;
 
 		let parts:Vec<&str> = request_str.splitn(3, ':').collect();
 
 		if parts.len() < 3 {
-			return Err(WASMTransportError::InvalidRequest("Invalid request format".to_string()));
+			return Err(WASMTransportError::InvalidRequest(
+				"Invalid request format".to_string(),
+			));
 		}
 
 		let module_id = parts[0];
@@ -308,24 +336,29 @@ impl TransportStrategy for WASMTransportImpl {
 		// Decode arguments from base64
 		use base64::engine::general_purpose::STANDARD;
 
-		let args = vec![Bytes::from(
-			STANDARD
-				.decode(args_base64)
-				.map_err(|e| WASMTransportError::InvalidRequest(e.to_string()))?,
-		)];
+		let args =
+			vec![Bytes::from(STANDARD.decode(args_base64).map_err(|e| {
+				WASMTransportError::InvalidRequest(e.to_string())
+			})?)];
 
 		// Call the WASM function
 		let response = self
 			.call_wasm_function(module_id, function_name, args)
 			.await
-			.map_err(|e| WASMTransportError::FunctionCallFailed(e.to_string()))?;
+			.map_err(|e| {
+				WASMTransportError::FunctionCallFailed(e.to_string())
+			})?;
 
 		// Convert response to Vec<u8>
 		let response_vec = response.to_vec();
 
 		let latency_us = start.elapsed().as_micros() as u64;
 
-		dev_log!("transport", "WASM transport request completed in {}µs", latency_us);
+		dev_log!(
+			"transport",
+			"WASM transport request completed in {}µs",
+			latency_us
+		);
 
 		Ok(response_vec)
 	}
@@ -442,7 +475,8 @@ mod tests {
 	async fn test_wasm_transport_not_connected_after_close() {
 		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
 
-		let _:anyhow::Result<()> = transport.close().await.map_err(|e| anyhow::anyhow!(e.to_string()));
+		let _:anyhow::Result<()> =
+			transport.close().await.map_err(|e| anyhow::anyhow!(e.to_string()));
 
 		assert!(!transport.is_connected());
 	}
