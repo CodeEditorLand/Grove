@@ -416,7 +416,11 @@ impl TransportStrategy for TransportAdapter {
 
 			supports_notifications:true,
 
-			max_concurrent:100,
+			// The activation semaphore is clamped to this ceiling, so the
+			// advertised concurrency and the mechanism behind it share one
+			// number. A host configured with a smaller capacity runs fewer
+			// guests; this value is the most it can ever run at once.
+			max_concurrent:crate::Host::MAX_CONCURRENT_ACTIVATIONS,
 
 			requires_network:self.transport.transport_type() != GroveTransportType::IPC,
 

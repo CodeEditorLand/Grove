@@ -41,6 +41,17 @@ pub mod ExtensionManager;
 
 pub mod Lifecycle;
 
+/// Upper bound on guest activations that may run at the same time
+///
+/// A guest's `activate` export is synchronous Wasmtime work: the call runs
+/// until the guest returns or its fuel/epoch budget traps it. Each running
+/// guest therefore owns one blocking thread, and this constant is the ceiling
+/// on how many of those may exist at once. [`HostConfig::activation_concurrency`]
+/// clamps the configured capacity to it, and the transport capability reports
+/// this same constant, so the advertised concurrency cannot drift from the
+/// mechanism that enforces it.
+pub const MAX_CONCURRENT_ACTIVATIONS:usize = 100;
+
 /// Host configuration
 #[derive(Debug, Clone)]
 pub struct HostConfig {
@@ -69,7 +80,7 @@ pub struct HostConfig {
 impl Default for HostConfig {
 	fn default() -> Self {
 		Self {
-			max_extensions:100,
+			max_extensions:MAX_CONCURRENT_ACTIVATIONS,
 
 			lazy_activation:true,
 
@@ -113,6 +124,15 @@ impl HostConfig {
 
 		self
 	}
+
+	/// Number of guest activations this host may run at once
+	///
+	/// `max_extensions` is the capacity the manager keeps loaded; it is clamped
+	/// to [`MAX_CONCURRENT_ACTIVATIONS`] because every concurrently activating
+	/// guest occupies one blocking thread, and a host configured above that
+	/// ceiling would be advertising a pool it does not have. A zero is raised
+	/// to one so the permit pool is never unusable.
+	pub fn activation_concurrency(&self) -> usize { self.max_extensions.clamp(1, MAX_CONCURRENT_ACTIVATIONS) }
 }
 
 /// Extension activation result

@@ -3,7 +3,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use anyhow::{Context, Result};
-use tokio::sync::RwLock;
+use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	Host::{
@@ -30,6 +30,16 @@ pub struct ActivationEngine {
 	/// Host configuration
 	config:HostConfig,
 
+	/// How many guest activations may run at once
+	activation_bound:usize,
+
+	/// Blocking-thread permits for guest activation
+	///
+	/// Each running guest holds one permit for the whole `activate` call, so
+	/// the number of guests occupying blocking threads cannot exceed
+	/// `activation_bound`.
+	activation_slots:Arc<Semaphore>,
+
 	/// Event handlers mapping
 	event_handlers:Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
 
@@ -47,6 +57,8 @@ impl ActivationEngine {
 			WASMConfig::default(),
 		));
 
+		let activation_bound = config.activation_concurrency();
+
 		Self {
 			extension_manager,
 
@@ -54,11 +66,21 @@ impl ActivationEngine {
 
 			config,
 
+			activation_bound,
+
+			activation_slots:Arc::new(Semaphore::new(activation_bound)),
+
 			event_handlers:Arc::new(RwLock::new(HashMap::new())),
 
 			activation_history:Arc::new(RwLock::new(Vec::new())),
 		}
 	}
+
+	/// Number of guest activations this engine will run at once
+	///
+	/// The same value sizes the permit pool, so this is the bound the
+	/// `activate` call actually runs under, not a declaration beside it.
+	pub fn max_concurrent_activations(&self) -> usize { self.activation_bound }
 
 	/// Activate an extension
 	pub async fn activate(&self, extension_id:&str) -> Result<ActivationResult> {
@@ -312,6 +334,13 @@ impl ActivationEngine {
 	/// WASM extensions are loaded via ModuleLoaderImpl and their exported
 	/// `activate` function is called through a wasmtime typed func.
 	/// Non-WASM extensions are deferred to the host (Cocoon/Node).
+	///
+	/// Guest failures leave here as a typed `ActivationError` boxed in the
+	/// returned error, so the trap survives to whoever decides the exit code.
+	///
+	/// The guest call itself runs on a blocking thread, behind one permit from
+	/// `activation_slots`, so a spinning guest occupies a thread from that pool
+	/// instead of a reactor worker.
 	async fn perform_activation(
 		&self,
 
@@ -352,12 +381,29 @@ impl ActivationEngine {
 						.get_typed_func::<(), ()>(&mut instance.store, "activate")
 						.map_err(ActivationError::from_export)?;
 
+					// One guest occupies one blocking thread, never a reactor
+					// thread: `call` is synchronous Wasmtime and runs until the
+					// guest returns or its fuel/epoch budget traps it.
+					let permit = Arc::clone(&self.activation_slots)
+						.acquire_owned()
+						.await
+						.map_err(|_| anyhow::anyhow!("activation permit pool closed"))?;
+
+					// The permit lives inside the closure, so it is released
+					// when the guest returns, traps, or the blocking task
+					// unwinds - every exit path, by RAII.
+					//
 					// The trap keeps its own type here: a caller can tell an
 					// exhausted budget from an `unreachable` without parsing
 					// the rendered message.
-					activate
-						.call(&mut instance.store, ())
-						.map_err(ActivationError::from_call)?;
+					tokio::task::spawn_blocking(move || {
+						let _permit = permit;
+
+						activate.call(&mut instance.store, ()).map_err(ActivationError::from_call)
+					})
+					.await
+					.map_err(|error| anyhow::anyhow!("activation task did not complete: {}", error))?
+					.map_err(|error| anyhow::Error::new(error))?;
 
 					dev_log!("extensions", "WASM activate() called for {}", extension_id);
 				} else {
