@@ -2,16 +2,20 @@ use std::sync::Arc;
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport, dev_log};
+use crate::{
+	API::VSCode::{
+		CompletionItemProvider::CompletionItemProvider,
+		DocumentFilter,
+	},
+	Transport::Strategy::Transport,
+	dev_log,
+};
 use super::{
 	DiagnosticCollection::DiagnosticCollection,
 	Disposable::Disposable,
 	DocumentSelector::DocumentSelector,
 	ProviderStore::ProviderStore,
 };
-
-use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider;
-use crate::API::VSCode::DocumentFilter;
 
 /// Languages namespace - mirrors the full vscode.languages API surface.
 ///
