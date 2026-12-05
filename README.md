@@ -128,7 +128,7 @@ explicit host-function grants ensure no extension can escape its sandbox.
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Security First**        | Isolate extensions via `WASMtime`'s capability-based isolation with configurable resource limits. Unsafe code is denied at the crate level.    | `WASM/Runtime`, `WASM/MemoryManager`, `WASM/HostBridge`                                                                                                    |
 | **Transport Agnosticism** | Multiple communication strategies behind a unified `Transport/Strategy` trait so deployment choice is a config flag, not a code change.        | `Transport/Strategy`, `Transport/CommonAdapter`, `Transport/gRPCTransport`, `Transport/IPCTransport`, `Transport/WASMTransport`, `Transport/MistTransport` |
-| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` 🦋 and `Grove` 🌳.                       | `API/VSCode`, `API/Types`, `Host/APIBridge`, `Host/Activation`                                                                                             |
+| **API Surface Parity**    | Implement the full VS Code extension API (`vscode.d.ts`) so extensions port seamlessly between `Cocoon` 🦋 and `Grove` 🌳.                     | `API/VSCode`, `API/Types`, `Host/APIBridge`, `Host/Activation`                                                                                             |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer, and protocol handling. Each module can be compiled and tested independently. | `Host/*`, `WASM/*`, `Transport/*`, `Protocol/*`, `API/*`                                                                                                   |
 
 ---
@@ -208,14 +208,14 @@ graph LR
 
 **Connection paths:**
 
-| Path                             | Protocol                                  | Use Case                                                 |
-| -------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| Path                              | Protocol                                  | Use Case                                                 |
+| --------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
 | Grove 🌳 → Mountain ⛰️ via `gRPC` | Protobuf over `gRPC` on port 50051        | Distributed deployment, remote extensions                |
-| Grove → Mountain via `IPC`       | Unix domain socket                        | Local single-machine communication                       |
-| Grove → Mountain via `Mist` 🌫️   | Message-bus pub/sub (`websocket` feature) | Event-driven, decoupled workflows                        |
+| Grove → Mountain via `IPC`        | Unix domain socket                        | Local single-machine communication                       |
+| Grove → Mountain via `Mist` 🌫️    | Message-bus pub/sub (`websocket` feature) | Event-driven, decoupled workflows                        |
 | Grove → Cocoon 🦋                 | Shared API surface                        | Extension portability between native and `Node.js` hosts |
-| Extension → `WASMtime`           | `WASM` host functions                     | Sandboxed extension execution                            |
-| `APIBridge` → `API/VSCode`       | Direct call                               | Typed VS Code API wrappers                               |
+| Extension → `WASMtime`            | `WASM` host functions                     | Sandboxed extension execution                            |
+| `APIBridge` → `API/VSCode`        | Direct call                               | Typed VS Code API wrappers                               |
 
 ---
 
@@ -368,8 +368,8 @@ Grove serves as the native `Rust`/`WASM` extension host alongside `Cocoon` �
 (the `Node.js` host). Together they provide the two execution environments for
 the Land 🏞️ editor's extension system:
 
-| Host         | Language                   | Runtime                   | Sandboxing                     |
-| ------------ | -------------------------- | ------------------------- | ------------------------------ |
+| Host          | Language                   | Runtime                   | Sandboxing                     |
+| ------------- | -------------------------- | ------------------------- | ------------------------------ |
 | **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`                | Hardware-enforced capabilities |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` via `Effect-TS` | Fiber-level process isolation  |
 
@@ -469,7 +469,7 @@ Grove is designed to be compatible with:
 
 | Target          | Integration                                                                      |
 | --------------- | -------------------------------------------------------------------------------- |
-| **Cocoon** 🦋    | Shares VS Code API surface, activation semantics, and manifest parsing           |
+| **Cocoon** 🦋   | Shares VS Code API surface, activation semantics, and manifest parsing           |
 | **VS Code**     | Implements `vscode.d.ts` type definitions                                        |
 | **Mountain** ⛰️ | Integrates via the `GroveService` `gRPC` protocol defined in `Proto/Grove.proto` |
 | **Mist** 🌫️     | Connects via `MistTransport` for event-driven pub/sub workflows                  |
