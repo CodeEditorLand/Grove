@@ -10,6 +10,9 @@ use super::{
 	ProviderStore::ProviderStore,
 };
 
+use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider;
+use crate::API::VSCode::DocumentFilter;
+
 /// Languages namespace - mirrors the full vscode.languages API surface.
 ///
 /// Each `register_*_provider` method:
