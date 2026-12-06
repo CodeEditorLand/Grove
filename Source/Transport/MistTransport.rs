@@ -178,8 +178,10 @@ mod websocket {
 				.unwrap_or("")
 				.to_string();
 
-			let Params =
-				Message.get("params").cloned().unwrap_or(serde_json::Value::Null);
+			let Params = Message
+				.get("params")
+				.cloned()
+				.unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 
@@ -216,8 +218,10 @@ mod websocket {
 				.unwrap_or("")
 				.to_string();
 
-			let Params =
-				Message.get("params").cloned().unwrap_or(serde_json::Value::Null);
+			let Params = Message
+				.get("params")
+				.cloned()
+				.unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 

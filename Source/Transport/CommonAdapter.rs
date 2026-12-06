@@ -13,19 +13,18 @@ use async_trait::async_trait;
 use CommonLibrary::{
 	Environment::Environment,
 	Transport::{
+		Request::Struct,
+		Response::Struct,
 		TransportCapabilities,
 		TransportConfig,
 		TransportError,
 		TransportMetrics,
 		TransportStrategy,
 		TransportType as CommonTransportType,
-		Request::Struct,
-		Response::Struct,
 	},
 };
 
 use crate::Transport::{
-	gRPCTransport::gRPCTransport as GrovegRPCTransport,
 	IPCTransport::IPCTransportError,
 	IPCTransportImpl as GroveIPCTransport,
 	Transport as GroveTransport,
@@ -35,6 +34,7 @@ use crate::Transport::{
 	TransportType as GroveTransportType,
 	WASMTransport::WASMTransportError,
 	WASMTransportImpl as GroveWASMTransport,
+	gRPCTransport::gRPCTransport as GrovegRPCTransport,
 };
 
 /// Adapter that wraps a Grove `Transport` enum and presents it as a Common
@@ -569,7 +569,9 @@ fn unknown(Kind:&str, Message:&str) -> TransportError {
 
 // Implement conversion from Grove's gRPC TransportError to Common's
 // TransportError
-impl From<crate::Transport::gRPCTransport::gRPCTransportError> for TransportError {
+impl From<crate::Transport::gRPCTransport::gRPCTransportError>
+	for TransportError
+{
 	fn from(err:crate::Transport::gRPCTransport::gRPCTransportError) -> Self {
 		match err {
 			crate::Transport::gRPCTransport::gRPCTransportError::Timeout => {
@@ -585,7 +587,9 @@ impl From<crate::Transport::gRPCTransport::gRPCTransportError> for TransportErro
 			},
 
 			crate::Transport::gRPCTransport::gRPCTransportError::SendFailed(msg)
+
 			| crate::Transport::gRPCTransport::gRPCTransportError::ReceiveFailed(msg)
+
 			| crate::Transport::gRPCTransport::gRPCTransportError::Error(msg) => {
 				if message_is_canceled(&msg) {
 					canceled(msg)
