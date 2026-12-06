@@ -158,7 +158,7 @@ impl WASMConfig {
 		if self.enable_debug {
 			builder.debug_info(true);
 
-			builder.wasm_backtrace_details(WASMBacktraceDetails::Enable);
+			builder.wasm_backtrace_details(WasmBacktraceDetails::Enable);
 		}
 
 		Ok(builder)
