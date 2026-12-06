@@ -151,7 +151,7 @@ mod websocket {
 		RequestFailed(String),
 
 		#[error("json error: {0}")]
-		Json(#[from] serde_json::Error),
+		JSON(#[from] serde_json::Error),
 	}
 
 	#[async_trait]
@@ -170,16 +170,16 @@ mod websocket {
 		}
 
 		async fn send(&self, Request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-			let Msg:serde_json::Value = serde_json::from_slice(Request)?;
+			let Message:serde_json::Value = serde_json::from_slice(Request)?;
 
-			let Method = Msg
+			let Method = Message
 				.get("method")
 				.and_then(|V| V.as_str())
 				.unwrap_or("")
 				.to_string();
 
 			let Params =
-				Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
+				Message.get("params").cloned().unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 
@@ -208,16 +208,16 @@ mod websocket {
 
 			Data:&[u8],
 		) -> Result<(), Self::Error> {
-			let Msg:serde_json::Value = serde_json::from_slice(Data)?;
+			let Message:serde_json::Value = serde_json::from_slice(Data)?;
 
-			let Method = Msg
+			let Method = Message
 				.get("method")
 				.and_then(|V| V.as_str())
 				.unwrap_or("")
 				.to_string();
 
 			let Params =
-				Msg.get("params").cloned().unwrap_or(serde_json::Value::Null);
+				Message.get("params").cloned().unwrap_or(serde_json::Value::Null);
 
 			let Client = self.LiveClient().await?;
 

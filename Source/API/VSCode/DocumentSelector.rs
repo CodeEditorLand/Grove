@@ -6,7 +6,7 @@ pub struct DocumentFilter {
 	/// A language id, like `typescript`
 	pub language:Option<String>,
 
-	/// A Uri scheme, like `file` or `untitled`
+	/// A URI scheme, like `file` or `untitled`
 	pub scheme:Option<String>,
 
 	/// A glob pattern, like `*.{ts,js}`

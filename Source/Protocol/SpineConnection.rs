@@ -276,7 +276,7 @@ impl SpineConnectionImpl {
 		Ok(response)
 	}
 
-	pub async fn SendRpcViaEcho(
+	pub async fn SendRPCViaEcho(
 		&self,
 
 		method:&str,

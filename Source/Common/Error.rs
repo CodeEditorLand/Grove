@@ -114,7 +114,7 @@ pub enum GroveError {
 	},
 
 	/// I/O error
-	IoError {
+	IOError {
 		/// Optional path related to the error
 		path:Option<String>,
 
@@ -324,7 +324,7 @@ impl GroveError {
 
 			Self::ConfigurationError { .. } => "CONFIGURATION_ERROR",
 
-			Self::IoError { .. } => "IO_ERROR",
+			Self::IOError { .. } => "IO_ERROR",
 
 			Self::SerializationError { .. } => "SERIALIZATION_ERROR",
 
@@ -453,7 +453,7 @@ impl fmt::Display for GroveError {
 				write!(f, "Configuration error for '{}': {}", key, reason)
 			},
 
-			Self::IoError { operation, reason, .. } => {
+			Self::IOError { operation, reason, .. } => {
 				write!(f, "I/O error for operation '{}': {}", operation, reason)
 			},
 
@@ -509,7 +509,7 @@ impl std::error::Error for GroveError {}
 /// Convert from std::io::Error
 impl From<std::io::Error> for GroveError {
 	fn from(err:std::io::Error) -> Self {
-		Self::IoError {
+		Self::IOError {
 			path:None,
 
 			operation:"unknown".to_string(),
@@ -523,7 +523,7 @@ impl From<std::io::Error> for GroveError {
 impl From<serde_json::Error> for GroveError {
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
-			Self::IoError {
+			Self::IOError {
 				path:None,
 
 				operation:"serde_json".to_string(),

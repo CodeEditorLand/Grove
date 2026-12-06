@@ -14,7 +14,7 @@ pub mod Disposable;
 
 pub mod DocumentSelector;
 
-pub mod Env;
+pub mod Environment;
 
 pub mod ExtensionNamespace;
 
@@ -41,7 +41,7 @@ pub use CompletionItemProvider::*;
 pub use DiagnosticCollection::*;
 pub use Disposable::*;
 pub use DocumentSelector::*;
-pub use Env::*;
+pub use Environment::*;
 pub use ExtensionNamespace::*;
 pub use LanguageNamespace::*;
 pub use OutputChannel::*;

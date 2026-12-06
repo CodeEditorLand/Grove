@@ -21,7 +21,7 @@ use wasmtime::{
 	Store,
 	StoreLimits,
 	StoreLimitsBuilder,
-	WasmBacktraceDetails,
+	WASMBacktraceDetails,
 };
 use wasmtime_wasi::{
 	WasiCtxBuilder,
@@ -158,7 +158,7 @@ impl WASMConfig {
 		if self.enable_debug {
 			builder.debug_info(true);
 
-			builder.wasm_backtrace_details(WasmBacktraceDetails::Enable);
+			builder.wasm_backtrace_details(WASMBacktraceDetails::Enable);
 		}
 
 		Ok(builder)

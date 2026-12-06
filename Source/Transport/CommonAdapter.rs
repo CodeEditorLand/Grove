@@ -3,7 +3,7 @@
 //! Adapter that bridges Grove's transport implementations to the Common
 //! `TransportStrategy` trait defined in the Common crate.
 //!
-//! This adapter allows Grove's existing `GrpcTransport`, `IPCTransportImpl`,
+//! This adapter allows Grove's existing `gRPCTransport`, `IPCTransportImpl`,
 //! and `WASMTransportImpl` to be used through the unified Common transport
 //! interface, enabling transport-agnostic code in the application.
 
@@ -19,22 +19,22 @@ use CommonLibrary::{
 		TransportMetrics,
 		TransportStrategy,
 		TransportType as CommonTransportType,
-		UnifiedRequest,
-		UnifiedResponse,
+		Request::Struct,
+		Response::Struct,
 	},
 };
 
 use crate::Transport::{
-	GrpcTransport as GroveGrpcTransport,
+	gRPCTransport::gRPCTransport as GrovegRPCTransport,
 	IPCTransport::IPCTransportError,
-	IPCTransportImpl as GroveIpcTransport,
+	IPCTransportImpl as GroveIPCTransport,
 	Transport as GroveTransport,
 	TransportConfig as GroveTransportConfig,
 	TransportStats as GroveTransportStats,
 	TransportStrategy as GroveTransportStrategy,
 	TransportType as GroveTransportType,
 	WASMTransport::WASMTransportError,
-	WASMTransportImpl as GroveWasmTransport,
+	WASMTransportImpl as GroveWASMTransport,
 };
 
 /// Adapter that wraps a Grove `Transport` enum and presents it as a Common
@@ -50,7 +50,7 @@ use crate::Transport::{
 /// ```rust,ignore
 /// use common_common::transport::TransportStrategy;
 ///
-/// let grove_transport = Transport::gRPC(GrpcTransport::new("127.0.0.1:50050")?);
+/// let grove_transport = Transport::gRPC(gRPCTransport::New("127.0.0.1:50050")?);
 /// let adapter = TransportAdapter::new(grove_transport).await?;
 ///
 /// // Now use through Common trait
@@ -176,11 +176,11 @@ impl TransportAdapter {
 		grove_type:GroveTransportType,
 	) -> CommonTransportType {
 		match grove_type {
-			GroveTransportType::gRPC => CommonTransportType::Grpc,
+			GroveTransportType::gRPC => CommonTransportType::gRPC,
 
-			GroveTransportType::IPC => CommonTransportType::Ipc,
+			GroveTransportType::IPC => CommonTransportType::IPC,
 
-			GroveTransportType::WASM => CommonTransportType::Wasm,
+			GroveTransportType::WASM => CommonTransportType::WASM,
 
 			GroveTransportType::Unknown => CommonTransportType::Unknown,
 		}
@@ -276,8 +276,8 @@ impl TransportStrategy for TransportAdapter {
 	async fn send_request(
 		&mut self,
 
-		request:UnifiedRequest,
-	) -> Result<UnifiedResponse, TransportError> {
+		request:Request::Struct,
+	) -> Result<Response::Struct, TransportError> {
 		// Validate request
 		request.validate().map_err(|e| {
 			TransportError::invalid_request(format!("Invalid request: {}", e))
@@ -337,7 +337,7 @@ impl TransportStrategy for TransportAdapter {
 					.correlation_id
 					.unwrap_or_else(|| (self.correlation_generator)());
 
-				Ok(UnifiedResponse::success(correlation_id, response_bytes))
+				Ok(Response::Struct::success(correlation_id, response_bytes))
 			},
 
 			Err(e) => {
@@ -345,7 +345,7 @@ impl TransportStrategy for TransportAdapter {
 					.correlation_id
 					.unwrap_or_else(|| (self.correlation_generator)());
 
-				Ok(UnifiedResponse::from_transport_error(correlation_id, &e))
+				Ok(Response::Struct::from_transport_error(correlation_id, &e))
 			},
 		}
 	}
@@ -353,7 +353,7 @@ impl TransportStrategy for TransportAdapter {
 	async fn send_notification(
 		&mut self,
 
-		notification:UnifiedRequest,
+		notification:Request::Struct,
 	) -> Result<(), TransportError> {
 		notification.validate().map_err(|e| {
 			TransportError::invalid_request(format!(
@@ -384,7 +384,7 @@ impl TransportStrategy for TransportAdapter {
 	fn stream_events(
 		&self,
 	) -> std::result::Result<
-		futures::stream::BoxStream<'static, UnifiedResponse>,
+		futures::stream::BoxStream<'static, Response::Struct>,
 		TransportError,
 	> {
 		// Grove transports currently don't support streaming in the same way.
@@ -569,24 +569,24 @@ fn unknown(Kind:&str, Message:&str) -> TransportError {
 
 // Implement conversion from Grove's gRPC TransportError to Common's
 // TransportError
-impl From<crate::Transport::GrpcTransportError> for TransportError {
-	fn from(err:crate::Transport::GrpcTransportError) -> Self {
+impl From<crate::Transport::gRPCTransport::gRPCTransportError> for TransportError {
+	fn from(err:crate::Transport::gRPCTransport::gRPCTransportError) -> Self {
 		match err {
-			crate::Transport::GrpcTransportError::Timeout => {
+			crate::Transport::gRPCTransport::gRPCTransportError::Timeout => {
 				timeout("gRPC operation timed out")
 			},
 
-			crate::Transport::GrpcTransportError::ConnectionFailed(msg) => {
+			crate::Transport::gRPCTransport::gRPCTransportError::ConnectionFailed(msg) => {
 				connection(msg)
 			},
 
-			crate::Transport::GrpcTransportError::NotConnected => {
+			crate::Transport::gRPCTransport::gRPCTransportError::NotConnected => {
 				connection("gRPC transport is closed")
 			},
 
-			crate::Transport::GrpcTransportError::SendFailed(msg)
-			| crate::Transport::GrpcTransportError::ReceiveFailed(msg)
-			| crate::Transport::GrpcTransportError::Error(msg) => {
+			crate::Transport::gRPCTransport::gRPCTransportError::SendFailed(msg)
+			| crate::Transport::gRPCTransport::gRPCTransportError::ReceiveFailed(msg)
+			| crate::Transport::gRPCTransport::gRPCTransportError::Error(msg) => {
 				if message_is_canceled(&msg) {
 					canceled(msg)
 				} else {
@@ -694,11 +694,11 @@ mod tests {
 	#[tokio::test]
 	async fn test_adapter_creation() {
 		let grove_transport = GroveTransport::gRPC(
-			GrpcTransport::new("127.0.0.1:50050").unwrap(),
+			GrovegRPCTransport::New("127.0.0.1:50050").unwrap(),
 		);
 
 		let adapter = TransportAdapter::new(grove_transport);
 
-		assert_eq!(adapter.transport_type(), CommonTransportType::Grpc);
+		assert_eq!(adapter.transport_type(), CommonTransportType::gRPC);
 	}
 }

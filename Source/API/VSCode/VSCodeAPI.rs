@@ -3,7 +3,7 @@ use std::sync::Arc;
 use crate::{API::Types::*, Transport::Strategy::Transport};
 use super::{
 	CommandNamespace::CommandNamespace,
-	Env::Env,
+	Environment::Environment,
 	ExtensionNamespace::ExtensionNamespace,
 	LanguageNamespace::LanguageNamespace,
 	Window::Window,
@@ -29,7 +29,7 @@ pub struct VSCodeAPI {
 	pub extensions:Arc<ExtensionNamespace>,
 
 	/// Environment namespace
-	pub env:Arc<Env>,
+	pub env:Arc<Environment>,
 }
 
 impl VSCodeAPI {
@@ -47,7 +47,7 @@ impl VSCodeAPI {
 
 			extensions:Arc::new(ExtensionNamespace::new()),
 
-			env:Arc::new(Env::new()),
+			env:Arc::new(Environment::new()),
 		}
 	}
 
@@ -72,7 +72,7 @@ impl VSCodeAPI {
 
 			extensions:Arc::new(ExtensionNamespace::new()),
 
-			env:Arc::new(Env::new()),
+			env:Arc::new(Environment::new()),
 		}
 	}
 }

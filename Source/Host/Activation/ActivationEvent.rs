@@ -22,7 +22,7 @@ pub enum ActivationEvent {
 	OnView(String),
 
 	/// Activate when a URI scheme is used
-	OnUri(String),
+	OnURI(String),
 
 	/// Activate when specific file patterns match
 	OnFiles(String),
@@ -63,7 +63,7 @@ impl ActivationEvent {
 			},
 
 			e if e.starts_with("onUri:") => {
-				Ok(Self::OnUri(e.trim_start_matches("onUri:").to_string()))
+				Ok(Self::OnURI(e.trim_start_matches("onUri:").to_string()))
 			},
 
 			e if e.starts_with("onFiles:") => {
@@ -91,7 +91,7 @@ impl ActivationEvent {
 
 			Self::OnView(view) => format!("onView:{}", view),
 
-			Self::OnUri(uri) => format!("onUri:{}", uri),
+			Self::OnURI(uri) => format!("onUri:{}", uri),
 
 			Self::OnFiles(pattern) => format!("onFiles:{}", pattern),
 

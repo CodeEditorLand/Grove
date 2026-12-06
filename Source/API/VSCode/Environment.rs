@@ -1,9 +1,9 @@
 /// Environment namespace
 #[derive(Debug, Clone)]
-pub struct Env;
+pub struct Environment;
 
-impl Env {
-	/// Create a new Env instance
+impl Environment {
+	/// Create a new Environment instance
 	pub fn new() -> Self { Self }
 
 	/// Get environment variable

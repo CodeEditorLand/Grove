@@ -30,7 +30,7 @@ use Grove::{
 #[command(author = "Grove Contributors")]
 #[command(version = env!("CARGO_PKG_VERSION"))]
 #[command(about = "Rust/WASM Extension Host for VS Code", long_about = None)]
-struct Cli {
+struct CLI {
 	/// Mode of operation
 	#[command(subcommand)]
 	mode:Mode,
@@ -128,12 +128,12 @@ enum Mode {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-	let cli = Cli::parse();
+	let cli = CLI::parse();
 
 	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP). No-op
 	// in release builds and when `Capture=false`.
 	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Tier::Grove,
+		CommonLibrary::Telemetry::Tier::Enum::Grove,
 	)
 	.await;
 
@@ -396,7 +396,7 @@ mod tests {
 
 	#[test]
 	fn test_cli_parsing() {
-		let cli = Cli::try_parse_from([
+		let cli = CLI::try_parse_from([
 			"grove",
 			"standalone",
 			"--extension",

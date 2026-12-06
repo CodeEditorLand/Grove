@@ -92,7 +92,7 @@ pub enum GroveError {
 
 	/// I/O error.
 	#[error("I/O error: {0}")]
-	IoError(#[from] std::io::Error),
+	IOError(#[from] std::io::Error),
 
 	/// Serialization error.
 	#[error("Serialization error: {0}")]

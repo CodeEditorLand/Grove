@@ -86,7 +86,7 @@ pub enum ParamType {
 	Ptr,
 
 	/// Length parameter following a pointer
-	Len,
+	Length,
 }
 
 /// Return types for WASM functions
