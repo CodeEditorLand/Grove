@@ -21,7 +21,7 @@ use wasmtime::{
 	Store,
 	StoreLimits,
 	StoreLimitsBuilder,
-	WASMBacktraceDetails,
+	WasmBacktraceDetails,
 };
 use wasmtime_wasi::{
 	WasiCtxBuilder,
