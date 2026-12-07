@@ -9,8 +9,7 @@ mod tests {
 
 	#[test]
 	fn test_activation_event_parsing() {
-		let event =
-			ActivationEvent::ActivationEvent::from_str("*").unwrap();
+		let event = ActivationEvent::ActivationEvent::from_str("*").unwrap();
 
 		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
 
@@ -26,10 +25,9 @@ mod tests {
 			)
 		);
 
-		let event = ActivationEvent::ActivationEvent::from_str(
-			"onLanguage:rust",
-		)
-		.unwrap();
+		let event =
+			ActivationEvent::ActivationEvent::from_str("onLanguage:rust")
+				.unwrap();
 
 		assert_eq!(
 			event,
