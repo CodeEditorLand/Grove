@@ -10,45 +10,45 @@ mod tests {
 	#[test]
 	fn test_activation_event_parsing() {
 		let event =
-			ActivationEvent::from_str("*").unwrap();
+			ActivationEvent::ActivationEvent::from_str("*").unwrap();
 
-		assert_eq!(event, ActivationEvent::Star);
+		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
 
-		let event = ActivationEvent::from_str(
+		let event = ActivationEvent::ActivationEvent::from_str(
 			"onCommand:test.command",
 		)
 		.unwrap();
 
 		assert_eq!(
 			event,
-			ActivationEvent::Command(
+			ActivationEvent::ActivationEvent::Command(
 				"test.command".to_string()
 			)
 		);
 
-		let event = ActivationEvent::from_str(
+		let event = ActivationEvent::ActivationEvent::from_str(
 			"onLanguage:rust",
 		)
 		.unwrap();
 
 		assert_eq!(
 			event,
-			ActivationEvent::Language("rust".to_string())
+			ActivationEvent::ActivationEvent::Language("rust".to_string())
 		);
 	}
 
 	#[test]
 	fn test_activation_event_to_string() {
-		assert_eq!(ActivationEvent::Star.to_string(), "*");
+		assert_eq!(ActivationEvent::ActivationEvent::Star.to_string(), "*");
 
 		assert_eq!(
-			ActivationEvent::Command("test".to_string())
+			ActivationEvent::ActivationEvent::Command("test".to_string())
 				.to_string(),
 			"onCommand:test"
 		);
 
 		assert_eq!(
-			ActivationEvent::Language("rust".to_string())
+			ActivationEvent::ActivationEvent::Language("rust".to_string())
 				.to_string(),
 			"onLanguage:rust"
 		);
@@ -56,7 +56,7 @@ mod tests {
 
 	#[test]
 	fn test_activation_context_default() {
-		let context = ActivationContext::ActivationContext::Struct::default();
+		let context = ActivationContext::ActivationContext::default();
 
 		assert!(context.workspace_path.is_none());
 
@@ -67,17 +67,17 @@ mod tests {
 
 	#[test]
 	fn test_wildcard_matching() {
-		let matcher = WildMatch::WildMatch::Struct::new("*");
+		let matcher = WildMatch::WildMatch::new("*");
 
 		assert!(matcher.matches("anything"));
 
-		let matcher = WildMatch::WildMatch::Struct::new("prefix*");
+		let matcher = WildMatch::WildMatch::new("prefix*");
 
 		assert!(matcher.matches("prefix_suffix"));
 
 		assert!(!matcher.matches("noprefix_suffix"));
 
-		let matcher = WildMatch::WildMatch::Struct::new("*suffix");
+		let matcher = WildMatch::WildMatch::new("*suffix");
 
 		assert!(matcher.matches("prefix_suffix"));
 
