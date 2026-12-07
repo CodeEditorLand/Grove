@@ -35,7 +35,9 @@ impl ActivationError {
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]
 	/// among its context layers, so the lookup walks the chain rather than
 	/// formatting the outermost message.
-	pub fn from_call(error:anyhow::Error) -> Self {
+	pub fn from_call(error:impl Into<anyhow::Error>) -> Self {
+		let error = error.into();
+
 		match error.downcast_ref::<Trap>() {
 			Some(trap) => Self::Trap(trap.clone()),
 
@@ -44,7 +46,9 @@ impl ActivationError {
 	}
 
 	/// Classify the error an instantiation returned
-	pub fn from_instantiation(error:anyhow::Error) -> Self {
+	pub fn from_instantiation(error:impl Into<anyhow::Error>) -> Self {
+		let error = error.into();
+
 		match error.downcast_ref::<Trap>() {
 			Some(trap) => Self::InstantiationTrap(trap.clone()),
 
@@ -55,7 +59,9 @@ impl ActivationError {
 	}
 
 	/// Classify the error of fetching the `activate` export
-	pub fn from_export(error:anyhow::Error) -> Self { Self::Export(error) }
+	pub fn from_export(error:impl Into<anyhow::Error>) -> Self {
+		Self::Export(error.into())
+	}
 
 	/// The trap, when this failure was one
 	pub fn trap(&self) -> Option<&Trap> {

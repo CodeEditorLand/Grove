@@ -1,7 +1,14 @@
 #[cfg(test)]
 mod tests {
 
-	use super::super::*;
+	use crate::API::{
+		Types::Position,
+		VSCode::{
+			Disposable::Disposable,
+			OutputChannel::OutputChannel,
+			VSCodeAPI::VSCodeAPI,
+		},
+	};
 
 	#[test]
 	fn test_vscode_api_creation() {

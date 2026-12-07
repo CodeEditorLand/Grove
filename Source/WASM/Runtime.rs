@@ -384,9 +384,9 @@ impl WASMRuntime {
 				 budget exhausted); trapping guest"
 			);
 
-			Err(anyhow::anyhow!(
+			Err(wasmtime::Error::msg(
 				"WASM epoch deadline exceeded: wall-clock execution budget \
-				 exhausted"
+				 exhausted",
 			))
 		});
 

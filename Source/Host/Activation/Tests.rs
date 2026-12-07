@@ -10,45 +10,45 @@ mod tests {
 	#[test]
 	fn test_activation_event_parsing() {
 		let event =
-			ActivationEvent::ActivationEvent::Struct::from_str("*").unwrap();
+			ActivationEvent::from_str("*").unwrap();
 
-		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
+		assert_eq!(event, ActivationEvent::Star);
 
-		let event = ActivationEvent::ActivationEvent::Struct::from_str(
+		let event = ActivationEvent::from_str(
 			"onCommand:test.command",
 		)
 		.unwrap();
 
 		assert_eq!(
 			event,
-			ActivationEvent::ActivationEvent::Command(
+			ActivationEvent::Command(
 				"test.command".to_string()
 			)
 		);
 
-		let event = ActivationEvent::ActivationEvent::Struct::from_str(
+		let event = ActivationEvent::from_str(
 			"onLanguage:rust",
 		)
 		.unwrap();
 
 		assert_eq!(
 			event,
-			ActivationEvent::ActivationEvent::Language("rust".to_string())
+			ActivationEvent::Language("rust".to_string())
 		);
 	}
 
 	#[test]
 	fn test_activation_event_to_string() {
-		assert_eq!(ActivationEvent::ActivationEvent::Star.to_string(), "*");
+		assert_eq!(ActivationEvent::Star.to_string(), "*");
 
 		assert_eq!(
-			ActivationEvent::ActivationEvent::Command("test".to_string())
+			ActivationEvent::Command("test".to_string())
 				.to_string(),
 			"onCommand:test"
 		);
 
 		assert_eq!(
-			ActivationEvent::ActivationEvent::Language("rust".to_string())
+			ActivationEvent::Language("rust".to_string())
 				.to_string(),
 			"onLanguage:rust"
 		);
