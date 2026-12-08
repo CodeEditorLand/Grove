@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::Transport::{
 	IPCTransport::IPCTransport,
 	WASMTransport::WASMTransportImpl,
-	GRPCTransport::gRPCTransport,
+	GRPCTransport,
 };
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::MistTransport;
@@ -104,7 +104,7 @@ impl std::str::FromStr for TransportType {
 #[derive(Debug)]
 pub enum Transport {
 	/// gRPC-based transport (Mountain/Air communication).
-	gRPC(gRPCTransport),
+	gRPC(GRPCTransport::Struct),
 
 	/// IPC transport (same-machine process communication).
 	IPC(IPCTransport),
@@ -281,7 +281,7 @@ impl Transport {
 	}
 
 	/// Get gRPC transport reference (if applicable)
-	pub fn AsgRPC(&self) -> Option<&gRPCTransport> {
+	pub fn AsgRPC(&self) -> Option<&GRPCTransport::Struct> {
 		match self {
 			Self::gRPC(Transport) => Some(Transport),
 
@@ -310,8 +310,8 @@ impl Transport {
 
 impl Default for Transport {
 	fn default() -> Self {
-		Self::gRPC(GRPCTransport::New("127.0.0.1:50050").unwrap_or_else(|_| {
-			GRPCTransport::New("0.0.0.0:50050")
+		Self::gRPC(GRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(|_| {
+			GRPCTransport::Struct::New("0.0.0.0:50050")
 				.expect("Failed to create default gRPC transport")
 		}))
 	}

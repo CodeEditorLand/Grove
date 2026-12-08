@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 
-use super::{IPCTransport, Strategy, WASMTransport, gRPCTransport};
+use super::{IPCTransport, Strategy, WASMTransport, GRPCTransport};
 
 /// Creates the default transport (gRPC to localhost).
 pub fn CreateDefaultTransport() -> Strategy::Transport {
@@ -11,7 +11,7 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 
 /// Creates a gRPC transport connecting to the given address.
 pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::gRPC(GRPCTransport::GRPCTransport::New(Address)?))
+	Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?))
 }
 
 /// Creates an IPC transport using the default socket/pipe path.

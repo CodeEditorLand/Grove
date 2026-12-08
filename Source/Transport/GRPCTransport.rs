@@ -22,7 +22,7 @@ use crate::{
 
 /// gRPC transport for communication with Mountain and other gRPC services.
 #[derive(Clone, Debug)]
-pub struct gRPCTransport {
+pub struct Struct {
 	/// Connection endpoint address.
 	Endpoint:String,
 
@@ -46,7 +46,7 @@ pub struct gRPCTransport {
 	Statistics:Arc<RwLock<TransportStats>>,
 }
 
-impl gRPCTransport {
+impl Struct {
 	/// Creates a new gRPC transport with the given address.
 	pub fn New(Address:&str) -> anyhow::Result<Self> {
 		Ok(Self {
@@ -103,7 +103,7 @@ impl gRPCTransport {
 }
 
 #[async_trait]
-impl TransportStrategy for gRPCTransport {
+impl TransportStrategy for Struct {
 	type Error = gRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -227,7 +227,7 @@ mod Test {
 
 	#[test]
 	fn TestgRPCTransportCreation() {
-		let Result = GRPCTransport::New("127.0.0.1:50050");
+		let Result = GRPCTransport::Struct::New("127.0.0.1:50050");
 
 		assert!(Result.is_ok());
 
@@ -238,7 +238,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
-		let Transport = GRPCTransport::New("127.0.0.1:50050").unwrap();
+		let Transport = GRPCTransport::Struct::New("127.0.0.1:50050").unwrap();
 
 		assert!(!Transport.is_connected());
 	}

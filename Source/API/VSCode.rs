@@ -3,6 +3,8 @@
 //! Provides the VS Code API facade for Grove extensions.
 //! This implements the interface described in vscode.d.ts for extension
 //! compatibility.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CommandNamespace;
 

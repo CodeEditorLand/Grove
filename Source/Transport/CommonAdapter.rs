@@ -3,7 +3,7 @@
 //! Adapter that bridges Grove's transport implementations to the Common
 //! `TransportStrategy` trait defined in the Common crate.
 //!
-//! This adapter allows Grove's existing `gRPCTransport`, `IPCTransportImpl`,
+//! This adapter allows Grove's existing `GRPCTransport::Struct`, `IPCTransportImpl`,
 //! and `WASMTransportImpl` to be used through the unified Common transport
 //! interface, enabling transport-agnostic code in the application.
 
@@ -34,7 +34,7 @@ use crate::Transport::{
 	TransportType as GroveTransportType,
 	WASMTransport::WASMTransportError,
 	WASMTransportImpl as GroveWASMTransport,
-	GRPCTransport::gRPCTransport as GrovegRPCTransport,
+	GRPCTransport::Struct as GrovegRPCTransport,
 };
 
 /// Adapter that wraps a Grove `Transport` enum and presents it as a Common
@@ -50,7 +50,7 @@ use crate::Transport::{
 /// ```rust,ignore
 /// use common_common::transport::TransportStrategy;
 ///
-/// let grove_transport = Transport::gRPC(GRPCTransport::New("127.0.0.1:50050")?);
+/// let grove_transport = Transport::gRPC(GRPCTransport::Struct::New("127.0.0.1:50050")?);
 /// let adapter = TransportAdapter::new(grove_transport).await?;
 ///
 /// // Now use through Common trait

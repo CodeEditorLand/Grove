@@ -1,3 +1,13 @@
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments
+)]
+
 //! # Grove Standalone Binary
 //!
 //! Entry point for running Grove as a standalone extension host.
@@ -16,7 +26,7 @@ use Grove::{
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
-		GRPCTransport::gRPCTransport,
+		GRPCTransport,
 	},
 	dev_log,
 };
@@ -216,7 +226,7 @@ async fn run_standalone(
 	dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
-		"grpc" => TransportEnum::gRPC(GRPCTransport::New(&grpc_address)?),
+		"grpc" => TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?),
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
 
