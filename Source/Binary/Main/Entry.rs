@@ -62,7 +62,7 @@ impl Entry {
 
 				let report = host.activate_all().await?;
 
-				if !report.is_complete() {
+				if !report.IsComplete() {
 					for failure in &report.failed {
 						dev_log!(
 							"extensions",
@@ -81,7 +81,7 @@ impl Entry {
 					return Err(anyhow::anyhow!(
 						"{} of {} extension(s) failed to activate: {}",
 						report.failed.len(),
-						report.attempted(),
+						report.Attempted(),
 						ids.join(", ")
 					));
 				}

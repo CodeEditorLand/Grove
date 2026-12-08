@@ -12,7 +12,7 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Activation,
-		Activation::ActivationReport::{ActivationReport::Failure::Struct, ActivationReport::Struct},
+		Activation::ActivationReport::{self, Failure},
 		ActivationResult,
 		ExtensionManager::ExtensionManagerImpl,
 		HostConfig,
@@ -291,7 +291,7 @@ impl ExtensionHostImpl {
 
 		let extensions = self.extension_manager.list_extensions().await;
 
-		let mut report = ActivationReport::new();
+		let mut report = ActivationReport::Struct::New();
 
 		for extension_id in extensions {
 			match self.activate(&extension_id).await {
@@ -323,9 +323,10 @@ impl ExtensionHostImpl {
 						error
 					);
 
-					report
-						.failed
-						.push(ActivationReport::Failure::Struct { extension_id, error });
+					report.failed.push(ActivationReport::Failure::Struct {
+						extension_id,
+						error,
+					});
 				},
 			}
 		}
