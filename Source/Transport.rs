@@ -28,7 +28,7 @@
 //! - [`IPCTransport`] - Inter-process communication
 //! - [`WASMTransport`] - Direct WASM module communication
 
-pub mod gRPCTransport;
+pub mod GRPCTransport;
 
 pub mod IPCTransport;
 
@@ -140,7 +140,7 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 
 /// Creates a gRPC transport connecting to the given address.
 pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::gRPC(gRPCTransport::gRPCTransport::New(Address)?))
+	Ok(Strategy::Transport::gRPC(GRPCTransport::GRPCTransport::New(Address)?))
 }
 
 /// Creates an IPC transport using the default socket/pipe path.

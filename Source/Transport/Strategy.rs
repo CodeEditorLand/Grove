@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::Transport::{
 	IPCTransport::IPCTransport,
 	WASMTransport::WASMTransportImpl,
-	gRPCTransport::gRPCTransport,
+	GRPCTransport::gRPCTransport,
 };
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::MistTransport;
@@ -310,8 +310,8 @@ impl Transport {
 
 impl Default for Transport {
 	fn default() -> Self {
-		Self::gRPC(gRPCTransport::New("127.0.0.1:50050").unwrap_or_else(|_| {
-			gRPCTransport::New("0.0.0.0:50050")
+		Self::gRPC(GRPCTransport::New("127.0.0.1:50050").unwrap_or_else(|_| {
+			GRPCTransport::New("0.0.0.0:50050")
 				.expect("Failed to create default gRPC transport")
 		}))
 	}

@@ -16,7 +16,7 @@ use Grove::{
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
-		gRPCTransport::gRPCTransport,
+		GRPCTransport::gRPCTransport,
 	},
 	dev_log,
 };
@@ -216,7 +216,7 @@ async fn run_standalone(
 	dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
-		"grpc" => TransportEnum::gRPC(gRPCTransport::New(&grpc_address)?),
+		"grpc" => TransportEnum::gRPC(GRPCTransport::New(&grpc_address)?),
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
 

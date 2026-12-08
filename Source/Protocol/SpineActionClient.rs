@@ -16,7 +16,7 @@ pub mod SpineActionClient;
 
 pub mod SpineConfig;
 
-pub mod calculate_backoff;
+pub mod CalculateBackoff;
 
 #[cfg(test)]
 mod Tests;

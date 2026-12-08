@@ -34,7 +34,7 @@ use crate::Transport::{
 	TransportType as GroveTransportType,
 	WASMTransport::WASMTransportError,
 	WASMTransportImpl as GroveWASMTransport,
-	gRPCTransport::gRPCTransport as GrovegRPCTransport,
+	GRPCTransport::gRPCTransport as GrovegRPCTransport,
 };
 
 /// Adapter that wraps a Grove `Transport` enum and presents it as a Common
@@ -50,7 +50,7 @@ use crate::Transport::{
 /// ```rust,ignore
 /// use common_common::transport::TransportStrategy;
 ///
-/// let grove_transport = Transport::gRPC(gRPCTransport::New("127.0.0.1:50050")?);
+/// let grove_transport = Transport::gRPC(GRPCTransport::New("127.0.0.1:50050")?);
 /// let adapter = TransportAdapter::new(grove_transport).await?;
 ///
 /// // Now use through Common trait
@@ -569,28 +569,28 @@ fn unknown(Kind:&str, Message:&str) -> TransportError {
 
 // Implement conversion from Grove's gRPC TransportError to Common's
 // TransportError
-impl From<crate::Transport::gRPCTransport::gRPCTransportError>
+impl From<crate::Transport::GRPCTransport::gRPCTransportError>
 	for TransportError
 {
-	fn from(err:crate::Transport::gRPCTransport::gRPCTransportError) -> Self {
+	fn from(err:crate::Transport::GRPCTransport::gRPCTransportError) -> Self {
 		match err {
-			crate::Transport::gRPCTransport::gRPCTransportError::Timeout => {
+			crate::Transport::GRPCTransport::gRPCTransportError::Timeout => {
 				timeout("gRPC operation timed out")
 			},
 
-			crate::Transport::gRPCTransport::gRPCTransportError::ConnectionFailed(msg) => {
+			crate::Transport::GRPCTransport::gRPCTransportError::ConnectionFailed(msg) => {
 				connection(msg)
 			},
 
-			crate::Transport::gRPCTransport::gRPCTransportError::NotConnected => {
+			crate::Transport::GRPCTransport::gRPCTransportError::NotConnected => {
 				connection("gRPC transport is closed")
 			},
 
-			crate::Transport::gRPCTransport::gRPCTransportError::SendFailed(msg)
+			crate::Transport::GRPCTransport::gRPCTransportError::SendFailed(msg)
 
-			| crate::Transport::gRPCTransport::gRPCTransportError::ReceiveFailed(msg)
+			| crate::Transport::GRPCTransport::gRPCTransportError::ReceiveFailed(msg)
 
-			| crate::Transport::gRPCTransport::gRPCTransportError::Error(msg) => {
+			| crate::Transport::GRPCTransport::gRPCTransportError::Error(msg) => {
 				if message_is_canceled(&msg) {
 					canceled(msg)
 				} else {
