@@ -70,7 +70,7 @@ mod websocket {
 		/// (inherited from Mountain's environment) when present.
 		async fn Dial(&self) -> anyhow::Result<Arc<Mist::WebSocket::Client>> {
 			match std::env::var("MountainWebSocketSecret").ok().and_then(
-				|Hex| Mist::WebSocket::SharedSecret::from_hex(&Hex).ok(),
+				|Hex| Mist::WebSocket::Secret::Struct::from_hex(&Hex).ok(),
 			) {
 				Some(Secret) => {
 					Mist::WebSocket::Client::ConnectWithSecret(
