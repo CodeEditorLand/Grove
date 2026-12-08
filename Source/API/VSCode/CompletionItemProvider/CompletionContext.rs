@@ -6,13 +6,15 @@
 //!
 //! ## What it refuses
 //!
-//! - A second home: this definition lives in this file alone, so it
-//!   cannot drift from a copy elsewhere in the module.
-
-use crate::API::VSCode::CompletionItemProvider::CompletionTriggerKind::CompletionTriggerKind;
-use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider::CompletionItemProvider;
+//! - A second home: this definition lives in this file alone, so it cannot
+//!   drift from a copy elsewhere in the module.
 
 use serde::{Deserialize, Serialize};
+
+use crate::API::VSCode::CompletionItemProvider::{
+	CompletionItemProvider::CompletionItemProvider,
+	CompletionTriggerKind::CompletionTriggerKind,
+};
 
 /// Completion context
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -17,6 +17,13 @@
 //! # Feature gate
 //!
 //! This module is compiled only under the `websocket` cargo feature.
+//!
+//! # Why this file has a `pub use`
+//!
+//! The type is defined inside a private inline `mod websocket`, and the single
+//! `pub use` below is its only public address. That is not a re-export facade -
+//! there is no second name for an already-public item - but a visibility fix,
+//! and it is the documented exception to the no-re-export rule.
 
 #[cfg(feature = "websocket")]
 pub use websocket::MistTransport;

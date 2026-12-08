@@ -11,5 +11,7 @@
 //!   cannot become a second home for any of them.
 
 pub mod CompletionItemProvider;
+
 pub mod CompletionContext;
+
 pub mod CompletionTriggerKind;

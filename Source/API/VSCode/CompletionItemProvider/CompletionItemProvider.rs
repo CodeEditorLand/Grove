@@ -6,13 +6,17 @@
 //!
 //! ## What it refuses
 //!
-//! - A second home: this definition lives in this file alone, so it
-//!   cannot drift from a copy elsewhere in the module.
+//! - A second home: this definition lives in this file alone, so it cannot
+//!   drift from a copy elsewhere in the module.
 
-use crate::API::Types::CompletionItem::CompletionItem;
-use crate::API::Types::Position::Position;
-use crate::API::Types::TextDocumentIdentifier::TextDocumentIdentifier;
-use crate::API::VSCode::CompletionItemProvider::CompletionContext::CompletionContext;
+use crate::API::{
+	Types::{
+		CompletionItem::CompletionItem,
+		Position::Position,
+		TextDocumentIdentifier::TextDocumentIdentifier,
+	},
+	VSCode::CompletionItemProvider::CompletionContext::CompletionContext,
+};
 
 /// Completion item provider
 pub trait CompletionItemProvider: Send + Sync {
