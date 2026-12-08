@@ -19,6 +19,8 @@ pub mod DocumentSelector;
 
 pub mod Environment;
 
+pub mod Extension;
+
 pub mod ExtensionNamespace;
 
 pub mod LanguageNamespace;

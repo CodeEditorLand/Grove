@@ -3,14 +3,15 @@
 //! ## What this is
 //!
 //! The settings a host is built from - extension capacity, lazy activation, hot
-//! reloading, discovery paths and API logging - with a `Default` that mirrors the
-//! extension directories a VS Code user would already have.
+//! reloading, discovery paths and API logging - with a `Default` that mirrors
+//! the extension directories a VS Code user would already have.
 //!
 //! ## What it refuses
 //!
 //! - A concurrency the host cannot honour: `ActivationConcurrency` clamps
 //!   `max_extensions` to `Concurrency::MAX_CONCURRENT_ACTIVATIONS` and raises a
-//!   zero to one, so the permit pool is never unusable and never over-advertised.
+//!   zero to one, so the permit pool is never unusable and never
+//!   over-advertised.
 //! - A bound that nothing enforces: the execution timeout is deliberately not a
 //!   field here, because the effective bound is the WASM runtime's own
 //!   `max_execution_time_ms` rather than a configuration value nothing reads.

@@ -10,8 +10,7 @@
 //!   list and `get_extension` returns `None`, so the namespace never pretends
 //!   to know what is installed.
 
-use serde::{Deserialize, Serialize};
-use serde_json;
+use crate::API::VSCode::Extension::Extension;
 
 /// Extensions namespace
 #[derive(Debug, Clone)]
@@ -28,22 +27,4 @@ impl ExtensionNamespace {
 	pub fn get_extension(&self, _extension_id:String) -> Option<Extension> {
 		None
 	}
-}
-
-/// Extension representation
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Extension {
-	/// The canonical extension identifier in the form of `publisher.name`
-	pub id:String,
-
-	/// The absolute file path of the directory containing the extension
-	#[serde(rename = "extensionPath")]
-	pub extension_path:String,
-
-	/// `true` if the extension is enabled
-	pub is_active:bool,
-
-	/// The package.json object of the extension
-	#[serde(rename = "packageJSON")]
-	pub package_json:serde_json::Value,
 }

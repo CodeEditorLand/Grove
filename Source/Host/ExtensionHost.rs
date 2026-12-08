@@ -12,10 +12,12 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Activation,
-		Activation::ActivationReport::{self, Failure},
-		Activation::Result::ActivationResult,
-		ExtensionManager::ExtensionManagerImpl,
+		Activation::{
+			ActivationReport::{self, Failure},
+			Result::ActivationResult,
+		},
 		Config::HostConfig,
+		ExtensionManager::ExtensionManagerImpl,
 	},
 	Transport::Strategy::Transport,
 	WASM::Runtime::{WASMConfig, WASMRuntime},

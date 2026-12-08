@@ -3,12 +3,13 @@
 //! ## What this is
 //!
 //! What happened when one extension was activated: which extension, whether it
-//! succeeded, how long it took, the error when it failed, and what it contributed.
+//! succeeded, how long it took, the error when it failed, and what it
+//! contributed.
 //!
 //! ## What it refuses
 //!
-//! - A success without a time: `time_ms` is part of the record, so an activation
-//!   cannot be reported without saying how long it took.
+//! - A success without a time: `time_ms` is part of the record, so an
+//!   activation cannot be reported without saying how long it took.
 //! - A failure without a reason: `error` is carried on the same value, so a
 //!   failed activation is not reduced to `success: false`.
 
