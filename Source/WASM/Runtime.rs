@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use wasmtime::{
 	Engine,
+	Instance,
 	Linker,
 	Module,
 	Store,
@@ -193,6 +194,14 @@ pub struct WASMRuntime {
 
 	config:WASMConfig,
 
+	/// The sandbox policy this runtime enforces.
+	///
+	/// Held as a plain clone rather than read back through the
+	/// `memory_manager` lock: [`Self::create_store`] is synchronous and must
+	/// install these values into the store's `StoreLimits` without awaiting a
+	/// tokio `RwLock`.
+	limits:MemoryLimits,
+
 	memory_manager:Arc<RwLock<MemoryManagerImpl>>,
 
 	instances:Arc<RwLock<Vec<String>>>,
@@ -208,9 +217,54 @@ pub struct WASMRuntime {
 }
 
 impl WASMRuntime {
-	/// Create a new WASM runtime with the given configuration
+	/// Create a new WASM runtime with the given configuration.
+	///
+	/// The sandbox limits are derived from `config`: the per-instance memory
+	/// ceiling comes from `memory_limit_mb`, the initial grant is 75% of it,
+	/// and every other limit takes its value from [`MemoryLimits::default`].
+	/// Use [`Self::new_with_limits`] to set them explicitly.
 	pub async fn new(config:WASMConfig) -> Result<Self> {
+		let limits = MemoryLimits {
+			max_memory_mb:config.memory_limit_mb,
+
+			// Set 75% of max for initial allocation
+			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
+
+			..MemoryLimits::default()
+		};
+
+		Self::new_with_limits(config, limits).await
+	}
+
+	/// Create a new WASM runtime with an explicit sandbox policy.
+	///
+	/// `limits` is authoritative: [`Self::create_store`] installs
+	/// `max_memory_mb`, `max_table_size`, `max_memories`, `max_tables` and
+	/// `max_instances` into the store's `StoreLimits`, so those are the
+	/// ceilings Wasmtime enforces. `initial_memory_mb` is booked as each
+	/// registered instance's opening allocation in the memory manager.
+	pub async fn new_with_limits(
+		config:WASMConfig,
+
+		limits:MemoryLimits,
+	) -> Result<Self> {
 		dev_log!("wasm", "Creating WASM runtime with config: {:?}", config);
+
+		limits.validate().map_err(|e| {
+			anyhow::anyhow!("Invalid WASM memory limits: {}", e)
+		})?;
+
+		// Two independent sources can name the memory ceiling; say so when
+		// they disagree instead of letting one silently win.
+		if limits.max_memory_mb != config.memory_limit_mb {
+			dev_log!(
+				"wasm",
+				"warn: sandbox ceiling ({} MiB) differs from \
+				 WASMConfig::memory_limit_mb ({} MiB); the sandbox limits win",
+				limits.max_memory_mb,
+				config.memory_limit_mb
+			);
+		}
 
 		// Build the WASMtime engine
 		let engine_config = wasmtime::Config::new();
@@ -222,24 +276,8 @@ impl WASMRuntime {
 		})?;
 
 		// Initialize memory manager
-		let memory_limits = MemoryLimits {
-			max_memory_mb:config.memory_limit_mb,
-
-			// Set 75% of max for initial allocation
-			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
-
-			max_table_size:1024,
-
-			// Set maximum of 100 instances
-			max_instances:100,
-
-			max_memories:10,
-
-			max_tables:10,
-		};
-
 		let memory_manager =
-			Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
+			Arc::new(RwLock::new(MemoryManagerImpl::new(limits.clone())));
 
 		let epoch_ticker_stop = Arc::new(AtomicBool::new(false));
 
@@ -306,6 +344,7 @@ impl WASMRuntime {
 		Ok(Self {
 			engine,
 			config,
+			limits,
 			memory_manager,
 			instances:Arc::new(RwLock::new(Vec::new())),
 			epoch_ticker_stop,
@@ -319,6 +358,9 @@ impl WASMRuntime {
 	/// Get the runtime configuration
 	pub fn config(&self) -> &WASMConfig { &self.config }
 
+	/// Get the sandbox limits this runtime enforces
+	pub fn limits(&self) -> &MemoryLimits { &self.limits }
+
 	/// Get the memory manager
 	pub fn memory_manager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
 		Arc::clone(&self.memory_manager)
@@ -326,12 +368,22 @@ impl WASMRuntime {
 
 	/// Create a new WASM store with limits
 	pub fn create_store(&self) -> Result<Store<StoreData>> {
+		// The configured limits are the enforced ones. `StoreLimits` is where
+		// the sandbox becomes real: `instances`, `tables` and `memories` are
+		// checked at instantiation (`StoreOpaque::bump_resource_counts`), and
+		// `memory_size` / `table_elements` are checked whenever a memory or
+		// table is created or grown through the `ResourceLimiter`. These were
+		// literals no caller could change, which made a configured
+		// `max_instances = 4` silently mean 100.
+		let memory_size = usize::try_from(self.limits.max_memory_bytes())
+			.unwrap_or(usize::MAX);
+
 		let store_limits = StoreLimitsBuilder::new()
-			.memory_size((self.config.memory_limit_mb * 1024 * 1024) as usize) // Convert MB to bytes
-			.table_elements(1024)
-			.instances(100)
-			.memories(10)
-			.tables(10)
+			.memory_size(memory_size)
+			.table_elements(self.limits.max_table_size as usize)
+			.instances(self.limits.max_instances)
+			.memories(self.limits.max_memories)
+			.tables(self.limits.max_tables)
 			.build();
 
 		// The limiter and the WASI context share one store data value, so this
@@ -355,16 +407,21 @@ impl WASMRuntime {
 		// configured execution budget. `epoch_interruption` is enabled on the
 		// engine and the ticker in `new()` advances the epoch, so a guest that
 		// runs past this budget traps - including one blocked in a host import.
+		//
+		// `max_execution_time_ms == 0` means "no wall-clock bound". Wasmtime
+		// traps immediately at an epoch deadline of 0 ("By default a store
+		// will trap immediately with an epoch deadline of 0", Store::
+		// set_epoch_deadline), so a disabled budget installs `u64::MAX` ticks
+		// instead of trapping every guest on its first epoch check.
 		let deadline_ms = self.config.max_execution_time_ms;
 
 		let ticks = if deadline_ms == 0 {
 			dev_log!(
 				"wasm",
-				"warn: max_execution_time_ms is 0; epoch deadline set to 0 \
-				 ticks (guest will trap immediately)"
+				"max_execution_time_ms is 0; no wall-clock execution bound"
 			);
 
-			0u64
+			u64::MAX
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
 			deadline_ms.saturating_add(EPOCH_TICK_MS - 1) / EPOCH_TICK_MS
@@ -393,8 +450,13 @@ impl WASMRuntime {
 		dev_log!(
 			"wasm",
 			"store limits installed: {}MiB memory ceiling (limiter active), \
-			 epoch deadline {} ticks (~{}ms), fuel metering {}",
-			self.config.memory_limit_mb,
+			 {} instances, {} memories, {} tables, {} table elements, epoch \
+			 deadline {} ticks (~{}ms), fuel metering {}",
+			self.limits.max_memory_mb,
+			self.limits.max_instances,
+			self.limits.max_memories,
+			self.limits.max_tables,
+			self.limits.max_table_size,
 			ticks,
 			deadline_ms,
 			self.config.enable_fuel_metering
@@ -403,8 +465,34 @@ impl WASMRuntime {
 		// Set fuel limit if enabled (kept alongside the epoch deadline).
 		if self.config.enable_fuel_metering {
 			// Set fuel based on execution time (rough approximation: 1 unit =
-			// 1000 ns)
-			let fuel = self.config.max_execution_time_ms * 1_000; // Convert ms to fuel
+			// 1000 ns). `0` ms means "no execution budget": fuel consumption
+			// is still instrumented engine-wide, and a store with no fuel set
+			// starts at 0 and traps on its first instruction, so the unlimited
+			// case installs the maximum allowance instead. A budget too large
+			// to express in fuel saturates rather than wrapping to a tiny one.
+			let fuel = if self.config.max_execution_time_ms == 0 {
+				dev_log!(
+					"wasm",
+					"max_execution_time_ms is 0; fuel metering left unlimited"
+				);
+
+				u64::MAX
+			} else {
+				match self.config.max_execution_time_ms.checked_mul(1_000) {
+					Some(fuel) => fuel,
+
+					None => {
+						dev_log!(
+							"wasm",
+							"warn: max_execution_time_ms {} overflows the \
+							 fuel conversion; saturating at u64::MAX",
+							self.config.max_execution_time_ms
+						);
+
+						u64::MAX
+					},
+				}
+			};
 
 			store.set_fuel(fuel).map_err(|e| {
 				anyhow::anyhow!("Failed to set fuel limit: {}", e)
@@ -501,15 +589,26 @@ impl WASMRuntime {
 	pub async fn register_instance(&self, instance_id:String) -> Result<()> {
 		let mut instances = self.instances.write().await;
 
-		// Check if we've exceeded the maximum number of instances
-		if instances.len() >= self.config.memory_limit_mb as usize * 100 {
+		// Check if we've exceeded the maximum number of instances. The
+		// ceiling is the configured one; it used to be derived from the
+		// memory ceiling (`memory_limit_mb * 100`), which made
+		// `MemoryLimits::max_instances` inert here too.
+		if instances.len() >= self.limits.max_instances {
 			return Err(anyhow::anyhow!(
-				"Maximum number of instances exceeded: {}",
-				instances.len()
+				"Maximum number of instances exceeded: {} (limit {})",
+				instances.len(),
+				self.limits.max_instances
 			));
 		}
 
-		instances.push(instance_id);
+		instances.push(instance_id.clone());
+
+		// Release the registry lock before taking the memory-manager lock.
+		drop(instances);
+
+		// Apply `initial_memory_mb`: the configured grant becomes this
+		// instance's opening allocation.
+		self.memory_manager.write().await.reserve_initial_memory(&instance_id);
 
 		Ok(())
 	}
@@ -588,6 +687,194 @@ mod tests {
 		let store = runtime.create_store();
 
 		assert!(store.is_ok());
+	}
+
+	/// A valid module with no sections at all: instantiates with no imports
+	/// and defines no memories or tables.
+	const EMPTY_MODULE:&[u8] = &[
+		0x00, 0x61, 0x73, 0x6D, // Magic number
+		0x01, 0x00, 0x00, 0x00, // Version 1
+	];
+
+	/// `(module (table 1 funcref))`: one table section declaring a single
+	/// funcref table with minimum size 1 and no maximum.
+	const ONE_TABLE_MODULE:&[u8] = &[
+		// header: magic number + version 1
+		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+		// table section (id 4): 1 table, funcref, min 1, no max
+		0x04, 0x04, 0x01, 0x70, 0x00, 0x01,
+	];
+
+	/// `(module (table 8 funcref))`: one table whose minimum size is 8.
+	const TABLE_OF_8_MODULE:&[u8] = &[
+		// header: magic number + version 1
+		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+		// table section (id 4): 1 table, funcref, min 8, no max
+		0x04, 0x04, 0x01, 0x70, 0x00, 0x08,
+	];
+
+	/// The default limits with the named ceilings overridden.
+	fn sandbox_limits(
+		max_instances:usize,
+
+		max_tables:usize,
+
+		max_table_size:u32,
+	) -> MemoryLimits {
+		MemoryLimits {
+			max_instances,
+			max_tables,
+			max_table_size,
+			..MemoryLimits::default()
+		}
+	}
+
+	#[tokio::test]
+	async fn test_configured_max_instances_is_enforced() {
+		// `max_instances = 2` must mean 2. Before the limits were threaded
+		// into `StoreLimits`, the store was built with a hardcoded
+		// `.instances(100)` and this third instantiation would have succeeded.
+		let runtime = WASMRuntime::new_with_limits(
+			WASMConfig::default(),
+			sandbox_limits(2, 10, 1024),
+		)
+		.await
+		.unwrap();
+
+		assert_eq!(runtime.limits().max_instances, 2);
+
+		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+
+		let mut store = runtime.create_store().unwrap();
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+
+		assert!(
+			Instance::new(&mut store, &module, &[]).is_err(),
+			"the third instantiation must be refused by the configured limit \
+			 of 2"
+		);
+	}
+
+	#[tokio::test]
+	async fn test_default_max_instances_allows_third_instance() {
+		// The same three instantiations under the default limit (100) succeed,
+		// so the refusal above is the configured value and not an
+		// engine-wide cap.
+		let runtime = WASMRuntime::new(WASMConfig::default()).await.unwrap();
+
+		assert_eq!(runtime.limits().max_instances, 100);
+
+		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+
+		let mut store = runtime.create_store().unwrap();
+
+		for _ in 0..3 {
+			assert!(Instance::new(&mut store, &module, &[]).is_ok());
+		}
+	}
+
+	#[tokio::test]
+	async fn test_configured_max_tables_is_enforced() {
+		// One module-defined table per instantiation: `max_tables = 1` admits
+		// one table and refuses the second, while the default of 10 admits
+		// both. The hardcoded `.tables(10)` used to make the configured value
+		// irrelevant.
+		let module_bytes = ONE_TABLE_MODULE;
+
+		let tight = WASMRuntime::new_with_limits(
+			WASMConfig::default(),
+			sandbox_limits(10, 1, 1024),
+		)
+		.await
+		.unwrap();
+
+		let module = Module::new(tight.engine(), module_bytes).unwrap();
+
+		let mut store = tight.create_store().unwrap();
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+
+		assert!(
+			Instance::new(&mut store, &module, &[]).is_err(),
+			"the second table must be refused by the configured limit of 1"
+		);
+
+		let loose = WASMRuntime::new(WASMConfig::default()).await.unwrap();
+
+		assert_eq!(loose.limits().max_tables, 10);
+
+		let module = Module::new(loose.engine(), module_bytes).unwrap();
+
+		let mut store = loose.create_store().unwrap();
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+	}
+
+	#[tokio::test]
+	async fn test_configured_max_table_size_is_enforced() {
+		// `max_table_size = 4` refuses a module whose table starts at 8
+		// elements. The hardcoded `.table_elements(1024)` used to admit it.
+		let runtime = WASMRuntime::new_with_limits(
+			WASMConfig::default(),
+			sandbox_limits(10, 10, 4),
+		)
+		.await
+		.unwrap();
+
+		let module = Module::new(runtime.engine(), TABLE_OF_8_MODULE).unwrap();
+
+		let mut store = runtime.create_store().unwrap();
+
+		assert!(
+			Instance::new(&mut store, &module, &[]).is_err(),
+			"a table of 8 elements must be refused by the configured limit of \
+			 4"
+		);
+	}
+
+	#[tokio::test]
+	async fn test_zero_execution_time_means_no_limit() {
+		// `max_execution_time_ms = 0` disables the execution budget: fuel is
+		// set to the maximum allowance (not 0, which traps on the first
+		// instruction) and the epoch deadline is not zero (which Wasmtime
+		// traps on immediately), so a guest runs instead of trapping at once.
+		let config =
+			WASMConfig { max_execution_time_ms:0, ..WASMConfig::default() };
+
+		let runtime = WASMRuntime::new(config).await.unwrap();
+
+		let mut store = runtime.create_store().unwrap();
+
+		assert_eq!(
+			store.get_fuel().unwrap(),
+			u64::MAX,
+			"a disabled budget must install the maximum fuel allowance"
+		);
+
+		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+
+		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+	}
+
+	#[tokio::test]
+	async fn test_fuel_conversion_saturates_on_overflow() {
+		// `ms * 1000` cannot be expressed for u64::MAX; the conversion must
+		// saturate rather than wrap to a tiny allowance.
+		let config = WASMConfig {
+			max_execution_time_ms:u64::MAX,
+			..WASMConfig::default()
+		};
+
+		let runtime = WASMRuntime::new(config).await.unwrap();
+
+		let store = runtime.create_store().unwrap();
+
+		assert_eq!(store.get_fuel().unwrap(), u64::MAX);
 	}
 
 	#[tokio::test]

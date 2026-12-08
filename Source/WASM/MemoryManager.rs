@@ -81,6 +81,24 @@ impl MemoryLimits {
 		self.initial_memory_mb * 1024 * 1024
 	}
 
+	/// Reject a limit set that cannot be honoured as configured.
+	///
+	/// The only internal contradiction a caller can express here is an
+	/// initial allocation larger than the ceiling it is drawn from; refusing
+	/// it at construction keeps the policy honest instead of clamping it
+	/// silently.
+	pub fn validate(&self) -> Result<()> {
+		if self.initial_memory_mb > self.max_memory_mb {
+			return Err(anyhow::anyhow!(
+				"initial_memory_mb ({}) exceeds max_memory_mb ({})",
+				self.initial_memory_mb,
+				self.max_memory_mb
+			));
+		}
+
+		Ok(())
+	}
+
 	/// Validate memory request
 	pub fn validate_request(
 		&self,
@@ -89,7 +107,22 @@ impl MemoryLimits {
 
 		current_usage:u64,
 	) -> Result<()> {
-		if current_usage + requested_bytes > self.max_memory_bytes() {
+		// Usage and request are both caller-supplied, so their sum can
+		// overflow. An overflowed sum would wrap to a small number and pass
+		// the ceiling check below, so refuse it instead.
+		let total = match current_usage.checked_add(requested_bytes) {
+			Some(total) => total,
+
+			None => {
+				return Err(anyhow::anyhow!(
+					"Memory request overflows: {} + {} bytes",
+					current_usage,
+					requested_bytes
+				));
+			},
+		};
+
+		if total > self.max_memory_bytes() {
 			return Err(anyhow::anyhow!(
 				"Memory request exceeds limit: {} + {} > {} bytes",
 				current_usage,
@@ -251,7 +284,73 @@ impl MemoryManagerImpl {
 	pub fn can_allocate(&self, requested_bytes:u64) -> bool {
 		let current = self.current_usage_bytes();
 
-		current + requested_bytes <= self.limits.max_memory_bytes()
+		// Same overflow hazard as `validate_request`: a wrapped sum would
+		// answer "yes" to a request the ceiling cannot hold.
+		match current.checked_add(requested_bytes) {
+			Some(total) => total <= self.limits.max_memory_bytes(),
+
+			None => false,
+		}
+	}
+
+	/// Book the configured initial allocation for an instance.
+	///
+	/// `initial_memory_mb` is the memory the sandbox grants an instance at
+	/// start-up. Wasmtime takes a guest's initial linear-memory size from the
+	/// module's `MemoryType`, so the host cannot impose it on a guest-declared
+	/// memory; what the host can do is record the grant as the instance's
+	/// opening allocation, which is what this does. The reservation is
+	/// per-instance and is not run through [`Self::validate_request`]: the
+	/// ceiling applies to the instance's own growth, not to the configured
+	/// grant repeated across instances.
+	///
+	/// Returns the number of bytes reserved (0 when the configured initial
+	/// allocation is 0).
+	pub fn reserve_initial_memory(&mut self, instance_id:&str) -> u64 {
+		let bytes = self.limits.initial_memory_bytes();
+
+		if bytes == 0 {
+			return 0;
+		}
+
+		let allocation = MemoryAllocation {
+			id:format!("initial-{}", uuid::Uuid::new_v4()),
+
+			instance_id:instance_id.to_string(),
+
+			memory_type:"initial".to_string(),
+
+			size_bytes:bytes,
+
+			max_size_bytes:self.limits.max_memory_bytes().saturating_sub(bytes),
+
+			allocated_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|d| d.as_secs())
+				.unwrap_or(0),
+
+			is_shared:false,
+		};
+
+		self.allocations.push(allocation);
+
+		Arc::make_mut(&mut self.stats).record_allocation(bytes);
+
+		let new_peak = self.current_usage_bytes();
+
+		if new_peak > self.peak_usage.load(Ordering::Relaxed) {
+			self.peak_usage.store(new_peak, Ordering::Relaxed);
+		}
+
+		dev_log!(
+			"wasm",
+			"Reserved configured initial allocation of {} bytes for instance \
+			 {}",
+			bytes,
+			instance_id
+		);
+
+		bytes
 	}
 
 	/// Allocate memory for a WASM instance
@@ -297,7 +396,13 @@ impl MemoryManagerImpl {
 
 			size_bytes:requested_bytes,
 
-			max_size_bytes:self.limits.max_memory_bytes() - current_usage,
+			// `validate_request` guarantees the sum fits, but `current_usage`
+			// can already exceed the ceiling through the configured initial
+			// reservation, so saturate rather than underflow.
+			max_size_bytes:self
+				.limits
+				.max_memory_bytes()
+				.saturating_sub(current_usage),
 
 			allocated_at:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)?
@@ -507,15 +612,23 @@ mod tests {
 
 	#[test]
 	fn test_memory_limits_validation() {
+		// `validate_request` takes BYTES, not MB: a 100 MB cap is 104_857_600
+		// bytes, so a 150-byte request is far inside the bound.
 		let limits = MemoryLimits::new(100, 10, 10);
+
+		let max = limits.max_memory_bytes();
 
 		// Valid request
 		assert!(limits.validate_request(50, 0).is_ok());
 
-		// Exceeds limit
-		assert!(limits.validate_request(150, 0).is_err());
+		// Exactly at the cap is still valid (the check is strictly greater-than)
+		assert!(limits.validate_request(max, 0).is_ok());
 
-		assert!(limits.validate_request(50, 60).is_err());
+		// Exceeds limit
+		assert!(limits.validate_request(max + 1, 0).is_err());
+
+		// Usage plus request exceeds the cap
+		assert!(limits.validate_request(50 * 1024 * 1024, 60 * 1024 * 1024).is_err());
 	}
 
 	#[test]
@@ -584,12 +697,88 @@ mod tests {
 
 	#[test]
 	fn test_memory_usage_percentage() {
+		// The manager tracks BYTES: 500 MB of a 1000 MB cap is 50%.
 		let limits = MemoryLimits::new(1000, 0, 0);
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		manager.allocate_memory("test", "heap", 500).unwrap();
+		manager
+			.allocate_memory("test", "heap", 500 * 1024 * 1024)
+			.unwrap();
 
 		assert_eq!(manager.usage_percentage(), 50.0);
+	}
+
+	#[test]
+	fn test_validate_request_refuses_overflow() {
+		// `current_usage + requested_bytes` must not wrap: u64::MAX + 1
+		// wrapped to 0 would have passed the ceiling check.
+		let limits = MemoryLimits::default();
+
+		assert!(limits.validate_request(1, u64::MAX).is_err());
+
+		assert!(limits.validate_request(u64::MAX, u64::MAX).is_err());
+	}
+
+	#[test]
+	fn test_can_allocate_refuses_overflow() {
+		let limits = MemoryLimits::default();
+
+		let manager = MemoryManagerImpl::new(limits);
+
+		assert!(!manager.can_allocate(u64::MAX));
+	}
+
+	#[test]
+	fn test_limits_reject_initial_above_max() {
+		// A 10 MB initial grant drawn from a 1 MB ceiling is a contradiction
+		// the sandbox cannot honour, so it is refused rather than clamped.
+		let limits = MemoryLimits::new(1, 10, 10);
+
+		assert!(limits.validate().is_err());
+
+		assert!(MemoryLimits::new(10, 10, 10).validate().is_ok());
+	}
+
+	#[test]
+	fn test_initial_allocation_is_reserved() {
+		// `initial_memory_mb` is applied: registering an instance books the
+		// configured grant as its opening allocation.
+		let limits = MemoryLimits::new(100, 8, 10);
+
+		let initial = limits.initial_memory_bytes();
+
+		let mut manager = MemoryManagerImpl::new(limits);
+
+		assert_eq!(manager.reserve_initial_memory("inst-a"), initial);
+
+		assert_eq!(manager.current_usage_bytes(), initial);
+
+		let allocations = manager.get_allocations_for_instance("inst-a");
+
+		assert_eq!(allocations.len(), 1);
+
+		assert_eq!(allocations[0].size_bytes, initial);
+	}
+
+	#[test]
+	fn test_memory_allocation_boundary() {
+		// A 1 MB cap: the exact cap is accepted, one byte more is refused and
+		// leaves the manager unchanged.
+		let limits = MemoryLimits::new(1, 0, 10);
+
+		let max = limits.max_memory_bytes();
+
+		let mut manager = MemoryManagerImpl::new(limits);
+
+		assert!(manager.allocate_memory("inst", "heap", max).is_ok());
+
+		assert_eq!(manager.current_usage_bytes(), max);
+
+		assert!(manager.allocate_memory("inst", "heap", 1).is_err());
+
+		assert_eq!(manager.current_usage_bytes(), max);
+
+		assert_eq!(manager.allocations.len(), 1);
 	}
 }
