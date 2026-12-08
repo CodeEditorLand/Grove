@@ -11,7 +11,6 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::FileCreate::FileCreate;
 
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]

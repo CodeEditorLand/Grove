@@ -11,7 +11,7 @@
 //! - A selector that cannot be empty: the alias is a plain `Vec`, so "select
 //!   nothing" is expressed as an empty list rather than as a missing value.
 
-use crate::API::VSCode::Struct::Struct;
+use crate::API::VSCode::DocumentFilter::DocumentFilter;
 
 /// Document selector type
 pub type DocumentSelector = Vec<DocumentFilter>;

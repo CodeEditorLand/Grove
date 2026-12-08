@@ -11,7 +11,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Struct::Struct;
+use crate::API::Types::CompletionItemDocumentationValue::CompletionItemDocumentationValue;
 
 /// Completion item documentation
 #[derive(Debug, Clone, Serialize, Deserialize)]
