@@ -8,7 +8,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 
 use crate::{
-	Host::{ExtensionHost::ExtensionHostImpl, HostConfig},
+	Host::{ExtensionHost::ExtensionHostImpl, Config::HostConfig},
 	Transport::Strategy::Transport,
 	WASM::Runtime::{WASMConfig, WASMRuntime},
 	dev_log,

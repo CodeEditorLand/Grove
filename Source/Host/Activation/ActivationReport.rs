@@ -17,7 +17,7 @@
 //! - A dropped failure: `failed` is part of the report, so a batch that
 //!   half-failed cannot be read as a clean one.
 
-use crate::Host::ActivationResult;
+use crate::Host::Activation::Result::ActivationResult;
 
 pub mod Failure;
 

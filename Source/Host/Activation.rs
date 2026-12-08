@@ -20,6 +20,8 @@ pub mod ActivationRecord;
 
 pub mod ActivationReport;
 
+pub mod Result;
+
 pub(crate) mod WildMatch;
 
 #[cfg(test)]

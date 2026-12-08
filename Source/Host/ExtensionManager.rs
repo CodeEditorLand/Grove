@@ -13,7 +13,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
-use crate::{Host::HostConfig, WASM::Runtime::WASMRuntime, dev_log};
+use crate::{Host::Config::HostConfig, WASM::Runtime::WASMRuntime, dev_log};
 
 /// Extension manager for handling extension lifecycle
 pub struct ExtensionManagerImpl {

@@ -13,9 +13,9 @@ use crate::{
 	Host::{
 		Activation,
 		Activation::ActivationReport::{self, Failure},
-		ActivationResult,
+		Activation::Result::ActivationResult,
 		ExtensionManager::ExtensionManagerImpl,
-		HostConfig,
+		Config::HostConfig,
 	},
 	Transport::Strategy::Transport,
 	WASM::Runtime::{WASMConfig, WASMRuntime},
