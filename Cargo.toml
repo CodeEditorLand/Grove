@@ -18,7 +18,7 @@ crate-type = ["cdylib", "rlib"]
 
 [[bin]]
 name = "Grove"
-path = "Source/main.rs"
+path = "Source/Main.rs"
 
 [dependencies]
 Common = { workspace = true }
