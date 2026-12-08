@@ -348,17 +348,17 @@ impl ExtensionHostImpl {
 
 		for extension_id in active {
 			match self.deactivate(&extension_id).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"extensions",
 						"error: failed to deactivate {}: {}",
 						extension_id,
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		*self.state.write().await = HostState::Ready;
@@ -421,38 +421,42 @@ impl ExtensionHostImpl {
 
 		// Deactivate all extensions
 		match self.deactivate_all().await {
-	Err(e) => {
+			Err(e) => {
 				dev_log!(
 					"lifecycle",
 					"error: error deactivating extensions during shutdown: {}",
 					e
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Close transport
 		match self.transport.close().await {
-	Err(e) => {
+			Err(e) => {
 				dev_log!(
 					"lifecycle",
 					"error: error closing transport during shutdown: {}",
 					e
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Shutdown WASM runtime
 		match self.wasm_runtime.shutdown().await {
-	Err(e) => {
-				dev_log!("wasm", "error: error shutting down WASM runtime: {}", e);
-		
-	},
+			Err(e) => {
+				dev_log!(
+					"wasm",
+					"error: error shutting down WASM runtime: {}",
+					e
+				);
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		*self.state.write().await = HostState::Terminated;
 

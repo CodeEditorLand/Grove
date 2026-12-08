@@ -28,24 +28,24 @@ impl Window {
 		message:String,
 	) -> Result<String, String> {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok("OK".to_string())
 	}
@@ -57,24 +57,24 @@ impl Window {
 		message:String,
 	) -> Result<String, String> {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok("OK".to_string())
 	}
@@ -86,24 +86,24 @@ impl Window {
 		message:String,
 	) -> Result<String, String> {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok("OK".to_string())
 	}

@@ -371,36 +371,38 @@ impl fmt::Display for GroveError {
 		match self {
 			Self::ExtensionNotFound { extension_id, message } => {
 				match message {
-	Some(msg) => {
-						write!(f, "Extension not found: {} - {}", extension_id, msg)
-				
-	},
+					Some(msg) => {
+						write!(
+							f,
+							"Extension not found: {} - {}",
+							extension_id, msg
+						)
+					},
 
-	None => {
+					None => {
 						write!(f, "Extension not found: {}", extension_id)
-				
-	}}
+					},
+				}
 			},
 
 			Self::ExtensionLoadFailed { extension_id, reason, path } => {
 				match path {
-	Some(path) => {
+					Some(path) => {
 						write!(
 							f,
 							"Failed to load extension #{:?}: {} - {}",
 							path, extension_id, reason
 						)
-				
-	},
+					},
 
-	None => {
+					None => {
 						write!(
 							f,
 							"Failed to load extension {}: {}",
 							extension_id, reason
 						)
-				
-	}}
+					},
+				}
 			},
 
 			Self::ActivationFailed { extension_id, reason } => {
@@ -421,36 +423,34 @@ impl fmt::Display for GroveError {
 
 			Self::WASMRuntimeError { reason, module_id } => {
 				match module_id {
-	Some(id) => {
+					Some(id) => {
 						write!(
 							f,
 							"WASM runtime error for module {}: {}",
 							id, reason
 						)
-				
-	},
+					},
 
-	None => {
+					None => {
 						write!(f, "WASM runtime error: {}", reason)
-				
-	}}
+					},
+				}
 			},
 
 			Self::WASMCompilationFailed { reason, module_path } => {
 				match module_path {
-	Some(path) => {
+					Some(path) => {
 						write!(
 							f,
 							"WASM compilation failed for {:?}: {}",
 							path, reason
 						)
-				
-	},
+					},
 
-	None => {
+					None => {
 						write!(f, "WASM compilation failed: {}", reason)
-				
-	}}
+					},
+				}
 			},
 
 			Self::WASMModuleNotFound { module_id } => {

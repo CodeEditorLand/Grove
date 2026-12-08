@@ -369,12 +369,12 @@ impl SpineActionClient {
 		];
 
 		match target_host {
-	Some(target) => {
+			Some(target) => {
 				headers.push(("target_host".to_string(), target.to_string()));
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let action = EchoAction {
 			action_id:uuid::Uuid::new_v4().to_string(),

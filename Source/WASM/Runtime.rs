@@ -620,17 +620,14 @@ impl WASMRuntime {
 		let pos = instances.iter().position(|id| id == instance_id);
 
 		match pos {
-	Some(pos) => {
+			Some(pos) => {
 				instances.remove(pos);
 
 				Ok(true)
-		
-	},
+			},
 
-	None => {
-				Ok(false)
-		
-	}}
+			None => Ok(false),
+		}
 	}
 
 	/// Get the number of active instances

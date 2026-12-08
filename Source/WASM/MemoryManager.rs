@@ -455,7 +455,7 @@ impl MemoryManagerImpl {
 			.position(|a| a.instance_id == instance_id && a.id == memory_id);
 
 		match pos {
-	Some(pos) => {
+			Some(pos) => {
 				let allocation = self.allocations.remove(pos);
 
 				// Update stats
@@ -469,10 +469,9 @@ impl MemoryManagerImpl {
 				);
 
 				Ok(true)
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"wasm",
 					"warn: memory allocation not found: {} for instance {}",
@@ -481,8 +480,8 @@ impl MemoryManagerImpl {
 				);
 
 				Ok(false)
-		
-	}}
+			},
+		}
 	}
 
 	/// Deallocate all memory for an instance

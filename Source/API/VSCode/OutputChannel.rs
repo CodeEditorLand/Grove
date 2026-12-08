@@ -40,69 +40,69 @@ impl OutputChannel {
 	/// Show the output channel
 	pub fn show(&self) {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"output:show","parameters":{"channel":self.name}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Hide the output channel
 	pub fn hide(&self) {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"output:hide","parameters":{"channel":self.name}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Dispose the output channel
 	pub fn dispose(&self) {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg = serde_json::json!({"method":"output:dispose","parameters":{"channel":self.name}});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 }

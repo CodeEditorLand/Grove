@@ -168,17 +168,14 @@ impl AsyncCallback {
 		let mut sender_opt = self.sender.lock().await;
 
 		match sender_opt.take() {
-	Some(sender) => {
+			Some(sender) => {
 				sender.send(response).map_err(|_| BridgeError::BridgeClosed)?;
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
-				Err(BridgeError::BridgeClosed.into())
-		
-	}}
+			None => Err(BridgeError::BridgeClosed.into()),
+		}
 	}
 }
 

@@ -32,12 +32,12 @@ impl Disposable {
 	/// Dispose the resource, invoking the registered callback if present.
 	pub fn dispose(mut self) {
 		match self.callback.take() {
-	Some(Callback) => {
+			Some(Callback) => {
 				Callback();
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 }
 

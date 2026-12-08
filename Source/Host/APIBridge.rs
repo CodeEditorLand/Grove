@@ -384,14 +384,14 @@ impl APIBridgeImpl {
 			let mut methods = self.api_methods.write().await;
 
 			match methods.get_mut(&request.api_method) {
-	Some(method) => {
+				Some(method) => {
 					method.call_count += 1;
 
 					method.total_time_us += elapsed_us;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		dev_log!(
@@ -435,24 +435,23 @@ impl APIBridgeImpl {
 		let methods = self.api_methods.read().await;
 
 		match methods.get(method_name) {
-	Some(method_info) => {
+			Some(method_info) => {
 				match &method_info.handler {
-	Some(handler) => {
-						handler(extension_id, arguments)
-				
-	},
+					Some(handler) => handler(extension_id, arguments),
 
-	None => {
-						Err(anyhow::anyhow!("Method '{}' has no handler", method_name))
-				
-	}}
-		
-	},
+					None => {
+						Err(anyhow::anyhow!(
+							"Method '{}' has no handler",
+							method_name
+						))
+					},
+				}
+			},
 
-	None => {
+			None => {
 				Err(anyhow::anyhow!("Method not registered: {}", method_name))
-		
-	}}
+			},
+		}
 	}
 
 	/// Get API statistics

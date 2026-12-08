@@ -123,7 +123,7 @@ impl IPCTransport {
 	#[cfg(unix)]
 	async fn CleanupSocket(&self) -> anyhow::Result<()> {
 		match &self.SocketPath {
-	Some(SocketPath) => {
+			Some(SocketPath) => {
 				if SocketPath.exists() {
 					tokio::fs::remove_file(SocketPath).await.map_err(|E| {
 						anyhow::anyhow!("Failed to remove socket: {}", E)
@@ -135,10 +135,10 @@ impl IPCTransport {
 						SocketPath
 					);
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -225,22 +225,24 @@ impl TransportStrategy for IPCTransport {
 		#[cfg(unix)]
 		{
 			match &self.SocketPath {
-	Some(SocketPath) => {
+				Some(SocketPath) => {
 					if SocketPath.exists() {
-						tokio::fs::remove_file(SocketPath).await.map_err(|E| {
-							dev_log!(
-								"transport",
-								"warn: failed to remove socket: {}",
-								E
-							);
+						tokio::fs::remove_file(SocketPath).await.map_err(
+							|E| {
+								dev_log!(
+									"transport",
+									"warn: failed to remove socket: {}",
+									E
+								);
 
-							IPCTransportError::CleanupFailed(E.to_string())
-						})?;
+								IPCTransportError::CleanupFailed(E.to_string())
+							},
+						)?;
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		dev_log!("transport", "IPC connection closed");

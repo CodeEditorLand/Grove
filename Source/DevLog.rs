@@ -52,29 +52,30 @@ static APP_DATA_PREFIX:OnceLock<Option<String>> = OnceLock::new();
 fn DetectAppDataPrefix() -> Option<String> {
 	// Match the bundle identifier pattern used by Mountain
 	match std::env::var("HOME") {
-	Ok(Home) => {
+		Ok(Home) => {
 			let Base = format!("{}/Library/Application Support", Home);
 
 			match std::fs::read_dir(&Base) {
-	Ok(Entries) => {
+				Ok(Entries) => {
 					for Entry in Entries.flatten() {
 						let Name = Entry.file_name();
 
 						let Name = Name.to_string_lossy();
 
-						if Name.starts_with("land.editor.") && Name.contains("mountain")
+						if Name.starts_with("land.editor.")
+							&& Name.contains("mountain")
 						{
 							return Some(format!("{}/{}", Base, Name));
 						}
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
-	
-	},
+				Err(_) => {},
+			}
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	None
 }
@@ -87,15 +88,10 @@ pub fn AppDataPrefix() -> &'static Option<String> {
 /// Replace the long app-data path with `$APP` in a string.
 pub fn AliasPath(Input:&str) -> String {
 	match AppDataPrefix() {
-	Some(Prefix) => {
-			Input.replace(Prefix.as_str(), "$APP")
-	
-	},
+		Some(Prefix) => Input.replace(Prefix.as_str(), "$APP"),
 
-	None => {
-			Input.to_string()
-	
-	}}
+		None => Input.to_string(),
+	}
 }
 
 // ── Dedup buffer ────────────────────────────────────────────────────────
@@ -116,7 +112,7 @@ pub static DEDUP:Mutex<DedupState> =
 /// Flush the dedup buffer - prints the pending count if > 1.
 pub fn FlushDedup() {
 	match DEDUP.lock() {
-	Ok(mut State) => {
+		Ok(mut State) => {
 			if State.Count > 1 {
 				eprintln!("  (x{})", State.Count);
 			}
@@ -124,10 +120,10 @@ pub fn FlushDedup() {
 			State.LastKey.clear();
 
 			State.Count = 0;
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 // ── Tag resolution ──────────────────────────────────────────────────────
@@ -210,13 +206,13 @@ macro_rules! dev_log {
 
 								true
 							}
-					
+
 	},
 
 	Err(_) => {
 
 							true
-					
+
 	}}
 				};
 

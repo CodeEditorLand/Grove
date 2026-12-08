@@ -91,7 +91,7 @@ impl LanguageNamespace {
 
 		// Forward registration to Mountain if transport is wired
 		match &self.transport {
-	Some(Transport) => {
+			Some(Transport) => {
 				let Notification = serde_json::json!({
 					"method": format!("register_{}", ProviderTypeOwned),
 					"parameters": {
@@ -102,20 +102,21 @@ impl LanguageNamespace {
 				});
 
 				match serde_json::to_vec(&Notification) {
-	Ok(Bytes) => {
+					Ok(Bytes) => {
 						let TransportClone = Arc::clone(Transport);
 
 						tokio::spawn(async move {
-							let _ = TransportClone.send_no_response(&Bytes).await;
+							let _ =
+								TransportClone.send_no_response(&Bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Disposable::with_callback(Box::new(move || {
 			Store.remove(Handle);

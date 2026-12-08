@@ -35,25 +35,25 @@ impl DiagnosticCollection {
 	/// Forward a notification to Mountain if a transport is wired.
 	fn fire(&self, method:&str, params:serde_json::Value) {
 		match &self.transport {
-	Some(t) => {
+			Some(t) => {
 				let msg =
 					serde_json::json!({"method": method, "parameters": params});
 
 				match serde_json::to_vec(&msg) {
-	Ok(bytes) => {
+					Ok(bytes) => {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
 							let _ = t.send_no_response(&bytes).await;
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
-		
-	},
+					Err(_) => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Set diagnostics for a resource

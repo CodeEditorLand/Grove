@@ -121,7 +121,7 @@ impl ActivationEngine {
 		let handlers = self.event_handlers.read().await;
 
 		match handlers.get(extension_id) {
-	Some(handler) => {
+			Some(handler) => {
 				if handler.is_active {
 					dev_log!(
 						"extensions",
@@ -137,10 +137,10 @@ impl ActivationEngine {
 						contributes:Vec::new(),
 					});
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		drop(handlers);
 
@@ -278,12 +278,12 @@ impl ActivationEngine {
 		let mut handlers = self.event_handlers.write().await;
 
 		match handlers.remove(extension_id) {
-	Some(mut handler) => {
+			Some(mut handler) => {
 				handler.is_active = false;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Update extension state
 		self.extension_manager

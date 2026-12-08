@@ -55,7 +55,7 @@ impl Entry {
 
 		// Load and activate extension if specified
 		match args.extension {
-	Some(extension_path) => {
+			Some(extension_path) => {
 				let path = PathBuf::from(extension_path);
 
 				host.load_extension(&path).await?;
@@ -91,13 +91,15 @@ impl Entry {
 					"Activated {} extension(s)",
 					report.activated.len()
 				);
-		
-	},
+			},
 
-	None => {
-				dev_log!("grove", "No extension specified, running in daemon mode");
-		
-	}}
+			None => {
+				dev_log!(
+					"grove",
+					"No extension specified, running in daemon mode"
+				);
+			},
+		}
 
 		// Keep running until interrupted
 		Self::wait_for_shutdown().await;

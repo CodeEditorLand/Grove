@@ -26,15 +26,15 @@ impl ProviderStore {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
 		match self.entries.lock() {
-	Ok(mut Guard) => {
+			Ok(mut Guard) => {
 				Guard.insert(
 					Handle,
 					(provider_type.to_string(), selector.to_string()),
 				);
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		Handle
 	}
@@ -42,12 +42,12 @@ impl ProviderStore {
 	/// Removes a registration by handle (called from Disposable::dispose).
 	pub fn remove(&self, handle:u32) {
 		match self.entries.lock() {
-	Ok(mut Guard) => {
+			Ok(mut Guard) => {
 				Guard.remove(&handle);
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	/// Returns the number of active registrations.

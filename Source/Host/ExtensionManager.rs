@@ -311,7 +311,7 @@ impl ExtensionManagerImpl {
 		let mut extensions = self.extensions.write().await;
 
 		match extensions.get_mut(extension_id) {
-	Some(info) => {
+			Some(info) => {
 				info.state = state;
 
 				if state == ExtensionState::Activated {
@@ -332,13 +332,12 @@ impl ExtensionManagerImpl {
 				}
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(anyhow::anyhow!("Extension not found: {}", extension_id))
-		
-	}}
+			},
+		}
 	}
 
 	/// Get extension manager statistics
@@ -489,7 +488,7 @@ impl ExtensionManagerImpl {
 		let main = manifest.get("main").and_then(|v| v.as_str());
 
 		match main {
-	Some(main) => {
+			Some(main) => {
 				let main_path = path.join(main);
 
 				if main_path.exists()
@@ -497,10 +496,10 @@ impl ExtensionManagerImpl {
 				{
 					return Ok(ExtensionType::JavaScript);
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(ExtensionType::Unknown)
 	}

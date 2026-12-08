@@ -257,11 +257,15 @@ async fn run_standalone(
 	.await?;
 
 	match extension {
-	Some(path) => {
+		Some(path) => {
 			dev_log!("extensions", "Loading extension from: {:?}", path);
 
 			let ext_id = host.load_extension(&path).await.map_err(|e| {
-				dev_log!("extensions", "error: failed to load extension: {}", e);
+				dev_log!(
+					"extensions",
+					"error: failed to load extension: {}",
+					e
+				);
 
 				e
 			})?;
@@ -275,15 +279,14 @@ async fn run_standalone(
 			host.activate(&ext_id).await?;
 
 			dev_log!("extensions", "Extension activated");
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!("grove", "No extension specified, running in daemon mode");
 
 			keep_running().await;
-	
-	}}
+		},
+	}
 
 	Ok(())
 }

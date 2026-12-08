@@ -261,17 +261,17 @@ impl WASMTransportImpl {
 		let mut modules_mut = self.modules.write().await;
 
 		match modules_mut.get_mut(module_id) {
-	Some(module) => {
+			Some(module) => {
 				let stats = module
 					.function_stats
 					.entry(function_name.to_string())
 					.or_default();
 
 				stats.record_call(start.elapsed().as_micros() as u64);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		drop(modules_mut);
 

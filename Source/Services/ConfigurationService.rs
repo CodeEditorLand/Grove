@@ -69,12 +69,12 @@ impl ConfigurationServiceImpl {
 		let mut config_paths = HashMap::new();
 
 		match config_path {
-	Some(path) => {
+			Some(path) => {
 				config_paths.insert(ConfigurationScope::Global, path);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Self {
 			name:"ConfigurationService".to_string(),
@@ -283,24 +283,25 @@ impl ConfigurationServiceImpl {
 		let watchers = self.watchers.read().await;
 
 		match watchers.get(&key) {
-	Some(callbacks) => {
+			Some(callbacks) => {
 				for callback in callbacks {
 					match callback.read().await(key.clone(), value.clone()) {
-	Err(e) => {
+						Err(e) => {
 							dev_log!(
 								"config",
-								"warn: configuration watcher callback failed: {}",
+								"warn: configuration watcher callback failed: \
+								 {}",
 								e
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Get configuration paths

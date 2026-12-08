@@ -300,12 +300,12 @@ impl ServiceRegister {
 				.await;
 
 				match Self::send_heartbeat(&service_id_owned).await {
-	Err(e) => {
+					Err(e) => {
 						dev_log!("grove", "warn: heartbeat failed: {}", e);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		});
 

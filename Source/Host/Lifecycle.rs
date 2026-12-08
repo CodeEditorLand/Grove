@@ -375,7 +375,7 @@ impl LifecycleManager {
 		let mut handlers = self.handlers.write().await;
 
 		match handlers.get_mut(extension_id) {
-	Some(handler) => {
+			Some(handler) => {
 				handler.state = new_state;
 
 				handler.last_state_change = Some(
@@ -384,10 +384,10 @@ impl LifecycleManager {
 						.map(|d| d.as_secs())
 						.unwrap_or(0),
 				);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let mut states = self.states.write().await;
 
