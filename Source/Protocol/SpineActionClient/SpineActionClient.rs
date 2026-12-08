@@ -368,9 +368,13 @@ impl SpineActionClient {
 			("host_type".to_string(), "grove".to_string()),
 		];
 
-		if let Some(target) = target_host {
-			headers.push(("target_host".to_string(), target.to_string()));
-		}
+		match target_host {
+	Some(target) => {
+				headers.push(("target_host".to_string(), target.to_string()));
+		
+	},
+
+	None => {}}
 
 		let action = EchoAction {
 			action_id:uuid::Uuid::new_v4().to_string(),

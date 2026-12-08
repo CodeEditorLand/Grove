@@ -90,24 +90,28 @@ impl LanguageNamespace {
 		);
 
 		// Forward registration to Mountain if transport is wired
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": format!("register_{}", ProviderTypeOwned),
-				"parameters": {
-					"handle": Handle,
-					"language_selector": SelectorStr,
-					"extension_id": "grove-extension",
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				tokio::spawn(async move {
-					let _ = TransportClone.send_no_response(&Bytes).await;
+		match &self.transport {
+	Some(Transport) => {
+				let Notification = serde_json::json!({
+					"method": format!("register_{}", ProviderTypeOwned),
+					"parameters": {
+						"handle": Handle,
+						"language_selector": SelectorStr,
+						"extension_id": "grove-extension",
+					}
 				});
-			}
-		}
+
+				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
+					let TransportClone = Arc::clone(Transport);
+
+					tokio::spawn(async move {
+						let _ = TransportClone.send_no_response(&Bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		Disposable::with_callback(Box::new(move || {
 			Store.remove(Handle);

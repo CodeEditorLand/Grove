@@ -310,30 +310,35 @@ impl ExtensionManagerImpl {
 	) -> Result<()> {
 		let mut extensions = self.extensions.write().await;
 
-		if let Some(info) = extensions.get_mut(extension_id) {
-			info.state = state;
+		match extensions.get_mut(extension_id) {
+	Some(info) => {
+				info.state = state;
 
-			if state == ExtensionState::Activated {
-				info.activated_at = Some(
-					std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|d| d.as_secs())
-						.unwrap_or(0),
-				);
+				if state == ExtensionState::Activated {
+					info.activated_at = Some(
+						std::time::SystemTime::now()
+							.duration_since(std::time::UNIX_EPOCH)
+							.map(|d| d.as_secs())
+							.unwrap_or(0),
+					);
 
-				let mut stats = self.stats.write().await;
+					let mut stats = self.stats.write().await;
 
-				stats.total_activated += 1;
-			} else if state == ExtensionState::Deactivated {
-				let mut stats = self.stats.write().await;
+					stats.total_activated += 1;
+				} else if state == ExtensionState::Deactivated {
+					let mut stats = self.stats.write().await;
 
-				stats.total_deactivated += 1;
-			}
+					stats.total_deactivated += 1;
+				}
 
-			Ok(())
-		} else {
-			Err(anyhow::anyhow!("Extension not found: {}", extension_id))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(anyhow::anyhow!("Extension not found: {}", extension_id))
+		
+	}}
 	}
 
 	/// Get extension manager statistics
@@ -483,15 +488,19 @@ impl ExtensionManagerImpl {
 		// Check for JavaScript/TypeScript
 		let main = manifest.get("main").and_then(|v| v.as_str());
 
-		if let Some(main) = main {
-			let main_path = path.join(main);
+		match main {
+	Some(main) => {
+				let main_path = path.join(main);
 
-			if main_path.exists()
-				&& (main.ends_with(".js") || main.ends_with(".ts"))
-			{
-				return Ok(ExtensionType::JavaScript);
-			}
-		}
+				if main_path.exists()
+					&& (main.ends_with(".js") || main.ends_with(".ts"))
+				{
+					return Ok(ExtensionType::JavaScript);
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(ExtensionType::Unknown)
 	}

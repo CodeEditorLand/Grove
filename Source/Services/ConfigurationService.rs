@@ -68,9 +68,13 @@ impl ConfigurationServiceImpl {
 	pub fn new(config_path:Option<PathBuf>) -> Self {
 		let mut config_paths = HashMap::new();
 
-		if let Some(path) = config_path {
-			config_paths.insert(ConfigurationScope::Global, path);
-		}
+		match config_path {
+	Some(path) => {
+				config_paths.insert(ConfigurationScope::Global, path);
+		
+	},
+
+	None => {}}
 
 		Self {
 			name:"ConfigurationService".to_string(),
@@ -278,19 +282,23 @@ impl ConfigurationServiceImpl {
 	async fn notify_watchers(&self, key:String, value:Value) {
 		let watchers = self.watchers.read().await;
 
-		if let Some(callbacks) = watchers.get(&key) {
-			for callback in callbacks {
-				if let Err(e) =
-					callback.read().await(key.clone(), value.clone())
-				{
-					dev_log!(
-						"config",
-						"warn: configuration watcher callback failed: {}",
-						e
-					);
+		match watchers.get(&key) {
+	Some(callbacks) => {
+				for callback in callbacks {
+					if let Err(e) =
+						callback.read().await(key.clone(), value.clone())
+					{
+						dev_log!(
+							"config",
+							"warn: configuration watcher callback failed: {}",
+							e
+						);
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	/// Get configuration paths

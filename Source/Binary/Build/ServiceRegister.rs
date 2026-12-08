@@ -299,9 +299,13 @@ impl ServiceRegister {
 				))
 				.await;
 
-				if let Err(e) = Self::send_heartbeat(&service_id_owned).await {
-					dev_log!("grove", "warn: heartbeat failed: {}", e);
-				}
+				match Self::send_heartbeat(&service_id_owned).await {
+	Err(e) => {
+						dev_log!("grove", "warn: heartbeat failed: {}", e);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		});
 

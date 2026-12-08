@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 
-use super::{IPCTransport, Strategy, WASMTransport, GRPCTransport};
+use super::{GRPCTransport, IPCTransport, Strategy, WASMTransport};
 
 /// Creates the default transport (gRPC to localhost).
 pub fn CreateDefaultTransport() -> Strategy::Transport {

@@ -454,30 +454,35 @@ impl MemoryManagerImpl {
 			.iter()
 			.position(|a| a.instance_id == instance_id && a.id == memory_id);
 
-		if let Some(pos) = pos {
-			let allocation = self.allocations.remove(pos);
+		match pos {
+	Some(pos) => {
+				let allocation = self.allocations.remove(pos);
 
-			// Update stats
-			Arc::make_mut(&mut self.stats)
-				.record_deallocation(allocation.size_bytes);
+				// Update stats
+				Arc::make_mut(&mut self.stats)
+					.record_deallocation(allocation.size_bytes);
 
-			dev_log!(
-				"wasm",
-				"Memory deallocated successfully. Remaining usage: {} MB",
-				self.current_usage_mb()
-			);
+				dev_log!(
+					"wasm",
+					"Memory deallocated successfully. Remaining usage: {} MB",
+					self.current_usage_mb()
+				);
 
-			Ok(true)
-		} else {
-			dev_log!(
-				"wasm",
-				"warn: memory allocation not found: {} for instance {}",
-				memory_id,
-				instance_id
-			);
+				Ok(true)
+		
+	},
 
-			Ok(false)
-		}
+	None => {
+				dev_log!(
+					"wasm",
+					"warn: memory allocation not found: {} for instance {}",
+					memory_id,
+					instance_id
+				);
+
+				Ok(false)
+		
+	}}
 	}
 
 	/// Deallocate all memory for an instance
@@ -621,14 +626,19 @@ mod Test {
 		// Valid request
 		assert!(limits.validate_request(50, 0).is_ok());
 
-		// Exactly at the cap is still valid (the check is strictly greater-than)
+		// Exactly at the cap is still valid (the check is strictly
+		// greater-than)
 		assert!(limits.validate_request(max, 0).is_ok());
 
 		// Exceeds limit
 		assert!(limits.validate_request(max + 1, 0).is_err());
 
 		// Usage plus request exceeds the cap
-		assert!(limits.validate_request(50 * 1024 * 1024, 60 * 1024 * 1024).is_err());
+		assert!(
+			limits
+				.validate_request(50 * 1024 * 1024, 60 * 1024 * 1024)
+				.is_err()
+		);
 	}
 
 	#[test]
@@ -702,9 +712,7 @@ mod Test {
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		manager
-			.allocate_memory("test", "heap", 500 * 1024 * 1024)
-			.unwrap();
+		manager.allocate_memory("test", "heap", 500 * 1024 * 1024).unwrap();
 
 		assert_eq!(manager.usage_percentage(), 50.0);
 	}

@@ -370,27 +370,37 @@ impl fmt::Display for GroveError {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::ExtensionNotFound { extension_id, message } => {
-				if let Some(msg) = message {
-					write!(f, "Extension not found: {} - {}", extension_id, msg)
-				} else {
-					write!(f, "Extension not found: {}", extension_id)
-				}
+				match message {
+	Some(msg) => {
+						write!(f, "Extension not found: {} - {}", extension_id, msg)
+				
+	},
+
+	None => {
+						write!(f, "Extension not found: {}", extension_id)
+				
+	}}
 			},
 
 			Self::ExtensionLoadFailed { extension_id, reason, path } => {
-				if let Some(path) = path {
-					write!(
-						f,
-						"Failed to load extension #{:?}: {} - {}",
-						path, extension_id, reason
-					)
-				} else {
-					write!(
-						f,
-						"Failed to load extension {}: {}",
-						extension_id, reason
-					)
-				}
+				match path {
+	Some(path) => {
+						write!(
+							f,
+							"Failed to load extension #{:?}: {} - {}",
+							path, extension_id, reason
+						)
+				
+	},
+
+	None => {
+						write!(
+							f,
+							"Failed to load extension {}: {}",
+							extension_id, reason
+						)
+				
+	}}
 			},
 
 			Self::ActivationFailed { extension_id, reason } => {
@@ -410,27 +420,37 @@ impl fmt::Display for GroveError {
 			},
 
 			Self::WASMRuntimeError { reason, module_id } => {
-				if let Some(id) = module_id {
-					write!(
-						f,
-						"WASM runtime error for module {}: {}",
-						id, reason
-					)
-				} else {
-					write!(f, "WASM runtime error: {}", reason)
-				}
+				match module_id {
+	Some(id) => {
+						write!(
+							f,
+							"WASM runtime error for module {}: {}",
+							id, reason
+						)
+				
+	},
+
+	None => {
+						write!(f, "WASM runtime error: {}", reason)
+				
+	}}
 			},
 
 			Self::WASMCompilationFailed { reason, module_path } => {
-				if let Some(path) = module_path {
-					write!(
-						f,
-						"WASM compilation failed for {:?}: {}",
-						path, reason
-					)
-				} else {
-					write!(f, "WASM compilation failed: {}", reason)
-				}
+				match module_path {
+	Some(path) => {
+						write!(
+							f,
+							"WASM compilation failed for {:?}: {}",
+							path, reason
+						)
+				
+	},
+
+	None => {
+						write!(f, "WASM compilation failed: {}", reason)
+				
+	}}
 			},
 
 			Self::WASMModuleNotFound { module_id } => {

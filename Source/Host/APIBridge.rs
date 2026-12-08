@@ -383,11 +383,15 @@ impl APIBridgeImpl {
 		{
 			let mut methods = self.api_methods.write().await;
 
-			if let Some(method) = methods.get_mut(&request.api_method) {
-				method.call_count += 1;
+			match methods.get_mut(&request.api_method) {
+	Some(method) => {
+					method.call_count += 1;
 
-				method.total_time_us += elapsed_us;
-			}
+					method.total_time_us += elapsed_us;
+			
+	},
+
+	None => {}}
 		}
 
 		dev_log!(
@@ -430,15 +434,20 @@ impl APIBridgeImpl {
 	) -> Result<serde_json::Value> {
 		let methods = self.api_methods.read().await;
 
-		if let Some(method_info) = methods.get(method_name) {
-			if let Some(handler) = &method_info.handler {
-				handler(extension_id, arguments)
-			} else {
-				Err(anyhow::anyhow!("Method '{}' has no handler", method_name))
-			}
-		} else {
-			Err(anyhow::anyhow!("Method not registered: {}", method_name))
-		}
+		match methods.get(method_name) {
+	Some(method_info) => {
+				if let Some(handler) = &method_info.handler {
+					handler(extension_id, arguments)
+				} else {
+					Err(anyhow::anyhow!("Method '{}' has no handler", method_name))
+				}
+		
+	},
+
+	None => {
+				Err(anyhow::anyhow!("Method not registered: {}", method_name))
+		
+	}}
 	}
 
 	/// Get API statistics

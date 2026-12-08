@@ -23,10 +23,10 @@ use Grove::{
 		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
 	},
 	Transport::{
+		GRPCTransport,
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
-		GRPCTransport,
 	},
 	dev_log,
 };
@@ -226,7 +226,9 @@ async fn run_standalone(
 	dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
-		"grpc" => TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?),
+		"grpc" => {
+			TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?)
+		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
 
@@ -254,29 +256,34 @@ async fn run_standalone(
 	)
 	.await?;
 
-	if let Some(path) = extension {
-		dev_log!("extensions", "Loading extension from: {:?}", path);
+	match extension {
+	Some(path) => {
+			dev_log!("extensions", "Loading extension from: {:?}", path);
 
-		let ext_id = host.load_extension(&path).await.map_err(|e| {
-			dev_log!("extensions", "error: failed to load extension: {}", e);
+			let ext_id = host.load_extension(&path).await.map_err(|e| {
+				dev_log!("extensions", "error: failed to load extension: {}", e);
 
-			e
-		})?;
+				e
+			})?;
 
-		dev_log!(
-			"extensions",
-			"Extension loaded successfully with ID: {}",
-			ext_id
-		);
+			dev_log!(
+				"extensions",
+				"Extension loaded successfully with ID: {}",
+				ext_id
+			);
 
-		host.activate(&ext_id).await?;
+			host.activate(&ext_id).await?;
 
-		dev_log!("extensions", "Extension activated");
-	} else {
-		dev_log!("grove", "No extension specified, running in daemon mode");
+			dev_log!("extensions", "Extension activated");
+	
+	},
 
-		keep_running().await;
-	}
+	None => {
+			dev_log!("grove", "No extension specified, running in daemon mode");
+
+			keep_running().await;
+	
+	}}
 
 	Ok(())
 }

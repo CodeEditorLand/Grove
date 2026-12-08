@@ -374,16 +374,20 @@ impl LifecycleManager {
 		// Update state
 		let mut handlers = self.handlers.write().await;
 
-		if let Some(handler) = handlers.get_mut(extension_id) {
-			handler.state = new_state;
+		match handlers.get_mut(extension_id) {
+	Some(handler) => {
+				handler.state = new_state;
 
-			handler.last_state_change = Some(
-				std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|d| d.as_secs())
-					.unwrap_or(0),
-			);
-		}
+				handler.last_state_change = Some(
+					std::time::SystemTime::now()
+						.duration_since(std::time::UNIX_EPOCH)
+						.map(|d| d.as_secs())
+						.unwrap_or(0),
+				);
+		
+	},
+
+	None => {}}
 
 		let mut states = self.states.write().await;
 

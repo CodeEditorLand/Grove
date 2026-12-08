@@ -260,14 +260,18 @@ impl WASMTransportImpl {
 		// Update statistics
 		let mut modules_mut = self.modules.write().await;
 
-		if let Some(module) = modules_mut.get_mut(module_id) {
-			let stats = module
-				.function_stats
-				.entry(function_name.to_string())
-				.or_default();
+		match modules_mut.get_mut(module_id) {
+	Some(module) => {
+				let stats = module
+					.function_stats
+					.entry(function_name.to_string())
+					.or_default();
 
-			stats.record_call(start.elapsed().as_micros() as u64);
-		}
+				stats.record_call(start.elapsed().as_micros() as u64);
+		
+	},
+
+	None => {}}
 
 		drop(modules_mut);
 

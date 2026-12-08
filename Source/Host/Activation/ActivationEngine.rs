@@ -120,23 +120,27 @@ impl ActivationEngine {
 		// Check if already active
 		let handlers = self.event_handlers.read().await;
 
-		if let Some(handler) = handlers.get(extension_id) {
-			if handler.is_active {
-				dev_log!(
-					"extensions",
-					"warn: extension already active: {}",
-					extension_id
-				);
+		match handlers.get(extension_id) {
+	Some(handler) => {
+				if handler.is_active {
+					dev_log!(
+						"extensions",
+						"warn: extension already active: {}",
+						extension_id
+					);
 
-				return Ok(ActivationResult {
-					extension_id:extension_id.to_string(),
-					success:true,
-					time_ms:0,
-					error:None,
-					contributes:Vec::new(),
-				});
-			}
-		}
+					return Ok(ActivationResult {
+						extension_id:extension_id.to_string(),
+						success:true,
+						time_ms:0,
+						error:None,
+						contributes:Vec::new(),
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		drop(handlers);
 
@@ -273,9 +277,13 @@ impl ActivationEngine {
 		// Remove handler
 		let mut handlers = self.event_handlers.write().await;
 
-		if let Some(mut handler) = handlers.remove(extension_id) {
-			handler.is_active = false;
-		}
+		match handlers.remove(extension_id) {
+	Some(mut handler) => {
+				handler.is_active = false;
+		
+	},
+
+	None => {}}
 
 		// Update extension state
 		self.extension_manager

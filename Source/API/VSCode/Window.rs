@@ -27,17 +27,21 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		Ok("OK".to_string())
 	}
@@ -48,17 +52,21 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		Ok("OK".to_string())
 	}
@@ -69,17 +77,21 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		Ok("OK".to_string())
 	}

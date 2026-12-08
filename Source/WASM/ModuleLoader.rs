@@ -406,15 +406,20 @@ impl ModuleLoaderImpl {
 
 		let pos = loaded.iter().position(|m| m.id == id);
 
-		if let Some(pos) = pos {
-			loaded.remove(pos);
+		match pos {
+	Some(pos) => {
+				loaded.remove(pos);
 
-			dev_log!("wasm", "WASM module unloaded: {}", id);
+				dev_log!("wasm", "WASM module unloaded: {}", id);
 
-			Ok(true)
-		} else {
-			Ok(false)
-		}
+				Ok(true)
+		
+	},
+
+	None => {
+				Ok(false)
+		
+	}}
 	}
 
 	/// Extract module information from a compiled module

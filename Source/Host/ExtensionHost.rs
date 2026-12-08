@@ -100,8 +100,10 @@ impl ExtensionHostImpl {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// use Grove::Host::ExtensionHost::ExtensionHostImpl;
-	/// use Grove::Transport::Strategy::Transport;
+	/// use Grove::{
+	/// 	Host::ExtensionHost::ExtensionHostImpl,
+	/// 	Transport::Strategy::Transport,
+	/// };
 	///
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let transport = Transport::default();
@@ -345,14 +347,18 @@ impl ExtensionHostImpl {
 		let active = self.active_extensions.read().await.clone();
 
 		for extension_id in active {
-			if let Err(e) = self.deactivate(&extension_id).await {
-				dev_log!(
-					"extensions",
-					"error: failed to deactivate {}: {}",
-					extension_id,
-					e
-				);
-			}
+			match self.deactivate(&extension_id).await {
+	Err(e) => {
+					dev_log!(
+						"extensions",
+						"error: failed to deactivate {}: {}",
+						extension_id,
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		*self.state.write().await = HostState::Ready;
@@ -414,27 +420,39 @@ impl ExtensionHostImpl {
 		*self.state.write().await = HostState::ShuttingDown;
 
 		// Deactivate all extensions
-		if let Err(e) = self.deactivate_all().await {
-			dev_log!(
-				"lifecycle",
-				"error: error deactivating extensions during shutdown: {}",
-				e
-			);
-		}
+		match self.deactivate_all().await {
+	Err(e) => {
+				dev_log!(
+					"lifecycle",
+					"error: error deactivating extensions during shutdown: {}",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		// Close transport
-		if let Err(e) = self.transport.close().await {
-			dev_log!(
-				"lifecycle",
-				"error: error closing transport during shutdown: {}",
-				e
-			);
-		}
+		match self.transport.close().await {
+	Err(e) => {
+				dev_log!(
+					"lifecycle",
+					"error: error closing transport during shutdown: {}",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		// Shutdown WASM runtime
-		if let Err(e) = self.wasm_runtime.shutdown().await {
-			dev_log!("wasm", "error: error shutting down WASM runtime: {}", e);
-		}
+		match self.wasm_runtime.shutdown().await {
+	Err(e) => {
+				dev_log!("wasm", "error: error shutting down WASM runtime: {}", e);
+		
+	},
+
+	Ok(_) => {}}
 
 		*self.state.write().await = HostState::Terminated;
 

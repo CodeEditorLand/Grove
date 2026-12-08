@@ -1,8 +1,9 @@
 //! WebSocket transport implemented over Mist's JSON-RPC-over-WS protocol.
 //!
-//! `MistTransport` wraps [`Mist::WebSocket::Client::Struct`] and exposes it through
-//! Grove's [`TransportStrategy`] interface so any Grove consumer can switch
-//! from gRPC/IPC to the local WebSocket channel with a single variant swap.
+//! `MistTransport` wraps [`Mist::WebSocket::Client::Struct`] and exposes it
+//! through Grove's [`TransportStrategy`] interface so any Grove consumer can
+//! switch from gRPC/IPC to the local WebSocket channel with a single variant
+//! swap.
 //!
 //! # Wire protocol
 //!
@@ -61,14 +62,18 @@ mod websocket {
 		}
 
 		/// Returns the stored client if connected, else `None`.
-		async fn GetClient(&self) -> Option<Arc<Mist::WebSocket::Client::Struct>> {
+		async fn GetClient(
+			&self,
+		) -> Option<Arc<Mist::WebSocket::Client::Struct>> {
 			self.Client.lock().await.clone()
 		}
 
 		/// Opens a fresh Mist client to `Address`, attaching the
 		/// per-spawn shared secret from `MountainWebSocketSecret`
 		/// (inherited from Mountain's environment) when present.
-		async fn Dial(&self) -> anyhow::Result<Arc<Mist::WebSocket::Client::Struct>> {
+		async fn Dial(
+			&self,
+		) -> anyhow::Result<Arc<Mist::WebSocket::Client::Struct>> {
 			match std::env::var("MountainWebSocketSecret").ok().and_then(
 				|Hex| Mist::WebSocket::Secret::Struct::from_hex(&Hex).ok(),
 			) {
@@ -80,7 +85,10 @@ mod websocket {
 					.await
 				},
 
-				None => Mist::WebSocket::Client::Struct::connect(&self.Address).await,
+				None => {
+					Mist::WebSocket::Client::Struct::connect(&self.Address)
+						.await
+				},
 			}
 		}
 
@@ -89,7 +97,8 @@ mod websocket {
 		/// the last connect error once the attempts are exhausted.
 		async fn Reconnect(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError> {
+		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError>
+		{
 			const BackoffMilliseconds:[u64; 5] = [100, 200, 400, 1000, 2000];
 
 			let mut LastError:Option<anyhow::Error> = None;
@@ -120,7 +129,8 @@ mod websocket {
 		/// a hard `NotConnected` error rather than an implicit dial.
 		async fn LiveClient(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError> {
+		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError>
+		{
 			let Client = self
 				.GetClient()
 				.await

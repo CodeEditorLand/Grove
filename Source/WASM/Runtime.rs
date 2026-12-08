@@ -619,13 +619,18 @@ impl WASMRuntime {
 
 		let pos = instances.iter().position(|id| id == instance_id);
 
-		if let Some(pos) = pos {
-			instances.remove(pos);
+		match pos {
+	Some(pos) => {
+				instances.remove(pos);
 
-			Ok(true)
-		} else {
-			Ok(false)
-		}
+				Ok(true)
+		
+	},
+
+	None => {
+				Ok(false)
+		
+	}}
 	}
 
 	/// Get the number of active instances
@@ -723,7 +728,9 @@ mod Test {
 	) -> MemoryLimits {
 		MemoryLimits {
 			max_instances,
+
 			max_tables,
+
 			max_table_size,
 			..MemoryLimits::default()
 		}

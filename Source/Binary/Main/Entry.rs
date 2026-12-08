@@ -54,45 +54,50 @@ impl Entry {
 		.context("Failed to create extension host")?;
 
 		// Load and activate extension if specified
-		if let Some(extension_path) = args.extension {
-			let path = PathBuf::from(extension_path);
+		match args.extension {
+	Some(extension_path) => {
+				let path = PathBuf::from(extension_path);
 
-			host.load_extension(&path).await?;
+				host.load_extension(&path).await?;
 
-			let report = host.activate_all().await?;
+				let report = host.activate_all().await?;
 
-			if !report.is_complete() {
-				for failure in &report.failed {
-					dev_log!(
-						"extensions",
-						"error: extension failed to activate: {}: {:#}",
-						failure.extension_id,
-						failure.error
-					);
+				if !report.is_complete() {
+					for failure in &report.failed {
+						dev_log!(
+							"extensions",
+							"error: extension failed to activate: {}: {:#}",
+							failure.extension_id,
+							failure.error
+						);
+					}
+
+					let ids:Vec<&str> = report
+						.failed
+						.iter()
+						.map(|failure| failure.extension_id.as_str())
+						.collect();
+
+					return Err(anyhow::anyhow!(
+						"{} of {} extension(s) failed to activate: {}",
+						report.failed.len(),
+						report.attempted(),
+						ids.join(", ")
+					));
 				}
 
-				let ids:Vec<&str> = report
-					.failed
-					.iter()
-					.map(|failure| failure.extension_id.as_str())
-					.collect();
+				dev_log!(
+					"extensions",
+					"Activated {} extension(s)",
+					report.activated.len()
+				);
+		
+	},
 
-				return Err(anyhow::anyhow!(
-					"{} of {} extension(s) failed to activate: {}",
-					report.failed.len(),
-					report.attempted(),
-					ids.join(", ")
-				));
-			}
-
-			dev_log!(
-				"extensions",
-				"Activated {} extension(s)",
-				report.activated.len()
-			);
-		} else {
-			dev_log!("grove", "No extension specified, running in daemon mode");
-		}
+	None => {
+				dev_log!("grove", "No extension specified, running in daemon mode");
+		
+	}}
 
 		// Keep running until interrupted
 		Self::wait_for_shutdown().await;

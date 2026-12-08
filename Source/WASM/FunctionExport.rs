@@ -240,11 +240,16 @@ impl FunctionExportImpl {
 			anyhow::anyhow!("No callback available for function: {}", name)
 		})?;
 
-		let func_name = if let Some(prefix) = &self.config.name_prefix {
-			format!("{}{}", prefix, name)
-		} else {
-			name.to_string()
-		};
+		let func_name = match &self.config.name_prefix {
+	Some(prefix) => {
+				format!("{}{}", prefix, name)
+		
+	},
+
+	None => {
+				name.to_string()
+		
+	}};
 
 		let func_name_for_debug = func_name.clone();
 

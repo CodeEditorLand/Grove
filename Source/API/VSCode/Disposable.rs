@@ -31,9 +31,13 @@ impl Disposable {
 
 	/// Dispose the resource, invoking the registered callback if present.
 	pub fn dispose(mut self) {
-		if let Some(Callback) = self.callback.take() {
-			Callback();
-		}
+		match self.callback.take() {
+	Some(Callback) => {
+				Callback();
+		
+	},
+
+	None => {}}
 	}
 }
 

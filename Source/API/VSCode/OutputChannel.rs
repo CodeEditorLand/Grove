@@ -39,46 +39,58 @@ impl OutputChannel {
 
 	/// Show the output channel
 	pub fn show(&self) {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"output:show","parameters":{"channel":self.name}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"output:show","parameters":{"channel":self.name}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	/// Hide the output channel
 	pub fn hide(&self) {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"output:hide","parameters":{"channel":self.name}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"output:hide","parameters":{"channel":self.name}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	/// Dispose the output channel
 	pub fn dispose(&self) {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({"method":"output:dispose","parameters":{"channel":self.name}});
+		match &self.transport {
+	Some(t) => {
+				let msg = serde_json::json!({"method":"output:dispose","parameters":{"channel":self.name}});
 
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
+				if let Ok(bytes) = serde_json::to_vec(&msg) {
+					let t = Arc::clone(t);
 
-				tokio::spawn(async move {
-					let _ = t.send_no_response(&bytes).await;
-				});
-			}
-		}
+					tokio::spawn(async move {
+						let _ = t.send_no_response(&bytes).await;
+					});
+				}
+		
+	},
+
+	None => {}}
 	}
 }
