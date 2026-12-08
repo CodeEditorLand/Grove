@@ -2,12 +2,17 @@
 //!
 //! ## What this is
 //!
-//! Registers language-feature providers, keeps each one in a store behind a `Disposable` handle, and optionally forwards every registration to Mountain as a notification.
+//! Registers language-feature providers, keeps each one in a store behind a
+//! `Disposable` handle, and optionally forwards every registration to Mountain
+//! as a notification.
 //!
 //! ## What it refuses
 //!
-//! - A registration the host cannot retire: each provider is stored with the handle that removes it, so disposal always has a target.
-//! - A synchronous answer from Mountain: registrations go out as `send_no_response` notifications, so the namespace never waits on a reply the transport was not asked to produce.
+//! - A registration the host cannot retire: each provider is stored with the
+//!   handle that removes it, so disposal always has a target.
+//! - A synchronous answer from Mountain: registrations go out as
+//!   `send_no_response` notifications, so the namespace never waits on a reply
+//!   the transport was not asked to produce.
 
 use std::sync::Arc;
 

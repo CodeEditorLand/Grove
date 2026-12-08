@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! A channel an extension writes lines to, identified by name, forwarded to the renderer through the transport.
+//! A channel an extension writes lines to, identified by name, forwarded to the
+//! renderer through the transport.
 //!
 //! ## What it refuses
 //!
-//! - An anonymous channel: the name is part of the record, so no channel exists that the renderer cannot label.
+//! - An anonymous channel: the name is part of the record, so no channel exists
+//!   that the renderer cannot label.
 
 use std::sync::Arc;
 

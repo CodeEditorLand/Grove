@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! The composed `vscode` surface: commands, window, workspace, languages, extensions and environment, each built over one transport.
+//! The composed `vscode` surface: commands, window, workspace, languages,
+//! extensions and environment, each built over one transport.
 //!
 //! ## What it refuses
 //!
-//! - A per-namespace transport: every namespace is constructed from the same transport, so a command and a window message cannot reach different hosts.
+//! - A per-namespace transport: every namespace is constructed from the same
+//!   transport, so a command and a window message cannot reach different hosts.
 
 use std::sync::Arc;
 

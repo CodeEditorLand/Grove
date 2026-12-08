@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! A named collection of diagnostics that an extension owns, replaces and clears.
+//! A named collection of diagnostics that an extension owns, replaces and
+//! clears.
 //!
 //! ## What it refuses
 //!
-//! - An anonymous collection: the name identifies it to the renderer, so every diagnostic shown belongs to a labelled source.
+//! - An anonymous collection: the name identifies it to the renderer, so every
+//!   diagnostic shown belongs to a labelled source.
 
 use std::sync::Arc;
 

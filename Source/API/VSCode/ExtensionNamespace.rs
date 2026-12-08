@@ -6,7 +6,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A claim of knowledge: with no registry behind it, `all` returns an empty list and `get_extension` returns `None`, so the namespace never pretends to know what is installed.
+//! - A claim of knowledge: with no registry behind it, `all` returns an empty
+//!   list and `get_extension` returns `None`, so the namespace never pretends
+//!   to know what is installed.
 
 use serde::{Deserialize, Serialize};
 use serde_json;

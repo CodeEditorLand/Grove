@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Output channels, messages and panels, forwarded to Mountain through the transport the namespace was built with.
+//! Output channels, messages and panels, forwarded to Mountain through the
+//! transport the namespace was built with.
 //!
 //! ## What it refuses
 //!
-//! - A hard dependency on Mountain: the transport is optional, so the namespace can be constructed in a host that has nowhere to forward to, and the call is not silently rerouted somewhere else.
+//! - A hard dependency on Mountain: the transport is optional, so the namespace
+//!   can be constructed in a host that has nowhere to forward to, and the call
+//!   is not silently rerouted somewhere else.
 
 use std::sync::Arc;
 

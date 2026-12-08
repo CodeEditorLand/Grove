@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Carries the callback that removes a provider registration; returned by every `register_*_provider` method so a caller can undo what it registered.
+//! Carries the callback that removes a provider registration; returned by every
+//! `register_*_provider` method so a caller can undo what it registered.
 //!
 //! ## What it refuses
 //!
-//! - An unremovable registration: the handle owns the callback that removes it, so disposing is the only path by which the registration goes away.
+//! - An unremovable registration: the handle owns the callback that removes it,
+//!   so disposing is the only path by which the registration goes away.
 
 /// Disposable resource handle.
 ///

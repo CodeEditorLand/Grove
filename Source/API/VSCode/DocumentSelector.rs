@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! The filter a language feature declares - language, scheme, glob pattern - and the selector type that collects several of them.
+//! The filter a language feature declares - language, scheme, glob pattern -
+//! and the selector type that collects several of them.
 //!
 //! ## What it refuses
 //!
-//! - An accidental match: every field is optional, so an empty filter matches everything by construction rather than by omission.
+//! - An accidental match: every field is optional, so an empty filter matches
+//!   everything by construction rather than by omission.
 
 use serde::{Deserialize, Serialize};
 

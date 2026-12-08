@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Reads and updates for a named section of workspace configuration, forwarded to Mountain.
+//! Reads and updates for a named section of workspace configuration, forwarded
+//! to Mountain.
 //!
 //! ## What it refuses
 //!
-//! - An unnamed section: the section name is part of the record, so a configuration cannot be read from "somewhere" or written back to the wrong place.
+//! - An unnamed section: the section name is part of the record, so a
+//!   configuration cannot be read from "somewhere" or written back to the wrong
+//!   place.
 
 use std::sync::Arc;
 
