@@ -12,7 +12,7 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Activation,
-		Activation::ActivationReport::{ActivationFailure, ActivationReport},
+		Activation::ActivationReport::{ActivationReport::Failure::Struct, ActivationReport::Struct},
 		ActivationResult,
 		ExtensionManager::ExtensionManagerImpl,
 		HostConfig,
@@ -286,7 +286,7 @@ impl ExtensionHostImpl {
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn activate_all(&self) -> Result<ActivationReport> {
+	pub async fn activate_all(&self) -> Result<ActivationReport::Struct> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.list_extensions().await;
@@ -309,7 +309,7 @@ impl ExtensionHostImpl {
 						reason
 					);
 
-					report.failed.push(ActivationFailure {
+					report.failed.push(ActivationReport::Failure::Struct {
 						extension_id,
 						error:anyhow::anyhow!(reason),
 					});
@@ -325,7 +325,7 @@ impl ExtensionHostImpl {
 
 					report
 						.failed
-						.push(ActivationFailure { extension_id, error });
+						.push(ActivationReport::Failure::Struct { extension_id, error });
 				},
 			}
 		}

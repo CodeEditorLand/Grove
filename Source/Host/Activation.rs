@@ -18,7 +18,7 @@ pub(crate) mod ActivationHandler;
 
 pub mod ActivationRecord;
 
-pub mod ActivationReport;
+pub mod ActivationReport::Struct;
 
 pub(crate) mod WildMatch;
 

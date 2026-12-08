@@ -1,41 +1,44 @@
-//! The outcome of activating a batch of extensions
+//! # Activation::ActivationReport: the outcome of a batch activation
+//!
+//! ## What this is
+//!
+//! Both halves of an activation batch: the extensions that activated, in the
+//! order they were attempted, and the ones that did not, each with the typed
+//! reason it was produced with.
+//!
+//! ## Why it exists
 //!
 //! `activate_all` used to log a failed extension and drop it from its return
 //! value, so a host whose every guest trapped looked exactly like a host that
-//! activated everything. The report keeps both halves, and each failure keeps
-//! the typed reason it was produced with.
+//! activated everything.
+//!
+//! ## What it refuses
+//!
+//! - A dropped failure: `failed` is part of the report, so a batch that
+//!   half-failed cannot be read as a clean one.
 
 use crate::Host::ActivationResult;
 
-/// One extension that did not activate, with the reason still typed
-#[derive(Debug)]
-pub struct ActivationFailure {
-	/// The extension that failed
-	pub extension_id:String,
+pub mod Failure;
 
-	/// The typed reason, downcastable to `ActivationError`
-	pub error:anyhow::Error,
-}
-
-/// The outcome of activating every loaded extension
 #[derive(Debug, Default)]
-pub struct ActivationReport {
+pub struct Struct {
 	/// Extensions that activated, in the order they were attempted
 	pub activated:Vec<ActivationResult>,
 
 	/// Extensions that did not activate, in the order they were attempted
-	pub failed:Vec<ActivationFailure>,
+	pub failed:Vec<Failure::Struct>,
 }
 
-impl ActivationReport {
+impl Struct {
 	/// An empty report
-	pub fn new() -> Self { Self::default() }
+	pub fn New() -> Self { Self::default() }
 
 	/// Whether every attempted extension activated
-	pub fn is_complete(&self) -> bool { self.failed.is_empty() }
+	pub fn IsComplete(&self) -> bool { self.failed.is_empty() }
 
 	/// How many extensions were attempted
-	pub fn attempted(&self) -> usize {
+	pub fn Attempted(&self) -> usize {
 		self.activated.len() + self.failed.len()
 	}
 }
