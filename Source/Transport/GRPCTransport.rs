@@ -227,7 +227,7 @@ mod Test {
 
 	#[test]
 	fn TestgRPCTransportCreation() {
-		let Result = GRPCTransport::Struct::New("127.0.0.1:50050");
+		let Result = Struct::New("127.0.0.1:50050");
 
 		assert!(Result.is_ok());
 
@@ -238,7 +238,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
-		let Transport = GRPCTransport::Struct::New("127.0.0.1:50050").unwrap();
+		let Transport = Struct::New("127.0.0.1:50050").unwrap();
 
 		assert!(!Transport.is_connected());
 	}
