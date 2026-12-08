@@ -267,20 +267,31 @@ impl FunctionExportImpl {
 
 					let ret_val = match result_val {
 						serde_json::Value::Number(n) => {
-							if let Some(i) = n.as_i64() {
-								wasmtime::Val::I32(i as i32)
-							} else if let Some(f) = n.as_f64() {
-								wasmtime::Val::I64(f as i64)
-							} else {
-								dev_log!(
-									"wasm",
-									"warn: invalid number format for function \
-									 '{}'",
-									func_name_inner
-								);
+							match n.as_i64() {
+	Some(i) => {
+									wasmtime::Val::I32(i as i32)
+							
+	},
 
-								return Err(wasmtime::Trap::StackOverflow);
-							}
+	_ => match n.as_f64() {
+	Some(f) => {
+									wasmtime::Val::I64(f as i64)
+							
+	},
+
+	_ => {
+									dev_log!(
+										"wasm",
+										"warn: invalid number format for function \
+										 '{}'",
+										func_name_inner
+									);
+
+									return Err(wasmtime::Trap::StackOverflow);
+							
+	}
+}
+}
 						},
 
 						_ => {
@@ -376,20 +387,31 @@ impl FunctionExportImpl {
 							// Extract result value
 							let ret_val = match result_val {
 								serde_json::Value::Number(n) => {
-									if let Some(i) = n.as_i64() {
-										i as i32
-									} else if let Some(f) = n.as_f64() {
-										f as i32
-									} else {
-										dev_log!(
-											"wasm",
-											"warn: invalid number format for \
-											 function '{}'",
-											func_name_for_logging
-										);
+									match n.as_i64() {
+	Some(i) => {
+											i as i32
+									
+	},
 
-										-1i32
-									}
+	_ => match n.as_f64() {
+	Some(f) => {
+											f as i32
+									
+	},
+
+	_ => {
+											dev_log!(
+												"wasm",
+												"warn: invalid number format for \
+												 function '{}'",
+												func_name_for_logging
+											);
+
+											-1i32
+									
+	}
+}
+}
 								},
 								serde_json::Value::Bool(b) => {
 									if b {
