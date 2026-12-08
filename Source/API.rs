@@ -3,7 +3,6 @@
 //! Provides the VS Code API facade and types for Grove.
 //! Implements compatible API surface with Cocoon for extension compatibility.
 
-#[path = "Types.rs"]
 pub mod Types;
 
 pub mod VSCode;

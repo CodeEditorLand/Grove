@@ -3,10 +3,8 @@
 //! Provides error types, shared traits, and utility functions used across
 //! the Grove codebase.
 
-#[path = "Error.rs"]
 pub mod Error;
 
-#[path = "Traits.rs"]
 pub mod Traits;
 
 /// Common result type for Grove operations.
