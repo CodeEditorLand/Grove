@@ -1,3 +1,13 @@
+//! # VSCode::Disposable: the handle that undoes a registration
+//!
+//! ## What this is
+//!
+//! Carries the callback that removes a provider registration; returned by every `register_*_provider` method so a caller can undo what it registered.
+//!
+//! ## What it refuses
+//!
+//! - An unremovable registration: the handle owns the callback that removes it, so disposing is the only path by which the registration goes away.
+
 /// Disposable resource handle.
 ///
 /// Returned by all `register_*_provider` methods. Calling `dispose()` removes

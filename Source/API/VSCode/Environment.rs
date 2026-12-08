@@ -1,3 +1,14 @@
+//! # VSCode::Environment: the `vscode.env` surface
+//!
+//! ## What this is
+//!
+//! Answers the two questions an extension asks about its environment: the value of a variable, and which platform it is running on.
+//!
+//! ## What it refuses
+//!
+//! - A fabricated variable: a missing name returns `None` rather than an empty string, so "unset" and "set to nothing" stay distinguishable.
+//! - A runtime platform answer: `is_windows` is a `cfg!`, so it reports the target the binary was built for.
+
 /// Environment namespace
 #[derive(Debug, Clone)]
 pub struct Environment;
