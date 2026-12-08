@@ -6,8 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles only
-//!   under test and never enters the binary.
+//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
+//!   only under test and never enters the binary.
 
 use crate::Binary::Main::CliArgs::CliArgs;
 
