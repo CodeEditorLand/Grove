@@ -483,7 +483,7 @@ pub struct CreateFileOptions {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

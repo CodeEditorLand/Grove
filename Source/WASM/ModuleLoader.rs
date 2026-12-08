@@ -548,7 +548,7 @@ fn generate_instance_id() -> String {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

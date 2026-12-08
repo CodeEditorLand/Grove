@@ -221,7 +221,7 @@ impl From<tonic::Status> for gRPCTransportError {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

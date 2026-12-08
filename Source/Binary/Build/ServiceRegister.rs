@@ -314,7 +314,7 @@ impl Default for ServiceRegister {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

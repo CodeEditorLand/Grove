@@ -189,7 +189,7 @@ pub enum ProtocolError {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

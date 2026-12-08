@@ -282,7 +282,7 @@ pub enum IPCTransportError {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

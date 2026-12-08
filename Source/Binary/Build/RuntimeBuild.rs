@@ -101,7 +101,7 @@ impl Default for RuntimeBuild {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

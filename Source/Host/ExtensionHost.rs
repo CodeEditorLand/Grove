@@ -451,7 +451,7 @@ impl Drop for ExtensionHostImpl {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

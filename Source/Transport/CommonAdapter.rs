@@ -691,7 +691,7 @@ impl From<WASMTransportError> for TransportError {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

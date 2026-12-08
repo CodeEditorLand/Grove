@@ -151,7 +151,7 @@ pub fn init() -> anyhow::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

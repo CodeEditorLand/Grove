@@ -352,7 +352,7 @@ pub struct ExtensionInfo {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

@@ -39,7 +39,7 @@ pub trait Service: Send + Sync {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

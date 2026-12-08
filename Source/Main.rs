@@ -390,7 +390,7 @@ async fn keep_running() {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

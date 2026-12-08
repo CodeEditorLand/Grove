@@ -8,7 +8,7 @@ pub mod RuntimeBuild;
 pub mod ServiceRegister;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

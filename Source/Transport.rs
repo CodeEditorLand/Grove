@@ -181,7 +181,7 @@ pub async fn CreateWASMTransport(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

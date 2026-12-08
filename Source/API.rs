@@ -59,7 +59,7 @@ pub mod utils {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

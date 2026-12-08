@@ -484,7 +484,7 @@ impl Default for APIBridgeImpl {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

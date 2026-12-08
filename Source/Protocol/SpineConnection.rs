@@ -352,7 +352,7 @@ impl SpineConnectionImpl {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

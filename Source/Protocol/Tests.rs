@@ -1,7 +1,7 @@
 //! Protocol tests.
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

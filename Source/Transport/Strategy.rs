@@ -433,7 +433,7 @@ impl TransportStats {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

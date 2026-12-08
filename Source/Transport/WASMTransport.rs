@@ -441,7 +441,7 @@ pub enum WASMTransportError {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 	use crate::Transport::Strategy::TransportStrategy;

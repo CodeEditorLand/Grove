@@ -459,7 +459,7 @@ impl Default for LifecycleManager {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

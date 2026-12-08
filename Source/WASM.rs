@@ -112,7 +112,7 @@ pub async fn init_wasm_runtime() -> Result<Runtime::WASMRuntime> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 
