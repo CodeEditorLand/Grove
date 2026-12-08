@@ -1,3 +1,13 @@
+//! # VSCode::ProviderStore: the live provider registrations
+//!
+//! ## What this is
+//!
+//! Tracks every language-provider registration with the handle that retires it, so a disposal can find exactly the one it was given.
+//!
+//! ## What it refuses
+//!
+//! - A lost registration: each provider is stored with its handle, so a `Disposable` always has something to remove rather than silently doing nothing.
+
 use std::sync::{
 	Arc,
 	atomic::{AtomicU32, Ordering},

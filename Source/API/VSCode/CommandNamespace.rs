@@ -1,3 +1,13 @@
+//! # VSCode::CommandNamespace: the `vscode.commands` surface
+//!
+//! ## What this is
+//!
+//! Registers commands and executes them, forwarding to Mountain over the transport the namespace was built with.
+//!
+//! ## What it refuses
+//!
+//! - A hard dependency on Mountain: the transport is optional, so the namespace can exist without one and does not pretend a command reached the editor.
+
 use std::sync::Arc;
 
 use serde_json;
