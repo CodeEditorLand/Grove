@@ -285,15 +285,17 @@ impl ConfigurationServiceImpl {
 		match watchers.get(&key) {
 	Some(callbacks) => {
 				for callback in callbacks {
-					if let Err(e) =
-						callback.read().await(key.clone(), value.clone())
-					{
-						dev_log!(
-							"config",
-							"warn: configuration watcher callback failed: {}",
-							e
-						);
-					}
+					match callback.read().await(key.clone(), value.clone()) {
+	Err(e) => {
+							dev_log!(
+								"config",
+								"warn: configuration watcher callback failed: {}",
+								e
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 		
 	},

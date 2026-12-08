@@ -101,13 +101,17 @@ impl LanguageNamespace {
 					}
 				});
 
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
+				match serde_json::to_vec(&Notification) {
+	Ok(Bytes) => {
+						let TransportClone = Arc::clone(Transport);
 
-					tokio::spawn(async move {
-						let _ = TransportClone.send_no_response(&Bytes).await;
-					});
-				}
+						tokio::spawn(async move {
+							let _ = TransportClone.send_no_response(&Bytes).await;
+						});
+				
+	},
+
+	Err(_) => {}}
 		
 	},
 

@@ -31,13 +31,17 @@ impl Window {
 	Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
 
-				if let Ok(bytes) = serde_json::to_vec(&msg) {
-					let t = Arc::clone(t);
+				match serde_json::to_vec(&msg) {
+	Ok(bytes) => {
+						let t = Arc::clone(t);
 
-					tokio::spawn(async move {
-						let _ = t.send_no_response(&bytes).await;
-					});
-				}
+						tokio::spawn(async move {
+							let _ = t.send_no_response(&bytes).await;
+						});
+				
+	},
+
+	Err(_) => {}}
 		
 	},
 
@@ -56,13 +60,17 @@ impl Window {
 	Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
 
-				if let Ok(bytes) = serde_json::to_vec(&msg) {
-					let t = Arc::clone(t);
+				match serde_json::to_vec(&msg) {
+	Ok(bytes) => {
+						let t = Arc::clone(t);
 
-					tokio::spawn(async move {
-						let _ = t.send_no_response(&bytes).await;
-					});
-				}
+						tokio::spawn(async move {
+							let _ = t.send_no_response(&bytes).await;
+						});
+				
+	},
+
+	Err(_) => {}}
 		
 	},
 
@@ -81,13 +89,17 @@ impl Window {
 	Some(t) => {
 				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
 
-				if let Ok(bytes) = serde_json::to_vec(&msg) {
-					let t = Arc::clone(t);
+				match serde_json::to_vec(&msg) {
+	Ok(bytes) => {
+						let t = Arc::clone(t);
 
-					tokio::spawn(async move {
-						let _ = t.send_no_response(&bytes).await;
-					});
-				}
+						tokio::spawn(async move {
+							let _ = t.send_no_response(&bytes).await;
+						});
+				
+	},
+
+	Err(_) => {}}
 		
 	},
 

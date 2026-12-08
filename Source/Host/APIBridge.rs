@@ -436,11 +436,16 @@ impl APIBridgeImpl {
 
 		match methods.get(method_name) {
 	Some(method_info) => {
-				if let Some(handler) = &method_info.handler {
-					handler(extension_id, arguments)
-				} else {
-					Err(anyhow::anyhow!("Method '{}' has no handler", method_name))
-				}
+				match &method_info.handler {
+	Some(handler) => {
+						handler(extension_id, arguments)
+				
+	},
+
+	None => {
+						Err(anyhow::anyhow!("Method '{}' has no handler", method_name))
+				
+	}}
 		
 	},
 
