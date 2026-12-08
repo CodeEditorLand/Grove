@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 
 use crate::{
-	Binary::{Build::RuntimeBuild::RuntimeBuild, Main::CliArgs},
+	Binary::{Build::RuntimeBuild::RuntimeBuild, Main::CliArgs::CliArgs},
 	Transport::Strategy::Transport,
 	dev_log,
 };
