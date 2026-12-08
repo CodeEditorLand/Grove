@@ -1,11 +1,11 @@
 //! Protocol configuration struct and builder.
 
 use super::{
-	DEFAULT_CONNECTION_TIMEOUT_MS,
-	DEFAULT_HEARTBEAT_INTERVAL_SEC,
-	DEFAULT_MESSAGE_BUFFER_SIZE,
-	DEFAULT_MOUNTAIN_ENDPOINT,
-	SPINE_PROTOCOL_VERSION,
+	Constants::Timeout::Const,
+	Constants::Heartbeat::Const,
+	Constants::Buffer::Const,
+	Constants::Endpoint::Const,
+	Constants::Version::Const,
 };
 
 #[derive(Debug, Clone)]
@@ -28,15 +28,15 @@ pub struct ProtocolConfig {
 impl ProtocolConfig {
 	pub fn new() -> Self {
 		Self {
-			version:SPINE_PROTOCOL_VERSION.to_string(),
+			version:Constants::Version::Const.to_string(),
 
-			mountain_endpoint:DEFAULT_MOUNTAIN_ENDPOINT.to_string(),
+			mountain_endpoint:Constants::Endpoint::Const.to_string(),
 
-			connection_timeout_ms:DEFAULT_CONNECTION_TIMEOUT_MS,
+			connection_timeout_ms:Constants::Timeout::Const,
 
-			heartbeat_interval_sec:DEFAULT_HEARTBEAT_INTERVAL_SEC,
+			heartbeat_interval_sec:Constants::Heartbeat::Const,
 
-			message_buffer_size:DEFAULT_MESSAGE_BUFFER_SIZE,
+			message_buffer_size:Constants::Buffer::Const,
 
 			enable_tls:false,
 

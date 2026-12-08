@@ -9,9 +9,9 @@ mod Test {
 	fn test_protocol_config_default() {
 		let config = ProtocolConfig::default();
 
-		assert_eq!(config.mountain_endpoint, DEFAULT_MOUNTAIN_ENDPOINT);
+		assert_eq!(config.mountain_endpoint, Constants::Endpoint::Const);
 
-		assert_eq!(config.connection_timeout_ms, DEFAULT_CONNECTION_TIMEOUT_MS);
+		assert_eq!(config.connection_timeout_ms, Constants::Timeout::Const);
 	}
 
 	#[test]

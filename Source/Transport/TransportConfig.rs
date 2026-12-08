@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use super::{DEFAULT_CONNECTION_TIMEOUT_MS, DEFAULT_REQUEST_TIMEOUT_MS};
+use super::{Constants::Timeout::Const, DEFAULT_REQUEST_TIMEOUT_MS};
 
 #[derive(Debug, Clone)]
 pub struct TransportConfig {
@@ -23,7 +23,7 @@ impl Default for TransportConfig {
 	fn default() -> Self {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
-				DEFAULT_CONNECTION_TIMEOUT_MS,
+				Constants::Timeout::Const,
 			),
 
 			RequestTimeout:Duration::from_millis(DEFAULT_REQUEST_TIMEOUT_MS),
