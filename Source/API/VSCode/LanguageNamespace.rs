@@ -21,7 +21,7 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		CompletionItemProvider::CompletionItemProvider,
-		DocumentSelector::DocumentFilter,
+		DocumentFilter::DocumentFilter,
 	},
 	Transport::Strategy::Transport,
 	dev_log,

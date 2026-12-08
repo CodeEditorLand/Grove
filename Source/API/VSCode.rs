@@ -15,6 +15,8 @@ pub mod DiagnosticCollection;
 
 pub mod Disposable;
 
+pub mod DocumentFilter;
+
 pub mod DocumentSelector;
 
 pub mod Environment;

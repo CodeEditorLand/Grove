@@ -13,7 +13,7 @@ use anyhow::{Context, Result};
 use serde_json::Value;
 use tokio::sync::RwLock;
 
-use crate::{Services::Service, dev_log};
+use crate::{Services::Service::Service, dev_log};
 
 /// Configuration scope
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

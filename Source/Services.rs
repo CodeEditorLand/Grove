@@ -1,55 +1,20 @@
-//! Services Module
+//! # Services: the services Grove runs
 //!
-//! Provides various services for Grove operation.
-//! Includes configuration service, logging service, and more.
+//! ## What this is
+//!
+//! Schema index: the service configuration, the service trait and the
+//! configuration service each live in their own file beside this one.
+//!
+//! ## What it refuses
+//!
+//! - A definition at the index: every item has its own address, so this file
+//!   cannot become a second home for any of them.
 
 pub mod ConfigurationService;
 
-// Re-exports for convenience - use module prefix to avoid E0255 conflicts
-// Note: ConfigurationService must be accessed via
-// ConfigurationService::ConfigurationServiceImpl
+pub mod Service;
 
-/// Service configuration
-#[derive(Debug, Clone)]
-pub struct ServiceConfig {
-	/// Enable service
-	pub enabled:bool,
-
-	/// Service name
-	pub name:String,
-}
-
-/// Service trait
-pub trait Service: Send + Sync {
-	/// Get service name
-	fn name(&self) -> &str;
-
-	/// Start the service
-	fn start(
-		&self,
-	) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
-
-	/// Stop the service
-	fn stop(
-		&self,
-	) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
-
-	/// Check if service is running
-	fn is_running(&self) -> impl std::future::Future<Output = bool> + Send;
-}
+pub mod ServiceConfig;
 
 #[cfg(test)]
-mod Test {
-
-	use super::*;
-
-	#[test]
-	fn test_service_config() {
-		let config =
-			ServiceConfig { enabled:true, name:"test-service".to_string() };
-
-		assert_eq!(config.name, "test-service");
-
-		assert!(config.enabled);
-	}
-}
+mod Tests;

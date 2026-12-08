@@ -1,29 +1,17 @@
-//! # VSCode::DocumentSelector: which documents a feature applies to
+//! # VSCode::DocumentSelector: a collection of document filters
 //!
 //! ## What this is
 //!
-//! The filter a language feature declares - language, scheme, glob pattern -
-//! and the selector type that collects several of them.
+//! The selector type a feature declares: a list of filters, any of which may
+//! match. An empty list therefore selects nothing, and an empty filter selects
+//! everything.
 //!
 //! ## What it refuses
 //!
-//! - An accidental match: every field is optional, so an empty filter matches
-//!   everything by construction rather than by omission.
+//! - A selector that cannot be empty: the alias is a plain `Vec`, so "select
+//!   nothing" is expressed as an empty list rather than as a missing value.
 
-use serde::{Deserialize, Serialize};
-
-/// Document filter
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DocumentFilter {
-	/// A language id, like `typescript`
-	pub language:Option<String>,
-
-	/// A URI scheme, like `file` or `untitled`
-	pub scheme:Option<String>,
-
-	/// A glob pattern, like `*.{ts,js}`
-	pub pattern:Option<String>,
-}
+use crate::API::VSCode::DocumentFilter::DocumentFilter;
 
 /// Document selector type
 pub type DocumentSelector = Vec<DocumentFilter>;
