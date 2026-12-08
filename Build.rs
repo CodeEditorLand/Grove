@@ -1,3 +1,6 @@
+//! Implementation detail: `compile_protos` and `configure_wasm_build` are read
+//! by `main` alone, so they live here rather than at their own addresses.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

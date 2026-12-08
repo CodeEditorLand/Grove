@@ -5,7 +5,7 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		CompletionItemProvider::CompletionItemProvider,
-		DocumentFilter,
+		DocumentSelector::DocumentFilter,
 	},
 	Transport::Strategy::Transport,
 	dev_log,

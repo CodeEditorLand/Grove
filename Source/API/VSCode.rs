@@ -39,17 +39,3 @@ pub mod WorkspaceConfiguration;
 mod Tests;
 
 // Re-exports for convenience
-pub use CommandNamespace::*;
-pub use CompletionItemProvider::*;
-pub use DiagnosticCollection::*;
-pub use Disposable::*;
-pub use DocumentSelector::*;
-pub use Environment::*;
-pub use ExtensionNamespace::*;
-pub use LanguageNamespace::*;
-pub use OutputChannel::*;
-pub use ProviderStore::*;
-pub use VSCodeAPI::*;
-pub use Window::*;
-pub use Workspace::*;
-pub use WorkspaceConfiguration::*;
