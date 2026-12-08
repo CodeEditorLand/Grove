@@ -1,3 +1,13 @@
+//! # VSCode::CompletionItemProvider: what an extension implements for completions
+//!
+//! ## What this is
+//!
+//! The trait an extension implements to supply completion items for a position, given the document, the position, the context and an optional cancellation token.
+//!
+//! ## What it refuses
+//!
+//! - An unshareable provider: the `Send + Sync` bound is the contract, so a provider can be called from whichever worker the host uses rather than only the thread that registered it.
+
 use serde::{Deserialize, Serialize};
 
 use crate::API::Types::{CompletionItem, Position, TextDocumentIdentifier};
