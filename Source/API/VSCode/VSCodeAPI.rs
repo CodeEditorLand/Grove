@@ -12,7 +12,33 @@
 
 use std::sync::Arc;
 
-use crate::{API::Types::*, Transport::Strategy::Transport};
+use crate::{
+	API::Types::{
+		CompletionItem::CompletionItem,
+		CompletionItemDocumentation::CompletionItemDocumentation,
+		CompletionItemDocumentationValue::CompletionItemDocumentationValue,
+		CompletionItemKind::CompletionItemKind,
+		CreateFileOptions::CreateFileOptions,
+		CreateFileParams::CreateFileParams,
+		Diagnostic::Diagnostic,
+		DiagnosticCode::DiagnosticCode,
+		DiagnosticRelatedInformation::DiagnosticRelatedInformation,
+		DiagnosticSeverity::DiagnosticSeverity,
+		DiagnosticTag::DiagnosticTag,
+		FileCreate::FileCreate,
+		Location::Location,
+		PartialResultParams::PartialResultParams,
+		Position::Position,
+		Range::Range,
+		TextDocumentIdentifier::TextDocumentIdentifier,
+		TextDocumentItem::TextDocumentItem,
+		TextEdit::TextEdit,
+		VersionedTextDocumentIdentifier::VersionedTextDocumentIdentifier,
+		WorkDoneProgressParams::WorkDoneProgressParams,
+		WorkspaceEdit::WorkspaceEdit,
+	},
+	Transport::Strategy::Transport,
+};
 use super::{
 	CommandNamespace::CommandNamespace,
 	Environment::Environment,

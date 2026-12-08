@@ -14,7 +14,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::{CompletionItem, Position, TextDocumentIdentifier};
+use crate::API::Types::{
+	CompletionItem::CompletionItem,
+	Position::Position,
+	TextDocumentIdentifier::TextDocumentIdentifier,
+};
 
 /// Completion item provider
 pub trait CompletionItemProvider: Send + Sync {

@@ -31,7 +31,7 @@ mod Test {
 
 	#[test]
 	fn test_position_operations() {
-		let pos = Position::new(5, 10);
+		let pos = Position::Position::new(5, 10);
 
 		assert_eq!(pos.line, 5);
 

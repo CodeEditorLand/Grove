@@ -14,7 +14,10 @@ use std::sync::Arc;
 
 use serde_json;
 
-use crate::{API::Types::Diagnostic, Transport::Strategy::Transport};
+use crate::{
+	API::Types::Diagnostic::Diagnostic,
+	Transport::Strategy::Transport,
+};
 
 /// Diagnostic collection
 #[derive(Debug, Clone)]
