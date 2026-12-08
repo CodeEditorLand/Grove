@@ -1,4 +1,4 @@
-//! # crate::API::VSCode::Trait::Struct: Completion context
+//! # crate::API::VSCode::Trait::CompletionContext: Completion context
 //!
 //! ## What this is
 //!
@@ -12,13 +12,13 @@
 use serde::{Deserialize, Serialize};
 
 use crate::API::VSCode::Trait::{
-	CompletionItemProvider::Trait,
-	CompletionTriggerKind::Enum,
+	CompletionItemProvider::CompletionItemProvider,
+	CompletionTriggerKind::CompletionTriggerKind,
 };
 
 /// Completion context
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CompletionContext {
 	/// How the completion was triggered
 	#[serde(rename = "triggerKind")]
 	pub trigger_kind:CompletionTriggerKind,

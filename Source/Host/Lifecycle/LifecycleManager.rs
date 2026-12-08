@@ -16,9 +16,9 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::Lifecycle::{
-		LifecycleEvent::Enum,
-		LifecycleEventRecord::Struct,
-		LifecycleState::Enum,
+		LifecycleEvent::LifecycleEvent,
+		LifecycleEventRecord::LifecycleEventRecord,
+		LifecycleState::LifecycleState,
 	},
 	dev_log,
 };

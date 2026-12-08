@@ -12,8 +12,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::API::Types::{
-	CompletionItemDocumentation::Enum,
-	CompletionItemKind::Enum,
+	CompletionItemDocumentation::CompletionItemDocumentation,
+	CompletionItemKind::CompletionItemKind,
 };
 
 /// Completion item

@@ -12,7 +12,7 @@
 use anyhow::Error;
 
 #[derive(Debug)]
-pub struct Struct {
+pub struct Failure {
 	/// The extension that failed
 	pub extension_id:String,
 

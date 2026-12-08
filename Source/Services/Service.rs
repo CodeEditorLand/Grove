@@ -1,4 +1,4 @@
-//! # Services::Trait: what a service must provide
+//! # Services::Service: what a service must provide
 //!
 //! ## What this is
 //!
@@ -13,8 +13,8 @@
 //! - A non-shareable service: the `Send + Sync` bound is the contract, so a
 //!   service can be held across the runtime's threads.
 
-/// Trait trait
-pub trait Trait: Send + Sync {
+/// Service trait
+pub trait Service: Send + Sync {
 	/// Get service name
 	fn name(&self) -> &str;
 

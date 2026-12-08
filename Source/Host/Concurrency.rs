@@ -17,4 +17,4 @@
 //!   enforces it.
 
 /// Upper bound on guest activations that may run at the same time
-pub const Const:usize = 100;
+pub const Concurrency:usize = 100;

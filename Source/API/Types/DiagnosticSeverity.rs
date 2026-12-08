@@ -1,4 +1,4 @@
-//! # Types::Enum: The severity of a diagnostic
+//! # Types::DiagnosticSeverity: The severity of a diagnostic
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// The severity of a diagnostic
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum DiagnosticSeverity {
 	/// Not an error, but something to be aware of
 	Hint = 3,
 

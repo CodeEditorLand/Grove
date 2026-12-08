@@ -17,7 +17,7 @@ use std::sync::{
 };
 
 use crate::dev_log;
-use super::{Disposable::Disposable, DocumentSelector::Type};
+use super::{Disposable::Disposable, DocumentSelector::DocumentSelector};
 
 /// Tracks all active language provider registrations with their handles.
 ///

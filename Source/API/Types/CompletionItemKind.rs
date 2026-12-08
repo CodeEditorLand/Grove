@@ -1,4 +1,4 @@
-//! # Types::Enum: Completion item kind
+//! # Types::CompletionItemKind: Completion item kind
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Completion item kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum CompletionItemKind {
 	/// Text completion
 	Text = 1,
 
@@ -50,8 +50,8 @@ pub enum Enum {
 	/// Value completion
 	Value = 12,
 
-	/// Enum completion
-	Enum = 13,
+	/// CompletionItemKind completion
+	CompletionItemKind = 13,
 
 	/// Keyword completion
 	Keyword = 14,
@@ -71,7 +71,7 @@ pub enum Enum {
 	/// Folder completion
 	Folder = 19,
 
-	/// Enum member completion
+	/// CompletionItemKind member completion
 	EnumMember = 20,
 
 	/// Constant completion

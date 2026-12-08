@@ -17,20 +17,20 @@
 //! - A dropped failure: `failed` is part of the report, so a batch that
 //!   half-failed cannot be read as a clean one.
 
-use crate::Host::Activation::Result::Struct;
+use crate::Host::Activation::Result::ActivationReport as Result;
 
 pub mod Failure;
 
 #[derive(Debug, Default)]
-pub struct Struct {
+pub struct ActivationReport {
 	/// Extensions that activated, in the order they were attempted
 	pub activated:Vec<ActivationResult>,
 
 	/// Extensions that did not activate, in the order they were attempted
-	pub failed:Vec<Failure::Struct>,
+	pub failed:Vec<Failure::ActivationReport>,
 }
 
-impl Struct {
+impl ActivationReport {
 	/// An empty report
 	pub fn New() -> Self { Self::default() }
 

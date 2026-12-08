@@ -1,4 +1,4 @@
-//! # crate::Host::Lifecycle::Enum: Lifecycle state for extensions
+//! # crate::Host::Lifecycle::LifecycleState: Lifecycle state for extensions
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Lifecycle state for extensions
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum LifecycleState {
 	/// Extension has been created but not initialized
 	Created,
 

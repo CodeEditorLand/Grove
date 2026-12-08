@@ -1,4 +1,4 @@
-//! # Types::Struct: Completion item documentation value object
+//! # Types::CompletionItemDocumentationValue: Completion item documentation value object
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Completion item documentation value object
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CompletionItemDocumentationValue {
 	/// The kind of documentation
 	pub kind:String,
 

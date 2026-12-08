@@ -1,4 +1,4 @@
-//! # Types::Enum: Completion item documentation
+//! # Types::CompletionItemDocumentation: Completion item documentation
 //!
 //! ## What this is
 //!
@@ -16,7 +16,7 @@ use crate::API::Types::Struct::Struct;
 /// Completion item documentation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum Enum {
+pub enum CompletionItemDocumentation {
 	/// Markdown string
 	String(String),
 

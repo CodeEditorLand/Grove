@@ -1,4 +1,4 @@
-//! # VSCode::Struct: the filter a language feature declares
+//! # VSCode::DocumentFilter: the filter a language feature declares
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Document filter
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DocumentFilter {
 	/// A language id, like `typescript`
 	pub language:Option<String>,
 

@@ -1,4 +1,4 @@
-//! # VSCode::Type: a collection of document filters
+//! # VSCode::DocumentSelector: a collection of document filters
 //!
 //! ## What this is
 //!
@@ -14,4 +14,4 @@
 use crate::API::VSCode::Struct::Struct;
 
 /// Document selector type
-pub type Type = Vec<DocumentFilter>;
+pub type DocumentSelector = Vec<DocumentFilter>;

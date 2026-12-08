@@ -1,4 +1,4 @@
-//! # Types::Struct: Options when creating a file
+//! # Types::CreateFileOptions: Options when creating a file
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Options when creating a file
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CreateFileOptions {
 	/// Overwrite existing file
 	#[serde(rename = "overwrite")]
 	pub overwrite:Option<bool>,

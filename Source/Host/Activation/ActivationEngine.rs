@@ -13,7 +13,7 @@ use crate::{
 			ActivationEvent,
 			ActivationHandler,
 			ActivationRecord,
-			Result::Struct,
+			Result::Result,
 			WildMatch,
 		},
 		Config::HostConfig,
@@ -53,7 +53,7 @@ pub struct ActivationEngine {
 		Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
 
 	/// Activation history
-	activation_history:Arc<RwLock<Vec<ActivationRecord::Struct>>>,
+	activation_history:Arc<RwLock<Vec<ActivationRecord::ActivationRecord>>>,
 }
 
 impl ActivationEngine {
@@ -246,7 +246,7 @@ impl ActivationEngine {
 
 		error:Option<String>,
 	) -> u64 {
-		let record = ActivationRecord::Struct {
+		let record = ActivationRecord::ActivationRecord {
 			extension_id:extension_id.to_string(),
 
 			events:events.to_vec(),
@@ -552,7 +552,7 @@ impl ActivationEngine {
 	/// Get activation history
 	pub async fn get_activation_history(
 		&self,
-	) -> Vec<ActivationRecord::Struct> {
+	) -> Vec<ActivationRecord::ActivationRecord> {
 		self.activation_history.read().await.clone()
 	}
 
@@ -561,7 +561,7 @@ impl ActivationEngine {
 		&self,
 
 		extension_id:&str,
-	) -> Vec<ActivationRecord::Struct> {
+	) -> Vec<ActivationRecord::ActivationRecord> {
 		self.activation_history
 			.read()
 			.await

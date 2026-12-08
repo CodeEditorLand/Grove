@@ -1,4 +1,4 @@
-//! # Types::Enum: Diagnostic tags
+//! # Types::DiagnosticTag: Diagnostic tags
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use crate::API::Types::Diagnostic::Diagnostic;
 
 /// Diagnostic tags
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum DiagnosticTag {
 	/// Unused or unnecessary code
 	Unnecessary = 1,
 

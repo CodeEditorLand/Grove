@@ -1,4 +1,4 @@
-//! # crate::Host::Lifecycle::Struct: Record of a lifecycle event
+//! # crate::Host::Lifecycle::LifecycleEventRecord: Record of a lifecycle event
 //!
 //! ## What this is
 //!
@@ -12,13 +12,13 @@
 use serde::{Deserialize, Serialize};
 
 use crate::Host::Lifecycle::{
-	LifecycleEvent::Enum,
-	LifecycleState::Enum,
+	LifecycleEvent::LifecycleEvent,
+	LifecycleState::LifecycleState,
 };
 
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct LifecycleEventRecord {
 	/// Extension ID
 	pub extension_id:String,
 

@@ -1,4 +1,4 @@
-//! # VSCode::Struct: one extension as the API presents it
+//! # VSCode::Extension: one extension as the API presents it
 //!
 //! ## What this is
 //!
@@ -15,9 +15,9 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Struct representation
+/// Extension representation
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct Extension {
 	/// The canonical extension identifier in the form of `publisher.name`
 	pub id:String,
 

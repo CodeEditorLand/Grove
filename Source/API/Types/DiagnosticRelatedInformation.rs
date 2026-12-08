@@ -1,4 +1,4 @@
-//! # Types::Struct: Related diagnostic information
+//! # Types::DiagnosticRelatedInformation: Related diagnostic information
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use crate::API::Types::Location::Location;
 
 /// Related diagnostic information
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DiagnosticRelatedInformation {
 	/// The location of this related diagnostic information
 	pub location:Location,
 

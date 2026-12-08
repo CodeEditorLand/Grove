@@ -1,4 +1,4 @@
-//! # crate::API::VSCode::Trait::Trait: Completion item provider
+//! # crate::API::VSCode::CompletionItemProvider::CompletionItemProvider: Completion item provider
 //!
 //! ## What this is
 //!
@@ -15,11 +15,11 @@ use crate::API::{
 		Position::Position,
 		TextDocumentIdentifier::TextDocumentIdentifier,
 	},
-	VSCode::Trait::Struct::Struct,
+	VSCode::CompletionItemProvider::Struct::Struct,
 };
 
 /// Completion item provider
-pub trait Trait: Send + Sync {
+pub trait CompletionItemProvider: Send + Sync {
 	/// Provide completion items at the given position
 	///
 	/// # Arguments
