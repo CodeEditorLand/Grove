@@ -1,11 +1,11 @@
 //! Protocol configuration struct and builder.
 
-use super::{
-	Constants::Timeout::Const,
-	Constants::Heartbeat::Const,
-	Constants::Buffer::Const,
-	Constants::Endpoint::Const,
-	Constants::Version::Const,
+use super::Constants::{
+	Buffer::Const,
+	Endpoint::Const,
+	Heartbeat::Const,
+	Timeout::Const,
+	Version::Const,
 };
 
 #[derive(Debug, Clone)]

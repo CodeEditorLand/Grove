@@ -345,7 +345,7 @@ impl HostBridgeImpl {
 		})?;
 
 		match func.callback {
-	Some(callback) => {
+			Some(callback) => {
 				// Synchronous call
 				let result = callback(args).map_err(|e| {
 					BridgeError::HostFunctionError(format!(
@@ -354,43 +354,46 @@ impl HostBridgeImpl {
 					))
 				})?;
 
-				dev_log!("wasm", "Host function call completed: {}", function_name);
-
-				Ok(result)
-		
-	},
-
-	_ => match func.async_callback {
-	Some(async_callback) => {
-				// Async call
-				let future = async_callback(args);
-
-				let result = future.await.map_err(|e| {
-					BridgeError::HostFunctionError(format!(
-						"{}: {}",
-						function_name, e
-					))
-				})?;
-
 				dev_log!(
 					"wasm",
-					"Async host function call completed: {}",
+					"Host function call completed: {}",
 					function_name
 				);
 
 				Ok(result)
-		
-	},
+			},
 
-	_ => {
-				Err(BridgeError::FunctionNotFound(format!(
-					"No callback for function: {}",
-					function_name
-				)))
-		
-	}
-}
-}
+			_ => {
+				match func.async_callback {
+					Some(async_callback) => {
+						// Async call
+						let future = async_callback(args);
+
+						let result = future.await.map_err(|e| {
+							BridgeError::HostFunctionError(format!(
+								"{}: {}",
+								function_name, e
+							))
+						})?;
+
+						dev_log!(
+							"wasm",
+							"Async host function call completed: {}",
+							function_name
+						);
+
+						Ok(result)
+					},
+
+					_ => {
+						Err(BridgeError::FunctionNotFound(format!(
+							"No callback for function: {}",
+							function_name
+						)))
+					},
+				}
+			},
+		}
 	}
 
 	/// Send a message to WASM
@@ -494,23 +497,18 @@ pub fn marshal_args(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 			match value {
 				serde_json::Value::Number(n) => {
 					match n.as_i64() {
-	Some(i) => {
-							Ok(wasmtime::Val::I32(i as i32))
-					
-	},
+						Some(i) => Ok(wasmtime::Val::I32(i as i32)),
 
-	_ => match n.as_f64() {
-	Some(f) => {
-							Ok(wasmtime::Val::F64(f.to_bits()))
-					
-	},
+						_ => {
+							match n.as_f64() {
+								Some(f) => Ok(wasmtime::Val::F64(f.to_bits())),
 
-	_ => {
-							Err(anyhow::anyhow!("Invalid number value"))
-					
-	}
-}
-}
+								_ => {
+									Err(anyhow::anyhow!("Invalid number value"))
+								},
+							}
+						},
+					}
 				},
 				_ => Err(anyhow::anyhow!("Unsupported argument type")),
 			}

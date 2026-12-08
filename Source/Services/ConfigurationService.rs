@@ -204,7 +204,7 @@ impl ConfigurationServiceImpl {
 		scope:ConfigurationScope,
 	) -> Result<()> {
 		match value {
-	Value::Object(object) => {
+			Value::Object(object) => {
 				let mut config = self.config.write().await;
 
 				let now = std::time::SystemTime::now()
@@ -215,13 +215,17 @@ impl ConfigurationServiceImpl {
 				for (key, val) in object {
 					config.insert(
 						key,
-						ConfigurationValue { value:val, scope, modified_at:now },
+						ConfigurationValue {
+							value:val,
+							scope,
+							modified_at:now,
+						},
 					);
 				}
-		
-	},
+			},
 
-	_ => {}}
+			_ => {},
+		}
 
 		Ok(())
 	}

@@ -22,9 +22,7 @@ pub struct TransportConfig {
 impl Default for TransportConfig {
 	fn default() -> Self {
 		Self {
-			ConnectionTimeout:Duration::from_millis(
-				Constants::Timeout::Const,
-			),
+			ConnectionTimeout:Duration::from_millis(Constants::Timeout::Const),
 
 			RequestTimeout:Duration::from_millis(DEFAULT_REQUEST_TIMEOUT_MS),
 
