@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Covers parsing and formatting of activation events, the default activation context, and wildcard matching.
+//! Covers parsing and formatting of activation events, the default activation
+//! context, and wildcard matching.
 //!
 //! ## What it refuses
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it compiles only under test and never enters the binary.
+//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
+//!   compiles only under test and never enters the binary.
 
 #[cfg(test)]
 mod Test {
