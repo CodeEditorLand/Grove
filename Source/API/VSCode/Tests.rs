@@ -1,3 +1,13 @@
+//! # VSCode::Tests: the API surface tests
+//!
+//! ## What this is
+//!
+//! Covers construction of the `vscode` API and the behaviour of positions, output channels and disposables.
+//!
+//! ## What it refuses
+//!
+//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it compiles only under test and never enters the binary.
+
 #[cfg(test)]
 mod Test {
 
