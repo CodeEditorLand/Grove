@@ -1,3 +1,13 @@
+//! # VSCode::Workspace: the `vscode.workspace` surface
+//!
+//! ## What this is
+//!
+//! Workspace configuration reads and writes, forwarded to Mountain over the same optional transport as `Window`.
+//!
+//! ## What it refuses
+//!
+//! - A cached configuration: every read goes through the transport to Mountain, so the extension sees the value the editor holds rather than a copy that could drift.
+
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
