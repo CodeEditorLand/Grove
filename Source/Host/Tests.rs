@@ -10,7 +10,7 @@
 //! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
 //!   only under test and never enters the binary.
 
-use crate::Host::{Activation::Result::ActivationResult, Config::HostConfig};
+use crate::Host::{Activation::Result::Struct, Config::HostConfig};
 
 #[test]
 fn test_host_config_default() {

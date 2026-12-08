@@ -1,4 +1,4 @@
-//! # Types::CompletionItemKind: Completion item kind
+//! # Types::Enum: Completion item kind
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Completion item kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum CompletionItemKind {
+pub enum Enum {
 	/// Text completion
 	Text = 1,
 

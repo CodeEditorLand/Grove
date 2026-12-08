@@ -1,4 +1,4 @@
-//! # crate::API::VSCode::CompletionItemProvider::CompletionTriggerKind: Completion trigger kind
+//! # crate::API::VSCode::Trait::Enum: Completion trigger kind
 //!
 //! ## What this is
 //!
@@ -11,11 +11,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider::CompletionItemProvider;
+use crate::API::VSCode::Trait::Trait::Trait;
 
 /// Completion trigger kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum CompletionTriggerKind {
+pub enum Enum {
 	/// Completion was triggered by typing an identifier
 	#[serde(rename = "Invoke")]
 	Invoke = 0,

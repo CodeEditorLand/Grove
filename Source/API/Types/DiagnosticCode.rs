@@ -1,4 +1,4 @@
-//! # Types::DiagnosticCode: Diagnostic code
+//! # Types::Enum: Diagnostic code
 //!
 //! ## What this is
 //!
@@ -16,7 +16,7 @@ use crate::API::Types::Diagnostic::Diagnostic;
 /// Diagnostic code
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum DiagnosticCode {
+pub enum Enum {
 	/// Numeric code
 	Number(i64),
 

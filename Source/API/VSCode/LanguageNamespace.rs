@@ -20,8 +20,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CompletionItemProvider::CompletionItemProvider::CompletionItemProvider,
-		DocumentFilter::DocumentFilter,
+		CompletionItemProvider::Trait::Trait,
+		DocumentFilter::Struct,
 	},
 	Transport::Strategy::Transport,
 	dev_log,
@@ -29,7 +29,7 @@ use crate::{
 use super::{
 	DiagnosticCollection::DiagnosticCollection,
 	Disposable::Disposable,
-	DocumentSelector::DocumentSelector,
+	DocumentSelector::Type,
 	ProviderStore::ProviderStore,
 };
 

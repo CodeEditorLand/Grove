@@ -12,10 +12,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::API::Types::{
-	DiagnosticCode::DiagnosticCode,
-	DiagnosticRelatedInformation::DiagnosticRelatedInformation,
-	DiagnosticSeverity::DiagnosticSeverity,
-	DiagnosticTag::DiagnosticTag,
+	DiagnosticCode::Enum,
+	DiagnosticRelatedInformation::Struct,
+	DiagnosticSeverity::Enum,
+	DiagnosticTag::Enum,
 	Range::Range,
 };
 

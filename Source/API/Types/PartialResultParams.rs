@@ -1,4 +1,4 @@
-//! # Types::PartialResultParams: Partial result token
+//! # Types::Struct: Partial result token
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Partial result token
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PartialResultParams {
+pub struct Struct {
 	/// An optional token that a server can use to report partial results
 	#[serde(rename = "partialResultToken")]
 	pub partial_result_token:Option<String>,

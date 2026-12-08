@@ -9,7 +9,7 @@
 //! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
 //!   only under test and never enters the binary.
 
-use crate::Services::ServiceConfig::ServiceConfig;
+use crate::Services::Struct::Struct;
 
 #[test]
 fn test_service_config() {

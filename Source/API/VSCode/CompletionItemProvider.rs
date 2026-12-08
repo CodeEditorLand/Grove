@@ -1,4 +1,4 @@
-//! # crate::API::VSCode::CompletionItemProvider: schema index
+//! # crate::API::VSCode::Trait: schema index
 //!
 //! ## What this is
 //!

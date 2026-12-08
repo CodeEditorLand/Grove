@@ -14,7 +14,7 @@ use crate::{
 		Activation,
 		Activation::{
 			ActivationReport::{self, Failure},
-			Result::ActivationResult,
+			Result::Struct,
 		},
 		Config::HostConfig,
 		ExtensionManager::ExtensionManagerImpl,

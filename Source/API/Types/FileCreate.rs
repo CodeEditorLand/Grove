@@ -1,4 +1,4 @@
-//! # Types::FileCreate: Information to create a file.
+//! # Types::Struct: Information to create a file.
 //!
 //! ## What this is
 //!
@@ -11,11 +11,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::CreateFileOptions::CreateFileOptions;
+use crate::API::Types::Struct::Struct;
 
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FileCreate {
+pub struct Struct {
 	/// A file or folder uri
 	pub uri:String,
 

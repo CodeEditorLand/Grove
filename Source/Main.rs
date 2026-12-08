@@ -176,7 +176,7 @@ async fn main() -> Result<()> {
 			.await
 		},
 
-		Mode::Service { mountain_address, service_name, auto_reconnect } => {
+		Mode::Trait { mountain_address, service_name, auto_reconnect } => {
 			run_service(mountain_address, service_name, auto_reconnect).await
 		},
 

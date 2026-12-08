@@ -1,4 +1,4 @@
-//! # Services::ServiceConfig: how a service is configured
+//! # Services::Struct: how a service is configured
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 
 /// Service configuration
 #[derive(Debug, Clone)]
-pub struct ServiceConfig {
+pub struct Struct {
 	/// Enable service
 	pub enabled:bool,
 
