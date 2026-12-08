@@ -203,21 +203,25 @@ impl ConfigurationServiceImpl {
 
 		scope:ConfigurationScope,
 	) -> Result<()> {
-		if let Value::Object(object) = value {
-			let mut config = self.config.write().await;
+		match value {
+	Value::Object(object) => {
+				let mut config = self.config.write().await;
 
-			let now = std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0);
+				let now = std::time::SystemTime::now()
+					.duration_since(std::time::UNIX_EPOCH)
+					.map(|d| d.as_secs())
+					.unwrap_or(0);
 
-			for (key, val) in object {
-				config.insert(
-					key,
-					ConfigurationValue { value:val, scope, modified_at:now },
-				);
-			}
-		}
+				for (key, val) in object {
+					config.insert(
+						key,
+						ConfigurationValue { value:val, scope, modified_at:now },
+					);
+				}
+		
+	},
+
+	_ => {}}
 
 		Ok(())
 	}
