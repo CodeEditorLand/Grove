@@ -100,7 +100,7 @@ impl Default for WASMStats {
 /// # Example
 ///
 /// ```rust,no_run
-/// use grove::WASM;
+/// use Grove::WASM;
 ///
 /// # async fn example() -> anyhow::Result<()> {
 /// let runtime = WASM::init_wasm_runtime().await?;

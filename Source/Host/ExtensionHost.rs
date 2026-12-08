@@ -100,11 +100,12 @@ impl ExtensionHostImpl {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// use grove::{ExtensionHost, Transport};
+	/// use Grove::Host::ExtensionHost::ExtensionHostImpl;
+	/// use Grove::Transport::Strategy::Transport;
 	///
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let transport = Transport::default();
-	/// let host = ExtensionHost::new(transport).await?;
+	/// let host = ExtensionHostImpl::new(transport).await?;
 	/// # Ok(())
 	/// # }
 	/// ```
