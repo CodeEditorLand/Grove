@@ -10,7 +10,7 @@
 //!   list and `get_extension` returns `None`, so the namespace never pretends
 //!   to know what is installed.
 
-use crate::API::VSCode::Extension::Extension;
+use crate::API::VSCode::Extension::Struct as Extension;
 
 /// Extensions namespace
 #[derive(Debug, Clone)]

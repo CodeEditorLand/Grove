@@ -313,7 +313,7 @@ impl ExtensionHostImpl {
 						reason
 					);
 
-					report.failed.push(ActivationReport::Failure::Failure {
+					report.failed.push(ActivationReport::Failure::Struct {
 						extension_id,
 						error:anyhow::anyhow!(reason),
 					});
@@ -327,7 +327,7 @@ impl ExtensionHostImpl {
 						error
 					);
 
-					report.failed.push(ActivationReport::Failure::Failure {
+					report.failed.push(ActivationReport::Failure::Struct {
 						extension_id,
 						error,
 					});

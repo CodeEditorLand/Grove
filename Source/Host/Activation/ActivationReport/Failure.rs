@@ -1,4 +1,4 @@
-//! # ActivationReport::Failure: one extension that did not activate
+//! # ActivationReport::Struct: one extension that did not activate
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 use anyhow::Error;
 
 #[derive(Debug)]
-pub struct Failure {
+pub struct Struct {
 	/// The extension that failed
 	pub extension_id:String,
 

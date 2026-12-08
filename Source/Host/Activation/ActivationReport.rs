@@ -27,7 +27,7 @@ pub struct ActivationReport {
 	pub activated:Vec<ActivationResult>,
 
 	/// Extensions that did not activate, in the order they were attempted
-	pub failed:Vec<Failure::Failure>,
+	pub failed:Vec<Failure::Struct>,
 }
 
 impl ActivationReport {

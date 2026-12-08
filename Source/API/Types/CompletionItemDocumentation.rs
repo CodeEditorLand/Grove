@@ -1,4 +1,4 @@
-//! # Types::CompletionItemDocumentation: Completion item documentation
+//! # Types::Enum: Completion item documentation
 //!
 //! ## What this is
 //!
@@ -11,12 +11,12 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::CompletionItemDocumentationValue::CompletionItemDocumentationValue;
+use crate::API::Types::CompletionItemDocumentationValue::Struct as CompletionItemDocumentationValue;
 
 /// Completion item documentation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum CompletionItemDocumentation {
+pub enum Enum {
 	/// Markdown string
 	String(String),
 

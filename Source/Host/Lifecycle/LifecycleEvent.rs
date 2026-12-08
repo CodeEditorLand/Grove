@@ -1,4 +1,4 @@
-//! # crate::Host::Lifecycle::LifecycleEvent: Lifecycle event types
+//! # crate::Host::Lifecycle::Enum: Lifecycle event types
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Lifecycle event types
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum LifecycleEvent {
+pub enum Enum {
 	/// Extension is being initialized
 	Initialize,
 

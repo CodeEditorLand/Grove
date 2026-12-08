@@ -53,7 +53,7 @@ pub struct ActivationEngine {
 		Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
 
 	/// Activation history
-	activation_history:Arc<RwLock<Vec<ActivationRecord::ActivationRecord>>>,
+	activation_history:Arc<RwLock<Vec<ActivationRecord::Struct>>>,
 }
 
 impl ActivationEngine {
@@ -246,7 +246,7 @@ impl ActivationEngine {
 
 		error:Option<String>,
 	) -> u64 {
-		let record = ActivationRecord::ActivationRecord {
+		let record = ActivationRecord::Struct {
 			extension_id:extension_id.to_string(),
 
 			events:events.to_vec(),
@@ -552,7 +552,7 @@ impl ActivationEngine {
 	/// Get activation history
 	pub async fn get_activation_history(
 		&self,
-	) -> Vec<ActivationRecord::ActivationRecord> {
+	) -> Vec<ActivationRecord::Struct> {
 		self.activation_history.read().await.clone()
 	}
 
@@ -561,7 +561,7 @@ impl ActivationEngine {
 		&self,
 
 		extension_id:&str,
-	) -> Vec<ActivationRecord::ActivationRecord> {
+	) -> Vec<ActivationRecord::Struct> {
 		self.activation_history
 			.read()
 			.await
