@@ -15,7 +15,7 @@ use crate::API::{
 		Position::Position,
 		TextDocumentIdentifier::TextDocumentIdentifier,
 	},
-	VSCode::CompletionItemProvider::Struct::Struct,
+	VSCode::CompletionItemProvider::CompletionContext::CompletionContext,
 };
 
 /// Completion item provider

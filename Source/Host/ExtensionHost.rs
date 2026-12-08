@@ -14,7 +14,7 @@ use crate::{
 		Activation,
 		Activation::{
 			ActivationReport::{self, Failure},
-			Result::Result,
+			Result::ActivationResult,
 		},
 		Config::HostConfig,
 		ExtensionManager::ExtensionManagerImpl,
@@ -288,7 +288,9 @@ impl ExtensionHostImpl {
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn activate_all(&self) -> Result<ActivationReport::ActivationReport> {
+	pub async fn activate_all(
+		&self,
+	) -> Result<ActivationReport::ActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.list_extensions().await;

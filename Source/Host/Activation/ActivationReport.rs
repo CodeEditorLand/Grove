@@ -17,7 +17,7 @@
 //! - A dropped failure: `failed` is part of the report, so a batch that
 //!   half-failed cannot be read as a clean one.
 
-use crate::Host::Activation::Result::ActivationReport as Result;
+use crate::Host::Activation::Result::ActivationResult;
 
 pub mod Failure;
 
@@ -27,7 +27,7 @@ pub struct ActivationReport {
 	pub activated:Vec<ActivationResult>,
 
 	/// Extensions that did not activate, in the order they were attempted
-	pub failed:Vec<Failure::ActivationReport>,
+	pub failed:Vec<Failure::Failure>,
 }
 
 impl ActivationReport {

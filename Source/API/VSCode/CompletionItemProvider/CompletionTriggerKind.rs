@@ -11,7 +11,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::VSCode::Trait::Trait::Trait;
+use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider;
 
 /// Completion trigger kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

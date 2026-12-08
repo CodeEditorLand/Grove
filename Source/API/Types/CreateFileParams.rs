@@ -11,6 +11,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::API::Types::FileCreate::FileCreate;
 
 /// The parameters sent in notifications/requests for user-initiated creation of
 /// files

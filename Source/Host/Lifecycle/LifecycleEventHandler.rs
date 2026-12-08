@@ -11,7 +11,7 @@
 
 use anyhow::Result;
 
-use crate::Host::Lifecycle::LifecycleEvent::LifecycleEvent::Enum;
+use crate::Host::Lifecycle::LifecycleEvent::LifecycleEvent;
 
 /// Lifecycle event handler callback
 type LifecycleEventHandler = fn(&str, LifecycleEvent) -> Result<()>;

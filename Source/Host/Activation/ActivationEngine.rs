@@ -13,7 +13,7 @@ use crate::{
 			ActivationEvent,
 			ActivationHandler,
 			ActivationRecord,
-			Result::Result,
+			Result::ActivationResult,
 			WildMatch,
 		},
 		Config::HostConfig,

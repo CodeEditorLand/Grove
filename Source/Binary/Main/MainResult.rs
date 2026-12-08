@@ -1,4 +1,4 @@
-//! # Main::MainResult: the binary's result type
+//! # Main::Type: the binary's result type
 //!
 //! ## What this is
 //!
@@ -10,4 +10,4 @@
 //!   report success while carrying an error it never printed.
 
 /// Main entry result
-pub type MainResult<T> = anyhow::Result<T>;
+pub type Type<T> = anyhow::Result<T>;

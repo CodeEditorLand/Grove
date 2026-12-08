@@ -11,7 +11,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::VSCode::Trait::{
+use crate::API::VSCode::CompletionItemProvider::{
 	CompletionItemProvider::CompletionItemProvider,
 	CompletionTriggerKind::CompletionTriggerKind,
 };
