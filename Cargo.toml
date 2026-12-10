@@ -23,16 +23,16 @@ path = "Source/Main.rs"
 [dependencies]
 Common = { workspace = true }
 tokio = { workspace = true }
-tokio-util = { version = "0.7.20", features = ["codec"] }
-wasmtime = { version = "45.0.3", features = [
+tokio-util = { workspace = true, features = ["codec"] }
+wasmtime = { workspace = true, features = [
 	"async",
 	"component-model",
 	"runtime",
 	"cranelift",
 ], optional = true }
-wasmtime-wasi = { version = "45.0.3", optional = true }
-wasmparser = { version = "0.264.0", optional = true }
-tonic = { version = "0.14.9", optional = true }
+wasmtime-wasi = { workspace = true, optional = true }
+wasmparser = { workspace = true, optional = true }
+tonic = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 anyhow = { workspace = true }
@@ -46,17 +46,17 @@ semver = "1.0.28"
 chrono = { workspace = true }
 uuid = { workspace = true, features = ["v4", "serde"] }
 shellexpand = "3.1.2"
-reqwest = { version = "0.13.5", features = ["json"], optional = true }
+reqwest = { workspace = true, features = ["json"], optional = true }
 base64 = { workspace = true }
-metrics-exporter-prometheus = { version = "0.18.3", optional = true }
+metrics-exporter-prometheus = { workspace = true, optional = true }
 opentelemetry = { workspace = true, default-features = false, features = [
 	"trace",
 ], optional = true }
-opentelemetry-otlp = { version = "0.32.0", features = [
+opentelemetry-otlp = { workspace = true, features = [
 	"grpc-tonic",
 ], optional = true }
-opentelemetry-semantic-conventions = { version = "0.32.1", optional = true }
-tracing-opentelemetry = { version = "0.33.0", optional = true }
+opentelemetry-semantic-conventions = { workspace = true, optional = true }
+tracing-opentelemetry = { workspace = true, optional = true }
 Mist = { workspace = true, optional = true }
 
 [build-dependencies]
@@ -67,7 +67,7 @@ Mist = { workspace = true, optional = true }
 # so tonic / prost / tonic-prost stay in lockstep.
 tonic-prost-build = "0.14.9"
 anyhow = { workspace = true }
-vergen = { version = "9.1.0", features = ["build", "cargo", "rustc"] }
+vergen = { workspace = true, features = ["build", "cargo", "rustc"] }
 
 [features]
 default = ["grpc", "wasm"]
