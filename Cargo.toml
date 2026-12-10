@@ -33,16 +33,12 @@ wasmtime = { version = "45.0.3", features = [
 ], optional = true }
 wasmtime-wasi = { version = "45.0.3", optional = true }
 wasmparser = { version = "0.264.0", optional = true }
-prost = { version = "0.14.6", optional = true }
 tonic = { version = "0.14.9", optional = true }
-tonic-build = "0.14.9"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-serde_bytes = "0.11.19"
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
-tracing-subscriber = { workspace = true, features = ["env-filter", "json"] }
 clap = { workspace = true, features = ["derive"] }
 bytes = { workspace = true, features = ["serde"] }
 futures = { workspace = true }
@@ -53,7 +49,6 @@ uuid = { workspace = true, features = ["v4", "serde"] }
 shellexpand = "3.1.2"
 reqwest = { version = "0.13.5", features = ["json"], optional = true }
 base64 = { workspace = true }
-metrics = { workspace = true }
 metrics-exporter-prometheus = { version = "0.18.3", optional = true }
 opentelemetry = { workspace = true, default-features = false, features = [
 	"trace",
@@ -71,14 +66,13 @@ Mist = { workspace = true, optional = true }
 # `configure()` / `compile_protos()` flow the build script needs lives in
 # `tonic-prost-build`. Both are pinned to the same 0.14.x workspace version
 # so tonic / prost / tonic-prost stay in lockstep.
-tonic-build = "0.14.9"
 tonic-prost-build = "0.14.9"
 anyhow = { workspace = true }
 vergen = { version = "9.1.0", features = ["build", "cargo", "rustc"] }
 
 [features]
 default = ["grpc", "wasm"]
-grpc = ["tonic", "prost"]
+grpc = ["tonic"]
 wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
 websocket = ["Mist"]
 telemetry = [
