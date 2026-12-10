@@ -21,6 +21,7 @@ use crate::Host::Activation::Result::ActivationResult;
 
 pub mod Failure;
 
+/// The outcome of one activation pass: what activated, what did not.
 #[derive(Debug, Default)]
 pub struct ActivationReport {
 	/// Extensions that activated, in the order they were attempted
