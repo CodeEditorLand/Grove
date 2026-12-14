@@ -88,11 +88,13 @@ fn compile_protos() {
 
 	let proto_file = proto_dir.join("Grove.proto");
 
-	let out_dir = manifest_dir.join("Source/Protocol/Generated");
-
-	// Create the output directory if it doesn't exist
-	std::fs::create_dir_all(&out_dir)
-		.expect(&format!("Failed to create directory: {:?}", out_dir));
+	// `OUT_DIR`, not `Source/Protocol/Generated`. Generating into the source
+	// tree put derived output where source is expected: the path had to be
+	// gitignored to stay out of commits, and the file it produced was reached by
+	// no `mod` at all, so every build ran tonic/prost codegen whose output
+	// nothing compiles. `OUT_DIR` is per-crate build state, and a consumer
+	// reaches it with `include!` - which is how `Vine` and `Air` do it.
+	let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR is set"));
 
 	// tonic-build 0.14 split the `configure()` → `Builder` → `compile_protos`
 	// flow into `tonic-prost-build`. Same fluent surface (`build_server`,
@@ -104,7 +106,10 @@ fn compile_protos() {
 		.compile_protos(&[proto_file.as_path()], &[proto_dir.as_path()])
 		.expect("Failed to compile protos");
 
-	println!("cargo:rerun-if-changed={}", out_dir.display());
+	// The trigger names the input, not the output directory: an output that
+	// moves (OUT_DIR is per-build) cannot be a fingerprint, and the proto
+	// already is one.
+	println!("cargo:rerun-if-changed={}", proto_file.display());
 }
 
 fn configure_wasm_build() {

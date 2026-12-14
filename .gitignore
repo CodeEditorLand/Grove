@@ -21,7 +21,6 @@ Cargo.lock
 /build/
 
 # Protocol buffer generated code
-Source/Protocol/Generated/
 
 # Logs
 *.log
