@@ -2,18 +2,18 @@
 //!
 //! ## What this is
 //!
-//! Covers the defaults a bare `CliArgs` carries.
+//! Covers the defaults a bare `CLIArgs` carries.
 //!
 //! ## What it refuses
 //!
 //! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
 //!   only under test and never enters the binary.
 
-use crate::Binary::Main::CliArgs::CliArgs;
+use crate::Binary::Main::CLIArgs::CLIArgs;
 
 #[test]
 fn test_cli_args_default() {
-	let args = CliArgs::default();
+	let args = CLIArgs::default();
 
 	assert_eq!(args.mode, "standalone");
 

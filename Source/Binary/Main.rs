@@ -20,7 +20,7 @@
 //! - A definition at the index: every item has its own address, so this file
 //!   cannot become a second home for any of them.
 
-pub mod CliArgs;
+pub mod CLIArgs;
 
 pub mod Entry;
 

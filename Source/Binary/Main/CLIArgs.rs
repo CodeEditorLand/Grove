@@ -1,4 +1,4 @@
-//! # Main::CliArgs: the binary's command-line arguments
+//! # Main::CLIArgs: the binary's command-line arguments
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@
 
 /// CLI arguments wrapper
 #[derive(Debug, Clone)]
-pub struct CliArgs {
+pub struct CLIArgs {
 	/// Mode of operation
 	pub mode:String,
 
@@ -44,7 +44,7 @@ pub struct CliArgs {
 	pub verbose:bool,
 }
 
-impl Default for CliArgs {
+impl Default for CLIArgs {
 	fn default() -> Self {
 		Self {
 			mode:"standalone".to_string(),

@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 
 use crate::{
-	Binary::{Build::RuntimeBuild::RuntimeBuild, Main::CliArgs::CliArgs},
+	Binary::{Build::RuntimeBuild::RuntimeBuild, Main::CLIArgs::CLIArgs},
 	Transport::Strategy::Transport,
 	dev_log,
 };
@@ -18,7 +18,7 @@ pub struct Entry;
 
 impl Entry {
 	/// Main entry point for the Grove binary
-	pub async fn run(args:CliArgs) -> Result<()> {
+	pub async fn run(args:CLIArgs) -> Result<()> {
 		dev_log!("lifecycle", "Starting Grove v{}", env!("CARGO_PKG_VERSION"));
 
 		dev_log!("lifecycle", "Mode: {}", args.mode);
@@ -35,7 +35,7 @@ impl Entry {
 	}
 
 	/// Run in standalone mode
-	async fn run_standalone(args:CliArgs) -> Result<()> {
+	async fn run_standalone(args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove in standalone mode");
 
 		// Create transport
@@ -111,7 +111,7 @@ impl Entry {
 	}
 
 	/// Run as a service
-	async fn run_service(_args:CliArgs) -> Result<()> {
+	async fn run_service(_args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
 		// Create transport for Mountain communication
@@ -154,7 +154,7 @@ impl Entry {
 	}
 
 	/// Validate an extension
-	async fn run_validation(args:CliArgs) -> Result<()> {
+	async fn run_validation(args:CLIArgs) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 
 		let extension_path = args.extension.ok_or_else(|| {
@@ -262,7 +262,7 @@ impl Entry {
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
 	/// reactor.
-	async fn create_transport(args:&CliArgs) -> Result<Transport> {
+	async fn create_transport(args:&CLIArgs) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
 				use crate::Transport::gRPCTransport;
@@ -387,7 +387,7 @@ mod Test {
 
 	#[test]
 	fn test_cli_args_default() {
-		let args = CliArgs::default();
+		let args = CLIArgs::default();
 
 		assert_eq!(args.mode, "standalone");
 
