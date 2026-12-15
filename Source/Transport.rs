@@ -24,11 +24,11 @@
 //! # Key Components
 //!
 //! - [`Strategy`] - Transport strategy trait
-//! - [`GRPCTransport::Struct`] - gRPC-based communication
+//! - [`gRPCTransport::Struct`] - gRPC-based communication
 //! - [`IPCTransport`] - Inter-process communication
 //! - [`WASMTransport`] - Direct WASM module communication
 
-pub mod GRPCTransport;
+pub mod gRPCTransport;
 
 pub mod IPCTransport;
 
@@ -140,7 +140,7 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 
 /// Creates a gRPC transport connecting to the given address.
 pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?))
+	Ok(Strategy::Transport::gRPC(gRPCTransport::Struct::New(Address)?))
 }
 
 /// Creates an IPC transport using the default socket/pipe path.

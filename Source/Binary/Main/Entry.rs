@@ -265,10 +265,10 @@ impl Entry {
 	async fn create_transport(args:&CliArgs) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
-				use crate::Transport::GRPCTransport;
+				use crate::Transport::gRPCTransport;
 
 				Ok(Transport::gRPC(
-					GRPCTransport::Struct::New(&args.grpc_address)
+					gRPCTransport::Struct::New(&args.grpc_address)
 						.context("Failed to create gRPC transport")?,
 				))
 			},

@@ -23,7 +23,7 @@ use Grove::{
 		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
 	},
 	Transport::{
-		GRPCTransport,
+		gRPCTransport,
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
@@ -227,7 +227,7 @@ async fn run_standalone(
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::Struct::New(&grpc_address)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),

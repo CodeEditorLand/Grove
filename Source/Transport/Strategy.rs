@@ -10,7 +10,7 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
 use crate::Transport::{
-	GRPCTransport,
+	gRPCTransport,
 	IPCTransport::IPCTransport,
 	WASMTransport::WASMTransportImpl,
 };
@@ -104,7 +104,7 @@ impl std::str::FromStr for TransportType {
 #[derive(Debug)]
 pub enum Transport {
 	/// gRPC-based transport (Mountain/Air communication).
-	gRPC(GRPCTransport::Struct),
+	gRPC(gRPCTransport::Struct),
 
 	/// IPC transport (same-machine process communication).
 	IPC(IPCTransport),
@@ -281,7 +281,7 @@ impl Transport {
 	}
 
 	/// Get gRPC transport reference (if applicable)
-	pub fn AsgRPC(&self) -> Option<&GRPCTransport::Struct> {
+	pub fn AsgRPC(&self) -> Option<&gRPCTransport::Struct> {
 		match self {
 			Self::gRPC(Transport) => Some(Transport),
 
@@ -311,9 +311,9 @@ impl Transport {
 impl Default for Transport {
 	fn default() -> Self {
 		Self::gRPC(
-			GRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
+			gRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
 				|_| {
-					GRPCTransport::Struct::New("0.0.0.0:50050")
+					gRPCTransport::Struct::New("0.0.0.0:50050")
 						.expect("Failed to create default gRPC transport")
 				},
 			),
