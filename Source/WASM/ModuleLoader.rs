@@ -66,7 +66,7 @@ pub enum ModuleSourceType {
 	Memory,
 
 	/// Module loaded from a network URL
-	Url,
+	URL,
 
 	/// Module generated dynamically
 	Generated,
@@ -290,7 +290,7 @@ impl ModuleLoaderImpl {
 
 		let wasm_bytes = response.bytes().await?;
 
-		self.load_from_memory(&wasm_bytes, ModuleSourceType::Url).await
+		self.load_from_memory(&wasm_bytes, ModuleSourceType::URL).await
 	}
 
 	/// Instantiate a loaded module
