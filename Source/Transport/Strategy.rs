@@ -10,9 +10,9 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
 use crate::Transport::{
-	gRPCTransport,
 	IPCTransport::IPCTransport,
 	WASMTransport::WASMTransportImpl,
+	gRPCTransport,
 };
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::MistTransport;

@@ -23,10 +23,10 @@ use Grove::{
 		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
 	},
 	Transport::{
-		gRPCTransport,
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
+		gRPCTransport,
 	},
 	dev_log,
 };
