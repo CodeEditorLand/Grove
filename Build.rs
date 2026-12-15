@@ -90,8 +90,8 @@ fn compile_protos() {
 
 	// `OUT_DIR`, not `Source/Protocol/Generated`. Generating into the source
 	// tree put derived output where source is expected: the path had to be
-	// gitignored to stay out of commits, and the file it produced was reached by
-	// no `mod` at all, so every build ran tonic/prost codegen whose output
+	// gitignored to stay out of commits, and the file it produced was reached
+	// by no `mod` at all, so every build ran tonic/prost codegen whose output
 	// nothing compiles. `OUT_DIR` is per-crate build state, and a consumer
 	// reaches it with `include!` - which is how `Vine` and `Air` do it.
 	let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR is set"));
