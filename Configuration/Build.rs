@@ -25,7 +25,7 @@ fn main() -> anyhow::Result<()> {
 	// vergen 9 replaced the 8.x `EmitBuilder` facade with per-domain builders
 	// (`BuildBuilder`, `CargoBuilder`, `RustcBuilder`) fed into a shared
 	// `Emitter`. Same `VERGEN_*` env vars are emitted so downstream
-	// `env!("VERGEN_…")` reads in Grove continue to work unchanged.
+	// `env!("VERGEN_...")` reads in Grove continue to work unchanged.
 	let BuildInstructions = vergen::BuildBuilder::all_build()?;
 
 	let CargoInstructions = vergen::CargoBuilder::all_cargo()?;
