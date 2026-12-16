@@ -4,11 +4,11 @@
 //! Provides query and monitoring capabilities for extensions.
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
 	sync::Arc,
 };
 
+use bbtree::BBTreeMap;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -24,7 +24,7 @@ pub struct ExtensionManagerImpl {
 	config:HostConfig,
 
 	/// Loaded extensions
-	extensions:Arc<RwLock<HashMap<String, ExtensionInfo>>>,
+	extensions:Arc<BBTreeMap<String, ExtensionInfo>>,
 
 	/// Extension statistics
 	stats:Arc<RwLock<ExtensionStats>>,
@@ -141,7 +141,7 @@ impl ExtensionManagerImpl {
 
 			config,
 
-			extensions:Arc::new(RwLock::new(HashMap::new())),
+			extensions:Arc::new(BBTreeMap::new()),
 
 			stats:Arc::new(RwLock::new(ExtensionStats::default())),
 		}
@@ -165,9 +165,7 @@ impl ExtensionManagerImpl {
 		let extension_id = self.extract_extension_id(&manifest)?;
 
 		// Check if extension is already loaded
-		let extensions = self.extensions.read().await;
-
-		if extensions.contains_key(&extension_id) {
+		if self.extensions.contains_key(&extension_id) {
 			dev_log!(
 				"extensions",
 				"warn: extension already loaded: {}",
@@ -176,8 +174,6 @@ impl ExtensionManagerImpl {
 
 			return Ok(extension_id);
 		}
-
-		drop(extensions);
 
 		// Determine extension type
 		let extension_type = self.determine_extension_type(path, &manifest)?;
@@ -220,9 +216,7 @@ impl ExtensionManagerImpl {
 		};
 
 		// Register extension
-		let mut extensions = self.extensions.write().await;
-
-		extensions.insert(extension_id.clone(), extension_info);
+		let _ = self.extensions.insert(extension_id.clone(), extension_info);
 
 		// Update statistics
 		let mut stats = self.stats.write().await;
@@ -242,9 +236,7 @@ impl ExtensionManagerImpl {
 	pub async fn unload_extension(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
-		let mut extensions = self.extensions.write().await;
-
-		extensions.remove(extension_id);
+		self.extensions.remove(extension_id);
 
 		dev_log!("extensions", "Extension unloaded: {}", extension_id);
 
@@ -257,12 +249,15 @@ impl ExtensionManagerImpl {
 
 		extension_id:&str,
 	) -> Option<ExtensionInfo> {
-		self.extensions.read().await.get(extension_id).cloned()
+		self.extensions.get_cloned(extension_id)
 	}
 
 	/// List all loaded extensions
 	pub async fn list_extensions(&self) -> Vec<String> {
-		self.extensions.read().await.keys().cloned().collect()
+		self.extensions
+			.range_cloned::<String, _>(..)
+			.map(|(Id, _)| Id)
+			.collect()
 	}
 
 	/// List extensions in a specific state
@@ -272,11 +267,9 @@ impl ExtensionManagerImpl {
 		state:ExtensionState,
 	) -> Vec<ExtensionInfo> {
 		self.extensions
-			.read()
-			.await
-			.values()
+			.range_cloned::<String, _>(..)
+			.map(|(_, ext)| ext)
 			.filter(|ext| ext.state == state)
-			.cloned()
 			.collect()
 	}
 
@@ -288,32 +281,41 @@ impl ExtensionManagerImpl {
 
 		state:ExtensionState,
 	) -> Result<()> {
-		let mut extensions = self.extensions.write().await;
+		let mut Activated = false;
 
-		match extensions.get_mut(extension_id) {
-			Some(info) => {
-				info.state = state;
+		let mut Deactivated = false;
 
-				if state == ExtensionState::Activated {
-					info.activated_at =
-						Some(G!(Since(std::time::SystemTime::now())));
+		let Updated = self.extensions.update(extension_id, |_, info| {
+			info.state = state;
 
-					let mut stats = self.stats.write().await;
+			if state == ExtensionState::Activated {
+				info.activated_at =
+					Some(G!(Since(std::time::SystemTime::now())));
 
-					stats.total_activated += 1;
-				} else if state == ExtensionState::Deactivated {
-					let mut stats = self.stats.write().await;
+				Activated = true;
+			} else if state == ExtensionState::Deactivated {
+				Deactivated = true;
+			}
+		});
 
-					stats.total_deactivated += 1;
-				}
-
-				Ok(())
-			},
-
-			None => {
-				Err(anyhow::anyhow!("Extension not found: {}", extension_id))
-			},
+		if Updated.is_none() {
+			return Err(anyhow::anyhow!(
+				"Extension not found: {}",
+				extension_id
+			));
 		}
+
+		if Activated {
+			let mut stats = self.stats.write().await;
+
+			stats.total_activated += 1;
+		} else if Deactivated {
+			let mut stats = self.stats.write().await;
+
+			stats.total_deactivated += 1;
+		}
+
+		Ok(())
 	}
 
 	/// Get extension manager statistics

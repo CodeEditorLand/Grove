@@ -26,6 +26,7 @@ path = "Configuration/Source/Main.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+bbtree = { workspace = true }
 Common = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true, features = ["codec"] }

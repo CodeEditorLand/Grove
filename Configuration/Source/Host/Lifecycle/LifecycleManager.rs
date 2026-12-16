@@ -9,8 +9,9 @@
 //! - A second home: this definition lives in this file alone, so it cannot
 //!   drift from a copy elsewhere in the module.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use anyhow::Result;
 use tokio::sync::RwLock;
 
@@ -26,10 +27,10 @@ use crate::{
 /// Lifecycle manager for extension lifecycle
 pub struct LifecycleManager {
 	/// Event handlers
-	handlers:Arc<RwLock<HashMap<String, LifecycleHandlerInfo>>>,
+	handlers:Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
 
 	/// Extension states
-	states:Arc<RwLock<HashMap<String, LifecycleState>>>,
+	states:Arc<BBTreeMap<String, LifecycleState>>,
 
 	/// Event history
 	event_history:Arc<RwLock<Vec<LifecycleEventRecord>>>,
@@ -39,9 +40,9 @@ impl LifecycleManager {
 	/// Create a new lifecycle manager
 	pub fn new() -> Self {
 		Self {
-			handlers:Arc::new(RwLock::new(HashMap::new())),
+			handlers:Arc::new(BBTreeMap::new()),
 
-			states:Arc::new(RwLock::new(HashMap::new())),
+			states:Arc::new(BBTreeMap::new()),
 
 			event_history:Arc::new(RwLock::new(Vec::new())),
 		}
@@ -62,9 +63,7 @@ impl LifecycleManager {
 			extension_id
 		);
 
-		let mut handlers = self.handlers.write().await;
-
-		handlers.insert(
+		let _ = self.handlers.insert(
 			extension_id.to_string(),
 			LifecycleHandlerInfo {
 				extension_id:extension_id.to_string(),
@@ -84,9 +83,7 @@ impl LifecycleManager {
 			},
 		);
 
-		let mut states = self.states.write().await;
-
-		states.insert(extension_id.to_string(), initial_state);
+		let _ = self.states.insert(extension_id.to_string(), initial_state);
 
 		dev_log!("extensions", "Extension registered: {}", extension_id);
 
@@ -102,13 +99,9 @@ impl LifecycleManager {
 			extension_id
 		);
 
-		let mut handlers = self.handlers.write().await;
+		self.handlers.remove(extension_id);
 
-		handlers.remove(extension_id);
-
-		let mut states = self.states.write().await;
-
-		states.remove(extension_id);
+		self.states.remove(extension_id);
 
 		dev_log!("extensions", "Extension unregistered: {}", extension_id);
 
@@ -117,7 +110,7 @@ impl LifecycleManager {
 
 	/// Get the current state of an extension
 	pub async fn get_state(&self, extension_id:&str) -> Option<LifecycleState> {
-		self.states.read().await.get(extension_id).copied()
+		self.states.read(extension_id, |_, state| *state)
 	}
 
 	/// Transition an extension to a new state
@@ -275,26 +268,18 @@ impl LifecycleManager {
 		);
 
 		// Update state
-		let mut handlers = self.handlers.write().await;
+		self.handlers.update(extension_id, |_, handler| {
+			handler.state = new_state;
 
-		match handlers.get_mut(extension_id) {
-			Some(handler) => {
-				handler.state = new_state;
+			handler.last_state_change = Some(
+				std::time::SystemTime::now()
+					.duration_since(std::time::UNIX_EPOCH)
+					.map(|d| d.as_secs())
+					.unwrap_or(0),
+			);
+		});
 
-				handler.last_state_change = Some(
-					std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|d| d.as_secs())
-						.unwrap_or(0),
-				);
-			},
-
-			None => {},
-		}
-
-		let mut states = self.states.write().await;
-
-		states.insert(extension_id.to_string(), new_state);
+		let _ = self.states.insert(extension_id.to_string(), new_state);
 
 		Ok(())
 	}
@@ -342,7 +327,10 @@ impl LifecycleManager {
 
 	/// Get all registered extensions
 	pub async fn get_registered_extensions(&self) -> Vec<String> {
-		self.handlers.read().await.keys().cloned().collect()
+		self.handlers
+			.range_cloned::<String, _>(..)
+			.map(|(Id, _)| Id)
+			.collect()
 	}
 
 	/// Get extensions in a specific state
@@ -352,11 +340,9 @@ impl LifecycleManager {
 		state:LifecycleState,
 	) -> Vec<String> {
 		self.states
-			.read()
-			.await
-			.iter()
-			.filter(|(_, s)| *s == &state)
-			.map(|(id, _)| id.clone())
+			.range_cloned::<String, _>(..)
+			.filter(|(_, s)| *s == state)
+			.map(|(Id, _)| Id)
 			.collect()
 	}
 }
