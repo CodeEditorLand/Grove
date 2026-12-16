@@ -218,9 +218,7 @@ mod Test {
 
 	#[test]
 	fn test_message_type_conversion() {
-		let msg_type = MessageType::Heartbeat;
-
-		assert_eq!(msg_type.as_u32(), 0);
+		assert_eq!(MessageType::Heartbeat.as_u32(), 0);
 
 		let converted = MessageType::from_u32(0);
 
