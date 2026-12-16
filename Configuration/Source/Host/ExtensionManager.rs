@@ -10,6 +10,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
+use Factory::T;
+
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
@@ -485,7 +488,7 @@ impl ExtensionManagerImpl {
 		}
 
 		// Check for JavaScript/TypeScript
-		let main = manifest.get("main").and_then(|v| v.as_str());
+		let main = T!(manifest |> Key("main") |> Texted);
 
 		match main {
 			Some(main) => {
