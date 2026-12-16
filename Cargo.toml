@@ -62,6 +62,7 @@ tracing-opentelemetry = { workspace = true, optional = true }
 Mist = { workspace = true, optional = true }
 
 [build-dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
 # `tonic-build` now only ships manual codegen + `CodeGenBuilder`; the
 # `configure()` / `compile_protos()` flow the build script needs lives in
