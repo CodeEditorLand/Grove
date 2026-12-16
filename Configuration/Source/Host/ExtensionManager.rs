@@ -10,6 +10,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
@@ -186,38 +187,21 @@ impl ExtensionManagerImpl {
 		let extension_info = ExtensionInfo {
 			id:extension_id.clone(),
 
-			display_name:manifest
-				.get("displayName")
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string(),
+			display_name:T!(Owned(manifest, "displayName", "")),
 
-			description:manifest
-				.get("description")
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string(),
+			description:T!(Owned(manifest, "description", "")),
 
-			version:manifest
-				.get("version")
-				.and_then(|v| v.as_str())
-				.unwrap_or("0.0.0")
-				.to_string(),
+			version:T!(Owned(manifest, "version", "0.0.0")),
 
-			publisher:manifest
-				.get("publisher")
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string(),
+			publisher:T!(Owned(manifest, "publisher", "")),
 
 			path:path.clone(),
 
-			entry_point:path.join(
-				manifest
-					.get("main")
-					.and_then(|v| v.as_str())
-					.unwrap_or("dist/extension.js"),
-			),
+			entry_point:path.join(T!(Texted(
+				manifest,
+				"main",
+				"dist/extension.js"
+			))),
 
 			activation_events:self.extract_activation_events(&manifest),
 
@@ -231,10 +215,7 @@ impl ExtensionManagerImpl {
 
 			manifest,
 
-			loaded_at:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
+			loaded_at:T!(Since(std::time::SystemTime::now())),
 
 			activated_at:None,
 		};
@@ -315,12 +296,8 @@ impl ExtensionManagerImpl {
 				info.state = state;
 
 				if state == ExtensionState::Activated {
-					info.activated_at = Some(
-						std::time::SystemTime::now()
-							.duration_since(std::time::UNIX_EPOCH)
-							.map(|d| d.as_secs())
-							.unwrap_or(0),
-					);
+					info.activated_at =
+						Some(T!(Since(std::time::SystemTime::now())));
 
 					let mut stats = self.stats.write().await;
 
@@ -449,14 +426,10 @@ impl ExtensionManagerImpl {
 
 		manifest:&serde_json::Value,
 	) -> Result<String> {
-		let publisher = manifest
-			.get("publisher")
-			.and_then(|v| v.as_str())
+		let publisher = T!(manifest |> Key("publisher") |> Texted)
 			.ok_or_else(|| anyhow::anyhow!("Missing publisher in manifest"))?;
 
-		let name = manifest
-			.get("name")
-			.and_then(|v| v.as_str())
+		let name = T!(manifest |> Key("name") |> Texted)
 			.ok_or_else(|| anyhow::anyhow!("Missing name in manifest"))?;
 
 		Ok(format!("{}.{}", publisher, name))
@@ -485,7 +458,7 @@ impl ExtensionManagerImpl {
 		}
 
 		// Check for JavaScript/TypeScript
-		let main = (manifest).get("main").and_then(::serde_json::Value::as_str);
+		let main = T!(manifest |> Key("main") |> Texted);
 
 		match main {
 			Some(main) => {
@@ -510,37 +483,37 @@ impl ExtensionManagerImpl {
 
 		manifest:&serde_json::Value,
 	) -> Vec<String> {
-		manifest
-			.get("activationEvents")
-			.and_then(|v| v.as_array())
-			.map(|arr| {
+		T!(manifest
+			|> Key("activationEvents")
+			|> Listed
+			|> Map(|arr| {
 				arr.iter()
 					.filter_map(|v| v.as_str().map(|s| s.to_string()))
 					.collect()
 			})
-			.unwrap_or_default()
+			|> Default)
 	}
 
 	/// Extract capabilities from manifest
 	fn extract_capabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
-		manifest
-			.get("capabilities")
-			.and_then(|v| v.as_object())
-			.map(|obj| obj.keys().cloned().collect())
-			.unwrap_or_default()
+		T!(manifest
+			|> Key("capabilities")
+			|> Objected
+			|> Map(|obj| obj.keys().cloned().collect())
+			|> Default)
 	}
 
 	/// Extract dependencies from manifest
 	fn extract_dependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
-		manifest
-			.get("extensionDependencies")
-			.and_then(|v| v.as_array())
-			.map(|arr| {
+		T!(manifest
+			|> Key("extensionDependencies")
+			|> Listed
+			|> Map(|arr| {
 				arr.iter()
 					.filter_map(|v| v.as_str().map(|s| s.to_string()))
 					.collect()
 			})
-			.unwrap_or_default()
+			|> Default)
 	}
 }
 

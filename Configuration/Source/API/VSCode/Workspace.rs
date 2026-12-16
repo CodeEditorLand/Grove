@@ -13,6 +13,7 @@
 
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 
 use crate::{Transport::Strategy::Transport, dev_log};
@@ -65,8 +66,7 @@ impl Workspace {
 
 		match t.send(&bytes).await {
 			Ok(response) => {
-				serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
-					.unwrap_or_default()
+				T!(serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) |> Default)
 			},
 
 			Err(e) => {

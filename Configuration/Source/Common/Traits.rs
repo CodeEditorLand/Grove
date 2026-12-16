@@ -3,6 +3,7 @@
 //! Defines common traits used across the Grove codebase, including extension
 //! metadata, configuration, lifecycle, serialization, and observability.
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 
 /// Provides extension-specific context information.
@@ -204,22 +205,19 @@ pub trait Validatable {
 pub trait Serializable: Serialize + for<'de> Deserialize<'de> {
 	/// Serializes to a JSON string.
 	fn to_json(&self) -> anyhow::Result<String> {
-		serde_json::to_string(self)
-			.map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
+		T!(serde_json::to_string(self) |> Try_Anyhow("Serialization failed: {}"))
 	}
 
 	/// Serializes to a pretty-printed JSON string.
 	fn to_json_pretty(&self) -> anyhow::Result<String> {
-		serde_json::to_string_pretty(self)
-			.map_err(|e| anyhow::anyhow!("Serialization failed: {}", e))
+		T!(serde_json::to_string_pretty(self) |> Try_Anyhow("Serialization failed: {}"))
 	}
 
 	/// Deserializes from a JSON string.
 	fn from_json(json:&str) -> anyhow::Result<Self>
 	where
 		Self: Sized, {
-		serde_json::from_str(json)
-			.map_err(|e| anyhow::anyhow!("Deserialization failed: {}", e))
+		T!(serde_json::from_str(json) |> Try_Anyhow("Deserialization failed: {}"))
 	}
 }
 

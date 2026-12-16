@@ -34,6 +34,7 @@ mod websocket {
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
+	use FactoryMacro::T;
 	use tokio::sync::Mutex;
 
 	use crate::Transport::Strategy::{TransportStrategy, TransportType};
@@ -189,16 +190,9 @@ mod websocket {
 		async fn send(&self, Request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 			let Message:serde_json::Value = serde_json::from_slice(Request)?;
 
-			let Method = Message
-				.get("method")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let Method = T!(Owned(Message, "method", ""));
 
-			let Params = Message
-				.get("params")
-				.cloned()
-				.unwrap_or(serde_json::Value::Null);
+			let Params = T!(Valued(Message, "params"));
 
 			let Client = self.LiveClient().await?;
 
@@ -229,16 +223,9 @@ mod websocket {
 		) -> Result<(), Self::Error> {
 			let Message:serde_json::Value = serde_json::from_slice(Data)?;
 
-			let Method = Message
-				.get("method")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let Method = T!(Owned(Message, "method", ""));
 
-			let Params = Message
-				.get("params")
-				.cloned()
-				.unwrap_or(serde_json::Value::Null);
+			let Params = T!(Valued(Message, "params"));
 
 			let Client = self.LiveClient().await?;
 

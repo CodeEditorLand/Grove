@@ -3,6 +3,7 @@
 //! Handles service registration with Mountain.
 //! Provides gRPC-based service discovery and registration.
 
+use FactoryMacro::T;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
@@ -176,10 +177,7 @@ impl ServiceRegister {
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;
 
-		let timestamp = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs();
+		let timestamp = T!(Since(std::time::SystemTime::now()));
 
 		let payload = serde_json::to_vec(
 			&serde_json::json!({ "serviceId": service_id, "timestamp": timestamp }),

@@ -39,6 +39,7 @@
 //! | `output`      | Output channels: create, append, show                |
 //! | `bootstrap`   | Effect-TS bootstrap stages                           |
 
+use FactoryMacro::T;
 use std::sync::{Mutex, OnceLock};
 
 static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
@@ -252,10 +253,10 @@ fn GetTraceID() -> &'static str {
 
 		std::process::id().hash(&mut H);
 
-		SystemTime::now()
+		T!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_nanos()
+			|> Map(|Each| Each.as_nanos())
+			|> Default)
 			.hash(&mut H);
 
 		format!("{:032x}", H.finish() as u128)
@@ -264,8 +265,10 @@ fn GetTraceID() -> &'static str {
 
 /// Returns the current wall-clock time as nanoseconds since the Unix epoch.
 pub fn NowNano() -> u64 {
-	SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos()
-		as u64
+	T!(SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		|> Map(|Each| Each.as_nanos() as u64)
+		|> Default)
 }
 
 /// Emit an OTLP span to the local collector (Jaeger at 127.0.0.1:4318).

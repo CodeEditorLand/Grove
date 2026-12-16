@@ -7,6 +7,7 @@ use std::fmt;
 
 use async_trait::async_trait;
 use bytes::Bytes;
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 
 use crate::Transport::{
@@ -136,31 +137,20 @@ impl Transport {
 	pub async fn connect(&self) -> anyhow::Result<()> {
 		match self {
 			Self::gRPC(transport) => {
-				transport
-					.connect()
-					.await
-					.map_err(|e| anyhow::anyhow!("gRPC connect error: {}", e))
+				T!(transport.connect().await |> Try_Anyhow("gRPC connect error: {}"))
 			},
 
 			Self::IPC(transport) => {
-				transport
-					.connect()
-					.await
-					.map_err(|e| anyhow::anyhow!("IPC connect error: {}", e))
+				T!(transport.connect().await |> Try_Anyhow("IPC connect error: {}"))
 			},
 
 			Self::WASM(transport) => {
-				transport
-					.connect()
-					.await
-					.map_err(|e| anyhow::anyhow!("WASM connect error: {}", e))
+				T!(transport.connect().await |> Try_Anyhow("WASM connect error: {}"))
 			},
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				transport.connect().await.map_err(|e| {
-					anyhow::anyhow!("WebSocket connect error: {}", e)
-				})
+				T!(transport.connect().await |> Try_Anyhow("WebSocket connect error: {}"))
 			},
 		}
 	}
@@ -169,32 +159,20 @@ impl Transport {
 	pub async fn send(&self, request:&[u8]) -> anyhow::Result<Vec<u8>> {
 		match self {
 			Self::gRPC(transport) => {
-				transport
-					.send(request)
-					.await
-					.map_err(|e| anyhow::anyhow!("gRPC send error: {}", e))
+				T!(transport.send(request).await |> Try_Anyhow("gRPC send error: {}"))
 			},
 
 			Self::IPC(transport) => {
-				transport
-					.send(request)
-					.await
-					.map_err(|e| anyhow::anyhow!("IPC send error: {}", e))
+				T!(transport.send(request).await |> Try_Anyhow("IPC send error: {}"))
 			},
 
 			Self::WASM(transport) => {
-				transport
-					.send(request)
-					.await
-					.map_err(|e| anyhow::anyhow!("WASM send error: {}", e))
+				T!(transport.send(request).await |> Try_Anyhow("WASM send error: {}"))
 			},
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				transport
-					.send(request)
-					.await
-					.map_err(|e| anyhow::anyhow!("WebSocket send error: {}", e))
+				T!(transport.send(request).await |> Try_Anyhow("WebSocket send error: {}"))
 			},
 		}
 	}
@@ -203,32 +181,20 @@ impl Transport {
 	pub async fn send_no_response(&self, data:&[u8]) -> anyhow::Result<()> {
 		match self {
 			Self::gRPC(transport) => {
-				transport
-					.send_no_response(data)
-					.await
-					.map_err(|e| anyhow::anyhow!("gRPC send error: {}", e))
+				T!(transport.send_no_response(data).await |> Try_Anyhow("gRPC send error: {}"))
 			},
 
 			Self::IPC(transport) => {
-				transport
-					.send_no_response(data)
-					.await
-					.map_err(|e| anyhow::anyhow!("IPC send error: {}", e))
+				T!(transport.send_no_response(data).await |> Try_Anyhow("IPC send error: {}"))
 			},
 
 			Self::WASM(transport) => {
-				transport
-					.send_no_response(data)
-					.await
-					.map_err(|e| anyhow::anyhow!("WASM send error: {}", e))
+				T!(transport.send_no_response(data).await |> Try_Anyhow("WASM send error: {}"))
 			},
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				transport
-					.send_no_response(data)
-					.await
-					.map_err(|e| anyhow::anyhow!("WebSocket send error: {}", e))
+				T!(transport.send_no_response(data).await |> Try_Anyhow("WebSocket send error: {}"))
 			},
 		}
 	}
@@ -237,31 +203,20 @@ impl Transport {
 	pub async fn close(&self) -> anyhow::Result<()> {
 		match self {
 			Self::gRPC(transport) => {
-				transport
-					.close()
-					.await
-					.map_err(|e| anyhow::anyhow!("gRPC close error: {}", e))
+				T!(transport.close().await |> Try_Anyhow("gRPC close error: {}"))
 			},
 
 			Self::IPC(transport) => {
-				transport
-					.close()
-					.await
-					.map_err(|e| anyhow::anyhow!("IPC close error: {}", e))
+				T!(transport.close().await |> Try_Anyhow("IPC close error: {}"))
 			},
 
 			Self::WASM(transport) => {
-				transport
-					.close()
-					.await
-					.map_err(|e| anyhow::anyhow!("WASM close error: {}", e))
+				T!(transport.close().await |> Try_Anyhow("WASM close error: {}"))
 			},
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				transport.close().await.map_err(|e| {
-					anyhow::anyhow!("WebSocket close error: {}", e)
-				})
+				T!(transport.close().await |> Try_Anyhow("WebSocket close error: {}"))
 			},
 		}
 	}
@@ -354,10 +309,7 @@ impl TransportMessage {
 
 			message_id:uuid::Uuid::new_v4().to_string(),
 
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
+			timestamp:T!(Since(std::time::SystemTime::now())),
 
 			payload,
 
@@ -374,14 +326,12 @@ impl TransportMessage {
 
 	/// Serialize the message to bytes
 	pub fn to_bytes(&self) -> anyhow::Result<Bytes> {
-		serde_json::to_vec(self)
-			.map(Bytes::from)
-			.map_err(|e| anyhow::anyhow!("{}", e))
+		T!(serde_json::to_vec(self).map(Bytes::from) |> Try_Anyhow("{}"))
 	}
 
 	/// Deserialize message from bytes
 	pub fn from_bytes(bytes:&[u8]) -> anyhow::Result<Self> {
-		serde_json::from_slice(bytes).map_err(|e| anyhow::anyhow!("{}", e))
+		T!(serde_json::from_slice(bytes) |> Try_Anyhow("{}"))
 	}
 }
 

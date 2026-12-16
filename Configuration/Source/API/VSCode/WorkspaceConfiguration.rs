@@ -13,6 +13,7 @@
 
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde_json;
 
 use crate::Transport::Strategy::Transport;
@@ -76,11 +77,11 @@ impl WorkspaceConfiguration {
 			"parameters": { "section": self.section, "key": key }
 		});
 
-		let bytes = serde_json::to_vec(&msg).map_err(|e| e.to_string())?;
+		let bytes = T!(serde_json::to_vec(&msg) |> Text)?;
 
-		let response = t.send(&bytes).await.map_err(|e| e.to_string())?;
+		let response = T!(t.send(&bytes).await |> Text)?;
 
-		serde_json::from_slice::<T>(&response).map_err(|e| e.to_string())
+		T!(serde_json::from_slice::<T>(&response) |> Text)
 	}
 
 	/// Check if a key exists in the configuration
@@ -104,7 +105,7 @@ impl WorkspaceConfiguration {
 			"parameters": { "section": self.section, "key": key, "value": value }
 		});
 
-		let bytes = serde_json::to_vec(&msg).map_err(|e| e.to_string())?;
+		let bytes = T!(serde_json::to_vec(&msg) |> Text)?;
 
 		let t2 = Arc::clone(t);
 

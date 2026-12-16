@@ -38,30 +38,31 @@ pub mod config {
 /// Utility functions for common operations.
 pub mod utils {
 
+	use FactoryMacro::T;
 	use std::time::{SystemTime, UNIX_EPOCH};
 
 	/// Returns the current Unix timestamp in seconds.
 	pub fn now_unix_timestamp() -> u64 {
-		SystemTime::now()
+		T!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs()
+			|> Map(|Each| Each.as_secs())
+			|> Default)
 	}
 
 	/// Returns the current Unix timestamp in milliseconds.
 	pub fn now_unix_timestamp_ms() -> u128 {
-		SystemTime::now()
+		T!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis()
+			|> Map(|Each| Each.as_millis())
+			|> Default)
 	}
 
 	/// Returns the current Unix timestamp in microseconds.
 	pub fn now_unix_timestamp_us() -> u128 {
-		SystemTime::now()
+		T!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_micros()
+			|> Map(|Each| Each.as_micros())
+			|> Default)
 	}
 
 	/// Generates a unique ID string (timestamp + UUID v4).

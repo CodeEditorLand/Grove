@@ -21,6 +21,8 @@ name = "Grove"
 path = "Configuration/Source/Main.rs"
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 Common = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true, features = ["codec"] }
