@@ -81,7 +81,7 @@
 
 // Public module declarations
 #[macro_use]
-extern crate FactoryMacro;
+pub mod Template;
 
 pub mod Binary;
 

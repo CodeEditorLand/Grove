@@ -43,7 +43,7 @@ pub mod utils {
 	
 	/// Returns the current Unix timestamp in seconds.
 	pub fn now_unix_timestamp() -> u64 {
-		T!(SystemTime::now()
+		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_secs())
 			|> Default)
@@ -51,7 +51,7 @@ pub mod utils {
 
 	/// Returns the current Unix timestamp in milliseconds.
 	pub fn now_unix_timestamp_ms() -> u128 {
-		T!(SystemTime::now()
+		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
 			|> Default)
@@ -59,7 +59,7 @@ pub mod utils {
 
 	/// Returns the current Unix timestamp in microseconds.
 	pub fn now_unix_timestamp_us() -> u128 {
-		T!(SystemTime::now()
+		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_micros())
 			|> Default)

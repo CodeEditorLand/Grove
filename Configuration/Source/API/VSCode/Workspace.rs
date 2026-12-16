@@ -65,7 +65,7 @@ impl Workspace {
 
 		match t.send(&bytes).await {
 			Ok(response) => {
-				T!(serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) |> Default)
+				G!(serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) |> Default)
 			},
 
 			Err(e) => {

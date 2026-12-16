@@ -76,11 +76,11 @@ impl WorkspaceConfiguration {
 			"parameters": { "section": self.section, "key": key }
 		});
 
-		let bytes = T!(serde_json::to_vec(&msg) |> Text)?;
+		let bytes = G!(serde_json::to_vec(&msg) |> Text)?;
 
-		let response = T!(t.send(&bytes).await |> Text)?;
+		let response = G!(t.send(&bytes).await |> Text)?;
 
-		T!(serde_json::from_slice::<T>(&response) |> Text)
+		G!(serde_json::from_slice::<T>(&response) |> Text)
 	}
 
 	/// Check if a key exists in the configuration
@@ -104,7 +104,7 @@ impl WorkspaceConfiguration {
 			"parameters": { "section": self.section, "key": key, "value": value }
 		});
 
-		let bytes = T!(serde_json::to_vec(&msg) |> Text)?;
+		let bytes = G!(serde_json::to_vec(&msg) |> Text)?;
 
 		let t2 = Arc::clone(t);
 

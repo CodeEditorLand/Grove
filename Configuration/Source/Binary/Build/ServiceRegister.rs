@@ -176,7 +176,7 @@ impl ServiceRegister {
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;
 
-		let timestamp = T!(Since(std::time::SystemTime::now()));
+		let timestamp = G!(Since(std::time::SystemTime::now()));
 
 		let payload = serde_json::to_vec(
 			&serde_json::json!({ "serviceId": service_id, "timestamp": timestamp }),

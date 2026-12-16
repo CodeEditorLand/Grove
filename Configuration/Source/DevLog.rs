@@ -253,7 +253,7 @@ fn GetTraceID() -> &'static str {
 
 		std::process::id().hash(&mut H);
 
-		T!(SystemTime::now()
+		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_nanos())
 			|> Default)
@@ -265,7 +265,7 @@ fn GetTraceID() -> &'static str {
 
 /// Returns the current wall-clock time as nanoseconds since the Unix epoch.
 pub fn NowNano() -> u64 {
-	T!(SystemTime::now()
+	G!(SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		|> Map(|Each| Each.as_nanos() as u64)
 		|> Default)

@@ -186,17 +186,17 @@ impl ExtensionManagerImpl {
 		let extension_info = ExtensionInfo {
 			id:extension_id.clone(),
 
-			display_name:T!(Owned(manifest, "displayName", "")),
+			display_name:G!(Owned(manifest, "displayName", "")),
 
-			description:T!(Owned(manifest, "description", "")),
+			description:G!(Owned(manifest, "description", "")),
 
-			version:T!(Owned(manifest, "version", "0.0.0")),
+			version:G!(Owned(manifest, "version", "0.0.0")),
 
-			publisher:T!(Owned(manifest, "publisher", "")),
+			publisher:G!(Owned(manifest, "publisher", "")),
 
 			path:path.clone(),
 
-			entry_point:path.join(T!(Texted(
+			entry_point:path.join(G!(Texted(
 				manifest,
 				"main",
 				"dist/extension.js"
@@ -214,7 +214,7 @@ impl ExtensionManagerImpl {
 
 			manifest,
 
-			loaded_at:T!(Since(std::time::SystemTime::now())),
+			loaded_at:G!(Since(std::time::SystemTime::now())),
 
 			activated_at:None,
 		};
@@ -296,7 +296,7 @@ impl ExtensionManagerImpl {
 
 				if state == ExtensionState::Activated {
 					info.activated_at =
-						Some(T!(Since(std::time::SystemTime::now())));
+						Some(G!(Since(std::time::SystemTime::now())));
 
 					let mut stats = self.stats.write().await;
 
@@ -425,10 +425,10 @@ impl ExtensionManagerImpl {
 
 		manifest:&serde_json::Value,
 	) -> Result<String> {
-		let publisher = T!(manifest |> Key("publisher") |> Texted)
+		let publisher = G!(manifest |> Key("publisher") |> Texted)
 			.ok_or_else(|| anyhow::anyhow!("Missing publisher in manifest"))?;
 
-		let name = T!(manifest |> Key("name") |> Texted)
+		let name = G!(manifest |> Key("name") |> Texted)
 			.ok_or_else(|| anyhow::anyhow!("Missing name in manifest"))?;
 
 		Ok(format!("{}.{}", publisher, name))
@@ -457,7 +457,7 @@ impl ExtensionManagerImpl {
 		}
 
 		// Check for JavaScript/TypeScript
-		let main = T!(manifest |> Key("main") |> Texted);
+		let main = G!(manifest |> Key("main") |> Texted);
 
 		match main {
 			Some(main) => {
@@ -482,7 +482,7 @@ impl ExtensionManagerImpl {
 
 		manifest:&serde_json::Value,
 	) -> Vec<String> {
-		T!(manifest
+		G!(manifest
 			|> Key("activationEvents")
 			|> Listed
 			|> Map(|arr| {
@@ -495,7 +495,7 @@ impl ExtensionManagerImpl {
 
 	/// Extract capabilities from manifest
 	fn extract_capabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
-		T!(manifest
+		G!(manifest
 			|> Key("capabilities")
 			|> Objected
 			|> Map(|obj| obj.keys().cloned().collect())
@@ -504,7 +504,7 @@ impl ExtensionManagerImpl {
 
 	/// Extract dependencies from manifest
 	fn extract_dependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
-		T!(manifest
+		G!(manifest
 			|> Key("extensionDependencies")
 			|> Listed
 			|> Map(|arr| {
