@@ -14,6 +14,7 @@ use std::{
 
 use async_trait::async_trait;
 use base64::Engine;
+use bbtree::BBTreeMap;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -45,7 +46,7 @@ pub struct WASMTransportImpl {
 	bridge:Arc<HostBridgeImpl>,
 
 	/// Loaded modules
-	modules:Arc<RwLock<HashMap<String, WASMModuleInfo>>>,
+	modules:Arc<BBTreeMap<String, WASMModuleInfo>>,
 
 	/// Transport configuration
 	config:TransportConfig,
@@ -182,7 +183,7 @@ impl WASMTransportImpl {
 			runtime,
 			memory_manager,
 			bridge,
-			modules:Arc::new(RwLock::new(HashMap::new())),
+			modules:Arc::new(BBTreeMap::new()),
 			config:transport_config,
 			connected:Arc::new(AtomicBool::new(true)), /* WASM transport is
 			                                            * always "connected"
@@ -204,20 +205,26 @@ impl WASMTransportImpl {
 
 	/// Get all loaded modules
 	pub async fn get_modules(&self) -> HashMap<String, WASMModuleInfo> {
-		self.modules.read().await.clone()
+		self.modules.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Get WASM runtime statistics
 	pub async fn get_wasm_stats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
 
-		let managers = self.modules.read().await;
+		let mut ModuleCount = 0usize;
+
+		let _ = self.modules.scan::<String, ()>(.., |_, _| {
+			ModuleCount += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		WASMStats {
-			modules_loaded:managers.len(),
+			modules_loaded:ModuleCount,
 
-			active_instances:managers.len(), /* In real implementation, track
-			                                  * instances */
+			active_instances:ModuleCount, /* In real implementation, track
+			                               * instances */
 
 			total_memory_mb:memory_manager.current_usage_mb() as u64,
 
@@ -247,33 +254,23 @@ impl WASMTransportImpl {
 			args.len()
 		);
 
-		let modules = self.modules.read().await;
-
-		let _module = modules.get(module_id).ok_or_else(|| {
-			anyhow::anyhow!("Module not found: {}", module_id)
-		})?;
+		if !self.modules.contains_key(module_id) {
+			return Err(anyhow::anyhow!("Module not found: {}", module_id));
+		}
 
 		// In a real implementation, this would call the actual WASM function
 		// For now, we return a mock response
 		let response = Bytes::new();
 
 		// Update statistics
-		let mut modules_mut = self.modules.write().await;
+		self.modules.update(module_id, |_, module| {
+			let stats = module
+				.function_stats
+				.entry(function_name.to_string())
+				.or_default();
 
-		match modules_mut.get_mut(module_id) {
-			Some(module) => {
-				let stats = module
-					.function_stats
-					.entry(function_name.to_string())
-					.or_default();
-
-				stats.record_call(start.elapsed().as_micros() as u64);
-			},
-
-			None => {},
-		}
-
-		drop(modules_mut);
+			stats.record_call(start.elapsed().as_micros() as u64);
+		});
 
 		// Update transport statistics
 		let mut stats = self.stats.write().await;

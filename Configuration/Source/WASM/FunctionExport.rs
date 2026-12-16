@@ -3,11 +3,11 @@
 //! Handles exporting host functions to WASM modules.
 //! Provides registration and management of functions that WASM can call.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
 use wasmtime::{Caller, Linker};
 
 use crate::{
@@ -25,7 +25,7 @@ use crate::{
 /// Host function registry for WASM exports
 pub struct HostFunctionRegistry {
 	/// Registered host functions
-	functions:Arc<RwLock<HashMap<String, RegisteredHostFunction>>>,
+	functions:Arc<BBTreeMap<String, RegisteredHostFunction>>,
 
 	/// Associated host bridge
 	bridge:Arc<HostBridge>,
@@ -108,7 +108,7 @@ impl FunctionExportImpl {
 	pub fn new(bridge:Arc<HostBridge>) -> Self {
 		Self {
 			registry:Arc::new(HostFunctionRegistry {
-				functions:Arc::new(RwLock::new(HashMap::new())),
+				functions:Arc::new(BBTreeMap::new()),
 				bridge,
 			}),
 
@@ -120,7 +120,7 @@ impl FunctionExportImpl {
 	pub fn with_config(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
 		Self {
 			registry:Arc::new(HostFunctionRegistry {
-				functions:Arc::new(RwLock::new(HashMap::new())),
+				functions:Arc::new(BBTreeMap::new()),
 				bridge,
 			}),
 
@@ -140,25 +140,27 @@ impl FunctionExportImpl {
 	) -> Result<()> {
 		dev_log!("wasm", "Registering host function for export: {}", name);
 
-		let functions = self.registry.functions.read().await;
-
 		// Check max function limit
-		if functions.len() >= self.config.max_functions {
+		let mut Count = 0usize;
+
+		let _ = self.registry.functions.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		if Count >= self.config.max_functions {
 			return Err(anyhow::anyhow!(
 				"Maximum number of exported functions reached: {}",
 				self.config.max_functions
 			));
 		}
 
-		drop(functions);
-
-		let mut functions = self.registry.functions.write().await;
-
 		let registered_at = std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)?
 			.as_secs();
 
-		functions.insert(
+		let _ = self.registry.functions.insert(
 			name.to_string(),
 			RegisteredHostFunction {
 				name:name.to_string(),
@@ -205,15 +207,20 @@ impl FunctionExportImpl {
 	) -> Result<()>
 	where
 		T: Send + 'static, {
-		dev_log!(
-			"wasm",
-			"Exporting {} host functions to linker",
-			self.registry.functions.read().await.len()
-		);
+		let mut Count = 0usize;
 
-		let functions = self.registry.functions.read().await;
+		let _ = self.registry.functions.scan::<String, ()>(.., |_, _| {
+			Count += 1;
 
-		for (name, func) in functions.iter() {
+			std::ops::ControlFlow::Continue(())
+		});
+
+		dev_log!("wasm", "Exporting {} host functions to linker", Count);
+
+		let Functions:Vec<(String, RegisteredHostFunction)> =
+			self.registry.functions.range_cloned::<String, _>(..).collect();
+
+		for (name, func) in &Functions {
 			self.export_single_function(linker, name, func)?;
 		}
 
@@ -567,19 +574,21 @@ impl FunctionExportImpl {
 
 	/// Get all registered function names
 	pub async fn get_function_names(&self) -> Vec<String> {
-		self.registry.functions.read().await.keys().cloned().collect()
+		self.registry
+			.functions
+			.range_cloned::<String, _>(..)
+			.map(|(Name, _)| Name)
+			.collect()
 	}
 
 	/// Get function statistics
 	pub async fn get_function_stats(&self, name:&str) -> Option<FunctionStats> {
-		self.registry.functions.read().await.get(name).map(|f| f.stats.clone())
+		self.registry.functions.read(name, |_, f| f.stats.clone())
 	}
 
 	/// Unregister a function
 	pub async fn unregister_function(&self, name:&str) -> Result<bool> {
-		let mut functions = self.registry.functions.write().await;
-
-		let removed = functions.remove(name).is_some();
+		let removed = self.registry.functions.remove(name).is_some();
 
 		if removed {
 			dev_log!("wasm", "Unregistered host function: {}", name);
@@ -598,7 +607,17 @@ impl FunctionExportImpl {
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
 
-		self.registry.functions.write().await.clear();
+		let mut Names:Vec<String> = Vec::new();
+
+		let _ = self.registry.functions.scan::<String, ()>(.., |Name, _| {
+			Names.push(Name.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Name in Names {
+			self.registry.functions.remove(&Name);
+		}
 	}
 }
 

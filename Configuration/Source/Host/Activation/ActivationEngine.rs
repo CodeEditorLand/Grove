@@ -299,16 +299,19 @@ impl ActivationEngine {
 
 		let mut Matches:Vec<String> = Vec::new();
 
-		let _ = self.event_handlers.scan::<String, ()>(.., |ExtensionId, handler| {
-			// Check if extension should activate on this event
-			if !handler.is_active
-				&& self.should_activate(&activation_event, &handler.events)
-			{
-				Matches.push(ExtensionId.clone());
-			}
+		let _ = self.event_handlers.scan::<String, ()>(
+			..,
+			|ExtensionId, handler| {
+				// Check if extension should activate on this event
+				if !handler.is_active
+					&& self.should_activate(&activation_event, &handler.events)
+				{
+					Matches.push(ExtensionId.clone());
+				}
 
-			std::ops::ControlFlow::Continue(())
-		});
+				std::ops::ControlFlow::Continue(())
+			},
+		);
 
 		let mut results = Vec::new();
 
@@ -326,8 +329,8 @@ impl ActivationEngine {
 				Err(error) => {
 					dev_log!(
 						"extensions",
-						"warn: failed to activate extension {} for event \
-						 {}: {:#}",
+						"warn: failed to activate extension {} for event {}: \
+						 {:#}",
 						extension_id,
 						event,
 						error

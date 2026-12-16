@@ -327,10 +327,7 @@ impl LifecycleManager {
 
 	/// Get all registered extensions
 	pub async fn get_registered_extensions(&self) -> Vec<String> {
-		self.handlers
-			.range_cloned::<String, _>(..)
-			.map(|(Id, _)| Id)
-			.collect()
+		self.handlers.range_cloned::<String, _>(..).map(|(Id, _)| Id).collect()
 	}
 
 	/// Get extensions in a specific state

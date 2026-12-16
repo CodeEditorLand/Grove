@@ -259,13 +259,10 @@ impl ConfigurationServiceImpl {
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
 
-		let _ = self.watchers.update_or_insert(
-			key,
-			Vec::new(),
-			|_, List, _| {
+		let _ =
+			self.watchers.update_or_insert(key, Vec::new(), |_, List, _| {
 				List.push(Arc::new(RwLock::new(callback)));
-			},
-		);
+			});
 
 		dev_log!(
 			"config",
@@ -291,8 +288,7 @@ impl ConfigurationServiceImpl {
 					Err(e) => {
 						dev_log!(
 							"config",
-							"warn: configuration watcher callback failed: \
-							 {}",
+							"warn: configuration watcher callback failed: {}",
 							e
 						);
 					},
@@ -307,9 +303,7 @@ impl ConfigurationServiceImpl {
 	pub async fn get_config_paths(
 		&self,
 	) -> HashMap<ConfigurationScope, PathBuf> {
-		self.config_paths
-			.range_cloned::<ConfigurationScope, _>(..)
-			.collect()
+		self.config_paths.range_cloned::<ConfigurationScope, _>(..).collect()
 	}
 }
 

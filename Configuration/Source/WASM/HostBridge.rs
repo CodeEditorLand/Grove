@@ -337,9 +337,7 @@ impl HostBridgeImpl {
 
 		let Callbacks = self
 			.host_functions
-			.read(function_name, |_, func| {
-				(func.callback, func.async_callback)
-			})
+			.read(function_name, |_, func| (func.callback, func.async_callback))
 			.ok_or_else(|| {
 				BridgeError::FunctionNotFound(function_name.to_string())
 			})?;
@@ -445,10 +443,15 @@ impl HostBridgeImpl {
 
 	/// Get all registered host functions
 	pub async fn get_host_functions(&self) -> Vec<String> {
-		self.host_functions
-			.range_cloned::<String, _>(..)
-			.map(|(Name, _)| Name)
-			.collect()
+		let mut Names = Vec::new();
+
+		let _ = self.host_functions.scan::<String, ()>(.., |Name, _| {
+			Names.push(Name.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Names
 	}
 
 	/// Unregister a host function
