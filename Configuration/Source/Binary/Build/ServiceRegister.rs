@@ -3,7 +3,6 @@
 //! Handles service registration with Mountain.
 //! Provides gRPC-based service discovery and registration.
 
-use FactoryMacro::T;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 

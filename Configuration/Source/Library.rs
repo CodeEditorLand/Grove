@@ -80,6 +80,9 @@
 //! | [`DevLog`] | Tag-filtered development logging |
 
 // Public module declarations
+#[macro_use]
+extern crate FactoryMacro;
+
 pub mod Binary;
 
 /// VS Code-compatible API facade and shared API value types.

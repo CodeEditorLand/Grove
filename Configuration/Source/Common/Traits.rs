@@ -3,7 +3,6 @@
 //! Defines common traits used across the Grove codebase, including extension
 //! metadata, configuration, lifecycle, serialization, and observability.
 
-use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 
 /// Provides extension-specific context information.

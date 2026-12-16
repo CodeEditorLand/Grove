@@ -21,7 +21,6 @@
 
 use std::{env, path::PathBuf};
 
-use FactoryMacro::T;
 
 fn main() -> anyhow::Result<()> {
 	// vergen 9 replaced the 8.x `EmitBuilder` facade with per-domain builders
