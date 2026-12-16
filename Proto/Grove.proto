@@ -85,7 +85,7 @@ message ExtensionMetadata {
   bool EnginesVscode = 6;
 
   // Minimum VS Code version required
-  string MinVscodeVersion = 7;
+  string MinVSCodeVersion = 7;
 
   // Extension capabilities
   map<string, string> Capabilities = 8;
