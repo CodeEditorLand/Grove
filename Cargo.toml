@@ -21,7 +21,6 @@ name = "Grove"
 path = "Configuration/Source/Main.rs"
 
 [dependencies]
-Factory = { path = "../../Shared/Factory" }
 
 Common = { workspace = true }
 tokio = { workspace = true }
