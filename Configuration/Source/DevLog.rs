@@ -41,7 +41,6 @@
 
 use std::sync::{Mutex, OnceLock};
 
-
 static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
 
 static SHORT_MODE:OnceLock<bool> = OnceLock::new();

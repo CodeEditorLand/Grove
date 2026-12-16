@@ -25,7 +25,6 @@ use std::{env, path::PathBuf};
 #[path = "Source/Template.rs"]
 mod Template;
 
-
 fn main() -> anyhow::Result<()> {
 	// vergen 9 replaced the 8.x `EmitBuilder` facade with per-domain builders
 	// (`BuildBuilder`, `CargoBuilder`, `RustcBuilder`) fed into a shared

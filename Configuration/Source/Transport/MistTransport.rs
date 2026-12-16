@@ -34,7 +34,7 @@ mod websocket {
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
-		use tokio::sync::Mutex;
+	use tokio::sync::Mutex;
 
 	use crate::Transport::Strategy::{TransportStrategy, TransportType};
 
