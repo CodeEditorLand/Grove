@@ -4,12 +4,13 @@
 //! modules. Handles function calls, data transfer, and marshalling between the
 //! two environments.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use anyhow::Result;
 use bytes::Bytes;
 use serde::{Serialize, de::DeserializeOwned};
-use tokio::sync::{RwLock, mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot};
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::dev_log;
@@ -219,7 +220,7 @@ pub struct HostFunction {
 #[derive(Debug)]
 pub struct HostBridgeImpl {
 	/// Registry of host functions exported to WASM
-	host_functions:Arc<RwLock<HashMap<String, HostFunction>>>,
+	host_functions:Arc<BBTreeMap<String, HostFunction>>,
 
 	/// Channel for receiving messages from WASM
 	wasm_to_host_rx:mpsc::UnboundedReceiver<WASMMessage>,
@@ -228,7 +229,7 @@ pub struct HostBridgeImpl {
 	host_to_wasm_tx:mpsc::UnboundedSender<WASMMessage>,
 
 	/// Active async callbacks
-	async_callbacks:Arc<RwLock<HashMap<u64, AsyncCallback>>>,
+	async_callbacks:Arc<BBTreeMap<u64, AsyncCallback>>,
 
 	/// Next callback token
 	next_callback_token:Arc<std::sync::atomic::AtomicU64>,
@@ -246,13 +247,13 @@ impl HostBridgeImpl {
 		drop(host_to_wasm_rx);
 
 		Self {
-			host_functions:Arc::new(RwLock::new(HashMap::new())),
+			host_functions:Arc::new(BBTreeMap::new()),
 
 			wasm_to_host_rx,
 
 			host_to_wasm_tx,
 
-			async_callbacks:Arc::new(RwLock::new(HashMap::new())),
+			async_callbacks:Arc::new(BBTreeMap::new()),
 
 			next_callback_token:Arc::new(std::sync::atomic::AtomicU64::new(0)),
 		}
@@ -270,9 +271,7 @@ impl HostBridgeImpl {
 	) -> BridgeResult<()> {
 		dev_log!("wasm", "Registering host function: {}", name);
 
-		let mut functions = self.host_functions.write().await;
-
-		if functions.contains_key(name) {
+		if self.host_functions.contains_key(name) {
 			dev_log!(
 				"wasm",
 				"warn: host function already registered: {}",
@@ -280,7 +279,7 @@ impl HostBridgeImpl {
 			);
 		}
 
-		functions.insert(
+		let _ = self.host_functions.insert(
 			name.to_string(),
 			HostFunction {
 				name:name.to_string(),
@@ -307,9 +306,7 @@ impl HostBridgeImpl {
 	) -> BridgeResult<()> {
 		dev_log!("wasm", "Registering async host function: {}", name);
 
-		let mut functions = self.host_functions.write().await;
-
-		functions.insert(
+		let _ = self.host_functions.insert(
 			name.to_string(),
 			HostFunction {
 				name:name.to_string(),
@@ -338,13 +335,16 @@ impl HostBridgeImpl {
 	) -> BridgeResult<Bytes> {
 		dev_log!("wasm", "Calling host function: {}", function_name);
 
-		let functions = self.host_functions.read().await;
+		let Callbacks = self
+			.host_functions
+			.read(function_name, |_, func| {
+				(func.callback, func.async_callback)
+			})
+			.ok_or_else(|| {
+				BridgeError::FunctionNotFound(function_name.to_string())
+			})?;
 
-		let func = functions.get(function_name).ok_or_else(|| {
-			BridgeError::FunctionNotFound(function_name.to_string())
-		})?;
-
-		match func.callback {
+		match Callbacks.0 {
 			Some(callback) => {
 				// Synchronous call
 				let result = callback(args).map_err(|e| {
@@ -364,7 +364,7 @@ impl HostBridgeImpl {
 			},
 
 			_ => {
-				match func.async_callback {
+				match Callbacks.1 {
 					Some(async_callback) => {
 						// Async call
 						let future = async_callback(args);
@@ -433,26 +433,27 @@ impl HostBridgeImpl {
 			message_id:message_id.clone(),
 		};
 
-		self.async_callbacks.write().await.insert(token, callback.clone());
+		let _ = self.async_callbacks.insert(token, callback.clone());
 
 		(callback, token)
 	}
 
 	/// Get callback by token
 	pub async fn get_callback(&self, token:u64) -> Option<AsyncCallback> {
-		self.async_callbacks.write().await.remove(&token)
+		self.async_callbacks.remove(&token)
 	}
 
 	/// Get all registered host functions
 	pub async fn get_host_functions(&self) -> Vec<String> {
-		self.host_functions.read().await.keys().cloned().collect()
+		self.host_functions
+			.range_cloned::<String, _>(..)
+			.map(|(Name, _)| Name)
+			.collect()
 	}
 
 	/// Unregister a host function
 	pub async fn unregister_host_function(&self, name:&str) -> bool {
-		let mut functions = self.host_functions.write().await;
-
-		let removed = functions.remove(name).is_some();
+		let removed = self.host_functions.remove(name).is_some();
 
 		if removed {
 			dev_log!("wasm", "Host function unregistered: {}", name);
@@ -465,9 +466,29 @@ impl HostBridgeImpl {
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
 
-		self.host_functions.write().await.clear();
+		let mut Names:Vec<String> = Vec::new();
 
-		self.async_callbacks.write().await.clear();
+		let _ = self.host_functions.scan::<String, ()>(.., |Name, _| {
+			Names.push(Name.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Name in Names {
+			self.host_functions.remove(&Name);
+		}
+
+		let mut Tokens:Vec<u64> = Vec::new();
+
+		let _ = self.async_callbacks.scan::<u64, ()>(.., |Token, _| {
+			Tokens.push(*Token);
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Token in Tokens {
+			self.async_callbacks.remove(&Token);
+		}
 	}
 }
 
