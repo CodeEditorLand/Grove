@@ -3,8 +3,9 @@
 //! Provides the VS Code API bridge for extensions.
 //! Implements the VS Code API surface that extensions can call.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -94,13 +95,13 @@ pub struct APIMethodInfo {
 /// VS Code API bridge for Grove
 pub struct APIBridgeImpl {
 	/// Registered API methods
-	api_methods:Arc<RwLock<HashMap<String, APIMethodInfo>>>,
+	api_methods:Arc<BBTreeMap<String, APIMethodInfo>>,
 
 	/// API call statistics
 	stats:Arc<RwLock<APIStats>>,
 
 	/// Active API contexts
-	contexts:Arc<RwLock<HashMap<String, APIContext>>>,
+	contexts:Arc<BBTreeMap<String, APIContext>>,
 }
 
 /// API statistics
@@ -170,11 +171,11 @@ impl APIBridgeImpl {
 	/// Create a new API bridge
 	pub fn new() -> Self {
 		let bridge = Self {
-			api_methods:Arc::new(RwLock::new(HashMap::new())),
+			api_methods:Arc::new(BBTreeMap::new()),
 
 			stats:Arc::new(RwLock::new(APIStats::default())),
 
-			contexts:Arc::new(RwLock::new(HashMap::new())),
+			contexts:Arc::new(BBTreeMap::new()),
 		};
 
 		bridge.register_builtin_methods();
@@ -217,9 +218,7 @@ impl APIBridgeImpl {
 			>,
 		>,
 	) -> Result<()> {
-		let mut methods = self.api_methods.write().await;
-
-		if methods.contains_key(name) {
+		if self.api_methods.contains_key(name) {
 			dev_log!(
 				"extensions",
 				"warn: API method already registered: {}",
@@ -227,7 +226,7 @@ impl APIBridgeImpl {
 			);
 		}
 
-		methods.insert(
+		let _ = self.api_methods.insert(
 			name.to_string(),
 			APIMethodInfo {
 				name:name.to_string(),
@@ -271,14 +270,20 @@ impl APIBridgeImpl {
 				.unwrap_or(0),
 		};
 
-		let mut contexts = self.contexts.write().await;
-
-		contexts.insert(context_id.clone(), context.clone());
+		let _ = self.contexts.insert(context_id.clone(), context.clone());
 
 		// Update stats
+		let mut Active = 0usize;
+
+		let _ = self.contexts.scan::<String, ()>(.., |_, _| {
+			Active += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		let mut stats = self.stats.write().await;
 
-		stats.active_contexts = contexts.len();
+		stats.active_contexts = Active;
 
 		dev_log!(
 			"extensions",
@@ -291,28 +296,32 @@ impl APIBridgeImpl {
 
 	/// Get an API context
 	pub async fn get_context(&self, context_id:&str) -> Option<APIContext> {
-		self.contexts.read().await.get(context_id).cloned()
+		self.contexts.get_cloned(context_id)
 	}
 
 	/// Update an API context
 	pub async fn update_context(&self, context:APIContext) -> Result<()> {
-		let mut contexts = self.contexts.write().await;
-
-		contexts.insert(context.context_id.clone(), context);
+		let _ = self.contexts.insert(context.context_id.clone(), context);
 
 		Ok(())
 	}
 
 	/// Remove an API context
 	pub async fn remove_context(&self, context_id:&str) -> Result<bool> {
-		let mut contexts = self.contexts.write().await;
-
-		let removed = contexts.remove(context_id).is_some();
+		let removed = self.contexts.remove(context_id).is_some();
 
 		if removed {
+			let mut Active = 0usize;
+
+			let _ = self.contexts.scan::<String, ()>(.., |_, _| {
+				Active += 1;
+
+				std::ops::ControlFlow::Continue(())
+			});
+
 			let mut stats = self.stats.write().await;
 
-			stats.active_contexts = contexts.len();
+			stats.active_contexts = Active;
 		}
 
 		Ok(removed)
@@ -334,11 +343,7 @@ impl APIBridgeImpl {
 		);
 
 		// Check if method exists
-		let exists = {
-			let methods = self.api_methods.read().await;
-
-			methods.contains_key(&request.api_method)
-		};
+		let exists = self.api_methods.contains_key(&request.api_method);
 
 		if !exists {
 			return Ok(APICallResponse {
@@ -381,17 +386,11 @@ impl APIBridgeImpl {
 
 		// Update method statistics
 		{
-			let mut methods = self.api_methods.write().await;
+			self.api_methods.update(&request.api_method, |_, method| {
+				method.call_count += 1;
 
-			match methods.get_mut(&request.api_method) {
-				Some(method) => {
-					method.call_count += 1;
-
-					method.total_time_us += elapsed_us;
-				},
-
-				None => {},
-			}
+				method.total_time_us += elapsed_us;
+			});
 		}
 
 		dev_log!(
@@ -432,10 +431,8 @@ impl APIBridgeImpl {
 
 		arguments:&[serde_json::Value],
 	) -> Result<serde_json::Value> {
-		let methods = self.api_methods.read().await;
-
-		match methods.get(method_name) {
-			Some(method_info) => {
+		self.api_methods
+			.read(method_name, |_, method_info| {
 				match &method_info.handler {
 					Some(handler) => handler(extension_id, arguments),
 
@@ -446,12 +443,10 @@ impl APIBridgeImpl {
 						))
 					},
 				}
-			},
-
-			None => {
+			})
+			.unwrap_or_else(|| {
 				Err(anyhow::anyhow!("Method not registered: {}", method_name))
-			},
-		}
+			})
 	}
 
 	/// Get API statistics
@@ -459,30 +454,29 @@ impl APIBridgeImpl {
 
 	/// Get registered API methods
 	pub async fn get_methods(&self) -> Vec<APIMethodInfo> {
-		self.api_methods
-			.read()
-			.await
-			.values()
-			.map(|m| {
-				APIMethodInfo {
-					name:m.name.clone(),
-					description:m.description.clone(),
-					parameters:m.parameters.clone(),
-					returns:m.returns.clone(),
-					is_async:m.is_async,
-					call_count:m.call_count,
-					total_time_us:m.total_time_us,
-					handler:m.handler.clone(),
-				}
-			})
-			.collect()
+		let mut Methods = Vec::new();
+
+		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
+			Methods.push(APIMethodInfo {
+				name:m.name.clone(),
+				description:m.description.clone(),
+				parameters:m.parameters.clone(),
+				returns:m.returns.clone(),
+				is_async:m.is_async,
+				call_count:m.call_count,
+				total_time_us:m.total_time_us,
+				handler:m.handler.clone(),
+			});
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Methods
 	}
 
 	/// Unregister an API method
 	pub async fn unregister_method(&self, name:&str) -> Result<bool> {
-		let mut methods = self.api_methods.write().await;
-
-		let removed = methods.remove(name).is_some();
+		let removed = self.api_methods.remove(name).is_some();
 
 		if removed {
 			dev_log!("extensions", "Unregistered API method: {}", name);
