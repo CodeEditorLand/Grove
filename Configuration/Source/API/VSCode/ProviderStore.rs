@@ -16,6 +16,8 @@ use std::sync::{
 	atomic::{AtomicU32, Ordering},
 };
 
+use bbtree::BBTreeMap;
+
 use crate::dev_log;
 use super::{
 	Disposable::Disposable,
@@ -29,8 +31,7 @@ use super::{
 #[derive(Debug, Default)]
 pub struct ProviderStore {
 	/// Map from handle → (provider_type, selector) for diagnostics.
-	pub entries:
-		std::sync::Mutex<std::collections::HashMap<u32, (String, String)>>,
+	pub entries:BBTreeMap<u32, (String, String)>,
 
 	/// Monotonically increasing handle counter.
 	pub next_handle:AtomicU32,
@@ -41,33 +42,29 @@ impl ProviderStore {
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
-		match self.entries.lock() {
-			Ok(mut Guard) => {
-				Guard.insert(
-					Handle,
-					(provider_type.to_string(), selector.to_string()),
-				);
-			},
-
-			Err(_) => {},
-		}
+		let _ = self.entries.insert(
+			Handle,
+			(provider_type.to_string(), selector.to_string()),
+		);
 
 		Handle
 	}
 
 	/// Removes a registration by handle (called from Disposable::dispose).
 	pub fn remove(&self, handle:u32) {
-		match self.entries.lock() {
-			Ok(mut Guard) => {
-				Guard.remove(&handle);
-			},
-
-			Err(_) => {},
-		}
+		self.entries.remove(&handle);
 	}
 
 	/// Returns the number of active registrations.
 	pub fn len(&self) -> usize {
-		self.entries.lock().map(|G| G.len()).unwrap_or(0)
+		let mut Count = 0usize;
+
+		let _ = self.entries.scan::<u32, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 }

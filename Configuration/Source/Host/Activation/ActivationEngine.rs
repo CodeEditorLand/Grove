@@ -1,7 +1,8 @@
 //! Activation engine for managing extension activation
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use anyhow::{Context, Result};
 use tokio::sync::{RwLock, Semaphore};
 
@@ -49,8 +50,7 @@ pub struct ActivationEngine {
 	activation_slots:Arc<Semaphore>,
 
 	/// Event handlers mapping
-	event_handlers:
-		Arc<RwLock<HashMap<String, ActivationHandler::ActivationHandler>>>,
+	event_handlers:Arc<BBTreeMap<String, ActivationHandler::ActivationHandler>>,
 
 	/// Activation history
 	activation_history:Arc<RwLock<Vec<ActivationRecord::Struct>>>,
@@ -86,7 +86,7 @@ impl ActivationEngine {
 
 			activation_slots:Arc::new(Semaphore::new(activation_bound)),
 
-			event_handlers:Arc::new(RwLock::new(HashMap::new())),
+			event_handlers:Arc::new(BBTreeMap::new()),
 
 			activation_history:Arc::new(RwLock::new(Vec::new())),
 		}
@@ -118,31 +118,26 @@ impl ActivationEngine {
 			})?;
 
 		// Check if already active
-		let handlers = self.event_handlers.read().await;
+		let AlreadyActive = self
+			.event_handlers
+			.read(extension_id, |_, handler| handler.is_active)
+			.unwrap_or(false);
 
-		match handlers.get(extension_id) {
-			Some(handler) => {
-				if handler.is_active {
-					dev_log!(
-						"extensions",
-						"warn: extension already active: {}",
-						extension_id
-					);
+		if AlreadyActive {
+			dev_log!(
+				"extensions",
+				"warn: extension already active: {}",
+				extension_id
+			);
 
-					return Ok(ActivationResult {
-						extension_id:extension_id.to_string(),
-						success:true,
-						time_ms:0,
-						error:None,
-						contributes:Vec::new(),
-					});
-				}
-			},
-
-			None => {},
+			return Ok(ActivationResult {
+				extension_id:extension_id.to_string(),
+				success:true,
+				time_ms:0,
+				error:None,
+				contributes:Vec::new(),
+			});
 		}
-
-		drop(handlers);
 
 		// Parse activation events
 		let activation_events:Result<Vec<ActivationEvent::ActivationEvent>> =
@@ -200,9 +195,7 @@ impl ActivationEngine {
 			.await?;
 
 		// Register handler
-		let mut handlers = self.event_handlers.write().await;
-
-		handlers.insert(
+		let _ = self.event_handlers.insert(
 			extension_id.to_string(),
 			ActivationHandler::ActivationHandler {
 				extension_id:extension_id.to_string(),
@@ -275,15 +268,7 @@ impl ActivationEngine {
 		dev_log!("extensions", "Deactivating extension: {}", extension_id);
 
 		// Remove handler
-		let mut handlers = self.event_handlers.write().await;
-
-		match handlers.remove(extension_id) {
-			Some(mut handler) => {
-				handler.is_active = false;
-			},
-
-			None => {},
-		}
+		self.event_handlers.remove(extension_id);
 
 		// Update extension state
 		self.extension_manager
@@ -312,48 +297,52 @@ impl ActivationEngine {
 		let activation_event =
 			ActivationEvent::ActivationEvent::from_str(event)?;
 
-		let handlers = self.event_handlers.read().await;
+		let mut Matches:Vec<String> = Vec::new();
+
+		let _ = self.event_handlers.scan::<String, ()>(.., |ExtensionId, handler| {
+			// Check if extension should activate on this event
+			if !handler.is_active
+				&& self.should_activate(&activation_event, &handler.events)
+			{
+				Matches.push(ExtensionId.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		let mut results = Vec::new();
 
-		for (extension_id, handler) in handlers.iter() {
-			// Check if extension should activate on this event
-			if handler.is_active {
-				continue; // Already active
-			}
+		for extension_id in Matches {
+			dev_log!(
+				"extensions",
+				"Activating extension {} for event: {}",
+				extension_id,
+				event
+			);
 
-			if self.should_activate(&activation_event, &handler.events) {
-				dev_log!(
-					"extensions",
-					"Activating extension {} for event: {}",
-					extension_id,
-					event
-				);
+			match self.activate(&extension_id).await {
+				Ok(result) => results.push(result),
 
-				match self.activate(extension_id).await {
-					Ok(result) => results.push(result),
+				Err(error) => {
+					dev_log!(
+						"extensions",
+						"warn: failed to activate extension {} for event \
+						 {}: {:#}",
+						extension_id,
+						event,
+						error
+					);
 
-					Err(error) => {
-						dev_log!(
-							"extensions",
-							"warn: failed to activate extension {} for event \
-							 {}: {:#}",
-							extension_id,
-							event,
-							error
-						);
-
-						// The result list is the caller's only view of this
-						// event, so a failure is an entry, not a log line.
-						results.push(ActivationResult {
-							extension_id:extension_id.clone(),
-							success:false,
-							time_ms:0,
-							error:Some(format!("{:#}", error)),
-							contributes:Vec::new(),
-						});
-					},
-				}
+					// The result list is the caller's only view of this
+					// event, so a failure is an entry, not a log line.
+					results.push(ActivationResult {
+						extension_id:extension_id.clone(),
+						success:false,
+						time_ms:0,
+						error:Some(format!("{:#}", error)),
+						contributes:Vec::new(),
+					});
+				},
 			}
 		}
 
