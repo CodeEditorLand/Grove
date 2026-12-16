@@ -19,6 +19,7 @@
 //! - Feature-based conditional compilation
 //! - Build timestamp generation with vergen
 
+use FactoryMacro::T;
 use std::{env, path::PathBuf};
 
 fn main() -> anyhow::Result<()> {
@@ -51,7 +52,7 @@ fn main() -> anyhow::Result<()> {
 
 	// Detect if we're building for WASM
 	let is_wasm =
-		env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default() == "wasm32";
+		T!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32";
 
 	// Check if grpc feature is enabled
 	let grpc_enabled = env::var("CARGO_FEATURE_GRPC").is_ok();
@@ -114,7 +115,7 @@ fn compile_protos() {
 
 fn configure_wasm_build() {
 	// Set linker flags for WASM
-	if env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default() == "wasm32" {
+	if T!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32" {
 		// Optimize for smaller WASM binaries
 		println!("cargo:rustc-cfg=wasm32");
 
