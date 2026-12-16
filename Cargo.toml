@@ -1,5 +1,5 @@
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -13,12 +13,12 @@ version = "0.1.0"
 
 [lib]
 name = "Grove"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
 name = "Grove"
-path = "Source/Main.rs"
+path = "Configuration/Source/Main.rs"
 
 [dependencies]
 Common = { workspace = true }
