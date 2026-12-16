@@ -16,7 +16,7 @@ pub enum ActivationEvent {
 	Language(String),
 
 	/// Activate when a workspace of a specific type is opened
-	WorkspaceContains(String),
+	WorkSpaceContains(String),
 
 	/// Activate when specific content type is viewed
 	OnView(String),
@@ -53,7 +53,7 @@ impl ActivationEvent {
 			},
 
 			e if e.starts_with("workspaceContains:") => {
-				Ok(Self::WorkspaceContains(
+				Ok(Self::WorkSpaceContains(
 					e.trim_start_matches("workspaceContains:").to_string(),
 				))
 			},
@@ -85,7 +85,7 @@ impl ActivationEvent {
 
 			Self::Language(lang) => format!("onLanguage:{}", lang),
 
-			Self::WorkspaceContains(pattern) => {
+			Self::WorkSpaceContains(pattern) => {
 				format!("workspaceContains:{}", pattern)
 			},
 

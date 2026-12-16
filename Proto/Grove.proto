@@ -138,7 +138,7 @@ message UnloadExtensionRequest {
 
 message ActivationContext {
   // Workspace root path
-  string WorkspacePath = 1;
+  string WorkSpacePath = 1;
 
   // Environment variables
   map<string, string> Environment = 2;
