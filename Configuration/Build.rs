@@ -30,11 +30,11 @@ fn main() -> anyhow::Result<()> {
 	// (`BuildBuilder`, `CargoBuilder`, `RustcBuilder`) fed into a shared
 	// `Emitter`. Same `VERGEN_*` env vars are emitted so downstream
 	// `env!("VERGEN_...")` reads in Grove continue to work unchanged.
-	let BuildInstructions = vergen::BuildBuilder::all_build()?;
+	let BuildInstructions = vergen::Build::all_build();
 
-	let CargoInstructions = vergen::CargoBuilder::all_cargo()?;
+	let CargoInstructions = vergen::Cargo::all_cargo();
 
-	let RustcInstructions = vergen::RustcBuilder::all_rustc()?;
+	let RustcInstructions = vergen::Rustc::all_rustc();
 
 	vergen::Emitter::default()
 		.add_instructions(&BuildInstructions)?

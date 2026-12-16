@@ -7,7 +7,7 @@ autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Grove 🌿"
+description = "Grove 🌿"
 edition = "2024"
 license-file = "LICENSE"
 name = "Grove"
@@ -24,7 +24,7 @@ name = "Grove"
 path = "Configuration/Source/Main.rs"
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 Common = { workspace = true }
 tokio = { workspace = true }
@@ -47,10 +47,10 @@ clap = { workspace = true, features = ["derive"] }
 bytes = { workspace = true, features = ["serde"] }
 futures = { workspace = true }
 async-trait = { workspace = true }
-semver = "1.0.28"
+semver = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true, features = ["v4", "serde"] }
-shellexpand = "3.1.2"
+shellexpand = { workspace = true }
 reqwest = { workspace = true, features = ["json"], optional = true }
 base64 = { workspace = true }
 metrics-exporter-prometheus = { workspace = true, optional = true }
@@ -65,14 +65,14 @@ tracing-opentelemetry = { workspace = true, optional = true }
 Mist = { workspace = true, optional = true }
 
 [build-dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
 # `tonic-build` now only ships manual codegen + `CodeGenBuilder`; the
 # `configure()` / `compile_protos()` flow the build script needs lives in
 # `tonic-prost-build`. Both are pinned to the same 0.14.x workspace version
 # so tonic / prost / tonic-prost stay in lockstep.
-tonic-prost-build = "0.14.9"
+tonic-prost-build = { workspace = true }
 anyhow = { workspace = true }
 vergen = { workspace = true, features = ["build", "cargo", "rustc"] }
 
