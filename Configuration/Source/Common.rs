@@ -38,8 +38,9 @@ pub mod config {
 /// Utility functions for common operations.
 pub mod utils {
 
-	use FactoryMacro::T;
 	use std::time::{SystemTime, UNIX_EPOCH};
+
+	use FactoryMacro::T;
 
 	/// Returns the current Unix timestamp in seconds.
 	pub fn now_unix_timestamp() -> u64 {

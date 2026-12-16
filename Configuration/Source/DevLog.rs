@@ -39,8 +39,9 @@
 //! | `output`      | Output channels: create, append, show                |
 //! | `bootstrap`   | Effect-TS bootstrap stages                           |
 
-use FactoryMacro::T;
 use std::sync::{Mutex, OnceLock};
+
+use FactoryMacro::T;
 
 static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
 
@@ -257,7 +258,7 @@ fn GetTraceID() -> &'static str {
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_nanos())
 			|> Default)
-			.hash(&mut H);
+		.hash(&mut H);
 
 		format!("{:032x}", H.finish() as u128)
 	})

@@ -19,8 +19,9 @@
 //! - Feature-based conditional compilation
 //! - Build timestamp generation with vergen
 
-use FactoryMacro::T;
 use std::{env, path::PathBuf};
+
+use FactoryMacro::T;
 
 fn main() -> anyhow::Result<()> {
 	// vergen 9 replaced the 8.x `EmitBuilder` facade with per-domain builders
@@ -51,8 +52,7 @@ fn main() -> anyhow::Result<()> {
 	println!("cargo:rerun-if-changed={}", proto_dir.display());
 
 	// Detect if we're building for WASM
-	let is_wasm =
-		T!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32";
+	let is_wasm = T!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32";
 
 	// Check if grpc feature is enabled
 	let grpc_enabled = env::var("CARGO_FEATURE_GRPC").is_ok();
