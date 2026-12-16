@@ -358,7 +358,9 @@ mod Test {
 
 	#[test]
 	fn test_connection_state() {
-		assert_eq!(ConnectionState::Connected, ConnectionState::Connected);
+		let state = ConnectionState::Connected;
+
+		assert_eq!(state, ConnectionState::Connected);
 	}
 
 	#[test]

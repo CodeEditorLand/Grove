@@ -296,7 +296,9 @@ mod Test {
 
 		assert_eq!(err.to_string(), "Extension not found: test.ext");
 
-		assert_eq!(GroveError::Timeout.to_string(), "Operation timed out");
+		let err = GroveError::Timeout;
+
+		assert_eq!(err.to_string(), "Operation timed out");
 	}
 
 	#[test]
@@ -317,9 +319,11 @@ mod Test {
 
 	#[test]
 	fn test_retryable_execute_with_retry() {
+		let retryable = RetryableTrait;
+
 		let mut attempt_count = 0;
 
-		let result = RetryableTrait.execute_with_retry(
+		let result = retryable.execute_with_retry(
 			|| {
 				attempt_count += 1;
 

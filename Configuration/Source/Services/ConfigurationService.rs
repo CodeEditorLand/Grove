@@ -407,10 +407,14 @@ mod Test {
 	fn test_configuration_scope() {
 		let global = ConfigurationScope::Global;
 
+		let workspace = ConfigurationScope::Workspace;
+
+		let extension = ConfigurationScope::Extension;
+
 		assert_eq!(global, ConfigurationScope::Global);
 
-		assert_ne!(global, ConfigurationScope::Workspace);
+		assert_ne!(global, workspace);
 
-		assert_ne!(global, ConfigurationScope::Extension);
+		assert_ne!(global, extension);
 	}
 }
