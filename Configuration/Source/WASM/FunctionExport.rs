@@ -125,7 +125,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Create with custom configuration
-	pub fn with_config(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
+	pub fn WithConfig(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
 		Self {
 			registry:Arc::new(HostFunctionRegistry {
 				functions:Arc::new(BBTreeMap::new()),

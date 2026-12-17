@@ -81,7 +81,7 @@ impl ActivationEngine {
 		};
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
-			Arc::clone(extension_manager.wasm_runtime()),
+			Arc::clone(extension_manager.WASMRuntime()),
 			WASMConfig::default(),
 		));
 
@@ -123,7 +123,7 @@ impl ActivationEngine {
 		// Get extension info
 		let extension_info = self
 			.extension_manager
-			.get_extension(extension_id)
+			.GetExtension(extension_id)
 			.await
 			.ok_or_else(|| {
 				anyhow::anyhow!("Extension not found: {}", extension_id)
@@ -203,7 +203,7 @@ impl ActivationEngine {
 
 		// Update extension state
 		self.extension_manager
-			.update_state(extension_id, ExtensionState::Activated)
+			.UpdateState(extension_id, ExtensionState::Activated)
 			.await?;
 
 		// Register handler
@@ -284,7 +284,7 @@ impl ActivationEngine {
 
 		// Update extension state
 		self.extension_manager
-			.update_state(extension_id, ExtensionState::Deactivated)
+			.UpdateState(extension_id, ExtensionState::Deactivated)
 			.await?;
 
 		dev_log!("extensions", "Extension deactivated: {}", extension_id);
@@ -406,7 +406,7 @@ impl ActivationEngine {
 		_context:&ActivationContext::ActivationContext,
 	) -> Result<ActivationResult> {
 		let extension_info =
-			match self.extension_manager.get_extension(extension_id).await {
+			match self.extension_manager.GetExtension(extension_id).await {
 				Some(info) => info,
 
 				None => {

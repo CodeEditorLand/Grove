@@ -38,7 +38,7 @@ impl RuntimeBuild {
 
 		// The supplied runtime is the live one: it carries the limits the CLI
 		// asked for (memory_limit_mb, max_execution_time_ms, enable_wasi).
-		let host = ExtensionHostImpl::with_runtime(
+		let host = ExtensionHostImpl::WithRuntime(
 			transport,
 			wasm_runtime,
 			host_config,

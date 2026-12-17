@@ -7,7 +7,7 @@
 //! ## What it refuses
 //!
 //! - A claim of knowledge: with no registry behind it, `all` returns an empty
-//!   list and `get_extension` returns `None`, so the namespace never pretends
+//!   list and `GetExtension` returns `None`, so the namespace never pretends
 //!   to know what is installed.
 
 use crate::API::VSCode::Extension::Struct as Extension;
@@ -24,7 +24,7 @@ impl ExtensionNamespace {
 	pub fn all(&self) -> Vec<Extension> { Vec::new() }
 
 	/// Get an extension by id
-	pub fn get_extension(&self, _extension_id:String) -> Option<Extension> {
+	pub fn GetExtension(&self, _extension_id:String) -> Option<Extension> {
 		None
 	}
 }

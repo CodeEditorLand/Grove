@@ -8,7 +8,7 @@
 //!
 //! ## Why it exists
 //!
-//! `activate_all` used to log a failed extension and drop it from its return
+//! `ActivateAll` used to log a failed extension and drop it from its return
 //! value, so a host whose every guest trapped looked exactly like a host that
 //! activated everything.
 //!

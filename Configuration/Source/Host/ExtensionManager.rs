@@ -140,7 +140,7 @@ pub struct ExtensionStats {
 
 impl ExtensionManagerImpl {
 	/// Get a reference to the underlying WASM runtime
-	pub fn wasm_runtime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
+	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
 
 	/// Create a new extension manager
 	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
@@ -156,7 +156,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Load an extension from a path
-	pub async fn load_extension(&self, path:&PathBuf) -> Result<String> {
+	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
 
 		// Validate path
@@ -168,9 +168,9 @@ impl ExtensionManagerImpl {
 		}
 
 		// Parse manifest
-		let manifest = self.parse_manifest(path).await?;
+		let manifest = self.ParseManifest(path).await?;
 
-		let extension_id = self.extract_extension_id(&manifest)?;
+		let extension_id = self.ExtractExtensionID(&manifest)?;
 
 		// Check if extension is already loaded
 		if self.extensions.contains_key(&extension_id) {
@@ -184,7 +184,7 @@ impl ExtensionManagerImpl {
 		}
 
 		// Determine extension type
-		let extension_type = self.determine_extension_type(path, &manifest)?;
+		let extension_type = self.DetermineExtensionType(path, &manifest)?;
 
 		// Create extension info
 		let extension_info = ExtensionInfo {
@@ -206,15 +206,15 @@ impl ExtensionManagerImpl {
 				"dist/extension.js"
 			))),
 
-			activation_events:self.extract_activation_events(&manifest),
+			activation_events:self.ExtractActivationEvents(&manifest),
 
 			extension_type,
 
 			state:ExtensionState::Loaded,
 
-			capabilities:self.extract_capabilities(&manifest),
+			capabilities:self.ExtractCapabilities(&manifest),
 
-			dependencies:self.extract_dependencies(&manifest),
+			dependencies:self.ExtractDependencies(&manifest),
 
 			manifest,
 
@@ -241,7 +241,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Unload an extension
-	pub async fn unload_extension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
 		self.extensions.remove(extension_id);
@@ -252,7 +252,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Get an extension by ID
-	pub async fn get_extension(
+	pub async fn GetExtension(
 		&self,
 
 		extension_id:&str,
@@ -282,7 +282,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Update extension state
-	pub async fn update_state(
+	pub async fn UpdateState(
 		&self,
 
 		extension_id:&str,
@@ -332,13 +332,13 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Discover extensions in configured paths
-	pub async fn discover_extensions(&self) -> Result<Vec<PathBuf>> {
+	pub async fn DiscoverExtensions(&self) -> Result<Vec<PathBuf>> {
 		dev_log!("extensions", "Discovering extensions in configured paths");
 
 		let mut extensions = Vec::new();
 
 		for discovery_path in &self.config.discovery_paths {
-			match self.discover_in_path(discovery_path).await {
+			match self.DiscoverInPath(discovery_path).await {
 				Ok(mut found) => extensions.append(&mut found),
 
 				Err(e) => {
@@ -358,7 +358,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Discover extensions in a specific path
-	async fn discover_in_path(&self, path:&str) -> Result<Vec<PathBuf>> {
+	async fn DiscoverInPath(&self, path:&str) -> Result<Vec<PathBuf>> {
 		let path = PathBuf::from(shellexpand::tilde(path).as_ref());
 
 		if !path.exists() {
@@ -402,10 +402,10 @@ impl ExtensionManagerImpl {
 	/// Parse extension manifest
 	///
 	/// Async: the previous body built a throwaway tokio runtime per read and
-	/// blocked on it, which panics when `load_extension` runs on a reactor
+	/// blocked on it, which panics when `LoadExtension` runs on a reactor
 	/// thread ("Cannot block the current thread from within a runtime").
 	/// Awaiting `tokio::fs` uses the caller's reactor.
-	async fn parse_manifest(&self, path:&Path) -> Result<serde_json::Value> {
+	async fn ParseManifest(&self, path:&Path) -> Result<serde_json::Value> {
 		let manifest_path = path.join("package.json");
 
 		let alt_manifest_path = path.join("manifest.json");
@@ -430,7 +430,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Extract extension ID from manifest
-	fn extract_extension_id(
+	fn ExtractExtensionID(
 		&self,
 
 		manifest:&serde_json::Value,
@@ -445,7 +445,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Determine extension type
-	fn determine_extension_type(
+	fn DetermineExtensionType(
 		&self,
 
 		path:&Path,
@@ -487,7 +487,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Extract activation events from manifest
-	fn extract_activation_events(
+	fn ExtractActivationEvents(
 		&self,
 
 		manifest:&serde_json::Value,
@@ -504,7 +504,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Extract capabilities from manifest
-	fn extract_capabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
+	fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
 		G!(manifest
 			|> Key("capabilities")
 			|> Objected
@@ -513,7 +513,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// Extract dependencies from manifest
-	fn extract_dependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
+	fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
 		G!(manifest
 			|> Key("extensionDependencies")
 			|> Listed

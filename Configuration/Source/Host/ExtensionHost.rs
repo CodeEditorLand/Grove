@@ -122,16 +122,16 @@ impl ExtensionHostImpl {
 	/// # }
 	/// ```
 	pub async fn new(transport:Transport) -> Result<Self> {
-		Self::with_config(transport, HostConfig::default()).await
+		Self::WithConfig(transport, HostConfig::default()).await
 	}
 
 	/// Create a new extension host with custom configuration
 	///
 	/// Convenience constructor: the WASM runtime is built from
 	/// [`WASMConfig::default()`]. Callers carrying limits from the command line
-	/// (memory limit, execution time, WASI) must use [`Self::with_runtime`] or
+	/// (memory limit, execution time, WASI) must use [`Self::WithRuntime`] or
 	/// go through `RuntimeBuild`, which builds the runtime from those values.
-	pub async fn with_config(
+	pub async fn WithConfig(
 		transport:Transport,
 
 		config:HostConfig,
@@ -139,7 +139,7 @@ impl ExtensionHostImpl {
 		let wasm_runtime =
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await?);
 
-		Self::with_runtime(transport, wasm_runtime, config).await
+		Self::WithRuntime(transport, wasm_runtime, config).await
 	}
 
 	/// Create a new extension host around an already-built WASM runtime
@@ -147,7 +147,7 @@ impl ExtensionHostImpl {
 	/// The supplied runtime is the one the host uses, so its
 	/// `memory_limit_mb`, `max_execution_time_ms` and `enable_wasi` are the
 	/// live limits. This module never overrides them.
-	pub async fn with_runtime(
+	pub async fn WithRuntime(
 		transport:Transport,
 
 		wasm_runtime:Arc<WASMRuntime>,
@@ -192,12 +192,12 @@ impl ExtensionHostImpl {
 	}
 
 	/// Load an extension from a path
-	pub async fn load_extension(&self, path:&PathBuf) -> Result<String> {
+	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
 
 		let extension_id = self
 			.extension_manager
-			.load_extension(path)
+			.LoadExtension(path)
 			.await
 			.context("Failed to load extension")?;
 
@@ -209,11 +209,11 @@ impl ExtensionHostImpl {
 	}
 
 	/// Unload an extension
-	pub async fn unload_extension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
 		self.extension_manager
-			.unload_extension(extension_id)
+			.UnloadExtension(extension_id)
 			.await
 			.context("Failed to unload extension")?;
 
@@ -296,7 +296,7 @@ impl ExtensionHostImpl {
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn activate_all(
+	pub async fn ActivateAll(
 		&self,
 	) -> Result<ActivationReport::ActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
@@ -354,7 +354,7 @@ impl ExtensionHostImpl {
 	}
 
 	/// Deactivate all active extensions
-	pub async fn deactivate_all(&self) -> Result<()> {
+	pub async fn DeactivateAll(&self) -> Result<()> {
 		dev_log!("extensions", "Deactivating all extensions");
 
 		let active = self.active_extensions.read().await.clone();
@@ -412,19 +412,19 @@ impl ExtensionHostImpl {
 	pub fn transport(&self) -> &Transport { &self.transport }
 
 	/// Get the extension manager
-	pub fn extension_manager(&self) -> &Arc<ExtensionManagerImpl> {
+	pub fn ExtensionManager(&self) -> &Arc<ExtensionManagerImpl> {
 		&self.extension_manager
 	}
 
 	/// Get the activation engine
-	pub fn activation_engine(
+	pub fn ActivationEngine(
 		&self,
 	) -> &Arc<Activation::ActivationEngine::ActivationEngine> {
 		&self.activation_engine
 	}
 
 	/// Get the WASM runtime
-	pub fn wasm_runtime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
+	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
 
 	/// Shutdown the host and clean up resources
 	pub async fn shutdown(&self) -> Result<()> {
@@ -433,7 +433,7 @@ impl ExtensionHostImpl {
 		*self.state.write().await = HostState::ShuttingDown;
 
 		// Deactivate all extensions
-		match self.deactivate_all().await {
+		match self.DeactivateAll().await {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",

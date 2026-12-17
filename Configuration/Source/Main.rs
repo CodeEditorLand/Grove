@@ -270,7 +270,7 @@ async fn RunStandalone(
 		Some(path) => {
 			dev_log!("extensions", "Loading extension from: {:?}", path);
 
-			let ext_id = host.load_extension(&path).await.map_err(|e| {
+			let ext_id = host.LoadExtension(&path).await.map_err(|e| {
 				dev_log!(
 					"extensions",
 					"error: failed to load extension: {}",

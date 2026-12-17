@@ -66,9 +66,9 @@ impl Entry {
 			Some(extension_path) => {
 				let path = PathBuf::from(extension_path);
 
-				host.load_extension(&path).await?;
+				host.LoadExtension(&path).await?;
 
-				let report = host.activate_all().await?;
+				let report = host.ActivateAll().await?;
 
 				if !report.IsComplete() {
 					for failure in &report.failed {

@@ -142,7 +142,7 @@ impl WASMTransportImpl {
 
 		max_execution_time_ms:u64,
 	) -> anyhow::Result<Self> {
-		Self::with_config(
+		Self::WithConfig(
 			WASMConfig::new(
 				memory_limit_mb,
 				max_execution_time_ms,
@@ -163,7 +163,7 @@ impl WASMTransportImpl {
 	/// which was dropped at the end of the statement - killing the ticker, so
 	/// the per-store epoch deadline never advanced and the wall-clock bound
 	/// silently degraded to fuel-only.
-	pub async fn with_config(
+	pub async fn WithConfig(
 		wasm_config:WASMConfig,
 
 		transport_config:TransportConfig,
