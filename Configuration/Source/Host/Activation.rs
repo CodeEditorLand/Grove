@@ -1,8 +1,15 @@
-//! Activation Module
+//! # Host::Activation: extension activation module
 //!
-//! Handles extension activation events and orchestration.
-//! Manages the activation lifecycle for extensions.
+//! ## What this is
 //!
+//! The module interface for extension activation events and orchestration:
+//! context, engine, error, event, handler, record, report, result and wildcard
+//! matcher children; it holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the activation engine
+//!   owns lifecycle transitions and refusals.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

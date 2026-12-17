@@ -1,4 +1,15 @@
-//! Activation context passed to extensions
+//! # Host::Activation::ActivationContext: context passed to extensions
+//!
+//! ## What this is
+//!
+//! The serializable activation context handed to an extension: optional
+//! workspace path, current file and language id, active-editor flag,
+//! environment map and additional JSON data, with a `Default`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain data struct; the activation engine
+//!   owns constructing it.
 
 use std::{collections::HashMap, path::PathBuf};
 

@@ -1,9 +1,16 @@
-//! VS Code API Facade Module
+//! # API::VSCode: the VS Code API facade module
 //!
-//! Provides the VS Code API facade for Grove extensions.
-//! This implements the interface described in vscode.d.ts for extension
-//! compatibility.
+//! ## What this is
 //!
+//! The module interface for the VS Code API facade exposed to Grove
+//! extensions (the `vscode.d.ts` surface): namespaces, providers, workspace,
+//! window, environment and disposable children; it holds no definition of its
+//! own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; each child owns its
+//!   facade contract and refusals.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

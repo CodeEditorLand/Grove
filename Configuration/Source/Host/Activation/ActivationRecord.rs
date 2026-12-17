@@ -1,4 +1,15 @@
-//! Activation record for tracking
+//! # Host::Activation::ActivationRecord: one activation result
+//!
+//! ## What this is
+//!
+//! The serializable record of one extension activation: extension id, events,
+//! Unix timestamp, duration in milliseconds, success flag and optional error
+//! message.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the activation
+//!   engine owns recording outcomes.
 
 use serde::{Deserialize, Serialize};
 

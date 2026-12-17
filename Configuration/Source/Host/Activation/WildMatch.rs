@@ -1,4 +1,15 @@
-//! Simple wildcard matching for flexible activation events
+//! # Host::Activation::WildMatch: simple wildcard matching
+//!
+//! ## What this is
+//!
+//! Case-insensitive wildcard matcher for activation events: `*` matches
+//! anything, a leading `*` matches a suffix, a trailing `*` matches a prefix,
+//! otherwise exact match.
+//!
+//! ## What it refuses
+//!
+//! - An unmatched pattern: `matches` returns `false`; only one leading or
+//!   trailing `*` is treated as a wildcard.
 
 /// Simple wildcard matching for flexible activation events
 pub(crate) struct WildMatch {
