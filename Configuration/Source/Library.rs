@@ -83,6 +83,8 @@
 #[macro_use]
 pub mod Template;
 
+pub mod Assembly;
+
 pub mod Binary;
 
 /// VS Code-compatible API facade and shared API value types.
