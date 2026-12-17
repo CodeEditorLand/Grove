@@ -39,7 +39,7 @@ impl DiagnosticCollection {
 
 	/// Create a new diagnostic collection wired to a Mountain transport.
 	/// set/delete/clear/dispose calls are forwarded via `SendNoResponse`.
-	pub fn new_with_transport(
+	pub fn NewWithTransport(
 		name:Option<String>,
 
 		transport:Arc<Transport>,

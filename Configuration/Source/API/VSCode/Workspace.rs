@@ -30,19 +30,19 @@ impl Workspace {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a Workspace wired to a Mountain transport.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self { transport:Some(transport) }
 	}
 
 	/// Get workspace folders (sync).
 	///
 	/// Returns an empty vec when called from a synchronous context. Use
-	/// `workspace_folders_async` from an async context to retrieve live data
+	/// `WorkspaceFoldersAsync` from an async context to retrieve live data
 	/// from Mountain.
-	pub fn workspace_folders(&self) -> Vec<WorkspaceFolder> {
+	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
 		dev_log!(
 			"workspace",
-			"[Workspace::workspace_folders] transport wired but called \
+			"[Workspace::WorkspaceFolders] transport wired but called \
 			 synchronously"
 		);
 
@@ -52,7 +52,7 @@ impl Workspace {
 	/// Get workspace folders by querying Mountain via the transport.
 	///
 	/// Falls back to an empty vec on any transport or parse error.
-	pub async fn workspace_folders_async(&self) -> Vec<WorkspaceFolder> {
+	pub async fn WorkspaceFoldersAsync(&self) -> Vec<WorkspaceFolder> {
 		let Some(t) = &self.transport else {
 			return Vec::new();
 		};
@@ -69,7 +69,7 @@ impl Workspace {
 			},
 
 			Err(e) => {
-				dev_log!("workspace", "[workspace_folders_async] error: {}", e);
+				dev_log!("workspace", "[WorkspaceFoldersAsync] error: {}", e);
 
 				Vec::new()
 			},
@@ -77,14 +77,14 @@ impl Workspace {
 	}
 
 	/// Get workspace configuration
-	pub fn get_configuration(
+	pub fn GetConfiguration(
 		&self,
 
 		section:Option<String>,
 	) -> WorkspaceConfiguration {
 		match &self.transport {
 			Some(t) => {
-				WorkspaceConfiguration::new_with_transport(
+				WorkspaceConfiguration::NewWithTransport(
 					section,
 					Arc::clone(t),
 				)

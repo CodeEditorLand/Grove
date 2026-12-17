@@ -66,7 +66,7 @@ impl LanguageNamespace {
 	/// Create a new LanguageNamespace wired to a Mountain transport.
 	/// Registrations are forwarded via `SendNoResponse` as JSON
 	/// notifications.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
 
@@ -75,7 +75,7 @@ impl LanguageNamespace {
 	}
 
 	/// Returns the number of active provider registrations.
-	pub fn active_registration_count(&self) -> usize { self.store.len() }
+	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
 	/// Internal helper: register a provider, return a disposable handle.
 	fn register(
@@ -134,7 +134,7 @@ impl LanguageNamespace {
 			None => {},
 		}
 
-		Disposable::with_callback(Box::new(move || {
+		Disposable::WithCallback(Box::new(move || {
 			Store.remove(Handle);
 
 			dev_log!(
@@ -147,7 +147,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register completion item provider
-	pub async fn register_completion_item_provider<T:CompletionItemProvider>(
+	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
 		&self,
 
 		selector:DocumentSelector,
@@ -160,7 +160,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register hover provider
-	pub fn register_hover_provider(
+	pub fn RegisterHoverProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -169,7 +169,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register definition provider
-	pub fn register_definition_provider(
+	pub fn RegisterDefinitionProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -178,7 +178,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register reference provider
-	pub fn register_reference_provider(
+	pub fn RegisterReferenceProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -187,7 +187,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register code actions provider
-	pub fn register_code_actions_provider(
+	pub fn RegisterCodeActionsProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -196,7 +196,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register document highlight provider
-	pub fn register_document_highlight_provider(
+	pub fn RegisterDocumentHighlightProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -205,7 +205,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register document symbol provider
-	pub fn register_document_symbol_provider(
+	pub fn RegisterDocumentSymbolProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -214,12 +214,12 @@ impl LanguageNamespace {
 	}
 
 	/// Register workspace symbol provider
-	pub fn register_workspace_symbol_provider(&self) -> Disposable {
+	pub fn RegisterWorkspaceSymbolProvider(&self) -> Disposable {
 		self.register("workspaceSymbol", &Vec::new())
 	}
 
 	/// Register rename provider
-	pub fn register_rename_provider(
+	pub fn RegisterRenameProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -228,7 +228,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register document formatting provider
-	pub fn register_document_formatting_edit_provider(
+	pub fn RegisterDocumentFormattingEditProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -237,7 +237,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register document range formatting provider
-	pub fn register_document_range_formatting_edit_provider(
+	pub fn RegisterDocumentRangeFormattingEditProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -246,7 +246,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register on-type formatting provider
-	pub fn register_on_type_formatting_edit_provider(
+	pub fn RegisterOnTypeFormattingEditProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -257,7 +257,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register signature help provider
-	pub fn register_signature_help_provider(
+	pub fn RegisterSignatureHelpProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -266,7 +266,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register code lens provider
-	pub fn register_code_lens_provider(
+	pub fn RegisterCodeLensProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -275,7 +275,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register folding range provider
-	pub fn register_folding_range_provider(
+	pub fn RegisterFoldingRangeProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -284,7 +284,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register selection range provider
-	pub fn register_selection_range_provider(
+	pub fn RegisterSelectionRangeProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -293,7 +293,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register semantic tokens provider
-	pub fn register_document_semantic_tokens_provider(
+	pub fn RegisterDocumentSemanticTokensProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -302,7 +302,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register inlay hints provider
-	pub fn register_inlay_hints_provider(
+	pub fn RegisterInlayHintsProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -311,7 +311,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register type hierarchy provider
-	pub fn register_type_hierarchy_provider(
+	pub fn RegisterTypeHierarchyProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -320,7 +320,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register call hierarchy provider
-	pub fn register_call_hierarchy_provider(
+	pub fn RegisterCallHierarchyProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -329,7 +329,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register linked editing range provider
-	pub fn register_linked_editing_range_provider(
+	pub fn RegisterLinkedEditingRangeProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -338,7 +338,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register declaration provider
-	pub fn register_declaration_provider(
+	pub fn RegisterDeclarationProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -347,7 +347,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register implementation provider
-	pub fn register_implementation_provider(
+	pub fn RegisterImplementationProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -356,7 +356,7 @@ impl LanguageNamespace {
 	}
 
 	/// Register type definition provider
-	pub fn register_type_definition_provider(
+	pub fn RegisterTypeDefinitionProvider(
 		&self,
 
 		selector:DocumentSelector,
@@ -365,14 +365,14 @@ impl LanguageNamespace {
 	}
 
 	/// Register diagnostic collection
-	pub fn create_diagnostic_collection(
+	pub fn CreateDiagnosticCollection(
 		&self,
 
 		name:Option<String>,
 	) -> DiagnosticCollection {
 		match &self.transport {
 			Some(t) => {
-				DiagnosticCollection::new_with_transport(name, Arc::clone(t))
+				DiagnosticCollection::NewWithTransport(name, Arc::clone(t))
 			},
 
 			None => DiagnosticCollection::new(name),
@@ -380,7 +380,7 @@ impl LanguageNamespace {
 	}
 
 	/// Set language configuration
-	pub fn set_language_configuration(&self, language:String) -> Disposable {
+	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
 		self.register(
 			"languageConfiguration",
 			&vec![DocumentFilter {

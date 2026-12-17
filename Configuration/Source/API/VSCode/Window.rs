@@ -30,12 +30,12 @@ impl Window {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a Window instance with a transport for notification forwarding
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self { transport:Some(transport) }
 	}
 
 	/// Show an information message
-	pub async fn show_information_message(
+	pub async fn ShowInformationMessage(
 		&self,
 
 		message:String,
@@ -64,7 +64,7 @@ impl Window {
 	}
 
 	/// Show a warning message
-	pub async fn show_warning_message(
+	pub async fn ShowWarningMessage(
 		&self,
 
 		message:String,
@@ -93,7 +93,7 @@ impl Window {
 	}
 
 	/// Show an error message
-	pub async fn show_error_message(
+	pub async fn ShowErrorMessage(
 		&self,
 
 		message:String,
@@ -122,9 +122,9 @@ impl Window {
 	}
 
 	/// Create and show a new output channel
-	pub fn create_output_channel(&self, name:String) -> OutputChannel {
+	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
 		match &self.transport {
-			Some(t) => OutputChannel::new_with_transport(name, Arc::clone(t)),
+			Some(t) => OutputChannel::NewWithTransport(name, Arc::clone(t)),
 
 			None => OutputChannel::new(name),
 		}

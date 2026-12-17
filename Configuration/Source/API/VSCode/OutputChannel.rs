@@ -35,12 +35,12 @@ impl OutputChannel {
 	pub fn new(name:String) -> Self { Self { name, transport:None } }
 
 	/// Create a new output channel with a transport for notification forwarding
-	pub fn new_with_transport(name:String, transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(name:String, transport:Arc<Transport>) -> Self {
 		Self { name, transport:Some(transport) }
 	}
 
 	/// Append a line to the channel
-	pub fn append_line(&self, line:&str) {
+	pub fn AppendLine(&self, line:&str) {
 		dev_log!("output", "[{}] {}", self.name, line);
 	}
 

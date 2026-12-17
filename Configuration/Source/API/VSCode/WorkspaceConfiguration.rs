@@ -43,7 +43,7 @@ impl WorkspaceConfiguration {
 	///
 	/// * `section` - Optional section name to retrieve
 	/// * `transport` - Active Mountain transport
-	pub fn new_with_transport(
+	pub fn NewWithTransport(
 		section:Option<String>,
 
 		transport:Arc<Transport>,
@@ -52,7 +52,7 @@ impl WorkspaceConfiguration {
 	}
 
 	/// Get a configuration value (sync stub - returns Err; use
-	/// `get_async` when a transport is available).
+	/// `GetAsync` when a transport is available).
 	pub fn get<T:serde::de::DeserializeOwned>(
 		&self,
 
@@ -62,7 +62,7 @@ impl WorkspaceConfiguration {
 	}
 
 	/// Get a configuration value via Mountain `configuration:get`.
-	pub async fn get_async<T:serde::de::DeserializeOwned>(
+	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
 		&self,
 
 		key:String,

@@ -28,12 +28,12 @@ impl CommandNamespace {
 	pub fn new() -> Self { Self { transport:None } }
 
 	/// Create a CommandNamespace wired to a Mountain transport.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self { transport:Some(transport) }
 	}
 
 	/// Register a command
-	pub fn register_command(
+	pub fn RegisterCommand(
 		&self,
 
 		command_id:String,
@@ -45,7 +45,7 @@ impl CommandNamespace {
 
 	/// Execute a command by forwarding `commands:execute` to Mountain.
 	/// When no transport is wired, returns an error so callers can fall back.
-	pub async fn execute_command<T:serde::de::DeserializeOwned>(
+	pub async fn ExecuteCommand<T:serde::de::DeserializeOwned>(
 		&self,
 
 		command_id:String,

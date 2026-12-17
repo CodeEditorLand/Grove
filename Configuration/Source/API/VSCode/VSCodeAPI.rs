@@ -92,19 +92,19 @@ impl VSCodeAPI {
 	/// Create a VS Code API facade wired to a Mountain transport.
 	/// Provider registrations will be forwarded to Mountain via
 	/// `SendNoResponse`.
-	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
-			commands:Arc::new(CommandNamespace::new_with_transport(
+			commands:Arc::new(CommandNamespace::NewWithTransport(
 				Arc::clone(&transport),
 			)),
 
-			window:Arc::new(Window::new_with_transport(Arc::clone(&transport))),
+			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
 
-			workspace:Arc::new(Workspace::new_with_transport(Arc::clone(
+			workspace:Arc::new(Workspace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
 
-			languages:Arc::new(LanguageNamespace::new_with_transport(
+			languages:Arc::new(LanguageNamespace::NewWithTransport(
 				Arc::clone(&transport),
 			)),
 

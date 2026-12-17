@@ -40,7 +40,7 @@ impl Position {
 	pub fn zero() -> Self { Self { line:0, character:0 } }
 
 	/// Create a position from a line and column (1-based to 0-based)
-	pub fn from_line_column(line:u32, column:u32) -> Self {
+	pub fn FromLineColumn(line:u32, column:u32) -> Self {
 		Self { line:line.saturating_sub(1), character:column.saturating_sub(1) }
 	}
 }

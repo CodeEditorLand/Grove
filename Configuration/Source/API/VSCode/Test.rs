@@ -42,7 +42,7 @@ mod Test {
 	fn test_output_channel() {
 		let channel = OutputChannel::new("test".to_string());
 
-		channel.append_line("test message");
+		channel.AppendLine("test message");
 	}
 
 	#[test]
