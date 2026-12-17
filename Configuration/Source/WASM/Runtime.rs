@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A guest exceeding its execution or memory budget: interrupted by the
-//!   epoch deadline or store limits and surfaced as an error, not a hang.
+//! - A guest exceeding its execution or memory budget: interrupted by the epoch
+//!   deadline or store limits and surfaced as an error, not a hang.
 
 use std::{
 	sync::{

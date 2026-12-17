@@ -11,8 +11,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Silent by default: with `Trace` unset nothing is printed; a tag not
-//!   listed is not enabled.
+//! - Silent by default: with `Trace` unset nothing is printed; a tag not listed
+//!   is not enabled.
 //! | `commands`    | Command registry: execute, getAll                    |
 //! | `exthost`     | Extension host: create, start, kill, exit info       |
 //! | `model`       | Text model: open, close, get, updateContent          |

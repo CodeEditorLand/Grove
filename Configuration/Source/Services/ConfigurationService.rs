@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: read/write failures return `anyhow::Result`
-//!   errors with context.
+//! - Nothing at this level: read/write failures return `anyhow::Result` errors
+//!   with context.
 
 use std::{
 	collections::HashMap,

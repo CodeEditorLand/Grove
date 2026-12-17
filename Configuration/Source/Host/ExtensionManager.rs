@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: discovery and load failures return
-//!   `anyhow::Result` errors with context.
+//! - Nothing at this level: discovery and load failures return `anyhow::Result`
+//!   errors with context.
 
 use std::{
 	path::{Path, PathBuf},

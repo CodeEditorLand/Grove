@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A failed host construction: returns the `anyhow::Error` with the
-//!   "Failed to build extension host" context rather than a partial host.
+//! - A failed host construction: returns the `anyhow::Error` with the "Failed
+//!   to build extension host" context rather than a partial host.
 
 use std::sync::Arc;
 

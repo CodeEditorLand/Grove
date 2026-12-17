@@ -207,27 +207,48 @@ pub enum GroveError {
 // Get error code for categorization
 Backplane::Names! {
 	Enum: GroveError,
+
 	Get: error_code,
+
 	Rows: {
 		ExtensionNotFound => "EXT_NOT_FOUND",
+
 		ExtensionLoadFailed => "EXT_LOAD_FAILED",
+
 		ActivationFailed => "ACTIVATION_FAILED",
+
 		DeactivationFailed => "DEACTIVATION_FAILED",
+
 		WASMRuntimeError => "WASM_RUNTIME_ERROR",
+
 		WASMCompilationFailed => "WASM_COMPILATION_FAILED",
+
 		WASMModuleNotFound => "WASM_MODULE_NOT_FOUND",
+
 		TransportError => "TRANSPORT_ERROR",
+
 		ConnectionError => "CONNECTION_ERROR",
+
 		APIError => "API_ERROR",
+
 		ConfigurationError => "CONFIGURATION_ERROR",
+
 		IOError => "IO_ERROR",
+
 		SerializationError => "SERIALIZATION_ERROR",
+
 		DeserializationError => "DESERIALIZATION_ERROR",
+
 		Timeout => "TIMEOUT",
+
 		InvalidArgument => "INVALID_ARGUMENT",
+
 		NotImplemented => "NOT_IMPLEMENTED",
+
 		PermissionDenied => "PERMISSION_DENIED",
+
 		ResourceExhausted => "RESOURCE_EXHAUSTED",
+
 		InternalError => "INTERNAL_ERROR",
 	},
 }

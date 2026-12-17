@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unknown mode: returns `anyhow` error "Unknown mode: {mode}" rather
-//!   than defaulting.
+//! - An unknown mode: returns `anyhow` error "Unknown mode: {mode}" rather than
+//!   defaulting.
 
 use std::path::PathBuf;
 

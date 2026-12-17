@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A payload that does not deserialise as the method/params object: the
-//!   send fails rather than guessing a method.
+//! - A payload that does not deserialise as the method/params object: the send
+//!   fails rather than guessing a method.
 
 #[cfg(feature = "websocket")]
 pub use websocket::MistTransport;
