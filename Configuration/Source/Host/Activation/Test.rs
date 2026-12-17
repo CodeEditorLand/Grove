@@ -25,10 +25,9 @@ mod Test {
 
 		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
 
-		let event = ActivationEvent::ActivationEvent::FromStr(
-			"onCommand:test.command",
-		)
-		.unwrap();
+		let event =
+			ActivationEvent::ActivationEvent::FromStr("onCommand:test.command")
+				.unwrap();
 
 		assert_eq!(
 			event,

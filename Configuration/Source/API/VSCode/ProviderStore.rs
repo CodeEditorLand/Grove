@@ -44,15 +44,18 @@ impl ProviderStore {
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
-		let _ = self
-			.entries
-			.insert(u64::from(Handle), (provider_type.to_string(), selector.to_string()));
+		let _ = self.entries.insert(
+			u64::from(Handle),
+			(provider_type.to_string(), selector.to_string()),
+		);
 
 		Handle
 	}
 
 	/// Removes a registration by handle (called from Disposable::dispose).
-	pub fn remove(&self, handle:u32) { self.entries.remove(&u64::from(handle)); }
+	pub fn remove(&self, handle:u32) {
+		self.entries.remove(&u64::from(handle));
+	}
 
 	/// Returns the number of active registrations.
 	pub fn len(&self) -> usize {
