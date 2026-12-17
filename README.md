@@ -279,7 +279,7 @@ Element/Grove/
 │   │       ├── Disposable.rs
 │   │       ├── OutputChannel.rs
 │   │       ├── ProviderStore.rs
-│   │       └── Tests.rs
+│   │       └── Test.rs
 │   ├── Binary/                        # Binary initialization
 │   │   ├── mod.rs
 │   │   ├── Build/                     # Build-time configuration
@@ -307,7 +307,7 @@ Element/Grove/
 │   │       ├── ActivationContext.rs   # Activation context state
 │   │       ├── ActivationRecord.rs    # Activation history record
 │   │       ├── WildMatch.rs           # Glob-style pattern matching
-│   │       └── Tests.rs
+│   │       └── Test.rs
 │   ├── Services/                      # Extension-level services
 │   │   ├── mod.rs
 │   │   └── ConfigurationService.rs    # Extension configuration management
@@ -350,7 +350,7 @@ Element/Grove/
 │       │   ├── GroveCapabilities.rs
 │       │   ├── HostInfo.rs
 │       │   ├── calculate_backoff.rs
-│       │   └── Tests.rs
+│       │   └── Test.rs
 │       └── Generated/                 # Protocol type bindings
 │           └── grove.rs               # gRPC service definitions
 ├── Documentation/

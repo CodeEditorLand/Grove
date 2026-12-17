@@ -1,4 +1,4 @@
-//! # Services::Tests: the service configuration tests
+//! # Services::Test: the service configuration tests
 //!
 //! ## What this is
 //!

@@ -29,4 +29,4 @@ pub mod ExtensionManager;
 pub mod Lifecycle;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

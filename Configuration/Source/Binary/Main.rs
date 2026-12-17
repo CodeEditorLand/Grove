@@ -29,4 +29,4 @@ pub mod Entry;
 pub mod MainResult;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

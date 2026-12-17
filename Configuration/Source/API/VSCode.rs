@@ -40,6 +40,6 @@ pub mod Workspace;
 pub mod WorkspaceConfiguration;
 
 #[cfg(test)]
-mod Tests;
+mod Test;
 
 // Re-exports for convenience

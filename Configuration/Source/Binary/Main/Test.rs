@@ -1,4 +1,4 @@
-//! # Main::Tests: the CLI argument tests
+//! # Main::Test: the CLI argument tests
 //!
 //! ## What this is
 //!

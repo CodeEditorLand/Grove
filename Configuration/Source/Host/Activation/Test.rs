@@ -1,4 +1,4 @@
-//! # Activation::Tests: the activation tests
+//! # Activation::Test: the activation tests
 //!
 //! ## What this is
 //!

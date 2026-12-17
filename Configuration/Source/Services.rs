@@ -17,4 +17,4 @@ pub mod Service;
 pub mod ServiceConfig;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

@@ -25,4 +25,4 @@ pub mod Result;
 pub(crate) mod WildMatch;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

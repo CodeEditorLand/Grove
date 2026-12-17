@@ -1,4 +1,4 @@
-//! # VSCode::Tests: the API surface tests
+//! # VSCode::Test: the API surface tests
 //!
 //! ## What this is
 //!

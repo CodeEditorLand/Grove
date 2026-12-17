@@ -1,4 +1,4 @@
-//! # Host::Tests: the host configuration tests
+//! # Host::Test: the host configuration tests
 //!
 //! ## What this is
 //!
