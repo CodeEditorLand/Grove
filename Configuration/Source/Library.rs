@@ -59,7 +59,7 @@ pub mod Transport;
 pub mod WASM;
 
 /// Library version string (from `CARGO_PKG_VERSION`).
-const VERSION:&str = env!("CARGO_PKG_VERSION");
+const Version:&str = env!("CARGO_PKG_VERSION");
 
 /// Grove library metadata.
 #[derive(Debug, Clone)]
@@ -77,7 +77,7 @@ impl Struct {
 	/// Creates a new `Struct` with the current build information.
 	pub fn new() -> Self {
 		Self {
-			version:VERSION,
+			version:Version,
 
 			build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string(),
 		}
@@ -102,7 +102,7 @@ impl Default for Struct {
 pub fn init() -> anyhow::Result<()> {
 	use crate::dev_log;
 
-	dev_log!("grove", "Grove v{} initialized", VERSION);
+	dev_log!("grove", "Grove v{} initialized", Version);
 
 	Ok(())
 }
@@ -114,15 +114,15 @@ mod Test {
 
 	#[test]
 	fn test_version() {
-		assert!(!VERSION.is_empty());
+		assert!(!Version.is_empty());
 
-		assert!(VERSION.contains('.'));
+		assert!(Version.contains('.'));
 	}
 
 	#[test]
 	fn test_grove_info() {
 		let info = Struct::new();
 
-		assert_eq!(info.version(), VERSION);
+		assert_eq!(info.version(), Version);
 	}
 }

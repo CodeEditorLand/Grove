@@ -383,19 +383,19 @@ pub mod SpineConnection {
 // SpineConnection::SpineConnectionImpl
 
 /// Protocol version
-pub const SPINE_PROTOCOL_VERSION:&str = "1.0.0";
+pub const SpineProtocolVersion:&str = "1.0.0";
 
 /// Default Mountain gRPC endpoint
-pub const DEFAULT_MOUNTAIN_ENDPOINT:&str = "127.0.0.1:50050";
+pub const DefaultMountainEndpoint:&str = "127.0.0.1:50050";
 
 /// Default connection timeout in milliseconds
-pub const DEFAULT_CONNECTION_TIMEOUT_MS:u64 = 5000;
+pub const DefaultConnectionTimeoutMilliseconds:u64 = 5000;
 
 /// Default heartbeat interval in seconds
-pub const DEFAULT_HEARTBEAT_INTERVAL_SEC:u64 = 30;
+pub const DefaultHeartbeatIntervalSeconds:u64 = 30;
 
 /// Default message buffer size
-pub const DEFAULT_MESSAGE_BUFFER_SIZE:usize = 8192;
+pub const DefaultMessageBufferSize:usize = 8192;
 
 /// Protocol configuration
 #[derive(Debug, Clone)]
@@ -426,15 +426,15 @@ impl ProtocolConfig {
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {
-			version:SPINE_PROTOCOL_VERSION.to_string(),
+			version:SpineProtocolVersion.to_string(),
 
-			mountain_endpoint:DEFAULT_MOUNTAIN_ENDPOINT.to_string(),
+			mountain_endpoint:DefaultMountainEndpoint.to_string(),
 
-			connection_timeout_ms:DEFAULT_CONNECTION_TIMEOUT_MS,
+			connection_timeout_ms:DefaultConnectionTimeoutMilliseconds,
 
-			heartbeat_interval_sec:DEFAULT_HEARTBEAT_INTERVAL_SEC,
+			heartbeat_interval_sec:DefaultHeartbeatIntervalSeconds,
 
-			message_buffer_size:DEFAULT_MESSAGE_BUFFER_SIZE,
+			message_buffer_size:DefaultMessageBufferSize,
 
 			enable_tls:false,
 
@@ -570,9 +570,9 @@ mod Test {
 	fn test_protocol_config_default() {
 		let config = ProtocolConfig::default();
 
-		assert_eq!(config.mountain_endpoint, DEFAULT_MOUNTAIN_ENDPOINT);
+		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint);
 
-		assert_eq!(config.connection_timeout_ms, DEFAULT_CONNECTION_TIMEOUT_MS);
+		assert_eq!(config.connection_timeout_ms, DefaultConnectionTimeoutMilliseconds);
 	}
 
 	#[test]

@@ -41,12 +41,12 @@ use wasmtime_wasi::{
 /// Wasmtime's epoch-interruption deadline. The configured
 /// `max_execution_time_ms` is converted into a count of these ticks. This is a
 /// mechanism parameter (the resolution of the bound), not a limit default.
-const EPOCH_TICK_MS:u64 = 100;
+const EpochTickMilliseconds:u64 = 100;
 
 use crate::{
 	WASM::{
-		DEFAULT_MAX_EXECUTION_TIME_MS,
-		DEFAULT_MEMORY_LIMIT_MB,
+		DefaultMaxExecutionTimeMilliseconds,
+		DefaultMemoryLimitMB,
 		MemoryManager::{MemoryLimits, MemoryManagerImpl},
 	},
 	dev_log,
@@ -80,9 +80,9 @@ pub struct WASMConfig {
 impl Default for WASMConfig {
 	fn default() -> Self {
 		Self {
-			memory_limit_mb:DEFAULT_MEMORY_LIMIT_MB,
+			memory_limit_mb:DefaultMemoryLimitMB,
 
-			max_execution_time_ms:DEFAULT_MAX_EXECUTION_TIME_MS,
+			max_execution_time_ms:DefaultMaxExecutionTimeMilliseconds,
 
 			enable_wasi:true,
 
@@ -306,7 +306,7 @@ impl WASMRuntime {
 
 				let _ = handle.spawn(async move {
 					let mut ticker = tokio::time::interval(
-						Duration::from_millis(EPOCH_TICK_MS),
+						Duration::from_millis(EpochTickMilliseconds),
 					);
 
 					// `interval` fires immediately once; consume that tick so
@@ -331,7 +331,7 @@ impl WASMRuntime {
 				dev_log!(
 					"wasm",
 					"epoch ticker started ({}ms ticks)",
-					EPOCH_TICK_MS
+					EpochTickMilliseconds
 				);
 			},
 
@@ -432,7 +432,7 @@ impl WASMRuntime {
 			u64::MAX
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
-			deadline_ms.saturating_add(EPOCH_TICK_MS - 1) / EPOCH_TICK_MS
+			deadline_ms.saturating_add(EpochTickMilliseconds - 1) / EpochTickMilliseconds
 		};
 
 		store.set_epoch_deadline(ticks);
@@ -701,14 +701,14 @@ mod Test {
 
 	/// A valid module with no sections at all: instantiates with no imports
 	/// and defines no memories or tables.
-	const EMPTY_MODULE:&[u8] = &[
+	const EmptyModule:&[u8] = &[
 		0x00, 0x61, 0x73, 0x6D, // Magic number
 		0x01, 0x00, 0x00, 0x00, // Version 1
 	];
 
 	/// `(module (table 1 funcref))`: one table section declaring a single
 	/// funcref table with minimum size 1 and no maximum.
-	const ONE_TABLE_MODULE:&[u8] = &[
+	const OneTableModule:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
 		// table section (id 4): 1 table, funcref, min 1, no max
@@ -716,7 +716,7 @@ mod Test {
 	];
 
 	/// `(module (table 8 funcref))`: one table whose minimum size is 8.
-	const TABLE_OF_8_MODULE:&[u8] = &[
+	const TableOf8Module:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
 		// table section (id 4): 1 table, funcref, min 8, no max
@@ -755,7 +755,7 @@ mod Test {
 
 		assert_eq!(runtime.limits().max_instances, 2);
 
-		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
 
 		let mut store = runtime.create_store().unwrap();
 
@@ -779,7 +779,7 @@ mod Test {
 
 		assert_eq!(runtime.limits().max_instances, 100);
 
-		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
 
 		let mut store = runtime.create_store().unwrap();
 
@@ -794,7 +794,7 @@ mod Test {
 		// one table and refuses the second, while the default of 10 admits
 		// both. The hardcoded `.tables(10)` used to make the configured value
 		// irrelevant.
-		let module_bytes = ONE_TABLE_MODULE;
+		let module_bytes = OneTableModule;
 
 		let tight = WASMRuntime::new_with_limits(
 			WASMConfig::default(),
@@ -838,7 +838,7 @@ mod Test {
 		.await
 		.unwrap();
 
-		let module = Module::new(runtime.engine(), TABLE_OF_8_MODULE).unwrap();
+		let module = Module::new(runtime.engine(), TableOf8Module).unwrap();
 
 		let mut store = runtime.create_store().unwrap();
 
@@ -868,7 +868,7 @@ mod Test {
 			"a disabled budget must install the maximum fuel allowance"
 		);
 
-		let module = Module::new(runtime.engine(), EMPTY_MODULE).unwrap();
+		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
 
 		assert!(Instance::new(&mut store, &module, &[]).is_ok());
 	}

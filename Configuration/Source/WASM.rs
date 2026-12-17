@@ -28,13 +28,13 @@ use anyhow::Result;
 
 /// Default configuration for WASM runtime
 /// Default memory limit in megabytes
-pub const DEFAULT_MEMORY_LIMIT_MB:u64 = 512;
+pub const DefaultMemoryLimitMB:u64 = 512;
 
 /// Default maximum execution time in milliseconds
-pub const DEFAULT_MAX_EXECUTION_TIME_MS:u64 = 30000;
+pub const DefaultMaxExecutionTimeMilliseconds:u64 = 30000;
 
 /// Default table size
-pub const DEFAULT_TABLE_SIZE:u32 = 1024;
+pub const DefaultTableSize:u32 = 1024;
 
 /// WASM runtime statistics
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -96,7 +96,7 @@ mod Test {
 	fn test_default_config() {
 		let config = Runtime::WASMConfig::default();
 
-		assert_eq!(config.memory_limit_mb, DEFAULT_MEMORY_LIMIT_MB);
+		assert_eq!(config.memory_limit_mb, DefaultMemoryLimitMB);
 	}
 
 	#[test]
