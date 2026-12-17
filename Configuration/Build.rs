@@ -4,7 +4,7 @@
 //!
 //! Build script for Grove: proto compilation with `tonic-build`, WASM-specific
 //! configuration, feature-based conditional compilation and build-timestamp
-//! generation with `vergen`; `compile_protos` and `configure_wasm_build` live
+//! generation with `vergen`; `CompileProtos` and `ConfigureWasmBuild` live
 //! here because `main` alone reads them.
 //!
 //! ## What it refuses
@@ -71,7 +71,7 @@ fn main() -> anyhow::Result<()> {
 
 	if !is_wasm && grpc_enabled {
 		// Only compile protos for native builds with grpc feature
-		compile_protos()?;
+		CompileProtos()?;
 	} else {
 		if is_wasm {
 			Directives.Warn(
@@ -87,14 +87,14 @@ fn main() -> anyhow::Result<()> {
 	}
 
 	// WASM-specific configuration
-	configure_wasm_build(&mut Directives, is_wasm);
+	ConfigureWasmBuild(&mut Directives, is_wasm);
 
 	Directives.Emit().map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
 	Ok(())
 }
 
-fn compile_protos() -> anyhow::Result<()> {
+fn CompileProtos() -> anyhow::Result<()> {
 	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
 	let proto_dir = manifest_dir.join("Proto");
@@ -125,7 +125,7 @@ fn compile_protos() -> anyhow::Result<()> {
 	Ok(())
 }
 
-fn configure_wasm_build(Directives:&mut Build, is_wasm:bool) {
+fn ConfigureWasmBuild(Directives:&mut Build, is_wasm:bool) {
 	// Set linker flags for WASM
 	if is_wasm {
 		// Optimize for smaller WASM binaries
