@@ -186,13 +186,13 @@ impl APIBridgeImpl {
 			contexts:Arc::new(BBTreeMap::new()),
 		};
 
-		bridge.register_builtin_methods();
+		bridge.RegisterBuiltinMethods();
 
 		bridge
 	}
 
 	/// Register built-in VS Code API methods
-	fn register_builtin_methods(&self) {
+	fn RegisterBuiltinMethods(&self) {
 		// This would register all the VS Code API methods
 		// For now, we just demonstrate a few examples
 
@@ -205,7 +205,7 @@ impl APIBridgeImpl {
 	}
 
 	/// Register a custom API method
-	pub async fn register_method(
+	pub async fn RegisterMethod(
 		&self,
 
 		name:&str,
@@ -254,7 +254,7 @@ impl APIBridgeImpl {
 	}
 
 	/// Create an API context for an extension
-	pub async fn create_context(
+	pub async fn CreateContext(
 		&self,
 
 		extension_id:&str,
@@ -303,19 +303,19 @@ impl APIBridgeImpl {
 	}
 
 	/// Get an API context
-	pub async fn get_context(&self, context_id:&str) -> Option<APIContext> {
+	pub async fn GetContext(&self, context_id:&str) -> Option<APIContext> {
 		self.contexts.get_cloned(context_id)
 	}
 
 	/// Update an API context
-	pub async fn update_context(&self, context:APIContext) -> Result<()> {
+	pub async fn UpdateContext(&self, context:APIContext) -> Result<()> {
 		let _ = self.contexts.insert(context.context_id.clone(), context);
 
 		Ok(())
 	}
 
 	/// Remove an API context
-	pub async fn remove_context(&self, context_id:&str) -> Result<bool> {
+	pub async fn RemoveContext(&self, context_id:&str) -> Result<bool> {
 		let removed = self.contexts.remove(context_id).is_some();
 
 		if removed {
@@ -368,7 +368,7 @@ impl APIBridgeImpl {
 		// Execute the API method (in real implementation, this would call the
 		// actual handler)
 		let result = self
-			.execute_method(
+			.ExecuteMethod(
 				&request.extension_id,
 				&request.api_method,
 				&request.arguments,
@@ -430,7 +430,7 @@ impl APIBridgeImpl {
 	}
 
 	/// Execute an API method by dispatching to its registered handler.
-	async fn execute_method(
+	async fn ExecuteMethod(
 		&self,
 
 		extension_id:&str,
@@ -461,7 +461,7 @@ impl APIBridgeImpl {
 	pub async fn stats(&self) -> APIStats { self.stats.read().await.clone() }
 
 	/// Get registered API methods
-	pub async fn get_methods(&self) -> Vec<APIMethodInfo> {
+	pub async fn GetMethods(&self) -> Vec<APIMethodInfo> {
 		let mut Methods = Vec::new();
 
 		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
@@ -483,7 +483,7 @@ impl APIBridgeImpl {
 	}
 
 	/// Unregister an API method
-	pub async fn unregister_method(&self, name:&str) -> Result<bool> {
+	pub async fn UnregisterMethod(&self, name:&str) -> Result<bool> {
 		let removed = self.api_methods.remove(name).is_some();
 
 		if removed {
@@ -518,7 +518,7 @@ mod Test {
 	async fn test_context_creation() {
 		let bridge = APIBridgeImpl::new();
 
-		let context = bridge.create_context("test.ext").await.unwrap();
+		let context = bridge.CreateContext("test.ext").await.unwrap();
 
 		assert_eq!(context.extension_id, "test.ext");
 
@@ -530,7 +530,7 @@ mod Test {
 		let bridge = APIBridgeImpl::new();
 
 		let result:Result<()> = bridge
-			.register_method(
+			.RegisterMethod(
 				"test.method",
 				"Test method",
 				None,
@@ -542,7 +542,7 @@ mod Test {
 
 		assert!(result.is_ok());
 
-		let methods:Vec<APIMethodInfo> = bridge.get_methods().await;
+		let methods:Vec<APIMethodInfo> = bridge.GetMethods().await;
 
 		assert!(methods.iter().any(|m| m.name == "test.method"));
 	}
