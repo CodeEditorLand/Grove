@@ -15,7 +15,7 @@
 //!   field here, because the effective bound is the WASM runtime's own
 //!   `max_execution_time_ms` rather than a configuration value nothing reads.
 
-use crate::Host::Concurrency::MAX_CONCURRENT_ACTIVATIONS;
+use crate::Host::Concurrency::MaxConcurrentActivations;
 
 /// Host configuration
 #[derive(Debug, Clone)]
@@ -44,7 +44,7 @@ pub struct HostConfig {
 impl Default for HostConfig {
 	fn default() -> Self {
 		Self {
-			max_extensions:MAX_CONCURRENT_ACTIVATIONS,
+			max_extensions:MaxConcurrentActivations,
 
 			lazy_activation:true,
 
@@ -95,11 +95,11 @@ impl HostConfig {
 	/// Number of guest activations this host may run at once
 	///
 	/// `max_extensions` is the capacity the manager keeps loaded; it is clamped
-	/// to [`MAX_CONCURRENT_ACTIVATIONS`] because every concurrently activating
+	/// to [`MaxConcurrentActivations`] because every concurrently activating
 	/// guest occupies one blocking thread, and a host configured above that
 	/// ceiling would be advertising a pool it does not have. A zero is raised
 	/// to one so the permit pool is never unusable.
 	pub fn activation_concurrency(&self) -> usize {
-		self.max_extensions.clamp(1, MAX_CONCURRENT_ACTIVATIONS)
+		self.max_extensions.clamp(1, MaxConcurrentActivations)
 	}
 }

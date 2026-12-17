@@ -29,10 +29,10 @@ use anyhow::Result;
 // Types accessed via full paths: Transport::Strategy::Transport, etc.
 
 /// Default connection timeout
-pub const DEFAULT_CONNECTION_TIMEOUT_MS:u64 = 5000;
+pub const DefaultConnectionTimeoutMilliseconds:u64 = 5000;
 
 /// Default request timeout
-pub const DEFAULT_REQUEST_TIMEOUT_MS:u64 = 30000;
+pub const DefaultRequestTimeoutMilliseconds:u64 = 30000;
 
 /// Transport configuration.
 #[derive(Debug, Clone)]
@@ -60,10 +60,10 @@ impl Default for TransportConfig {
 	fn default() -> Self {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
-				DEFAULT_CONNECTION_TIMEOUT_MS,
-			),
+				DefaultConnectionTimeoutMilliseconds,
+			},
 
-			RequestTimeout:Duration::from_millis(DEFAULT_REQUEST_TIMEOUT_MS),
+			RequestTimeout:Duration::from_millis(DefaultRequestTimeoutMilliseconds),
 
 			MaximumRetries:3,
 
@@ -174,7 +174,7 @@ mod Test {
 
 		assert_eq!(
 			Configuration.ConnectionTimeout.as_millis(),
-			DEFAULT_CONNECTION_TIMEOUT_MS as u128
+			DefaultConnectionTimeoutMilliseconds as u128
 		);
 	}
 

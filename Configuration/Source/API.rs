@@ -17,23 +17,23 @@ pub mod Types;
 pub mod VSCode;
 
 /// VS Code API version compatibility
-pub const VS_CODE_API_VERSION:&str = "1.85.0";
+pub const VSCodeAPIVersion:&str = "1.85.0";
 
 /// Minimum supported VS Code API version
-pub const MIN_VS_CODE_API_VERSION:&str = "1.80.0";
+pub const MinVSCodeAPIVersion:&str = "1.80.0";
 
 /// Maximum supported VS Code API version
-pub const MAX_VS_CODE_API_VERSION:&str = "1.90.0";
+pub const MaxVSCodeAPIVersion:&str = "1.90.0";
 
 /// Check if an API version is supported
 pub fn is_api_version_supported(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
 			let min =
-				MIN_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
+				MinVSCodeAPIVersion.parse::<semver::Version>().unwrap();
 
 			let max =
-				MAX_VS_CODE_API_VERSION.parse::<semver::Version>().unwrap();
+				MaxVSCodeAPIVersion.parse::<semver::Version>().unwrap();
 
 			v >= min && v <= max
 		},
@@ -74,11 +74,11 @@ mod Test {
 
 	#[test]
 	fn test_api_version_constants() {
-		assert!(!VS_CODE_API_VERSION.is_empty());
+		assert!(!VSCodeAPIVersion.is_empty());
 
-		assert!(!MIN_VS_CODE_API_VERSION.is_empty());
+		assert!(!MinVSCodeAPIVersion.is_empty());
 
-		assert!(!MAX_VS_CODE_API_VERSION.is_empty());
+		assert!(!MaxVSCodeAPIVersion.is_empty());
 	}
 
 	#[test]

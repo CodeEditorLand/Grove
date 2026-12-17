@@ -20,28 +20,28 @@ pub mod Traits;
 pub type Result<T> = anyhow::Result<T>;
 
 /// Grove library version (from `CARGO_PKG_VERSION`).
-pub const VERSION:&str = env!("CARGO_PKG_VERSION");
+pub const Version:&str = env!("CARGO_PKG_VERSION");
 
 /// Default configuration values.
 pub mod config {
 
 	/// Default timeout for operations in milliseconds.
-	pub const DEFAULT_TIMEOUT_MS:u64 = 30000;
+	pub const DefaultTimeoutMilliseconds:u64 = 30000;
 
 	/// Default buffer size for I/O operations (8 KiB).
-	pub const DEFAULT_BUFFER_SIZE:usize = 8192;
+	pub const DefaultBufferSize:usize = 8192;
 
 	/// Default maximum number of retries.
-	pub const DEFAULT_MAX_RETRIES:u32 = 3;
+	pub const DefaultMaxRetries:u32 = 3;
 
 	/// Default connection timeout in milliseconds.
-	pub const DEFAULT_CONNECTION_TIMEOUT_MS:u64 = 5000;
+	pub const DefaultConnectionTimeoutMilliseconds:u64 = 5000;
 
 	/// Default heartbeat interval in seconds.
-	pub const DEFAULT_HEARTBEAT_INTERVAL_SEC:u64 = 30;
+	pub const DefaultHeartbeatIntervalSeconds:u64 = 30;
 
 	/// Default maximum concurrent operations.
-	pub const DEFAULT_MAX_CONCURRENT:usize = 100;
+	pub const DefaultMaxConcurrent:usize = 100;
 }
 
 /// Utility functions for common operations.
@@ -96,9 +96,9 @@ mod Test {
 
 	#[test]
 	fn test_version() {
-		assert!(!VERSION.is_empty());
+		assert!(!Version.is_empty());
 
-		assert!(VERSION.contains('.'));
+		assert!(Version.contains('.'));
 	}
 
 	#[test]
