@@ -65,28 +65,28 @@ impl HostConfig {
 	pub fn new() -> Self { Self::default() }
 
 	/// Set maximum number of extensions
-	pub fn with_max_extensions(mut self, max:usize) -> Self {
+	pub fn WithMaxExtensions(mut self, max:usize) -> Self {
 		self.max_extensions = max;
 
 		self
 	}
 
 	/// Enable or disable lazy activation
-	pub fn with_lazy_activation(mut self, enabled:bool) -> Self {
+	pub fn WithLazyActivation(mut self, enabled:bool) -> Self {
 		self.lazy_activation = enabled;
 
 		self
 	}
 
 	/// Enable or disable hot reloading
-	pub fn with_hot_reload(mut self, enabled:bool) -> Self {
+	pub fn WithHotReload(mut self, enabled:bool) -> Self {
 		self.hot_reload = enabled;
 
 		self
 	}
 
 	/// Add a discovery path
-	pub fn add_discovery_path(mut self, path:String) -> Self {
+	pub fn AddDiscoveryPath(mut self, path:String) -> Self {
 		self.discovery_paths.push(path);
 
 		self
@@ -99,7 +99,7 @@ impl HostConfig {
 	/// guest occupies one blocking thread, and a host configured above that
 	/// ceiling would be advertising a pool it does not have. A zero is raised
 	/// to one so the permit pool is never unusable.
-	pub fn activation_concurrency(&self) -> usize {
+	pub fn ActivationConcurrency(&self) -> usize {
 		self.max_extensions.clamp(1, MaxConcurrentActivations)
 	}
 }

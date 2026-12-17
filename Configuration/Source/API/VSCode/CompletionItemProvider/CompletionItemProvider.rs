@@ -32,7 +32,7 @@ pub trait Trait: Send + Sync {
 	/// # Returns
 	///
 	/// A vector of completion items
-	fn provide_completion_items(
+	fn ProvideCompletionItems(
 		&self,
 
 		document:TextDocumentIdentifier,

@@ -79,11 +79,11 @@ impl Default for WASMStats {
 /// use Grove::WASM;
 ///
 /// # async fn example() -> anyhow::Result<()> {
-/// let runtime = WASM::init_wasm_runtime().await?;
+/// let runtime = WASM::InitWasmRuntime().await?;
 /// # Ok(())
 /// # }
 /// ```
-pub async fn init_wasm_runtime() -> Result<Runtime::WASMRuntime> {
+pub async fn InitWasmRuntime() -> Result<Runtime::WASMRuntime> {
 	Runtime::WASMRuntime::new(Runtime::WASMConfig::default()).await
 }
 

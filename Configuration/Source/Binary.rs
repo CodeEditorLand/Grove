@@ -46,14 +46,14 @@ impl BinaryConfig {
 	}
 
 	/// Set verbose mode
-	pub fn with_verbose(mut self, verbose:bool) -> Self {
+	pub fn WithVerbose(mut self, verbose:bool) -> Self {
 		self.verbose = verbose;
 
 		self
 	}
 
 	/// Set debug mode
-	pub fn with_debug(mut self, debug:bool) -> Self {
+	pub fn WithDebug(mut self, debug:bool) -> Self {
 		self.debug = debug;
 
 		self
@@ -81,7 +81,7 @@ mod Test {
 	#[test]
 	fn test_binary_config_builder() {
 		let config =
-			BinaryConfig::default().with_verbose(true).with_debug(true);
+			BinaryConfig::default().WithVerbose(true).WithDebug(true);
 
 		assert!(config.verbose);
 

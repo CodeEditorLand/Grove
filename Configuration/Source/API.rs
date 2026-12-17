@@ -4,13 +4,13 @@
 //!
 //! The module interface for the VS Code API facade and types compatible with
 //! Cocoon: `Types`/`VSCode` children, the supported API version range
-//! (1.80.0–1.90.0, current 1.85.0), `is_api_version_supported` and JSON
+//! (1.80.0–1.90.0, current 1.85.0), `IsAPIVersionSupported` and JSON
 //! conversion helpers.
 //!
 //! ## What it refuses
 //!
-//! - An unparsable or out-of-range API version: `is_api_version_supported`
-//!   returns `false`; `from_json_value` returns a formatted error string.
+//! - An unparsable or out-of-range API version: `IsAPIVersionSupported`
+//!   returns `false`; `FromJSONValue` returns a formatted error string.
 
 pub mod Types;
 
@@ -26,7 +26,7 @@ pub const MinVSCodeAPIVersion:&str = "1.80.0";
 pub const MaxVSCodeAPIVersion:&str = "1.90.0";
 
 /// Check if an API version is supported
-pub fn is_api_version_supported(version:&str) -> bool {
+pub fn IsAPIVersionSupported(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
 			let min =
@@ -46,7 +46,7 @@ pub fn is_api_version_supported(version:&str) -> bool {
 pub mod utils {
 
 	/// Convert a JSON Value to a specific type
-	pub fn from_json_value<T:serde::de::DeserializeOwned>(
+	pub fn FromJSONValue<T:serde::de::DeserializeOwned>(
 		value:&serde_json::Value,
 	) -> Result<T, String> {
 		serde_json::from_value(value.clone())
@@ -54,7 +54,7 @@ pub mod utils {
 	}
 
 	/// Convert a value to a JSON Value
-	pub fn to_json_value<T:serde::Serialize>(
+	pub fn ToJSONValue<T:serde::Serialize>(
 		value:&T,
 	) -> Result<serde_json::Value, String> {
 		serde_json::to_value(value)
@@ -62,7 +62,7 @@ pub mod utils {
 	}
 
 	/// Check if a JSON value is null
-	pub fn is_null(value:&serde_json::Value) -> bool {
+	pub fn IsNull(value:&serde_json::Value) -> bool {
 		matches!(value, serde_json::Value::Null)
 	}
 }
@@ -82,18 +82,18 @@ mod Test {
 	}
 
 	#[test]
-	fn test_is_api_version_supported() {
-		assert!(is_api_version_supported("1.85.0"));
+	fn test_IsAPIVersionSupported() {
+		assert!(IsAPIVersionSupported("1.85.0"));
 
-		assert!(is_api_version_supported("1.80.0"));
+		assert!(IsAPIVersionSupported("1.80.0"));
 
-		assert!(is_api_version_supported("1.90.0"));
+		assert!(IsAPIVersionSupported("1.90.0"));
 
-		assert!(!is_api_version_supported("1.79.0"));
+		assert!(!IsAPIVersionSupported("1.79.0"));
 
-		assert!(!is_api_version_supported("1.91.0"));
+		assert!(!IsAPIVersionSupported("1.91.0"));
 
-		assert!(!is_api_version_supported("invalid"));
+		assert!(!IsAPIVersionSupported("invalid"));
 	}
 
 	#[test]
@@ -107,19 +107,19 @@ mod Test {
 
 		let value = TestValue { value:42 };
 
-		let json = utils::to_json_value(&value).unwrap();
+		let json = utils::ToJSONValue(&value).unwrap();
 
 		assert_eq!(json["value"], 42);
 
-		let recovered:TestValue = utils::from_json_value(&json).unwrap();
+		let recovered:TestValue = utils::FromJSONValue(&json).unwrap();
 
 		assert_eq!(recovered, value);
 	}
 
 	#[test]
-	fn test_is_null() {
-		assert!(utils::is_null(&serde_json::Value::Null));
+	fn test_IsNull() {
+		assert!(utils::IsNull(&serde_json::Value::Null));
 
-		assert!(!utils::is_null(&serde_json::json!(42)));
+		assert!(!utils::IsNull(&serde_json::json!(42)));
 	}
 }

@@ -50,7 +50,7 @@ pub mod utils {
 	use std::time::{SystemTime, UNIX_EPOCH};
 
 	/// Returns the current Unix timestamp in seconds.
-	pub fn now_unix_timestamp() -> u64 {
+	pub fn NowUnixTimestamp() -> u64 {
 		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_secs())
@@ -58,7 +58,7 @@ pub mod utils {
 	}
 
 	/// Returns the current Unix timestamp in milliseconds.
-	pub fn now_unix_timestamp_ms() -> u128 {
+	pub fn NowUnixTimestampMS() -> u128 {
 		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
@@ -66,7 +66,7 @@ pub mod utils {
 	}
 
 	/// Returns the current Unix timestamp in microseconds.
-	pub fn now_unix_timestamp_us() -> u128 {
+	pub fn NowUnixTimestampUS() -> u128 {
 		G!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_micros())
@@ -74,17 +74,17 @@ pub mod utils {
 	}
 
 	/// Generates a unique ID string (timestamp + UUID v4).
-	pub fn generate_id() -> String {
-		format!("{}-{}", now_unix_timestamp_ms(), uuid::Uuid::new_v4())
+	pub fn GenerateID() -> String {
+		format!("{}-{}", NowUnixTimestampMS(), uuid::Uuid::new_v4())
 	}
 
 	/// Sleeps for the specified duration in milliseconds.
-	pub async fn sleep_ms(ms:u64) {
+	pub async fn SleepMilliseconds(ms:u64) {
 		tokio::time::sleep(tokio::time::Duration::from_millis(ms)).await
 	}
 
 	/// Sleeps for the specified duration in seconds.
-	pub async fn sleep_sec(sec:u64) {
+	pub async fn SleepSeconds(sec:u64) {
 		tokio::time::sleep(tokio::time::Duration::from_secs(sec)).await
 	}
 }
@@ -102,17 +102,17 @@ mod Test {
 	}
 
 	#[test]
-	fn test_now_unix_timestamp() {
-		let ts = utils::now_unix_timestamp();
+	fn test_NowUnixTimestamp() {
+		let ts = utils::NowUnixTimestamp();
 
 		assert!(ts > 0);
 	}
 
 	#[test]
-	fn test_generate_id() {
-		let id1 = utils::generate_id();
+	fn test_GenerateID() {
+		let id1 = utils::GenerateID();
 
-		let id2 = utils::generate_id();
+		let id2 = utils::GenerateID();
 
 		assert_ne!(id1, id2);
 
