@@ -102,14 +102,14 @@ mod Test {
 	}
 
 	#[test]
-	fn test_NowUnixTimestamp() {
+	fn test_now_unix_timestamp() {
 		let ts = utils::NowUnixTimestamp();
 
 		assert!(ts > 0);
 	}
 
 	#[test]
-	fn test_GenerateID() {
+	fn test_generate_id() {
 		let id1 = utils::GenerateID();
 
 		let id2 = utils::GenerateID();

@@ -37,7 +37,7 @@ pub struct HostConfig {
 	// `activation_timeout_ms` was removed here: it was set
 	// from the CLI but read by nothing in Grove, so it advertised a bound that
 	// never existed. The effective execution bound is
-	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::build_host`
+	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::BuildHost`
 	// now threads into `ExtensionHostImpl` as the live WASM runtime.
 }
 

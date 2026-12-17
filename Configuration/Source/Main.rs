@@ -258,7 +258,7 @@ async fn RunStandalone(
 
 	dev_log!("transport", "Using transport: {:?}", transport_type);
 
-	let host = RuntimeBuild::RuntimeBuild::build_host_with_defaults(
+	let host = RuntimeBuild::RuntimeBuild::BuildHostWithDefaults(
 		transport,
 		wasi,
 		memory_limit_mb,

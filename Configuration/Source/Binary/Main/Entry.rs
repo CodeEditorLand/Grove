@@ -52,7 +52,7 @@ impl Entry {
 		// Create extension host from the CLI-supplied limits. The runtime built
 		// inside is the one the host runs, so --memory-limit-mb,
 		// --max-execution-time and --wasi are live.
-		let host = RuntimeBuild::build_host_with_defaults(
+		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
 			args.wasi,
 			args.memory_limit_mb,

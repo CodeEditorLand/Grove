@@ -5,7 +5,7 @@
 //! The typed activation failure enum: `Trap` and `InstantiationTrap` keep the
 //! `wasmtime::Trap` itself, `Export` and `Other` carry the `anyhow::Error`, so
 //! callers can branch on the failure instead of parsing a message;
-//! `from_call` walks the error chain for a trap.
+//! `FromCall` walks the error chain for a trap.
 //!
 //! ## What it refuses
 //!
@@ -41,7 +41,7 @@ impl ActivationError {
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]
 	/// among its context layers, so the lookup walks the chain rather than
 	/// formatting the outermost message.
-	pub fn from_call(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromCall(error:impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
 		match error.downcast_ref::<Trap>() {
@@ -52,7 +52,7 @@ impl ActivationError {
 	}
 
 	/// Classify the error an instantiation returned
-	pub fn from_instantiation(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromInstantiation(error:impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
 		match error.downcast_ref::<Trap>() {
@@ -65,7 +65,7 @@ impl ActivationError {
 	}
 
 	/// Classify the error of fetching the `activate` export
-	pub fn from_export(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromExport(error:impl Into<anyhow::Error>) -> Self {
 		Self::Export(error.into())
 	}
 

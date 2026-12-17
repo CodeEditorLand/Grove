@@ -82,7 +82,7 @@ mod Test {
 	}
 
 	#[test]
-	fn test_IsAPIVersionSupported() {
+	fn test_is_api_version_supported() {
 		assert!(IsAPIVersionSupported("1.85.0"));
 
 		assert!(IsAPIVersionSupported("1.80.0"));
@@ -117,7 +117,7 @@ mod Test {
 	}
 
 	#[test]
-	fn test_IsNull() {
+	fn test_is_null() {
 		assert!(utils::IsNull(&serde_json::Value::Null));
 
 		assert!(!utils::IsNull(&serde_json::json!(42)));

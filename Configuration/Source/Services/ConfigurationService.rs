@@ -343,7 +343,7 @@ impl Service for ConfigurationServiceImpl {
 		Ok(())
 	}
 
-	async fn is_running(&self) -> bool { *self.running.read().await }
+	async fn IsRunning(&self) -> bool { *self.running.read().await }
 }
 
 #[cfg(test)]

@@ -29,5 +29,5 @@ pub trait Trait: Send + Sync {
 	) -> impl std::future::Future<Output = anyhow::Result<()>> + Send;
 
 	/// Check if service is running
-	fn is_running(&self) -> impl std::future::Future<Output = bool> + Send;
+	fn IsRunning(&self) -> impl std::future::Future<Output = bool> + Send;
 }

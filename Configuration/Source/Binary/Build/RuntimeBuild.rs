@@ -27,7 +27,7 @@ pub struct RuntimeBuild;
 
 impl RuntimeBuild {
 	/// Build a Groove extension host with the specified configuration
-	pub async fn build_host(
+	pub async fn BuildHost(
 		transport:Transport,
 
 		wasm_runtime:Arc<WASMRuntime>,
@@ -52,7 +52,7 @@ impl RuntimeBuild {
 	}
 
 	/// Build a Grove extension host with default WASM configuration
-	pub async fn build_host_with_defaults(
+	pub async fn BuildHostWithDefaults(
 		transport:Transport,
 
 		wasi:bool,
@@ -70,28 +70,28 @@ impl RuntimeBuild {
 
 		let host_config = HostConfig::default();
 
-		Self::build_host(transport, wasm_runtime, host_config).await
+		Self::BuildHost(transport, wasm_runtime, host_config).await
 	}
 
 	/// Build a minimal extension host for testing
-	pub async fn build_minimal_host(
+	pub async fn BuildMinimalHost(
 		transport:Transport,
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building minimal extension host");
 
 		let host_config = HostConfig::default()
-			.with_max_extensions(10)
-			.with_lazy_activation(true);
+			.WithMaxExtensions(10)
+			.WithLazyActivation(true);
 
 		let wasm_config = WASMConfig::new(64, 10000, false);
 
 		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
 
-		Self::build_host(transport, wasm_runtime, host_config).await
+		Self::BuildHost(transport, wasm_runtime, host_config).await
 	}
 
 	/// Validate build configuration
-	pub fn validate_config(config:&HostConfig) -> Result<()> {
+	pub fn ValidateConfig(config:&HostConfig) -> Result<()> {
 		if config.max_extensions == 0 {
 			return Err(anyhow::anyhow!("max_extensions must be at least 1"));
 		}
@@ -125,12 +125,12 @@ mod Test {
 	fn test_validate_config() {
 		let valid_config = HostConfig::default();
 
-		assert!(RuntimeBuild::validate_config(&valid_config).is_ok());
+		assert!(RuntimeBuild::ValidateConfig(&valid_config).is_ok());
 
 		let mut invalid_config = HostConfig::default();
 
 		invalid_config.max_extensions = 0;
 
-		assert!(RuntimeBuild::validate_config(&invalid_config).is_err());
+		assert!(RuntimeBuild::ValidateConfig(&invalid_config).is_err());
 	}
 }

@@ -85,7 +85,7 @@ impl ActivationEngine {
 			WASMConfig::default(),
 		));
 
-		let activation_bound = config.activation_concurrency();
+		let activation_bound = config.ActivationConcurrency();
 
 		Self {
 			extension_manager,
@@ -477,7 +477,7 @@ impl ActivationEngine {
 
 						let mut guest = loader
 							.instantiate(&module, store)
-							.map_err(ActivationError::from_instantiation)?;
+							.map_err(ActivationError::FromInstantiation)?;
 
 						if !has_activate {
 							return Ok(false);
@@ -489,14 +489,14 @@ impl ActivationEngine {
 								&mut guest.store,
 								"activate",
 							)
-							.map_err(ActivationError::from_export)?;
+							.map_err(ActivationError::FromExport)?;
 
 						// The trap keeps its own type here: a caller can tell
 						// an exhausted budget from an `unreachable` without
 						// parsing the rendered message.
 						activate
 							.call(&mut guest.store, ())
-							.map_err(ActivationError::from_call)?;
+							.map_err(ActivationError::FromCall)?;
 
 						Ok(true)
 					},

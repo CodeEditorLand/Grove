@@ -47,7 +47,7 @@ pub enum ActivationEvent {
 
 impl ActivationEvent {
 	/// Parse an activation event from a string
-	pub fn from_str(event_str:&str) -> Result<Self> {
+	pub fn FromStr(event_str:&str) -> Result<Self> {
 		match event_str {
 			"*" => Ok(Self::Star),
 
@@ -86,7 +86,7 @@ impl ActivationEvent {
 	}
 
 	/// Convert to string representation
-	pub fn to_string(&self) -> String {
+	pub fn ToString(&self) -> String {
 		match self {
 			Self::Startup => "onStartup".to_string(),
 
@@ -114,5 +114,5 @@ impl ActivationEvent {
 impl std::str::FromStr for ActivationEvent {
 	type Err = anyhow::Error;
 
-	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::from_str(s) }
+	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }
 }
