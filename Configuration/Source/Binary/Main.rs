@@ -1,13 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments
-)]
-
 //! # Main: the standalone binary's entry surface
 //!
 //! ## What this is
@@ -21,6 +11,16 @@
 //!   cannot become a second home for any of them.
 //!
 //! Schema index: `Main` declares its child modules.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments
+)]
 
 pub mod CLIArgs;
 
