@@ -17,13 +17,20 @@
 
 Backplane::Element_Assembly! {
 	Name: "Grove",
+
 	Materials: [
 		("Module", Notation, "Encode", "wasm", "module"),
+
 		("WASMRuntime", Motion, "Invoke", "module", "result"),
+
 		("ExtensionHost", Exchange, "Stream", "event", "message"),
+
 		("Transport", Exchange, "Route", "peer", "frame"),
+
 		("Policy", Formation, "Constrain", "rule", "decision")
 	],
+
 	Requires: ["socket"],
+
 	Provides: ["extension-host"],
 }
