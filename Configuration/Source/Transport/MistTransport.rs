@@ -189,9 +189,9 @@ mod websocket {
 		async fn send(&self, Request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 			let Message:serde_json::Value = serde_json::from_slice(Request)?;
 
-			let Method = G!(Owned(Message, "method", ""));
+			let Method = G!(Message |> Key("method") |> Texted |> Or("") |> Genic);
 
-			let Params = G!(Valued(Message, "params"));
+			let Params = G!(Message |> Key("params") |> Clone |> Null);
 
 			let Client = self.LiveClient().await?;
 
@@ -222,9 +222,9 @@ mod websocket {
 		) -> Result<(), Self::Error> {
 			let Message:serde_json::Value = serde_json::from_slice(Data)?;
 
-			let Method = G!(Owned(Message, "method", ""));
+			let Method = G!(Message |> Key("method") |> Texted |> Or("") |> Genic);
 
-			let Params = G!(Valued(Message, "params"));
+			let Params = G!(Message |> Key("params") |> Clone |> Null);
 
 			let Client = self.LiveClient().await?;
 
