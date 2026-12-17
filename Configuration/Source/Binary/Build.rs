@@ -2,6 +2,8 @@
 //!
 //! Provides runtime construction and service registration.
 //! Used by the standalone Grove executable.
+//!
+//! Schema index: `Build` declares its child modules.
 
 pub mod RuntimeBuild;
 

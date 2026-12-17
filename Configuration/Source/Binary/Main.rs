@@ -19,6 +19,8 @@
 //!
 //! - A definition at the index: every item has its own address, so this file
 //!   cannot become a second home for any of them.
+//!
+//! Schema index: `Main` declares its child modules.
 
 pub mod CLIArgs;
 

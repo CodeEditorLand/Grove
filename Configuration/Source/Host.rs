@@ -11,6 +11,8 @@
 //! - A definition at the index: every item this module once held has a file of
 //!   its own, so the index cannot drift into being a second home for any of
 //!   them.
+//!
+//! Schema index: `Host` declares its child modules.
 
 pub mod Activation;
 
