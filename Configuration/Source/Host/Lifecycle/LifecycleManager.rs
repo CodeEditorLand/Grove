@@ -50,7 +50,7 @@ impl LifecycleManager {
 
 	/// Register an extension for lifecycle management
 
-	pub async fn register_extension(
+	pub async fn RegisterExtension(
 		&self,
 
 		extension_id:&str,
@@ -92,7 +92,7 @@ impl LifecycleManager {
 
 	/// Unregister an extension from lifecycle management
 
-	pub async fn unregister_extension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnregisterExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!(
 			"extensions",
 			"Unregistering extension from lifecycle management: {}",
@@ -109,7 +109,7 @@ impl LifecycleManager {
 	}
 
 	/// Get the current state of an extension
-	pub async fn get_state(&self, extension_id:&str) -> Option<LifecycleState> {
+	pub async fn GetState(&self, extension_id:&str) -> Option<LifecycleState> {
 		self.states.read(extension_id, |_, state| *state)
 	}
 
@@ -133,7 +133,7 @@ impl LifecycleManager {
 
 		// Get current state
 		let current_state =
-			self.get_state(extension_id).await.ok_or_else(|| {
+			self.GetState(extension_id).await.ok_or_else(|| {
 				anyhow::anyhow!("Extension not found: {}", extension_id)
 			})?;
 
@@ -141,11 +141,11 @@ impl LifecycleManager {
 		let event_clone = event.clone();
 
 		// Determine new state based on event
-		let new_state = self.determine_next_state(current_state, event)?;
+		let new_state = self.DetermineNextState(current_state, event)?;
 
 		// Perform state transition (in real implementation, this would call
 		// extension)
-		self.perform_state_transition(
+		self.PerformStateTransition(
 			extension_id,
 			event_clone.clone(),
 			new_state,
@@ -191,7 +191,7 @@ impl LifecycleManager {
 	}
 
 	/// Determine the next state based on current state and event
-	fn determine_next_state(
+	fn DetermineNextState(
 		&self,
 
 		current_state:LifecycleState,
@@ -245,7 +245,7 @@ impl LifecycleManager {
 	}
 
 	/// Perform actual state transition
-	async fn perform_state_transition(
+	async fn PerformStateTransition(
 		&self,
 
 		extension_id:&str,
@@ -286,7 +286,7 @@ impl LifecycleManager {
 
 	/// Trigger a lifecycle event for an extension
 
-	pub async fn trigger_event(
+	pub async fn TriggerEvent(
 		&self,
 
 		extension_id:&str,
@@ -306,12 +306,12 @@ impl LifecycleManager {
 	}
 
 	/// Get event history
-	pub async fn get_event_history(&self) -> Vec<LifecycleEventRecord> {
+	pub async fn GetEventHistory(&self) -> Vec<LifecycleEventRecord> {
 		self.event_history.read().await.clone()
 	}
 
 	/// Get event history for a specific extension
-	pub async fn get_event_history_for_extension(
+	pub async fn GetEventHistoryForExtension(
 		&self,
 
 		extension_id:&str,
@@ -326,12 +326,12 @@ impl LifecycleManager {
 	}
 
 	/// Get all registered extensions
-	pub async fn get_registered_extensions(&self) -> Vec<String> {
+	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
 		self.handlers.range_cloned::<String, _>(..).map(|(Id, _)| Id).collect()
 	}
 
 	/// Get extensions in a specific state
-	pub async fn get_extensions_in_state(
+	pub async fn GetExtensionsInState(
 		&self,
 
 		state:LifecycleState,

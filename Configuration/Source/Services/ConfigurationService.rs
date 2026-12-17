@@ -107,7 +107,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get a configuration value with a default
-	pub async fn get_with_default(&self, key:&str, default:Value) -> Value {
+	pub async fn GetWithDefault(&self, key:&str, default:Value) -> Value {
 		self.get(key).await.unwrap_or(default)
 	}
 
@@ -139,7 +139,7 @@ impl ConfigurationServiceImpl {
 		let _ = self.config.insert(key.clone(), config_value);
 
 		// Notify watchers
-		self.notify_watchers(key, value).await;
+		self.NotifyWatchers(key, value).await;
 
 		Ok(())
 	}
@@ -154,7 +154,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get all configuration values
-	pub async fn get_all(&self) -> HashMap<String, Value> {
+	pub async fn GetAll(&self) -> HashMap<String, Value> {
 		self.config
 			.range_cloned::<String, _>(..)
 			.map(|(k, v)| (k, v.value))
@@ -162,7 +162,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get all configuration values in a scope
-	pub async fn get_all_in_scope(
+	pub async fn GetAllInScope(
 		&self,
 
 		scope:ConfigurationScope,
@@ -175,7 +175,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Load configuration from a file
-	pub async fn load_from_file(
+	pub async fn LoadFromFile(
 		&self,
 
 		path:&Path,
@@ -191,7 +191,7 @@ impl ConfigurationServiceImpl {
 		let config:Value = serde_json::from_str(&content)
 			.context("Failed to parse configuration file")?;
 
-		self.load_from_value(config, scope).await?;
+		self.LoadFromValue(config, scope).await?;
 
 		// Store path for future reference
 		let _ = self.config_paths.insert(scope, path.to_path_buf());
@@ -202,7 +202,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Load configuration from a value
-	pub async fn load_from_value(
+	pub async fn LoadFromValue(
 		&self,
 
 		value:Value,
@@ -235,7 +235,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Save configuration to a file
-	pub async fn save_to_file(
+	pub async fn SaveToFile(
 		&self,
 
 		path:&Path,
@@ -244,7 +244,7 @@ impl ConfigurationServiceImpl {
 	) -> Result<()> {
 		dev_log!("config", "Saving configuration to: {:?}", path);
 
-		let config = self.get_all_in_scope(scope).await;
+		let config = self.GetAllInScope(scope).await;
 
 		let config_value =
 			Value::Object(config.into_iter().map(|(k, v)| (k, v)).collect());
@@ -262,7 +262,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Register a configuration watcher
-	pub async fn register_watcher<F>(&self, key:String, callback:F)
+	pub async fn RegisterWatcher<F>(&self, key:String, callback:F)
 	where
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
@@ -280,14 +280,14 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Unregister a configuration watcher
-	pub async fn unregister_watcher(&self, key:String) -> Result<bool> {
+	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
 		let removed = self.watchers.remove(&key).is_some();
 
 		Ok(removed)
 	}
 
 	/// Notify watchers of configuration changes
-	async fn notify_watchers(&self, key:String, value:Value) {
+	async fn NotifyWatchers(&self, key:String, value:Value) {
 		let Callbacks = self.watchers.get_cloned(&key);
 
 		match Callbacks {
@@ -313,7 +313,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get configuration paths
-	pub async fn get_config_paths(
+	pub async fn GetConfigPaths(
 		&self,
 	) -> HashMap<ConfigurationScope, PathBuf> {
 		self.config_paths.range_cloned::<ConfigurationScope, _>(..).collect()
@@ -380,7 +380,7 @@ mod Test {
 		let default = serde_json::json!("default-value");
 
 		let value =
-			service.get_with_default("nonexistent.key", default.clone()).await;
+			service.GetWithDefault("nonexistent.key", default.clone()).await;
 
 		assert_eq!(value, default);
 	}
@@ -406,7 +406,7 @@ mod Test {
 			.await;
 
 		let global_values =
-			service.get_all_in_scope(ConfigurationScope::Global).await;
+			service.GetAllInScope(ConfigurationScope::Global).await;
 
 		assert_eq!(global_values.len(), 1);
 

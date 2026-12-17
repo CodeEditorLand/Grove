@@ -108,7 +108,7 @@ impl ActivationEngine {
 	///
 	/// The same value sizes the permit pool, so this is the bound the
 	/// `activate` call actually runs under, not a declaration beside it.
-	pub fn max_concurrent_activations(&self) -> usize { self.activation_bound }
+	pub fn MaxConcurrentActivations(&self) -> usize { self.activation_bound }
 
 	/// Activate an extension
 	pub async fn activate(
@@ -168,14 +168,14 @@ impl ActivationEngine {
 		// Perform activation (in real implementation, this would call the
 		// extension's activate function)
 		let activation_result =
-			match self.perform_activation(extension_id, &context).await {
+			match self.PerformActivation(extension_id, &context).await {
 				Ok(result) => result,
 
 				Err(error) => {
 					// A failed activation is still an activation: it is
 					// recorded before the error is returned, so the history is
 					// not a list of successes only.
-					self.record_activation(
+					self.RecordActivation(
 						extension_id,
 						&extension_info.activation_events,
 						start.elapsed().as_millis() as u64,
@@ -192,7 +192,7 @@ impl ActivationEngine {
 
 		// Record activation, keeping the timestamp for the event handler
 		let activation_timestamp = self
-			.record_activation(
+			.RecordActivation(
 				extension_id,
 				&extension_info.activation_events,
 				elapsed_ms,
@@ -238,7 +238,7 @@ impl ActivationEngine {
 	///
 	/// Returns the timestamp the record was stamped with, which the event
 	/// handler keeps as its `last_activation`.
-	async fn record_activation(
+	async fn RecordActivation(
 		&self,
 
 		extension_id:&str,
@@ -297,7 +297,7 @@ impl ActivationEngine {
 	/// Returns one result per extension the event reached, including the ones
 	/// that failed to activate: a failure is carried in the entry's `error`
 	/// instead of being logged and dropped.
-	pub async fn trigger_activation(
+	pub async fn TriggerActivation(
 		&self,
 
 		event:&str,
@@ -316,7 +316,7 @@ impl ActivationEngine {
 			|ExtensionId, handler| {
 				// Check if extension should activate on this event
 				if !handler.is_active
-					&& self.should_activate(&activation_event, &handler.events)
+					&& self.ShouldActivate(&activation_event, &handler.events)
 				{
 					Matches.push(ExtensionId.clone());
 				}
@@ -365,7 +365,7 @@ impl ActivationEngine {
 	}
 
 	/// Check if extension should activate for given event
-	fn should_activate(
+	fn ShouldActivate(
 		&self,
 
 		activation_event:&ActivationEvent::ActivationEvent,
@@ -398,7 +398,7 @@ impl ActivationEngine {
 	/// behind one permit from `activation_slots`. A spinning guest occupies
 	/// a thread from that pool instead of a reactor worker, and N concurrent
 	/// callers cannot allocate N stores before the bound throttles them.
-	async fn perform_activation(
+	async fn PerformActivation(
 		&self,
 
 		extension_id:&str,
@@ -554,14 +554,14 @@ impl ActivationEngine {
 	}
 
 	/// Get activation history
-	pub async fn get_activation_history(
+	pub async fn GetActivationHistory(
 		&self,
 	) -> Vec<ActivationRecord::Struct> {
 		self.activation_history.read().await.clone()
 	}
 
 	/// Get activation history for a specific extension
-	pub async fn get_activation_history_for_extension(
+	pub async fn GetActivationHistoryForExtension(
 		&self,
 
 		extension_id:&str,
