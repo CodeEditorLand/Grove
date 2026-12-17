@@ -44,10 +44,10 @@ pub struct IPCTransport {
 
 	/// Whether the transport is currently connected.
 	///
-	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// A plain flag, not a `RwLock`: `TransportStrategy::IsConnected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
 	Connected:Arc<AtomicBool>,
@@ -190,7 +190,7 @@ impl TransportStrategy for IPCTransport {
 	}
 
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-		if !self.is_connected() {
+		if !self.IsConnected() {
 			return Err(IPCTransportError::NotConnected);
 		}
 
@@ -200,15 +200,15 @@ impl TransportStrategy for IPCTransport {
 
 		let mut Stats = self.Statistics.write().await;
 
-		Stats.record_sent(request.len() as u64, 0);
+		Stats.RecordSent(request.len() as u64, 0);
 
-		Stats.record_received(Response.len() as u64);
+		Stats.RecordReceived(Response.len() as u64);
 
 		Ok(Response)
 	}
 
-	async fn send_no_response(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.is_connected() {
+	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+		if !self.IsConnected() {
 			return Err(IPCTransportError::NotConnected);
 		}
 
@@ -220,7 +220,7 @@ impl TransportStrategy for IPCTransport {
 
 		let mut Stats = self.Statistics.write().await;
 
-		Stats.record_sent(data.len() as u64, 0);
+		Stats.RecordSent(data.len() as u64, 0);
 
 		Ok(())
 	}
@@ -258,9 +258,9 @@ impl TransportStrategy for IPCTransport {
 		Ok(())
 	}
 
-	fn is_connected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
+	fn IsConnected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
 
-	fn transport_type(&self) -> TransportType { TransportType::IPC }
+	fn TransportType(&self) -> TransportType { TransportType::IPC }
 }
 
 /// IPC transport error variants.
@@ -335,7 +335,7 @@ mod Test {
 		{
 			let Transport = IPCTransport::New().unwrap();
 
-			assert!(!Transport.is_connected());
+			assert!(!Transport.IsConnected());
 		}
 	}
 }

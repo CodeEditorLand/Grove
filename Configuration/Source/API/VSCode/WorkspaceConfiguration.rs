@@ -109,7 +109,7 @@ impl WorkspaceConfiguration {
 		let t2 = Arc::clone(t);
 
 		tokio::spawn(async move {
-			let _ = t2.send_no_response(&bytes).await;
+			let _ = t2.SendNoResponse(&bytes).await;
 		});
 
 		Ok(())

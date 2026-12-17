@@ -11,7 +11,7 @@
 //! - A registration the host cannot retire: each provider is stored with the
 //!   handle that removes it, so disposal always has a target.
 //! - A synchronous answer from Mountain: registrations go out as
-//!   `send_no_response` notifications, so the namespace never waits on a reply
+//!   `SendNoResponse` notifications, so the namespace never waits on a reply
 //!   the transport was not asked to produce.
 
 use std::sync::Arc;
@@ -38,7 +38,7 @@ use super::{
 /// Each `register_*_provider` method:
 /// 1. Assigns a unique handle from the atomic counter
 /// 2. Stores the registration in `ProviderStore` for lifecycle tracking
-/// 3. If a Mountain `Transport` is wired, forwards a `send_no_response` JSON
+/// 3. If a Mountain `Transport` is wired, forwards a `SendNoResponse` JSON
 ///    notification matching Mountain's `GenericNotification` format so that
 ///    Mountain can store the provider in its `ProviderRegistry`
 /// 4. Returns a `Disposable` that removes the registration on dispose
@@ -64,7 +64,7 @@ impl LanguageNamespace {
 	}
 
 	/// Create a new LanguageNamespace wired to a Mountain transport.
-	/// Registrations are forwarded via `send_no_response` as JSON
+	/// Registrations are forwarded via `SendNoResponse` as JSON
 	/// notifications.
 	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
 		Self {
@@ -123,7 +123,7 @@ impl LanguageNamespace {
 
 						tokio::spawn(async move {
 							let _ =
-								TransportClone.send_no_response(&Bytes).await;
+								TransportClone.SendNoResponse(&Bytes).await;
 						});
 					},
 

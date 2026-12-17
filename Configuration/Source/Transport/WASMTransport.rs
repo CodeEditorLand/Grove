@@ -61,10 +61,10 @@ pub struct WASMTransportImpl {
 
 	/// Connection state
 	///
-	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// A plain flag, not a `RwLock`: `TransportStrategy::IsConnected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
 	connected:Arc<AtomicBool>,
@@ -110,7 +110,7 @@ pub struct FunctionCallStats {
 
 impl FunctionCallStats {
 	/// Record a successful function call
-	pub fn record_call(&mut self, time_us:u64) {
+	pub fn RecordCall(&mut self, time_us:u64) {
 		self.call_count += 1;
 
 		self.total_time_us += time_us;
@@ -124,7 +124,7 @@ impl FunctionCallStats {
 	}
 
 	/// Record a failed function call
-	pub fn record_error(&mut self) { self.error_count += 1; }
+	pub fn RecordError(&mut self) { self.error_count += 1; }
 }
 
 impl Default for FunctionCallStats {
@@ -212,12 +212,12 @@ impl WASMTransportImpl {
 	pub fn bridge(&self) -> &Arc<HostBridgeImpl> { &self.bridge }
 
 	/// Get all loaded modules
-	pub async fn get_modules(&self) -> HashMap<String, WASMModuleInfo> {
+	pub async fn GetModules(&self) -> HashMap<String, WASMModuleInfo> {
 		self.modules.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Get WASM runtime statistics
-	pub async fn get_wasm_stats(&self) -> WASMStats {
+	pub async fn GetWasmStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
 
 		let mut ModuleCount = 0usize;
@@ -243,7 +243,7 @@ impl WASMTransportImpl {
 	}
 
 	/// Call a function in a WASM module
-	pub async fn call_wasm_function(
+	pub async fn CallWasmFunction(
 		&self,
 
 		module_id:&str,
@@ -277,18 +277,18 @@ impl WASMTransportImpl {
 				.entry(function_name.to_string())
 				.or_default();
 
-			stats.record_call(start.elapsed().as_micros() as u64);
+			stats.RecordCall(start.elapsed().as_micros() as u64);
 		});
 
 		// Update transport statistics
 		let mut stats = self.stats.write().await;
 
-		stats.record_sent(
+		stats.RecordSent(
 			args.iter().map(|b| b.len() as u64).sum(),
 			start.elapsed().as_micros() as u64,
 		);
 
-		stats.record_received(response.len() as u64);
+		stats.RecordReceived(response.len() as u64);
 
 		Ok(response)
 	}
@@ -312,7 +312,7 @@ impl TransportStrategy for WASMTransportImpl {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 		let start = std::time::Instant::now();
 
-		if !self.is_connected() {
+		if !self.IsConnected() {
 			return Err(WASMTransportError::NotConnected);
 		}
 
@@ -352,7 +352,7 @@ impl TransportStrategy for WASMTransportImpl {
 
 		// Call the WASM function
 		let response = self
-			.call_wasm_function(module_id, function_name, args)
+			.CallWasmFunction(module_id, function_name, args)
 			.await
 			.map_err(|e| {
 				WASMTransportError::FunctionCallFailed(e.to_string())
@@ -372,8 +372,8 @@ impl TransportStrategy for WASMTransportImpl {
 		Ok(response_vec)
 	}
 
-	async fn send_no_response(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.is_connected() {
+	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+		if !self.IsConnected() {
 			return Err(WASMTransportError::NotConnected);
 		}
 
@@ -399,14 +399,14 @@ impl TransportStrategy for WASMTransportImpl {
 		Ok(())
 	}
 
-	/// Sync by trait contract (`TransportStrategy::is_connected`), so it must
+	/// Sync by trait contract (`TransportStrategy::IsConnected`), so it must
 	/// not touch a `tokio::sync` lock: reading one by blocking panics on a
-	/// runtime thread, and both call sites (`send`, `send_no_response`) are
+	/// runtime thread, and both call sites (`send`, `SendNoResponse`) are
 	/// async. A relaxed atomic load is correct here - the flag carries no
 	/// invariant beyond itself.
-	fn is_connected(&self) -> bool { self.connected.load(Ordering::Relaxed) }
+	fn IsConnected(&self) -> bool { self.connected.load(Ordering::Relaxed) }
 
-	fn transport_type(&self) -> TransportType { TransportType::WASM }
+	fn TransportType(&self) -> TransportType { TransportType::WASM }
 }
 
 /// WASM transport errors
@@ -464,14 +464,14 @@ mod Test {
 		let transport = result.unwrap();
 
 		// WASM transport should always be connected
-		assert!(transport.is_connected());
+		assert!(transport.IsConnected());
 	}
 
 	#[test]
 	fn test_function_call_stats() {
 		let mut stats = FunctionCallStats::default();
 
-		stats.record_call(100);
+		stats.RecordCall(100);
 
 		assert_eq!(stats.call_count, 1);
 
@@ -487,14 +487,14 @@ mod Test {
 		let _:anyhow::Result<()> =
 			transport.close().await.map_err(|e| anyhow::anyhow!(e.to_string()));
 
-		assert!(!transport.is_connected());
+		assert!(!transport.IsConnected());
 	}
 
 	#[tokio::test]
 	async fn test_get_wasm_stats() {
 		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
 
-		let stats = transport.get_wasm_stats().await;
+		let stats = transport.GetWasmStats().await;
 
 		assert_eq!(stats.modules_loaded, 0);
 

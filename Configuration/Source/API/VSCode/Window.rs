@@ -49,7 +49,7 @@ impl Window {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
-							let _ = t.send_no_response(&bytes).await;
+							let _ = t.SendNoResponse(&bytes).await;
 						});
 					},
 
@@ -78,7 +78,7 @@ impl Window {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
-							let _ = t.send_no_response(&bytes).await;
+							let _ = t.SendNoResponse(&bytes).await;
 						});
 					},
 
@@ -107,7 +107,7 @@ impl Window {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
-							let _ = t.send_no_response(&bytes).await;
+							let _ = t.SendNoResponse(&bytes).await;
 						});
 					},
 

@@ -42,16 +42,16 @@ pub trait TransportStrategy: Send + Sync {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error>;
 
 	/// Send data without expecting a response (fire and forget)
-	async fn send_no_response(&self, data:&[u8]) -> Result<(), Self::Error>;
+	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error>;
 
 	/// Close the transport connection
 	async fn close(&self) -> Result<(), Self::Error>;
 
 	/// Check if the transport is connected
-	fn is_connected(&self) -> bool;
+	fn IsConnected(&self) -> bool;
 
 	/// Get the transport type identifier
-	fn transport_type(&self) -> TransportType;
+	fn TransportType(&self) -> TransportType;
 }
 
 /// Transport type enumeration
@@ -128,7 +128,7 @@ pub enum Transport {
 
 impl Transport {
 	/// Get the transport type
-	pub fn transport_type(&self) -> TransportType {
+	pub fn TransportType(&self) -> TransportType {
 		match self {
 			Self::gRPC(_) => TransportType::gRPC,
 
@@ -186,23 +186,23 @@ impl Transport {
 	}
 
 	/// Send data without expecting a response
-	pub async fn send_no_response(&self, data:&[u8]) -> anyhow::Result<()> {
+	pub async fn SendNoResponse(&self, data:&[u8]) -> anyhow::Result<()> {
 		match self {
 			Self::gRPC(transport) => {
-				G!(transport.send_no_response(data).await |> Try_Anyhow("gRPC send error: {}"))
+				G!(transport.SendNoResponse(data).await |> Try_Anyhow("gRPC send error: {}"))
 			},
 
 			Self::IPC(transport) => {
-				G!(transport.send_no_response(data).await |> Try_Anyhow("IPC send error: {}"))
+				G!(transport.SendNoResponse(data).await |> Try_Anyhow("IPC send error: {}"))
 			},
 
 			Self::WASM(transport) => {
-				G!(transport.send_no_response(data).await |> Try_Anyhow("WASM send error: {}"))
+				G!(transport.SendNoResponse(data).await |> Try_Anyhow("WASM send error: {}"))
 			},
 
 			#[cfg(feature = "websocket")]
 			Self::WebSocket(transport) => {
-				G!(transport.send_no_response(data).await |> Try_Anyhow("WebSocket send error: {}"))
+				G!(transport.SendNoResponse(data).await |> Try_Anyhow("WebSocket send error: {}"))
 			},
 		}
 	}
@@ -230,16 +230,16 @@ impl Transport {
 	}
 
 	/// Check if the transport is connected
-	pub fn is_connected(&self) -> bool {
+	pub fn IsConnected(&self) -> bool {
 		match self {
-			Self::gRPC(transport) => transport.is_connected(),
+			Self::gRPC(transport) => transport.IsConnected(),
 
-			Self::IPC(transport) => transport.is_connected(),
+			Self::IPC(transport) => transport.IsConnected(),
 
-			Self::WASM(transport) => transport.is_connected(),
+			Self::WASM(transport) => transport.IsConnected(),
 
 			#[cfg(feature = "websocket")]
-			Self::WebSocket(transport) => transport.is_connected(),
+			Self::WebSocket(transport) => transport.IsConnected(),
 		}
 	}
 
@@ -262,7 +262,7 @@ impl Transport {
 	}
 
 	/// Get WASM transport reference (if applicable)
-	pub fn as_wasm(&self) -> Option<&WASMTransportImpl> {
+	pub fn AsWasm(&self) -> Option<&WASMTransportImpl> {
 		match self {
 			Self::WASM(transport) => Some(transport),
 
@@ -286,7 +286,7 @@ impl Default for Transport {
 
 impl fmt::Display for Transport {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
-		write!(f, "Transport({})", self.transport_type())
+		write!(f, "Transport({})", self.TransportType())
 	}
 }
 
@@ -326,19 +326,19 @@ impl TransportMessage {
 	}
 
 	/// Set metadata for the message
-	pub fn with_metadata(mut self, metadata:serde_json::Value) -> Self {
+	pub fn WithMetadata(mut self, metadata:serde_json::Value) -> Self {
 		self.metadata = Some(metadata);
 
 		self
 	}
 
 	/// Serialize the message to bytes
-	pub fn to_bytes(&self) -> anyhow::Result<Bytes> {
+	pub fn ToBytes(&self) -> anyhow::Result<Bytes> {
 		G!(serde_json::to_vec(self).map(Bytes::from) |> Try_Anyhow("{}"))
 	}
 
 	/// Deserialize message from bytes
-	pub fn from_bytes(bytes:&[u8]) -> anyhow::Result<Self> {
+	pub fn FromBytes(bytes:&[u8]) -> anyhow::Result<Self> {
 		G!(serde_json::from_slice(bytes) |> Try_Anyhow("{}"))
 	}
 }
@@ -370,7 +370,7 @@ pub struct TransportStats {
 
 impl TransportStats {
 	/// Update statistics with a sent message
-	pub fn record_sent(&mut self, bytes:u64, latency_us:u64) {
+	pub fn RecordSent(&mut self, bytes:u64, latency_us:u64) {
 		self.messages_sent += 1;
 
 		self.bytes_sent += bytes;
@@ -384,14 +384,14 @@ impl TransportStats {
 	}
 
 	/// Update statistics with a received message
-	pub fn record_received(&mut self, bytes:u64) {
+	pub fn RecordReceived(&mut self, bytes:u64) {
 		self.messages_received += 1;
 
 		self.bytes_received += bytes;
 	}
 
 	/// Record an error
-	pub fn record_error(&mut self) { self.errors += 1; }
+	pub fn RecordError(&mut self) { self.errors += 1; }
 }
 
 #[cfg(test)]
@@ -451,9 +451,9 @@ mod Test {
 	fn test_transport_message_serialization() {
 		let message = TransportMessage::new("test", Bytes::from("data"));
 
-		let bytes = message.to_bytes().unwrap();
+		let bytes = message.ToBytes().unwrap();
 
-		let deserialized = TransportMessage::from_bytes(&bytes).unwrap();
+		let deserialized = TransportMessage::FromBytes(&bytes).unwrap();
 
 		assert_eq!(deserialized.message_type, message.message_type);
 
@@ -464,11 +464,11 @@ mod Test {
 	fn test_transport_stats() {
 		let mut stats = TransportStats::default();
 
-		stats.record_sent(100, 1000);
+		stats.RecordSent(100, 1000);
 
-		stats.record_received(50);
+		stats.RecordReceived(50);
 
-		stats.record_error();
+		stats.RecordError();
 
 		assert_eq!(stats.messages_sent, 1);
 

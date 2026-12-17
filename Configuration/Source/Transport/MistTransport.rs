@@ -5,7 +5,7 @@
 //! Wraps `Mist::WebSocket::Client::Struct` as Grove's `TransportStrategy`
 //! (compiled only under the `websocket` feature): `send(bytes)` expects
 //! `{ "method", "params" }` JSON and returns the serialised reply;
-//! `send_no_response(bytes)` sends a notification frame (`id: null`). The
+//! `SendNoResponse(bytes)` sends a notification frame (`id: null`). The
 //! single `pub use` is the documented visibility exception.
 //!
 //! ## What it refuses
@@ -44,7 +44,7 @@ mod websocket {
 			Formatter
 				.debug_struct("MistTransport")
 				.field("Address", &self.Address)
-				.field("Connected", &self.is_connected())
+				.field("Connected", &self.IsConnected())
 				.finish()
 		}
 	}
@@ -204,7 +204,7 @@ mod websocket {
 			Ok(serde_json::to_vec(&Result)?)
 		}
 
-		async fn send_no_response(
+		async fn SendNoResponse(
 			&self,
 
 			Data:&[u8],
@@ -240,7 +240,7 @@ mod websocket {
 			Ok(())
 		}
 
-		fn is_connected(&self) -> bool {
+		fn IsConnected(&self) -> bool {
 			self.Client
 				.try_lock()
 				.ok()
@@ -248,6 +248,6 @@ mod websocket {
 				.unwrap_or(false)
 		}
 
-		fn transport_type(&self) -> TransportType { TransportType::WebSocket }
+		fn TransportType(&self) -> TransportType { TransportType::WebSocket }
 	}
 }

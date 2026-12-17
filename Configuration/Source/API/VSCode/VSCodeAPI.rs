@@ -91,7 +91,7 @@ impl VSCodeAPI {
 
 	/// Create a VS Code API facade wired to a Mountain transport.
 	/// Provider registrations will be forwarded to Mountain via
-	/// `send_no_response`.
+	/// `SendNoResponse`.
 	pub fn new_with_transport(transport:Arc<Transport>) -> Self {
 		Self {
 			commands:Arc::new(CommandNamespace::new_with_transport(

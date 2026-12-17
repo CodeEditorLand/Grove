@@ -38,7 +38,7 @@ impl DiagnosticCollection {
 	pub fn new(name:Option<String>) -> Self { Self { name, transport:None } }
 
 	/// Create a new diagnostic collection wired to a Mountain transport.
-	/// set/delete/clear/dispose calls are forwarded via `send_no_response`.
+	/// set/delete/clear/dispose calls are forwarded via `SendNoResponse`.
 	pub fn new_with_transport(
 		name:Option<String>,
 
@@ -59,7 +59,7 @@ impl DiagnosticCollection {
 						let t = Arc::clone(t);
 
 						tokio::spawn(async move {
-							let _ = t.send_no_response(&bytes).await;
+							let _ = t.SendNoResponse(&bytes).await;
 						});
 					},
 

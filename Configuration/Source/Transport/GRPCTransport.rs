@@ -43,10 +43,10 @@ pub struct Struct {
 
 	/// Whether the transport is currently connected.
 	///
-	/// A plain flag, not a `RwLock`: `TransportStrategy::is_connected` is a
+	/// A plain flag, not a `RwLock`: `TransportStrategy::IsConnected` is a
 	/// synchronous trait method, so a lock here could only be read by blocking
 	/// on it - which panics when the caller is a runtime thread (`send` and
-	/// `send_no_response` are async). An atomic removes the lock, the panic,
+	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
 	Connected:Arc<AtomicBool>,
@@ -138,7 +138,7 @@ impl TransportStrategy for Struct {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 		let Start = std::time::Instant::now();
 
-		if !self.is_connected() {
+		if !self.IsConnected() {
 			return Err(GRPCTransportError::NotConnected);
 		}
 
@@ -150,17 +150,17 @@ impl TransportStrategy for Struct {
 
 		let mut Stats = self.Statistics.write().await;
 
-		Stats.record_sent(request.len() as u64, LatencyMicroseconds);
+		Stats.RecordSent(request.len() as u64, LatencyMicroseconds);
 
-		Stats.record_received(Response.len() as u64);
+		Stats.RecordReceived(Response.len() as u64);
 
 		dev_log!("grpc", "gRPC request completed in {}µs", LatencyMicroseconds);
 
 		Ok(Response)
 	}
 
-	async fn send_no_response(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.is_connected() {
+	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+		if !self.IsConnected() {
 			return Err(GRPCTransportError::NotConnected);
 		}
 
@@ -168,7 +168,7 @@ impl TransportStrategy for Struct {
 
 		let mut Stats = self.Statistics.write().await;
 
-		Stats.record_sent(data.len() as u64, 0);
+		Stats.RecordSent(data.len() as u64, 0);
 
 		Ok(())
 	}
@@ -184,9 +184,9 @@ impl TransportStrategy for Struct {
 		Ok(())
 	}
 
-	fn is_connected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
+	fn IsConnected(&self) -> bool { self.Connected.load(Ordering::Relaxed) }
 
-	fn transport_type(&self) -> TransportType { TransportType::gRPC }
+	fn TransportType(&self) -> TransportType { TransportType::gRPC }
 }
 
 /// gRPC transport error variants.
@@ -249,6 +249,6 @@ mod Test {
 	async fn TestgRPCTransportNotConnected() {
 		let Transport = Struct::New("127.0.0.1:50050").unwrap();
 
-		assert!(!Transport.is_connected());
+		assert!(!Transport.IsConnected());
 	}
 }
