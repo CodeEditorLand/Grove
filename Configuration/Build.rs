@@ -42,7 +42,7 @@ fn main() -> anyhow::Result<()> {
 		.add_instructions(&RustcInstructions)?
 		.emit()?;
 
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
 	let proto_dir = manifest_dir.join("Proto");
 
@@ -61,7 +61,7 @@ fn main() -> anyhow::Result<()> {
 
 	if !is_wasm && grpc_enabled {
 		// Only compile protos for native builds with grpc feature
-		compile_protos();
+		compile_protos()?;
 	} else {
 		if is_wasm {
 			println!(
@@ -84,8 +84,8 @@ fn main() -> anyhow::Result<()> {
 	Ok(())
 }
 
-fn compile_protos() {
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+fn compile_protos() -> anyhow::Result<()> {
+	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
 	let proto_dir = manifest_dir.join("Proto");
 
@@ -97,7 +97,7 @@ fn compile_protos() {
 	// by no `mod` at all, so every build ran tonic/prost codegen whose output
 	// nothing compiles. `OUT_DIR` is per-crate build state, and a consumer
 	// reaches it with `include!` - which is how `Vine` and `Air` do it.
-	let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR is set"));
+	let out_dir = PathBuf::from(env::var("OUT_DIR")?);
 
 	// tonic-build 0.14 split the `configure()` → `Builder` → `compile_protos`
 	// flow into `tonic-prost-build`. Same fluent surface (`build_server`,
@@ -106,13 +106,14 @@ fn compile_protos() {
 		.build_server(true)
 		.build_client(true)
 		.out_dir(&out_dir)
-		.compile_protos(&[proto_file.as_path()], &[proto_dir.as_path()])
-		.expect("Failed to compile protos");
+		.compile_protos(&[proto_file.as_path()], &[proto_dir.as_path()])?;
 
 	// The trigger names the input, not the output directory: an output that
 	// moves (OUT_DIR is per-build) cannot be a fingerprint, and the proto
 	// already is one.
 	println!("cargo:rerun-if-changed={}", proto_file.display());
+
+	Ok(())
 }
 
 fn configure_wasm_build() {
