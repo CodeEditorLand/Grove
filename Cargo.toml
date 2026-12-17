@@ -26,6 +26,9 @@ path = "Configuration/Source/Main.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 bbtree = { workspace = true }
 Common = { workspace = true }
 tokio = { workspace = true }
@@ -93,3 +96,7 @@ telemetry = [
 dev = ["telemetry"]
 debug = ["dev"]
 all = ["grpc", "wasm", "telemetry"]
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
