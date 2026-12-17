@@ -267,7 +267,7 @@ impl HostBridgeImpl {
 	}
 
 	/// Register a host function to be exported to WASM
-	pub async fn register_host_function(
+	pub async fn RegisterHostFunction(
 		&self,
 
 		name:&str,
@@ -302,7 +302,7 @@ impl HostBridgeImpl {
 	}
 
 	/// Register an async host function
-	pub async fn register_async_host_function(
+	pub async fn RegisterAsyncHostFunction(
 		&self,
 
 		name:&str,
@@ -333,7 +333,7 @@ impl HostBridgeImpl {
 	}
 
 	/// Call a host function from WASM
-	pub async fn call_host_function(
+	pub async fn CallHostFunction(
 		&self,
 
 		function_name:&str,
@@ -402,7 +402,7 @@ impl HostBridgeImpl {
 	}
 
 	/// Send a message to WASM
-	pub async fn send_to_wasm(&self, message:WASMMessage) -> BridgeResult<()> {
+	pub async fn SendToWASM(&self, message:WASMMessage) -> BridgeResult<()> {
 		let function_name = message.function.clone();
 
 		self.host_to_wasm_tx
@@ -415,12 +415,12 @@ impl HostBridgeImpl {
 	}
 
 	/// Receive a message from WASM (blocking)
-	pub async fn receive_from_wasm(&mut self) -> Option<WASMMessage> {
+	pub async fn ReceiveFromWASM(&mut self) -> Option<WASMMessage> {
 		self.wasm_to_host_rx.recv().await
 	}
 
 	/// Create async callback
-	pub async fn create_async_callback(
+	pub async fn CreateAsyncCallback(
 		&self,
 
 		message_id:String,
@@ -444,12 +444,12 @@ impl HostBridgeImpl {
 	}
 
 	/// Get callback by token
-	pub async fn get_callback(&self, token:u64) -> Option<AsyncCallback> {
+	pub async fn GetCallback(&self, token:u64) -> Option<AsyncCallback> {
 		self.async_callbacks.remove(&token)
 	}
 
 	/// Get all registered host functions
-	pub async fn get_host_functions(&self) -> Vec<String> {
+	pub async fn GetHostFunctions(&self) -> Vec<String> {
 		let mut Names = Vec::new();
 
 		let _ = self.host_functions.scan::<String, ()>(.., |Name, _| {
@@ -462,7 +462,7 @@ impl HostBridgeImpl {
 	}
 
 	/// Unregister a host function
-	pub async fn unregister_host_function(&self, name:&str) -> bool {
+	pub async fn UnregisterHostFunction(&self, name:&str) -> bool {
 		let removed = self.host_functions.remove(name).is_some();
 
 		if removed {
@@ -507,20 +507,20 @@ impl Default for HostBridgeImpl {
 }
 
 /// Utility function to serialize data to Bytes
-pub fn serialize_to_bytes<T:Serialize>(data:&T) -> Result<Bytes> {
+pub fn SerializeToBytes<T:Serialize>(data:&T) -> Result<Bytes> {
 	serde_json::to_vec(data)
 		.map(Bytes::from)
 		.map_err(|e| anyhow::anyhow!("Serialization error: {}", e))
 }
 
 /// Utility function to deserialize Bytes to data
-pub fn deserialize_from_bytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
+pub fn DeserializeFromBytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
 	serde_json::from_slice(bytes)
 		.map_err(|e| anyhow::anyhow!("Deserialization error: {}", e))
 }
 
 /// Marshal arguments for WASM function call
-pub fn marshal_args(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
+pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
 			let value:serde_json::Value = serde_json::from_slice(bytes)?;
@@ -548,7 +548,7 @@ pub fn marshal_args(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 }
 
 /// Unmarshal return values from WASM function call
-pub fn unmarshal_return(val:wasmtime::Val) -> Result<Bytes> {
+pub fn UnmarshalReturn(val:wasmtime::Val) -> Result<Bytes> {
 	match val {
 		wasmtime::Val::I32(i) => {
 			let json = serde_json::to_string(&i)?;
@@ -604,7 +604,7 @@ mod Test {
 	async fn test_host_bridge_creation() {
 		let bridge = HostBridgeImpl::new();
 
-		assert_eq!(bridge.get_host_functions().await.len(), 0);
+		assert_eq!(bridge.GetHostFunctions().await.len(), 0);
 	}
 
 	#[tokio::test]
@@ -622,23 +622,23 @@ mod Test {
 		};
 
 		let result = bridge
-			.register_host_function("echo", signature, |args| {
+			.RegisterHostFunction("echo", signature, |args| {
 				Ok(args[0].clone())
 			})
 			.await;
 
 		assert!(result.is_ok());
 
-		assert_eq!(bridge.get_host_functions().await.len(), 1);
+		assert_eq!(bridge.GetHostFunctions().await.len(), 1);
 	}
 
 	#[test]
 	fn test_serialize_deserialize() {
 		let data = vec![1, 2, 3, 4, 5];
 
-		let bytes = serialize_to_bytes(&data).unwrap();
+		let bytes = SerializeToBytes(&data).unwrap();
 
-		let recovered:Vec<i32> = deserialize_from_bytes(&bytes).unwrap();
+		let recovered:Vec<i32> = DeserializeFromBytes(&bytes).unwrap();
 
 		assert_eq!(data, recovered);
 	}
@@ -646,12 +646,12 @@ mod Test {
 	#[test]
 	fn test_marshal_unmarshal() {
 		let args = vec![
-			serialize_to_bytes(&42i32).unwrap(),
-			serialize_to_bytes(&3.14f64).unwrap(),
+			SerializeToBytes(&42i32).unwrap(),
+			SerializeToBytes(&3.14f64).unwrap(),
 		];
 
 		// Test that marshaling works (we don't assert on exact type conversion)
-		let marshaled = marshal_args(args);
+		let marshaled = MarshalArgs(args);
 
 		assert!(marshaled.is_ok());
 	}
