@@ -137,7 +137,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Register a host function for export to WASM
-	pub async fn register_function(
+	pub async fn RegisterFunction(
 		&self,
 
 		name:&str,
@@ -185,7 +185,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Register multiple host functions
-	pub async fn register_functions(
+	pub async fn RegisterFunctions(
 		&self,
 
 		signatures:Vec<FunctionSignature>,
@@ -201,14 +201,14 @@ impl FunctionExportImpl {
 		for (sig, callback) in signatures.into_iter().zip(callbacks) {
 			let name = sig.name.clone();
 
-			self.register_function(&name, sig, callback).await?;
+			self.RegisterFunction(&name, sig, callback).await?;
 		}
 
 		Ok(())
 	}
 
 	/// Export all registered functions to a WASMtime linker
-	pub async fn export_to_linker<T>(
+	pub async fn ExportToLinker<T>(
 		&self,
 
 		linker:&mut Linker<T>,
@@ -229,7 +229,7 @@ impl FunctionExportImpl {
 			self.registry.functions.range_cloned::<String, _>(..).collect();
 
 		for (name, func) in &Functions {
-			self.export_single_function(linker, name, func)?;
+			self.ExportSingleFunction(linker, name, func)?;
 		}
 
 		dev_log!("wasm", "All host functions exported to linker");
@@ -238,7 +238,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Export a single function to the linker
-	fn export_single_function<T>(
+	fn ExportSingleFunction<T>(
 		&self,
 
 		linker:&mut Linker<T>,
@@ -569,7 +569,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Convert our signature to WASMtime signature type
-	fn wasmtime_signature_from_signature(
+	fn WasmtimeSignatureFromSignature(
 		&self,
 
 		_sig:&FunctionSignature,
@@ -581,7 +581,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Get all registered function names
-	pub async fn get_function_names(&self) -> Vec<String> {
+	pub async fn GetFunctionNames(&self) -> Vec<String> {
 		self.registry
 			.functions
 			.range_cloned::<String, _>(..)
@@ -590,12 +590,12 @@ impl FunctionExportImpl {
 	}
 
 	/// Get function statistics
-	pub async fn get_function_stats(&self, name:&str) -> Option<FunctionStats> {
+	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())
 	}
 
 	/// Unregister a function
-	pub async fn unregister_function(&self, name:&str) -> Result<bool> {
+	pub async fn UnregisterFunction(&self, name:&str) -> Result<bool> {
 		let removed = self.registry.functions.remove(name).is_some();
 
 		if removed {
@@ -640,7 +640,7 @@ mod Test {
 
 		let export = FunctionExportImpl::new(bridge);
 
-		assert_eq!(export.get_function_names().await.len(), 0);
+		assert_eq!(export.GetFunctionNames().await.len(), 0);
 	}
 
 	#[tokio::test]
@@ -664,11 +664,11 @@ mod Test {
 		};
 
 		let result:anyhow::Result<()> =
-			export.register_function("echo", signature, callback).await;
+			export.RegisterFunction("echo", signature, callback).await;
 
 		assert!(result.is_ok());
 
-		assert_eq!(export.get_function_names().await.len(), 1);
+		assert_eq!(export.GetFunctionNames().await.len(), 1);
 	}
 
 	#[tokio::test]
@@ -690,13 +690,13 @@ mod Test {
 		let callback = |_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new());
 
 		let _:anyhow::Result<()> =
-			export.register_function("test", signature, callback).await;
+			export.RegisterFunction("test", signature, callback).await;
 
-		let result:bool = export.unregister_function("test").await.unwrap();
+		let result:bool = export.UnregisterFunction("test").await.unwrap();
 
 		assert!(result);
 
-		assert_eq!(export.get_function_names().await.len(), 0);
+		assert_eq!(export.GetFunctionNames().await.len(), 0);
 	}
 
 	#[test]

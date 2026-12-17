@@ -117,7 +117,7 @@ impl WASMConfig {
 	}
 
 	/// Apply this configuration to a WASMtime engine builder
-	fn apply_to_engine_builder(
+	fn ApplyToEngineBuilder(
 		&self,
 
 		mut builder:wasmtime::Config,
@@ -127,14 +127,14 @@ impl WASMConfig {
 
 		// WASI has no engine-level switch: `wasi_snapshot_preview1` imports
 		// resolve only when the linker carries them, so the flag is honoured
-		// in `create_linker` through
+		// in `CreateLinker` through
 		// `wasmtime_wasi::p1::add_to_linker_sync`. Logging it here keeps the
 		// engine-side view of the configuration honest.
 		if self.enable_wasi {
 			dev_log!(
 				"wasm",
 				"[WASMRuntime] WASI support enabled, imports added in \
-				 create_linker"
+				 CreateLinker"
 			);
 		}
 
@@ -205,7 +205,7 @@ pub struct WASMRuntime {
 	/// The sandbox policy this runtime enforces.
 	///
 	/// Held as a plain clone rather than read back through the
-	/// `memory_manager` lock: [`Self::create_store`] is synchronous and must
+	/// `memory_manager` lock: [`Self::CreateStore`] is synchronous and must
 	/// install these values into the store's `StoreLimits` without awaiting a
 	/// tokio `RwLock`.
 	limits:MemoryLimits,
@@ -230,7 +230,7 @@ impl WASMRuntime {
 	/// The sandbox limits are derived from `config`: the per-instance memory
 	/// ceiling comes from `memory_limit_mb`, the initial grant is 75% of it,
 	/// and every other limit takes its value from [`MemoryLimits::default`].
-	/// Use [`Self::new_with_limits`] to set them explicitly.
+	/// Use [`Self::NewWithLimits`] to set them explicitly.
 	pub async fn new(config:WASMConfig) -> Result<Self> {
 		let limits = MemoryLimits {
 			max_memory_mb:config.memory_limit_mb,
@@ -241,17 +241,17 @@ impl WASMRuntime {
 			..MemoryLimits::default()
 		};
 
-		Self::new_with_limits(config, limits).await
+		Self::NewWithLimits(config, limits).await
 	}
 
 	/// Create a new WASM runtime with an explicit sandbox policy.
 	///
-	/// `limits` is authoritative: [`Self::create_store`] installs
+	/// `limits` is authoritative: [`Self::CreateStore`] installs
 	/// `max_memory_mb`, `max_table_size`, `max_memories`, `max_tables` and
 	/// `max_instances` into the store's `StoreLimits`, so those are the
 	/// ceilings Wasmtime enforces. `initial_memory_mb` is booked as each
 	/// registered instance's opening allocation in the memory manager.
-	pub async fn new_with_limits(
+	pub async fn NewWithLimits(
 		config:WASMConfig,
 
 		limits:MemoryLimits,
@@ -277,7 +277,7 @@ impl WASMRuntime {
 		// Build the WASMtime engine
 		let engine_config = wasmtime::Config::new();
 
-		let engine_config = config.apply_to_engine_builder(engine_config)?;
+		let engine_config = config.ApplyToEngineBuilder(engine_config)?;
 
 		let engine = Engine::new(&engine_config).map_err(|e| {
 			anyhow::anyhow!("Failed to create WASMtime engine: {}", e)
@@ -292,7 +292,7 @@ impl WASMRuntime {
 		let ticker_keepalive = Arc::new(());
 
 		// Drive Wasmtime's epoch counter on a wall-clock ticker so that the
-		// per-store epoch deadline installed in `create_store` is actually
+		// per-store epoch deadline installed in `CreateStore` is actually
 		// reached. The task holds only a `Weak` keepalive and a stop flag, so
 		// it exits when the last runtime handle drops or `shutdown()` is
 		// called; its lifetime is therefore tied to the engine it drives.
@@ -370,12 +370,12 @@ impl WASMRuntime {
 	pub fn limits(&self) -> &MemoryLimits { &self.limits }
 
 	/// Get the memory manager
-	pub fn memory_manager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
+	pub fn MemoryManager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
 		Arc::clone(&self.memory_manager)
 	}
 
 	/// Create a new WASM store with limits
-	pub fn create_store(&self) -> Result<Store<StoreData>> {
+	pub fn CreateStore(&self) -> Result<Store<StoreData>> {
 		// The configured limits are the enforced ones. `StoreLimits` is where
 		// the sandbox becomes real: `instances`, `tables` and `memories` are
 		// checked at instantiation (`StoreOpaque::bump_resource_counts`), and
@@ -521,7 +521,7 @@ impl WASMRuntime {
 	/// enable Wasmtime's async support, and activation calls guests through
 	/// `Func::call` on a blocking thread, so async host functions would be the
 	/// wrong side of the store's mode.
-	pub fn create_linker(
+	pub fn CreateLinker(
 		&self,
 
 		async_support:bool,
@@ -559,7 +559,7 @@ impl WASMRuntime {
 	}
 
 	/// Compile a WASM module from bytes
-	pub fn compile_module(&self, wasm_bytes:&[u8]) -> Result<Module> {
+	pub fn CompileModule(&self, wasm_bytes:&[u8]) -> Result<Module> {
 		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
 
 		let module =
@@ -573,7 +573,7 @@ impl WASMRuntime {
 	}
 
 	/// Validate a WASM module without compiling
-	pub fn validate_module(&self, wasm_bytes:&[u8]) -> Result<bool> {
+	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
 		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
 
 		let result = Module::validate(&self.engine, wasm_bytes);
@@ -594,7 +594,7 @@ impl WASMRuntime {
 	}
 
 	/// Register an instance
-	pub async fn register_instance(&self, instance_id:String) -> Result<()> {
+	pub async fn RegisterInstance(&self, instance_id:String) -> Result<()> {
 		let mut instances = self.instances.write().await;
 
 		// Check if we've exceeded the maximum number of instances. The
@@ -622,7 +622,7 @@ impl WASMRuntime {
 	}
 
 	/// Unregister an instance
-	pub async fn unregister_instance(&self, instance_id:&str) -> Result<bool> {
+	pub async fn UnregisterInstance(&self, instance_id:&str) -> Result<bool> {
 		let mut instances = self.instances.write().await;
 
 		let pos = instances.iter().position(|id| id == instance_id);
@@ -639,7 +639,7 @@ impl WASMRuntime {
 	}
 
 	/// Get the number of active instances
-	pub async fn instance_count(&self) -> usize {
+	pub async fn InstanceCount(&self) -> usize {
 		self.instances.read().await.len()
 	}
 
@@ -650,13 +650,13 @@ impl WASMRuntime {
 		// End the epoch ticker's lifetime along with the engine it drives.
 		self.epoch_ticker_stop.store(true, Ordering::Relaxed);
 
-		let instance_count = self.instance_count().await;
+		let InstanceCount = self.InstanceCount().await;
 
-		if instance_count > 0 {
+		if InstanceCount > 0 {
 			dev_log!(
 				"wasm",
 				"warn: shutting down with {} active instances",
-				instance_count
+				InstanceCount
 			);
 		}
 
@@ -694,7 +694,7 @@ mod Test {
 	async fn test_create_store() {
 		let runtime = WASMRuntime::new(WASMConfig::default()).await.unwrap();
 
-		let store = runtime.create_store();
+		let store = runtime.CreateStore();
 
 		assert!(store.is_ok());
 	}
@@ -724,7 +724,7 @@ mod Test {
 	];
 
 	/// The default limits with the named ceilings overridden.
-	fn sandbox_limits(
+	fn SandboxLimits(
 		max_instances:usize,
 
 		max_tables:usize,
@@ -746,9 +746,9 @@ mod Test {
 		// `max_instances = 2` must mean 2. Before the limits were threaded
 		// into `StoreLimits`, the store was built with a hardcoded
 		// `.instances(100)` and this third instantiation would have succeeded.
-		let runtime = WASMRuntime::new_with_limits(
+		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-			sandbox_limits(2, 10, 1024),
+			SandboxLimits(2, 10, 1024),
 		)
 		.await
 		.unwrap();
@@ -757,7 +757,7 @@ mod Test {
 
 		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
 
-		let mut store = runtime.create_store().unwrap();
+		let mut store = runtime.CreateStore().unwrap();
 
 		assert!(Instance::new(&mut store, &module, &[]).is_ok());
 
@@ -781,7 +781,7 @@ mod Test {
 
 		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
 
-		let mut store = runtime.create_store().unwrap();
+		let mut store = runtime.CreateStore().unwrap();
 
 		for _ in 0..3 {
 			assert!(Instance::new(&mut store, &module, &[]).is_ok());
@@ -796,16 +796,16 @@ mod Test {
 		// irrelevant.
 		let module_bytes = OneTableModule;
 
-		let tight = WASMRuntime::new_with_limits(
+		let tight = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-			sandbox_limits(10, 1, 1024),
+			SandboxLimits(10, 1, 1024),
 		)
 		.await
 		.unwrap();
 
 		let module = Module::new(tight.engine(), module_bytes).unwrap();
 
-		let mut store = tight.create_store().unwrap();
+		let mut store = tight.CreateStore().unwrap();
 
 		assert!(Instance::new(&mut store, &module, &[]).is_ok());
 
@@ -820,7 +820,7 @@ mod Test {
 
 		let module = Module::new(loose.engine(), module_bytes).unwrap();
 
-		let mut store = loose.create_store().unwrap();
+		let mut store = loose.CreateStore().unwrap();
 
 		assert!(Instance::new(&mut store, &module, &[]).is_ok());
 
@@ -831,16 +831,16 @@ mod Test {
 	async fn test_configured_max_table_size_is_enforced() {
 		// `max_table_size = 4` refuses a module whose table starts at 8
 		// elements. The hardcoded `.table_elements(1024)` used to admit it.
-		let runtime = WASMRuntime::new_with_limits(
+		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-			sandbox_limits(10, 10, 4),
+			SandboxLimits(10, 10, 4),
 		)
 		.await
 		.unwrap();
 
 		let module = Module::new(runtime.engine(), TableOf8Module).unwrap();
 
-		let mut store = runtime.create_store().unwrap();
+		let mut store = runtime.CreateStore().unwrap();
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
@@ -860,7 +860,7 @@ mod Test {
 
 		let runtime = WASMRuntime::new(config).await.unwrap();
 
-		let mut store = runtime.create_store().unwrap();
+		let mut store = runtime.CreateStore().unwrap();
 
 		assert_eq!(
 			store.get_fuel().unwrap(),
@@ -884,7 +884,7 @@ mod Test {
 
 		let runtime = WASMRuntime::new(config).await.unwrap();
 
-		let store = runtime.create_store().unwrap();
+		let store = runtime.CreateStore().unwrap();
 
 		assert_eq!(store.get_fuel().unwrap(), u64::MAX);
 	}
@@ -893,13 +893,13 @@ mod Test {
 	async fn test_instance_registration() {
 		let runtime = WASMRuntime::new(WASMConfig::default()).await.unwrap();
 
-		runtime.register_instance("test-instance".to_string()).await.unwrap();
+		runtime.RegisterInstance("test-instance".to_string()).await.unwrap();
 
-		assert_eq!(runtime.instance_count().await, 1);
+		assert_eq!(runtime.InstanceCount().await, 1);
 
-		runtime.unregister_instance("test-instance").await.unwrap();
+		runtime.UnregisterInstance("test-instance").await.unwrap();
 
-		assert_eq!(runtime.instance_count().await, 0);
+		assert_eq!(runtime.InstanceCount().await, 0);
 	}
 
 	#[tokio::test]
@@ -914,7 +914,7 @@ mod Test {
 
 		// This will fail validation because it's incomplete, but tests the
 		// method
-		let result = runtime.validate_module(&empty_wasm);
+		let result = runtime.ValidateModule(&empty_wasm);
 
 		// We don't assert on the result since it depends on WASMtime
 		// implementation

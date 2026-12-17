@@ -425,7 +425,7 @@ impl ActivationEngine {
 				// once per activation instead of once here and once below.
 				let compiled = self
 					.module_loader
-					.load_from_file(&extension_info.entry_point)
+					.LoadFromFile(&extension_info.entry_point)
 					.await
 					.with_context(|| {
 						format!("Failed to load WASM for {}", extension_id)
@@ -472,7 +472,7 @@ impl ActivationEngine {
 						let _permit = permit;
 
 						let store = runtime
-							.create_store()
+							.CreateStore()
 							.map_err(ActivationError::Other)?;
 
 						let mut guest = loader

@@ -204,7 +204,7 @@ impl WASMTransportImpl {
 	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
 
 	/// Get a reference to the memory manager
-	pub fn memory_manager(&self) -> &Arc<RwLock<MemoryManagerImpl>> {
+	pub fn MemoryManager(&self) -> &Arc<RwLock<MemoryManagerImpl>> {
 		&self.memory_manager
 	}
 
