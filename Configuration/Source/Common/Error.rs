@@ -204,6 +204,34 @@ pub enum GroveError {
 	},
 }
 
+// Get error code for categorization
+Backplane::Names! {
+	Enum: GroveError,
+	Get: error_code,
+	Rows: {
+		ExtensionNotFound => "EXT_NOT_FOUND",
+		ExtensionLoadFailed => "EXT_LOAD_FAILED",
+		ActivationFailed => "ACTIVATION_FAILED",
+		DeactivationFailed => "DEACTIVATION_FAILED",
+		WASMRuntimeError => "WASM_RUNTIME_ERROR",
+		WASMCompilationFailed => "WASM_COMPILATION_FAILED",
+		WASMModuleNotFound => "WASM_MODULE_NOT_FOUND",
+		TransportError => "TRANSPORT_ERROR",
+		ConnectionError => "CONNECTION_ERROR",
+		APIError => "API_ERROR",
+		ConfigurationError => "CONFIGURATION_ERROR",
+		IOError => "IO_ERROR",
+		SerializationError => "SERIALIZATION_ERROR",
+		DeserializationError => "DESERIALIZATION_ERROR",
+		Timeout => "TIMEOUT",
+		InvalidArgument => "INVALID_ARGUMENT",
+		NotImplemented => "NOT_IMPLEMENTED",
+		PermissionDenied => "PERMISSION_DENIED",
+		ResourceExhausted => "RESOURCE_EXHAUSTED",
+		InternalError => "INTERNAL_ERROR",
+	},
+}
+
 impl GroveError {
 	/// Create extension not found error
 	pub fn extension_not_found(extension_id:impl Into<String>) -> Self {
@@ -305,51 +333,6 @@ impl GroveError {
 	/// Create not implemented error
 	pub fn not_implemented(feature:impl Into<String>) -> Self {
 		Self::NotImplemented { feature:feature.into() }
-	}
-
-	/// Get error code for categorization
-	pub fn error_code(&self) -> &'static str {
-		match self {
-			Self::ExtensionNotFound { .. } => "EXT_NOT_FOUND",
-
-			Self::ExtensionLoadFailed { .. } => "EXT_LOAD_FAILED",
-
-			Self::ActivationFailed { .. } => "ACTIVATION_FAILED",
-
-			Self::DeactivationFailed { .. } => "DEACTIVATION_FAILED",
-
-			Self::WASMRuntimeError { .. } => "WASM_RUNTIME_ERROR",
-
-			Self::WASMCompilationFailed { .. } => "WASM_COMPILATION_FAILED",
-
-			Self::WASMModuleNotFound { .. } => "WASM_MODULE_NOT_FOUND",
-
-			Self::TransportError { .. } => "TRANSPORT_ERROR",
-
-			Self::ConnectionError { .. } => "CONNECTION_ERROR",
-
-			Self::APIError { .. } => "API_ERROR",
-
-			Self::ConfigurationError { .. } => "CONFIGURATION_ERROR",
-
-			Self::IOError { .. } => "IO_ERROR",
-
-			Self::SerializationError { .. } => "SERIALIZATION_ERROR",
-
-			Self::DeserializationError { .. } => "DESERIALIZATION_ERROR",
-
-			Self::Timeout { .. } => "TIMEOUT",
-
-			Self::InvalidArgument { .. } => "INVALID_ARGUMENT",
-
-			Self::NotImplemented { .. } => "NOT_IMPLEMENTED",
-
-			Self::PermissionDenied { .. } => "PERMISSION_DENIED",
-
-			Self::ResourceExhausted { .. } => "RESOURCE_EXHAUSTED",
-
-			Self::InternalError { .. } => "INTERNAL_ERROR",
-		}
 	}
 
 	/// Check if error is recoverable
