@@ -83,7 +83,7 @@ fn main() -> anyhow::Result<()> {
 	}
 
 	// WASM-specific configuration
-	configure_wasm_build(&mut Directives);
+	configure_wasm_build(&mut Directives, is_wasm);
 
 	Directives.Emit().map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
@@ -121,9 +121,9 @@ fn compile_protos() -> anyhow::Result<()> {
 	Ok(())
 }
 
-fn configure_wasm_build(Directives:&mut Build) {
+fn configure_wasm_build(Directives:&mut Build, is_wasm:bool) {
 	// Set linker flags for WASM
-	if G!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32" {
+	if is_wasm {
 		// Optimize for smaller WASM binaries
 		Directives.Flag("wasm32");
 		Directives.Flag("web_sys_unstable_apis");
