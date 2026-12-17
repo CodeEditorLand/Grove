@@ -182,13 +182,13 @@ impl ExtensionManagerImpl {
 		let extension_info = ExtensionInfo {
 			id:extension_id.clone(),
 
-			display_name:G!(Owned(manifest, "displayName", "")),
+			display_name:G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
 
-			description:G!(Owned(manifest, "description", "")),
+			description:G!(manifest |> Key("description") |> Texted |> Or("") |> Genic),
 
-			version:G!(Owned(manifest, "version", "0.0.0")),
+			version:G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic),
 
-			publisher:G!(Owned(manifest, "publisher", "")),
+			publisher:G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic),
 
 			path:path.clone(),
 
