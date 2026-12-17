@@ -1,18 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	unexpected_cfgs,
-	clippy::single_match
-)]
-#![warn(missing_docs)]
-#![deny(unsafe_code)]
-#![warn(clippy::all)]
-
 //! # Grove::Library: Rust/WASM extension host for VS Code extensions
 //!
 //! ## What this is
@@ -30,6 +15,21 @@
 //!   subsystem.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unexpected_cfgs,
+	clippy::single_match
+)]
+#![warn(missing_docs)]
+#![deny(unsafe_code)]
+#![warn(clippy::all)]
 
 // Public module declarations
 #[macro_use]
