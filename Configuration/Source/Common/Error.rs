@@ -255,7 +255,7 @@ Backplane::Names! {
 
 impl GroveError {
 	/// Create extension not found error
-	pub fn extension_not_found(extension_id:impl Into<String>) -> Self {
+	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
 		Self::ExtensionNotFound {
 			extension_id:extension_id.into(),
 
@@ -264,7 +264,7 @@ impl GroveError {
 	}
 
 	/// Create extension load failed error
-	pub fn extension_load_failed(
+	pub fn CreateExtensionLoadFailed(
 		extension_id:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -279,7 +279,7 @@ impl GroveError {
 	}
 
 	/// Create activation failed error
-	pub fn activation_failed(
+	pub fn CreateActivationFailed(
 		extension_id:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -292,12 +292,12 @@ impl GroveError {
 	}
 
 	/// Create WASM runtime error
-	pub fn wasm_runtime_error(reason:impl Into<String>) -> Self {
+	pub fn CreateWASMRuntimeError(reason:impl Into<String>) -> Self {
 		Self::WASMRuntimeError { reason:reason.into(), module_id:None }
 	}
 
 	/// Create transport error
-	pub fn transport_error(
+	pub fn CreateTransportError(
 		transport_type:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -310,7 +310,7 @@ impl GroveError {
 	}
 
 	/// Create connection error
-	pub fn connection_error(
+	pub fn CreateConnectionError(
 		endpoint:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -319,7 +319,7 @@ impl GroveError {
 	}
 
 	/// Create API error
-	pub fn api_error(
+	pub fn CreateAPIError(
 		api_method:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -339,7 +339,7 @@ impl GroveError {
 	}
 
 	/// Create invalid argument error
-	pub fn invalid_argument(
+	pub fn CreateInvalidArgument(
 		argument_name:impl Into<String>,
 
 		reason:impl Into<String>,
@@ -352,12 +352,12 @@ impl GroveError {
 	}
 
 	/// Create not implemented error
-	pub fn not_implemented(feature:impl Into<String>) -> Self {
+	pub fn CreateNotImplemented(feature:impl Into<String>) -> Self {
 		Self::NotImplemented { feature:feature.into() }
 	}
 
 	/// Check if error is recoverable
-	pub fn is_recoverable(&self) -> bool {
+	pub fn IsRecoverable(&self) -> bool {
 		matches!(
 			self,
 			Self::Timeout { .. }
@@ -368,7 +368,7 @@ impl GroveError {
 	}
 
 	/// Check if error is transient (can be retried)
-	pub fn is_transient(&self) -> bool {
+	pub fn IsTransient(&self) -> bool {
 		matches!(
 			self,
 			Self::Timeout { .. }
@@ -575,14 +575,14 @@ impl From<serde_json::Error> for GroveError {
 /// Result extension trait for error handling
 pub trait ResultExt<T> {
 	/// Map error to GroveError
-	fn map_grove_error(self, context:impl Into<String>) -> GroveResult<T>;
+	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T>;
 }
 
 impl<T, E> ResultExt<T> for Result<T, E>
 where
 	E: std::error::Error + Send + Sync + 'static,
 {
-	fn map_grove_error(self, context:impl Into<String>) -> GroveResult<T> {
+	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T> {
 		self.map_err(|e| {
 			GroveError::InternalError {
 				reason:format!("{}: {}", context.into(), e),
@@ -601,14 +601,14 @@ mod Test {
 
 	#[test]
 	fn test_error_creation() {
-		let err = GroveError::extension_not_found("test.ext");
+		let err = GroveError::CreateExtensionNotFound("test.ext");
 
 		assert_eq!(err.error_code(), "EXT_NOT_FOUND");
 	}
 
 	#[test]
 	fn test_error_display() {
-		let err = GroveError::activation_failed("test.ext", "timeout");
+		let err = GroveError::CreateActivationFailed("test.ext", "timeout");
 
 		assert!(err.to_string().contains("test.ext"));
 
@@ -619,15 +619,15 @@ mod Test {
 	fn test_error_retryable() {
 		let timeout = GroveError::timeout("test", 5000);
 
-		assert!(timeout.is_transient());
+		assert!(timeout.IsTransient());
 
-		assert!(timeout.is_recoverable());
+		assert!(timeout.IsRecoverable());
 
-		let not_found = GroveError::extension_not_found("test.ext");
+		let not_found = GroveError::CreateExtensionNotFound("test.ext");
 
-		assert!(!not_found.is_transient());
+		assert!(!not_found.IsTransient());
 
-		assert!(!not_found.is_recoverable());
+		assert!(!not_found.IsRecoverable());
 	}
 
 	#[test]

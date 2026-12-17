@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 /// Provides extension-specific context information.
 pub trait ExtensionContext: Send + Sync {
 	/// Returns the extension ID.
-	fn extension_id(&self) -> &str;
+	fn ExtensionID(&self) -> &str;
 
 	/// Returns the extension version.
 	fn version(&self) -> &str;
@@ -25,13 +25,13 @@ pub trait ExtensionContext: Send + Sync {
 	fn publisher(&self) -> &str;
 
 	/// Returns the extension display name.
-	fn display_name(&self) -> &str;
+	fn DisplayName(&self) -> &str;
 
 	/// Returns the extension description.
 	fn description(&self) -> &str;
 
 	/// Returns `true` if the extension is in development mode.
-	fn is_development(&self) -> bool;
+	fn IsDevelopment(&self) -> bool;
 }
 
 /// Provides metadata from an extension's `package.json` manifest.
@@ -52,7 +52,7 @@ pub trait ExtensionMetadata: Send + Sync {
 	fn main(&self) -> &str;
 
 	/// Returns the activation events.
-	fn activation_events(&self) -> &[String];
+	fn ActivationEvents(&self) -> &[String];
 
 	/// Returns the extension capabilities.
 	fn capabilities(&self) -> &[String];
@@ -166,7 +166,7 @@ pub trait Disposable {
 /// Trait for objects that can be cloned with additional context.
 pub trait ContextClone {
 	/// Clones the object with additional context data.
-	fn clone_with_context(
+	fn CloneWithContext(
 		&self,
 
 		context:&serde_json::Value,
@@ -184,10 +184,10 @@ pub trait Stateful {
 	fn state(&self) -> Self::State;
 
 	/// Sets the state.
-	fn set_state(&mut self, state:Self::State) -> anyhow::Result<()>;
+	fn SetState(&mut self, state:Self::State) -> anyhow::Result<()>;
 
 	/// Restores the state from a previous snapshot.
-	fn restore_state(&mut self, state:Self::State) -> anyhow::Result<()>;
+	fn RestoreState(&mut self, state:Self::State) -> anyhow::Result<()>;
 }
 
 /// Trait for objects that can emit events.
@@ -211,17 +211,17 @@ pub trait Validatable {
 /// Trait for objects that can be serialized to/from JSON.
 pub trait Serializable: Serialize + for<'de> Deserialize<'de> {
 	/// Serializes to a JSON string.
-	fn to_json(&self) -> anyhow::Result<String> {
+	fn ToJSON(&self) -> anyhow::Result<String> {
 		G!(serde_json::to_string(self) |> Try_Anyhow("Serialization failed: {}"))
 	}
 
 	/// Serializes to a pretty-printed JSON string.
-	fn to_json_pretty(&self) -> anyhow::Result<String> {
+	fn ToJSONPretty(&self) -> anyhow::Result<String> {
 		G!(serde_json::to_string_pretty(self) |> Try_Anyhow("Serialization failed: {}"))
 	}
 
 	/// Deserializes from a JSON string.
-	fn from_json(json:&str) -> anyhow::Result<Self>
+	fn FromJSON(json:&str) -> anyhow::Result<Self>
 	where
 		Self: Sized, {
 		G!(serde_json::from_str(json) |> Try_Anyhow("Deserialization failed: {}"))
@@ -238,7 +238,7 @@ pub trait Versioned {
 	fn version(&self) -> &str;
 
 	/// Returns `true` if this version is compatible with the given version.
-	fn is_compatible_with(&self, other_version:&str) -> bool;
+	fn IsCompatibleWith(&self, other_version:&str) -> bool;
 }
 
 /// Trait for operations that can be retried on failure.
@@ -254,7 +254,7 @@ pub trait Retryable {
 	/// ## Returns
 	///
 	/// The operation result, or an error after all retries are exhausted.
-	fn execute_with_retry<F, T, E>(
+	fn ExecuteWithRetry<F, T, E>(
 		&self,
 
 		mut operation:F,
@@ -316,9 +316,9 @@ mod Test {
 
 		let test = TestStruct { value:42 };
 
-		let json = test.to_json().unwrap();
+		let json = test.ToJSON().unwrap();
 
-		let deserialized:TestStruct = TestStruct::from_json(&json).unwrap();
+		let deserialized:TestStruct = TestStruct::FromJSON(&json).unwrap();
 
 		assert_eq!(test, deserialized);
 	}
@@ -327,7 +327,7 @@ mod Test {
 	fn test_retryable_execute_with_retry() {
 		let mut attempt_count = 0;
 
-		let result = RetryableTrait.execute_with_retry(
+		let result = RetryableTrait.ExecuteWithRetry(
 			|| {
 				attempt_count += 1;
 
