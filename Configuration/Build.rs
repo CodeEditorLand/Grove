@@ -21,6 +21,8 @@
 
 use std::{env, path::PathBuf};
 
+use Backplane::Build::Build;
+
 #[macro_use]
 #[path = "Source/Template.rs"]
 mod Template;
@@ -36,22 +38,26 @@ fn main() -> anyhow::Result<()> {
 
 	let RustcInstructions = vergen::Rustc::all_rustc();
 
-	vergen::Emitter::default()
+	let mut Emitter = vergen::Emitter::default();
+
+	Emitter
 		.add_instructions(&BuildInstructions)?
 		.add_instructions(&CargoInstructions)?
-		.add_instructions(&RustcInstructions)?
-		.emit()?;
+		.add_instructions(&RustcInstructions)?;
+
+	let mut Buffer = Vec::new();
+
+	Emitter.emit_to(&mut Buffer)?;
+
+	let mut Directives = Build::Parse(&String::from_utf8_lossy(&Buffer))
+		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
 	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
 	let proto_dir = manifest_dir.join("Proto");
 
-	println!(
-		"cargo:rerun-if-changed={}",
-		proto_dir.join("Grove.proto").display()
-	);
-
-	println!("cargo:rerun-if-changed={}", proto_dir.display());
+	Directives.Watch(&proto_dir.join("Grove.proto").display().to_string());
+	Directives.Watch(&proto_dir.display().to_string());
 
 	// Detect if we're building for WASM
 	let is_wasm = G!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32";
@@ -64,22 +70,28 @@ fn main() -> anyhow::Result<()> {
 		compile_protos()?;
 	} else {
 		if is_wasm {
-			println!(
-				"cargo:warning=Building for WASM target, skipping gRPC proto \
-				 compilation"
+			Directives.Warn(
+				"Building for WASM target, skipping gRPC proto compilation",
 			);
 		}
 
 		if !grpc_enabled {
-			println!(
-				"cargo:warning=grpc feature not enabled, skipping gRPC proto \
-				 compilation"
+			Directives.Warn(
+				"grpc feature not enabled, skipping gRPC proto compilation",
 			);
 		}
 	}
 
 	// WASM-specific configuration
-	configure_wasm_build();
+	configure_wasm_build(&mut Directives);
+
+	Directives
+		.Validate()
+		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
+
+	for Line in Directives.Lines() {
+		println!("{Line}");
+	}
 
 	Ok(())
 }
@@ -110,18 +122,16 @@ fn compile_protos() -> anyhow::Result<()> {
 
 	// The trigger names the input, not the output directory: an output that
 	// moves (OUT_DIR is per-build) cannot be a fingerprint, and the proto
-	// already is one.
-	println!("cargo:rerun-if-changed={}", proto_file.display());
+	// already is one. `main` already declares the watch on `Grove.proto`.
 
 	Ok(())
 }
 
-fn configure_wasm_build() {
+fn configure_wasm_build(Directives:&mut Build) {
 	// Set linker flags for WASM
 	if G!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32" {
 		// Optimize for smaller WASM binaries
-		println!("cargo:rustc-cfg=wasm32");
-
-		println!("cargo:rustc-cfg=web_sys_unstable_apis");
+		Directives.Flag("wasm32");
+		Directives.Flag("web_sys_unstable_apis");
 	}
 }
