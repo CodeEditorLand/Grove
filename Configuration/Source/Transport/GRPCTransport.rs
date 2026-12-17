@@ -1,4 +1,4 @@
-//! # Transport::gRPCTransport: gRPC over HTTP/2
+//! # Transport::GRPCTransport: gRPC over HTTP/2
 //!
 //! ## What this is
 //!
@@ -113,19 +113,19 @@ impl Struct {
 
 #[async_trait]
 impl TransportStrategy for Struct {
-	type Error = gRPCTransportError;
+	type Error = GRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
 		dev_log!("grpc", "Connecting to gRPC endpoint: {}", self.Endpoint);
 
 		let EndpointValue = self
 			.BuildEndpoint()
-			.map_err(|E| gRPCTransportError::ConnectionFailed(E.to_string()))?;
+			.map_err(|E| GRPCTransportError::ConnectionFailed(E.to_string()))?;
 
 		let ChannelValue = EndpointValue
 			.connect()
 			.await
-			.map_err(|E| gRPCTransportError::ConnectionFailed(E.to_string()))?;
+			.map_err(|E| GRPCTransportError::ConnectionFailed(E.to_string()))?;
 
 		*self.Channel.write().await = Some(ChannelValue);
 		self.Connected.store(true, Ordering::Relaxed);
@@ -139,7 +139,7 @@ impl TransportStrategy for Struct {
 		let Start = std::time::Instant::now();
 
 		if !self.is_connected() {
-			return Err(gRPCTransportError::NotConnected);
+			return Err(GRPCTransportError::NotConnected);
 		}
 
 		dev_log!("grpc", "Sending gRPC request ({} bytes)", request.len());
@@ -161,7 +161,7 @@ impl TransportStrategy for Struct {
 
 	async fn send_no_response(&self, data:&[u8]) -> Result<(), Self::Error> {
 		if !self.is_connected() {
-			return Err(gRPCTransportError::NotConnected);
+			return Err(GRPCTransportError::NotConnected);
 		}
 
 		dev_log!("grpc", "Sending gRPC notification ({} bytes)", data.len());
@@ -191,7 +191,7 @@ impl TransportStrategy for Struct {
 
 /// gRPC transport error variants.
 #[derive(Debug, thiserror::Error)]
-pub enum gRPCTransportError {
+pub enum GRPCTransportError {
 	/// Failed to establish connection to gRPC server
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),
@@ -217,15 +217,15 @@ pub enum gRPCTransportError {
 	Error(String),
 }
 
-impl From<tonic::transport::Error> for gRPCTransportError {
+impl From<tonic::transport::Error> for GRPCTransportError {
 	fn from(Error:tonic::transport::Error) -> Self {
-		gRPCTransportError::ConnectionFailed(Error.to_string())
+		GRPCTransportError::ConnectionFailed(Error.to_string())
 	}
 }
 
-impl From<tonic::Status> for gRPCTransportError {
+impl From<tonic::Status> for GRPCTransportError {
 	fn from(Status:tonic::Status) -> Self {
-		gRPCTransportError::Error(Status.to_string())
+		GRPCTransportError::Error(Status.to_string())
 	}
 }
 

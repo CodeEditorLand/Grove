@@ -11,7 +11,7 @@
 //! - Nothing at this level: it is a declaration file; each strategy owns its
 //!   connection errors and refusals.
 
-pub mod gRPCTransport;
+pub mod GRPCTransport;
 
 pub mod IPCTransport;
 
@@ -122,8 +122,8 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 }
 
 /// Creates a gRPC transport connecting to the given address.
-pub fn CreategRPCTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::gRPC(gRPCTransport::Struct::New(Address)?))
+pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
+	Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?))
 }
 
 /// Creates an IPC transport using the default socket/pipe path.
