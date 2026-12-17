@@ -1,7 +1,15 @@
-//! API Bridge Module
+//! # Host::APIBridge: the VS Code API bridge
 //!
-//! Provides the VS Code API bridge for extensions.
-//! Implements the VS Code API surface that extensions can call.
+//! ## What this is
+//!
+//! The bridge that receives `APICallRequest` values from extensions and
+//! returns `APICallResponse` values, implementing the VS Code API surface
+//! extensions call.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: calls return `anyhow::Result` and the response
+//!   carries the success flag and error.
 
 use std::sync::Arc;
 

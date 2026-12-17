@@ -1,7 +1,15 @@
-//! # IPC Transport Implementation
+//! # Transport::IPCTransport: local process communication
 //!
-//! Provides inter-process communication (IPC) for Grove.
-//! Supports Unix domain sockets on macOS/Linux and named pipes on Windows.
+//! ## What this is
+//!
+//! The IPC `TransportStrategy` implementation: Unix domain sockets on
+//! macOS/Linux, named pipes on Windows, with a plain `AtomicBool` connection
+//! flag, configuration and dev logging.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: connect and send failures return the strategy's
+//!   error.
 
 use std::{
 	path::{Path, PathBuf},

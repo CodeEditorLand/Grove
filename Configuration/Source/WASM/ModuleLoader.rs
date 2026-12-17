@@ -1,7 +1,15 @@
-//! WASM Module Loader
+//! # WASM::ModuleLoader: load, compile and instantiate WASM modules
 //!
-//! Handles loading, compiling, and instantiating WebAssembly modules.
-//! Provides utilities for working with WASM modules from various sources.
+//! ## What this is
+//!
+//! The module loader: loads, compiles and instantiates WebAssembly extension
+//! modules from disk or bytes through the WASM runtime, with a
+//! `WASMModule` wrapper (id, name, path, source type) and dev logging.
+//!
+//! ## What it refuses
+//!
+//! - A module that fails to read, compile or instantiate: returns the
+//!   `anyhow::Error` with context rather than a partial instance.
 
 use std::{
 	fs,

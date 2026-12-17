@@ -1,7 +1,16 @@
-//! API Module
+//! # API: the VS Code API facade for Grove
 //!
-//! Provides the VS Code API facade and types for Grove.
-//! Implements compatible API surface with Cocoon for extension compatibility.
+//! ## What this is
+//!
+//! The module interface for the VS Code API facade and types compatible with
+//! Cocoon: `Types`/`VSCode` children, the supported API version range
+//! (1.80.0–1.90.0, current 1.85.0), `is_api_version_supported` and JSON
+//! conversion helpers.
+//!
+//! ## What it refuses
+//!
+//! - An unparsable or out-of-range API version: `is_api_version_supported`
+//!   returns `false`; `from_json_value` returns a formatted error string.
 
 pub mod Types;
 

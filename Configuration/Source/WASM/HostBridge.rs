@@ -1,8 +1,15 @@
-//! Host Bridge
+//! # WASM::HostBridge: bidirectional host↔WASM communication
 //!
-//! Provides bidirectional communication between the host (Grove) and WASM
-//! modules. Handles function calls, data transfer, and marshalling between the
-//! two environments.
+//! ## What this is
+//!
+//! The bridge between Grove and WASM modules: function calls, data transfer
+//! and marshalling over wasmtime `Caller`/`Linker`/`Store`, with typed
+//! `BridgeError` variants (not found, invalid signature, (de)serialization).
+//!
+//! ## What it refuses
+//!
+//! - A missing function, wrong signature or failed (de)serialization: returns
+//!   the typed `BridgeError` rather than a lossy message.
 
 use std::sync::Arc;
 

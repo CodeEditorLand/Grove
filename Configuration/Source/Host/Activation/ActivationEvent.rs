@@ -1,4 +1,15 @@
-//! Extension activation event types
+//! # Host::Activation::ActivationEvent: extension activation event types
+//!
+//! ## What this is
+//!
+//! The activation event enum (`Startup`, `Command`, `Language`,
+//! `WorkSpaceContains`, `OnView`, `OnURI`, `OnFiles`, `Custom`, `Star`) with
+//! `from_str` parsing the `onCommand:`-style spellings and `*`.
+//!
+//! ## What it refuses
+//!
+//! - An unrecognised event string: `from_str` returns an `anyhow` error rather
+//!   than a guessed variant.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};

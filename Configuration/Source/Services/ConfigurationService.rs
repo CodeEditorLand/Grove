@@ -1,7 +1,15 @@
-//! Configuration Service Module
+//! # Services::ConfigurationService: configuration for Grove
 //!
-//! Provides configuration management for Grove.
-//! Handles reading, writing, and watching configuration changes.
+//! ## What this is
+//!
+//! Configuration management for Grove: scopes (`Global`, `Workspace`,
+//! `Extension`), `ConfigurationValue`, and reading, writing and watching
+//! configuration changes through a `BBTreeMap`-backed store.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: read/write failures return `anyhow::Result`
+//!   errors with context.
 
 use std::{
 	collections::HashMap,

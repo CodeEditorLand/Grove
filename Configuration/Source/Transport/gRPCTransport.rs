@@ -1,7 +1,16 @@
-//! # gRPC Transport Implementation
+//! # Transport::gRPCTransport: gRPC over HTTP/2
 //!
-//! Provides gRPC-based communication for Grove.
-//! Connects to Mountain or other gRPC services.
+//! ## What this is
+//!
+//! The gRPC `TransportStrategy` implementation for Grove: a lazily connected
+//! tonic channel to Mountain or another gRPC service, a plain `AtomicBool`
+//! connection flag (a lock would block a runtime thread), configuration and
+//! dev logging.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: connection and send failures return the strategy's
+//!   error; a disconnected send is refused by the transport itself.
 
 use std::sync::{
 	Arc,

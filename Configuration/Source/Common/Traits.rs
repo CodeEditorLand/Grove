@@ -1,7 +1,15 @@
-//! # Shared Traits
+//! # Common::Traits: shared Grove traits
 //!
-//! Defines common traits used across the Grove codebase, including extension
-//! metadata, configuration, lifecycle, serialization, and observability.
+//! ## What this is
+//!
+//! The shared trait definitions used across Grove: extension context and
+//! metadata (`package.json` view), configuration, lifecycle, serialization and
+//! observability contracts.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: the traits' accessors are infallible; implementors
+//!   own their data and errors.
 
 use serde::{Deserialize, Serialize};
 

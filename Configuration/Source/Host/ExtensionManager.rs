@@ -1,7 +1,15 @@
-//! Extension Manager Module
+//! # Host::ExtensionManager: extension discovery and lifecycle
 //!
-//! Handles extension discovery, loading, and management.
-//! Provides query and monitoring capabilities for extensions.
+//! ## What this is
+//!
+//! Extension discovery, loading and management: the `ExtensionManagerImpl`
+//! holding the WASM runtime, host config, loaded `ExtensionInfo` map and
+//! stats, with query and monitoring helpers.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: discovery and load failures return
+//!   `anyhow::Result` errors with context.
 
 use std::{
 	path::{Path, PathBuf},

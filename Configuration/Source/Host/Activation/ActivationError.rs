@@ -1,10 +1,16 @@
-//! Typed activation failures
+//! # Host::Activation::ActivationError: typed activation failures
 //!
-//! A guest that traps must not reach the caller as a formatted string: the
-//! trap's code is what separates "the guest spent its budget" from "the guest
-//! executed `unreachable`", and a `Display` round-trip destroys it. The
-//! variants below keep the `wasmtime::Trap` itself, so every layer above the
-//! call site can branch on the failure instead of parsing its message.
+//! ## What this is
+//!
+//! The typed activation failure enum: `Trap` and `InstantiationTrap` keep the
+//! `wasmtime::Trap` itself, `Export` and `Other` carry the `anyhow::Error`, so
+//! callers can branch on the failure instead of parsing a message;
+//! `from_call` walks the error chain for a trap.
+//!
+//! ## What it refuses
+//!
+//! - A formatted-string round-trip: the trap code survives as a typed variant
+//!   rather than being flattened into a message.
 
 use std::fmt;
 

@@ -1,32 +1,15 @@
-//! Transport Layer Module
+//! # Transport: communication strategies for Grove
 //!
-//! Provides different communication strategies for Grove.
-//! Supports gRPC, IPC, and WASM-based transport methods.
+//! ## What this is
 //!
-//! # Architecture
+//! The module interface for Grove's transport layer: the `Strategy` trait and
+//! gRPC, IPC, WASM and (under the `websocket` feature) Mist transport
+//! implementations, plus the shared transport helpers below.
 //!
-//! ```text
-//! +++++++++++++++++++++++++++++++++++++++++++
-//! +          Transport Strategy             +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//! +  • gRPC - Network-based communication  +
-//! +  • IPC   - Local process communication +
-//! +  • WASM  - Direct WASM communication   +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//!           +                    +
-//!           ▼                    ▼
-//! ++++++++++++++++++++  ++++++++++++++++++++
-//! + Mountain/Core    +  +  Extension       +
-//! +  (gRPC client)   +  +  Module (WASM)   +
-//! ++++++++++++++++++++  ++++++++++++++++++++
-//! ```
+//! ## What it refuses
 //!
-//! # Key Components
-//!
-//! - [`Strategy`] - Transport strategy trait
-//! - [`gRPCTransport::Struct`] - gRPC-based communication
-//! - [`IPCTransport`] - Inter-process communication
-//! - [`WASMTransport`] - Direct WASM module communication
+//! - Nothing at this level: it is a declaration file; each strategy owns its
+//!   connection errors and refusals.
 
 pub mod gRPCTransport;
 

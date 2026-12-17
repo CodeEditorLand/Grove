@@ -1,7 +1,16 @@
-//! Transport Strategy Module
+//! # Transport::Strategy: the transport contract for Grove
 //!
-//! Defines the transport strategy trait and types for different
-//! communication methods (gRPC, IPC, WASM).
+//! ## What this is
+//!
+//! The `TransportStrategy` trait every Grove transport implements: connect,
+//! send, fire-and-forget send, disconnect, plus the strategy types
+//! (`TransportType`, `TransportStats`, `TransportConfig` and the strategy
+//! enum).
+//!
+//! ## What it refuses
+//!
+//! - Every fallible operation returns `Result<_, Self::Error>`; a transport
+//!   that cannot connect or send surfaces its own error.
 
 use std::fmt;
 

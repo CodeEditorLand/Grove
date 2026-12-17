@@ -1,7 +1,15 @@
-//! WASM Transport Implementation
+//! # Transport::WASMTransport: direct WASM module communication
 //!
-//! Provides direct communication with WASM modules.
-//! Handles calls to and from WebAssembly instances.
+//! ## What this is
+//!
+//! The `TransportStrategy` implementation that talks directly to WebAssembly
+//! instances through the WASM runtime, host bridge and memory manager, with an
+//! atomic connection flag and per-instance stats.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: connect and send failures return the strategy's
+//!   error; the runtime owns memory and execution limits.
 
 use std::{
 	collections::HashMap,

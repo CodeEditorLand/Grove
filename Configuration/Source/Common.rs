@@ -1,7 +1,16 @@
-//! # Common — Shared Utilities, Traits, and Error Types
+//! # Common: shared utilities, traits, and error types
 //!
-//! Provides error types, shared traits, and utility functions used across
-//! the Grove codebase.
+//! ## What this is
+//!
+//! The shared Grove utilities: `Error` and `Traits` children, the `Result<T>`
+//! alias, the crate version constant, default configuration values (timeouts,
+//! buffer size, retries, heartbeat, concurrency) and utility helpers such as
+//! the Unix timestamp.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a module of constants and helpers; callers
+//!   own their error handling.
 
 pub mod Error;
 

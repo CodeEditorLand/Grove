@@ -1,7 +1,15 @@
-//! Error Types Module
+//! # Common::Error: Grove error types
 //!
-//! Defines error types used throughout the Grove codebase.
-//! This module provides a unified error handling approach.
+//! ## What this is
+//!
+//! The unified Grove error type `GroveError` (serializable) covering
+//! extension not-found/load-failed/activation-failed and the remaining
+//! categories, with the `GroveResult<T>` alias.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is the error type itself; each variant carries
+//!   its own message.
 
 use std::fmt;
 

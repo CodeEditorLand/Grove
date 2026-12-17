@@ -1,7 +1,15 @@
-//! WASM Runtime Module
+//! # WASM::Runtime: WASMtime engine and store management
 //!
-//! Provides WASMtime engine and store management for executing WebAssembly
-//! modules. This module handles the core WASM runtime infrastructure.
+//! ## What this is
+//!
+//! The core WASM runtime infrastructure: WASMtime engine/store/limits setup,
+//! WASI context, epoch-ticker deadline for `max_execution_time_ms`, memory and
+//! execution configuration for executing WebAssembly modules.
+//!
+//! ## What it refuses
+//!
+//! - A guest exceeding its execution or memory budget: interrupted by the
+//!   epoch deadline or store limits and surfaced as an error, not a hang.
 
 use std::{
 	sync::{

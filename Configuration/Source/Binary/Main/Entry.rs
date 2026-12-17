@@ -1,7 +1,15 @@
-//! Entry Module (Binary/Main)
+//! # Binary::Main::Entry: the Grove binary entry point
 //!
-//! Main entry point for the Grove binary.
-//! Handles CLI argument parsing and initialization of the Grove host.
+//! ## What this is
+//!
+//! The Grove binary entry: parses `CLIArgs` and dispatches on `mode`
+//! (`standalone`, `service`, `validate`), logging lifecycle lines and
+//! building the host runtime for each mode.
+//!
+//! ## What it refuses
+//!
+//! - An unknown mode: returns `anyhow` error "Unknown mode: {mode}" rather
+//!   than defaulting.
 
 use std::path::PathBuf;
 

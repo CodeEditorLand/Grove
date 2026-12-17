@@ -1,7 +1,15 @@
-//! WASM Memory Manager
+//! # WASM::MemoryManager: memory allocation and limits
 //!
-//! Manages memory allocation, deallocation, and limits for WebAssembly
-//! instances. Enforces memory constraints and provides tracking for debugging.
+//! ## What this is
+//!
+//! Memory management for WASM instances: `MemoryLimits` (max/initial MB,
+//! table/memory/instance caps) and allocation tracking for debugging, with
+//! atomic counters and dev logging.
+//!
+//! ## What it refuses
+//!
+//! - A request beyond the configured limits: returns an `anyhow::Error` with
+//!   context rather than over-allocating.
 
 use std::sync::{
 	Arc,

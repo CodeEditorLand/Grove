@@ -1,7 +1,15 @@
-//! Service Register Module
+//! # Binary::Build::ServiceRegister: register with Mountain
 //!
-//! Handles service registration with Mountain.
-//! Provides gRPC-based service discovery and registration.
+//! ## What this is
+//!
+//! Service registration over the Spine connection: `ServiceRegister` and the
+//! serializable `ServiceRegistration` (name, type, version, endpoint,
+//! capabilities, metadata) used for gRPC-based discovery with Mountain.
+//!
+//! ## What it refuses
+//!
+//! - A failed registration: returns the `anyhow::Error` with context rather
+//!   than claiming success.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};

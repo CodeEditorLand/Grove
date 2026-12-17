@@ -1,29 +1,17 @@
-//! WebSocket transport implemented over Mist's JSON-RPC-over-WS protocol.
+//! # Transport::MistTransport: JSON-RPC over Mist's WebSocket
 //!
-//! `MistTransport` wraps [`Mist::WebSocket::Client::Struct`] and exposes it
-//! through Grove's [`TransportStrategy`] interface so any Grove consumer can
-//! switch from gRPC/IPC to the local WebSocket channel with a single variant
-//! swap.
+//! ## What this is
 //!
-//! # Wire protocol
+//! Wraps `Mist::WebSocket::Client::Struct` as Grove's `TransportStrategy`
+//! (compiled only under the `websocket` feature): `send(bytes)` expects
+//! `{ "method", "params" }` JSON and returns the serialised reply;
+//! `send_no_response(bytes)` sends a notification frame (`id: null`). The
+//! single `pub use` is the documented visibility exception.
 //!
-//! `send(bytes)` expects the bytes to deserialise as
-//! `{ "method": "<string>", "params": <json> }`. The result is the serialised
-//! JSON value returned by the server.
+//! ## What it refuses
 //!
-//! `send_no_response(bytes)` uses the same input shape but sends a Mist
-//! notification frame (`id: null`) - the server does not reply.
-//!
-//! # Feature gate
-//!
-//! This module is compiled only under the `websocket` cargo feature.
-//!
-//! # Why this file has a `pub use`
-//!
-//! The type is defined inside a private inline `mod websocket`, and the single
-//! `pub use` below is its only public address. That is not a re-export facade -
-//! there is no second name for an already-public item - but a visibility fix,
-//! and it is the documented exception to the no-re-export rule.
+//! - A payload that does not deserialise as the method/params object: the
+//!   send fails rather than guessing a method.
 
 #[cfg(feature = "websocket")]
 pub use websocket::MistTransport;

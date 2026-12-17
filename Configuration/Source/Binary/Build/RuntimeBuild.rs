@@ -1,7 +1,15 @@
-//! Runtime Build Module
+//! # Binary::Build::RuntimeBuild: runtime construction
 //!
-//! Provides runtime construction for the Grove extension host.
-//! Handles building and initializing the host runtime.
+//! ## What this is
+//!
+//! Builds the Grove extension host from a transport, a live `WASMRuntime`
+//! (carrying the CLI's memory/execution/WASI limits) and a `HostConfig`, with
+//! `dev_log` lines and context on failure.
+//!
+//! ## What it refuses
+//!
+//! - A failed host construction: returns the `anyhow::Error` with the
+//!   "Failed to build extension host" context rather than a partial host.
 
 use std::sync::Arc;
 

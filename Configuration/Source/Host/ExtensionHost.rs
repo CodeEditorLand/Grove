@@ -1,7 +1,15 @@
-//! Extension Host Module
+//! # Host::ExtensionHost: the extension host controller
 //!
-//! Main extension host controller for Grove.
-//! Manages the overall host lifecycle and coordinates extension execution.
+//! ## What this is
+//!
+//! The main Grove extension host controller: owns host config, transport,
+//! extension manager, WASM runtime and activation orchestration, and
+//! coordinates the host lifecycle and extension execution.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: lifecycle failures return `anyhow::Result` errors
+//!   with context; the activation engine owns per-extension failures.
 
 use std::{path::PathBuf, sync::Arc};
 

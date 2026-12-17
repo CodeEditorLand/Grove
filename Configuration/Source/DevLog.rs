@@ -1,38 +1,18 @@
-//! # DevLog - Tag-filtered development logging for Grove
+//! # DevLog: tag-filtered development logging for Grove
 //!
-//! Controlled by `Trace` environment variable.
-//! The same tags work in both Mountain (Rust) and Wind/Sky (TypeScript).
+//! ## What this is
 //!
-//! ## Usage
-//! ```bash
-//! Trace=grove,wasm ./Grove          # only grove + WASM
-//! Trace=all ./Grove                 # everything
-//! Trace=short ./Grove              # everything, compressed + deduped
-//! Trace=transport,grpc ./Grove     # transport + gRPC
-//! ./Grove                                  # nothing
-//! ```
+//! Development logging controlled by the `Trace` environment variable with the
+//! same tags Mountain (Rust) and Wind/Sky (TypeScript) use (`grove`, `wasm`,
+//! `transport`, `grpc`, `extensions`, `lifecycle`, `config`, `ipc`, `vfs`,
+//! `storage` and the rest); `Trace=all` enables everything, `Trace=short`
+//! enables everything with `$APP` path aliasing, duplicate counting and
+//! compressed Rust log targets.
 //!
-//! ## Short Mode
+//! ## What it refuses
 //!
-//! `Trace=short` enables all tags but compresses output:
-//! - Long app-data paths aliased to `$APP`
-//! - Consecutive duplicate messages counted (`(x14)` suffix)
-//! - Rust log targets compressed (`D::Binary::Main::Entry` → `Entry`)
-//!
-//! ## Tags (Grove-specific tags plus shared tags)
-//!
-//! | Tag           | Scope                                               |
-//! |---------------|-----------------------------------------------------|
-//! | `grove`       | Extension host lifecycle: create, start, kill, exit |
-//! | `wasm`        | WASM module loading, compilation, execution         |
-//! | `transport`   | IPC/gRPC/WASM transport strategy and routing        |
-//! | `grpc`        | gRPC/Vine: server, client, connections               |
-//! | `extensions`  | Extension scanning, activation, management           |
-//! | `lifecycle`   | Startup, shutdown, phases, window events             |
-//! | `config`      | Configuration get/set, env paths, workbench config   |
-//! | `ipc`         | IPC routing: invoke dispatch, channel calls          |
-//! | `vfs`         | File stat, read, write, readdir, mkdir, delete, copy|
-//! | `storage`     | Storage get/set/delete, items, optimize              |
+//! - Silent by default: with `Trace` unset nothing is printed; a tag not
+//!   listed is not enabled.
 //! | `commands`    | Command registry: execute, getAll                    |
 //! | `exthost`     | Extension host: create, start, kill, exit info       |
 //! | `model`       | Text model: open, close, get, updateContent          |

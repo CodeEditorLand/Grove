@@ -1,7 +1,15 @@
-//! Binary Module
+//! # Binary: binary-specific initialization and build logic
 //!
-//! Contains binary-specific initialization and build logic.
-//! Used by the standalone Grove executable.
+//! ## What this is
+//!
+//! The module interface for the standalone Grove executable: the `Build` and
+//! `Main` children plus `BinaryConfig` (name `grove`, package version,
+//! verbose and debug flags) with builder helpers.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a config struct and a declaration file; the
+//!   binary main owns startup and exit behaviour.
 
 pub mod Build;
 

@@ -1,4 +1,16 @@
-//! Activation engine for managing extension activation
+//! # Host::Activation::ActivationEngine: extension activation orchestration
+//!
+//! ## What this is
+//!
+//! The activation engine: manages activation handlers, events and records for
+//! extensions, matching events with `WildMatch`, loading modules through the
+//! module loader, bounding concurrency with a semaphore and reporting
+//! `ActivationResult`/`ActivationReport`.
+//!
+//! ## What it refuses
+//!
+//! - A failed activation: captured as a typed `ActivationError` in the report
+//!   rather than propagated as a formatted string.
 
 use std::sync::Arc;
 

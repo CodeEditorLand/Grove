@@ -1,7 +1,15 @@
-//! Function Export Module
+//! # WASM::FunctionExport: export host functions to WASM
 //!
-//! Handles exporting host functions to WASM modules.
-//! Provides registration and management of functions that WASM can call.
+//! ## What this is
+//!
+//! The `HostFunctionRegistry` that registers and manages host functions WASM
+//! modules can call, backed by the host bridge and its `FunctionSignature`
+//! types.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: registration and lookup errors surface through
+//!   `anyhow::Result` and the bridge's typed errors.
 
 use std::sync::Arc;
 

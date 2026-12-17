@@ -1,40 +1,16 @@
-//! WebAssembly Runtime Module
+//! # WASM: WebAssembly runtime support
 //!
-//! This module provides WebAssembly runtime support using WASMtime,
-//! enabling Grove to execute VS Code extensions compiled to WebAssembly.
+//! ## What this is
 //!
-//! # Architecture
+//! The module interface for Grove's WASMtime-based extension runtime:
+//! `Runtime`, `ModuleLoader`, `MemoryManager`, `HostBridge` and
+//! `FunctionExport` children that compile, instantiate and bridge VS Code
+//! extensions compiled to WebAssembly.
 //!
-//! ```text
-//! +++++++++++++++++++++++++++++++++++++++
-//! +        WASM Runtime                 +
-//! +++++++++++++++++++++++++++++++++++++++
-//! +  wasmty::Engine                    +
-//! +  wasmty::Store                     +
-//! +  wasmty::Module                    +
-//! +  wasmty::Instance                  +
-//! +++++++++++++++++++++++++++++++++++++++
-//!           +                    +
-//!           ▼                    ▼
-//! ++++++++++++++++++++  ++++++++++++++++++++
-//! +  HostBridge      +  +  MemoryManager   +
-//! +  (Communication) +  +  (Memory mgmt)   +
-//! ++++++++++++++++++++  ++++++++++++++++++++
-//!           +
-//!           ▼
-//! ++++++++++++++++++++
-//! +  FunctionExport  +
-//! +  (Host exports)  +
-//! ++++++++++++++++++++
-//! ```
+//! ## What it refuses
 //!
-//! # Key Components
-//!
-//! - [`Runtime`] - WASMtime engine and store management
-//! - [`ModuleLoader`] - WASM module compilation and instantiation
-//! - [`MemoryManager`] - WASM memory allocation and management
-//! - [`HostBridge`] - Host-WASM function communication bridge
-//! - [`FunctionExport`] - Export host functions to WASM
+//! - Nothing at this level: it is a declaration file; the runtime and loader
+//!   own trap and limit refusals.
 
 pub mod FunctionExport;
 

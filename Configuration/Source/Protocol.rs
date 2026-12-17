@@ -1,7 +1,16 @@
-//! Protocol Module
+//! # Protocol: communication with Mountain and other services
 //!
-//! Handles protocol communication with Mountain and other services.
-//! Implements the Spine protocol for extension host communication.
+//! ## What this is
+//!
+//! The module interface for Grove's Spine protocol: the `SpineConnection`
+//! child, protocol version `1.0.0`, default Mountain endpoint
+//! `127.0.0.1:50050`, timeouts, heartbeat and buffer size, plus
+//! `ProtocolConfig`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a config struct and a declaration file; the
+//!   connection owns transport failures.
 
 pub mod SpineConnection;
 
