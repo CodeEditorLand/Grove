@@ -70,7 +70,7 @@ mod websocket {
 			&self,
 		) -> anyhow::Result<Arc<Mist::WebSocket::Client::Struct>> {
 			match std::env::var("MountainWebSocketSecret").ok().and_then(
-				|Hex| Mist::WebSocket::Secret::Struct::from_hex(&Hex).ok(),
+				|Hex| Mist::WebSocket::Secret::Struct::FromHex(&Hex).ok(),
 			) {
 				Some(Secret) => {
 					Mist::WebSocket::Client::Struct::ConnectWithSecret(
@@ -131,7 +131,7 @@ mod websocket {
 				.await
 				.ok_or(MistTransportError::NotConnected)?;
 
-			if Client.is_closed() { self.Reconnect().await } else { Ok(Client) }
+			if Client.IsClosed() { self.Reconnect().await } else { Ok(Client) }
 		}
 	}
 
@@ -244,7 +244,7 @@ mod websocket {
 			self.Client
 				.try_lock()
 				.ok()
-				.and_then(|G| G.as_ref().map(|C| !C.is_closed()))
+				.and_then(|G| G.as_ref().map(|C| !C.IsClosed()))
 				.unwrap_or(false)
 		}
 
