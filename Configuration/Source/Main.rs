@@ -1,3 +1,17 @@
+//! # Grove::Main: Grove standalone binary
+//!
+//! ## What this is
+//!
+//! Entry point for running Grove as a standalone extension host: operates
+//! independently or connects to Mountain via gRPC, with clap CLI parsing over
+//! `Grove::Binary::{Build, Main::Entry}` and the transport strategies (gRPC,
+//! IPC, WASM).
+//!
+//! ## What it refuses
+//!
+//! - Invalid CLI input: clap exits with usage; transport/startup errors
+//!   propagate through `anyhow::Result`.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,11 +22,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! # Grove Standalone Binary
-//!
-//! Entry point for running Grove as a standalone extension host.
-//! Operates independently or connects to Mountain via gRPC.
 
 use std::path::PathBuf;
 
