@@ -85,9 +85,7 @@ fn main() -> anyhow::Result<()> {
 	// WASM-specific configuration
 	configure_wasm_build(&mut Directives);
 
-	Directives
-		.Validate()
-		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
+	Directives.Validate().map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
 	for Line in Directives.Lines() {
 		println!("{Line}");
