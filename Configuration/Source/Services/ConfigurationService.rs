@@ -75,7 +75,7 @@ type ConfigurationWatcherCallback =
 impl ConfigurationServiceImpl {
 	/// Create a new configuration service
 	pub fn new(config_path:Option<PathBuf>) -> Self {
-		let mut config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
+		let config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
 			BBTreeMap::new();
 
 		match config_path {

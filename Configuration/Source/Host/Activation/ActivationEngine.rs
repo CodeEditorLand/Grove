@@ -156,7 +156,7 @@ impl ActivationEngine {
 			extension_info
 				.activation_events
 				.iter()
-				.map(|e| ActivationEvent::ActivationEvent::from_str(e))
+				.map(|e| ActivationEvent::ActivationEvent::FromStr(e))
 				.collect();
 
 		let activation_events = activation_events
@@ -307,7 +307,7 @@ impl ActivationEngine {
 		dev_log!("extensions", "Triggering activation for event: {}", event);
 
 		let activation_event =
-			ActivationEvent::ActivationEvent::from_str(event)?;
+			ActivationEvent::ActivationEvent::FromStr(event)?;
 
 		let mut Matches:Vec<String> = Vec::new();
 
@@ -377,7 +377,7 @@ impl ActivationEngine {
 				(ActivationEvent::ActivationEvent::Star, _) => true,
 				(ActivationEvent::ActivationEvent::Custom(pattern), _) => {
 					WildMatch::WildMatch::new(pattern)
-						.matches(activation_event.to_string().as_str())
+						.matches(activation_event.ToString().as_str())
 				},
 				_ => e == activation_event,
 			}

@@ -21,11 +21,11 @@ mod Test {
 
 	#[test]
 	fn test_activation_event_parsing() {
-		let event = ActivationEvent::ActivationEvent::from_str("*").unwrap();
+		let event = ActivationEvent::ActivationEvent::FromStr("*").unwrap();
 
 		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
 
-		let event = ActivationEvent::ActivationEvent::from_str(
+		let event = ActivationEvent::ActivationEvent::FromStr(
 			"onCommand:test.command",
 		)
 		.unwrap();
@@ -38,7 +38,7 @@ mod Test {
 		);
 
 		let event =
-			ActivationEvent::ActivationEvent::from_str("onLanguage:rust")
+			ActivationEvent::ActivationEvent::FromStr("onLanguage:rust")
 				.unwrap();
 
 		assert_eq!(
@@ -49,17 +49,17 @@ mod Test {
 
 	#[test]
 	fn test_activation_event_to_string() {
-		assert_eq!(ActivationEvent::ActivationEvent::Star.to_string(), "*");
+		assert_eq!(ActivationEvent::ActivationEvent::Star.ToString(), "*");
 
 		assert_eq!(
 			ActivationEvent::ActivationEvent::Command("test".to_string())
-				.to_string(),
+				.ToString(),
 			"onCommand:test"
 		);
 
 		assert_eq!(
 			ActivationEvent::ActivationEvent::Language("rust".to_string())
-				.to_string(),
+				.ToString(),
 			"onLanguage:rust"
 		);
 	}

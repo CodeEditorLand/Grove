@@ -63,7 +63,7 @@ impl Default for TransportConfig {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
 				DefaultConnectionTimeoutMilliseconds,
-			},
+			),
 
 			RequestTimeout:Duration::from_millis(DefaultRequestTimeoutMilliseconds),
 
