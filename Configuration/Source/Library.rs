@@ -13,72 +13,23 @@
 #![deny(unsafe_code)]
 #![warn(clippy::all)]
 
-//! # Grove - Rust/WASM Extension Host for VS Code
+//! # Grove::Library: Rust/WASM extension host for VS Code extensions
 //!
-//! Grove provides a secure, sandboxed environment for running VS Code
-//! extensions compiled to WebAssembly or native Rust. It complements the
-//! Node.js-based extension host (Cocoon) by offering a native extension
-//! host with full WASM support via WASMtime.
+//! ## What this is
 //!
-//! # Architecture
+//! Grove runs VS Code extensions compiled to WebAssembly or native Rust in a
+//! WASMtime sandbox alongside the Node.js Cocoon host, standalone or connected
+//! to Mountain via gRPC; declares `Template`, `Assembly`, `Binary`, `Host`
+//! (ExtensionHost, ExtensionManager, Activation), `WASM`, `Transport` (gRPC,
+//! IPC, direct WASM), `API`, `Protocol`, `Services`, `Common`, `DevLog`; crate
+//! attributes warn on `missing_docs`, deny `unsafe_code`, warn `clippy::all`.
 //!
-//! ```text
-//! +++++++++++++++++++++++++++++++++++++++++++
-//! +          Extension Host                 +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//! +  Extension Manager  →  Activation Engine +
-//! +  API Bridge         →  VS Code API      +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//!                     +
-//! ++++++++++++++++++++▼++++++++++++++++++++++
-//! +          WASM Runtime (WASMtime)        +
-//! +  Module Loader  →  Host Bridge         +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//!                     +
-//! ++++++++++++++++++++▼++++++++++++++++++++++
-//! +        Transport Layer                  +
-//! +  gRPC  |  IPC  |  Direct WASM          +
-//! +++++++++++++++++++++++++++++++++++++++++++
-//! ```
+//! ## What it refuses
 //!
-//! # Features
-//!
-//! - **Standalone Operation** - Run independently or connect to Mountain via
-//!   gRPC
-//! - **WASM Support** - Full WebAssembly runtime with WASMtime
-//! - **Multiple Transports** - gRPC, IPC, and direct WASM communication
-//! - **Secure Sandboxing** - WASMtime-based isolation for untrusted extensions
-//! - **Cocoon-Compatible** - Shares API surface with the Node.js extension host
-//!
-//! # Quick Start
-//!
-//! ```rust,no_run
-//! use Grove::{Struct, init};
-//!
-//! fn main() -> anyhow::Result<()> {
-//! 	init()?;
-//!
-//! 	let info = Struct::new();
-//!
-//! 	println!("Grove {}", info.version());
-//!
-//! 	Ok(())
-//! }
-//! ```
-//!
-//! # Module Organization
-//!
-//! | Module | Purpose |
-//! |--------|---------|
-//! | [`Host`] | Extension hosting core (ExtensionHost, ExtensionManager, Activation) |
-//! | [`WASM`] | WebAssembly runtime integration (WASMtime) |
-//! | [`Transport`] | Communication strategies (gRPC, IPC, WASM) |
-//! | [`API`] | VS Code API facade and common types |
-//! | [`Protocol`] | Spine protocol and Mountain communication |
-//! | [`Services`] | Host services (configuration, etc.) |
-//! | [`Common`] | Shared utilities, traits, and error types |
-//! | [`Binary`] | Standalone executable entry points |
-//! | [`DevLog`] | Tag-filtered development logging |
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   subsystem.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 // Public module declarations
 #[macro_use]
