@@ -301,7 +301,7 @@ impl ExtensionHostImpl {
 	) -> Result<ActivationReport::ActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
 
-		let extensions = self.extension_manager.list_extensions().await;
+		let extensions = self.extension_manager.ListExtensions().await;
 
 		let mut report = ActivationReport::ActivationReport::New();
 
@@ -384,7 +384,7 @@ impl ExtensionHostImpl {
 		let active_extensions = self.active_extensions.read().await.len();
 
 		let loaded_extensions =
-			self.extension_manager.list_extensions().await.len();
+			self.extension_manager.ListExtensions().await.len();
 
 		let extension_stats = self.extension_manager.stats().await;
 

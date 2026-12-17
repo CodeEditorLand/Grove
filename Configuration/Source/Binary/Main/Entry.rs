@@ -32,22 +32,22 @@ impl Entry {
 		dev_log!("lifecycle", "Mode: {}", args.mode);
 
 		match args.mode.as_str() {
-			"standalone" => Self::run_standalone(args).await,
+			"standalone" => Self::RunStandalone(args).await,
 
-			"service" => Self::run_service(args).await,
+			"service" => Self::RunService(args).await,
 
-			"validate" => Self::run_validation(args).await,
+			"validate" => Self::RunValidation(args).await,
 
 			_ => Err(anyhow::anyhow!("Unknown mode: {}", args.mode)),
 		}
 	}
 
 	/// Run in standalone mode
-	async fn run_standalone(args:CLIArgs) -> Result<()> {
+	async fn RunStandalone(args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove in standalone mode");
 
 		// Create transport
-		let transport = Self::create_transport(&args).await?;
+		let transport = Self::CreateTransport(&args).await?;
 
 		// Create extension host from the CLI-supplied limits. The runtime built
 		// inside is the one the host runs, so --memory-limit-mb,
@@ -110,7 +110,7 @@ impl Entry {
 		}
 
 		// Keep running until interrupted
-		Self::wait_for_shutdown().await;
+		Self::WaitForShutdown().await;
 
 		// Shutdown host
 		host.shutdown().await?;
@@ -119,7 +119,7 @@ impl Entry {
 	}
 
 	/// Run as a service
-	async fn run_service(_args:CLIArgs) -> Result<()> {
+	async fn RunService(_args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
 		// Create transport for Mountain communication
@@ -128,7 +128,7 @@ impl Entry {
 		// Register with Mountain
 		#[cfg(feature = "gRPC")]
 		{
-			match crate::Binary::Build::ServiceRegister::register_with_mountain(
+			match crate::Binary::Build::ServiceRegister::RegisterWithMountain(
 				"grove-host",
 				&args.mountain_address,
 				true, // auto reconnect
@@ -156,13 +156,13 @@ impl Entry {
 		}
 
 		// Keep running
-		Self::wait_for_shutdown().await;
+		Self::WaitForShutdown().await;
 
 		Ok(())
 	}
 
 	/// Validate an extension
-	async fn run_validation(args:CLIArgs) -> Result<()> {
+	async fn RunValidation(args:CLIArgs) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 
 		let extension_path = args.extension.ok_or_else(|| {
@@ -171,7 +171,7 @@ impl Entry {
 
 		let path = PathBuf::from(extension_path);
 
-		let result = Self::validate_extension(&path, false).await?;
+		let result = Self::ValidateExtension(&path, false).await?;
 
 		if result.is_valid {
 			dev_log!("extensions", "Extension validation passed");
@@ -185,7 +185,7 @@ impl Entry {
 	}
 
 	/// Validate an extension manifest
-	pub async fn validate_extension(
+	pub async fn ValidateExtension(
 		path:&PathBuf,
 
 		detailed:bool,
@@ -239,7 +239,7 @@ impl Entry {
 	}
 
 	/// Build a WASM module
-	pub async fn build_wasm_module(
+	pub async fn BuildWASMModule(
 		source:PathBuf,
 
 		output:PathBuf,
@@ -258,7 +258,7 @@ impl Entry {
 	}
 
 	/// List loaded extensions
-	pub async fn list_extensions(_detailed:bool) -> Result<Vec<ExtensionInfo>> {
+	pub async fn ListExtensions(_detailed:bool) -> Result<Vec<ExtensionInfo>> {
 		dev_log!("extensions", "Listing extensions");
 
 		// For now, return empty list
@@ -270,7 +270,7 @@ impl Entry {
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
 	/// reactor.
-	async fn create_transport(args:&CLIArgs) -> Result<Transport> {
+	async fn CreateTransport(args:&CLIArgs) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
 				use crate::Transport::GRPCTransport;
@@ -309,7 +309,7 @@ impl Entry {
 	}
 
 	/// Wait for shutdown signal
-	async fn wait_for_shutdown() {
+	async fn WaitForShutdown() {
 		dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
 
 		tokio::signal::ctrl_c().await.expect("Failed to listen for ctrl+c");
@@ -381,7 +381,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_validate_extension_nonexistent() {
-		let result = Entry::validate_extension(
+		let result = Entry::ValidateExtension(
 			&PathBuf::from("/nonexistent/path"),
 			false,
 		)

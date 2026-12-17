@@ -78,7 +78,7 @@ pub struct ServiceRegistrationResult {
 
 impl ServiceRegister {
 	/// Register Grove with Mountain
-	pub async fn register_with_mountain(
+	pub async fn RegisterWithMountain(
 		service_name:&str,
 
 		mountain_address:&str,
@@ -94,7 +94,7 @@ impl ServiceRegister {
 
 		// Create Spine configuration
 		let spine_config = ProtocolConfig::new()
-			.with_mountain_endpoint(service_name.to_string());
+			.WithMountainEndpoint(service_name.to_string());
 
 		// Create Spine connection
 		let mut connection = SpineConnectionImpl::new(spine_config);
@@ -147,7 +147,7 @@ impl ServiceRegister {
 	}
 
 	/// Unregister Grove from Mountain
-	pub async fn unregister_from_mountain(service_id:&str) -> Result<()> {
+	pub async fn UnregisterFromMountain(service_id:&str) -> Result<()> {
 		dev_log!(
 			"grove",
 			"Unregistering service from Mountain: {}",
@@ -155,7 +155,7 @@ impl ServiceRegister {
 		);
 
 		let spine_config = ProtocolConfig::new()
-			.with_mountain_endpoint(service_id.to_string());
+			.WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -174,11 +174,11 @@ impl ServiceRegister {
 	}
 
 	/// Heartbeat to keep service alive
-	pub async fn send_heartbeat(service_id:&str) -> Result<()> {
+	pub async fn SendHeartbeat(service_id:&str) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
 
 		let spine_config = ProtocolConfig::new()
-			.with_mountain_endpoint(service_id.to_string());
+			.WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -200,7 +200,7 @@ impl ServiceRegister {
 	}
 
 	/// Update service information
-	pub async fn update_registration(
+	pub async fn UpdateRegistration(
 		service_id:&str,
 
 		registration:ServiceRegistration,
@@ -221,11 +221,11 @@ impl ServiceRegister {
 	}
 
 	/// Query service information from Mountain via SpineConnection.
-	pub async fn query_service(service_id:&str) -> Result<ServiceRegistration> {
+	pub async fn QueryService(service_id:&str) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
 
 		let spine_config = ProtocolConfig::new()
-			.with_mountain_endpoint(service_id.to_string());
+			.WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -256,11 +256,11 @@ impl ServiceRegister {
 	}
 
 	/// List all registered services from Mountain via SpineConnection.
-	pub async fn list_services() -> Result<Vec<ServiceRegistration>> {
+	pub async fn ListServices() -> Result<Vec<ServiceRegistration>> {
 		dev_log!("grove", "Listing all registered services");
 
 		let spine_config = ProtocolConfig::new()
-			.with_mountain_endpoint("grove:list".to_string());
+			.WithMountainEndpoint("grove:list".to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -283,7 +283,7 @@ impl ServiceRegister {
 	}
 
 	/// Start heartbeat loop
-	pub async fn start_heartbeat_loop(
+	pub async fn StartHeartbeatLoop(
 		service_id:&str,
 
 		interval_sec:u64,
@@ -304,7 +304,7 @@ impl ServiceRegister {
 				))
 				.await;
 
-				match Self::send_heartbeat(&service_id_owned).await {
+				match Self::SendHeartbeat(&service_id_owned).await {
 					Err(e) => {
 						dev_log!("grove", "warn: heartbeat failed: {}", e);
 					},

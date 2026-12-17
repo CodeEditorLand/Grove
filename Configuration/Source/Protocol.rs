@@ -443,35 +443,35 @@ impl ProtocolConfig {
 	}
 
 	/// Set mountain endpoint
-	pub fn with_mountain_endpoint(mut self, endpoint:String) -> Self {
+	pub fn WithMountainEndpoint(mut self, endpoint:String) -> Self {
 		self.mountain_endpoint = endpoint;
 
 		self
 	}
 
 	/// Set connection timeout
-	pub fn with_connection_timeout(mut self, timeout_ms:u64) -> Self {
+	pub fn WithConnectionTimeout(mut self, timeout_ms:u64) -> Self {
 		self.connection_timeout_ms = timeout_ms;
 
 		self
 	}
 
 	/// Set heartbeat interval
-	pub fn with_heartbeat_interval(mut self, interval_sec:u64) -> Self {
+	pub fn WithHeartbeatInterval(mut self, interval_sec:u64) -> Self {
 		self.heartbeat_interval_sec = interval_sec;
 
 		self
 	}
 
 	/// Enable or disable TLS
-	pub fn with_tls(mut self, enable:bool) -> Self {
+	pub fn WithTLS(mut self, enable:bool) -> Self {
 		self.enable_tls = enable;
 
 		self
 	}
 
 	/// Enable or disable compression
-	pub fn with_compression(mut self, enable:bool) -> Self {
+	pub fn WithCompression(mut self, enable:bool) -> Self {
 		self.enable_compression = enable;
 
 		self
@@ -509,10 +509,10 @@ pub enum MessageType {
 
 impl MessageType {
 	/// Convert to u32
-	pub fn as_u32(self) -> u32 { self as u32 }
+	pub fn AsU32(self) -> u32 { self as u32 }
 
 	/// Convert from u32
-	pub fn from_u32(value:u32) -> Option<Self> {
+	pub fn FromU32(value:u32) -> Option<Self> {
 		match value {
 			0 => Some(Self::Heartbeat),
 
@@ -578,9 +578,9 @@ mod Test {
 	#[test]
 	fn test_protocol_config_builder() {
 		let config = ProtocolConfig::default()
-			.with_mountain_endpoint("127.0.0.1:60000".to_string())
-			.with_connection_timeout(10000)
-			.with_heartbeat_interval(60);
+			.WithMountainEndpoint("127.0.0.1:60000".to_string())
+			.WithConnectionTimeout(10000)
+			.WithHeartbeatInterval(60);
 
 		assert_eq!(config.mountain_endpoint, "127.0.0.1:60000");
 
@@ -591,13 +591,13 @@ mod Test {
 
 	#[test]
 	fn test_message_type_conversion() {
-		assert_eq!(MessageType::Heartbeat.as_u32(), 0);
+		assert_eq!(MessageType::Heartbeat.AsU32(), 0);
 
-		let converted = MessageType::from_u32(0);
+		let converted = MessageType::FromU32(0);
 
 		assert_eq!(converted, Some(MessageType::Heartbeat));
 
-		let invalid = MessageType::from_u32(999);
+		let invalid = MessageType::FromU32(999);
 
 		assert_eq!(invalid, None);
 	}

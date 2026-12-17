@@ -261,7 +261,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// List all loaded extensions
-	pub async fn list_extensions(&self) -> Vec<String> {
+	pub async fn ListExtensions(&self) -> Vec<String> {
 		self.extensions
 			.range_cloned::<String, _>(..)
 			.map(|(Id, _)| Id)
@@ -269,7 +269,7 @@ impl ExtensionManagerImpl {
 	}
 
 	/// List extensions in a specific state
-	pub async fn list_extensions_by_state(
+	pub async fn ListExtensionsByState(
 		&self,
 
 		state:ExtensionState,
@@ -565,7 +565,7 @@ mod Test {
 
 		let manager = ExtensionManagerImpl::new(wasm_runtime, config);
 
-		assert_eq!(manager.list_extensions().await.len(), 0);
+		assert_eq!(manager.ListExtensions().await.len(), 0);
 	}
 
 	#[test]

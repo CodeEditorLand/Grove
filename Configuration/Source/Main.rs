@@ -158,7 +158,7 @@ async fn main() -> Result<()> {
 	.await;
 
 	// Initialize logging
-	init_logging(cli.verbose, &cli.log_format)?;
+	InitLogging(cli.verbose, &cli.log_format)?;
 
 	// Start based on mode
 	match cli.mode {
@@ -175,7 +175,7 @@ async fn main() -> Result<()> {
 
 			max_execution_time_ms,
 		} => {
-			run_standalone(
+			RunStandalone(
 				extension,
 				transport,
 				grpc_address,
@@ -187,18 +187,18 @@ async fn main() -> Result<()> {
 		},
 
 		Mode::Service { mountain_address, service_name, auto_reconnect } => {
-			run_service(mountain_address, service_name, auto_reconnect).await
+			RunService(mountain_address, service_name, auto_reconnect).await
 		},
 
 		Mode::Validate { manifest_path, detailed } => {
-			run_validation(manifest_path, detailed).await
+			RunValidation(manifest_path, detailed).await
 		},
 
 		Mode::Build { source, output, opt_level, target } => {
-			run_build(source, output, opt_level, target).await
+			RunBuild(source, output, opt_level, target).await
 		},
 
-		Mode::List { detailed } => run_list(detailed).await,
+		Mode::List { detailed } => RunList(detailed).await,
 	}
 }
 
@@ -208,7 +208,7 @@ async fn main() -> Result<()> {
 ///
 /// * `_verbose` — Verbosity level (0–3).
 /// * `_format` — Log format (`"plain"` or `"json"`).
-fn init_logging(_verbose:u8, _format:&str) -> Result<()> { Ok(()) }
+fn InitLogging(_verbose:u8, _format:&str) -> Result<()> { Ok(()) }
 
 /// Runs Grove in standalone mode.
 ///
@@ -220,7 +220,7 @@ fn init_logging(_verbose:u8, _format:&str) -> Result<()> { Ok(()) }
 /// * `wasi` — Enables WASM WASI support.
 /// * `memory_limit_mb` — Memory limit in MB for WASM modules.
 /// * `max_execution_time_ms` — Maximum execution time in milliseconds.
-async fn run_standalone(
+async fn RunStandalone(
 	extension:Option<PathBuf>,
 
 	transport_type:String,
@@ -294,7 +294,7 @@ async fn run_standalone(
 		None => {
 			dev_log!("grove", "No extension specified, running in daemon mode");
 
-			keep_running().await;
+			KeepRunning().await;
 		},
 	}
 
@@ -302,7 +302,7 @@ async fn run_standalone(
 }
 
 /// Run Grove as a service connected to Mountain
-async fn run_service(
+async fn RunService(
 	mountain_address:String,
 
 	service_name:Option<String>,
@@ -318,20 +318,20 @@ async fn run_service(
 	dev_log!("grove", "Mountain address: {}", mountain_address);
 
 	// Register with Mountain
-	ServiceRegister::ServiceRegister::register_with_mountain(
+	ServiceRegister::ServiceRegister::RegisterWithMountain(
 		&name,
 		&mountain_address,
 		auto_reconnect,
 	)
 	.await?;
 
-	keep_running().await;
+	KeepRunning().await;
 
 	Ok(())
 }
 
 /// Validate an extension manifest
-async fn run_validation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
+async fn RunValidation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
 	dev_log!(
 		"extensions",
 		"Validating extension manifest: {:?}",
@@ -339,7 +339,7 @@ async fn run_validation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
 	);
 
 	let result:ValidationResult =
-		Entry::validate_extension(&manifest_path, detailed).await?;
+		Entry::ValidateExtension(&manifest_path, detailed).await?;
 
 	if result.is_valid {
 		dev_log!("extensions", "Extension manifest is valid");
@@ -357,7 +357,7 @@ async fn run_validation(manifest_path:PathBuf, detailed:bool) -> Result<()> {
 }
 
 /// Build a WASM module from Rust source
-async fn run_build(
+async fn RunBuild(
 	source:PathBuf,
 
 	output:PathBuf,
@@ -373,7 +373,7 @@ async fn run_build(
 	dev_log!("wasm", "Optimization level: {}", opt_level);
 
 	let result:BuildResult =
-		Entry::build_wasm_module(source, output, opt_level, target).await?;
+		Entry::BuildWASMModule(source, output, opt_level, target).await?;
 
 	if result.success() {
 		dev_log!("wasm", "WASM module built successfully");
@@ -387,11 +387,11 @@ async fn run_build(
 }
 
 /// List all loaded extensions
-async fn run_list(detailed:bool) -> Result<()> {
+async fn RunList(detailed:bool) -> Result<()> {
 	dev_log!("extensions", "Listing extensions...");
 
 	let extensions:Vec<ExtensionInfo> =
-		Entry::list_extensions(detailed).await?;
+		Entry::ListExtensions(detailed).await?;
 
 	if extensions.is_empty() {
 		dev_log!("extensions", "No extensions loaded");
@@ -411,7 +411,7 @@ async fn run_list(detailed:bool) -> Result<()> {
 }
 
 /// Keep the process running
-async fn keep_running() {
+async fn KeepRunning() {
 	dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
 
 	tokio::signal::ctrl_c().await.expect("Failed to listen for ctrl+c");
@@ -441,12 +441,12 @@ mod Test {
 	#[test]
 	fn test_logging_levels() {
 		// Test that logging can be initialized at different levels
-		let _ = init_logging(0, "plain");
+		let _ = InitLogging(0, "plain");
 
-		let _ = init_logging(1, "plain");
+		let _ = InitLogging(1, "plain");
 
-		let _ = init_logging(2, "plain");
+		let _ = InitLogging(2, "plain");
 
-		let _ = init_logging(3, "plain");
+		let _ = InitLogging(3, "plain");
 	}
 }
