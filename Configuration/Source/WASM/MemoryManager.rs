@@ -82,10 +82,10 @@ impl MemoryLimits {
 	}
 
 	/// Convert max memory to bytes
-	pub fn max_memory_bytes(&self) -> u64 { self.max_memory_mb * 1024 * 1024 }
+	pub fn MaxMemoryBytes(&self) -> u64 { self.max_memory_mb * 1024 * 1024 }
 
 	/// Convert initial memory to bytes
-	pub fn initial_memory_bytes(&self) -> u64 {
+	pub fn InitialMemoryBytes(&self) -> u64 {
 		self.initial_memory_mb * 1024 * 1024
 	}
 
@@ -108,7 +108,7 @@ impl MemoryLimits {
 	}
 
 	/// Validate memory request
-	pub fn validate_request(
+	pub fn ValidateRequest(
 		&self,
 
 		requested_bytes:u64,
@@ -130,12 +130,12 @@ impl MemoryLimits {
 			},
 		};
 
-		if total > self.max_memory_bytes() {
+		if total > self.MaxMemoryBytes() {
 			return Err(anyhow::anyhow!(
 				"Memory request exceeds limit: {} + {} > {} bytes",
 				current_usage,
 				requested_bytes,
-				self.max_memory_bytes()
+				self.MaxMemoryBytes()
 			));
 		}
 
@@ -210,7 +210,7 @@ impl Default for MemoryStats {
 
 impl MemoryStats {
 	/// Update stats with new allocation
-	pub fn record_allocation(&mut self, size_bytes:u64) {
+	pub fn RecordAllocation(&mut self, size_bytes:u64) {
 		self.total_allocated += size_bytes;
 
 		self.allocation_count += 1;
@@ -226,7 +226,7 @@ impl MemoryStats {
 	}
 
 	/// Update stats with deallocation
-	pub fn record_deallocation(&mut self, size_bytes:u64) {
+	pub fn RecordDeallocation(&mut self, size_bytes:u64) {
 		self.total_allocated = self.total_allocated.saturating_sub(size_bytes);
 
 		self.deallocation_count += 1;
@@ -269,33 +269,33 @@ impl MemoryManagerImpl {
 	pub fn stats(&self) -> &MemoryStats { &self.stats }
 
 	/// Get peak memory usage
-	pub fn peak_usage_bytes(&self) -> u64 {
+	pub fn PeakUsageBytes(&self) -> u64 {
 		self.peak_usage.load(Ordering::Relaxed)
 	}
 
 	/// Get peak memory usage in MB
-	pub fn peak_usage_mb(&self) -> f64 {
+	pub fn PeakUsageMB(&self) -> f64 {
 		self.peak_usage.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0)
 	}
 
 	/// Get current memory usage in bytes
-	pub fn current_usage_bytes(&self) -> u64 {
+	pub fn CurrentUsageBytes(&self) -> u64 {
 		self.allocations.iter().map(|a| a.size_bytes).sum()
 	}
 
 	/// Get current memory usage in MB
-	pub fn current_usage_mb(&self) -> f64 {
-		self.current_usage_bytes() as f64 / (1024.0 * 1024.0)
+	pub fn CurrentUsageMB(&self) -> f64 {
+		self.CurrentUsageBytes() as f64 / (1024.0 * 1024.0)
 	}
 
 	/// Check if memory can be allocated
-	pub fn can_allocate(&self, requested_bytes:u64) -> bool {
-		let current = self.current_usage_bytes();
+	pub fn CanAllocate(&self, requested_bytes:u64) -> bool {
+		let current = self.CurrentUsageBytes();
 
-		// Same overflow hazard as `validate_request`: a wrapped sum would
+		// Same overflow hazard as `ValidateRequest`: a wrapped sum would
 		// answer "yes" to a request the ceiling cannot hold.
 		match current.checked_add(requested_bytes) {
-			Some(total) => total <= self.limits.max_memory_bytes(),
+			Some(total) => total <= self.limits.MaxMemoryBytes(),
 
 			None => false,
 		}
@@ -308,14 +308,14 @@ impl MemoryManagerImpl {
 	/// module's `MemoryType`, so the host cannot impose it on a guest-declared
 	/// memory; what the host can do is record the grant as the instance's
 	/// opening allocation, which is what this does. The reservation is
-	/// per-instance and is not run through [`Self::validate_request`]: the
+	/// per-instance and is not run through [`Self::ValidateRequest`]: the
 	/// ceiling applies to the instance's own growth, not to the configured
 	/// grant repeated across instances.
 	///
 	/// Returns the number of bytes reserved (0 when the configured initial
 	/// allocation is 0).
-	pub fn reserve_initial_memory(&mut self, instance_id:&str) -> u64 {
-		let bytes = self.limits.initial_memory_bytes();
+	pub fn ReserveInitialMemory(&mut self, instance_id:&str) -> u64 {
+		let bytes = self.limits.InitialMemoryBytes();
 
 		if bytes == 0 {
 			return 0;
@@ -330,7 +330,7 @@ impl MemoryManagerImpl {
 
 			size_bytes:bytes,
 
-			max_size_bytes:self.limits.max_memory_bytes().saturating_sub(bytes),
+			max_size_bytes:self.limits.MaxMemoryBytes().saturating_sub(bytes),
 
 			allocated_at:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
@@ -342,9 +342,9 @@ impl MemoryManagerImpl {
 
 		self.allocations.push(allocation);
 
-		Arc::make_mut(&mut self.stats).record_allocation(bytes);
+		Arc::make_mut(&mut self.stats).RecordAllocation(bytes);
 
-		let new_peak = self.current_usage_bytes();
+		let new_peak = self.CurrentUsageBytes();
 
 		if new_peak > self.peak_usage.load(Ordering::Relaxed) {
 			self.peak_usage.store(new_peak, Ordering::Relaxed);
@@ -362,7 +362,7 @@ impl MemoryManagerImpl {
 	}
 
 	/// Allocate memory for a WASM instance
-	pub fn allocate_memory(
+	pub fn AllocateMemory(
 		&mut self,
 
 		instance_id:&str,
@@ -379,11 +379,11 @@ impl MemoryManagerImpl {
 			memory_type
 		);
 
-		let current_usage = self.current_usage_bytes();
+		let current_usage = self.CurrentUsageBytes();
 
 		// Validate against limits
 		self.limits
-			.validate_request(requested_bytes, current_usage)
+			.ValidateRequest(requested_bytes, current_usage)
 			.context("Memory allocation validation failed")?;
 
 		// Check allocation count limit
@@ -404,12 +404,12 @@ impl MemoryManagerImpl {
 
 			size_bytes:requested_bytes,
 
-			// `validate_request` guarantees the sum fits, but `current_usage`
+			// `ValidateRequest` guarantees the sum fits, but `current_usage`
 			// can already exceed the ceiling through the configured initial
 			// reservation, so saturate rather than underflow.
 			max_size_bytes:self
 				.limits
-				.max_memory_bytes()
+				.MaxMemoryBytes()
 				.saturating_sub(current_usage),
 
 			allocated_at:std::time::SystemTime::now()
@@ -422,10 +422,10 @@ impl MemoryManagerImpl {
 		self.allocations.push(allocation);
 
 		// Update stats
-		Arc::make_mut(&mut self.stats).record_allocation(requested_bytes);
+		Arc::make_mut(&mut self.stats).RecordAllocation(requested_bytes);
 
 		// Update peak usage
-		let new_peak = self.current_usage_bytes();
+		let new_peak = self.CurrentUsageBytes();
 
 		let current_peak = self.peak_usage.load(Ordering::Relaxed);
 
@@ -436,14 +436,14 @@ impl MemoryManagerImpl {
 		dev_log!(
 			"wasm",
 			"Memory allocated successfully. Total usage: {} MB",
-			self.current_usage_mb()
+			self.CurrentUsageMB()
 		);
 
 		Ok(requested_bytes)
 	}
 
 	/// Deallocate memory for a WASM instance
-	pub fn deallocate_memory(
+	pub fn DeallocateMemory(
 		&mut self,
 
 		instance_id:&str,
@@ -468,12 +468,12 @@ impl MemoryManagerImpl {
 
 				// Update stats
 				Arc::make_mut(&mut self.stats)
-					.record_deallocation(allocation.size_bytes);
+					.RecordDeallocation(allocation.size_bytes);
 
 				dev_log!(
 					"wasm",
 					"Memory deallocated successfully. Remaining usage: {} MB",
-					self.current_usage_mb()
+					self.CurrentUsageMB()
 				);
 
 				Ok(true)
@@ -493,7 +493,7 @@ impl MemoryManagerImpl {
 	}
 
 	/// Deallocate all memory for an instance
-	pub fn deallocate_all_for_instance(&mut self, instance_id:&str) -> usize {
+	pub fn DeallocateAllForInstance(&mut self, instance_id:&str) -> usize {
 		dev_log!(
 			"wasm",
 			"Deallocating all memory for instance {}",
@@ -519,7 +519,7 @@ impl MemoryManagerImpl {
 	}
 
 	/// Grow existing memory allocation
-	pub fn grow_memory(
+	pub fn GrowMemory(
 		&mut self,
 
 		instance_id:&str,
@@ -537,7 +537,7 @@ impl MemoryManagerImpl {
 		);
 
 		// Calculate current usage before mutable borrow
-		let current_usage = self.current_usage_bytes();
+		let current_usage = self.CurrentUsageBytes();
 
 		let allocation = self
 			.allocations
@@ -547,7 +547,7 @@ impl MemoryManagerImpl {
 
 		// Validate against limits
 		self.limits
-			.validate_request(additional_bytes, current_usage)
+			.ValidateRequest(additional_bytes, current_usage)
 			.context("Memory growth validation failed")?;
 
 		allocation.size_bytes += additional_bytes;
@@ -562,7 +562,7 @@ impl MemoryManagerImpl {
 	}
 
 	/// Get all allocations for an instance
-	pub fn get_allocations_for_instance(
+	pub fn GetAllocationsForInstance(
 		&self,
 
 		instance_id:&str,
@@ -574,14 +574,14 @@ impl MemoryManagerImpl {
 	}
 
 	/// Check if memory limits are exceeded
-	pub fn is_exceeded(&self) -> bool {
-		self.current_usage_bytes() > self.limits.max_memory_bytes()
+	pub fn IsExceeded(&self) -> bool {
+		self.CurrentUsageBytes() > self.limits.MaxMemoryBytes()
 	}
 
 	/// Get memory usage percentage
-	pub fn usage_percentage(&self) -> f64 {
-		(self.current_usage_bytes() as f64
-			/ self.limits.max_memory_bytes() as f64)
+	pub fn UsagePercentage(&self) -> f64 {
+		(self.CurrentUsageBytes() as f64
+			/ self.limits.MaxMemoryBytes() as f64)
 			* 100.0
 	}
 
@@ -624,26 +624,26 @@ mod Test {
 
 	#[test]
 	fn test_memory_limits_validation() {
-		// `validate_request` takes BYTES, not MB: a 100 MB cap is 104_857_600
+		// `ValidateRequest` takes BYTES, not MB: a 100 MB cap is 104_857_600
 		// bytes, so a 150-byte request is far inside the bound.
 		let limits = MemoryLimits::new(100, 10, 10);
 
-		let max = limits.max_memory_bytes();
+		let max = limits.MaxMemoryBytes();
 
 		// Valid request
-		assert!(limits.validate_request(50, 0).is_ok());
+		assert!(limits.ValidateRequest(50, 0).is_ok());
 
 		// Exactly at the cap is still valid (the check is strictly
 		// greater-than)
-		assert!(limits.validate_request(max, 0).is_ok());
+		assert!(limits.ValidateRequest(max, 0).is_ok());
 
 		// Exceeds limit
-		assert!(limits.validate_request(max + 1, 0).is_err());
+		assert!(limits.ValidateRequest(max + 1, 0).is_err());
 
 		// Usage plus request exceeds the cap
 		assert!(
 			limits
-				.validate_request(50 * 1024 * 1024, 60 * 1024 * 1024)
+				.ValidateRequest(50 * 1024 * 1024, 60 * 1024 * 1024)
 				.is_err()
 		);
 	}
@@ -654,7 +654,7 @@ mod Test {
 
 		let manager = MemoryManagerImpl::new(limits);
 
-		assert_eq!(manager.current_usage_bytes(), 0);
+		assert_eq!(manager.CurrentUsageBytes(), 0);
 
 		assert_eq!(manager.allocations.len(), 0);
 	}
@@ -665,11 +665,11 @@ mod Test {
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		let result = manager.allocate_memory("test-instance", "heap", 1024);
+		let result = manager.AllocateMemory("test-instance", "heap", 1024);
 
 		assert!(result.is_ok());
 
-		assert_eq!(manager.current_usage_bytes(), 1024);
+		assert_eq!(manager.CurrentUsageBytes(), 1024);
 
 		assert_eq!(manager.allocations.len(), 1);
 	}
@@ -680,17 +680,17 @@ mod Test {
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		manager.allocate_memory("test-instance", "heap", 1024).unwrap();
+		manager.AllocateMemory("test-instance", "heap", 1024).unwrap();
 
 		let allocation = &manager.allocations[0];
 
 		let memory_id = allocation.id.clone();
 
-		let result = manager.deallocate_memory("test-instance", &memory_id);
+		let result = manager.DeallocateMemory("test-instance", &memory_id);
 
 		assert!(result.is_ok());
 
-		assert_eq!(manager.current_usage_bytes(), 0);
+		assert_eq!(manager.CurrentUsageBytes(), 0);
 
 		assert_eq!(manager.allocations.len(), 0);
 	}
@@ -699,13 +699,13 @@ mod Test {
 	fn test_memory_stats() {
 		let mut stats = MemoryStats::default();
 
-		stats.record_allocation(1024);
+		stats.RecordAllocation(1024);
 
 		assert_eq!(stats.allocation_count, 1);
 
 		assert_eq!(stats.total_allocated, 1024);
 
-		stats.record_deallocation(512);
+		stats.RecordDeallocation(512);
 
 		assert_eq!(stats.deallocation_count, 1);
 
@@ -719,9 +719,9 @@ mod Test {
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		manager.allocate_memory("test", "heap", 500 * 1024 * 1024).unwrap();
+		manager.AllocateMemory("test", "heap", 500 * 1024 * 1024).unwrap();
 
-		assert_eq!(manager.usage_percentage(), 50.0);
+		assert_eq!(manager.UsagePercentage(), 50.0);
 	}
 
 	#[test]
@@ -730,9 +730,9 @@ mod Test {
 		// wrapped to 0 would have passed the ceiling check.
 		let limits = MemoryLimits::default();
 
-		assert!(limits.validate_request(1, u64::MAX).is_err());
+		assert!(limits.ValidateRequest(1, u64::MAX).is_err());
 
-		assert!(limits.validate_request(u64::MAX, u64::MAX).is_err());
+		assert!(limits.ValidateRequest(u64::MAX, u64::MAX).is_err());
 	}
 
 	#[test]
@@ -741,7 +741,7 @@ mod Test {
 
 		let manager = MemoryManagerImpl::new(limits);
 
-		assert!(!manager.can_allocate(u64::MAX));
+		assert!(!manager.CanAllocate(u64::MAX));
 	}
 
 	#[test]
@@ -761,15 +761,15 @@ mod Test {
 		// configured grant as its opening allocation.
 		let limits = MemoryLimits::new(100, 8, 10);
 
-		let initial = limits.initial_memory_bytes();
+		let initial = limits.InitialMemoryBytes();
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		assert_eq!(manager.reserve_initial_memory("inst-a"), initial);
+		assert_eq!(manager.ReserveInitialMemory("inst-a"), initial);
 
-		assert_eq!(manager.current_usage_bytes(), initial);
+		assert_eq!(manager.CurrentUsageBytes(), initial);
 
-		let allocations = manager.get_allocations_for_instance("inst-a");
+		let allocations = manager.GetAllocationsForInstance("inst-a");
 
 		assert_eq!(allocations.len(), 1);
 
@@ -782,17 +782,17 @@ mod Test {
 		// leaves the manager unchanged.
 		let limits = MemoryLimits::new(1, 0, 10);
 
-		let max = limits.max_memory_bytes();
+		let max = limits.MaxMemoryBytes();
 
 		let mut manager = MemoryManagerImpl::new(limits);
 
-		assert!(manager.allocate_memory("inst", "heap", max).is_ok());
+		assert!(manager.AllocateMemory("inst", "heap", max).is_ok());
 
-		assert_eq!(manager.current_usage_bytes(), max);
+		assert_eq!(manager.CurrentUsageBytes(), max);
 
-		assert!(manager.allocate_memory("inst", "heap", 1).is_err());
+		assert!(manager.AllocateMemory("inst", "heap", 1).is_err());
 
-		assert_eq!(manager.current_usage_bytes(), max);
+		assert_eq!(manager.CurrentUsageBytes(), max);
 
 		assert_eq!(manager.allocations.len(), 1);
 	}

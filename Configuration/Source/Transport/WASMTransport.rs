@@ -234,7 +234,7 @@ impl WASMTransportImpl {
 			active_instances:ModuleCount, /* In real implementation, track
 			                               * instances */
 
-			total_memory_mb:memory_manager.current_usage_mb() as u64,
+			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
 
 			total_execution_time_ms:0, // Track from actual calls
 

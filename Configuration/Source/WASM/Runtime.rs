@@ -383,7 +383,7 @@ impl WASMRuntime {
 		// table is created or grown through the `ResourceLimiter`. These were
 		// literals no caller could change, which made a configured
 		// `max_instances = 4` silently mean 100.
-		let memory_size = usize::try_from(self.limits.max_memory_bytes())
+		let memory_size = usize::try_from(self.limits.MaxMemoryBytes())
 			.unwrap_or(usize::MAX);
 
 		let store_limits = StoreLimitsBuilder::new()
@@ -616,7 +616,7 @@ impl WASMRuntime {
 
 		// Apply `initial_memory_mb`: the configured grant becomes this
 		// instance's opening allocation.
-		self.memory_manager.write().await.reserve_initial_memory(&instance_id);
+		self.memory_manager.write().await.ReserveInitialMemory(&instance_id);
 
 		Ok(())
 	}
