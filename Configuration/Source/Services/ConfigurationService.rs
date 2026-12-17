@@ -282,20 +282,25 @@ impl ConfigurationServiceImpl {
 	async fn notify_watchers(&self, key:String, value:Value) {
 		let Callbacks = self.watchers.get_cloned(&key);
 
-		if let Some(callbacks) = Callbacks {
-			for callback in callbacks {
-				match callback.read().await(key.clone(), value.clone()) {
-					Err(e) => {
-						dev_log!(
-							"config",
-							"warn: configuration watcher callback failed: {}",
-							e
-						);
-					},
+		match Callbacks {
+			Some(callbacks) => {
+				for callback in callbacks {
+					match callback.read().await(key.clone(), value.clone()) {
+						Err(e) => {
+							dev_log!(
+								"config",
+								"warn: configuration watcher callback failed: \
+								 {}",
+								e
+							);
+						},
 
-					Ok(_) => {},
+						Ok(_) => {},
+					}
 				}
-			}
+			},
+
+			None => {},
 		}
 	}
 
