@@ -66,6 +66,7 @@ tracing-opentelemetry = { workspace = true, optional = true }
 Mist = { workspace = true, optional = true }
 
 [build-dependencies]
+Backplane = { workspace = true }
 FactoryMacro = { workspace = true }
 
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
