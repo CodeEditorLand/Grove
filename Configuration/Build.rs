@@ -1,5 +1,16 @@
-//! Implementation detail: `compile_protos` and `configure_wasm_build` are read
-//! by `main` alone, so they live here rather than at their own addresses.
+//! # Grove::Build: Grove build script
+//!
+//! ## What this is
+//!
+//! Build script for Grove: proto compilation with `tonic-build`, WASM-specific
+//! configuration, feature-based conditional compilation and build-timestamp
+//! generation with `vergen`; `compile_protos` and `configure_wasm_build` live
+//! here because `main` alone reads them.
+//!
+//! ## What it refuses
+//!
+//! - Proto or toolchain failures: the build script returns an error and fails
+//!   the build.
 
 #![allow(
 	non_snake_case,
@@ -11,14 +22,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! Build script for Grove
-//!
-//! This script handles:
-//! - Proto file compilation with tonic-build
-//! - WASM-specific build configuration
-//! - Feature-based conditional compilation
-//! - Build timestamp generation with vergen
 
 use std::{env, path::PathBuf};
 
