@@ -33,10 +33,10 @@ use Grove::{
 		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
 	},
 	Transport::{
+		GRPCTransport,
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
-		GRPCTransport,
 	},
 	dev_log,
 };
@@ -390,8 +390,7 @@ async fn RunBuild(
 async fn RunList(detailed:bool) -> Result<()> {
 	dev_log!("extensions", "Listing extensions...");
 
-	let extensions:Vec<ExtensionInfo> =
-		Entry::ListExtensions(detailed).await?;
+	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
 
 	if extensions.is_empty() {
 		dev_log!("extensions", "No extensions loaded");

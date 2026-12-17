@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unparsable or out-of-range API version: `IsAPIVersionSupported`
-//!   returns `false`; `FromJSONValue` returns a formatted error string.
+//! - An unparsable or out-of-range API version: `IsAPIVersionSupported` returns
+//!   `false`; `FromJSONValue` returns a formatted error string.
 
 pub mod Types;
 
@@ -29,11 +29,9 @@ pub const MaxVSCodeAPIVersion:&str = "1.90.0";
 pub fn IsAPIVersionSupported(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
-			let min =
-				MinVSCodeAPIVersion.parse::<semver::Version>().unwrap();
+			let min = MinVSCodeAPIVersion.parse::<semver::Version>().unwrap();
 
-			let max =
-				MaxVSCodeAPIVersion.parse::<semver::Version>().unwrap();
+			let max = MaxVSCodeAPIVersion.parse::<semver::Version>().unwrap();
 
 			v >= min && v <= max
 		},

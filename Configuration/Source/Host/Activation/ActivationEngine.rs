@@ -554,9 +554,7 @@ impl ActivationEngine {
 	}
 
 	/// Get activation history
-	pub async fn GetActivationHistory(
-		&self,
-	) -> Vec<ActivationRecord::Struct> {
+	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::Struct> {
 		self.activation_history.read().await.clone()
 	}
 

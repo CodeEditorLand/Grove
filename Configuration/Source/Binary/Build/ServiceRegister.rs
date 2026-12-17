@@ -154,8 +154,8 @@ impl ServiceRegister {
 			service_id
 		);
 
-		let spine_config = ProtocolConfig::new()
-			.WithMountainEndpoint(service_id.to_string());
+		let spine_config =
+			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -177,8 +177,8 @@ impl ServiceRegister {
 	pub async fn SendHeartbeat(service_id:&str) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
 
-		let spine_config = ProtocolConfig::new()
-			.WithMountainEndpoint(service_id.to_string());
+		let spine_config =
+			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
@@ -224,8 +224,8 @@ impl ServiceRegister {
 	pub async fn QueryService(service_id:&str) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
 
-		let spine_config = ProtocolConfig::new()
-			.WithMountainEndpoint(service_id.to_string());
+		let spine_config =
+			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 

@@ -122,8 +122,7 @@ impl LanguageNamespace {
 						let TransportClone = Arc::clone(Transport);
 
 						tokio::spawn(async move {
-							let _ =
-								TransportClone.SendNoResponse(&Bytes).await;
+							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						});
 					},
 

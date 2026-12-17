@@ -622,9 +622,7 @@ mod Test {
 		};
 
 		let result = bridge
-			.RegisterHostFunction("echo", signature, |args| {
-				Ok(args[0].clone())
-			})
+			.RegisterHostFunction("echo", signature, |args| Ok(args[0].clone()))
 			.await;
 
 		assert!(result.is_ok());

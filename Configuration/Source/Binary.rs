@@ -80,8 +80,7 @@ mod Test {
 
 	#[test]
 	fn test_binary_config_builder() {
-		let config =
-			BinaryConfig::default().WithVerbose(true).WithDebug(true);
+		let config = BinaryConfig::default().WithVerbose(true).WithDebug(true);
 
 		assert!(config.verbose);
 

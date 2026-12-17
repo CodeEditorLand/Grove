@@ -94,9 +94,9 @@ impl VSCodeAPI {
 	/// `SendNoResponse`.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
-			commands:Arc::new(CommandNamespace::NewWithTransport(
-				Arc::clone(&transport),
-			)),
+			commands:Arc::new(CommandNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
 
 			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
 

@@ -7,8 +7,8 @@
 //! ## What it refuses
 //!
 //! - A claim of knowledge: with no registry behind it, `all` returns an empty
-//!   list and `GetExtension` returns `None`, so the namespace never pretends
-//!   to know what is installed.
+//!   list and `GetExtension` returns `None`, so the namespace never pretends to
+//!   know what is installed.
 
 use crate::API::VSCode::Extension::Struct as Extension;
 

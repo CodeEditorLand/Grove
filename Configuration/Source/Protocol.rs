@@ -13,6 +13,7 @@
 //!   connection owns transport failures.
 
 pub mod SpineConnection {
+
 	//! # Protocol::SpineConnection: gRPC connection to Mountain
 	//!
 	//! ## What this is
@@ -63,7 +64,8 @@ pub mod SpineConnection {
 		/// Interval between heartbeats in seconds
 		pub interval_seconds:u64,
 
-		/// Maximum number of missed heartbeats before considering connection lost
+		/// Maximum number of missed heartbeats before considering connection
+		/// lost
 		pub max_missed:u32,
 
 		/// Whether heartbeat is enabled
@@ -179,7 +181,9 @@ pub mod SpineConnection {
 		}
 
 		/// Get the current connection state
-		pub async fn GetState(&self) -> ConnectionState { *self.state.read().await }
+		pub async fn GetState(&self) -> ConnectionState {
+			*self.state.read().await
+		}
 
 		/// Send a request to the Spine service
 		///
@@ -373,7 +377,10 @@ pub mod SpineConnection {
 
 			let connection = SpineConnectionImpl::new(config);
 
-			assert_eq!(connection.GetState().await, ConnectionState::Disconnected);
+			assert_eq!(
+				connection.GetState().await,
+				ConnectionState::Disconnected
+			);
 		}
 	}
 }
@@ -572,7 +579,10 @@ mod Test {
 
 		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint);
 
-		assert_eq!(config.connection_timeout_ms, DefaultConnectionTimeoutMilliseconds);
+		assert_eq!(
+			config.connection_timeout_ms,
+			DefaultConnectionTimeoutMilliseconds
+		);
 	}
 
 	#[test]

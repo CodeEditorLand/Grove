@@ -254,11 +254,7 @@ impl APIBridgeImpl {
 	}
 
 	/// Create an API context for an extension
-	pub async fn CreateContext(
-		&self,
-
-		extension_id:&str,
-	) -> Result<APIContext> {
+	pub async fn CreateContext(&self, extension_id:&str) -> Result<APIContext> {
 		let context_id = format!("{}-{}", extension_id, uuid::Uuid::new_v4());
 
 		let context = APIContext {

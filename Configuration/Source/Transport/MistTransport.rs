@@ -204,11 +204,7 @@ mod websocket {
 			Ok(serde_json::to_vec(&Result)?)
 		}
 
-		async fn SendNoResponse(
-			&self,
-
-			Data:&[u8],
-		) -> Result<(), Self::Error> {
+		async fn SendNoResponse(&self, Data:&[u8]) -> Result<(), Self::Error> {
 			let Message:serde_json::Value = serde_json::from_slice(Data)?;
 
 			let Method =

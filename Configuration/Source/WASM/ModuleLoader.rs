@@ -269,13 +269,15 @@ impl ModuleLoaderImpl {
 
 		let runtime = Arc::clone(&self.runtime);
 
-		let module = tokio::task::spawn_blocking(move || {
-			CompileBytes(&runtime, &bytes)
-		})
-		.await
-		.map_err(|error| {
-			anyhow::anyhow!("WASM compile task did not complete: {}", error)
-		})??;
+		let module =
+			tokio::task::spawn_blocking(move || CompileBytes(&runtime, &bytes))
+				.await
+				.map_err(|error| {
+					anyhow::anyhow!(
+						"WASM compile task did not complete: {}",
+						error
+					)
+				})??;
 
 		self.FinishLoad(wasm_bytes, module, source_type, None).await
 	}

@@ -37,6 +37,7 @@ pub const DefaultRequestTimeoutMilliseconds:u64 = 30000;
 /// Transport configuration.
 #[derive(Debug, Clone)]
 pub struct TransportConfig {
+
 	/// Connection timeout.
 	pub ConnectionTimeout:Duration,
 
@@ -57,6 +58,7 @@ pub struct TransportConfig {
 }
 
 impl Default for TransportConfig {
+
 	fn default() -> Self {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
@@ -156,7 +158,9 @@ pub async fn CreateWASMTransport(
 	Ok(Strategy::Transport::WASM(
 		WASMTransport::WASMTransportImpl::new(
 			EnableWASI,
+
 			MemoryLimitMegabytes,
+
 			MaxExecutionTimeMilliseconds,
 		)
 		.await?,
@@ -174,6 +178,7 @@ mod Test {
 
 		assert_eq!(
 			Configuration.ConnectionTimeout.as_millis(),
+
 			DefaultConnectionTimeoutMilliseconds as u128
 		);
 	}

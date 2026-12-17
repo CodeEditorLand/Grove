@@ -383,8 +383,8 @@ impl WASMRuntime {
 		// table is created or grown through the `ResourceLimiter`. These were
 		// literals no caller could change, which made a configured
 		// `max_instances = 4` silently mean 100.
-		let memory_size = usize::try_from(self.limits.MaxMemoryBytes())
-			.unwrap_or(usize::MAX);
+		let memory_size =
+			usize::try_from(self.limits.MaxMemoryBytes()).unwrap_or(usize::MAX);
 
 		let store_limits = StoreLimitsBuilder::new()
 			.memory_size(memory_size)
@@ -432,7 +432,8 @@ impl WASMRuntime {
 			u64::MAX
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
-			deadline_ms.saturating_add(EpochTickMilliseconds - 1) / EpochTickMilliseconds
+			deadline_ms.saturating_add(EpochTickMilliseconds - 1)
+				/ EpochTickMilliseconds
 		};
 
 		store.set_epoch_deadline(ticks);

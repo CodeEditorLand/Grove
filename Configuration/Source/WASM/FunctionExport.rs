@@ -208,11 +208,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Export all registered functions to a WASMtime linker
-	pub async fn ExportToLinker<T>(
-		&self,
-
-		linker:&mut Linker<T>,
-	) -> Result<()>
+	pub async fn ExportToLinker<T>(&self, linker:&mut Linker<T>) -> Result<()>
 	where
 		T: Send + 'static, {
 		let mut Count = 0usize;

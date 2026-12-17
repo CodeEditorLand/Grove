@@ -313,9 +313,7 @@ impl ConfigurationServiceImpl {
 	}
 
 	/// Get configuration paths
-	pub async fn GetConfigPaths(
-		&self,
-	) -> HashMap<ConfigurationScope, PathBuf> {
+	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
 		self.config_paths.range_cloned::<ConfigurationScope, _>(..).collect()
 	}
 }

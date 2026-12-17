@@ -580,8 +580,7 @@ impl MemoryManagerImpl {
 
 	/// Get memory usage percentage
 	pub fn UsagePercentage(&self) -> f64 {
-		(self.CurrentUsageBytes() as f64
-			/ self.limits.MaxMemoryBytes() as f64)
+		(self.CurrentUsageBytes() as f64 / self.limits.MaxMemoryBytes() as f64)
 			* 100.0
 	}
 
@@ -642,9 +641,7 @@ mod Test {
 
 		// Usage plus request exceeds the cap
 		assert!(
-			limits
-				.ValidateRequest(50 * 1024 * 1024, 60 * 1024 * 1024)
-				.is_err()
+			limits.ValidateRequest(50 * 1024 * 1024, 60 * 1024 * 1024).is_err()
 		);
 	}
 

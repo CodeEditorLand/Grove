@@ -23,10 +23,8 @@ fn test_host_config_default() {
 
 #[test]
 fn test_host_config_builder() {
-	let config = HostConfig::default()
-		.WithMaxExtensions(50)
-
-		.WithLazyActivation(false);
+	let config =
+		HostConfig::default().WithMaxExtensions(50).WithLazyActivation(false);
 
 	assert_eq!(config.max_extensions, 50);
 

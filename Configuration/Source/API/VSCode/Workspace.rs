@@ -84,10 +84,7 @@ impl Workspace {
 	) -> WorkspaceConfiguration {
 		match &self.transport {
 			Some(t) => {
-				WorkspaceConfiguration::NewWithTransport(
-					section,
-					Arc::clone(t),
-				)
+				WorkspaceConfiguration::NewWithTransport(section, Arc::clone(t))
 			},
 
 			None => WorkspaceConfiguration::new(section),
