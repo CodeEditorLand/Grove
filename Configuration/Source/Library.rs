@@ -6,7 +6,8 @@
 	unused_imports,
 	unused_variables,
 	unused_assignments,
-	unexpected_cfgs
+	unexpected_cfgs,
+	clippy::single_match
 )]
 #![warn(missing_docs)]
 #![deny(unsafe_code)]
