@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tests for `Grove::Assembly` (the Grove Element's `Materia::Assembly`
-//! declaration) via `Backplane::Element_Assembly_Test!`: `Assembly::Graph` must
+//! Tests for `Grove::Assembly` (the Grove Element's `Composite::Assembly`
+//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph` must
 //! fold and validate, and the declaration must pass `Check` with every material
 //! carrying an address.
 //!
@@ -23,4 +23,4 @@
 	clippy::single_match
 )]
 
-Backplane::Element_Assembly_Test!(Grove, "Grove");
+Connective::Element_Assembly_Test!(Grove, "Grove");

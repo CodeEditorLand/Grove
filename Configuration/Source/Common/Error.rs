@@ -205,7 +205,7 @@ pub enum GroveError {
 }
 
 // Get error code for categorization
-Backplane::Names! {
+Connective::Names! {
 	Enum: GroveError,
 
 	Get: error_code,

@@ -24,10 +24,10 @@ name = "Grove"
 path = "Configuration/Source/Main.rs"
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 bbtree = { workspace = true }
 Common = { workspace = true }
@@ -69,8 +69,8 @@ tracing-opentelemetry = { workspace = true, optional = true }
 Mist = { workspace = true, optional = true }
 
 [build-dependencies]
-Backplane = { workspace = true }
-FactoryMacro = { workspace = true }
+Connective = { workspace = true }
+Lexeme = { workspace = true }
 
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
 # `tonic-build` now only ships manual codegen + `CodeGenBuilder`; the
