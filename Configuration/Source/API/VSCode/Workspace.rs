@@ -53,7 +53,7 @@ impl Workspace {
 	///
 	/// Falls back to an empty vec on any transport or parse error.
 	pub async fn WorkspaceFoldersAsync(&self) -> Vec<WorkspaceFolder> {
-		G!(Let_Some(&self.transport, t, {
+		let t = G!(Let_Some(&self.transport, t, {
 			return Vec::new();
 		}));
 

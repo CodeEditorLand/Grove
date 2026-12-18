@@ -52,7 +52,7 @@ impl CommandNamespace {
 
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
-		G!(Let_Some(&self.transport, transport, {
+		let transport = G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
 				command_id

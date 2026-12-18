@@ -67,7 +67,7 @@ impl WorkspaceConfiguration {
 
 		key:String,
 	) -> Result<T, String> {
-		G!(Let_Some(&self.transport, t, {
+		let t = G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());
 		}));
 
@@ -95,7 +95,7 @@ impl WorkspaceConfiguration {
 
 		value:serde_json::Value,
 	) -> Result<(), String> {
-		G!(Let_Some(&self.transport, t, {
+		let t = G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());
 		}));
 
