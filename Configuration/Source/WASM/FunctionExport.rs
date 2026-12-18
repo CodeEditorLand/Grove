@@ -434,7 +434,7 @@ impl FunctionExportImpl {
 					match result {
 						Ok(response_bytes) => {
 							// Deserialize response
-							let result_val:serde_json::Value = M!(Take_Ok(
+							let result_val:serde_json::Value = G!(Take_Ok(
 								serde_json::from_slice(&response_bytes),
 								v,
 								_,
