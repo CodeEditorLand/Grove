@@ -160,12 +160,10 @@ impl ExtensionManagerImpl {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
 
 		// Validate path
-		if !path.exists() {
-			return Err(anyhow::anyhow!(
-				"Extension path does not exist: {:?}",
-				path
-			));
-		}
+		G!(Guard(
+			path.exists(),
+			anyhow::anyhow!("Extension path does not exist: {:?}", path)
+		));
 
 		// Parse manifest
 		let manifest = self.ParseManifest(path).await?;

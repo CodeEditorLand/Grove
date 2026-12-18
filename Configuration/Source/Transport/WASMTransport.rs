@@ -262,9 +262,10 @@ impl WASMTransportImpl {
 			args.len()
 		);
 
-		if !self.modules.contains_key(module_id) {
-			return Err(anyhow::anyhow!("Module not found: {}", module_id));
-		}
+		G!(Guard(
+			self.modules.contains_key(module_id),
+			anyhow::anyhow!("Module not found: {}", module_id)
+		));
 
 		// In a real implementation, this would call the actual WASM function
 		// For now, we return a mock response
@@ -312,9 +313,7 @@ impl TransportStrategy for WASMTransportImpl {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 		let start = std::time::Instant::now();
 
-		if !self.IsConnected() {
-			return Err(WASMTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 
 		dev_log!(
 			"transport",
@@ -373,9 +372,7 @@ impl TransportStrategy for WASMTransportImpl {
 	}
 
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.IsConnected() {
-			return Err(WASMTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 
 		dev_log!(
 			"transport",

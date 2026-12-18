@@ -291,12 +291,13 @@ impl ModuleLoaderImpl {
 			.await
 			.context(format!("Failed to fetch WASM module from: {}", url))?;
 
-		if !response.status().is_success() {
-			return Err(anyhow::anyhow!(
+		G!(Guard(
+			response.status().is_success(),
+			anyhow::anyhow!(
 				"Failed to fetch WASM module: HTTP {}",
 				response.status()
-			));
-		}
+			)
+		));
 
 		let wasm_bytes = response.bytes().await?;
 

@@ -138,9 +138,7 @@ impl TransportStrategy for Struct {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 		let Start = std::time::Instant::now();
 
-		if !self.IsConnected() {
-			return Err(GRPCTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), GRPCTransportError::NotConnected));
 
 		dev_log!("grpc", "Sending gRPC request ({} bytes)", request.len());
 
@@ -160,9 +158,7 @@ impl TransportStrategy for Struct {
 	}
 
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.IsConnected() {
-			return Err(GRPCTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), GRPCTransportError::NotConnected));
 
 		dev_log!("grpc", "Sending gRPC notification ({} bytes)", data.len());
 

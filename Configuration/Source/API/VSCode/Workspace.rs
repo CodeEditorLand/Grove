@@ -53,9 +53,9 @@ impl Workspace {
 	///
 	/// Falls back to an empty vec on any transport or parse error.
 	pub async fn WorkspaceFoldersAsync(&self) -> Vec<WorkspaceFolder> {
-		let Some(t) = &self.transport else {
+		G!(Let_Some(&self.transport, t, {
 			return Vec::new();
-		};
+		}));
 
 		let msg = serde_json::json!({"method":"workspaces:getFolders","parameters":{}});
 

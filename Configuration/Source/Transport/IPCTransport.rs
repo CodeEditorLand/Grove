@@ -190,9 +190,7 @@ impl TransportStrategy for IPCTransport {
 	}
 
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-		if !self.IsConnected() {
-			return Err(IPCTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), IPCTransportError::NotConnected));
 
 		dev_log!("transport", "Sending IPC request ({} bytes)", request.len());
 
@@ -208,9 +206,7 @@ impl TransportStrategy for IPCTransport {
 	}
 
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
-		if !self.IsConnected() {
-			return Err(IPCTransportError::NotConnected);
-		}
+		G!(Guard(self.IsConnected(), IPCTransportError::NotConnected));
 
 		dev_log!(
 			"transport",

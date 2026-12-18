@@ -67,9 +67,9 @@ impl WorkspaceConfiguration {
 
 		key:String,
 	) -> Result<T, String> {
-		let Some(t) = &self.transport else {
+		G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());
-		};
+		}));
 
 		let msg = serde_json::json!({
 			"method": "configuration:get",
@@ -95,9 +95,9 @@ impl WorkspaceConfiguration {
 
 		value:serde_json::Value,
 	) -> Result<(), String> {
-		let Some(t) = &self.transport else {
+		G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());
-		};
+		}));
 
 		let msg = serde_json::json!({
 			"method": "configuration:update",

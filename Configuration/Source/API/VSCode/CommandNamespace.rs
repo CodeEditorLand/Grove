@@ -52,12 +52,12 @@ impl CommandNamespace {
 
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
-		let Some(transport) = &self.transport else {
+		G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
 				command_id
 			));
-		};
+		}));
 
 		let payload = serde_json::to_vec(&serde_json::json!({
 			"method": "commands:execute",
