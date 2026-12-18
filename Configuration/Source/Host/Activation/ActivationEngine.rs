@@ -405,17 +405,16 @@ impl ActivationEngine {
 
 		_context:&ActivationContext::ActivationContext,
 	) -> Result<ActivationResult> {
-		let extension_info =
-			match self.extension_manager.GetExtension(extension_id).await {
-				Some(info) => info,
-
-				None => {
-					return Err(anyhow::anyhow!(
-						"Extension not found: {}",
-						extension_id
-					));
-				},
-			};
+		let extension_info = G!(Take_Some_Or(
+			self.extension_manager.GetExtension(extension_id).await,
+			info,
+			{
+				return Err(anyhow::anyhow!(
+					"Extension not found: {}",
+					extension_id
+				));
+			}
+		));
 
 		match extension_info.extension_type {
 			ExtensionType::WASM => {

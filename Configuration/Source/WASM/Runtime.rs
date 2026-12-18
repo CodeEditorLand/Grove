@@ -487,10 +487,10 @@ impl WASMRuntime {
 
 				u64::MAX
 			} else {
-				match self.config.max_execution_time_ms.checked_mul(1_000) {
-					Some(fuel) => fuel,
-
-					None => {
+				G!(Take_Some_Or(
+					self.config.max_execution_time_ms.checked_mul(1_000),
+					fuel,
+					{
 						dev_log!(
 							"wasm",
 							"warn: max_execution_time_ms {} overflows the \
@@ -499,8 +499,8 @@ impl WASMRuntime {
 						);
 
 						u64::MAX
-					},
-				}
+					}
+				))
 			};
 
 			store.set_fuel(fuel).map_err(|e| {

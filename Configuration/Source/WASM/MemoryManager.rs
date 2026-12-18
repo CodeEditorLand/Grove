@@ -118,17 +118,17 @@ impl MemoryLimits {
 		// Usage and request are both caller-supplied, so their sum can
 		// overflow. An overflowed sum would wrap to a small number and pass
 		// the ceiling check below, so refuse it instead.
-		let total = match current_usage.checked_add(requested_bytes) {
-			Some(total) => total,
-
-			None => {
+		let total = G!(Take_Some_Or(
+			current_usage.checked_add(requested_bytes),
+			total,
+			{
 				return Err(anyhow::anyhow!(
 					"Memory request overflows: {} + {} bytes",
 					current_usage,
 					requested_bytes
 				));
-			},
-		};
+			}
+		));
 
 		if total > self.MaxMemoryBytes() {
 			return Err(anyhow::anyhow!(
