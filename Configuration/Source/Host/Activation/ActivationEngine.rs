@@ -167,26 +167,26 @@ impl ActivationEngine {
 
 		// Perform activation (in real implementation, this would call the
 		// extension's activate function)
-		let activation_result =
-			match self.PerformActivation(extension_id, &context).await {
-				Ok(result) => result,
+		let activation_result = G!(Take_Ok(
+			self.PerformActivation(extension_id, &context).await,
+			result,
+			error,
+			{
+				// A failed activation is still an activation: it is
+				// recorded before the error is returned, so the history is
+				// not a list of successes only.
+				self.RecordActivation(
+					extension_id,
+					&extension_info.activation_events,
+					start.elapsed().as_millis() as u64,
+					false,
+					Some(format!("{:#}", error)),
+				)
+				.await;
 
-				Err(error) => {
-					// A failed activation is still an activation: it is
-					// recorded before the error is returned, so the history is
-					// not a list of successes only.
-					self.RecordActivation(
-						extension_id,
-						&extension_info.activation_events,
-						start.elapsed().as_millis() as u64,
-						false,
-						Some(format!("{:#}", error)),
-					)
-					.await;
-
-					return Err(error.context("Activation failed"));
-				},
-			};
+				return Err(error.context("Activation failed"));
+			}
+		));
 
 		let elapsed_ms = start.elapsed().as_millis() as u64;
 
