@@ -152,10 +152,8 @@ async fn main() -> Result<()> {
 
 	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP). No-op
 	// in release builds and when `Capture=false`.
-	Common::Telemetry::Initialize::Fn(
-		Common::Telemetry::Tier::Enum::Grove,
-	)
-	.await;
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Grove)
+		.await;
 
 	// Initialize logging
 	InitLogging(cli.verbose, &cli.log_format)?;
