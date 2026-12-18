@@ -441,8 +441,8 @@ impl FunctionExportImpl {
 								{
 									dev_log!(
 										"wasm",
-										"warn: error deserializing \
-										 response for function '{}'",
+										"warn: error deserializing response \
+										 for function '{}'",
 										func_name_for_logging
 									);
 
