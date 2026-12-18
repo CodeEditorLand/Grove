@@ -59,19 +59,17 @@ impl CommandNamespace {
 			));
 		}));
 
-		let payload = serde_json::to_vec(&serde_json::json!({
+		let payload = G!(serde_json::to_vec(&serde_json::json!({
 			"method": "commands:execute",
 			"parameters": [command_id, args],
 		}))
-		.map_err(|e| format!("serialise: {}", e))?;
+		|> Context("serialise"))?;
 
-		let response = transport
-			.send(&payload)
-			.await
-			.map_err(|e| format!("transport: {}", e))?;
+		let response = G!(transport.send(&payload).await
+			|> Context("transport"))?;
 
-		serde_json::from_slice::<T>(&response)
-			.map_err(|e| format!("deserialise: {}", e))
+		G!(serde_json::from_slice::<T>(&response)
+			|> Context("deserialise"))
 	}
 }
 

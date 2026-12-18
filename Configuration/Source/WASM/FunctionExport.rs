@@ -279,44 +279,24 @@ impl FunctionExportImpl {
 				.map(|arg| {
 					match arg {
 						wasmtime::Val::I32(i) => {
-							serde_json::to_vec(i)
+							G!(serde_json::to_vec(i)
 								.map(bytes::Bytes::from)
-								.map_err(|e| {
-									anyhow::anyhow!(
-										"Serialization error: {}",
-										e
-									)
-								})
+								|> Try_Anyhow("Serialization error: {}"))
 						},
 						wasmtime::Val::I64(i) => {
-							serde_json::to_vec(i)
+							G!(serde_json::to_vec(i)
 								.map(bytes::Bytes::from)
-								.map_err(|e| {
-									anyhow::anyhow!(
-										"Serialization error: {}",
-										e
-									)
-								})
+								|> Try_Anyhow("Serialization error: {}"))
 						},
 						wasmtime::Val::F32(f) => {
-							serde_json::to_vec(f)
+							G!(serde_json::to_vec(f)
 								.map(bytes::Bytes::from)
-								.map_err(|e| {
-									anyhow::anyhow!(
-										"Serialization error: {}",
-										e
-									)
-								})
+								|> Try_Anyhow("Serialization error: {}"))
 						},
 						wasmtime::Val::F64(f) => {
-							serde_json::to_vec(f)
+							G!(serde_json::to_vec(f)
 								.map(bytes::Bytes::from)
-								.map_err(|e| {
-									anyhow::anyhow!(
-										"Serialization error: {}",
-										e
-									)
-								})
+								|> Try_Anyhow("Serialization error: {}"))
 						},
 						_ => Err(anyhow::anyhow!("Unsupported argument type")),
 					}

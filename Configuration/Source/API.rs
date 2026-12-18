@@ -46,16 +46,16 @@ pub mod utils {
 	pub fn FromJSONValue<T:serde::de::DeserializeOwned>(
 		value:&serde_json::Value,
 	) -> Result<T, String> {
-		serde_json::from_value(value.clone())
-			.map_err(|e| format!("Failed to deserialize JSON value: {}", e))
+		G!(serde_json::from_value(value.clone())
+			|> Context("Failed to deserialize JSON value"))
 	}
 
 	/// Convert a value to a JSON Value
 	pub fn ToJSONValue<T:serde::Serialize>(
 		value:&T,
 	) -> Result<serde_json::Value, String> {
-		serde_json::to_value(value)
-			.map_err(|e| format!("Failed to serialize to JSON value: {}", e))
+		G!(serde_json::to_value(value)
+			|> Context("Failed to serialize to JSON value"))
 	}
 
 	/// Check if a JSON value is null
