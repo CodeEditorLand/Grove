@@ -434,20 +434,21 @@ impl FunctionExportImpl {
 					match result {
 						Ok(response_bytes) => {
 							// Deserialize response
-							let result_val:serde_json::Value =
-								match serde_json::from_slice(&response_bytes) {
-									Ok(v) => v,
-									Err(_) => {
-										dev_log!(
-											"wasm",
-											"warn: error deserializing \
-											 response for function '{}'",
-											func_name_for_logging
-										);
+							let result_val:serde_json::Value = M!(Take_Ok(
+								serde_json::from_slice(&response_bytes),
+								v,
+								_,
+								{
+									dev_log!(
+										"wasm",
+										"warn: error deserializing \
+										 response for function '{}'",
+										func_name_for_logging
+									);
 
-										return -1i32;
-									},
-								};
+									return -1i32;
+								}
+							));
 
 							// Extract result value
 							let ret_val = match result_val {
