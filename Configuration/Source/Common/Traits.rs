@@ -295,7 +295,6 @@ pub trait Retryable {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

@@ -24,7 +24,6 @@ pub const Version:&str = env!("CARGO_PKG_VERSION");
 
 /// Default configuration values.
 pub mod config {
-
 	/// Default timeout for operations in milliseconds.
 	pub const DefaultTimeoutMilliseconds:u64 = 30000;
 
@@ -46,7 +45,6 @@ pub mod config {
 
 /// Utility functions for common operations.
 pub mod utils {
-
 	use std::time::{SystemTime, UNIX_EPOCH};
 
 	/// Returns the current Unix timestamp in seconds.
@@ -91,7 +89,6 @@ pub mod utils {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

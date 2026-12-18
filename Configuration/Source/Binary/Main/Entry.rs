@@ -368,7 +368,6 @@ pub struct ExtensionInfo {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

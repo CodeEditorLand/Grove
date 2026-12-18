@@ -627,7 +627,6 @@ impl FunctionExportImpl {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

@@ -496,7 +496,6 @@ impl Default for APIBridgeImpl {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

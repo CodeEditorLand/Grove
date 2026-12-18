@@ -18,7 +18,6 @@ pub mod ServiceRegister;
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

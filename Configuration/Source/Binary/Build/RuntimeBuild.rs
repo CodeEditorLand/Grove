@@ -110,7 +110,6 @@ impl Default for RuntimeBuild {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

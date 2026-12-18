@@ -346,7 +346,6 @@ impl Service for ConfigurationServiceImpl {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

@@ -580,7 +580,6 @@ pub fn UnmarshalReturn(val:wasmtime::Val) -> Result<Bytes> {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

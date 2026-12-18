@@ -598,7 +598,6 @@ impl MemoryManagerImpl {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

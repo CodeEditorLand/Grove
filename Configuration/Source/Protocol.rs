@@ -13,7 +13,6 @@
 //!   connection owns transport failures.
 
 pub mod SpineConnection {
-
 	//! # Protocol::SpineConnection: gRPC connection to Mountain
 	//!
 	//! ## What this is
@@ -351,7 +350,6 @@ pub mod SpineConnection {
 
 	#[cfg(test)]
 	mod Test {
-
 		use super::*;
 
 		#[test]
@@ -570,7 +568,6 @@ pub enum ProtocolError {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

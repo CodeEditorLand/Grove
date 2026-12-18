@@ -420,7 +420,6 @@ async fn KeepRunning() {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

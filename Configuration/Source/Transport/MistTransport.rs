@@ -18,7 +18,6 @@ pub use websocket::MistTransport;
 
 #[cfg(feature = "websocket")]
 mod websocket {
-
 	use std::sync::Arc;
 
 	use async_trait::async_trait;

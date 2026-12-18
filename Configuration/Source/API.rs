@@ -42,7 +42,6 @@ pub fn IsAPIVersionSupported(version:&str) -> bool {
 
 /// Common VS Code API utilities
 pub mod utils {
-
 	/// Convert a JSON Value to a specific type
 	pub fn FromJSONValue<T:serde::de::DeserializeOwned>(
 		value:&serde_json::Value,
@@ -67,7 +66,6 @@ pub mod utils {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

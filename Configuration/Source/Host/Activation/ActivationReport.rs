@@ -20,7 +20,6 @@
 use crate::Host::Activation::Result::ActivationResult;
 
 pub mod Failure {
-
 	//! # ActivationReport::Struct: one extension that did not activate
 	//!
 	//! ## What this is

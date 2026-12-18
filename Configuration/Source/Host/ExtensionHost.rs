@@ -487,7 +487,6 @@ impl Drop for ExtensionHostImpl {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

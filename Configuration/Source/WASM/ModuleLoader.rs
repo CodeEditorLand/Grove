@@ -561,7 +561,6 @@ fn GenerateInstanceID() -> String {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[tokio::test]

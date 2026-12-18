@@ -66,7 +66,6 @@ impl Default for BinaryConfig {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

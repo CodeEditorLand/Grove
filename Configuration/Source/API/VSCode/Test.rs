@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	use crate::API::{
 		Types::Position,
 		VSCode::{
