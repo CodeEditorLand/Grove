@@ -39,6 +39,6 @@ impl TextDocumentItem {
 
 		text:String,
 	) -> Self {
-		Self { uri, language_id, version, text }
+		Self { language_id, text, uri, version }
 	}
 }

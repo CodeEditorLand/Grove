@@ -34,14 +34,14 @@ pub struct Position {
 
 impl Position {
 	/// Create a new position
-	pub fn new(line:u32, character:u32) -> Self { Self { line, character } }
+	pub fn new(line:u32, character:u32) -> Self { Self { character, line } }
 
 	/// Position at line 0, character 0
-	pub fn zero() -> Self { Self { line:0, character:0 } }
+	pub fn zero() -> Self { Self { character:0, line:0 } }
 
 	/// Create a position from a line and column (1-based to 0-based)
 	pub fn FromLineColumn(line:u32, column:u32) -> Self {
-		Self { line:line.saturating_sub(1), character:column.saturating_sub(1) }
+		Self { character:column.saturating_sub(1), line:line.saturating_sub(1) }
 	}
 }
 

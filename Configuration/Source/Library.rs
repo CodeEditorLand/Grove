@@ -84,9 +84,9 @@ impl Struct {
 	/// Creates a new `Struct` with the current build information.
 	pub fn new() -> Self {
 		Self {
-			version:Version,
-
 			build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string(),
+
+			version:Version,
 		}
 	}
 

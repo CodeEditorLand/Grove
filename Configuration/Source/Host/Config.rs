@@ -44,18 +44,18 @@ pub struct HostConfig {
 impl Default for HostConfig {
 	fn default() -> Self {
 		Self {
-			max_extensions:MaxConcurrentActivations,
-
-			lazy_activation:true,
-
-			hot_reload:false,
+			api_logging:false,
 
 			discovery_paths:vec![
 				"~/.vscode/extensions".to_string(),
 				"~/.grove/extensions".to_string(),
 			],
 
-			api_logging:false,
+			hot_reload:false,
+
+			lazy_activation:true,
+
+			max_extensions:MaxConcurrentActivations,
 		}
 	}
 }

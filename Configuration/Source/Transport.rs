@@ -63,17 +63,17 @@ impl Default for TransportConfig {
 				DefaultConnectionTimeoutMilliseconds,
 			),
 
+			KeepaliveEnabled:true,
+
+			KeepaliveInterval:Duration::from_secs(30),
+
+			MaximumRetries:3,
+
 			RequestTimeout:Duration::from_millis(
 				DefaultRequestTimeoutMilliseconds,
 			),
 
-			MaximumRetries:3,
-
 			RetryDelay:Duration::from_millis(1000),
-
-			KeepaliveEnabled:true,
-
-			KeepaliveInterval:Duration::from_secs(30),
 		}
 	}
 }

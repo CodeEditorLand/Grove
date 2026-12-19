@@ -26,21 +26,21 @@ pub struct TextEdit {
 impl TextEdit {
 	/// Create a new text edit
 	pub fn new(range:Range, new_text:String) -> Self {
-		Self { range, new_text }
+		Self { new_text, range }
 	}
 
 	/// Delete the text at the given range
 	pub fn delete(range:Range) -> Self {
-		Self { range, new_text:String::new() }
+		Self { new_text:String::new(), range }
 	}
 
 	/// Insert the given text at the given position
 	pub fn insert(position:Position, new_text:String) -> Self {
-		Self { range:Range::empty(position), new_text }
+		Self { new_text, range:Range::empty(position) }
 	}
 
 	/// Replace the text at the given range with the given text
 	pub fn replace(range:Range, new_text:String) -> Self {
-		Self { range, new_text }
+		Self { new_text, range }
 	}
 }

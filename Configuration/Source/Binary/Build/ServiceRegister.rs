@@ -104,24 +104,24 @@ impl ServiceRegister {
 
 		// Prepare registration information
 		let registration = ServiceRegistration {
-			name:service_name.to_string(),
-
-			service_type:ServiceType::ExtensionHost,
-
-			version:env!("CARGO_PKG_VERSION").to_string(),
-
-			endpoint:mountain_address.to_string(),
-
 			capabilities:vec![
 				"wasm-runtime".to_string(),
 				"native-rust".to_string(),
 				"cocoon-compatible".to_string(),
 			],
 
+			endpoint:mountain_address.to_string(),
+
 			metadata:serde_json::json!({
-				"host_type": "grove",
-				"features": ["wasm", "native", "ipc"]
+				"features": ["wasm", "native", "ipc"],
+				"host_type": "grove"
 			}),
+
+			name:service_name.to_string(),
+
+			service_type:ServiceType::ExtensionHost,
+
+			version:env!("CARGO_PKG_VERSION").to_string(),
 		};
 
 		dev_log!("grove", "Service registration: {:?}", registration);
@@ -129,11 +129,11 @@ impl ServiceRegister {
 		// Send registration request (placeholder - in real implementation, use
 		// gRPC)
 		let result = ServiceRegistrationResult {
-			success:true,
+			error:None,
 
 			service_id:Some(format!("grove-{}", uuid::Uuid::new_v4())),
 
-			error:None,
+			success:true,
 
 			timestamp:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
@@ -210,9 +210,9 @@ impl ServiceRegister {
 		dev_log!("grove", "Updated registration: {:?}", registration);
 
 		Ok(ServiceRegistrationResult {
-			success:true,
-			service_id:Some(service_id.to_string()),
 			error:None,
+			service_id:Some(service_id.to_string()),
+			success:true,
 			timestamp:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
@@ -242,12 +242,12 @@ impl ServiceRegister {
 
 		if response_bytes.is_empty() {
 			return Ok(ServiceRegistration {
+				capabilities:Vec::new(),
+				endpoint:String::new(),
+				metadata:serde_json::Value::Null,
 				name:service_id.to_string(),
 				service_type:ServiceType::ExtensionHost,
 				version:"unknown".to_string(),
-				endpoint:String::new(),
-				capabilities:Vec::new(),
-				metadata:serde_json::Value::Null,
 			});
 		}
 
@@ -348,17 +348,17 @@ mod Test {
 	#[tokio::test]
 	async fn test_service_registration_creation() {
 		let registration = ServiceRegistration {
+			capabilities:vec!["test-capability".to_string()],
+
+			endpoint:"127.0.0.1:50050".to_string(),
+
+			metadata:serde_json::Value::Null,
+
 			name:"test-service".to_string(),
 
 			service_type:ServiceType::ExtensionHost,
 
 			version:"1.0.0".to_string(),
-
-			endpoint:"127.0.0.1:50050".to_string(),
-
-			capabilities:vec!["test-capability".to_string()],
-
-			metadata:serde_json::Value::Null,
 		};
 
 		assert_eq!(registration.name, "test-service");

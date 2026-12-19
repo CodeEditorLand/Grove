@@ -58,15 +58,15 @@ pub struct WASMStats {
 impl Default for WASMStats {
 	fn default() -> Self {
 		Self {
-			modules_loaded:0,
-
 			active_instances:0,
 
-			total_memory_mb:0,
+			function_calls:0,
+
+			modules_loaded:0,
 
 			total_execution_time_ms:0,
 
-			function_calls:0,
+			total_memory_mb:0,
 		}
 	}
 }

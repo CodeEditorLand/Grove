@@ -35,13 +35,13 @@ impl BinaryConfig {
 	/// Create a new binary configuration
 	pub fn new() -> Self {
 		Self {
-			name:"grove".to_string(),
+			debug:cfg!(debug_assertions),
 
-			version:env!("CARGO_PKG_VERSION").to_string(),
+			name:"grove".to_string(),
 
 			verbose:false,
 
-			debug:cfg!(debug_assertions),
+			version:env!("CARGO_PKG_VERSION").to_string(),
 		}
 	}
 

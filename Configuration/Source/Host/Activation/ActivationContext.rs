@@ -40,17 +40,17 @@ pub struct ActivationContext {
 impl Default for ActivationContext {
 	fn default() -> Self {
 		Self {
-			workspace_path:None,
+			active_editor:false,
+
+			additional_data:serde_json::Value::Null,
 
 			current_file:None,
 
-			language_id:None,
-
-			active_editor:false,
-
 			environment:HashMap::new(),
 
-			additional_data:serde_json::Value::Null,
+			language_id:None,
+
+			workspace_path:None,
 		}
 	}
 }

@@ -111,9 +111,9 @@ impl LanguageNamespace {
 				let Notification = serde_json::json!({
 					"method": format!("register_{}", ProviderTypeOwned),
 					"parameters": {
+						"extension_id": "grove-extension",
 						"handle": Handle,
 						"language_selector": SelectorStr,
-						"extension_id": "grove-extension",
 					}
 				});
 

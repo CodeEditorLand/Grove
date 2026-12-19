@@ -77,15 +77,15 @@ impl VSCodeAPI {
 		Self {
 			commands:Arc::new(CommandNamespace::new()),
 
-			window:Arc::new(Window::new()),
-
-			workspace:Arc::new(Workspace::new()),
-
-			languages:Arc::new(LanguageNamespace::new()),
+			env:Arc::new(Environment::new()),
 
 			extensions:Arc::new(ExtensionNamespace::new()),
 
-			env:Arc::new(Environment::new()),
+			languages:Arc::new(LanguageNamespace::new()),
+
+			window:Arc::new(Window::new()),
+
+			workspace:Arc::new(Workspace::new()),
 		}
 	}
 
@@ -98,19 +98,19 @@ impl VSCodeAPI {
 				&transport,
 			))),
 
-			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
+			env:Arc::new(Environment::new()),
 
-			workspace:Arc::new(Workspace::NewWithTransport(Arc::clone(
-				&transport,
-			))),
+			extensions:Arc::new(ExtensionNamespace::new()),
 
 			languages:Arc::new(LanguageNamespace::NewWithTransport(
 				Arc::clone(&transport),
 			)),
 
-			extensions:Arc::new(ExtensionNamespace::new()),
+			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
 
-			env:Arc::new(Environment::new()),
+			workspace:Arc::new(Workspace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
 		}
 	}
 }

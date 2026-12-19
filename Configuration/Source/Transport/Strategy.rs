@@ -313,15 +313,15 @@ impl TransportMessage {
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {
-			message_type:message_type.into(),
-
 			message_id:uuid::Uuid::new_v4().to_string(),
 
-			timestamp:G!(Since(std::time::SystemTime::now())),
+			message_type:message_type.into(),
+
+			metadata:None,
 
 			payload,
 
-			metadata:None,
+			timestamp:G!(Since(std::time::SystemTime::now())),
 		}
 	}
 

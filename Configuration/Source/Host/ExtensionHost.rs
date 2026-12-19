@@ -181,13 +181,13 @@ impl ExtensionHostImpl {
 		dev_log!("grove", "Extension host created successfully");
 
 		Ok(Self {
-			config,
-			transport,
-			extension_manager,
 			activation_engine,
-			wasm_runtime,
 			active_extensions:Arc::new(RwLock::new(Vec::new())),
+			config,
+			extension_manager,
 			state:Arc::new(RwLock::new(HostState::Created)),
+			transport,
+			wasm_runtime,
 		})
 	}
 
@@ -322,8 +322,8 @@ impl ExtensionHostImpl {
 					);
 
 					report.failed.push(ActivationReport::Failure::Struct {
-						extension_id,
 						error:anyhow::anyhow!(reason),
+						extension_id,
 					});
 				},
 
@@ -336,8 +336,8 @@ impl ExtensionHostImpl {
 					);
 
 					report.failed.push(ActivationReport::Failure::Struct {
-						extension_id,
 						error,
+						extension_id,
 					});
 				},
 			}
@@ -389,17 +389,17 @@ impl ExtensionHostImpl {
 		let extension_stats = self.extension_manager.stats().await;
 
 		HostStats {
-			loaded_extensions,
-
 			active_extensions,
 
-			total_activations:extension_stats.total_activated as u64,
-
-			total_activation_time_ms:extension_stats.total_activation_time_ms,
-
-			api_calls:0, // Track through API bridge
+			api_calls:0,
 
 			errors:extension_stats.errors,
+
+			loaded_extensions,
+
+			total_activation_time_ms:extension_stats.total_activation_time_ms, /* Track through API bridge */
+
+			total_activations:extension_stats.total_activated as u64,
 
 			uptime_seconds:0, // Track from host start time
 		}

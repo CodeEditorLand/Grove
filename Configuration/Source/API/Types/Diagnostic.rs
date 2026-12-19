@@ -48,19 +48,19 @@ impl Diagnostic {
 	/// Create a new diagnostic
 	pub fn new(range:Range, message:String) -> Self {
 		Self {
-			range,
-
-			severity:None,
-
 			code:None,
-
-			source:None,
 
 			message,
 
-			tags:None,
+			range,
 
 			related_information:None,
+
+			severity:None,
+
+			source:None,
+
+			tags:None,
 		}
 	}
 }

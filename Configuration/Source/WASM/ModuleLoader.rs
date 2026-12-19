@@ -137,17 +137,17 @@ pub struct ModuleLoadOptions {
 impl Default for ModuleLoadOptions {
 	fn default() -> Self {
 		Self {
-			lazy_compilation:false,
-
-			enable_cache:true,
-
 			cache_dir:None,
 
 			custom_linker:false,
 
-			validate:true,
+			enable_cache:true,
+
+			lazy_compilation:false,
 
 			optimized:true,
+
+			validate:true,
 		}
 	}
 }
@@ -195,13 +195,13 @@ impl ModuleLoaderImpl {
 	/// Create a new module loader
 	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
 		Self {
-			runtime,
-
 			config,
 
 			linkers:Arc::new(RwLock::new(Vec::new())),
 
 			loaded_modules:Arc::new(RwLock::new(Vec::new())),
+
+			runtime,
 		}
 	}
 
@@ -333,10 +333,10 @@ impl ModuleLoaderImpl {
 		dev_log!("wasm", "WASM module instantiated: {}", instance_id);
 
 		Ok(WASMInstance {
-			instance,
-			store,
 			id:instance_id,
+			instance,
 			module:Arc::new(module.clone()),
+			store,
 		})
 	}
 
@@ -361,15 +361,9 @@ impl ModuleLoaderImpl {
 
 		// Create module wrapper
 		let wasm_module = WASMModule {
-			id:GenerateModuleID(&module_info.name),
-
-			name:module_info.name,
-
-			path,
-
-			source_type,
-
-			size:wasm_bytes.len(),
+			compiled_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)?
+				.as_secs(),
 
 			exported_functions:module_info.exports.functions,
 
@@ -377,13 +371,19 @@ impl ModuleLoaderImpl {
 
 			exported_tables:module_info.exports.tables,
 
+			hash:self.ComputeHash(wasm_bytes),
+
+			id:GenerateModuleID(&module_info.name),
+
 			imports:module_info.imports,
 
-			compiled_at:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)?
-				.as_secs(),
+			name:module_info.name,
 
-			hash:self.ComputeHash(wasm_bytes),
+			path,
+
+			size:wasm_bytes.len(),
+
+			source_type,
 		};
 
 		// Store the module
@@ -435,11 +435,11 @@ impl ModuleLoaderImpl {
 		let mut exports = Exports {
 			functions:Vec::new(),
 
+			globals:Vec::new(),
+
 			memories:Vec::new(),
 
 			tables:Vec::new(),
-
-			globals:Vec::new(),
 		};
 
 		let mut imports = Vec::new();
@@ -480,18 +480,18 @@ impl ModuleLoaderImpl {
 			};
 
 			imports.push(ImportDeclaration {
+				kind,
 				module:import.module().to_string(),
 				name:import.name().to_string(),
-				kind,
 			});
 		}
 
 		ModuleInfo {
-			name:None, // Would need to parse name section
-
-			exports,
+			exports, // Would need to parse name section
 
 			imports,
+
+			name:None,
 		}
 	}
 

@@ -64,10 +64,10 @@ impl IPCTransport {
 			let SocketPath = Self::DefaultSocketPath();
 
 			Ok(Self {
-				SocketPath:Some(SocketPath),
-				PipeName:None,
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				PipeName:None,
+				SocketPath:Some(SocketPath),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -75,10 +75,10 @@ impl IPCTransport {
 		#[cfg(windows)]
 		{
 			Ok(Self {
-				SocketPath:None,
-				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
+				SocketPath:None,
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -94,10 +94,10 @@ impl IPCTransport {
 		#[cfg(unix)]
 		{
 			Ok(Self {
-				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
-				PipeName:None,
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				PipeName:None,
+				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}

@@ -80,19 +80,19 @@ pub struct WASMConfig {
 impl Default for WASMConfig {
 	fn default() -> Self {
 		Self {
-			memory_limit_mb:DefaultMemoryLimitMB,
-
-			max_execution_time_ms:DefaultMaxExecutionTimeMilliseconds,
-
-			enable_wasi:true,
-
-			enable_debug:cfg!(debug_assertions),
+			allow_host_memory:false,
 
 			allow_threads:false,
 
-			allow_host_memory:false,
+			enable_debug:cfg!(debug_assertions),
 
 			enable_fuel_metering:true,
+
+			enable_wasi:true,
+
+			max_execution_time_ms:DefaultMaxExecutionTimeMilliseconds,
+
+			memory_limit_mb:DefaultMemoryLimitMB,
 		}
 	}
 }
@@ -107,11 +107,11 @@ impl WASMConfig {
 		enable_wasi:bool,
 	) -> Self {
 		Self {
-			memory_limit_mb,
+			enable_wasi,
 
 			max_execution_time_ms,
 
-			enable_wasi,
+			memory_limit_mb,
 			..Default::default()
 		}
 	}
@@ -233,10 +233,10 @@ impl WASMRuntime {
 	/// Use [`Self::NewWithLimits`] to set them explicitly.
 	pub async fn new(config:WASMConfig) -> Result<Self> {
 		let limits = MemoryLimits {
-			max_memory_mb:config.memory_limit_mb,
+			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
 
 			// Set 75% of max for initial allocation
-			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
+			max_memory_mb:config.memory_limit_mb,
 
 			..MemoryLimits::default()
 		};
@@ -350,12 +350,12 @@ impl WASMRuntime {
 		dev_log!("wasm", "WASM runtime created successfully");
 
 		Ok(Self {
-			engine,
 			config,
+			engine,
+			epoch_ticker_stop,
+			instances:Arc::new(RwLock::new(Vec::new())),
 			limits,
 			memory_manager,
-			instances:Arc::new(RwLock::new(Vec::new())),
-			epoch_ticker_stop,
 			ticker_keepalive,
 		})
 	}
@@ -734,9 +734,9 @@ mod Test {
 		MemoryLimits {
 			max_instances,
 
-			max_tables,
-
 			max_table_size,
+
+			max_tables,
 			..MemoryLimits::default()
 		}
 	}

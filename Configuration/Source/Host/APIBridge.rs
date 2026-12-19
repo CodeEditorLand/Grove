@@ -171,7 +171,7 @@ pub struct Selection {
 
 impl Default for Selection {
 	fn default() -> Self {
-		Self { start_line:0, start_character:0, end_line:0, end_character:0 }
+		Self { end_character:0, end_line:0, start_character:0, start_line:0 }
 	}
 }
 
@@ -181,9 +181,9 @@ impl APIBridgeImpl {
 		let bridge = Self {
 			api_methods:Arc::new(BBTreeMap::new()),
 
-			stats:Arc::new(RwLock::new(APIStats::default())),
-
 			contexts:Arc::new(BBTreeMap::new()),
+
+			stats:Arc::new(RwLock::new(APIStats::default())),
 		};
 
 		bridge.RegisterBuiltinMethods();
@@ -237,14 +237,14 @@ impl APIBridgeImpl {
 		let _ = self.api_methods.insert(
 			name.to_string(),
 			APIMethodInfo {
-				name:name.to_string(),
+				call_count:0,
 				description:description.to_string(),
+				handler,
+				is_async,
+				name:name.to_string(),
 				parameters,
 				returns,
-				is_async,
-				call_count:0,
 				total_time_us:0,
-				handler,
 			},
 		);
 
@@ -258,20 +258,20 @@ impl APIBridgeImpl {
 		let context_id = format!("{}-{}", extension_id, uuid::Uuid::new_v4());
 
 		let context = APIContext {
-			extension_id:extension_id.to_string(),
-
-			context_id:context_id.clone(),
-
-			workspace_folder:None,
-
 			active_editor:None,
 
-			selections:Vec::new(),
+			context_id:context_id.clone(),
 
 			created_at:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
+
+			extension_id:extension_id.to_string(),
+
+			selections:Vec::new(),
+
+			workspace_folder:None,
 		};
 
 		let _ = self.contexts.insert(context_id.clone(), context.clone());
@@ -351,13 +351,13 @@ impl APIBridgeImpl {
 
 		if !exists {
 			return Ok(APICallResponse {
-				success:false,
+				correlation_id:request.correlation_id,
 				data:None,
 				error:Some(format!(
 					"API method not found: {}",
 					request.api_method
 				)),
-				correlation_id:request.correlation_id,
+				success:false,
 			});
 		}
 
@@ -407,19 +407,19 @@ impl APIBridgeImpl {
 		match result {
 			Ok(data) => {
 				Ok(APICallResponse {
-					success:true,
+					correlation_id:request.correlation_id,
 					data:Some(data),
 					error:None,
-					correlation_id:request.correlation_id,
+					success:true,
 				})
 			},
 
 			Err(e) => {
 				Ok(APICallResponse {
-					success:false,
+					correlation_id:request.correlation_id,
 					data:None,
 					error:Some(e.to_string()),
-					correlation_id:request.correlation_id,
+					success:false,
 				})
 			},
 		}
@@ -462,14 +462,14 @@ impl APIBridgeImpl {
 
 		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
 			Methods.push(APIMethodInfo {
-				name:m.name.clone(),
+				call_count:m.call_count,
 				description:m.description.clone(),
+				handler:m.handler.clone(),
+				is_async:m.is_async,
+				name:m.name.clone(),
 				parameters:m.parameters.clone(),
 				returns:m.returns.clone(),
-				is_async:m.is_async,
-				call_count:m.call_count,
 				total_time_us:m.total_time_us,
-				handler:m.handler.clone(),
 			});
 
 			std::ops::ControlFlow::Continue(())
@@ -545,13 +545,13 @@ mod Test {
 	#[tokio::test]
 	async fn test_api_call_request() {
 		let request = APICallRequest {
-			extension_id:"test.ext".to_string(),
-
 			api_method:"test.method".to_string(),
 
 			arguments:vec![serde_json::json!("arg1")],
 
 			correlation_id:Some("test-id".to_string()),
+
+			extension_id:"test.ext".to_string(),
 		};
 
 		assert_eq!(request.extension_id, "test.ext");

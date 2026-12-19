@@ -88,19 +88,19 @@ impl ActivationEngine {
 		let activation_bound = config.ActivationConcurrency();
 
 		Self {
-			extension_manager,
-
-			module_loader,
-
-			config,
-
 			activation_bound,
+
+			activation_history:Arc::new(RwLock::new(Vec::new())),
 
 			activation_slots:Arc::new(Semaphore::new(activation_bound)),
 
+			config,
+
 			event_handlers:Arc::new(BBTreeMap::new()),
 
-			activation_history:Arc::new(RwLock::new(Vec::new())),
+			extension_manager,
+
+			module_loader,
 		}
 	}
 
@@ -143,11 +143,11 @@ impl ActivationEngine {
 			);
 
 			return Ok(ActivationResult {
+				contributes:Vec::new(),
+				error:None,
 				extension_id:extension_id.to_string(),
 				success:true,
 				time_ms:0,
-				error:None,
-				contributes:Vec::new(),
 			});
 		}
 
@@ -210,9 +210,9 @@ impl ActivationEngine {
 		let _ = self.event_handlers.insert(
 			extension_id.to_string(),
 			ActivationHandler::ActivationHandler {
-				extension_id:extension_id.to_string(),
-				events:activation_events,
 				activation_function:"activate".to_string(),
+				events:activation_events,
+				extension_id:extension_id.to_string(),
 				is_active:true,
 				last_activation:Some(activation_timestamp),
 			},
@@ -226,11 +226,11 @@ impl ActivationEngine {
 		);
 
 		Ok(ActivationResult {
+			contributes:extension_info.capabilities.clone(),
+			error:activation_result.error,
 			extension_id:extension_id.to_string(),
 			success:activation_result.success,
 			time_ms:elapsed_ms,
-			error:activation_result.error,
-			contributes:extension_info.capabilities.clone(),
 		})
 	}
 
@@ -252,20 +252,20 @@ impl ActivationEngine {
 		error:Option<String>,
 	) -> u64 {
 		let record = ActivationRecord::Struct {
-			extension_id:extension_id.to_string(),
+			duration_ms,
+
+			error,
 
 			events:events.to_vec(),
+
+			extension_id:extension_id.to_string(),
+
+			success,
 
 			timestamp:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
-
-			duration_ms,
-
-			success,
-
-			error,
 		};
 
 		let timestamp = record.timestamp;
@@ -351,11 +351,11 @@ impl ActivationEngine {
 					// The result list is the caller's only view of this
 					// event, so a failure is an entry, not a log line.
 					results.push(ActivationResult {
+						contributes:Vec::new(),
+						error:Some(format!("{:#}", error)),
 						extension_id:extension_id.clone(),
 						success:false,
 						time_ms:0,
-						error:Some(format!("{:#}", error)),
-						contributes:Vec::new(),
 					});
 				},
 			}
@@ -524,11 +524,11 @@ impl ActivationEngine {
 				}
 
 				Ok(ActivationResult {
+					contributes:Vec::new(),
+					error:None,
 					extension_id:extension_id.to_string(),
 					success:true,
 					time_ms:0,
-					error:None,
-					contributes:Vec::new(),
 				})
 			},
 
@@ -542,11 +542,11 @@ impl ActivationEngine {
 				);
 
 				Ok(ActivationResult {
+					contributes:Vec::new(),
+					error:None,
 					extension_id:extension_id.to_string(),
 					success:true,
 					time_ms:0,
-					error:None,
-					contributes:Vec::new(),
 				})
 			},
 		}

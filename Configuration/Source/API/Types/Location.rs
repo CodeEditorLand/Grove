@@ -25,5 +25,5 @@ pub struct Location {
 
 impl Location {
 	/// Create a new location
-	pub fn new(uri:String, range:Range) -> Self { Self { uri, range } }
+	pub fn new(uri:String, range:Range) -> Self { Self { range, uri } }
 }

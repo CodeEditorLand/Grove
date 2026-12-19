@@ -34,15 +34,15 @@ fn test_host_config_builder() {
 #[test]
 fn test_activation_result() {
 	let result = ActivationResult {
+		contributes:vec!["command.test".to_string()],
+
+		error:None,
+
 		extension_id:"test.ext".to_string(),
 
 		success:true,
 
 		time_ms:100,
-
-		error:None,
-
-		contributes:vec!["command.test".to_string()],
 	};
 
 	assert_eq!(result.extension_id, "test.ext");

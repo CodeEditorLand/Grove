@@ -40,11 +40,11 @@ impl LifecycleManager {
 	/// Create a new lifecycle manager
 	pub fn new() -> Self {
 		Self {
+			event_history:Arc::new(RwLock::new(Vec::new())),
+
 			handlers:Arc::new(BBTreeMap::new()),
 
 			states:Arc::new(BBTreeMap::new()),
-
-			event_history:Arc::new(RwLock::new(Vec::new())),
 		}
 	}
 
@@ -67,6 +67,12 @@ impl LifecycleManager {
 			extension_id.to_string(),
 			LifecycleHandlerInfo {
 				extension_id:extension_id.to_string(),
+				last_state_change:Some(
+					std::time::SystemTime::now()
+						.duration_since(std::time::UNIX_EPOCH)
+						.map(|d| d.as_secs())
+						.unwrap_or(0),
+				),
 				state:initial_state,
 				supported_events:vec![
 					LifecycleEvent::Initialize,
@@ -74,12 +80,6 @@ impl LifecycleManager {
 					LifecycleEvent::Stop,
 					LifecycleEvent::Dispose,
 				],
-				last_state_change:Some(
-					std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|d| d.as_secs())
-						.unwrap_or(0),
-				),
 			},
 		);
 
@@ -156,24 +156,24 @@ impl LifecycleManager {
 
 		// Record event
 		let record = LifecycleEventRecord {
-			extension_id:extension_id.to_string(),
+			duration_ms:elapsed_ms,
+
+			error:None,
 
 			event:event_clone,
 
-			previous_state:current_state,
+			extension_id:extension_id.to_string(),
 
 			new_state,
+
+			previous_state:current_state,
+
+			success:true,
 
 			timestamp:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
-
-			duration_ms:elapsed_ms,
-
-			success:true,
-
-			error:None,
 		};
 
 		self.event_history.write().await.push(record);

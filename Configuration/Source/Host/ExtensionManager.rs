@@ -145,13 +145,13 @@ impl ExtensionManagerImpl {
 	/// Create a new extension manager
 	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
 		Self {
-			wasm_runtime,
-
 			config,
 
 			extensions:Arc::new(BBTreeMap::new()),
 
 			stats:Arc::new(RwLock::new(ExtensionStats::default())),
+
+			wasm_runtime,
 		}
 	}
 
@@ -186,17 +186,17 @@ impl ExtensionManagerImpl {
 
 		// Create extension info
 		let extension_info = ExtensionInfo {
-			id:extension_id.clone(),
+			activated_at:None,
 
-			display_name:G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
+			activation_events:self.ExtractActivationEvents(&manifest),
+
+			capabilities:self.ExtractCapabilities(&manifest),
+
+			dependencies:self.ExtractDependencies(&manifest),
 
 			description:G!(manifest |> Key("description") |> Texted |> Or("") |> Genic),
 
-			version:G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic),
-
-			publisher:G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic),
-
-			path:path.clone(),
+			display_name:G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
 
 			entry_point:path.join(G!(Texted(
 				manifest,
@@ -204,21 +204,21 @@ impl ExtensionManagerImpl {
 				"dist/extension.js"
 			))),
 
-			activation_events:self.ExtractActivationEvents(&manifest),
-
 			extension_type,
 
-			state:ExtensionState::Loaded,
-
-			capabilities:self.ExtractCapabilities(&manifest),
-
-			dependencies:self.ExtractDependencies(&manifest),
-
-			manifest,
+			id:extension_id.clone(),
 
 			loaded_at:G!(Since(std::time::SystemTime::now())),
 
-			activated_at:None,
+			manifest,
+
+			path:path.clone(),
+
+			publisher:G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic),
+
+			state:ExtensionState::Loaded,
+
+			version:G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic),
 		};
 
 		// Register extension

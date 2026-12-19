@@ -25,11 +25,11 @@ pub struct Range {
 
 impl Range {
 	/// Create a new range
-	pub fn new(start:Position, end:Position) -> Self { Self { start, end } }
+	pub fn new(start:Position, end:Position) -> Self { Self { end, start } }
 
 	/// Create a range covering a single position
 	pub fn empty(position:Position) -> Self {
-		Self { start:position, end:position }
+		Self { end:position, start:position }
 	}
 
 	/// Check if the position is in this range

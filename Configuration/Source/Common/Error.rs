@@ -272,9 +272,9 @@ impl GroveError {
 		Self::ExtensionLoadFailed {
 			extension_id:extension_id.into(),
 
-			reason:reason.into(),
-
 			path:None,
+
+			reason:reason.into(),
 		}
 	}
 
@@ -293,7 +293,7 @@ impl GroveError {
 
 	/// Create WASM runtime error
 	pub fn CreateWASMRuntimeError(reason:impl Into<String>) -> Self {
-		Self::WASMRuntimeError { reason:reason.into(), module_id:None }
+		Self::WASMRuntimeError { module_id:None, reason:reason.into() }
 	}
 
 	/// Create transport error
@@ -303,9 +303,9 @@ impl GroveError {
 		reason:impl Into<String>,
 	) -> Self {
 		Self::TransportError {
-			transport_type:transport_type.into(),
-
 			reason:reason.into(),
+
+			transport_type:transport_type.into(),
 		}
 	}
 
@@ -327,9 +327,9 @@ impl GroveError {
 		Self::APIError {
 			api_method:api_method.into(),
 
-			reason:reason.into(),
-
 			error_code:None,
+
+			reason:reason.into(),
 		}
 	}
 
@@ -542,9 +542,9 @@ impl std::error::Error for GroveError {}
 impl From<std::io::Error> for GroveError {
 	fn from(err:std::io::Error) -> Self {
 		Self::IOError {
-			path:None,
-
 			operation:"unknown".to_string(),
+
+			path:None,
 
 			reason:err.to_string(),
 		}
@@ -556,17 +556,17 @@ impl From<serde_json::Error> for GroveError {
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
 			Self::IOError {
-				path:None,
-
 				operation:"serde_json".to_string(),
+
+				path:None,
 
 				reason:err.to_string(),
 			}
 		} else {
 			Self::DeserializationError {
-				type_name:"unknown".to_string(),
-
 				reason:err.to_string(),
+
+				type_name:"unknown".to_string(),
 			}
 		}
 	}
@@ -585,10 +585,10 @@ where
 	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T> {
 		self.map_err(|e| {
 			GroveError::InternalError {
-				reason:format!("{}: {}", context.into(), e),
 				backtrace:std::backtrace::Backtrace::capture()
 					.to_string()
 					.into(),
+				reason:format!("{}: {}", context.into(), e),
 			}
 		})
 	}

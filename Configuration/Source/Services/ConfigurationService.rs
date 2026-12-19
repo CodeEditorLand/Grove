@@ -87,11 +87,11 @@ impl ConfigurationServiceImpl {
 		}
 
 		Self {
-			name:"ConfigurationService".to_string(),
-
 			config:Arc::new(BBTreeMap::new()),
 
 			config_paths:Arc::new(config_paths),
+
+			name:"ConfigurationService".to_string(),
 
 			running:Arc::new(RwLock::new(false)),
 
@@ -134,7 +134,7 @@ impl ConfigurationServiceImpl {
 			.unwrap_or(0);
 
 		let config_value =
-			ConfigurationValue { value:value.clone(), scope, modified_at:now };
+			ConfigurationValue { modified_at:now, scope, value:value.clone() };
 
 		let _ = self.config.insert(key.clone(), config_value);
 
@@ -220,9 +220,9 @@ impl ConfigurationServiceImpl {
 					let _ = self.config.insert(
 						key,
 						ConfigurationValue {
-							value:val,
-							scope,
 							modified_at:now,
+							scope,
+							value:val,
 						},
 					);
 				}

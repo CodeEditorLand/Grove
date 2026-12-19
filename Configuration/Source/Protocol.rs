@@ -74,7 +74,7 @@ pub mod SpineConnection {
 	/// Heartbeat configuration for connection monitoring
 	impl Default for HeartbeatConfig {
 		fn default() -> Self {
-			Self { interval_seconds:30, max_missed:3, enabled:true }
+			Self { enabled:true, interval_seconds:30, max_missed:3 }
 		}
 	}
 
@@ -133,8 +133,6 @@ pub mod SpineConnection {
 			Self {
 				config:Arc::new(RwLock::new(config)),
 
-				state:Arc::new(RwLock::new(ConnectionState::Disconnected)),
-
 				#[cfg(feature = "grove_echo")]
 				echo_client:None,
 
@@ -143,6 +141,8 @@ pub mod SpineConnection {
 				last_heartbeat:Arc::new(RwLock::new(chrono::Utc::now())),
 
 				metrics:Arc::new(RwLock::new(ConnectionMetrics::default())),
+
+				state:Arc::new(RwLock::new(ConnectionState::Disconnected)),
 			}
 		}
 
@@ -289,19 +289,19 @@ pub mod SpineConnection {
 			let action = EchoAction {
 				action_id:uuid::Uuid::new_v4().to_string(),
 
+				action_type:"rpc".to_string(),
+
+				headers,
+
+				nested_actions:vec![],
+
+				payload,
+
 				source:"grove".to_string(),
 
 				target:"mountain".to_string(),
 
-				action_type:"rpc".to_string(),
-
-				payload,
-
-				headers,
-
 				timestamp:chrono::Utc::now().timestamp(),
-
-				nested_actions:vec![],
 			};
 
 			let response = self.SendEchoAction(action).await?;
@@ -325,19 +325,19 @@ pub mod SpineConnection {
 			let action = EchoAction {
 				action_id:uuid::Uuid::new_v4().to_string(),
 
+				action_type:"event".to_string(),
+
+				headers,
+
+				nested_actions:vec![],
+
+				payload,
+
 				source:"grove".to_string(),
 
 				target:"mountain".to_string(),
 
-				action_type:"event".to_string(),
-
-				payload,
-
-				headers,
-
 				timestamp:chrono::Utc::now().timestamp(),
-
-				nested_actions:vec![],
 			};
 
 			self.SendEchoAction(action).await?;
@@ -431,19 +431,19 @@ impl ProtocolConfig {
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {
-			version:SpineProtocolVersion.to_string(),
-
-			mountain_endpoint:DefaultMountainEndpoint.to_string(),
-
 			connection_timeout_ms:DefaultConnectionTimeoutMilliseconds,
+
+			enable_compression:false,
+
+			enable_tls:false,
 
 			heartbeat_interval_sec:DefaultHeartbeatIntervalSeconds,
 
 			message_buffer_size:DefaultMessageBufferSize,
 
-			enable_tls:false,
+			mountain_endpoint:DefaultMountainEndpoint.to_string(),
 
-			enable_compression:false,
+			version:SpineProtocolVersion.to_string(),
 		}
 	}
 

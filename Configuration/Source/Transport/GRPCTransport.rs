@@ -59,10 +59,10 @@ impl Struct {
 	/// Creates a new gRPC transport with the given address.
 	pub fn New(Address:&str) -> anyhow::Result<Self> {
 		Ok(Self {
-			Endpoint:Address.to_string(),
 			Channel:Arc::new(RwLock::new(None)),
 			Configuration:TransportConfig::default(),
 			Connected:Arc::new(AtomicBool::new(false)),
+			Endpoint:Address.to_string(),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -74,10 +74,10 @@ impl Struct {
 		Configuration:TransportConfig,
 	) -> anyhow::Result<Self> {
 		Ok(Self {
-			Endpoint:Address.to_string(),
 			Channel:Arc::new(RwLock::new(None)),
 			Configuration,
 			Connected:Arc::new(AtomicBool::new(false)),
+			Endpoint:Address.to_string(),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}

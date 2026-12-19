@@ -46,19 +46,19 @@ impl CompletionItem {
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
 		Self {
-			label,
-
-			kind:None,
-
 			detail:None,
 
 			documentation:None,
 
+			filter_text:None,
+
+			kind:None,
+
+			label,
+
 			preselect:None,
 
 			sort_text:None,
-
-			filter_text:None,
 		}
 	}
 }

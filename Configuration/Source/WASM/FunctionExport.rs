@@ -115,24 +115,24 @@ impl FunctionExportImpl {
 	/// Create a new function export manager
 	pub fn new(bridge:Arc<HostBridge>) -> Self {
 		Self {
-			registry:Arc::new(HostFunctionRegistry {
-				functions:Arc::new(BBTreeMap::new()),
-				bridge,
-			}),
-
 			config:ExportConfig::default(),
+
+			registry:Arc::new(HostFunctionRegistry {
+				bridge,
+				functions:Arc::new(BBTreeMap::new()),
+			}),
 		}
 	}
 
 	/// Create with custom configuration
 	pub fn WithConfig(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
 		Self {
-			registry:Arc::new(HostFunctionRegistry {
-				functions:Arc::new(BBTreeMap::new()),
-				bridge,
-			}),
-
 			config,
+
+			registry:Arc::new(HostFunctionRegistry {
+				bridge,
+				functions:Arc::new(BBTreeMap::new()),
+			}),
 		}
 	}
 
@@ -171,10 +171,10 @@ impl FunctionExportImpl {
 		let _ = self.registry.functions.insert(
 			name.to_string(),
 			RegisteredHostFunction {
-				name:name.to_string(),
-				signature,
 				callback:Some(callback),
+				name:name.to_string(),
 				registered_at,
+				signature,
 				stats:FunctionStats::default(),
 			},
 		);
@@ -626,13 +626,13 @@ mod Test {
 		let export = FunctionExportImpl::new(bridge);
 
 		let signature = FunctionSignature {
+			is_async:false,
+
 			name:"echo".to_string(),
 
 			param_types:vec![ParamType::I32],
 
 			return_type:Some(ReturnType::I32),
-
-			is_async:false,
 		};
 
 		let callback = |args:Vec<bytes::Bytes>| {
@@ -654,13 +654,13 @@ mod Test {
 		let export = FunctionExportImpl::new(bridge);
 
 		let signature = FunctionSignature {
+			is_async:false,
+
 			name:"test".to_string(),
 
 			param_types:vec![ParamType::I32],
 
 			return_type:Some(ReturnType::I32),
-
-			is_async:false,
 		};
 
 		let callback = |_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new());

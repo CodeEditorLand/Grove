@@ -75,7 +75,7 @@ impl DiagnosticCollection {
 	pub fn set(&self, uri:String, diagnostics:Vec<Diagnostic>) {
 		self.fire(
 			"diagnostics:set",
-			serde_json::json!({"uri": uri, "diagnostics": diagnostics}),
+			serde_json::json!({"diagnostics": diagnostics, "uri": uri}),
 		);
 	}
 

@@ -47,17 +47,17 @@ pub struct MemoryLimits {
 impl Default for MemoryLimits {
 	fn default() -> Self {
 		Self {
-			max_memory_mb:512,
-
 			initial_memory_mb:64,
 
-			max_table_size:1024,
+			max_instances:100,
 
 			max_memories:10,
 
-			max_tables:10,
+			max_memory_mb:512,
 
-			max_instances:100,
+			max_table_size:1024,
+
+			max_tables:10,
 		}
 	}
 }
@@ -72,11 +72,11 @@ impl MemoryLimits {
 		max_instances:usize,
 	) -> Self {
 		Self {
-			max_memory_mb,
-
 			initial_memory_mb,
 
 			max_instances,
+
+			max_memory_mb,
 			..Default::default()
 		}
 	}
@@ -193,10 +193,6 @@ pub struct MemoryStats {
 impl Default for MemoryStats {
 	fn default() -> Self {
 		Self {
-			total_allocated:0,
-
-			total_allocated_mb:0.0,
-
 			allocation_count:0,
 
 			deallocation_count:0,
@@ -204,6 +200,10 @@ impl Default for MemoryStats {
 			peak_memory_bytes:0,
 
 			peak_memory_mb:0.0,
+
+			total_allocated:0,
+
+			total_allocated_mb:0.0,
 		}
 	}
 }
@@ -252,13 +252,13 @@ impl MemoryManagerImpl {
 	/// Create a new memory manager with the given limits
 	pub fn new(limits:MemoryLimits) -> Self {
 		Self {
-			limits,
-
 			allocations:Vec::new(),
 
-			stats:Arc::new(MemoryStats::default()),
+			limits,
 
 			peak_usage:Arc::new(AtomicU64::new(0)),
+
+			stats:Arc::new(MemoryStats::default()),
 		}
 	}
 
@@ -322,22 +322,22 @@ impl MemoryManagerImpl {
 		}
 
 		let allocation = MemoryAllocation {
-			id:format!("initial-{}", uuid::Uuid::new_v4()),
-
-			instance_id:instance_id.to_string(),
-
-			memory_type:"initial".to_string(),
-
-			size_bytes:bytes,
-
-			max_size_bytes:self.limits.MaxMemoryBytes().saturating_sub(bytes),
-
 			allocated_at:std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
 
+			id:format!("initial-{}", uuid::Uuid::new_v4()),
+
+			instance_id:instance_id.to_string(),
+
 			is_shared:false,
+
+			max_size_bytes:self.limits.MaxMemoryBytes().saturating_sub(bytes),
+
+			memory_type:"initial".to_string(),
+
+			size_bytes:bytes,
 		};
 
 		self.allocations.push(allocation);
@@ -396,13 +396,15 @@ impl MemoryManagerImpl {
 
 		// Create allocation record
 		let allocation = MemoryAllocation {
+			allocated_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)?
+				.as_secs(),
+
 			id:format!("alloc-{}", uuid::Uuid::new_v4()),
 
 			instance_id:instance_id.to_string(),
 
-			memory_type:memory_type.to_string(),
-
-			size_bytes:requested_bytes,
+			is_shared:false,
 
 			// `ValidateRequest` guarantees the sum fits, but `current_usage`
 			// can already exceed the ceiling through the configured initial
@@ -412,11 +414,9 @@ impl MemoryManagerImpl {
 				.MaxMemoryBytes()
 				.saturating_sub(current_usage),
 
-			allocated_at:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)?
-				.as_secs(),
+			memory_type:memory_type.to_string(),
 
-			is_shared:false,
+			size_bytes:requested_bytes,
 		};
 
 		self.allocations.push(allocation);

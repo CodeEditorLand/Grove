@@ -129,7 +129,7 @@ impl FunctionCallStats {
 
 impl Default for FunctionCallStats {
 	fn default() -> Self {
-		Self { call_count:0, total_time_us:0, last_call_at:None, error_count:0 }
+		Self { call_count:0, error_count:0, last_call_at:None, total_time_us:0 }
 	}
 }
 
@@ -188,14 +188,14 @@ impl WASMTransportImpl {
 		let bridge = Arc::new(HostBridgeImpl::new());
 
 		Ok(Self {
-			runtime,
-			memory_manager,
 			bridge,
-			modules:Arc::new(BBTreeMap::new()),
 			config:transport_config,
-			connected:Arc::new(AtomicBool::new(true)), /* WASM transport is
-			                                            * always "connected"
-			                                            * locally */
+			connected:Arc::new(AtomicBool::new(true)),
+			memory_manager,
+			modules:Arc::new(BBTreeMap::new()),
+			runtime, /* WASM transport is
+			          * always "connected"
+			          * locally */
 			stats:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -229,16 +229,16 @@ impl WASMTransportImpl {
 		});
 
 		WASMStats {
+			active_instances:ModuleCount,
+
+			function_calls:self.stats.read().await.messages_sent, /* In real implementation, track
+			                                                       * instances */
+
 			modules_loaded:ModuleCount,
-
-			active_instances:ModuleCount, /* In real implementation, track
-			                               * instances */
-
-			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
 
 			total_execution_time_ms:0, // Track from actual calls
 
-			function_calls:self.stats.read().await.messages_sent,
+			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
 		}
 	}
 

@@ -73,7 +73,7 @@ impl WorkspaceConfiguration {
 
 		let msg = serde_json::json!({
 			"method": "configuration:get",
-			"parameters": { "section": self.section, "key": key }
+			"parameters": { "key": key, "section": self.section }
 		});
 
 		let bytes = G!(serde_json::to_vec(&msg) |> Text)?;
@@ -101,7 +101,7 @@ impl WorkspaceConfiguration {
 
 		let msg = serde_json::json!({
 			"method": "configuration:update",
-			"parameters": { "section": self.section, "key": key, "value": value }
+			"parameters": { "key": key, "section": self.section, "value": value }
 		});
 
 		let bytes = G!(serde_json::to_vec(&msg) |> Text)?;

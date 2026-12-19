@@ -254,15 +254,15 @@ impl HostBridgeImpl {
 		drop(host_to_wasm_rx);
 
 		Self {
-			host_functions:Arc::new(BBTreeMap::new()),
+			async_callbacks:Arc::new(BBTreeMap::new()),
 
-			wasm_to_host_rx,
+			host_functions:Arc::new(BBTreeMap::new()),
 
 			host_to_wasm_tx,
 
-			async_callbacks:Arc::new(BBTreeMap::new()),
-
 			next_callback_token:Arc::new(std::sync::atomic::AtomicU64::new(0)),
+
+			wasm_to_host_rx,
 		}
 	}
 
@@ -289,10 +289,10 @@ impl HostBridgeImpl {
 		let _ = self.host_functions.insert(
 			name.to_string(),
 			HostFunction {
+				async_callback:None,
+				callback:Some(callback),
 				name:name.to_string(),
 				signature,
-				callback:Some(callback),
-				async_callback:None,
 			},
 		);
 
@@ -316,10 +316,10 @@ impl HostBridgeImpl {
 		let _ = self.host_functions.insert(
 			name.to_string(),
 			HostFunction {
+				async_callback:Some(callback),
+				callback:None,
 				name:name.to_string(),
 				signature,
-				callback:None,
-				async_callback:Some(callback),
 			},
 		);
 
@@ -433,9 +433,9 @@ impl HostBridgeImpl {
 
 		// Create callback with Arc-wrapped sender
 		let callback = AsyncCallback {
-			sender:Arc::new(tokio::sync::Mutex::new(Some(tx))),
-
 			message_id:message_id.clone(),
+
+			sender:Arc::new(tokio::sync::Mutex::new(Some(tx))),
 		};
 
 		let _ = self.async_callbacks.insert(token, callback.clone());
@@ -585,13 +585,13 @@ mod Test {
 	#[test]
 	fn test_function_signature_creation() {
 		let signature = FunctionSignature {
+			is_async:false,
+
 			name:"test_func".to_string(),
 
 			param_types:vec![ParamType::I32, ParamType::Ptr],
 
 			return_type:Some(ReturnType::I32),
-
-			is_async:false,
 		};
 
 		assert_eq!(signature.name, "test_func");
@@ -611,13 +611,13 @@ mod Test {
 		let bridge = HostBridgeImpl::new();
 
 		let signature = FunctionSignature {
+			is_async:false,
+
 			name:"echo".to_string(),
 
 			param_types:vec![ParamType::I32],
 
 			return_type:Some(ReturnType::I32),
-
-			is_async:false,
 		};
 
 		let result = bridge

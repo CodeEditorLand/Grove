@@ -195,8 +195,8 @@ impl Entry {
 		// Check if path exists
 		if !path.exists() {
 			return Ok(ValidationResult {
-				is_valid:false,
 				errors:vec![format!("Path does not exist: {:?}", path)],
+				is_valid:false,
 			});
 		}
 
@@ -235,7 +235,7 @@ impl Entry {
 			}
 		}
 
-		Ok(ValidationResult { is_valid, errors })
+		Ok(ValidationResult { errors, is_valid })
 	}
 
 	/// Build a WASM module
@@ -254,7 +254,7 @@ impl Entry {
 
 		// For now, return a placeholder result
 		// In production, this would invoke rustc/cargo with wasm32-wasi target
-		Ok(BuildResult { success:true, output_path:output, compile_time_ms:0 })
+		Ok(BuildResult { compile_time_ms:0, output_path:output, success:true })
 	}
 
 	/// List loaded extensions
@@ -404,11 +404,11 @@ mod Test {
 	#[test]
 	fn test_build_result() {
 		let result = BuildResult {
-			success:true,
+			compile_time_ms:1000,
 
 			output_path:PathBuf::from("/test/output.wasm"),
 
-			compile_time_ms:1000,
+			success:true,
 		};
 
 		assert!(result.success());

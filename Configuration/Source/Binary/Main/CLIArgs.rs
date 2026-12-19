@@ -47,23 +47,23 @@ pub struct CLIArgs {
 impl Default for CLIArgs {
 	fn default() -> Self {
 		Self {
-			mode:"standalone".to_string(),
-
 			extension:None,
-
-			transport:"wasm".to_string(),
 
 			grpc_address:"127.0.0.1:50051".to_string(),
 
-			mountain_address:"127.0.0.1:50050".to_string(),
-
-			wasi:true,
+			max_execution_time_ms:30000,
 
 			memory_limit_mb:512,
 
-			max_execution_time_ms:30000,
+			mode:"standalone".to_string(),
+
+			mountain_address:"127.0.0.1:50050".to_string(),
+
+			transport:"wasm".to_string(),
 
 			verbose:false,
+
+			wasi:true,
 		}
 	}
 }
