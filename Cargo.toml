@@ -28,6 +28,7 @@ Lexeme = { workspace = true }
 
 Connective = { workspace = true }
 Composite = { workspace = true }
+Console = { workspace = true }
 
 bbtree = { workspace = true }
 Common = { workspace = true }
