@@ -185,8 +185,11 @@ impl ExtensionManagerImpl {
 		let extension_type = self.DetermineExtensionType(path, &manifest)?;
 
 		// Read the manifest fields before it moves into the info record.
-		let publisher = G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic);
-		let version = G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic);
+		let publisher =
+			G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic);
+
+		let version =
+			G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic);
 
 		// Create extension info
 		let extension_info = ExtensionInfo {
