@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: serializable data struct; `LifecycleManager`
-//!   writes records with `success: true` and `error: None`.
+//! - Nothing at this level: serializable data struct; `LifecycleManager` writes
+//!   records with `success: true` and `error: None`.
 
 use serde::{Deserialize, Serialize};
 

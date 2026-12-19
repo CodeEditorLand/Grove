@@ -9,8 +9,8 @@
 //!   loads and activates an extension or keeps running as a daemon.
 //! - `Validate` and `Build` return an error when the result reports failure;
 //!   `List` prints loaded extensions.
-//! - Refuses invalid CLI input when clap rejects the arguments (mechanism:
-//!   clap exits with usage); startup and transport failures propagate as
+//! - Refuses invalid CLI input when clap rejects the arguments (mechanism: clap
+//!   exits with usage); startup and transport failures propagate as
 //!   `anyhow::Result` errors.
 //!
 //! ## Limits

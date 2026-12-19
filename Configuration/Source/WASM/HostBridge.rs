@@ -9,16 +9,15 @@
 //!   and signature; inserting a duplicate name overwrites the entry (the sync
 //!   registration logs a warning).
 //! - `CallHostFunction(function_name, args) -> BridgeResult<Bytes>`: calls the
-//!   sync callback or awaits the async callback; refuses an unknown name or
-//!   an entry with no callback (`FunctionNotFound`), and maps a callback
-//!   error to `HostFunctionError` (mechanism: `Result`).
+//!   sync callback or awaits the async callback; refuses an unknown name or an
+//!   entry with no callback (`FunctionNotFound`), and maps a callback error to
+//!   `HostFunctionError` (mechanism: `Result`).
 //! - `SendToWASM` refuses a closed channel (`BridgeClosed`); `GetCallback`
-//!   removes and returns the callback for a token; `clear` drops all
-//!   functions and async callbacks.
+//!   removes and returns the callback for a token; `clear` drops all functions
+//!   and async callbacks.
 //! - `SerializeToBytes`, `DeserializeFromBytes`, `MarshalArgs` and
-//!   `UnmarshalReturn` convert between JSON, `Bytes` and `wasmtime::Val`;
-//!   they refuse invalid JSON or unsupported value types (mechanism:
-//!   `Result`).
+//!   `UnmarshalReturn` convert between JSON, `Bytes` and `wasmtime::Val`; they
+//!   refuse invalid JSON or unsupported value types (mechanism: `Result`).
 //!
 //! ## Limits
 //!

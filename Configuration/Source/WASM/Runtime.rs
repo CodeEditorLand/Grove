@@ -4,8 +4,8 @@
 //!
 //! - `WASMConfig`: memory limit, max execution time, WASI, debug, threads,
 //!   host-memory and fuel flags; `Default` uses `DefaultMemoryLimitMB`,
-//!   `DefaultMaxExecutionTimeMilliseconds`, WASI on, fuel on, threads and
-//!   host memory off, debug from `cfg!(debug_assertions)`.
+//!   `DefaultMaxExecutionTimeMilliseconds`, WASI on, fuel on, threads and host
+//!   memory off, debug from `cfg!(debug_assertions)`.
 //! - `WASMRuntime::new(config) -> Result<Self>`: derives limits (initial 75% of
 //!   `memory_limit_mb`, other fields from `MemoryLimits::default`) and
 //!   delegates to `NewWithLimits`; `NewWithLimits(config, limits) ->
@@ -30,11 +30,11 @@
 //!
 //! ## Limits
 //!
-//! - `async_support` only toggles `allow_shadowing`; the linker always uses
-//!   the synchronous WASI imports.
+//! - `async_support` only toggles `allow_shadowing`; the linker always uses the
+//!   synchronous WASI imports.
 //! - `ValidateModule` discards the validation error and returns `Ok(false)`.
-//! - `shutdown` does not drop the engine, clear the memory manager or wait
-//!   for the ticker task; it only signals the ticker and empties the instance
+//! - `shutdown` does not drop the engine, clear the memory manager or wait for
+//!   the ticker task; it only signals the ticker and empties the instance
 //!   registry.
 //! - `EpochTickMilliseconds` bounds epoch granularity to 100 ms.
 

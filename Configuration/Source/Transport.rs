@@ -8,8 +8,8 @@
 //!   `DefaultRequestTimeoutMilliseconds: u64 = 30000`: the default connect and
 //!   request timeouts.
 //! - `TransportConfig`: timeout, retry and keepalive settings; `Default`
-//!   installs the two timeout constants, 3 retries, a 1 s retry delay and a
-//!   30 s keepalive, and each `With*` method sets one field and returns `self`.
+//!   installs the two timeout constants, 3 retries, a 1 s retry delay and a 30
+//!   s keepalive, and each `With*` method sets one field and returns `self`.
 //! - `CreateDefaultTransport() -> Strategy::Transport`: the default gRPC
 //!   transport.
 //! - `CreateGRPCTransport(Address: &str) -> Result<Strategy::Transport>`:
@@ -19,10 +19,10 @@
 //! - `CreateWebSocketTransport(Address: &str) -> Result<Strategy::Transport>`
 //!   (feature `websocket`): builds an unconnected Mist transport.
 //! - `CreateWASMTransport(EnableWASI: bool, MemoryLimitMegabytes: u64,
-//!   MaxExecutionTimeMilliseconds: u64) -> Result<Strategy::Transport>`:
-//!   async; builds a WASM transport on the ambient reactor.
-//! - Refuses a transport construction the child constructor rejects
-//!   (mechanism: `Result`).
+//!   MaxExecutionTimeMilliseconds: u64) -> Result<Strategy::Transport>`: async;
+//!   builds a WASM transport on the ambient reactor.
+//! - Refuses a transport construction the child constructor rejects (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!

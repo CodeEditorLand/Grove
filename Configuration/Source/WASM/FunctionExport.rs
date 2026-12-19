@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `HostFunctionRegistry` and `FunctionExportImpl`: register host functions
-//!   by name with a `FunctionSignature` and a `HostFunctionCallback`, keep
-//!   them in a `BBTreeMap`, and track `FunctionStats` per entry.
+//!   by name with a `FunctionSignature` and a `HostFunctionCallback`, keep them
+//!   in a `BBTreeMap`, and track `FunctionStats` per entry.
 //! - `FunctionExportImpl::RegisterFunction(name, signature, callback) ->
 //!   Result<()>`: refuses once `max_functions` functions are registered
 //!   (mechanism: `Result`).
@@ -22,8 +22,8 @@
 //! - Every exported function is wrapped as `i32 -> i32` regardless of its
 //!   `FunctionSignature`; `WasmtimeSignatureFromSignature` is an unused
 //!   placeholder returning an empty `FuncType`.
-//! - The registered wrapper does not update `FunctionStats`; they stay at
-//!   their defaults.
+//! - The registered wrapper does not update `FunctionStats`; they stay at their
+//!   defaults.
 //! - `ExportConfig::auto_export` and `enable_stats` are carried but not
 //!   consulted; only `max_functions` and `name_prefix` are applied.
 //! - The `HostFunctionRegistry::bridge` handle is stored but never used.

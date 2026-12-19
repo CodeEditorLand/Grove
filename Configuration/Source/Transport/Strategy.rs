@@ -13,12 +13,12 @@
 //!   `IsConnected` delegate to the wrapped transport, and the `As*` accessors
 //!   return the matching variant or `None`. `Default` builds a gRPC transport
 //!   at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`).
-//! - `TransportMessage`: `new` assigns a UUID and Unix timestamp, `ToBytes`
-//!   and `FromBytes` serialize through JSON; `TransportStats` records sent,
+//! - `TransportMessage`: `new` assigns a UUID and Unix timestamp, `ToBytes` and
+//!   `FromBytes` serialize through JSON; `TransportStats` records sent,
 //!   received and error counts and the running average latency.
-//! - Refuses an unknown transport name in `TransportType::from_str`
-//!   (mechanism: `Result`), and every delegated call returns `anyhow::Result`
-//!   with the variant's error context (mechanism: `Try_Anyhow`).
+//! - Refuses an unknown transport name in `TransportType::from_str` (mechanism:
+//!   `Result`), and every delegated call returns `anyhow::Result` with the
+//!   variant's error context (mechanism: `Try_Anyhow`).
 //!
 //! ## Limits
 //!

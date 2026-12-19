@@ -3,23 +3,21 @@
 //! ## Contract
 //!
 //! - `MemoryLimits`: `max_memory_mb`, `initial_memory_mb`, `max_table_size`,
-//!   `max_memories`, `max_tables` and `max_instances`; `Default` is 512 MB
-//!   max, 64 MB initial, table size 1024, 10 memories, 10 tables and 100
-//!   instances; `new(max_memory_mb, initial_memory_mb, max_instances)` sets
-//!   those three and keeps the other defaults.
-//! - `MemoryLimits::validate() -> Result<()>`: refuses
-//!   `initial_memory_mb > max_memory_mb` (mechanism: `Result`);
-//!   `ValidateRequest(requested_bytes, current_usage) -> Result<()>`: refuses
-//!   a sum that overflows `u64` or exceeds `MaxMemoryBytes` (mechanism:
-//!   `Result`).
+//!   `max_memories`, `max_tables` and `max_instances`; `Default` is 512 MB max,
+//!   64 MB initial, table size 1024, 10 memories, 10 tables and 100 instances;
+//!   `new(max_memory_mb, initial_memory_mb, max_instances)` sets those three
+//!   and keeps the other defaults.
+//! - `MemoryLimits::validate() -> Result<()>`: refuses `initial_memory_mb >
+//!   max_memory_mb` (mechanism: `Result`); `ValidateRequest(requested_bytes,
+//!   current_usage) -> Result<()>`: refuses a sum that overflows `u64` or
+//!   exceeds `MaxMemoryBytes` (mechanism: `Result`).
 //! - `MemoryManagerImpl`: tracks allocations in a `Vec` and statistics in an
-//!   `Arc<MemoryStats>`; `AllocateMemory` refuses a failed `ValidateRequest`
-//!   or `allocations.len() >= max_memories` (mechanism: `Result`);
-//!   `GrowMemory` refuses a missing allocation or failed validation
-//!   (mechanism: `Result`); `DeallocateMemory` returns `Ok(false)` when no
-//!   allocation matches.
-//! - `CanAllocate(requested_bytes)` returns `false` on overflow or when the
-//!   sum exceeds the ceiling; `ReserveInitialMemory(instance_id)` books the
+//!   `Arc<MemoryStats>`; `AllocateMemory` refuses a failed `ValidateRequest` or
+//!   `allocations.len() >= max_memories` (mechanism: `Result`); `GrowMemory`
+//!   refuses a missing allocation or failed validation (mechanism: `Result`);
+//!   `DeallocateMemory` returns `Ok(false)` when no allocation matches.
+//! - `CanAllocate(requested_bytes)` returns `false` on overflow or when the sum
+//!   exceeds the ceiling; `ReserveInitialMemory(instance_id)` books the
 //!   configured initial grant without the ceiling check; `reset` clears
 //!   allocations, stats and peak usage.
 //!
@@ -28,8 +26,8 @@
 //! - Bookkeeping only: it does not allocate or constrain Wasmtime linear
 //!   memory; `MemoryLimits::validate` is not called by
 //!   `MemoryManagerImpl::new`.
-//! - `DeallocateAllForInstance` and `GrowMemory` do not update `MemoryStats`
-//!   or peak usage.
+//! - `DeallocateAllForInstance` and `GrowMemory` do not update `MemoryStats` or
+//!   peak usage.
 //! - `AllocateMemory` enforces `max_memories` by counting every allocation
 //!   record, including the initial reservation.
 

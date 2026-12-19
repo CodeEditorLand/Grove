@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own the
-//!   service trait and configuration service.
+//! - Nothing at this level: declaration file; the child modules own the service
+//!   trait and configuration service.
 
 pub mod ConfigurationService;
 

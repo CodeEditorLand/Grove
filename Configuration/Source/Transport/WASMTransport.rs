@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `WASMTransportImpl::new(enable_wasi, memory_limit_mb,
-//!   max_execution_time_ms) -> Result<Self>` and
-//!   `WithConfig(wasm_config, transport_config) -> Result<Self>`: async; build
-//!   a WASM runtime, memory manager and host bridge and start connected.
+//!   max_execution_time_ms) -> Result<Self>` and `WithConfig(wasm_config,
+//!   transport_config) -> Result<Self>`: async; build a WASM runtime, memory
+//!   manager and host bridge and start connected.
 //! - `TransportStrategy` implementation: `connect` sets the flag; `close`
 //!   clears it; `send` parses `module_id:function_name:base64_args` and calls
 //!   `CallWasmFunction`; `SendNoResponse` delegates to `send`.

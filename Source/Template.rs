@@ -12,8 +12,8 @@
 //!
 //! - Does not escape Markdown metacharacters in the model values; the literal
 //!   pieces are HTML-inert and Topcoat escapes the interpolated text.
-//! - Renders only the card line; `Maintain Template` collects this file,
-//!   feeds it the model and writes `Land/Element/README.md`.
+//! - Renders only the card line; `Maintain Template` collects this file, feeds
+//!   it the model and writes `Land/Element/README.md`.
 
 use topcoat::{
 	context::Cx,

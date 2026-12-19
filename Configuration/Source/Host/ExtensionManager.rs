@@ -10,14 +10,13 @@
 //!   loaded.
 //! - `LoadExtension` refuses a missing path, missing manifest, unparsable JSON
 //!   or missing `publisher`/`name` (mechanism: `Result` with context).
-//! - `UpdateState(<ExtensionId>, <State>) -> Result<()>`: refuses an unknown
-//!   id (mechanism: `Result`); increments `total_activated` or
-//!   `total_deactivated` for the matching state.
+//! - `UpdateState(<ExtensionId>, <State>) -> Result<()>`: refuses an unknown id
+//!   (mechanism: `Result`); increments `total_activated` or `total_deactivated`
+//!   for the matching state.
 //! - `DiscoverExtensions() -> Result<Vec<PathBuf>>`: expands `~` in configured
 //!   paths and returns directories holding `package.json` or `manifest.json`;
 //!   per-path failures are logged and skipped.
-//! - `MUST` keep `ParseManifest` async so reads use the caller's tokio
-//!   reactor.
+//! - `MUST` keep `ParseManifest` async so reads use the caller's tokio reactor.
 //!
 //! ## Limits
 //!

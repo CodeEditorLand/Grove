@@ -4,9 +4,9 @@
 //!
 //! - Declares `FunctionExport`, `HostBridge`, `MemoryManager`, `ModuleLoader`
 //!   and `Runtime`.
-//! - `DefaultMemoryLimitMB: u64 = 512`,
-//!   `DefaultMaxExecutionTimeMilliseconds: u64 = 30000` and
-//!   `DefaultTableSize: u32 = 1024`: the default runtime limits.
+//! - `DefaultMemoryLimitMB: u64 = 512`, `DefaultMaxExecutionTimeMilliseconds:
+//!   u64 = 30000` and `DefaultTableSize: u32 = 1024`: the default runtime
+//!   limits.
 //! - `WASMStats`: counts of loaded modules, active instances, total memory,
 //!   total execution time and function calls; `Default` starts every field at
 //!   zero.

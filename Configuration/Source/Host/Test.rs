@@ -8,8 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - The tests do not exercise `ActivationConcurrency` clamping or the
-//!   runtime.
+//! - The tests do not exercise `ActivationConcurrency` clamping or the runtime.
 
 use crate::Host::{Activation::Result::ActivationResult, Config::HostConfig};
 

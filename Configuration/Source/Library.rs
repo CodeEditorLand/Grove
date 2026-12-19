@@ -15,8 +15,8 @@
 //!
 //! - `init` does not configure logging or other global state despite its name;
 //!   it only emits one `dev_log!` line.
-//! - The crate attributes allow non-snake-case, non-camel-case and unused
-//!   items crate-wide for the PascalCase house style.
+//! - The crate attributes allow non-snake-case, non-camel-case and unused items
+//!   crate-wide for the PascalCase house style.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -20,11 +20,12 @@
 //! ## Limits
 //!
 //! - Without the `websocket` feature the module is empty.
-//! - `IsConnected` uses a non-blocking `try_lock` and reports `false` while
-//!   the client lock is held.
+//! - `IsConnected` uses a non-blocking `try_lock` and reports `false` while the
+//!   client lock is held.
 
 #[cfg(feature = "websocket")]
-/// Re-exports `MistTransport` at the `Transport::MistTransport` module root.
+/// Re-exports `MistTransport` at the `Transport::MistTransport` module
+/// root.
 pub use websocket::MistTransport;
 
 /// Feature-gated Mist WebSocket transport and its error type.

@@ -8,8 +8,8 @@
 //!   whose limits are used unchanged.
 //! - `WithRuntime` connects the transport before constructing the manager and
 //!   engine; a connection failure returns `Err` with context.
-//! - `LoadExtension(<Path>) -> Result<String>`: delegates to
-//!   `ExtensionManager` and sets state to `Ready`.
+//! - `LoadExtension(<Path>) -> Result<String>`: delegates to `ExtensionManager`
+//!   and sets state to `Ready`.
 //! - `activate(<ExtensionId>) -> Result<ActivationResult>`: returns the
 //!   engine's result; on success adds the id to `active_extensions` and sets
 //!   state to `Running`; an engine error returns `Err` with context.

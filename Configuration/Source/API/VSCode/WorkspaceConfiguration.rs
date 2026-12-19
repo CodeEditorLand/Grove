@@ -4,8 +4,8 @@
 //!
 //! - `new(<Section>) -> Self` / `NewWithTransport(<Section>, <Transport>) ->
 //!   Self`: build a configuration handle for an optional section name.
-//! - `get<<T>>(<Key>) -> Result<T, String>`: always returns
-//!   `Err("Configuration not implemented")`.
+//! - `get<<T>>(<Key>) -> Result<T, String>`: always returns `Err("Configuration
+//!   not implemented")`.
 //! - `has(<Key>) -> bool`: always returns `false`.
 //! - `GetAsync<<T>>(<Key>) -> Result<T, String>`: sends `configuration:get`
 //!   with the key and section and deserializes the response as `T`.

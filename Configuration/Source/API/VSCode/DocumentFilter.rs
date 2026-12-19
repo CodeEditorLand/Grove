@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not match a document against the filter; matching semantics belong
-//!   to the consumer.
+//! - Does not match a document against the filter; matching semantics belong to
+//!   the consumer.
 //! - Does not validate the glob pattern or scheme.
 
 use serde::{Deserialize, Serialize};

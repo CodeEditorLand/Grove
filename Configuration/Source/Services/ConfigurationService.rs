@@ -13,8 +13,8 @@
 //!   JSON is ignored.
 //! - `SaveToFile(<Path>, <Scope>) -> Result<()>`: writes only the entries
 //!   recorded in `<Scope>` as pretty JSON.
-//! - Refuses an unparsable configuration file when `serde_json::from_str`
-//!   fails (mechanism: `Result`).
+//! - Refuses an unparsable configuration file when `serde_json::from_str` fails
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!

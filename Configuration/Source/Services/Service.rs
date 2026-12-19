@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Trait: Send + Sync` with `name(&self) -> &str`,
-//!   `start(&self) -> impl Future<Output = anyhow::Result<()>> + Send`,
-//!   `stop(&self) -> impl Future<Output = anyhow::Result<()>> + Send` and
-//!   `IsRunning(&self) -> impl Future<Output = bool> + Send`.
+//! - `Trait: Send + Sync` with `name(&self) -> &str`, `start(&self) -> impl
+//!   Future<Output = anyhow::Result<()>> + Send`, `stop(&self) -> impl
+//!   Future<Output = anyhow::Result<()>> + Send` and `IsRunning(&self) -> impl
+//!   Future<Output = bool> + Send`.
 //! - `MUST` keep every future-returning operation `Send` so a service can be
 //!   held across runtime threads.
 //!

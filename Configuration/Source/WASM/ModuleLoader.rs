@@ -7,8 +7,8 @@
 //! - `LoadFromFile(path)`, `LoadFromMemory(wasm_bytes, source_type)` and
 //!   `LoadFromURL(url)` return `Result<CompiledModule>`; file read and
 //!   compilation run on blocking threads; `LoadFromURL` fetches with
-//!   `reqwest::get` and refuses a non-success HTTP status (mechanism:
-//!   `Result`, `Guard`).
+//!   `reqwest::get` and refuses a non-success HTTP status (mechanism: `Result`,
+//!   `Guard`).
 //! - `CompileBytes(runtime, wasm_bytes) -> Result<Module>` validates when
 //!   `ModuleLoadOptions::default().validate` is true and refuses invalid or
 //!   uncompilable bytes (mechanism: `Result`).
@@ -20,12 +20,12 @@
 //!
 //! ## Limits
 //!
-//! - `ModuleLoadOptions` is not a parameter anywhere: `CompileBytes` reads
-//!   only the default's `validate` flag, so `lazy_compilation`, `enable_cache`,
+//! - `ModuleLoadOptions` is not a parameter anywhere: `CompileBytes` reads only
+//!   the default's `validate` flag, so `lazy_compilation`, `enable_cache`,
 //!   `cache_dir`, `custom_linker` and `optimized` have no effect.
 //! - `ExtractModuleInfo` does not parse the name section, so `WASMModule::name`
-//!   is always `None`; `ComputeHash` uses `DefaultHasher`, not a
-//!   cryptographic hash.
+//!   is always `None`; `ComputeHash` uses `DefaultHasher`, not a cryptographic
+//!   hash.
 //! - The `linkers` and `config` fields are stored but never read again after
 //!   `new`.
 //! - `LoadFromURL` performs no validation before fetching.

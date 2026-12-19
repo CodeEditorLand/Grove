@@ -4,14 +4,13 @@
 //!
 //! - `RegisterExtension(<ExtensionId>, <InitialState>) -> Result<()>`: records
 //!   a handler with the four base events and the initial state.
-//! - `transition(<ExtensionId>, <Event>) -> Result<LifecycleState>`: refuses
-//!   an unknown extension and an illegal state/event pair (mechanism: `Result`
+//! - `transition(<ExtensionId>, <Event>) -> Result<LifecycleState>`: refuses an
+//!   unknown extension and an illegal state/event pair (mechanism: `Result`
 //!   from `DetermineNextState`); on success updates state and appends a record.
-//! - `DetermineNextState` accepts `Created + Initialize`,
-//!   `Initializing + Start`, `Running + Suspend`, `Suspending + any`,
-//!   `Suspended + Resume`, `Running + Stop`, `Stopping + any`,
-//!   `Stopped|Suspended + Dispose`, `Disposing + any` and `Running + Reload`;
-//!   everything else is an error.
+//! - `DetermineNextState` accepts `Created + Initialize`, `Initializing +
+//!   Start`, `Running + Suspend`, `Suspending + any`, `Suspended + Resume`,
+//!   `Running + Stop`, `Stopping + any`, `Stopped|Suspended + Dispose`,
+//!   `Disposing + any` and `Running + Reload`; everything else is an error.
 //! - `MUST` append a history record for every successful transition and none
 //!   for a refused one.
 //!

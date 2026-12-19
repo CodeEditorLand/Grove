@@ -270,7 +270,8 @@ impl Entry {
 
 		dev_log!("wasm", "Output: {:?}", output);
 
-		// Placeholder: returns success without invoking rustc/cargo for wasm32-wasi.
+		// Placeholder: returns success without invoking rustc/cargo for
+		// wasm32-wasi.
 		Ok(BuildResult { compile_time_ms:0, output_path:output, success:true })
 	}
 

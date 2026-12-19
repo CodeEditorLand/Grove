@@ -4,26 +4,26 @@
 //!
 //! - `APIBridgeImpl::new() -> Self`: builds an empty bridge, runs
 //!   `RegisterBuiltinMethods` and returns it.
-//! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>,
-//!   <IsAsync>, <Handler>) -> Result<()>`: inserts or replaces the method,
-//!   logging a warning when the name exists.
+//! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
+//!   <Handler>) -> Result<()>`: inserts or replaces the method, logging a
+//!   warning when the name exists.
 //! - `CreateContext(<ExtensionId>) -> Result<APIContext>`: creates a context
 //!   with a fresh UUID id and updates `active_contexts`.
-//! - `Call(<APICallRequest>) -> Result<APICallResponse>`: returns
-//!   `success: false` for an unknown method; otherwise dispatches to the
-//!   registered handler and maps its result into the response.
+//! - `Call(<APICallRequest>) -> Result<APICallResponse>`: returns `success:
+//!   false` for an unknown method; otherwise dispatches to the registered
+//!   handler and maps its result into the response.
 //! - `MUST` update `APIStats::total_calls`, `successful_calls` and
 //!   `avg_latency_us` for every call that reaches `ExecuteMethod`.
-//! - Refuses a call to an unregistered method when `api_methods` lacks the
-//!   name (mechanism: `match` returning an error response).
-//! - Refuses a method with no handler when `ExecuteMethod` finds
-//!   `handler: None` (mechanism: `Result`).
+//! - Refuses a call to an unregistered method when `api_methods` lacks the name
+//!   (mechanism: `match` returning an error response).
+//! - Refuses a method with no handler when `ExecuteMethod` finds `handler:
+//!   None` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `RegisterBuiltinMethods` only logs; no VS Code API method is registered.
-//! - `Call` increments `successful_calls` even when the handler returns
-//!   `Err`; `failed_calls` is never incremented.
+//! - `Call` increments `successful_calls` even when the handler returns `Err`;
+//!   `failed_calls` is never incremented.
 //! - `UpdateContext` does not refresh `active_contexts`.
 
 use std::sync::Arc;

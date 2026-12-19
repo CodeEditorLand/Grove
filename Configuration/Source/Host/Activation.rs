@@ -4,8 +4,8 @@
 //!
 //! - Schema index: declares `ActivationContext`, `ActivationEngine`,
 //!   `ActivationError`, `ActivationEvent`, `ActivationHandler`,
-//!   `ActivationRecord`, `ActivationReport`, `Result`, `WildMatch` and the
-//!   test module; holds no definition of its own.
+//!   `ActivationRecord`, `ActivationReport`, `Result`, `WildMatch` and the test
+//!   module; holds no definition of its own.
 //! - `MUST NOT` hold a definition at the index: each child has its own file.
 //!
 //! ## Limits

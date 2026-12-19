@@ -12,14 +12,13 @@
 //! - `ActivationError::trap(&self) -> Option<&Trap>`: returns the trap for
 //!   `Trap` and `InstantiationTrap`, `None` otherwise.
 //! - `MUST` keep the `Trap` typed rather than flattening it into a message.
-//! - Refuses to search the `anyhow` context chain: classification inspects
-//!   only the outermost error (mechanism: `downcast_ref` on the top-level
-//!   error).
+//! - Refuses to search the `anyhow` context chain: classification inspects only
+//!   the outermost error (mechanism: `downcast_ref` on the top-level error).
 //!
 //! ## Limits
 //!
-//! - A trap stored behind `anyhow::Context` is classified as `Other`; the
-//!   chain is not walked.
+//! - A trap stored behind `anyhow::Context` is classified as `Other`; the chain
+//!   is not walked.
 
 use std::fmt;
 
