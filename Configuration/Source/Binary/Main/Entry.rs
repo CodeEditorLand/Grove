@@ -1,15 +1,33 @@
 //! # Binary::Main::Entry: the Grove binary entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Grove binary entry: parses `CLIArgs` and dispatches on `mode`
-//! (`standalone`, `service`, `validate`), logging lifecycle lines and
-//! building the host runtime for each mode.
+//! - `run(<Args>) -> Result<()>`: dispatches on `mode` (`standalone`,
+//!   `service`, `validate`) and returns an error for any other value.
+//! - `RunStandalone`: creates the transport, builds the host with the CLI
+//!   limits, optionally loads and activates an extension, waits for Ctrl+C and
+//!   shuts the host down.
+//! - `RunService`: logs registration with Mountain only when the `gRPC` feature
+//!   is enabled, then waits for Ctrl+C.
+//! - `RunValidation`: validates the extension path required by `--extension`,
+//!   failing when the manifest is missing or invalid.
+//! - `ValidateExtension(<Path>, <Detailed>) -> Result<ValidationResult>`:
+//!   checks path existence and parses `package.json`; reports errors in the
+//!   result.
+//! - `BuildWASMModule(...) -> Result<BuildResult>`: returns a placeholder
+//!   success result without compiling.
+//! - `ListExtensions(<Detailed>) -> Result<Vec<ExtensionInfo>>`: returns an
+//!   empty list without querying.
+//! - Refuses an unknown mode or a failed extension activation when the call
+//!   returns `Err` (mechanism: `anyhow::Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown mode: returns `anyhow` error "Unknown mode: {mode}" rather than
-//!   defaulting.
+//! - `BuildWASMModule` and `ListExtensions` are placeholders and do not compile
+//!   or enumerate anything.
+//! - `RunService` does not honour `auto_reconnect` and skips registration
+//!   without the `gRPC` feature.
+//! - `WaitForShutdown` panics if the Ctrl+C listener cannot be installed.
 
 use std::path::PathBuf;
 
@@ -122,7 +140,7 @@ impl Entry {
 	async fn RunService(_args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
-		// Create transport for Mountain communication
+		// Placeholder transport; registration opens its own connection.
 		let _transport = Transport::default();
 
 		// Register with Mountain
@@ -184,7 +202,7 @@ impl Entry {
 		}
 	}
 
-	/// Validate an extension manifest
+	/// Validate an extension manifest at `path`.
 	pub async fn ValidateExtension(
 		path:&PathBuf,
 
@@ -238,7 +256,7 @@ impl Entry {
 		Ok(ValidationResult { errors, is_valid })
 	}
 
-	/// Build a WASM module
+	/// Build a WASM module; placeholder that returns success without compiling.
 	pub async fn BuildWASMModule(
 		source:PathBuf,
 
@@ -252,17 +270,15 @@ impl Entry {
 
 		dev_log!("wasm", "Output: {:?}", output);
 
-		// For now, return a placeholder result
-		// In production, this would invoke rustc/cargo with wasm32-wasi target
+		// Placeholder: returns success without invoking rustc/cargo for wasm32-wasi.
 		Ok(BuildResult { compile_time_ms:0, output_path:output, success:true })
 	}
 
-	/// List loaded extensions
+	/// List loaded extensions; placeholder that always returns an empty list.
 	pub async fn ListExtensions(_detailed:bool) -> Result<Vec<ExtensionInfo>> {
 		dev_log!("extensions", "Listing extensions");
 
-		// For now, return empty list
-		// In production, this would query the extension manager
+		// Placeholder: does not query the extension manager.
 		Ok(Vec::new())
 	}
 
@@ -353,7 +369,7 @@ impl BuildResult {
 /// Extension info for listing
 #[derive(Debug, Clone)]
 pub struct ExtensionInfo {
-	/// Extension ID
+	/// Extension name
 	pub name:String,
 
 	/// Extension version

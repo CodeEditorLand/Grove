@@ -1,20 +1,29 @@
 //! # VSCode::Disposable: the handle that undoes a registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Carries the callback that removes a provider registration; returned by every
-//! `register_*_provider` method so a caller can undo what it registered.
+//! - `Disposable::new() -> Self` and `Default`: build a handle with no
+//!   callback.
+//! - `WithCallback(<Callback>) -> Self`: stores a boxed `FnOnce` callback.
+//! - `dispose(self)`: consumes the handle and runs the stored callback at most
+//!   once.
+//! - `Clone`: produces a no-op copy without the callback; the original keeps
+//!   it.
+//! - `MUST NOT` run the callback more than once: `dispose` takes `self` and
+//!   `callback.take()`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unremovable registration: the handle owns the callback that removes it,
-//!   so disposing is the only path by which the registration goes away.
+//! - Does not run the callback on drop; a handle dropped without `dispose`
+//!   leaves its registration in place.
+//! - A clone cannot dispose the original's registration.
 
 /// Disposable resource handle.
 ///
 /// Returned by all `register_*_provider` methods. Calling `dispose()` removes
 /// the provider registration from the `LanguageNamespace` store.
 pub struct Disposable {
+	/// The callback invoked on `dispose`; `None` for a no-op handle.
 	callback:Option<Box<dyn FnOnce() + Send + Sync>>,
 }
 

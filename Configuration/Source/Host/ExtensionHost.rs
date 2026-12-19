@@ -1,15 +1,33 @@
 //! # Host::ExtensionHost: the extension host controller
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The main Grove extension host controller: owns host config, transport,
-//! extension manager, WASM runtime and activation orchestration, and
-//! coordinates the host lifecycle and extension execution.
+//! - `ExtensionHostImpl::new(<Transport>) -> Result<Self>` and
+//!   `WithConfig(<Transport>, <Config>) -> Result<Self>`: build a host around
+//!   `WASMConfig::default()`; `WithRuntime` accepts an already-built runtime
+//!   whose limits are used unchanged.
+//! - `WithRuntime` connects the transport before constructing the manager and
+//!   engine; a connection failure returns `Err` with context.
+//! - `LoadExtension(<Path>) -> Result<String>`: delegates to
+//!   `ExtensionManager` and sets state to `Ready`.
+//! - `activate(<ExtensionId>) -> Result<ActivationResult>`: returns the
+//!   engine's result; on success adds the id to `active_extensions` and sets
+//!   state to `Running`; an engine error returns `Err` with context.
+//! - `ActivateAll() -> Result<ActivationReport>`: attempts every loaded
+//!   extension, recording successes in `activated` and failures in `failed`.
+//! - `shutdown() -> Result<()>`: moves through `ShuttingDown` to `Terminated`,
+//!   logging but not propagating deactivation, transport-close and
+//!   runtime-shutdown errors.
+//! - `MUST` never override the limits of a runtime passed to `WithRuntime`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: lifecycle failures return `anyhow::Result` errors
-//!   with context; the activation engine owns per-extension failures.
+//! - `HostStats::api_calls` and `uptime_seconds` are always `0`;
+//!   `total_activation_time_ms` is copied from the extension manager's stats.
+//! - `ActivateAll` wraps a failed `ActivationResult`'s string error in a fresh
+//!   `anyhow::Error`, so only the `Err` path preserves a typed
+//!   `ActivationError`.
+//! - `shutdown` always returns `Ok(())` after logging cleanup errors.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -107,7 +125,7 @@ impl ExtensionHostImpl {
 	///
 	/// * `transport` - The communication transport to use
 	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// use Grove::{

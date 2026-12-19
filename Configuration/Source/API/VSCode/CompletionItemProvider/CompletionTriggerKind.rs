@@ -1,4 +1,4 @@
-//! # VSCode::CompletionItemProvider::Enum: completion trigger kind
+//! # VSCode::CompletionItemProvider::CompletionTriggerKind: trigger kind
 //!
 //! ## Contract
 //!

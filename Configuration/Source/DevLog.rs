@@ -1,27 +1,27 @@
 //! # DevLog: tag-filtered development logging for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Development logging controlled by the `Trace` environment variable with the
-//! same tags Mountain (Rust) and Wind/Sky (TypeScript) use (`grove`, `wasm`,
-//! `transport`, `grpc`, `extensions`, `lifecycle`, `config`, `ipc`, `vfs`,
-//! `storage` and the rest); `Trace=all` enables everything, `Trace=short`
-//! enables everything with `$APP` path aliasing, duplicate counting and
-//! compressed Rust log targets.
+//! - `dev_log!(<Tag>, <Format>, ...)`: logs a formatted message through
+//!   `Console::DevLog` only when `<Tag>` is enabled by the `Trace` environment
+//!   variable (`Trace=all` and `Trace=short` enable every tag; short mode
+//!   aliases long paths and collapses consecutive identical lines).
+//! - `NowNano() -> u64`: returns the shared `Console::Telemetry` timestamp in
+//!   nanoseconds since the Unix epoch.
+//! - `EmitOTLPSpan(<Name>, <StartNano>, <EndNano>, <Attributes>)`: emits a span
+//!   through `Console::Telemetry::Span_Gated` with tier `"grove"` in debug
+//!   builds only.
+//! - `otel_span!(<Name>, <Start>, <Attributes>)` and `otel_span!(<Name>,
+//!   <Start>)`: convenience wrappers that end the span at `NowNano()`.
+//! - `MUST` print nothing when `Trace` is unset or does not enable `<Tag>`
+//!   (mechanism: `Console::DevLog::IsEnabled` guard).
 //!
-//! `otel_span!` emits a span for this tier through the shared
-//! `Console::Telemetry` exporter (service `land-editor-grove`, scope
-//! `land.grove`).
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Silent by default: with `Trace` unset nothing is printed; a tag not listed
-//!   is not enabled.
-//! | `commands`    | Command registry: execute, getAll                    |
-//! | `exthost`     | Extension host: create, start, kill, exit info       |
-//! | `model`       | Text model: open, close, get, updateContent          |
-//! | `output`      | Output channels: create, append, show                |
-//! | `bootstrap`   | Effect-TS bootstrap stages                           |
+//! - `EmitOTLPSpan` returns immediately in release builds
+//!   (`cfg!(debug_assertions)`).
+//! - Does not configure tracing or export spans itself; it delegates to
+//!   `Console::DevLog` and `Console::Telemetry`.
 
 /// Log a tagged dev message. Only prints if the tag is enabled via
 /// Trace.
@@ -42,8 +42,9 @@ macro_rules! dev_log {
 /// (shared `Console::Telemetry`).
 pub fn NowNano() -> u64 { Console::Telemetry::Timestamp() }
 
-/// Emit an OTLP span to the collector (Jaeger at 127.0.0.1:4318), debug
-/// builds only; the shared `Console::Telemetry` exporter does the POST.
+/// Emit an OTLP span to the collector (default endpoint
+/// `http://127.0.0.1:4318`), debug builds only; the shared
+/// `Console::Telemetry` exporter does the POST.
 pub fn EmitOTLPSpan(
 	Name:&str,
 

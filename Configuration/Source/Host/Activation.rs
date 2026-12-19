@@ -1,15 +1,18 @@
 //! # Host::Activation: extension activation module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for extension activation events and orchestration:
-//! context, engine, error, event, handler, record, report, result and wildcard
-//! matcher children; it holds no definition of its own.
+//! - Schema index: declares `ActivationContext`, `ActivationEngine`,
+//!   `ActivationError`, `ActivationEvent`, `ActivationHandler`,
+//!   `ActivationRecord`, `ActivationReport`, `Result`, `WildMatch` and the
+//!   test module; holds no definition of its own.
+//! - `MUST NOT` hold a definition at the index: each child has its own file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the activation engine
-//!   owns lifecycle transitions and refusals.
+//! - Nothing at this level: declaration file; `ActivationEngine` owns
+//!   activation transitions and refusals.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

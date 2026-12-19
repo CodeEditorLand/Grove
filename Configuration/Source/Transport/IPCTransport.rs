@@ -1,15 +1,26 @@
 //! # Transport::IPCTransport: local process communication
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The IPC `TransportStrategy` implementation: Unix domain sockets on
-//! macOS/Linux, named pipes on Windows, with a plain `AtomicBool` connection
-//! flag, configuration and dev logging.
+//! - `IPCTransport::New() -> Result<Self>`: on Unix records the default
+//!   `grove-ipc.sock` path in the temp directory; on Windows records the
+//!   `\\.\pipe\grove-ipc` pipe name; refuses other platforms (mechanism:
+//!   `Result`).
+//! - `IPCTransport::WithSocketPath(SocketPath: P) -> Result<Self>`: records a
+//!   custom Unix socket path; refuses non-Unix platforms (mechanism: `Result`).
+//! - `TransportStrategy` implementation: `connect` removes any existing socket
+//!   file on Unix and sets the connected flag; `close` clears the flag and
+//!   removes the socket file; `send` and `SendNoResponse` record statistics.
+//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
+//! - `send` and `SendNoResponse` refuse a disconnected transport (mechanism:
+//!   `G!(Guard(...))`, `NotConnected`); `connect` refuses a socket cleanup
+//!   failure (mechanism: `Result`, `ConnectionFailed`); `close` refuses a
+//!   socket removal failure (mechanism: `Result`, `CleanupFailed`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: connect and send failures return the strategy's
-//!   error.
+//! - Performs no socket or named-pipe I/O: `connect` only cleans up and sets
+//!   the flag, and `send` returns an empty `Vec<u8>` after recording stats.
 
 use std::{
 	path::{Path, PathBuf},
@@ -57,7 +68,8 @@ pub struct IPCTransport {
 }
 
 impl IPCTransport {
-	/// Creates a new IPC transport using the default socket path.
+	/// Creates a new IPC transport using the platform default socket path or
+	/// pipe name.
 	pub fn New() -> anyhow::Result<Self> {
 		#[cfg(unix)]
 		{
@@ -299,6 +311,7 @@ pub enum IPCTransportError {
 mod Test {
 	use super::*;
 
+	/// Asserts a new IPC transport can be created on Unix and Windows.
 	#[test]
 	fn TestIPCTransportCreation() {
 		#[cfg(any(unix, windows))]
@@ -309,6 +322,7 @@ mod Test {
 		}
 	}
 
+	/// Asserts a custom Unix socket path is retained and reported.
 	#[cfg(unix)]
 	#[test]
 	fn TestIPCTransportWithSocketPath() {
@@ -324,6 +338,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts a new IPC transport starts disconnected.
 	#[tokio::test]
 	async fn TestIPCTransportNotConnected() {
 		#[cfg(any(unix, windows))]

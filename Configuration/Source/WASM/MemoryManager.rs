@@ -1,15 +1,37 @@
 //! # WASM::MemoryManager: memory allocation and limits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Memory management for WASM instances: `MemoryLimits` (max/initial MB,
-//! table/memory/instance caps) and allocation tracking for debugging, with
-//! atomic counters and dev logging.
+//! - `MemoryLimits`: `max_memory_mb`, `initial_memory_mb`, `max_table_size`,
+//!   `max_memories`, `max_tables` and `max_instances`; `Default` is 512 MB
+//!   max, 64 MB initial, table size 1024, 10 memories, 10 tables and 100
+//!   instances; `new(max_memory_mb, initial_memory_mb, max_instances)` sets
+//!   those three and keeps the other defaults.
+//! - `MemoryLimits::validate() -> Result<()>`: refuses
+//!   `initial_memory_mb > max_memory_mb` (mechanism: `Result`);
+//!   `ValidateRequest(requested_bytes, current_usage) -> Result<()>`: refuses
+//!   a sum that overflows `u64` or exceeds `MaxMemoryBytes` (mechanism:
+//!   `Result`).
+//! - `MemoryManagerImpl`: tracks allocations in a `Vec` and statistics in an
+//!   `Arc<MemoryStats>`; `AllocateMemory` refuses a failed `ValidateRequest`
+//!   or `allocations.len() >= max_memories` (mechanism: `Result`);
+//!   `GrowMemory` refuses a missing allocation or failed validation
+//!   (mechanism: `Result`); `DeallocateMemory` returns `Ok(false)` when no
+//!   allocation matches.
+//! - `CanAllocate(requested_bytes)` returns `false` on overflow or when the
+//!   sum exceeds the ceiling; `ReserveInitialMemory(instance_id)` books the
+//!   configured initial grant without the ceiling check; `reset` clears
+//!   allocations, stats and peak usage.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A request beyond the configured limits: returns an `anyhow::Error` with
-//!   context rather than over-allocating.
+//! - Bookkeeping only: it does not allocate or constrain Wasmtime linear
+//!   memory; `MemoryLimits::validate` is not called by
+//!   `MemoryManagerImpl::new`.
+//! - `DeallocateAllForInstance` and `GrowMemory` do not update `MemoryStats`
+//!   or peak usage.
+//! - `AllocateMemory` enforces `max_memories` by counting every allocation
+//!   record, including the initial reservation.
 
 use std::sync::{
 	Arc,
@@ -95,6 +117,10 @@ impl MemoryLimits {
 	/// initial allocation larger than the ceiling it is drawn from; refusing
 	/// it at construction keeps the policy honest instead of clamping it
 	/// silently.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `initial_memory_mb` exceeds `max_memory_mb`.
 	pub fn validate(&self) -> Result<()> {
 		if self.initial_memory_mb > self.max_memory_mb {
 			return Err(anyhow::anyhow!(
@@ -108,6 +134,11 @@ impl MemoryLimits {
 	}
 
 	/// Validate memory request
+	///
+	/// # Errors
+	///
+	/// Returns an error when the usage plus request overflows `u64` or exceeds
+	/// `MaxMemoryBytes`.
 	pub fn ValidateRequest(
 		&self,
 
@@ -239,12 +270,16 @@ impl MemoryStats {
 /// WASM Memory Manager
 #[derive(Debug)]
 pub struct MemoryManagerImpl {
+	/// Configured limits for this manager.
 	limits:MemoryLimits,
 
+	/// Active allocation records.
 	allocations:Vec<MemoryAllocation>,
 
+	/// Running allocation statistics.
 	stats:Arc<MemoryStats>,
 
+	/// Peak tracked usage in bytes.
 	peak_usage:Arc<AtomicU64>,
 }
 
@@ -362,6 +397,11 @@ impl MemoryManagerImpl {
 	}
 
 	/// Allocate memory for a WASM instance
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ValidateRequest` fails or the allocation count
+	/// has reached `max_memories`.
 	pub fn AllocateMemory(
 		&mut self,
 
@@ -519,6 +559,11 @@ impl MemoryManagerImpl {
 	}
 
 	/// Grow existing memory allocation
+	///
+	/// # Errors
+	///
+	/// Returns an error when the allocation is not found or `ValidateRequest`
+	/// fails for the additional bytes.
 	pub fn GrowMemory(
 		&mut self,
 
@@ -600,6 +645,8 @@ impl MemoryManagerImpl {
 mod Test {
 	use super::*;
 
+	/// Asserts the default limits use a 512 MB ceiling and 64 MB initial
+	/// grant.
 	#[test]
 	fn test_memory_limits_default() {
 		let limits = MemoryLimits::default();
@@ -609,6 +656,7 @@ mod Test {
 		assert_eq!(limits.initial_memory_mb, 64);
 	}
 
+	/// Asserts `new` stores the three supplied limits.
 	#[test]
 	fn test_memory_limits_custom() {
 		let limits = MemoryLimits::new(1024, 128, 50);
@@ -620,6 +668,8 @@ mod Test {
 		assert_eq!(limits.max_instances, 50);
 	}
 
+	/// Asserts `ValidateRequest` accepts requests up to the byte ceiling and
+	/// refuses one byte beyond it.
 	#[test]
 	fn test_memory_limits_validation() {
 		// `ValidateRequest` takes BYTES, not MB: a 100 MB cap is 104_857_600
@@ -644,6 +694,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts a new manager starts with zero usage and no allocations.
 	#[test]
 	fn test_memory_manager_creation() {
 		let limits = MemoryLimits::default();
@@ -655,6 +706,7 @@ mod Test {
 		assert_eq!(manager.allocations.len(), 0);
 	}
 
+	/// Asserts one allocation records its size as current usage.
 	#[test]
 	fn test_memory_allocation() {
 		let limits = MemoryLimits::default();
@@ -670,6 +722,7 @@ mod Test {
 		assert_eq!(manager.allocations.len(), 1);
 	}
 
+	/// Asserts deallocating a known allocation clears it and its usage.
 	#[test]
 	fn test_memory_deallocation() {
 		let limits = MemoryLimits::default();
@@ -691,6 +744,7 @@ mod Test {
 		assert_eq!(manager.allocations.len(), 0);
 	}
 
+	/// Asserts `MemoryStats` counts an allocation and a deallocation.
 	#[test]
 	fn test_memory_stats() {
 		let mut stats = MemoryStats::default();
@@ -708,6 +762,7 @@ mod Test {
 		assert_eq!(stats.total_allocated, 512);
 	}
 
+	/// Asserts 500 MB of a 1000 MB cap reports 50 percent usage.
 	#[test]
 	fn test_memory_usage_percentage() {
 		// The manager tracks BYTES: 500 MB of a 1000 MB cap is 50%.
@@ -720,6 +775,7 @@ mod Test {
 		assert_eq!(manager.UsagePercentage(), 50.0);
 	}
 
+	/// Asserts `ValidateRequest` refuses a sum that overflows `u64`.
 	#[test]
 	fn test_validate_request_refuses_overflow() {
 		// `current_usage + requested_bytes` must not wrap: u64::MAX + 1
@@ -731,6 +787,7 @@ mod Test {
 		assert!(limits.ValidateRequest(u64::MAX, u64::MAX).is_err());
 	}
 
+	/// Asserts `CanAllocate` returns `false` for a request that overflows.
 	#[test]
 	fn test_can_allocate_refuses_overflow() {
 		let limits = MemoryLimits::default();
@@ -740,6 +797,7 @@ mod Test {
 		assert!(!manager.CanAllocate(u64::MAX));
 	}
 
+	/// Asserts `validate` refuses an initial grant above the ceiling.
 	#[test]
 	fn test_limits_reject_initial_above_max() {
 		// A 10 MB initial grant drawn from a 1 MB ceiling is a contradiction
@@ -751,6 +809,8 @@ mod Test {
 		assert!(MemoryLimits::new(10, 10, 10).validate().is_ok());
 	}
 
+	/// Asserts `ReserveInitialMemory` books the configured grant as an
+	/// allocation.
 	#[test]
 	fn test_initial_allocation_is_reserved() {
 		// `initial_memory_mb` is applied: registering an instance books the
@@ -772,6 +832,8 @@ mod Test {
 		assert_eq!(allocations[0].size_bytes, initial);
 	}
 
+	/// Asserts the exact ceiling is accepted and one byte more leaves the
+	/// manager unchanged.
 	#[test]
 	fn test_memory_allocation_boundary() {
 		// A 1 MB cap: the exact cap is accepted, one byte more is refused and

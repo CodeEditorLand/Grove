@@ -1,16 +1,25 @@
 //! # Host::Activation::ActivationError: typed activation failures
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The typed activation failure enum: `Trap` and `InstantiationTrap` keep the
-//! `wasmtime::Trap` itself, `Export` and `Other` carry the `anyhow::Error`, so
-//! callers can branch on the failure instead of parsing a message;
-//! `FromCall` walks the error chain for a trap.
+//! - `ActivationError::FromCall(<Error>) -> Self`: returns `Trap` when the
+//!   outermost error downcasts to `wasmtime::Trap`, otherwise `Other`.
+//! - `ActivationError::FromInstantiation(<Error>) -> Self`: returns
+//!   `InstantiationTrap` on an outermost `Trap`, otherwise `Other` with the
+//!   context `"Failed to instantiate WASM module"`.
+//! - `ActivationError::FromExport(<Error>) -> Self`: wraps the error as
+//!   `Export`.
+//! - `ActivationError::trap(&self) -> Option<&Trap>`: returns the trap for
+//!   `Trap` and `InstantiationTrap`, `None` otherwise.
+//! - `MUST` keep the `Trap` typed rather than flattening it into a message.
+//! - Refuses to search the `anyhow` context chain: classification inspects
+//!   only the outermost error (mechanism: `downcast_ref` on the top-level
+//!   error).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A formatted-string round-trip: the trap code survives as a typed variant
-//!   rather than being flattened into a message.
+//! - A trap stored behind `anyhow::Context` is classified as `Other`; the
+//!   chain is not walked.
 
 use std::fmt;
 

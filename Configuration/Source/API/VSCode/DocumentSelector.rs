@@ -1,17 +1,16 @@
-//! # VSCode::Type: a collection of document filters
+//! # VSCode::DocumentSelector: a collection of document filters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The selector type a feature declares: a list of filters, any of which may
-//! match. An empty list therefore selects nothing, and an empty filter selects
-//! everything.
+//! - `Type`: a `Vec` of `DocumentFilter`s; a consumer matches when any filter
+//!   matches.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A selector that cannot be empty: the alias is a plain `Vec`, so "select
-//!   nothing" is expressed as an empty list rather than as a missing value.
+//! - Does not match documents itself and does not reject an empty list; an
+//!   empty list is a valid selector.
 
 use crate::API::VSCode::DocumentFilter::Struct as DocumentFilter;
 
-/// Document selector type
+/// A list of document filters, any of which may match.
 pub type Type = Vec<DocumentFilter>;

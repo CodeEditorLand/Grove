@@ -1,13 +1,14 @@
-//! # crate::Host::Lifecycle::Enum: Lifecycle state for extensions
+//! # Host::Lifecycle::LifecycleState: lifecycle state for extensions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle state for extensions
+//! - States `Created`, `Initializing`, `Running`, `Suspending`, `Suspended`,
+//!   `Stopping`, `Stopped`, `Disposing`, `Disposed` and `Error`.
+//! - `MUST` be `Copy` and serialize as the variant names.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - `Error` is declared but no transition in `LifecycleManager` produces it.
 
 use serde::{Deserialize, Serialize};
 

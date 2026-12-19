@@ -1,14 +1,24 @@
-//! # VSCode::DiagnosticCollection: one labelled set of diagnostics
+//! # VSCode::DiagnosticCollection: one optionally named set of diagnostics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A named collection of diagnostics that an extension owns, replaces and
-//! clears.
+//! - `DiagnosticCollection::new(<Name>) -> Self`: builds a collection with an
+//!   optional name and no transport.
+//! - `NewWithTransport(<Name>, <Transport>) -> Self`: builds a collection whose
+//!   mutations are forwarded to Mountain via `SendNoResponse`.
+//! - `set(<Uri>, <Diagnostics>)`, `delete(<Uri>)`, `clear()` and `dispose()`:
+//!   send `diagnostics:set`, `diagnostics:delete`, `diagnostics:clear` and
+//!   `diagnostics:dispose` over the transport when one is wired; otherwise they
+//!   are no-ops.
+//! - `MUST NOT` block the caller on the transport: each notification is spawned
+//!   as a background task.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An anonymous collection: the name identifies it to the renderer, so every
-//!   diagnostic shown belongs to a labelled source.
+//! - Does not store diagnostics locally or track delivery; serialization
+//!   failures are discarded.
+//! - Does not require a name; an absent name is sent as `null` in `clear` and
+//!   `dispose`.
 
 use std::sync::Arc;
 
@@ -19,10 +29,11 @@ use crate::{
 	Transport::Strategy::Transport,
 };
 
-/// Diagnostic collection
+/// A set of diagnostics identified by an optional name and optionally wired to
+/// a Mountain transport.
 #[derive(Debug, Clone)]
 pub struct DiagnosticCollection {
-	/// The name of the diagnostic collection
+	/// The optional name of the diagnostic collection.
 	name:Option<String>,
 
 	/// Optional transport to Mountain for forwarding diagnostic notifications.
@@ -30,7 +41,7 @@ pub struct DiagnosticCollection {
 }
 
 impl DiagnosticCollection {
-	/// Create a new diagnostic collection
+	/// Create a new diagnostic collection.
 	///
 	/// # Arguments
 	///

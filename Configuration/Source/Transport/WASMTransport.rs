@@ -1,15 +1,30 @@
 //! # Transport::WASMTransport: direct WASM module communication
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `TransportStrategy` implementation that talks directly to WebAssembly
-//! instances through the WASM runtime, host bridge and memory manager, with an
-//! atomic connection flag and per-instance stats.
+//! - `WASMTransportImpl::new(enable_wasi, memory_limit_mb,
+//!   max_execution_time_ms) -> Result<Self>` and
+//!   `WithConfig(wasm_config, transport_config) -> Result<Self>`: async; build
+//!   a WASM runtime, memory manager and host bridge and start connected.
+//! - `TransportStrategy` implementation: `connect` sets the flag; `close`
+//!   clears it; `send` parses `module_id:function_name:base64_args` and calls
+//!   `CallWasmFunction`; `SendNoResponse` delegates to `send`.
+//! - `CallWasmFunction(module_id, function_name, args) -> Result<Bytes>`:
+//!   refuses an unknown module (mechanism: `G!(Guard(...))`), records call and
+//!   transport statistics and returns an empty `Bytes`.
+//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
+//! - `send` refuses a disconnected transport (`NotConnected`), invalid UTF-8,
+//!   fewer than three colon-separated fields or invalid base64
+//!   (`InvalidRequest`), and a call failure (`FunctionCallFailed`) (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: connect and send failures return the strategy's
-//!   error; the runtime owns memory and execution limits.
+//! - `CallWasmFunction` is a stub: it never executes WASM, and the module map
+//!   is never populated, so every module id is refused as not found.
+//! - `GetWasmStats` reports the module count as both loaded modules and active
+//!   instances, maps `messages_sent` to `function_calls`, and reports zero
+//!   execution time.
 
 use std::{
 	collections::HashMap,
@@ -53,7 +68,7 @@ pub struct WASMTransportImpl {
 	/// Host bridge for communication
 	bridge:Arc<HostBridgeImpl>,
 
-	/// Loaded modules
+	/// Loaded modules, keyed by module id; never populated in this stub.
 	modules:Arc<BBTreeMap<String, WASMModuleInfo>>,
 
 	/// Transport configuration
@@ -134,7 +149,12 @@ impl Default for FunctionCallStats {
 }
 
 impl WASMTransportImpl {
-	/// Create a new WASM transport with default configuration
+	/// Creates a WASM transport with the given WASI flag, memory limit and
+	/// execution-time budget, using the default transport configuration.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the WASM runtime cannot be created.
 	pub async fn new(
 		enable_wasi:bool,
 
@@ -163,6 +183,10 @@ impl WASMTransportImpl {
 	/// which was dropped at the end of the statement - killing the ticker, so
 	/// the per-store epoch deadline never advanced and the wall-clock bound
 	/// silently degraded to fuel-only.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the WASM runtime cannot be created.
 	pub async fn WithConfig(
 		wasm_config:WASMConfig,
 
@@ -231,12 +255,13 @@ impl WASMTransportImpl {
 		WASMStats {
 			active_instances:ModuleCount,
 
-			function_calls:self.stats.read().await.messages_sent, /* In real implementation, track
-			                                                       * instances */
+			function_calls:self.stats.read().await.messages_sent, /* approximation:
+			                                                       * sent messages stand in
+			                                                       * for calls */
 
 			modules_loaded:ModuleCount,
 
-			total_execution_time_ms:0, // Track from actual calls
+			total_execution_time_ms:0, // not tracked; always 0
 
 			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
 		}
@@ -267,8 +292,7 @@ impl WASMTransportImpl {
 			anyhow::anyhow!("Module not found: {}", module_id)
 		));
 
-		// In a real implementation, this would call the actual WASM function
-		// For now, we return a mock response
+		// The module is never executed; return an empty response.
 		let response = Bytes::new();
 
 		// Update statistics
@@ -451,6 +475,7 @@ mod Test {
 	use super::*;
 	use crate::Transport::Strategy::TransportStrategy;
 
+	/// Asserts a new transport starts connected.
 	#[tokio::test]
 	async fn test_wasm_transport_creation() {
 		let result = WASMTransportImpl::new(true, 512, 30000).await;
@@ -463,6 +488,8 @@ mod Test {
 		assert!(transport.IsConnected());
 	}
 
+	/// Asserts `RecordCall` increments the count and records the time and
+	/// timestamp.
 	#[test]
 	fn test_function_call_stats() {
 		let mut stats = FunctionCallStats::default();
@@ -476,6 +503,7 @@ mod Test {
 		assert!(stats.last_call_at.is_some());
 	}
 
+	/// Asserts `close` clears the connected flag.
 	#[tokio::test]
 	async fn test_wasm_transport_not_connected_after_close() {
 		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
@@ -486,6 +514,7 @@ mod Test {
 		assert!(!transport.IsConnected());
 	}
 
+	/// Asserts a fresh transport reports no loaded modules or instances.
 	#[tokio::test]
 	async fn test_get_wasm_stats() {
 		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();

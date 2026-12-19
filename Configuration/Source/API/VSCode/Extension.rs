@@ -1,21 +1,20 @@
-//! # VSCode::Struct: one extension as the API presents it
+//! # VSCode::Extension: one extension as the API presents it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The record an extension sees for another extension: its `publisher.name` id,
-//! the absolute path of its directory, whether it is active, and its
-//! `package.json` object.
+//! - `Struct`: extension record with `id` (`publisher.name`), `extension_path`,
+//!   `is_active` and `package_json`, serialized as `id`, `extensionPath`,
+//!   `is_active` and `packageJSON`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A path without a root: `extension_path` is the absolute directory, so a
-//!   caller never has to join it against a working directory that may differ.
-//! - An untyped manifest: `package_json` keeps the parsed object rather than a
-//!   flattened subset, so a field this API does not model is still reachable.
+//! - Does not resolve or verify that `extension_path` is absolute or exists,
+//!   and does not interpret `package_json`.
 
 use serde::{Deserialize, Serialize};
 
-/// Struct representation
+/// An extension record: canonical id, extension directory path, active flag
+/// and parsed `package.json` object.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// The canonical extension identifier in the form of `publisher.name`

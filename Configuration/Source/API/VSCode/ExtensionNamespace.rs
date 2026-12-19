@@ -1,14 +1,16 @@
 //! # VSCode::ExtensionNamespace: the `vscode.extensions` surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lists the extensions the host knows about and looks one up by id.
+//! - `all() -> Vec<Extension>`: returns an empty list; no extension registry is
+//!   held.
+//! - `GetExtension(<ExtensionId>) -> Option<Extension>`: returns `None` for any
+//!   id.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A claim of knowledge: with no registry behind it, `all` returns an empty
-//!   list and `GetExtension` returns `None`, so the namespace never pretends to
-//!   know what is installed.
+//! - Holds no extension registry; it cannot report installed extensions or look
+//!   one up.
 
 use crate::API::VSCode::Extension::Struct as Extension;
 
@@ -20,10 +22,10 @@ impl ExtensionNamespace {
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self { Self }
 
-	/// Get all extensions
+	/// Get all extensions; always empty.
 	pub fn all(&self) -> Vec<Extension> { Vec::new() }
 
-	/// Get an extension by id
+	/// Get an extension by id; always `None`.
 	pub fn GetExtension(&self, _extension_id:String) -> Option<Extension> {
 		None
 	}

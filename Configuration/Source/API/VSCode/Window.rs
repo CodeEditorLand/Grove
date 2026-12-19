@@ -1,15 +1,24 @@
 //! # VSCode::Window: the `vscode.window` surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channels, messages and panels, forwarded to Mountain through the
-//! transport the namespace was built with.
+//! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build a
+//!   namespace with an optional Mountain transport.
+//! - `ShowInformationMessage(<Message>)`, `ShowWarningMessage(<Message>)` and
+//!   `ShowErrorMessage(<Message>) -> Result<String, String>`: send
+//!   `notification:show` with the severity over the transport when wired, then
+//!   return `Ok("OK")`.
+//! - `CreateOutputChannel(<Name>) -> OutputChannel`: returns an output channel
+//!   wired to the namespace's transport when present.
+//! - `MUST NOT` block on the transport: message notifications are spawned as
+//!   background tasks.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hard dependency on Mountain: the transport is optional, so the namespace
-//!   can be constructed in a host that has nowhere to forward to, and the call
-//!   is not silently rerouted somewhere else.
+//! - Never returns `Err` and never waits for a user response; the returned
+//!   string is always `"OK"`.
+//! - Drops the notification silently when no transport is wired, and discards
+//!   serialization failures.
 
 use std::sync::Arc;
 

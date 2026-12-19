@@ -1,15 +1,18 @@
 //! # Binary: binary-specific initialization and build logic
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for the standalone Grove executable: the `Build` and
-//! `Main` children plus `BinaryConfig` (name `grove`, package version,
-//! verbose and debug flags) with builder helpers.
+//! - Declares the `Build` and `Main` children.
+//! - `BinaryConfig::new() -> Self` / `Default`: builds the `grove`
+//!   configuration with `CARGO_PKG_VERSION` and `debug` set from
+//!   `cfg!(debug_assertions)`.
+//! - `WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>) -> Self`: set the
+//!   flag and return the config.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a config struct and a declaration file; the
-//!   binary main owns startup and exit behaviour.
+//! - Does not parse arguments, start the host or perform exit handling; `Main`
+//!   owns startup and exit.
 
 pub mod Build;
 

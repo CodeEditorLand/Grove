@@ -1,14 +1,16 @@
-//! # crate::Host::Lifecycle: schema index
+//! # Host::Lifecycle: lifecycle module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the children of this module. Every definition lives in its own
-//! file beside this one; the index holds none of them.
+//! - Schema index: declares `LifecycleEvent`, `LifecycleState`,
+//!   `LifecycleEventHandler`, `LifecycleManager` and `LifecycleEventRecord`;
+//!   holds no definition of its own.
+//! - `MUST NOT` hold a definition at the index: each child has its own file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: each one has its own address, so this file
-//!   cannot become a second home for any of them.
+//! - Nothing at this level: declaration file; `LifecycleManager` owns
+//!   transitions.
 //!
 //! Schema index: `Lifecycle` declares its child modules.
 

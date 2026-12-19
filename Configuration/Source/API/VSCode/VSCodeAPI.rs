@@ -1,14 +1,19 @@
 //! # VSCode::VSCodeAPI: the object an extension receives
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The composed `vscode` surface: commands, window, workspace, languages,
-//! extensions and environment, each built over one transport.
+//! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
+//!   `languages`, `extensions` and `env` with no transport.
+//! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
+//!   transport across `commands`, `window`, `workspace` and `languages`; `env`
+//!   and `extensions` hold no transport.
+//! - `MUST` give every namespace in one facade the same transport (mechanism:
+//!   `Arc::clone` of one `Transport`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A per-namespace transport: every namespace is constructed from the same
-//!   transport, so a command and a window message cannot reach different hosts.
+//! - Does not pass a transport to `Environment` or `ExtensionNamespace`.
+//! - Does not install or validate extensions or commands.
 
 use std::sync::Arc;
 

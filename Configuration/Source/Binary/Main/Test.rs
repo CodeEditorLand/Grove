@@ -1,16 +1,19 @@
-//! # Main::Test: the CLI argument tests
+//! # Binary::Main::Test: the CLI argument tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the defaults a bare `CLIArgs` carries.
+//! - `test_cli_args_default`: asserts the default mode is `standalone`,
+//!   transport `wasm`, WASI enabled and memory limit 512 MB.
+//! - `MUST` compile only as the parent's `#[cfg(test)] mod Test;`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
-//!   only under test and never enters the binary.
+//! - Covers only `CLIArgs::default`; parsing and other defaults are untested
+//!   here.
 
 use crate::Binary::Main::CLIArgs::CLIArgs;
 
+/// Asserts the default `CLIArgs` values.
 #[test]
 fn test_cli_args_default() {
 	let args = CLIArgs::default();

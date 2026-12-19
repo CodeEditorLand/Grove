@@ -1,14 +1,15 @@
 //! # Services: the services Grove runs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Schema index: the service configuration, the service trait and the
-//! configuration service each live in their own file beside this one.
+//! - Schema index: declares `ConfigurationService`, `Service`, `ServiceConfig`
+//!   and the test module; holds no definition of its own.
+//! - `MUST NOT` hold a definition at the index: each child has its own file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: every item has its own address, so this file
-//!   cannot become a second home for any of them.
+//! - Nothing at this level: declaration file; the child modules own the
+//!   service trait and configuration service.
 
 pub mod ConfigurationService;
 

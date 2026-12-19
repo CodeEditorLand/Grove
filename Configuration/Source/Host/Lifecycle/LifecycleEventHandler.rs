@@ -1,17 +1,18 @@
-//! # crate::Host::Lifecycle::LifecycleEventHandler: Lifecycle event handler callback
+//! # Host::Lifecycle::LifecycleEventHandler: lifecycle event handler callback
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle event handler callback
+//! - `LifecycleEventHandler = fn(&str, LifecycleEvent) -> Result<()>`:
+//!   callback receiving an extension id and an event.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - The alias is private to this module and is not used by
+//!   `LifecycleManager`, which stores `LifecycleHandlerInfo` instead.
 
 use anyhow::Result;
 
 use crate::Host::Lifecycle::LifecycleEvent::Enum as LifecycleEvent;
 
-/// Lifecycle event handler callback
+/// Callback invoked with an extension id and lifecycle event.
 type LifecycleEventHandler = fn(&str, LifecycleEvent) -> Result<()>;

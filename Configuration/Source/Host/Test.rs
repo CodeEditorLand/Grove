@@ -1,14 +1,15 @@
 //! # Host::Test: the host configuration tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the default host configuration, its builder methods, and the shape of
-//! an activation result.
+//! - Covers `HostConfig::default`, the `WithMaxExtensions`/`WithLazyActivation`
+//!   builders and the shape of `ActivationResult`.
+//! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
-//!   only under test and never enters the binary.
+//! - The tests do not exercise `ActivationConcurrency` clamping or the
+//!   runtime.
 
 use crate::Host::{Activation::Result::ActivationResult, Config::HostConfig};
 

@@ -1,13 +1,13 @@
-//! # Main::Type: the binary's result type
+//! # Binary::Main::MainResult: the binary's result type
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The alias the standalone Grove binary returns from its entry point.
+//! - `Type<<T>>`: alias for `anyhow::Result<T>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A swallowed failure: it is `anyhow::Result`, so the binary's entry cannot
-//!   report success while carrying an error it never printed.
+//! - Does not constrain the error type or print errors; callers decide how
+//!   failures are reported.
 
-/// Main entry result
+/// Result type returned by the Grove binary entry point.
 pub type Type<T> = anyhow::Result<T>;

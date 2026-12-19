@@ -1,16 +1,24 @@
-//! # Grove::Main: Grove standalone binary
+//! # Main: Grove standalone binary
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Entry point for running Grove as a standalone extension host: operates
-//! independently or connects to Mountain via gRPC, with clap CLI parsing over
-//! `Grove::Binary::{Build, Main::Entry}` and the transport strategies (gRPC,
-//! IPC, WASM).
+//! - `main() -> Result<()>`: parses CLI arguments with clap and dispatches
+//!   `Standalone`, `Service`, `Validate`, `Build` or `List`.
+//! - `Standalone` builds a transport (`grpc`, `ipc`, `wasm`, otherwise the
+//!   default), builds a host with the given WASI, memory and time limits, then
+//!   loads and activates an extension or keeps running as a daemon.
+//! - `Validate` and `Build` return an error when the result reports failure;
+//!   `List` prints loaded extensions.
+//! - Refuses invalid CLI input when clap rejects the arguments (mechanism:
+//!   clap exits with usage); startup and transport failures propagate as
+//!   `anyhow::Result` errors.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid CLI input: clap exits with usage; transport/startup errors
-//!   propagate through `anyhow::Result`.
+//! - `InitLogging` is a stub that always returns `Ok(())`; verbosity and log
+//!   format are not applied.
+//! - An unrecognised `--transport` value silently falls back to the default
+//!   transport.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -79,9 +87,9 @@ enum Mode {
 	Standalone {
 		/// Path to extension directory or manifest
 		#[arg(short, long)]
-		extension:Option<PathBuf>,
+		Extension:Option<PathBuf>,
 
-		/// Transport type (grpc, ipc, wasm)
+		/// Transport type (grpc, ipc, wasm); any other value uses the default
 		#[arg(short, long, default_value = "wcs")]
 		transport:String,
 
@@ -143,7 +151,7 @@ enum Mode {
 
 		/// Target triple (e.g., wasm32-wasi)
 		#[arg(long)]
-		target:Option<String>,
+		Target:Option<String>,
 	},
 
 	/// List all loaded extensions
@@ -169,7 +177,7 @@ async fn main() -> Result<()> {
 	// Start based on mode
 	match cli.mode {
 		Mode::Standalone {
-			extension,
+			Extension,
 
 			transport,
 
@@ -182,7 +190,7 @@ async fn main() -> Result<()> {
 			max_execution_time_ms,
 		} => {
 			RunStandalone(
-				extension,
+				Extension,
 				transport,
 				grpc_address,
 				wasi,
@@ -200,20 +208,21 @@ async fn main() -> Result<()> {
 			RunValidation(manifest_path, detailed).await
 		},
 
-		Mode::Build { source, output, opt_level, target } => {
-			RunBuild(source, output, opt_level, target).await
+		Mode::Build { source, output, opt_level, Target } => {
+			RunBuild(source, output, opt_level, Target).await
 		},
 
 		Mode::List { detailed } => RunList(detailed).await,
 	}
 }
 
-/// Initializes logging with the specified verbosity level and format.
+/// Returns `Ok(())` without configuring logging; the arguments are kept as the
+/// logging seam for the binary.
 ///
 /// ## Parameters
 ///
-/// * `_verbose` — Verbosity level (0–3).
-/// * `_format` — Log format (`"plain"` or `"json"`).
+/// * `_verbose` - Verbosity level (0-3).
+/// * `_format` - Log format (`"plain"` or `"json"`).
 fn InitLogging(_verbose:u8, _format:&str) -> Result<()> { Ok(()) }
 
 /// Runs Grove in standalone mode.
@@ -227,7 +236,7 @@ fn InitLogging(_verbose:u8, _format:&str) -> Result<()> { Ok(()) }
 /// * `memory_limit_mb` — Memory limit in MB for WASM modules.
 /// * `max_execution_time_ms` — Maximum execution time in milliseconds.
 async fn RunStandalone(
-	extension:Option<PathBuf>,
+	Extension:Option<PathBuf>,
 
 	transport_type:String,
 
@@ -272,7 +281,7 @@ async fn RunStandalone(
 	)
 	.await?;
 
-	match extension {
+	match Extension {
 		Some(path) => {
 			dev_log!("extensions", "Loading extension from: {:?}", path);
 
@@ -370,7 +379,7 @@ async fn RunBuild(
 
 	opt_level:String,
 
-	target:Option<String>,
+	Target:Option<String>,
 ) -> Result<()> {
 	dev_log!("wasm", "Building WASM module from: {:?}", source);
 
@@ -379,7 +388,7 @@ async fn RunBuild(
 	dev_log!("wasm", "Optimization level: {}", opt_level);
 
 	let result:BuildResult =
-		Entry::BuildWASMModule(source, output, opt_level, target).await?;
+		Entry::BuildWASMModule(source, output, opt_level, Target).await?;
 
 	if result.success() {
 		dev_log!("wasm", "WASM module built successfully");
@@ -415,7 +424,11 @@ async fn RunList(detailed:bool) -> Result<()> {
 	Ok(())
 }
 
-/// Keep the process running
+/// Keep the process running until Ctrl+C.
+///
+/// ## Panics
+///
+/// Panics if the Ctrl+C signal listener cannot be registered.
 async fn KeepRunning() {
 	dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
 

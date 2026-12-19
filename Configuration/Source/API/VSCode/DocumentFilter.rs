@@ -1,18 +1,20 @@
-//! # VSCode::Struct: the filter a language feature declares
+//! # VSCode::DocumentFilter: the filter a language feature declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The triple a feature uses to say which documents it applies to - a language
-//! id, a URI scheme and a glob pattern.
+//! - `Struct`: holds optional `language`, `scheme` and `pattern` filters,
+//!   serialized under those names.
+//! - `MUST` treat each field as optional: an unset field imposes no constraint.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An accidental match: every field is optional, so an empty filter matches
-//!   everything by construction rather than by omission.
+//! - Does not match a document against the filter; matching semantics belong
+//!   to the consumer.
+//! - Does not validate the glob pattern or scheme.
 
 use serde::{Deserialize, Serialize};
 
-/// Document filter
+/// A document filter: optional language id, URI scheme and glob pattern.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// A language id, like `typescript`

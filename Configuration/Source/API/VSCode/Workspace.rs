@@ -1,15 +1,24 @@
 //! # VSCode::Workspace: the `vscode.workspace` surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace configuration reads and writes, forwarded to Mountain over the
-//! same optional transport as `Window`.
+//! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build a
+//!   namespace with an optional Mountain transport.
+//! - `WorkspaceFolders() -> Vec<WorkspaceFolder>`: logs and returns an empty
+//!   list without querying.
+//! - `WorkspaceFoldersAsync() -> Vec<WorkspaceFolder>`: sends
+//!   `workspaces:getFolders` and deserializes the response, returning an empty
+//!   list on missing transport, serialization, transport or parse failure.
+//! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
+//!   configuration handle wired to the namespace's transport when present.
+//! - `MUST` return an empty list rather than an error when a folder query fails
+//!   (mechanism: `G!` default and `match` on `send`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A cached configuration: every read goes through the transport to Mountain,
-//!   so the extension sees the value the editor holds rather than a copy that
-//!   could drift.
+//! - `WorkspaceFolders` never reads live folders; only `WorkspaceFoldersAsync`
+//!   queries Mountain.
+//! - Does not cache folders and logs transport errors without surfacing them.
 
 use std::sync::Arc;
 
@@ -92,7 +101,7 @@ impl Workspace {
 	}
 }
 
-/// Workspace folder
+/// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceFolder {
 	/// The uri of the workspace folder

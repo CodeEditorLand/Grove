@@ -1,21 +1,33 @@
 //! # Transport::MistTransport: JSON-RPC over Mist's WebSocket
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wraps `Mist::WebSocket::Client::Struct` as Grove's `TransportStrategy`
-//! (compiled only under the `websocket` feature): `send(bytes)` expects
-//! `{ "method", "params" }` JSON and returns the serialised reply;
-//! `SendNoResponse(bytes)` sends a notification frame (`id: null`). The
-//! single `pub use` is the documented visibility exception.
+//! - Feature-gated on `websocket`; re-exports `MistTransport` from the inline
+//!   `websocket` module.
+//! - `TransportStrategy` implementation: `connect` dials `Address`; `send`
+//!   parses a JSON `{ "method", "params" }` object and returns the serialized
+//!   reply; `SendNoResponse` sends a notification; `close` clears the client.
+//! - `MUST` attach the shared secret from `MountainWebSocketSecret` when the
+//!   variable is set and parses as hex; otherwise dial without a secret.
+//! - `MUST` reconnect with 100/200/400/1000/2000 ms backoff on a dropped
+//!   connection and retry the invoke or notify once.
+//! - Refuses a payload that is not valid JSON when `serde_json::from_slice`
+//!   fails (mechanism: `Result`, `JSON` variant); a missing or non-string
+//!   `method` falls back to the empty string and a missing `params` to null.
+//! - Refuses `send` or `SendNoResponse` before `connect` or after `close`
+//!   (mechanism: `Result`, `NotConnected`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A payload that does not deserialise as the method/params object: the send
-//!   fails rather than guessing a method.
+//! - Without the `websocket` feature the module is empty.
+//! - `IsConnected` uses a non-blocking `try_lock` and reports `false` while
+//!   the client lock is held.
 
 #[cfg(feature = "websocket")]
+/// Re-exports `MistTransport` at the `Transport::MistTransport` module root.
 pub use websocket::MistTransport;
 
+/// Feature-gated Mist WebSocket transport and its error type.
 #[cfg(feature = "websocket")]
 mod websocket {
 	use std::sync::Arc;
@@ -29,8 +41,10 @@ mod websocket {
 	/// Mountain. Connects to `ws://127.0.0.1:<port>` with the shared secret
 	/// established at Mountain boot time.
 	pub struct MistTransport {
+		/// WebSocket endpoint address, for example `ws://127.0.0.1:5051`.
 		Address:String,
 
+		/// Stored client, or `None` before `connect` and after `close`.
 		Client:Arc<Mutex<Option<Arc<Mist::WebSocket::Client::Struct>>>>,
 	}
 
@@ -145,15 +159,19 @@ mod websocket {
 	/// Transport error type for MistTransport.
 	#[derive(Debug, thiserror::Error)]
 	pub enum MistTransportError {
+		/// No client is stored: `connect` was never called or `close` ran.
 		#[error("not connected")]
 		NotConnected,
 
+		/// Dialing the WebSocket endpoint failed.
 		#[error("connection failed: {0}")]
 		ConnectionFailed(anyhow::Error),
 
+		/// The server returned a handler error for an invoke or notify.
 		#[error("request failed: {0}")]
 		RequestFailed(String),
 
+		/// The request or response was not valid JSON.
 		#[error("json error: {0}")]
 		JSON(#[from] serde_json::Error),
 	}

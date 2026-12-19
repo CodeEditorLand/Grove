@@ -1,15 +1,22 @@
 //! # Host::Activation::ActivationEvent: extension activation event types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The activation event enum (`Startup`, `Command`, `Language`,
-//! `WorkSpaceContains`, `OnView`, `OnURI`, `OnFiles`, `Custom`, `Star`) with
-//! `from_str` parsing the `onCommand:`-style spellings and `*`.
+//! - `ActivationEvent::FromStr(<EventStr>) -> Result<Self>`: parses `*` and
+//!   the `onCommand:`, `onLanguage:`, `workspaceContains:`, `onView:`,
+//!   `onUri:` and `onFiles:` prefixes; any other string becomes
+//!   `Custom(<EventStr>)`.
+//! - `ActivationEvent::ToString(&self) -> String`: formats the variant back to
+//!   its `on...:` spelling; `Custom` returns its inner string.
+//! - `MUST NOT` fail on an unrecognised string: `FromStr` always returns `Ok`
+//!   (mechanism: catch-all `match` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unrecognised event string: `from_str` returns an `anyhow` error rather
-//!   than a guessed variant.
+//! - `FromStr` does not recognise `onStartup`; that spelling parses as
+//!   `Custom("onStartup")`.
+//! - `ToString` formats `Startup` as `onStartup`, so `Startup` does not
+//!   round-trip through `FromStr`.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};

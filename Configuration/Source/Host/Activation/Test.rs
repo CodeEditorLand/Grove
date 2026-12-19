@@ -1,14 +1,14 @@
-//! # Activation::Test: the activation tests
+//! # Host::Activation::Test: the activation tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers parsing and formatting of activation events, the default activation
-//! context, and wildcard matching.
+//! - Covers `ActivationEvent::FromStr`/`ToString`, `ActivationContext::default`
+//!   and `WildMatch::matches`.
+//! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
-//!   compiles only under test and never enters the binary.
+//! - No test here covers the engine, reports or errors.
 
 #[cfg(test)]
 mod Test {

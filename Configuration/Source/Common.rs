@@ -1,16 +1,21 @@
 //! # Common: shared utilities, traits, and error types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The shared Grove utilities: `Error` and `Traits` children, the `Result<T>`
-//! alias, the crate version constant, default configuration values (timeouts,
-//! buffer size, retries, heartbeat, concurrency) and utility helpers such as
-//! the Unix timestamp.
+//! - Declares the `Error` and `Traits` children.
+//! - `Result<<T>>`: alias for `anyhow::Result<T>`; `Version`:
+//!   `CARGO_PKG_VERSION`.
+//! - `config`: default timeout (30000 ms), buffer size (8192 bytes), max
+//!   retries (3), connection timeout (5000 ms), heartbeat interval (30 s) and
+//!   max concurrency (100).
+//! - `utils`: Unix timestamps in seconds, milliseconds and microseconds,
+//!   `GenerateID()` (timestamp + UUID v4), and millisecond/second sleeps.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a module of constants and helpers; callers
-//!   own their error handling.
+//! - Does not define error handling or perform I/O; callers own their error
+//!   handling.
+//! - Timestamp helpers return `0` if the system clock is before the Unix epoch.
 
 pub mod Error;
 

@@ -1,16 +1,17 @@
 //! # Host: the extension host
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Schema index for the host: it declares the modules that make up the
-//! extension host and holds no definition of its own. The configuration, the
-//! activation ceiling and the activation result each live in their own file.
+//! - Schema index: declares the child modules `Activation`, `APIBridge`,
+//!   `Config`, `Concurrency`, `ExtensionHost`, `ExtensionManager` and
+//!   `Lifecycle`; holds no definition of its own.
+//! - `MUST NOT` hold a definition at the index: every item lives in a child
+//!   module with its own file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: every item this module once held has a file of
-//!   its own, so the index cannot drift into being a second home for any of
-//!   them.
+//! - Nothing at this level: declaration file; the child modules own
+//!   configuration, activation and lifecycle behaviour.
 //!
 //! Schema index: `Host` declares its child modules.
 

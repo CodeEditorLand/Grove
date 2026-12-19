@@ -1,16 +1,24 @@
 //! # WASM: WebAssembly runtime support
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Grove's WASMtime-based extension runtime:
-//! `Runtime`, `ModuleLoader`, `MemoryManager`, `HostBridge` and
-//! `FunctionExport` children that compile, instantiate and bridge VS Code
-//! extensions compiled to WebAssembly.
+//! - Declares `FunctionExport`, `HostBridge`, `MemoryManager`, `ModuleLoader`
+//!   and `Runtime`.
+//! - `DefaultMemoryLimitMB: u64 = 512`,
+//!   `DefaultMaxExecutionTimeMilliseconds: u64 = 30000` and
+//!   `DefaultTableSize: u32 = 1024`: the default runtime limits.
+//! - `WASMStats`: counts of loaded modules, active instances, total memory,
+//!   total execution time and function calls; `Default` starts every field at
+//!   zero.
+//! - `InitWasmRuntime() -> Result<Runtime::WASMRuntime>`: async; creates a
+//!   runtime with `WASMConfig::default()`.
+//! - Refuses runtime creation when `WASMRuntime::new` fails (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the runtime and loader
-//!   own trap and limit refusals.
+//! - Does not load or execute modules itself; the child modules own loading,
+//!   memory limits, host bridging and execution.
 
 pub mod FunctionExport;
 
@@ -22,12 +30,9 @@ pub mod ModuleLoader;
 
 pub mod Runtime;
 
-// Note: ModuleLoader, MemoryManager, HostBridge, FunctionExport must be
-// accessed via module prefix
 use anyhow::Result;
 
-/// Default configuration for WASM runtime
-/// Default memory limit in megabytes
+/// Default memory limit in megabytes.
 pub const DefaultMemoryLimitMB:u64 = 512;
 
 /// Default maximum execution time in milliseconds
@@ -71,9 +76,9 @@ impl Default for WASMStats {
 	}
 }
 
-/// Initialize WASM runtime with default configuration
+/// Initialize WASM runtime with default configuration.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```rust,no_run
 /// use Grove::WASM;
@@ -83,6 +88,10 @@ impl Default for WASMStats {
 /// # Ok(())
 /// # }
 /// ```
+///
+/// # Errors
+///
+/// Returns an error when the WASM runtime cannot be created.
 pub async fn InitWasmRuntime() -> Result<Runtime::WASMRuntime> {
 	Runtime::WASMRuntime::new(Runtime::WASMConfig::default()).await
 }
@@ -91,6 +100,7 @@ pub async fn InitWasmRuntime() -> Result<Runtime::WASMRuntime> {
 mod Test {
 	use super::*;
 
+	/// Asserts the default config carries the default memory limit.
 	#[test]
 	fn test_default_config() {
 		let config = Runtime::WASMConfig::default();
@@ -98,6 +108,7 @@ mod Test {
 		assert_eq!(config.memory_limit_mb, DefaultMemoryLimitMB);
 	}
 
+	/// Asserts a default `WASMStats` starts with zero modules and instances.
 	#[test]
 	fn test_stats_default() {
 		let stats = WASMStats::default();

@@ -1,16 +1,19 @@
 //! # Services::Test: the service configuration tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the shape of `ServiceConfig`.
+//! - `test_service_config()`: asserts a `ServiceConfig` keeps the `enabled` and
+//!   `name` values it was constructed with.
+//! - `MUST` compile only under test: the parent declares `mod Test` behind
+//!   `#[cfg(test)]`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
-//!   only under test and never enters the binary.
+//! - Does not test validation or defaults; `ServiceConfig` has neither.
 
 use crate::Services::ServiceConfig::Struct as ServiceConfig;
 
+/// Asserts a constructed `ServiceConfig` preserves `enabled` and `name`.
 #[test]
 fn test_service_config() {
 	let config =

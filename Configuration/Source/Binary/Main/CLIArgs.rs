@@ -1,19 +1,20 @@
-//! # Main::CLIArgs: the binary's command-line arguments
+//! # Binary::Main::CLIArgs: the binary's command-line arguments
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything the standalone Grove binary takes from its command line - mode,
-//! extension path, transport, the gRPC and Mountain addresses, WASI, memory and
-//! execution limits, and verbosity - with a `Default` that describes a local
-//! standalone run.
+//! - `CLIArgs`: carries `mode`, optional `extension`, `transport`,
+//!   `grpc_address`, `mountain_address`, `wasi`, `memory_limit_mb`,
+//!   `max_execution_time_ms` and `verbose`.
+//! - `Default`: sets `mode` to `standalone`, `transport` to `wasm`, addresses
+//!   to `127.0.0.1:50051` and `127.0.0.1:50050`, `wasi` true, memory 512 MB,
+//!   execution 30000 ms, `verbose` false and `extension` `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A limit that is not stated: the memory ceiling and execution timeout are
-//!   fields with explicit defaults, so the binary never runs unbounded by
-//!   omission.
+//! - Does not parse command-line arguments; it is a plain data record with
+//!   defaults.
 
-/// CLI arguments wrapper
+/// Command-line arguments for the standalone Grove binary.
 #[derive(Debug, Clone)]
 pub struct CLIArgs {
 	/// Mode of operation

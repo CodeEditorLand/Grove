@@ -1,13 +1,15 @@
-//! # crate::Host::Lifecycle::Enum: Lifecycle event types
+//! # Host::Lifecycle::LifecycleEvent: lifecycle event types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle event types
+//! - Variants `Initialize`, `Start`, `Stop`, `Dispose`, `Reload`, `Suspend`,
+//!   `Resume` and `Custom(String)`.
+//! - `MUST` serialize and deserialize as the variant names.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - The enum carries no transition logic; `LifecycleManager` decides which
+//!   events are legal from each state.
 
 use serde::{Deserialize, Serialize};
 

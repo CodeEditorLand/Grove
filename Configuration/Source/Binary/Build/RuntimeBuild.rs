@@ -1,15 +1,26 @@
 //! # Binary::Build::RuntimeBuild: runtime construction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the Grove extension host from a transport, a live `WASMRuntime`
-//! (carrying the CLI's memory/execution/WASI limits) and a `HostConfig`, with
-//! `dev_log` lines and context on failure.
+//! - `BuildHost(<Transport>, <Runtime>, <HostConfig>) ->
+//!   Result<ExtensionHostImpl>`: builds an extension host over the supplied
+//!   live WASM runtime and adds the context `"Failed to build extension host"`.
+//! - `BuildHostWithDefaults(<Transport>, <Wasi>, <MemoryMb>, <ExecutionMs>) ->
+//!   Result<ExtensionHostImpl>`: builds a `WASMConfig`, creates a `WASMRuntime`
+//!   and delegates to `BuildHost` with a default `HostConfig`.
+//! - `BuildMinimalHost(<Transport>) -> Result<ExtensionHostImpl>`: builds a
+//!   host with at most 10 extensions, lazy activation and a 64 MB / 10 s
+//!   non-WASI runtime.
+//! - `ValidateConfig(<HostConfig>) -> Result<()>`: returns an error when
+//!   `max_extensions` is `0`.
+//! - Refuses a failed host construction or runtime creation when the call
+//!   returns `Err` (mechanism: `Result` with `anyhow` context).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failed host construction: returns the `anyhow::Error` with the "Failed
-//!   to build extension host" context rather than a partial host.
+//! - `ValidateConfig` checks only `max_extensions`; execution time is enforced
+//!   by the WASM runtime, not the host.
+//! - Does not clean up a partially created runtime if host construction fails.
 
 use std::sync::Arc;
 
@@ -26,7 +37,7 @@ use crate::{
 pub struct RuntimeBuild;
 
 impl RuntimeBuild {
-	/// Build a Groove extension host with the specified configuration
+	/// Build a Grove extension host with the specified configuration.
 	pub async fn BuildHost(
 		transport:Transport,
 
@@ -90,7 +101,7 @@ impl RuntimeBuild {
 		Self::BuildHost(transport, wasm_runtime, host_config).await
 	}
 
-	/// Validate build configuration
+	/// Validate build configuration; fails when `max_extensions` is `0`.
 	pub fn ValidateConfig(config:&HostConfig) -> Result<()> {
 		if config.max_extensions == 0 {
 			return Err(anyhow::anyhow!("max_extensions must be at least 1"));

@@ -1,16 +1,29 @@
 //! # Transport::GRPCTransport: gRPC over HTTP/2
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The gRPC `TransportStrategy` implementation for Grove: a lazily connected
-//! tonic channel to Mountain or another gRPC service, a plain `AtomicBool`
-//! connection flag (a lock would block a runtime thread), configuration and
-//! dev logging.
+//! - `Struct::New(Address: &str) -> Result<Self>` and
+//!   `Struct::WithConfiguration(Address: &str, Configuration: TransportConfig)
+//!   -> Result<Self>`: create an unconnected transport with a lazy tonic
+//!   channel slot.
+//! - `TransportStrategy` implementation: `connect` builds the endpoint and
+//!   connects the tonic channel; `close` drops the channel and clears the
+//!   connected flag; `send` and `SendNoResponse` record statistics.
+//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock: the trait
+//!   method is synchronous and blocking on a tokio lock panics on a runtime
+//!   thread.
+//! - `GetChannel() -> Result<Channel>` refuses an unconnected transport
+//!   (mechanism: `Result` via `ok_or_else`).
+//! - `connect()` refuses endpoint parse or connection failures (mechanism:
+//!   `Result`, `ConnectionFailed`); `send` and `SendNoResponse` refuse a
+//!   disconnected transport (mechanism: `G!(Guard(...))`, `NotConnected`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: connection and send failures return the strategy's
-//!   error; a disconnected send is refused by the transport itself.
+//! - `send` currently returns an empty `Vec<u8>` without writing to the tonic
+//!   channel; it only guards the connection flag and records sent/received
+//!   statistics.
+//! - `SendNoResponse` likewise records sent bytes without transmitting.
 
 use std::sync::{
 	Arc,
@@ -86,6 +99,11 @@ impl Struct {
 	pub fn Address(&self) -> &str { &self.Endpoint }
 
 	/// Returns the active gRPC channel.
+	///
+	/// # Errors
+	///
+	/// Returns an error when no channel is stored (the transport has not
+	/// connected or has been closed).
 	pub async fn GetChannel(&self) -> anyhow::Result<Channel> {
 		self.Channel
 			.read()
@@ -229,6 +247,7 @@ impl From<tonic::Status> for GRPCTransportError {
 mod Test {
 	use super::*;
 
+	/// Asserts a new transport keeps the address it was constructed with.
 	#[test]
 	fn TestgRPCTransportCreation() {
 		let Result = Struct::New("127.0.0.1:50050");
@@ -240,6 +259,7 @@ mod Test {
 		assert_eq!(Transport.Address(), "127.0.0.1:50050");
 	}
 
+	/// Asserts a new transport starts disconnected.
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
 		let Transport = Struct::New("127.0.0.1:50050").unwrap();

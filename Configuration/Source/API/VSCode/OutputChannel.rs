@@ -1,14 +1,23 @@
 //! # VSCode::OutputChannel: one named log sink
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A channel an extension writes lines to, identified by name, forwarded to the
-//! renderer through the transport.
+//! - `new(<Name>) -> Self` / `NewWithTransport(<Name>, <Transport>) -> Self`:
+//!   build a named channel, optionally wired to a transport.
+//! - `AppendLine(<Line>)` and `append(<Value>)`: write the prefixed line to the
+//!   local dev log (`output` tag).
+//! - `show()`, `hide()` and `dispose()`: send `output:show`, `output:hide` and
+//!   `output:dispose` with the channel name over the transport when one is
+//!   wired; otherwise they are no-ops.
+//! - `MUST NOT` block on the transport: each notification is spawned as a
+//!   background task.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An anonymous channel: the name is part of the record, so no channel exists
-//!   that the renderer cannot label.
+//! - Does not send appended lines to Mountain; `AppendLine` and `append` only
+//!   log locally.
+//! - Does not track channel state or delivery; serialization failures are
+//!   discarded.
 
 use std::sync::Arc;
 
@@ -16,7 +25,8 @@ use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
 
-/// Output channel for logging
+/// A named output channel that logs locally and forwards show/hide/dispose to
+/// Mountain.
 #[derive(Debug, Clone)]
 pub struct OutputChannel {
 	/// The name of the output channel
@@ -39,12 +49,12 @@ impl OutputChannel {
 		Self { name, transport:Some(transport) }
 	}
 
-	/// Append a line to the channel
+	/// Append a line to the channel (local dev log only).
 	pub fn AppendLine(&self, line:&str) {
 		dev_log!("output", "[{}] {}", self.name, line);
 	}
 
-	/// Append to the channel
+	/// Append a string to the channel (local dev log only).
 	pub fn append(&self, value:&str) {
 		dev_log!("output", "[{}] {}", self.name, value);
 	}

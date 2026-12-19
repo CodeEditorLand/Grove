@@ -1,15 +1,34 @@
-//! # WASM::HostBridge: bidirectional host↔WASM communication
+//! # WASM::HostBridge: host function bridge and value marshalling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The bridge between Grove and WASM modules: function calls, data transfer
-//! and marshalling over wasmtime `Caller`/`Linker`/`Store`, with typed
-//! `BridgeError` variants (not found, invalid signature, (de)serialization).
+//! - `HostBridgeImpl`: registers synchronous and asynchronous host functions
+//!   under a name, invokes them by name, and tracks async callback tokens.
+//! - `RegisterHostFunction(name, signature, callback)` and
+//!   `RegisterAsyncHostFunction(name, signature, callback)`: store the callback
+//!   and signature; inserting a duplicate name overwrites the entry (the sync
+//!   registration logs a warning).
+//! - `CallHostFunction(function_name, args) -> BridgeResult<Bytes>`: calls the
+//!   sync callback or awaits the async callback; refuses an unknown name or
+//!   an entry with no callback (`FunctionNotFound`), and maps a callback
+//!   error to `HostFunctionError` (mechanism: `Result`).
+//! - `SendToWASM` refuses a closed channel (`BridgeClosed`); `GetCallback`
+//!   removes and returns the callback for a token; `clear` drops all
+//!   functions and async callbacks.
+//! - `SerializeToBytes`, `DeserializeFromBytes`, `MarshalArgs` and
+//!   `UnmarshalReturn` convert between JSON, `Bytes` and `wasmtime::Val`;
+//!   they refuse invalid JSON or unsupported value types (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing function, wrong signature or failed (de)serialization: returns
-//!   the typed `BridgeError` rather than a lossy message.
+//! - The host-to-WASM receiver is dropped at construction, so `SendToWASM`
+//!   always returns `BridgeClosed` until a receiver is wired; the WASM-to-host
+//!   sender is dropped, so `ReceiveFromWASM` returns `None`.
+//! - `MarshalArgs` maps JSON integers to `I32` (truncating) and floats to
+//!   `F64`; it does not marshal `Bool` or strings.
+//! - `CreateAsyncCallback` drops the oneshot receiver, so `AsyncCallback::send`
+//!   always reports `BridgeClosed`; no response is delivered yet.
 
 use std::sync::Arc;
 
@@ -172,6 +191,11 @@ impl std::fmt::Debug for AsyncCallback {
 
 impl AsyncCallback {
 	/// Send response through the callback
+	///
+	/// # Errors
+	///
+	/// Returns `BridgeClosed` when the response sender was already taken or
+	/// its receiver has been dropped.
 	pub async fn send(self, response:HostResponse) -> Result<()> {
 		let mut sender_opt = self.sender.lock().await;
 
@@ -249,8 +273,10 @@ impl HostBridgeImpl {
 
 		let (host_to_wasm_tx, host_to_wasm_rx) = mpsc::unbounded_channel();
 
-		// In a real implementation, we'd need to wire these up properly
-		// For now, we drop the receiver to avoid unused warnings
+		// The host-to-WASM receiver is dropped: no receiver is wired, so
+		// `SendToWASM` reports `BridgeClosed` until one is attached. The
+		// WASM-to-host sender is dropped as well, so `ReceiveFromWASM` yields
+		// `None`.
 		drop(host_to_wasm_rx);
 
 		Self {
@@ -507,6 +533,10 @@ impl Default for HostBridgeImpl {
 }
 
 /// Utility function to serialize data to Bytes
+///
+/// # Errors
+///
+/// Returns an error when JSON serialization fails.
 pub fn SerializeToBytes<T:Serialize>(data:&T) -> Result<Bytes> {
 	serde_json::to_vec(data)
 		.map(Bytes::from)
@@ -514,12 +544,21 @@ pub fn SerializeToBytes<T:Serialize>(data:&T) -> Result<Bytes> {
 }
 
 /// Utility function to deserialize Bytes to data
+///
+/// # Errors
+///
+/// Returns an error when the bytes are not valid JSON for `T`.
 pub fn DeserializeFromBytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
 	serde_json::from_slice(bytes)
 		.map_err(|e| anyhow::anyhow!("Deserialization error: {}", e))
 }
 
 /// Marshal arguments for WASM function call
+///
+/// # Errors
+///
+/// Returns an error when an argument is not valid JSON or is not a JSON
+/// number.
 pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
@@ -548,6 +587,11 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 }
 
 /// Unmarshal return values from WASM function call
+///
+/// # Errors
+///
+/// Returns an error when the value is not one of `I32`, `I64`, `F32` or `F64`
+/// or JSON serialization fails.
 pub fn UnmarshalReturn(val:wasmtime::Val) -> Result<Bytes> {
 	match val {
 		wasmtime::Val::I32(i) => {
@@ -582,6 +626,7 @@ pub fn UnmarshalReturn(val:wasmtime::Val) -> Result<Bytes> {
 mod Test {
 	use super::*;
 
+	/// Asserts a `FunctionSignature` keeps its name and parameter list.
 	#[test]
 	fn test_function_signature_creation() {
 		let signature = FunctionSignature {
@@ -599,6 +644,7 @@ mod Test {
 		assert_eq!(signature.param_types.len(), 2);
 	}
 
+	/// Asserts a fresh bridge has no registered host functions.
 	#[tokio::test]
 	async fn test_host_bridge_creation() {
 		let bridge = HostBridgeImpl::new();
@@ -606,6 +652,7 @@ mod Test {
 		assert_eq!(bridge.GetHostFunctions().await.len(), 0);
 	}
 
+	/// Asserts registering a host function adds it to the registry.
 	#[tokio::test]
 	async fn test_register_host_function() {
 		let bridge = HostBridgeImpl::new();
@@ -629,6 +676,7 @@ mod Test {
 		assert_eq!(bridge.GetHostFunctions().await.len(), 1);
 	}
 
+	/// Asserts serialization and deserialization round-trip a vector.
 	#[test]
 	fn test_serialize_deserialize() {
 		let data = vec![1, 2, 3, 4, 5];
@@ -640,6 +688,7 @@ mod Test {
 		assert_eq!(data, recovered);
 	}
 
+	/// Asserts `MarshalArgs` accepts JSON-encoded numbers.
 	#[test]
 	fn test_marshal_unmarshal() {
 		let args = vec![

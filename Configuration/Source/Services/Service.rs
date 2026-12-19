@@ -1,19 +1,22 @@
-//! # Services::Trait: what a service must provide
+//! # Services::Service: what a service must provide
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The trait every Grove service implements: a name, and the start, stop and
-//! running-state operations, each returning a future so the caller decides
-//! whether to await it.
+//! - `Trait: Send + Sync` with `name(&self) -> &str`,
+//!   `start(&self) -> impl Future<Output = anyhow::Result<()>> + Send`,
+//!   `stop(&self) -> impl Future<Output = anyhow::Result<()>> + Send` and
+//!   `IsRunning(&self) -> impl Future<Output = bool> + Send`.
+//! - `MUST` keep every future-returning operation `Send` so a service can be
+//!   held across runtime threads.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A blocking service: every operation returns a `Future`, so a service
-//!   cannot hide synchronous work behind a method the caller expects to await.
-//! - A non-shareable service: the `Send + Sync` bound is the contract, so a
-//!   service can be held across the runtime's threads.
+//! - `name` is synchronous; only `start`, `stop` and `IsRunning` return
+//!   futures.
+//! - The trait states no ordering between `start`, `stop` and `IsRunning`;
+//!   implementations own that.
 
-/// Trait trait
+/// Service lifecycle interface: a name, start, stop and running check.
 pub trait Trait: Send + Sync {
 	/// Get service name
 	fn name(&self) -> &str;

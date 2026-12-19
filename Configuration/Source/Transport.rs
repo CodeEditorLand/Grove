@@ -1,15 +1,35 @@
 //! # Transport: communication strategies for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Grove's transport layer: the `Strategy` trait and
-//! gRPC, IPC, WASM and (under the `websocket` feature) Mist transport
-//! implementations, plus the shared transport helpers below.
+//! - Declares `GRPCTransport`, `IPCTransport`, `Strategy`, `WASMTransport` and
+//!   (under the `websocket` feature) `MistTransport`.
+//! - `DefaultConnectionTimeoutMilliseconds: u64 = 5000` and
+//!   `DefaultRequestTimeoutMilliseconds: u64 = 30000`: the default connect and
+//!   request timeouts.
+//! - `TransportConfig`: timeout, retry and keepalive settings; `Default`
+//!   installs the two timeout constants, 3 retries, a 1 s retry delay and a
+//!   30 s keepalive, and each `With*` method sets one field and returns `self`.
+//! - `CreateDefaultTransport() -> Strategy::Transport`: the default gRPC
+//!   transport.
+//! - `CreateGRPCTransport(Address: &str) -> Result<Strategy::Transport>`:
+//!   builds a gRPC transport for `Address`.
+//! - `CreateIPCTransport() -> Result<Strategy::Transport>`: builds an IPC
+//!   transport at the platform default socket or pipe.
+//! - `CreateWebSocketTransport(Address: &str) -> Result<Strategy::Transport>`
+//!   (feature `websocket`): builds an unconnected Mist transport.
+//! - `CreateWASMTransport(EnableWASI: bool, MemoryLimitMegabytes: u64,
+//!   MaxExecutionTimeMilliseconds: u64) -> Result<Strategy::Transport>`:
+//!   async; builds a WASM transport on the ambient reactor.
+//! - Refuses a transport construction the child constructor rejects
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; each strategy owns its
-//!   connection errors and refusals.
+//! - Does not connect any transport it creates; the Mist transport must be
+//!   connected with `.connect().await` before use.
+//! - Without the `websocket` feature, `MistTransport` and
+//!   `CreateWebSocketTransport` do not exist.
 
 pub mod GRPCTransport;
 
@@ -25,8 +45,6 @@ pub mod MistTransport;
 use std::time::Duration;
 
 use anyhow::Result;
-
-// Types accessed via full paths: Transport::Strategy::Transport, etc.
 
 /// Default connection timeout
 pub const DefaultConnectionTimeoutMilliseconds:u64 = 5000;
@@ -124,11 +142,21 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 }
 
 /// Creates a gRPC transport connecting to the given address.
+///
+/// # Errors
+///
+/// Propagates any error from `GRPCTransport::Struct::New`; that constructor
+/// currently never fails.
 pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
 	Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?))
 }
 
 /// Creates an IPC transport using the default socket/pipe path.
+///
+/// # Errors
+///
+/// Propagates any error from `IPCTransport::IPCTransport::New`, which fails on
+/// platforms that are neither Unix nor Windows.
 pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
 	Ok(Strategy::Transport::IPC(IPCTransport::IPCTransport::New()?))
 }
@@ -148,6 +176,10 @@ pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
 ///
 /// Async because the WASM runtime is built on the ambient reactor, so the
 /// epoch ticker outlives the constructor.
+///
+/// # Errors
+///
+/// Returns an error when the WASM runtime cannot be created.
 pub async fn CreateWASMTransport(
 	EnableWASI:bool,
 
@@ -169,6 +201,7 @@ pub async fn CreateWASMTransport(
 mod Test {
 	use super::*;
 
+	/// Asserts the default config carries the default connection timeout.
 	#[test]
 	fn TestTransportConfigDefault() {
 		let Configuration = TransportConfig::default();
@@ -179,6 +212,7 @@ mod Test {
 		);
 	}
 
+	/// Asserts the builder methods set the connection timeout and retry count.
 	#[test]
 	fn TestTransportConfigBuilder() {
 		let Configuration = TransportConfig::default()
@@ -190,6 +224,8 @@ mod Test {
 		assert_eq!(Configuration.MaximumRetries, 5);
 	}
 
+	/// Asserts the default transport constructs one of the three non-Mist
+	/// strategies.
 	#[test]
 	fn TestTransportDefault() {
 		let TransportValue = CreateDefaultTransport();

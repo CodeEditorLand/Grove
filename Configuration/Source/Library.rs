@@ -1,20 +1,22 @@
-//! # Grove::Library: Rust/WASM extension host for VS Code extensions
+//! # Library: Grove extension host library root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Grove runs VS Code extensions compiled to WebAssembly or native Rust in a
-//! WASMtime sandbox alongside the Node.js Cocoon host, standalone or connected
-//! to Mountain via gRPC; declares `Template`, `Assembly`, `Binary`, `Host`
-//! (ExtensionHost, ExtensionManager, Activation), `WASM`, `Transport` (gRPC,
-//! IPC, direct WASM), `API`, `Protocol`, `Services`, `Common`, `DevLog`; crate
-//! attributes warn on `missing_docs`, deny `unsafe_code`, warn `clippy::all`.
+//! - Crate root: declares `Template`, `Assembly`, `Binary`, `API`, `Common`,
+//!   `Services`, `DevLog`, `Host`, `Protocol`, `Transport` and `WASM`, and
+//!   defines `Struct`, `Version` and `init`.
+//! - `Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
+//!   `VERGEN_BUILD_TIMESTAMP`.
+//! - `init() -> Result<()>`: logs the version and returns `Ok(())`; it never
+//!   fails.
+//! - `MUST` deny `unsafe_code` and warn on `missing_docs` and `clippy::all`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   subsystem.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - `init` does not configure logging or other global state despite its name;
+//!   it only emits one `dev_log!` line.
+//! - The crate attributes allow non-snake-case, non-camel-case and unused
+//!   items crate-wide for the PascalCase house style.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -98,14 +100,10 @@ impl Default for Struct {
 	fn default() -> Self { Self::new() }
 }
 
-/// Initializes the Grove library.
+/// Logs the Grove version and returns `Ok(())`.
 ///
-/// Sets up logging and other global state. Should be called once at
-/// application startup.
-///
-/// ## Errors
-///
-/// Returns an error if initialization fails (e.g., logger setup failure).
+/// The function performs no setup beyond one `dev_log!` line and never
+/// returns an error.
 pub fn init() -> anyhow::Result<()> {
 	use crate::dev_log;
 

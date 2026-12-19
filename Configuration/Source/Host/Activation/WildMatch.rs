@@ -1,24 +1,31 @@
 //! # Host::Activation::WildMatch: simple wildcard matching
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Case-insensitive wildcard matcher for activation events: `*` matches
-//! anything, a leading `*` matches a suffix, a trailing `*` matches a prefix,
-//! otherwise exact match.
+//! - `WildMatch::new(<Pattern>) -> Self`: lowercases and stores the pattern.
+//! - `WildMatch::matches(&self, <Text>) -> bool`: `*` matches anything; a
+//!   leading `*` matches a suffix; a trailing `*` matches a prefix; otherwise
+//!   exact match, all case-insensitive.
+//! - Refuses an unmatched pattern: returns `false` (mechanism: `bool`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unmatched pattern: `matches` returns `false`; only one leading or
-//!   trailing `*` is treated as a wildcard.
+//! - Only one leading or trailing `*` is interpreted; an interior `*` is
+//!   literal.
+//! - A pattern with both a leading and a trailing `*` is treated as a leading
+//!   `*` suffix match, not a substring match.
 
 /// Simple wildcard matching for flexible activation events
 pub(crate) struct WildMatch {
+	/// Lowercased match pattern
 	pattern:String,
 }
 
 impl WildMatch {
+	/// Creates a case-insensitive matcher for `pattern`.
 	pub fn new(pattern:&str) -> Self { Self { pattern:pattern.to_lowercase() } }
 
+	/// Returns whether `text` matches the stored pattern, case-insensitively.
 	pub fn matches(&self, text:&str) -> bool {
 		let text = text.to_lowercase();
 

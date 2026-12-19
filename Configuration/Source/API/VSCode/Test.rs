@@ -1,14 +1,15 @@
 //! # VSCode::Test: the API surface tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers construction of the `vscode` API and the behaviour of positions,
-//! output channels and disposables.
+//! - `test_vscode_api_creation`, `test_position_operations`,
+//!   `test_output_channel`, `test_disposable`: exercise API construction,
+//!   `Position`, `OutputChannel` logging and `Disposable` disposal.
+//! - `MUST` compile only under `#[cfg(test)]`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
-//!   compiles only under test and never enters the binary.
+//! - Does not exercise transport forwarding or Mountain interactions.
 
 #[cfg(test)]
 mod Test {
@@ -21,6 +22,7 @@ mod Test {
 		},
 	};
 
+	/// Constructing the facade succeeds with default namespaces.
 	#[test]
 	fn test_vscode_api_creation() {
 		let _api = VSCodeAPI::new();
@@ -28,6 +30,7 @@ mod Test {
 		// Arc fields are always initialized, so just verify creation works
 	}
 
+	/// `Position::new` stores the given line and character.
 	#[test]
 	fn test_position_operations() {
 		let pos = Position::Position::new(5, 10);
@@ -37,6 +40,7 @@ mod Test {
 		assert_eq!(pos.character, 10);
 	}
 
+	/// Appending a line to an output channel does not fail.
 	#[test]
 	fn test_output_channel() {
 		let channel = OutputChannel::new("test".to_string());
@@ -44,6 +48,7 @@ mod Test {
 		channel.AppendLine("test message");
 	}
 
+	/// Disposing a no-op handle succeeds.
 	#[test]
 	fn test_disposable() {
 		let disposable = Disposable::new();

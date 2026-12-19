@@ -1,15 +1,32 @@
 //! # WASM::FunctionExport: export host functions to WASM
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `HostFunctionRegistry` that registers and manages host functions WASM
-//! modules can call, backed by the host bridge and its `FunctionSignature`
-//! types.
+//! - `HostFunctionRegistry` and `FunctionExportImpl`: register host functions
+//!   by name with a `FunctionSignature` and a `HostFunctionCallback`, keep
+//!   them in a `BBTreeMap`, and track `FunctionStats` per entry.
+//! - `FunctionExportImpl::RegisterFunction(name, signature, callback) ->
+//!   Result<()>`: refuses once `max_functions` functions are registered
+//!   (mechanism: `Result`).
+//! - `RegisterFunctions(signatures, callbacks) -> Result<()>`: refuses
+//!   mismatched vector lengths (mechanism: `Result`).
+//! - `ExportToLinker(linker: &mut Linker<T>) -> Result<()>`: registers every
+//!   function on the wasmtime linker under module `_host` with the configured
+//!   `name_prefix`; refuses a function with no callback and `func_wrap`
+//!   failures (mechanism: `Result`).
+//! - `GetFunctionNames`, `GetFunctionStats`, `UnregisterFunction` and `clear`
+//!   read or mutate the registry.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: registration and lookup errors surface through
-//!   `anyhow::Result` and the bridge's typed errors.
+//! - Every exported function is wrapped as `i32 -> i32` regardless of its
+//!   `FunctionSignature`; `WasmtimeSignatureFromSignature` is an unused
+//!   placeholder returning an empty `FuncType`.
+//! - The registered wrapper does not update `FunctionStats`; they stay at
+//!   their defaults.
+//! - `ExportConfig::auto_export` and `enable_stats` are carried but not
+//!   consulted; only `max_functions` and `name_prefix` are applied.
+//! - The `HostFunctionRegistry::bridge` handle is stored but never used.
 
 use std::sync::Arc;
 
@@ -106,8 +123,10 @@ impl Default for ExportConfig {
 
 /// Function export for WASM
 pub struct FunctionExportImpl {
+	/// Shared registry of registered host functions.
 	registry:Arc<HostFunctionRegistry>,
 
+	/// Export policy: function limit and name prefix.
 	config:ExportConfig,
 }
 
@@ -137,6 +156,11 @@ impl FunctionExportImpl {
 	}
 
 	/// Register a host function for export to WASM
+	///
+	/// # Errors
+	///
+	/// Returns an error when `max_functions` functions are already registered
+	/// or the system clock is before the Unix epoch.
 	pub async fn RegisterFunction(
 		&self,
 
@@ -185,6 +209,11 @@ impl FunctionExportImpl {
 	}
 
 	/// Register multiple host functions
+	///
+	/// # Errors
+	///
+	/// Returns an error when the two vectors have different lengths or a
+	/// registration fails.
 	pub async fn RegisterFunctions(
 		&self,
 
@@ -208,6 +237,11 @@ impl FunctionExportImpl {
 	}
 
 	/// Export all registered functions to a WASMtime linker
+	///
+	/// # Errors
+	///
+	/// Returns an error when a registered function has no callback or
+	/// `Linker::func_wrap` rejects the function.
 	pub async fn ExportToLinker<T>(&self, linker:&mut Linker<T>) -> Result<()>
 	where
 		T: Send + 'static, {
@@ -263,7 +297,8 @@ impl FunctionExportImpl {
 
 		let func_name_inner = func_name.clone();
 
-		// Create a wrapper function that handles stats and error handling
+		// Unused `Val`-based wrapper; the `i32 -> i32` wrapper registered with
+		// `func_wrap` below is the live path.
 		let _wrapped_callback = move |_caller:Caller<'_, T>,
 
 		                              args:&[wasmtime::Val]|
@@ -388,7 +423,7 @@ impl FunctionExportImpl {
 			}
 		};
 
-		// Define the function signature for WASMtime
+		// Unused placeholder signature; the live export below is `i32 -> i32`.
 		let _wasmparser_signature = wasmparser::FuncType::new(
 			[wasmparser::ValType::I32],
 			[wasmparser::ValType::I32],
@@ -407,7 +442,7 @@ impl FunctionExportImpl {
 
 				      input_param:i32|
 				      -> i32 {
-					// Track function call for metrics
+					// Time the call for the completion log
 					let start = std::time::Instant::now();
 
 					// Convert input parameter to bytes for callback
@@ -551,9 +586,8 @@ impl FunctionExportImpl {
 
 		_sig:&FunctionSignature,
 	) -> Result<wasmparser::FuncType> {
-		// This is a placeholder - actual implementation depends on the exact
-		// types In production, this would map ParamType and ReturnType
-		// to WASMtime types
+		// Placeholder: always returns an empty `FuncType`; no mapping from
+		// `ParamType` and `ReturnType` exists yet.
 		Ok(wasmparser::FuncType::new([], []))
 	}
 
@@ -610,6 +644,7 @@ impl FunctionExportImpl {
 mod Test {
 	use super::*;
 
+	/// Asserts a fresh export manager has no registered functions.
 	#[tokio::test]
 	async fn test_function_export_creation() {
 		let bridge = Arc::new(HostBridgeImpl::new());
@@ -619,6 +654,7 @@ mod Test {
 		assert_eq!(export.GetFunctionNames().await.len(), 0);
 	}
 
+	/// Asserts registering a function adds it to the registry.
 	#[tokio::test]
 	async fn test_register_function() {
 		let bridge = Arc::new(HostBridgeImpl::new());
@@ -647,6 +683,7 @@ mod Test {
 		assert_eq!(export.GetFunctionNames().await.len(), 1);
 	}
 
+	/// Asserts unregistering a known function reports `true` and removes it.
 	#[tokio::test]
 	async fn test_unregister_function() {
 		let bridge = Arc::new(HostBridgeImpl::new());
@@ -675,6 +712,8 @@ mod Test {
 		assert_eq!(export.GetFunctionNames().await.len(), 0);
 	}
 
+	/// Asserts the default export config enables export and allows 1000
+	/// functions.
 	#[test]
 	fn test_export_config_default() {
 		let config = ExportConfig::default();
@@ -684,6 +723,7 @@ mod Test {
 		assert_eq!(config.max_functions, 1000);
 	}
 
+	/// Asserts a default `FunctionStats` starts at zero calls and errors.
 	#[test]
 	fn test_function_stats_default() {
 		let stats = FunctionStats::default();

@@ -1,15 +1,35 @@
 //! # Binary::Build::ServiceRegister: register with Mountain
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Service registration over the Spine connection: `ServiceRegister` and the
-//! serializable `ServiceRegistration` (name, type, version, endpoint,
-//! capabilities, metadata) used for gRPC-based discovery with Mountain.
+//! - `RegisterWithMountain(<Name>, <Address>, <AutoReconnect>) ->
+//!   Result<ServiceRegistrationResult>`: connects a `SpineConnectionImpl` and
+//!   returns a synthetic success result with a `grove-<UUID>` service id; it
+//!   does not send the registration over the connection.
+//! - `UnregisterFromMountain(<Id>) -> Result<()>` and `SendHeartbeat(<Id>) ->
+//!   Result<()>`: connect and send `grove:unregisterService` /
+//!   `grove:heartbeat` requests.
+//! - `QueryService(<Id>) -> Result<ServiceRegistration>`: sends
+//!   `grove:getServiceInfo` and deserializes the response; an empty response
+//!   yields a placeholder registration.
+//! - `ListServices() -> Result<Vec<ServiceRegistration>>`: sends
+//!   `grove:getAllServices`; an empty response yields an empty list.
+//! - `UpdateRegistration(<Id>, <Registration>) ->
+//!   Result<ServiceRegistrationResult>`: logs the registration and returns a
+//!   synthetic success result without contacting Mountain.
+//! - `StartHeartbeatLoop(<Id>, <IntervalSeconds>) -> Result<()>`: spawns a
+//!   background loop that sends a heartbeat every interval and logs failures.
+//! - Refuses a connection, serialization, request or deserialization failure
+//!   when the call returns `Err` (mechanism: `Result` with `anyhow` context).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failed registration: returns the `anyhow::Error` with context rather
-//!   than claiming success.
+//! - `RegisterWithMountain` and `UpdateRegistration` are placeholders;
+//!   `RegisterWithMountain` connects but sends no registration request.
+//! - `AutoReconnect` is accepted but unused; `RegisterWithMountain` uses the
+//!   service name as the Mountain endpoint.
+//! - Does not retry or stop the heartbeat loop; a failed heartbeat is only
+//!   logged.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -77,7 +97,9 @@ pub struct ServiceRegistrationResult {
 }
 
 impl ServiceRegister {
-	/// Register Grove with Mountain
+	/// Register Grove with Mountain.
+	/// Connects, then returns a synthetic success result; sends no registration
+	/// request.
 	pub async fn RegisterWithMountain(
 		service_name:&str,
 
@@ -199,7 +221,8 @@ impl ServiceRegister {
 		Ok(())
 	}
 
-	/// Update service information
+	/// Update service information; logs and returns a synthetic success result
+	/// without contacting Mountain.
 	pub async fn UpdateRegistration(
 		service_id:&str,
 
@@ -282,7 +305,7 @@ impl ServiceRegister {
 			.context("list_services: deserialise response")
 	}
 
-	/// Start heartbeat loop
+	/// Start heartbeat loop in a spawned background task; failures are logged.
 	pub async fn StartHeartbeatLoop(
 		service_id:&str,
 

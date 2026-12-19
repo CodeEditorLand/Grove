@@ -1,15 +1,15 @@
 //! # Host::Activation::ActivationRecord: one activation result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable record of one extension activation: extension id, events,
-//! Unix timestamp, duration in milliseconds, success flag and optional error
-//! message.
+//! - Serializable record of one activation: extension id, event strings, Unix
+//!   timestamp, duration in milliseconds, success flag and optional error.
+//! - `MUST` serialize `Events` under the external key `"events"`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the activation
-//!   engine owns recording outcomes.
+//! - Nothing at this level: serializable data struct; `ActivationEngine` owns
+//!   recording outcomes.
 
 use serde::{Deserialize, Serialize};
 

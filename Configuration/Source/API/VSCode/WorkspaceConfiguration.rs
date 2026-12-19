@@ -1,15 +1,27 @@
 //! # VSCode::WorkspaceConfiguration: one settings section
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads and updates for a named section of workspace configuration, forwarded
-//! to Mountain.
+//! - `new(<Section>) -> Self` / `NewWithTransport(<Section>, <Transport>) ->
+//!   Self`: build a configuration handle for an optional section name.
+//! - `get<<T>>(<Key>) -> Result<T, String>`: always returns
+//!   `Err("Configuration not implemented")`.
+//! - `has(<Key>) -> bool`: always returns `false`.
+//! - `GetAsync<<T>>(<Key>) -> Result<T, String>`: sends `configuration:get`
+//!   with the key and section and deserializes the response as `T`.
+//! - `update(<Key>, <Value>) -> Result<(), String>`: sends
+//!   `configuration:update` as a fire-and-forget `SendNoResponse` notification
+//!   and returns `Ok(())`.
+//! - `MUST` return an error from `GetAsync` and `update` when no transport is
+//!   wired (mechanism: `G!` with `Let_Some`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unnamed section: the section name is part of the record, so a
-//!   configuration cannot be read from "somewhere" or written back to the wrong
-//!   place.
+//! - `get` and `has` are stubs and never consult the transport or
+//!   configuration.
+//! - `update` does not wait for Mountain to apply the change and discards
+//!   transport errors after spawning.
+//! - Section is optional; `None` is sent as `null` in the payload.
 
 use std::sync::Arc;
 
@@ -61,7 +73,9 @@ impl WorkspaceConfiguration {
 		Err("Configuration not implemented".to_string())
 	}
 
-	/// Get a configuration value via Mountain `configuration:get`.
+	/// Get a configuration value via Mountain `configuration:get`; returns an
+	/// error on missing transport, serialization, transport or deserialization
+	/// failure.
 	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
 		&self,
 
@@ -83,11 +97,12 @@ impl WorkspaceConfiguration {
 		G!(serde_json::from_slice::<T>(&response) |> Text)
 	}
 
-	/// Check if a key exists in the configuration
+	/// Check if a key exists; always returns `false` without consulting the
+	/// transport.
 	pub fn has(&self, _key:String) -> bool { false }
 
 	/// Update a configuration value via Mountain `configuration:update`
-	/// (fire-and-forget).
+	/// (fire-and-forget). Returns an error when no transport is wired.
 	pub async fn update(
 		&self,
 

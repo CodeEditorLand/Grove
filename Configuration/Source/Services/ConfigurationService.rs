@@ -1,15 +1,28 @@
 //! # Services::ConfigurationService: configuration for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration management for Grove: scopes (`Global`, `Workspace`,
-//! `Extension`), `ConfigurationValue`, and reading, writing and watching
-//! configuration changes through a `BBTreeMap`-backed store.
+//! - `ConfigurationServiceImpl::new(<ConfigPath>) -> Self`: starts empty; an
+//!   optional path is recorded as the `Global` scope path.
+//! - `get(<Key>) -> Option<Value>` and `GetWithDefault(<Key>, <Default>) ->
+//!   Value`: read from the in-memory map.
+//! - `set(<Key>, <Value>, <Scope>) -> Result<()>`: inserts with the current
+//!   timestamp and notifies watchers for that key.
+//! - `LoadFromFile(<Path>, <Scope>) -> Result<()>`: refuses unreadable or
+//!   unparsable JSON (mechanism: `Result` with context); non-object top-level
+//!   JSON is ignored.
+//! - `SaveToFile(<Path>, <Scope>) -> Result<()>`: writes only the entries
+//!   recorded in `<Scope>` as pretty JSON.
+//! - Refuses an unparsable configuration file when `serde_json::from_str`
+//!   fails (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: read/write failures return `anyhow::Result` errors
-//!   with context.
+//! - `LoadFromValue` silently ignores a non-object value and returns `Ok(())`.
+//! - `remove` does not notify watchers; `set` does.
+//! - Watcher callback failures are logged and swallowed, not returned.
+//! - `GetConfigPaths` reflects only scopes recorded by `new` and
+//!   `LoadFromFile`; `SaveToFile` does not record its path.
 
 use std::{
 	collections::HashMap,
@@ -68,7 +81,8 @@ pub struct ConfigurationServiceImpl {
 	watchers:Arc<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
 }
 
-/// Configuration watcher callback
+/// Shared watcher callback invoked with the key and new value when that key
+/// changes.
 type ConfigurationWatcherCallback =
 	Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>;
 

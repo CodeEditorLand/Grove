@@ -1,16 +1,32 @@
 //! # Transport::Strategy: the transport contract for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `TransportStrategy` trait every Grove transport implements: connect,
-//! send, fire-and-forget send, disconnect, plus the strategy types
-//! (`TransportType`, `TransportStats`, `TransportConfig` and the strategy
-//! enum).
+//! - `TransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`,
+//!   `IsConnected` and `TransportType`, with an associated `Error` type.
+//! - `TransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown`
+//!   variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or
+//!   `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws`
+//!   and refuses anything else (mechanism: `Result`).
+//! - `Transport`: the enum wrapping the four strategy implementations;
+//!   `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
+//!   `IsConnected` delegate to the wrapped transport, and the `As*` accessors
+//!   return the matching variant or `None`. `Default` builds a gRPC transport
+//!   at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`).
+//! - `TransportMessage`: `new` assigns a UUID and Unix timestamp, `ToBytes`
+//!   and `FromBytes` serialize through JSON; `TransportStats` records sent,
+//!   received and error counts and the running average latency.
+//! - Refuses an unknown transport name in `TransportType::from_str`
+//!   (mechanism: `Result`), and every delegated call returns `anyhow::Result`
+//!   with the variant's error context (mechanism: `Try_Anyhow`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Every fallible operation returns `Result<_, Self::Error>`; a transport
-//!   that cannot connect or send surfaces its own error.
+//! - `Transport` does not expose an accessor for the WebSocket variant.
+//! - `Transport::Default` panics if both gRPC constructors fail (mechanism:
+//!   `expect`), which the current constructor never does.
+//! - `TransportStats::RecordSent` updates the average latency with an integer
+//!   running average; it does not track a histogram.
 
 use std::fmt;
 
@@ -121,7 +137,7 @@ pub enum Transport {
 	/// Direct WASM module transport (browser).
 	WASM(WASMTransportImpl),
 
-	/// JSON-RPC WebSocket transport via Mist (high-frequency Sky↔Mountain).
+	/// JSON-RPC WebSocket transport via Mist (high-frequency Sky to Mountain).
 	#[cfg(feature = "websocket")]
 	WebSocket(MistTransport),
 }
@@ -332,12 +348,20 @@ impl TransportMessage {
 		self
 	}
 
-	/// Serialize the message to bytes
+	/// Serialize the message to bytes.
+	///
+	/// # Errors
+	///
+	/// Returns an error if JSON serialization fails.
 	pub fn ToBytes(&self) -> anyhow::Result<Bytes> {
 		G!(serde_json::to_vec(self).map(Bytes::from) |> Try_Anyhow("{}"))
 	}
 
-	/// Deserialize message from bytes
+	/// Deserialize message from bytes.
+	///
+	/// # Errors
+	///
+	/// Returns an error if the bytes are not a valid JSON `TransportMessage`.
 	pub fn FromBytes(bytes:&[u8]) -> anyhow::Result<Self> {
 		G!(serde_json::from_slice(bytes) |> Try_Anyhow("{}"))
 	}
@@ -398,6 +422,7 @@ impl TransportStats {
 mod Test {
 	use super::*;
 
+	/// Asserts `Display` renders the `grpc`, `ipc` and `wasm` names.
 	#[test]
 	fn test_transport_type_to_string() {
 		assert_eq!(TransportType::gRPC.to_string(), "grpc");
@@ -407,6 +432,7 @@ mod Test {
 		assert_eq!(TransportType::WASM.to_string(), "wasm");
 	}
 
+	/// Asserts `FromStr` parses the known names and refuses `unknown`.
 	#[test]
 	fn test_transport_type_from_str() {
 		assert_eq!(
@@ -424,10 +450,10 @@ mod Test {
 		assert!("unknown".parse::<TransportType>().is_err());
 	}
 
+	/// Asserts `Transport`'s `Display` output contains `Transport`.
 	#[test]
 	fn test_transport_display() {
 		// Create a dummy transport to test Display implementation
-		// In real tests, we'd use an actual transport
 		let transport = Transport::default();
 
 		let display = format!("{}", transport);
@@ -435,6 +461,7 @@ mod Test {
 		assert!(display.contains("Transport"));
 	}
 
+	/// Asserts `new` records the type, payload and a non-empty message ID.
 	#[test]
 	fn test_transport_message_creation() {
 		let message = TransportMessage::new("test_type", Bytes::from("hello"));
@@ -446,6 +473,7 @@ mod Test {
 		assert!(!message.message_id.is_empty());
 	}
 
+	/// Asserts a message round-trips through `ToBytes` and `FromBytes`.
 	#[test]
 	fn test_transport_message_serialization() {
 		let message = TransportMessage::new("test", Bytes::from("data"));
@@ -459,6 +487,7 @@ mod Test {
 		assert_eq!(deserialized.payload, message.payload);
 	}
 
+	/// Asserts sent, received and error counters and the first latency value.
 	#[test]
 	fn test_transport_stats() {
 		let mut stats = TransportStats::default();

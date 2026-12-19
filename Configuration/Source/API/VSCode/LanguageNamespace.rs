@@ -1,18 +1,34 @@
 //! # VSCode::LanguageNamespace: the `vscode.languages` surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers language-feature providers, keeps each one in a store behind a
-//! `Disposable` handle, and optionally forwards every registration to Mountain
-//! as a notification.
+//! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build a
+//!   namespace with a private `ProviderStore`, optionally forwarding
+//!   registrations to Mountain.
+//! - `Register*Provider(<Selector>, ...) -> Disposable` and
+//!   `RegisterCompletionItemProvider(...) -> Result<Disposable, String>`:
+//!   insert a registration under a fresh handle and return a `Disposable` that
+//!   removes it.
+//! - `SetLanguageConfiguration(<Language>) -> Disposable`: registers a
+//!   `languageConfiguration` provider filtered to `<Language>`.
+//! - `CreateDiagnosticCollection(<Name>) -> DiagnosticCollection`: returns a
+//!   collection wired to the namespace's transport when present.
+//! - `ActiveRegistrationCount() -> usize`: returns the number of stored
+//!   registrations.
+//! - `MUST` forward a registration to Mountain as a `SendNoResponse`
+//!   notification only when a transport is wired.
+//! - `MUST NOT` wait for a Mountain reply; notification sends are spawned as
+//!   background tasks.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A registration the host cannot retire: each provider is stored with the
-//!   handle that removes it, so disposal always has a target.
-//! - A synchronous answer from Mountain: registrations go out as
-//!   `SendNoResponse` notifications, so the namespace never waits on a reply
-//!   the transport was not asked to produce.
+//! - Does not send the provider or trigger characters to Mountain; only the
+//!   comma-joined `language` values of the selector are forwarded.
+//! - `RegisterCompletionItemProvider` always returns `Ok` and ignores its
+//!   provider and trigger characters; it is `async` but awaits nothing.
+//! - Does not remove the Mountain-side provider on disposal; the callback
+//!   removes only the local store entry.
+//! - Serialization failures for forwarded notifications are discarded.
 
 use std::sync::Arc;
 
@@ -39,8 +55,8 @@ use super::{
 /// 1. Assigns a unique handle from the atomic counter
 /// 2. Stores the registration in `ProviderStore` for lifecycle tracking
 /// 3. If a Mountain `Transport` is wired, forwards a `SendNoResponse` JSON
-///    notification matching Mountain's `GenericNotification` format so that
-///    Mountain can store the provider in its `ProviderRegistry`
+///    notification with `method` and `parameters` so that Mountain can store
+///    the provider in its `ProviderRegistry`
 /// 4. Returns a `Disposable` that removes the registration on dispose
 #[derive(Debug)]
 pub struct LanguageNamespace {
@@ -77,7 +93,8 @@ impl LanguageNamespace {
 	/// Returns the number of active provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Internal helper: register a provider, return a disposable handle.
+	/// Internal helper: insert a registration and return a disposable handle.
+	/// Only the selector's `language` values are forwarded to Mountain.
 	fn register(
 		&self,
 
@@ -145,7 +162,8 @@ impl LanguageNamespace {
 		}))
 	}
 
-	/// Register completion item provider
+	/// Register completion item provider.
+	/// Always returns `Ok`; `_provider` and `_trigger_characters` are ignored.
 	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
 		&self,
 

@@ -1,15 +1,29 @@
 //! # Common::Traits: shared Grove traits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The shared trait definitions used across Grove: extension context and
-//! metadata (`package.json` view), configuration, lifecycle, serialization and
-//! observability contracts.
+//! - Traits `ExtensionContext`, `ExtensionMetadata`, `Identifiable`, `Named`,
+//!   `Configurable`, `Resettable`, `Disposable`, `ContextClone`, `Stateful`,
+//!   `Observable`, `Validatable`, `Serializable`, `Versioned` and `Retryable`:
+//!   define the shared accessor and lifecycle contracts.
+//! - `GroveError` / `GroveResult<<T>>`: this module's `thiserror` error enum
+//!   and result alias.
+//! - `Serializable`: blanket-implemented for every `Serialize + Deserialize`
+//!   type; `ToJSON`, `ToJSONPretty` and `FromJSON` return `anyhow::Result`.
+//! - `Retryable::ExecuteWithRetry(<Operation>, <MaxRetries>, <DelayMs>) ->
+//!   anyhow::Result<T>`: retries until success or exhaustion, sleeping
+//!   `delay_ms` between attempts.
+//! - `Configurable::configure`, `Resettable::reset`, `Disposable::dispose`,
+//!   `ContextClone::CloneWithContext`, `Stateful::SetState`/`RestoreState`,
+//!   `Observable::subscribe`/`unsubscribe` and `Validatable::validate`: return
+//!   `anyhow::Result<()>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: the traits' accessors are infallible; implementors
-//!   own their data and errors.
+//! - Traits other than `Serializable` provide no implementation; implementors
+//!   own their behaviour and errors.
+//! - `ExecuteWithRetry` uses blocking `std::thread::sleep` and attempts
+//!   `max_retries + 1` times.
 
 use serde::{Deserialize, Serialize};
 
@@ -344,7 +358,7 @@ mod Test {
 	}
 }
 
-// Helper struct for testing Retryable
+/// Helper struct for testing `Retryable`.
 struct RetryableTrait;
 
 impl Retryable for RetryableTrait {}

@@ -1,19 +1,21 @@
 //! # Host::Config: how a host is configured
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The settings a host is built from - extension capacity, lazy activation, hot
-//! reloading, discovery paths and API logging - with a `Default` that mirrors
-//! the extension directories a VS Code user would already have.
-//!
-//! ## What it refuses
-//!
-//! - A concurrency the host cannot honour: `ActivationConcurrency` clamps
-//!   `max_extensions` to `Concurrency::Concurrency` and raises a zero to one,
+//! - `HostConfig::default() -> Self`: enables lazy activation, sets
+//!   `max_extensions` to `MaxConcurrentActivations`, disables hot reload and
+//!   API logging, and seeds `~/.vscode/extensions` and `~/.grove/extensions`.
+//! - `HostConfig::ActivationConcurrency(&self) -> usize`: clamps
+//!   `max_extensions` to `1..=MaxConcurrentActivations`.
+//! - `WithMaxExtensions`, `WithLazyActivation`, `WithHotReload` and
+//!   `AddDiscoveryPath` return the modified config.
+//! - `MUST` keep `ActivationConcurrency` within `1..=MaxConcurrentActivations`
 //!   so the permit pool is never unusable and never over-advertised.
-//! - A bound that nothing enforces: the execution timeout is deliberately not a
-//!   field here, because the effective bound is the WASM runtime's own
-//!   `max_execution_time_ms` rather than a configuration value nothing reads.
+//!
+//! ## Limits
+//!
+//! - There is no execution-timeout field; the effective bound is the WASM
+//!   runtime's own `max_execution_time_ms`.
 
 use crate::Host::Concurrency::MaxConcurrentActivations;
 
@@ -34,11 +36,9 @@ pub struct HostConfig {
 
 	/// Enable API logging
 	pub api_logging:bool,
-	// `activation_timeout_ms` was removed here: it was set
-	// from the CLI but read by nothing in Grove, so it advertised a bound that
-	// never existed. The effective execution bound is
+	// No execution-timeout field: the effective bound is
 	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::BuildHost`
-	// now threads into `ExtensionHostImpl` as the live WASM runtime.
+	// threads into `ExtensionHostImpl` as the live WASM runtime.
 }
 
 impl Default for HostConfig {

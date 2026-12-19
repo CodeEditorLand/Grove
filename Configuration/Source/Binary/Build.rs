@@ -1,16 +1,13 @@
 //! # Binary::Build: runtime construction and service registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for the standalone Grove executable's build layer:
-//! `RuntimeBuild` and `ServiceRegister` children plus a smoke test that both
-//! modules exist.
+//! - Declares the `RuntimeBuild` and `ServiceRegister` children.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   construction and registration behaviour.
-//! Schema index: `Build` declares its child modules.
+//! - Nothing at this level: declaration file; the children own construction and
+//!   registration behaviour.
 
 pub mod RuntimeBuild;
 

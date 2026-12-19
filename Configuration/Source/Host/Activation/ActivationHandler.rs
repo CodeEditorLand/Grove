@@ -1,14 +1,15 @@
 //! # Host::Activation::ActivationHandler: one extension's activation state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The activation handler record for an extension: extension id, activation
-//! events, activation function path, active flag and last activation time.
+//! - Holds the extension id, parsed activation events, activation function
+//!   name, active flag and last activation timestamp.
+//! - `MUST NOT` perform transitions: the record is plain data with no methods.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct; the activation engine
-//!   owns transitions.
+//! - Nothing at this level: plain data struct; `ActivationEngine` owns
+//!   transitions.
 
 use crate::Host::Activation::ActivationEvent;
 

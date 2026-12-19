@@ -1,15 +1,21 @@
 //! # VSCode::ProviderStore: the live provider registrations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tracks every language-provider registration with the handle that retires it,
-//! so a disposal can find exactly the one it was given.
+//! - `insert(<ProviderType>, <Selector>) -> u32`: allocates the next handle and
+//!   stores `(provider_type, selector)` under it.
+//! - `remove(<Handle>)`: removes the entry for the handle; a missing handle is
+//!   a no-op.
+//! - `len() -> usize`: counts the stored registrations by scanning the map.
+//! - `MUST` return a distinct handle per insert until the `u32` counter wraps
+//!   (mechanism: `AtomicU32::fetch_add`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A lost registration: each provider is stored with its handle, so a
-//!   `Disposable` always has something to remove rather than silently doing
-//!   nothing.
+//! - Does not reclaim or reuse handles and does not detect counter wrap; a
+//!   wrapped handle can collide with an existing entry and the insert error is
+//!   ignored.
+//! - A `remove` for a handle that was never inserted silently does nothing.
 
 use std::sync::{
 	Arc,
@@ -30,9 +36,9 @@ use super::{
 /// removed when `Disposable::dispose()` is called on the returned handle.
 #[derive(Debug, Default)]
 pub struct ProviderStore {
-	/// Map from handle → (provider_type, selector) for diagnostics. The key
-	/// is `u64` because a thread-shared `BBTreeMap` needs a key with an
-	/// inline key (only 64- and 128-bit integers have one).
+	/// Map from handle to `(provider_type, selector)`. The key is `u64`
+	/// because a thread-shared `BBTreeMap` needs an inline key (only 64- and
+	/// 128-bit integers have one).
 	pub entries:BBTreeMap<u64, (String, String)>,
 
 	/// Monotonically increasing handle counter.
@@ -40,7 +46,7 @@ pub struct ProviderStore {
 }
 
 impl ProviderStore {
-	/// Returns the next unique handle and inserts a registration record.
+	/// Allocates the next handle and inserts a registration record.
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
@@ -52,7 +58,7 @@ impl ProviderStore {
 		Handle
 	}
 
-	/// Removes a registration by handle (called from Disposable::dispose).
+	/// Removes a registration by handle; a missing handle is a no-op.
 	pub fn remove(&self, handle:u32) {
 		self.entries.remove(&u64::from(handle));
 	}

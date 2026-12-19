@@ -1,35 +1,40 @@
-//! # Activation::ActivationReport: the outcome of a batch activation
+//! # Host::Activation::ActivationReport: the outcome of a batch activation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Both halves of an activation batch: the extensions that activated, in the
-//! order they were attempted, and the ones that did not, each with the typed
-//! reason it was produced with.
+//! - `ActivationReport::New() -> Self`: returns an empty report.
+//! - `ActivationReport::IsComplete(&self) -> bool`: true when `failed` is
+//!   empty.
+//! - `ActivationReport::Attempted(&self) -> usize`: `activated.len() +
+//!   failed.len()`.
+//! - `MUST` carry failures in `failed` so a half-failed batch cannot be read
+//!   as complete.
+//! - Refuses a dropped failure: every failed attempt is an entry in `failed`
+//!   with its extension id and `anyhow::Error` (mechanism: `Failure::Struct`
+//!   field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `ActivateAll` used to log a failed extension and drop it from its return
-//! value, so a host whose every guest trapped looked exactly like a host that
-//! activated everything.
-//!
-//! ## What it refuses
-//!
-//! - A dropped failure: `failed` is part of the report, so a batch that
-//!   half-failed cannot be read as a clean one.
+//! - The report does not preserve ordering between `activated` and `failed`;
+//!   each vector is ordered by attempt.
+//! - Failure reasons stay `anyhow::Error` values; downcasting to
+//!   `ActivationError` succeeds only when the producer stored one.
 
 use crate::Host::Activation::Result::ActivationResult;
 
 pub mod Failure {
-	//! # ActivationReport::Struct: one extension that did not activate
+	//! # Host::Activation::ActivationReport::Failure: one failed extension
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The extension id and the typed reason it failed, kept together.
+	//! - Holds the extension id and the `anyhow::Error` reason it failed with.
+	//! - `MUST` keep the error unflattened so a reporter can downcast it to
+	//!   `ActivationError`.
 	//!
-	//! ## What it refuses
+	//! ## Limits
 	//!
-	//! - A flattened reason: the error stays an `anyhow::Error`, so it can be
-	//!   downcast to `ActivationError` by whoever reports it.
+	//! - Downcasting succeeds only when the producer stored an
+	//!   `ActivationError`; a string-formatted reason does not downcast.
 
 	use anyhow::Error;
 

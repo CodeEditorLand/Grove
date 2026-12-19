@@ -1,23 +1,19 @@
 //! # Template: the Element index card for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The card `Land/Element/README.md` shows for this Element: the emoji it
-//! leads with and the link to its repository, composed with Topcoat's `view!`
-//! from the model `Template::Model::Struct`.
+//! - `Emoji: &str`: the emoji the index card leads with.
+//! - `Template(Model: &Model) -> impl View + use<'_>`: renders the emoji, then
+//!   a Markdown link to `Model.URL` labelled with `Model.Name`.
+//! - `MUST` take the name and link from `Template::Model::Struct`; neither is
+//!   typed into the template.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Element owns the shape of its own entry. `Maintain Template` collects
-//! this file through `Grammar::Template!`, feeds it the model and writes
-//! the index; the Element never edits the index by hand.
-//!
-//! ## What it refuses
-//!
-//! - A hand-typed name or link: both come from the model the registry feeds.
-//! - A second card: the one exported `Template` function is the entry.
-//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
-//!   interpolated values are escaped by Topcoat, which is what a name needs.
+//! - Does not escape Markdown metacharacters in the model values; the literal
+//!   pieces are HTML-inert and Topcoat escapes the interpolated text.
+//! - Renders only the card line; `Maintain Template` collects this file,
+//!   feeds it the model and writes `Land/Element/README.md`.
 
 use topcoat::{
 	context::Cx,

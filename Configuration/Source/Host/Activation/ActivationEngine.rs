@@ -1,16 +1,34 @@
 //! # Host::Activation::ActivationEngine: extension activation orchestration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The activation engine: manages activation handlers, events and records for
-//! extensions, matching events with `WildMatch`, loading modules through the
-//! module loader, bounding concurrency with a semaphore and reporting
-//! `ActivationResult`/`ActivationReport`.
+//! - `ActivationEngine::new(<ExtensionManager>, <Config>) -> Self`: sizes the
+//!   permit pool from `HostConfig::ActivationConcurrency` and starts with no
+//!   handlers or history.
+//! - `activate(<ExtensionId>) -> Result<ActivationResult>`: refuses an unknown
+//!   extension (mechanism: `Result`); returns an immediate success with
+//!   `time_ms: 0` when already active; otherwise parses events, runs
+//!   `PerformActivation`, records the outcome, sets state `Activated` and
+//!   registers the handler.
+//! - `PerformActivation`: WASM extensions compile and instantiate through the
+//!   module loader and call the `activate` export on a blocking thread behind
+//!   one `activation_slots` permit; non-WASM extensions return success without
+//!   loading anything.
+//! - `TriggerActivation(<Event>, <Context>) -> Result<Vec<ActivationResult>>`:
+//!   matches inactive handlers with `ShouldActivate` and activates each,
+//!   turning an activation error into a failed `ActivationResult` entry.
+//! - `MUST` hold one semaphore permit for the whole guest lifecycle and record
+//!   a failed activation before returning its error.
+//! - Refuses a guest trap or missing export as a typed `ActivationError` boxed
+//!   into the returned error (mechanism: `Result` with `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failed activation: captured as a typed `ActivationError` in the report
-//!   rather than propagated as a formatted string.
+//! - `TriggerActivation` converts a failure into `ActivationResult::error`
+//!   formatted with `{:#}`, losing the typed `ActivationError`.
+//! - A failed activation in `activate` is recorded but the handler is not
+//!   marked active and the extension state is not changed.
+//! - The engine does not build an `ActivationReport`; `ExtensionHost` does.
 
 use std::sync::Arc;
 
@@ -165,8 +183,7 @@ impl ActivationEngine {
 		// Create activation context
 		let context = ActivationContext::ActivationContext::default();
 
-		// Perform activation (in real implementation, this would call the
-		// extension's activate function)
+		// Run the activation through the extension-type dispatcher.
 		let activation_result = G!(Take_Ok(
 			self.PerformActivation(extension_id, &context).await,
 			result,

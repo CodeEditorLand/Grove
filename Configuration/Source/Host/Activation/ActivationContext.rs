@@ -1,15 +1,15 @@
 //! # Host::Activation::ActivationContext: context passed to extensions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable activation context handed to an extension: optional
-//! workspace path, current file and language id, active-editor flag,
-//! environment map and additional JSON data, with a `Default`.
+//! - `ActivationContext::default() -> Self`: returns the all-`None`, `false`,
+//!   `Null` context with an empty `Environment` map.
+//! - `MUST` serialize `Environment` under the external key `"environment"`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct; the activation engine
-//!   owns constructing it.
+//! - Nothing at this level: plain data struct; `ActivationEngine` owns
+//!   constructing it.
 
 use std::{collections::HashMap, path::PathBuf};
 

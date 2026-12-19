@@ -1,16 +1,17 @@
 //! # Grove::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Grove::Assembly` (the Grove Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Grove, "Grove")`: generates the test
+//!   that folds `Grove::Assembly` and checks the declaration passes `Check`
+//!   with every material carrying an address.
+//! - `MUST` fail when the graph does not fold or a material has no address
+//!   (mechanism: the macro-generated test assertion).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Covers only the assembly declaration; it does not exercise transport,
+//!   WASM or host behaviour.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

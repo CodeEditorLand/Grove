@@ -1,32 +1,50 @@
 //! # Protocol: communication with Mountain and other services
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Grove's Spine protocol: the `SpineConnection`
-//! child, protocol version `1.0.0`, default Mountain endpoint
-//! `127.0.0.1:50050`, timeouts, heartbeat and buffer size, plus
-//! `ProtocolConfig`.
+//! - Declares the inline `SpineConnection` module and defines the protocol
+//!   constants, `ProtocolConfig`, `MessageType` and `ProtocolError`.
+//! - `ProtocolConfig::default()`: version `1.0.0`, endpoint `127.0.0.1:50050`,
+//!   5000 ms timeout, 30 s heartbeat and 8192-byte buffer; TLS and compression
+//!   disabled.
+//! - `MessageType::AsU32` and `FromU32` map the seven variants to `0..=6`;
+//!   `FromU32` returns `None` outside that range.
+//! - Refuses an unknown numeric message type (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a config struct and a declaration file; the
-//!   connection owns transport failures.
+//! - `SpineConnectionImpl::Connect` sets the state to `Connected` and stamps
+//!   the heartbeat without opening a channel; `SendRequest` only checks that
+//!   state and returns an empty payload.
+//! - The EchoAction methods are compiled only with the `grove_echo` feature.
+//! - The inline `SpineConnection` module holds several independent definitions
+//!   in this file rather than in separate files.
 
 pub mod SpineConnection {
 	//! # Protocol::SpineConnection: gRPC connection to Mountain
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The gRPC connection for extension-host integration: the legacy RPC layer
-	//! (`grove_rpc`, default) and the optional feature-gated EchoAction layer
-	//! (`grove_echo`) over one connection, with `Connect`, `SendRequest` and
-	//! `SendEchoAction`.
+	//! - `SpineConnectionImpl::new(<Config>) -> Self`: starts `Disconnected`
+	//!   with default heartbeat config and zeroed metrics.
+	//! - `Connect` and `Disconnect` set the state and log; `SendRequest`
+	//!   returns `Err` unless the state is `Connected`, otherwise records
+	//!   metrics and returns an empty `Vec`.
+	//! - `SendEchoAction` refuses a disconnected state or an unconnected Echo
+	//!   client (mechanism: `Result`); with `grove_echo`, `ConnectEchoClient`
+	//!   opens a tonic channel and stores the client.
+	//! - `MUST` keep `ConnectionMetrics` updated on each successful
+	//!   `SendRequest`.
 	//!
-	//! ## What it refuses
+	//! ## Limits
 	//!
-	//! - Nothing at this level: connection and request failures return
-	//!   `anyhow::Result` errors; the Echo client must be connected before
-	//!   `SendEchoAction`.
+	//! - `Connect` performs no network I/O; it only flips the state to
+	//!   `Connected`.
+	//! - `SendRequest` does not transmit the payload and returns an empty
+	//!   `Vec`.
+	//! - `ConnectEchoClient`, `SendEchoAction`, `SendRPCViaEcho`,
+	//!   `SendEventViaEcho` and `IsEchoAvailable` exist only under
+	//!   `grove_echo`.
 
 	use std::sync::Arc;
 
@@ -71,7 +89,8 @@ pub mod SpineConnection {
 		pub enabled:bool,
 	}
 
-	/// Heartbeat configuration for connection monitoring
+	/// Default heartbeat configuration: enabled, 30-second interval, three
+	/// misses.
 	impl Default for HeartbeatConfig {
 		fn default() -> Self {
 			Self { enabled:true, interval_seconds:30, max_missed:3 }
@@ -146,7 +165,8 @@ pub mod SpineConnection {
 			}
 		}
 
-		/// Connect to the Spine service
+		/// Marks the connection as connected to Spine and logs; no channel is
+		/// opened.
 		pub async fn Connect(&mut self) -> Result<()> {
 			let guard = self.config.read().await;
 
@@ -186,10 +206,13 @@ pub mod SpineConnection {
 
 		/// Send a request to the Spine service
 		///
+		/// Returns `Err` when not connected; otherwise records the request in
+		/// `ConnectionMetrics` and returns an empty payload.
+		///
 		/// # Arguments
 		///
 		/// * `method` - The method name to call
-		/// * `payload` - The request payload
+		/// * `_payload` - The request payload (not transmitted)
 		pub async fn SendRequest(
 			&self,
 
@@ -225,6 +248,7 @@ pub mod SpineConnection {
 
 	#[cfg(feature = "grove_echo")]
 	impl SpineConnectionImpl {
+		/// Connects the EchoAction client to the configured Mountain endpoint.
 		pub async fn ConnectEchoClient(&mut self) -> Result<()> {
 			let guard = self.config.read().await;
 
@@ -247,6 +271,9 @@ pub mod SpineConnection {
 			Ok(())
 		}
 
+		/// Sends one EchoAction and returns the response; errors when not
+		/// connected, when the client is absent, or when the response reports
+		/// failure.
 		pub async fn SendEchoAction(
 			&self,
 
@@ -273,6 +300,8 @@ pub mod SpineConnection {
 			Ok(response)
 		}
 
+		/// Wraps an RPC method and payload in an EchoAction and returns the
+		/// response payload.
 		pub async fn SendRPCViaEcho(
 			&self,
 
@@ -309,6 +338,8 @@ pub mod SpineConnection {
 			Ok(response.result)
 		}
 
+		/// Wraps a named event and payload in an EchoAction and discards the
+		/// response payload.
 		pub async fn SendEventViaEcho(
 			&self,
 
@@ -345,6 +376,7 @@ pub mod SpineConnection {
 			Ok(())
 		}
 
+		/// Returns whether an EchoAction client has been connected.
 		pub fn IsEchoAvailable(&self) -> bool { self.echo_client.is_some() }
 	}
 
@@ -383,9 +415,8 @@ pub mod SpineConnection {
 	}
 }
 
-// Re-exports for convenience - use module prefix to avoid E0255 conflicts
-// Note: SpineConnection must be accessed via
-// SpineConnection::SpineConnectionImpl
+// `SpineConnection` is accessed as `SpineConnection::SpineConnectionImpl`;
+// this file re-exports nothing.
 
 /// Protocol version
 pub const SpineProtocolVersion:&str = "1.0.0";

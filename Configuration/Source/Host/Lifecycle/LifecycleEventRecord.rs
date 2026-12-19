@@ -1,13 +1,17 @@
-//! # crate::Host::Lifecycle::Struct: Record of a lifecycle event
+//! # Host::Lifecycle::LifecycleEventRecord: record of a lifecycle event
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Record of a lifecycle event
+//! - Serializable record of one transition: extension id, event, previous and
+//!   new state, timestamp, duration in milliseconds, success flag and optional
+//!   error.
+//! - `MUST` carry both states so a record describes the transition, not just
+//!   its endpoint.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: serializable data struct; `LifecycleManager`
+//!   writes records with `success: true` and `error: None`.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,20 +1,19 @@
 //! # Template: Grove's local lexeme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Grove's local `G!` lexeme declaration; Grove has no crate-specific shapes
-//! and inherits the shared Factory lexicon through `L! { local G }`.
+//! - Declares the local `G` lexeme with `L! { local G }`, the name Grove call
+//!   sites use for the shared Factory shapes.
+//! - `MUST NOT` declare crate-specific shapes; every shape comes from the
+//!   shared Factory lexicon.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The crate's call sites read `G!(...)` for the shared shapes; one local
-//! declaration keeps that name stable while the shared lexicon owns every
-//! atom and shape.
+//! - Holds only the `G` local declaration; the shared lexicon owns every atom
+//!   and shape.
 //!
-//! ## What it refuses
-//!
-//! - Crate-specific shapes: none are declared here; unknown lexemes fall back
-//!   to the shared Factory lexicon.
+//! Because: one local declaration keeps `G!` stable at Grove call sites while
+//! the shared lexicon owns the shapes.
 
 use Lexeme::L;
 

@@ -1,15 +1,33 @@
 //! # Host::ExtensionManager: extension discovery and lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension discovery, loading and management: the `ExtensionManagerImpl`
-//! holding the WASM runtime, host config, loaded `ExtensionInfo` map and
-//! stats, with query and monitoring helpers.
+//! - `ExtensionManagerImpl::new(<WASMRuntime>, <Config>) -> Self`: starts with
+//!   an empty extension map and zeroed stats.
+//! - `LoadExtension(<Path>) -> Result<String>`: requires an existing path,
+//!   reads `package.json` or `manifest.json`, derives the id from
+//!   `publisher.name`, and returns the existing id unchanged when already
+//!   loaded.
+//! - `LoadExtension` refuses a missing path, missing manifest, unparsable JSON
+//!   or missing `publisher`/`name` (mechanism: `Result` with context).
+//! - `UpdateState(<ExtensionId>, <State>) -> Result<()>`: refuses an unknown
+//!   id (mechanism: `Result`); increments `total_activated` or
+//!   `total_deactivated` for the matching state.
+//! - `DiscoverExtensions() -> Result<Vec<PathBuf>>`: expands `~` in configured
+//!   paths and returns directories holding `package.json` or `manifest.json`;
+//!   per-path failures are logged and skipped.
+//! - `MUST` keep `ParseManifest` async so reads use the caller's tokio
+//!   reactor.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: discovery and load failures return `anyhow::Result`
-//!   errors with context.
+//! - `UnloadExtension` removes the map entry without updating
+//!   `stats.total_loaded` and returns `Ok(())` even for an unknown id.
+//! - `DiscoverInPath` returns an empty list for a missing directory.
+//! - `ExtensionStats::total_activation_time_ms` is never incremented here.
+//! - `DetermineExtensionType` classifies WASM by `extension.wasm`, Native by
+//!   `Cargo.toml` and JavaScript by an existing `.js`/`.ts` `main`; anything
+//!   else is `Unknown`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -406,10 +424,9 @@ impl ExtensionManagerImpl {
 
 	/// Parse extension manifest
 	///
-	/// Async: the previous body built a throwaway tokio runtime per read and
-	/// blocked on it, which panics when `LoadExtension` runs on a reactor
-	/// thread ("Cannot block the current thread from within a runtime").
-	/// Awaiting `tokio::fs` uses the caller's reactor.
+	/// Async so the read uses the caller's tokio reactor: a nested runtime
+	/// would panic on a reactor thread ("Cannot block the current thread from
+	/// within a runtime").
 	async fn ParseManifest(&self, path:&Path) -> Result<serde_json::Value> {
 		let manifest_path = path.join("package.json");
 

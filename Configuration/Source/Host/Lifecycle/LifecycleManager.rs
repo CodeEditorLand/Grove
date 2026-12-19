@@ -1,13 +1,27 @@
-//! # crate::Host::Lifecycle::LifecycleManager: Lifecycle manager for extension lifecycle
+//! # Host::Lifecycle::LifecycleManager: extension lifecycle state machine
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle manager for extension lifecycle
+//! - `RegisterExtension(<ExtensionId>, <InitialState>) -> Result<()>`: records
+//!   a handler with the four base events and the initial state.
+//! - `transition(<ExtensionId>, <Event>) -> Result<LifecycleState>`: refuses
+//!   an unknown extension and an illegal state/event pair (mechanism: `Result`
+//!   from `DetermineNextState`); on success updates state and appends a record.
+//! - `DetermineNextState` accepts `Created + Initialize`,
+//!   `Initializing + Start`, `Running + Suspend`, `Suspending + any`,
+//!   `Suspended + Resume`, `Running + Stop`, `Stopping + any`,
+//!   `Stopped|Suspended + Dispose`, `Disposing + any` and `Running + Reload`;
+//!   everything else is an error.
+//! - `MUST` append a history record for every successful transition and none
+//!   for a refused one.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - `PerformStateTransition` only updates the handler and state map; it does
+//!   not call the extension's lifecycle handler and does not roll back.
+//! - `RegisterExtension` overwrites an existing registration and its state.
+//! - `supported_events` is stored but never consulted when validating a
+//!   transition.
 
 use std::sync::Arc;
 
@@ -49,7 +63,6 @@ impl LifecycleManager {
 	}
 
 	/// Register an extension for lifecycle management
-
 	pub async fn RegisterExtension(
 		&self,
 
@@ -91,7 +104,6 @@ impl LifecycleManager {
 	}
 
 	/// Unregister an extension from lifecycle management
-
 	pub async fn UnregisterExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!(
 			"extensions",
@@ -114,7 +126,6 @@ impl LifecycleManager {
 	}
 
 	/// Transition an extension to a new state
-
 	pub async fn transition(
 		&self,
 
@@ -143,8 +154,8 @@ impl LifecycleManager {
 		// Determine new state based on event
 		let new_state = self.DetermineNextState(current_state, event)?;
 
-		// Perform state transition (in real implementation, this would call
-		// extension)
+		// Update the manager's recorded state; extension callbacks are not
+		// called here.
 		self.PerformStateTransition(
 			extension_id,
 			event_clone.clone(),
@@ -254,10 +265,8 @@ impl LifecycleManager {
 
 		new_state:LifecycleState,
 	) -> Result<()> {
-		// In real implementation, this would:
-		// 1. Call the extension's lifecycle handler
-		// 2. Handle any errors
-		// 3. Rollback on failure
+		// Only the manager's handler and state map are updated: extension
+		// callbacks and rollback are not implemented.
 
 		dev_log!(
 			"lifecycle",
@@ -285,7 +294,6 @@ impl LifecycleManager {
 	}
 
 	/// Trigger a lifecycle event for an extension
-
 	pub async fn TriggerEvent(
 		&self,
 

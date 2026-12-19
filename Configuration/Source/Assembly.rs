@@ -1,19 +1,15 @@
-//! # Grove::Assembly: the Grove Element's Composite assembly
+//! # Assembly: the Grove Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Grove: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Connective::Element_Assembly!`: declares Grove's five materials
+//!   (`Module`, `WASMRuntime`, `ExtensionHost`, `Transport`, `Policy`), the
+//!   `socket` provider it requires and the `extension-host` key it provides.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Grove into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Declares the assembly only; the macro expansion owns material validation
+//!   and graph folding.
 
 Connective::Element_Assembly! {
 	Name: "Grove",
