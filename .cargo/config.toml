@@ -52,6 +52,61 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
+# ---------------------------------------------------------------------------
+# Grove hot dev crates: built at -O3 in dev; every other dependency stays at
+# the template's `[profile.dev.package."*"] opt-level = 0`.
+# ---------------------------------------------------------------------------
+[profile.dev.package.wasmtime]
+opt-level = 3
+
+[profile.dev.package.wasmtime-wasi]
+opt-level = 3
+
+[profile.dev.package.wasmparser]
+opt-level = 3
+
+[profile.dev.package.tokio]
+opt-level = 3
+
+[profile.dev.package.serde]
+opt-level = 3
+
+[profile.dev.package.serde_json]
+opt-level = 3
+
+[profile.dev.package.bytes]
+opt-level = 3
+
+[profile.dev.package.tonic]
+opt-level = 3
+
+[profile.dev.package.prost]
+opt-level = 3
+
+[profile.dev.package.base64]
+opt-level = 3
+
+[profile.dev.package.chrono]
+opt-level = 3
+
+[profile.dev.package.uuid]
+opt-level = 3
+
+[profile.dev.package.reqwest]
+opt-level = 3
+
+[profile.dev.package.hyper]
+opt-level = 3
+
+[profile.dev.package.h2]
+opt-level = 3
+
+[profile.dev.package.rustls]
+opt-level = 3
+
+[profile.dev.package.ring]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 codegen-units = 1
@@ -69,71 +124,19 @@ rustflags = ["-C", "link-arg=-zstack-size=1048576"]
 # Apple: share monomorphised generics across crates (from every Element
 # configuration) plus Grove's dynamic_lookup link arguments.
 [target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
 
 [target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-# ---------------------------------------------------------------------------
-# Grove hot dev crates: built at -O3 in dev; every other dependency stays at
-# the template's `[profile.dev.package."*"] opt-level = 0`.
-# ---------------------------------------------------------------------------
-[profile.dev.package.tokio]
-opt-level = 3
-
-[profile.dev.package.tokio-util]
-opt-level = 3
-
-[profile.dev.package.wasmtime]
-opt-level = 3
-
-[profile.dev.package.wasmtime-wasi]
-opt-level = 3
-
-[profile.dev.package.wasmparser]
-opt-level = 3
-
-[profile.dev.package.tonic]
-opt-level = 3
-
-[profile.dev.package.serde]
-opt-level = 3
-
-[profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.reqwest]
-opt-level = 3
-
-[profile.dev.package.tracing]
-opt-level = 3
-
-[profile.dev.package.futures]
-opt-level = 3
-
-[profile.dev.package.clap]
-opt-level = 3
-
-[profile.dev.package.base64]
-opt-level = 3
-
-[profile.dev.package.semver]
-opt-level = 3
-
-[profile.dev.package.chrono]
-opt-level = 3
-
-[profile.dev.package.uuid]
-opt-level = 3
-
-[profile.dev.package.metrics-exporter-prometheus]
-opt-level = 3
-
-[profile.dev.package.opentelemetry]
-opt-level = 3
-
-[profile.dev.package.opentelemetry-otlp]
-opt-level = 3
-
-[profile.dev.package.tracing-opentelemetry]
-opt-level = 3
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
