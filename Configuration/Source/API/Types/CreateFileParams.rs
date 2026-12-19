@@ -1,13 +1,14 @@
-//! # Types::Struct: The parameters sent in notifications/requests for user-initiated creation of
+//! # Types::CreateFileParams: parameters for user-initiated file creation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The parameters sent in notifications/requests for user-initiated creation of
+//! - `Struct`: the `files` list of created files/folders.
+//! - `MUST` serialize `files` as an array of `FileCreate` values.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Describes the result of a create operation; it does not perform the
+//!   creation.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,13 +1,17 @@
-//! # crate::API::VSCode::CompletionItemProvider::Trait: Completion item provider
+//! # VSCode::CompletionItemProvider::CompletionItemProvider: completion item provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion item provider
+//! - `Trait::ProvideCompletionItems(<Document>, <Position>, <Context>, <Token>)
+//!   -> Vec<CompletionItem>`: returns the completion items for the document
+//!   position and context.
+//! - `MUST` be `Send + Sync`, so a provider can be shared across threads.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Defines no cancellation semantics for the token; the token is an opaque
+//!   `Option<String>`.
+//! - Has no error channel; failures are not representable in the return type.
 
 use crate::API::{
 	Types::{

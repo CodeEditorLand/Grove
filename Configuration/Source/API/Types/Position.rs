@@ -1,13 +1,19 @@
-//! # Types::Position: Position in a text document
+//! # Types::Position: position in a text document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Position in a text document
+//! - `Position`: a zero-based `line` and `character` pair ordered
+//!   lexicographically by line then character.
+//! - `Position::new(<Line>, <Character>) -> Self`: builds the pair.
+//! - `Position::zero() -> Self`: returns line 0, character 0; `Default` uses
+//!   it.
+//! - `Position::FromLineColumn(<Line>, <Column>) -> Self`: converts 1-based
+//!   line and column to zero-based, saturating at 0.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Stores raw coordinates only; it does not resolve them against a document
+//!   or a line ending convention.
 
 use serde::{Deserialize, Serialize};
 

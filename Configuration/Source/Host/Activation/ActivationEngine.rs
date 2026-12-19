@@ -211,7 +211,7 @@ impl ActivationEngine {
 			extension_id.to_string(),
 			ActivationHandler::ActivationHandler {
 				activation_function:"activate".to_string(),
-				events:activation_events,
+				Events:activation_events,
 				extension_id:extension_id.to_string(),
 				is_active:true,
 				last_activation:Some(activation_timestamp),
@@ -243,7 +243,7 @@ impl ActivationEngine {
 
 		extension_id:&str,
 
-		events:&[String],
+		Events:&[String],
 
 		duration_ms:u64,
 
@@ -256,7 +256,7 @@ impl ActivationEngine {
 
 			error,
 
-			events:events.to_vec(),
+			Events:Events.to_vec(),
 
 			extension_id:extension_id.to_string(),
 
@@ -316,7 +316,7 @@ impl ActivationEngine {
 			|ExtensionId, handler| {
 				// Check if extension should activate on this event
 				if !handler.is_active
-					&& self.ShouldActivate(&activation_event, &handler.events)
+					&& self.ShouldActivate(&activation_event, &handler.Events)
 				{
 					Matches.push(ExtensionId.clone());
 				}
@@ -370,9 +370,9 @@ impl ActivationEngine {
 
 		activation_event:&ActivationEvent::ActivationEvent,
 
-		events:&[ActivationEvent::ActivationEvent],
+		Events:&[ActivationEvent::ActivationEvent],
 	) -> bool {
-		events.iter().any(|e| {
+		Events.iter().any(|e| {
 			match (e, activation_event) {
 				(ActivationEvent::ActivationEvent::Star, _) => true,
 				(ActivationEvent::ActivationEvent::Custom(pattern), _) => {

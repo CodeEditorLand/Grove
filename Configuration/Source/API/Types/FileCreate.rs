@@ -1,13 +1,13 @@
-//! # Types::Struct: Information to create a file.
+//! # Types::FileCreate: information to create a file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Information to create a file.
+//! - `Struct`: a `uri` and optional `CreateFileOptions`.
+//! - `MUST` serialize the options field under `options`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Holds no file content or edit operations.
 
 use serde::{Deserialize, Serialize};
 

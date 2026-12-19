@@ -62,7 +62,7 @@ impl Entry {
 		.context("Failed to create extension host")?;
 
 		// Load and activate extension if specified
-		match args.extension {
+		match args.Extension {
 			Some(extension_path) => {
 				let path = PathBuf::from(extension_path);
 
@@ -165,7 +165,7 @@ impl Entry {
 	async fn RunValidation(args:CLIArgs) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 
-		let extension_path = args.extension.ok_or_else(|| {
+		let extension_path = args.Extension.ok_or_else(|| {
 			anyhow::anyhow!("Extension path required for validation")
 		})?;
 

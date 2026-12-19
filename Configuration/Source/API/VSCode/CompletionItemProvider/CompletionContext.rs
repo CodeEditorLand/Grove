@@ -1,13 +1,14 @@
-//! # crate::API::VSCode::CompletionItemProvider::Struct: Completion context
+//! # VSCode::CompletionItemProvider::CompletionContext: completion context
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion context
+//! - `Struct`: the `trigger_kind` and optional `trigger_character` that caused
+//!   a completion request.
+//! - `MUST` serialize the fields under `triggerKind` and `triggerCharacter`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no document position or provider state.
 
 use serde::{Deserialize, Serialize};
 

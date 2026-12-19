@@ -1,13 +1,14 @@
-//! # Types::Enum: Diagnostic code
+//! # Types::DiagnosticCode: diagnostic code
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic code
+//! - `Enum`: untagged diagnostic code, either a numeric `Number(i64)` or a
+//!   `String`.
+//! - `MUST` serialize and deserialize as an untagged number-or-string value.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not constrain the numeric range or the string vocabulary.
 
 use serde::{Deserialize, Serialize};
 

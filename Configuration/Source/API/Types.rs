@@ -1,14 +1,22 @@
 //! # Types: the shared VS Code API types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Schema index: every type the facade shares lives in its own file beside
-//! this one. The index declares them and holds no definition of its own.
+//! - Declares one child module per shared type: `Position`, `Range`,
+//!   `Location`, `Diagnostic`, `DiagnosticSeverity`, `DiagnosticCode`,
+//!   `DiagnosticTag`, `DiagnosticRelatedInformation`, `TextEdit`,
+//!   `WorkspaceEdit`, `CompletionItem`, `CompletionItemKind`,
+//!   `CompletionItemDocumentation`, `CompletionItemDocumentationValue`,
+//!   `PartialResultParams`, `WorkDoneProgressParams`, `TextDocumentIdentifier`,
+//!   `VersionedTextDocumentIdentifier`, `TextDocumentItem`, `CreateFileParams`,
+//!   `FileCreate` and `CreateFileOptions`.
+//! - `MUST NOT` define a type in this file; each type has its own module
+//!   address.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: each type has its own address, so this file
-//!   cannot become a second home for any of them.
+//! - Nothing at this level: declaration file; each child owns its type's
+//!   contract.
 
 pub mod Position;
 

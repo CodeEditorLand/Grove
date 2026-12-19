@@ -1,16 +1,16 @@
-//! # crate::API::VSCode::Trait: schema index
+//! # VSCode::CompletionItemProvider: schema index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the children of this module. Every definition lives in its own
-//! file beside this one; the index holds none of them.
+//! - Declares the child modules `CompletionItemProvider`, `CompletionContext`
+//!   and `CompletionTriggerKind`.
+//! - `MUST NOT` define a completion provider item in this file; each child owns
+//!   its definition.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: each one has its own address, so this file
-//!   cannot become a second home for any of them.
-//!
-//! Schema index: `CompletionItemProvider` declares its child modules.
+//! - Nothing at this level: declaration file; `CompletionItemProvider::Trait`
+//!   owns the provider contract.
 
 pub mod CompletionItemProvider;
 

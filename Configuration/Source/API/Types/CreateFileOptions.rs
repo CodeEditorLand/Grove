@@ -1,13 +1,14 @@
-//! # Types::Struct: Options when creating a file
+//! # Types::CreateFileOptions: options when creating a file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Options when creating a file
+//! - `Struct`: optional `overwrite` and `ignore_if_exists` flags for file
+//!   creation.
+//! - `MUST` serialize the flags under `overwrite` and `ignoreIfExists`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Carries no content or mode; only the two boolean options.
 
 use serde::{Deserialize, Serialize};
 

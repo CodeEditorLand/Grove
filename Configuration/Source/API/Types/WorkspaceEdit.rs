@@ -1,13 +1,16 @@
-//! # Types::WorkspaceEdit: Workspace edit
+//! # Types::WorkspaceEdit: workspace edit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace edit
+//! - `WorkspaceEdit`: optional `changes` mapping each resource URI to its
+//!   `TextEdit` list.
+//! - `WorkspaceEdit::new() -> Self`: starts with an empty `changes` map;
+//!   `Default` uses it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Supports only whole-document `changes`; it has no rename, create or delete
+//!   file operations.
 
 use serde::{Deserialize, Serialize};
 

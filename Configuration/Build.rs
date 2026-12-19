@@ -1,16 +1,27 @@
-//! # Grove::Build: Grove build script
+//! # Grove::Build: compile Grove protos and configure the WASM build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Build script for Grove: proto compilation with `tonic-build`, WASM-specific
-//! configuration, feature-based conditional compilation and build-timestamp
-//! generation with `vergen`; `CompileProtos` and `ConfigureWasmBuild` live
-//! here because `main` alone reads them.
+//! - `main() -> Result<(), anyhow::Error>`: emits `VERGEN_*` directives,
+//!   watches `Proto/Grove.proto` and `Proto/`, compiles protos when the target
+//!   is not WASM and the `grpc` feature is enabled, and applies WASM linker
+//!   flags.
+//! - `CompileProtos() -> Result<(), anyhow::Error>`: generates the server and
+//!   client into `OUT_DIR` from `Proto/Grove.proto`.
+//! - `ConfigureWasmBuild(<Directives>, <IsWasm>)`: adds `wasm32` and
+//!   `web_sys_unstable_apis` cfg flags when the target is WASM.
+//! - `MUST` skip proto compilation for WASM or without the `grpc` feature,
+//!   emitting a warning directive instead.
+//! - Refuses a proto or toolchain failure, or an unreadable manifest or
+//!   environment variable, when the call returns an error (mechanism:
+//!   `anyhow::Result` from `main` and `CompileProtos`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Proto or toolchain failures: the build script returns an error and fails
-//!   the build.
+//! - Does not write generated code into the source tree; it is build state in
+//!   `OUT_DIR` reached by a consumer's `include!`.
+//! - The `VERGEN_*` values describe the build environment, not the proto
+//!   schema.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

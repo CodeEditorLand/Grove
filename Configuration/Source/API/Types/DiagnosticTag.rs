@@ -1,13 +1,13 @@
-//! # Types::Enum: Diagnostic tags
+//! # Types::DiagnosticTag: diagnostic tags
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic tags
+//! - `Enum`: the tag codes, `Unnecessary = 1` and `Deprecated = 2`.
+//! - `MUST` serialize and deserialize as variant name strings.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - The integer discriminants are Rust values, not the wire form.
 
 use serde::{Deserialize, Serialize};
 

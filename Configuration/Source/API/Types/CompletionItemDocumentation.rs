@@ -1,13 +1,15 @@
-//! # Types::Enum: Completion item documentation
+//! # Types::CompletionItemDocumentation: completion item documentation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion item documentation
+//! - `Enum`: untagged documentation value, either a markdown `String` or a
+//!   `Value` object.
+//! - `MUST` serialize and deserialize as an untagged union of string and value
+//!   object.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not validate the markdown content or the value object's fields.
 
 use serde::{Deserialize, Serialize};
 

@@ -20,7 +20,8 @@ pub struct Struct {
 	pub extension_id:String,
 
 	/// Activation events
-	pub events:Vec<String>,
+	#[serde(rename = "events")]
+	pub Events:Vec<String>,
 
 	/// Activation time (Unix timestamp)
 	pub timestamp:u64,

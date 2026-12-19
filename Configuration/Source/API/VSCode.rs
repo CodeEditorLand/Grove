@@ -1,18 +1,20 @@
 //! # API::VSCode: the VS Code API facade module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for the VS Code API facade exposed to Grove
-//! extensions (the `vscode.d.ts` surface): namespaces, providers, workspace,
-//! window, environment and disposable children; it holds no definition of its
-//! own.
+//! - Declares the facade children: `CommandNamespace`,
+//!   `CompletionItemProvider`, `DiagnosticCollection`, `Disposable`,
+//!   `DocumentFilter`, `DocumentSelector`, `Environment`, `Extension`,
+//!   `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
+//!   `ProviderStore`, `VSCodeAPI`, `Window`, `Workspace` and
+//!   `WorkspaceConfiguration`.
+//! - `MUST NOT` define a facade type in this file; each child owns its
+//!   definition.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; each child owns its
-//!   facade contract and refusals.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; each child owns its facade
+//!   contract and refusals.
 
 pub mod CommandNamespace;
 

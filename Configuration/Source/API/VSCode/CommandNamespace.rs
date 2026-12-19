@@ -1,14 +1,23 @@
 //! # VSCode::CommandNamespace: the `vscode.commands` surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers commands and executes them, forwarding to Mountain over the
-//! transport the namespace was built with.
+//! - `CommandNamespace::new() -> Self`: builds a namespace with no transport;
+//!   `NewWithTransport(<Transport>) -> Self` wires one.
+//! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: returns a
+//!   `Command` handle for the id and discards the callback.
+//! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: sends
+//!   `commands:execute` to Mountain and deserializes the response as `T`.
+//! - `MUST` fail `ExecuteCommand` when no transport is wired, without
+//!   pretending the command reached the editor.
+//! - Refuses a missing transport, a serialisation or transport failure, or an
+//!   undeserializable response when the call returns an error (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hard dependency on Mountain: the transport is optional, so the namespace
-//!   can exist without one and does not pretend a command reached the editor.
+//! - `RegisterCommand` keeps no callback and registers nothing in Mountain;
+//!   only `ExecuteCommand` crosses the transport.
 
 use std::sync::Arc;
 
@@ -32,7 +41,7 @@ impl CommandNamespace {
 		Self { transport:Some(transport) }
 	}
 
-	/// Register a command
+	/// Return a command handle for `command_id`; `_callback` is ignored.
 	pub fn RegisterCommand(
 		&self,
 

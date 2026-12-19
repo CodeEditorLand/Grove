@@ -1,13 +1,13 @@
-//! # Types::TextDocumentIdentifier: Text document identifier
+//! # Types::TextDocumentIdentifier: text document identifier
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Text document identifier
+//! - `TextDocumentIdentifier`: a document `uri`.
+//! - `TextDocumentIdentifier::new(<Uri>) -> Self`: builds the identifier.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Treats `uri` as an opaque string.
 
 use serde::{Deserialize, Serialize};
 

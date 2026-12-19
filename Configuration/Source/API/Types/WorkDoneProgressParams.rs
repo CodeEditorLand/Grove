@@ -1,13 +1,13 @@
-//! # Types::Struct: Work done progress params
+//! # Types::WorkDoneProgressParams: work done progress params
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Work done progress params
+//! - `Struct`: an optional `work_done_token`.
+//! - `MUST` serialize the token under `workDoneToken`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not interpret or verify the token.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,13 +1,15 @@
-//! # Types::TextDocumentItem: Text document item
+//! # Types::TextDocumentItem: text document item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Text document item
+//! - `TextDocumentItem`: a document `uri`, `language_id`, `version` and `text`.
+//! - `TextDocumentItem::new(<Uri>, <LanguageId>, <Version>, <Text>) -> Self`:
+//!   builds the item.
+//! - `MUST` serialize `language_id` under `languageId`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not validate the language identifier or the text encoding.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,13 +1,15 @@
-//! # Types::Enum: Completion item kind
+//! # Types::CompletionItemKind: completion item kind
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion item kind
+//! - `Enum`: the completion item kind codes, from `Text = 1` through
+//!   `TypeParameter = 25`.
+//! - `MUST` serialize and deserialize as variant name strings.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - The integer discriminants are Rust values, not the wire form; the type
+//!   does not reject unknown kind strings beyond serde's variant check.
 
 use serde::{Deserialize, Serialize};
 

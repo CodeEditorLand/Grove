@@ -1,13 +1,17 @@
-//! # Types::CompletionItem: Completion item
+//! # Types::CompletionItem: completion item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion item
+//! - `CompletionItem`: a completion entry with label, optional kind, detail,
+//!   documentation, preselect flag, sort text and filter text.
+//! - `CompletionItem::new(<Label>) -> Self`: builds an item with only the label
+//!   set and every optional field `None`.
+//! - `MUST` serialize the preselect flag under the `preselect` wire name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Carries no command, insert text or text-edit payload; those are not part
+//!   of this surface.
 
 use serde::{Deserialize, Serialize};
 

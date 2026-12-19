@@ -1,30 +1,31 @@
-//! # crate::API::VSCode::CompletionItemProvider::Enum: Completion trigger kind
+//! # VSCode::CompletionItemProvider::Enum: completion trigger kind
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion trigger kind
+//! - `Enum`: completion trigger kind with discriminants `0`-`2`, serialized as
+//!   `Invoke`, `TriggerCharacter` and `TriggerForIncompleteCompletions`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Defines only the three trigger kinds; it does not decide which kind a
+//!   request carries.
 
 use serde::{Deserialize, Serialize};
 
 use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider;
 
-/// Completion trigger kind
+/// How completion was triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
-	/// Completion was triggered by typing an identifier
+	/// Completion was triggered by invoking it explicitly.
 	#[serde(rename = "Invoke")]
 	Invoke = 0,
 
-	/// Completion was triggered by a trigger character
+	/// Completion was triggered by a trigger character.
 	#[serde(rename = "TriggerCharacter")]
 	TriggerCharacter = 1,
 
-	/// Completion was re-triggered
+	/// Completion was triggered to complete incomplete completions.
 	#[serde(rename = "TriggerForIncompleteCompletions")]
 	TriggerForIncompleteCompletions = 2,
 }

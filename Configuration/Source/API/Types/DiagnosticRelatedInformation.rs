@@ -1,13 +1,12 @@
-//! # Types::Struct: Related diagnostic information
+//! # Types::DiagnosticRelatedInformation: related diagnostic information
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Related diagnostic information
+//! - `Struct`: a related `location` paired with its `message`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Carries no severity or code of its own.
 
 use serde::{Deserialize, Serialize};
 

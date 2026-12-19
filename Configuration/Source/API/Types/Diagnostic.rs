@@ -1,13 +1,15 @@
-//! # Types::Diagnostic: A diagnostic message.
+//! # Types::Diagnostic: a diagnostic message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A diagnostic message.
+//! - `Diagnostic`: a message with range, optional severity, code, source, tags
+//!   and related information.
+//! - `Diagnostic::new(<Range>, <Message>) -> Self`: builds a diagnostic with
+//!   only the range and message set and every optional field `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not validate the range or render the message.
 
 use serde::{Deserialize, Serialize};
 

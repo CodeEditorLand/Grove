@@ -1,13 +1,13 @@
-//! # Types::Struct: Completion item documentation value object
+//! # Types::CompletionItemDocumentationValue: completion item documentation value object
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completion item documentation value object
+//! - `Struct`: documentation content as a `kind` and a `value` string.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Treats `kind` as an unconstrained string; it does not validate known kind
+//!   names.
 
 use serde::{Deserialize, Serialize};
 

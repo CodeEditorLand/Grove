@@ -1,16 +1,25 @@
 //! # API: the VS Code API facade for Grove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for the VS Code API facade and types compatible with
-//! Cocoon: `Types`/`VSCode` children, the supported API version range
-//! (1.80.0–1.90.0, current 1.85.0), `IsAPIVersionSupported` and JSON
-//! conversion helpers.
+//! - `VSCodeAPIVersion` / `MinVSCodeAPIVersion` / `MaxVSCodeAPIVersion`:
+//!   current (1.85.0), minimum (1.80.0) and maximum (1.90.0) supported VS Code
+//!   API versions.
+//! - `IsAPIVersionSupported(<Version>) -> bool`: parses a semantic version and
+//!   returns whether it lies in the inclusive supported range.
+//! - `utils::FromJSONValue<<T>>(<Value>) -> Result<T, String>` and
+//!   `utils::ToJSONValue<<T>>(<Value>) -> Result<serde_json::Value, String>`:
+//!   convert between JSON values and typed values.
+//! - `utils::IsNull(<Value>) -> bool`: reports whether the value is JSON null.
+//! - Refuses an unparsable or out-of-range API version when
+//!   `IsAPIVersionSupported` returns `false` (mechanism: `match` on `parse`).
+//! - Refuses a JSON conversion failure when the call returns an error string
+//!   naming the failed operation (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unparsable or out-of-range API version: `IsAPIVersionSupported` returns
-//!   `false`; `FromJSONValue` returns a formatted error string.
+//! - `IsAPIVersionSupported` compares semantic versions only; it does not
+//!   inspect the installed VS Code build.
 
 pub mod Types;
 

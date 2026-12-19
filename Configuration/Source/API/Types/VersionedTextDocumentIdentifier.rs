@@ -1,13 +1,14 @@
-//! # Types::VersionedTextDocumentIdentifier: Versioned text document identifier
+//! # Types::VersionedTextDocumentIdentifier: versioned text document identifier
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Versioned text document identifier
+//! - `VersionedTextDocumentIdentifier`: a document `uri` and `version`.
+//! - `VersionedTextDocumentIdentifier::new(<Uri>, <Version>) -> Self`: builds
+//!   the identifier.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not check the version against a document's current version.
 
 use serde::{Deserialize, Serialize};
 

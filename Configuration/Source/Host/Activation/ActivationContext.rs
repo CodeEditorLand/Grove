@@ -31,7 +31,8 @@ pub struct ActivationContext {
 	pub active_editor:bool,
 
 	/// Environment variables
-	pub environment:HashMap<String, String>,
+	#[serde(rename = "environment")]
+	pub Environment:HashMap<String, String>,
 
 	/// Additional context data
 	pub additional_data:serde_json::Value,
@@ -46,7 +47,7 @@ impl Default for ActivationContext {
 
 			current_file:None,
 
-			environment:HashMap::new(),
+			Environment:HashMap::new(),
 
 			language_id:None,
 

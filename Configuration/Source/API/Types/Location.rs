@@ -1,13 +1,14 @@
-//! # Types::Location: A location inside a resource.
+//! # Types::Location: a location inside a resource
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A location inside a resource.
+//! - `Location`: a resource `uri` and the `range` within it.
+//! - `Location::new(<Uri>, <Range>) -> Self`: builds a location from the two
+//!   fields.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Treats `uri` as an opaque string; it does not parse or validate it.
 
 use serde::{Deserialize, Serialize};
 

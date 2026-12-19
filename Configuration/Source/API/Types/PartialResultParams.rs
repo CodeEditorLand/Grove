@@ -1,13 +1,13 @@
-//! # Types::Struct: Partial result token
+//! # Types::PartialResultParams: partial result token
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Partial result token
+//! - `Struct`: an optional `partial_result_token`.
+//! - `MUST` serialize the token under `partialResultToken`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not interpret or verify the token.
 
 use serde::{Deserialize, Serialize};
 

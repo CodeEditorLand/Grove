@@ -20,7 +20,7 @@ pub struct CLIArgs {
 	pub mode:String,
 
 	/// Extension path
-	pub extension:Option<String>,
+	pub Extension:Option<String>,
 
 	/// Transport type
 	pub transport:String,
@@ -47,7 +47,7 @@ pub struct CLIArgs {
 impl Default for CLIArgs {
 	fn default() -> Self {
 		Self {
-			extension:None,
+			Extension:None,
 
 			grpc_address:"127.0.0.1:50051".to_string(),
 

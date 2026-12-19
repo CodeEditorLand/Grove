@@ -1,13 +1,17 @@
-//! # Types::Range: A range in a text document
+//! # Types::Range: a range in a text document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A range in a text document
+//! - `Range`: an inclusive `start` and `end` `Position`.
+//! - `Range::new(<Start>, <End>) -> Self`: builds a range from the endpoints.
+//! - `Range::empty(<Position>) -> Self`: returns a range whose start and end
+//!   are the position; `Default` uses `Position::zero()`.
+//! - `Range::contains(<Position>) -> bool`: reports whether the position lies
+//!   between `start` and `end` inclusive.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not reject a range whose `start` is after its `end`.
 
 use serde::{Deserialize, Serialize};
 

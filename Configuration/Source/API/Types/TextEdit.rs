@@ -1,13 +1,18 @@
-//! # Types::TextEdit: A text change for a document range.
+//! # Types::TextEdit: a text change for a document range
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A text change for a document range.
+//! - `TextEdit`: a `range` and its replacement `new_text`.
+//! - `TextEdit::new(<Range>, <NewText>) -> Self` and
+//!   `TextEdit::replace(<Range>, <NewText>) -> Self`: replace the range's text.
+//! - `TextEdit::delete(<Range>) -> Self`: replaces the range with an empty
+//!   string.
+//! - `TextEdit::insert(<Position>, <NewText>) -> Self`: inserts at the position
+//!   via an empty range.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this type and its impls live in this file alone, so the
-//!   definition cannot drift from a copy elsewhere in the facade.
+//! - Does not apply the edit or check that the range matches the document.
 
 use serde::{Deserialize, Serialize};
 
