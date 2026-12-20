@@ -27,7 +27,10 @@
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::Arc,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
 };
 
 use bbtree::BBTreeMap;
@@ -75,7 +78,7 @@ pub struct ConfigurationServiceImpl {
 	config_paths:Arc<BBTreeMap<ConfigurationScope, PathBuf>>,
 
 	/// Running flag
-	running:Arc<RwLock<bool>>,
+	running:Arc<AtomicBool>,
 
 	/// Watchers
 	watchers:Arc<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
@@ -107,7 +110,7 @@ impl ConfigurationServiceImpl {
 
 			name:"ConfigurationService".to_string(),
 
-			running:Arc::new(RwLock::new(false)),
+			running:Arc::new(AtomicBool::new(false)),
 
 			watchers:Arc::new(BBTreeMap::new()),
 		}
@@ -338,7 +341,7 @@ impl Service for ConfigurationServiceImpl {
 	async fn start(&self) -> Result<()> {
 		dev_log!("config", "Starting configuration service");
 
-		*self.running.write().await = true;
+		self.running.store(true, Ordering::Release);
 
 		dev_log!("config", "Configuration service started");
 
@@ -348,14 +351,14 @@ impl Service for ConfigurationServiceImpl {
 	async fn stop(&self) -> Result<()> {
 		dev_log!("config", "Stopping configuration service");
 
-		*self.running.write().await = false;
+		self.running.store(false, Ordering::Release);
 
 		dev_log!("config", "Configuration service stopped");
 
 		Ok(())
 	}
 
-	async fn IsRunning(&self) -> bool { *self.running.read().await }
+	async fn IsRunning(&self) -> bool { self.running.load(Ordering::Acquire) }
 }
 
 #[cfg(test)]

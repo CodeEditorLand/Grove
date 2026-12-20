@@ -42,7 +42,7 @@ use Grove::CLI;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP). No-op
+	// [Boot] [Telemetry] Bring up shared OTLP telemetry. No-op
 	// in release builds and when `Capture=false`.
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Grove)
 		.await;
