@@ -1,0 +1,339 @@
+//! # CLI::Run: the one dispatcher
+//!
+//! ## Contract
+//!
+//! - `Fn(Verb: Option<Enum>) -> anyhow::Result<()>`: dispatch each parsed verb
+//!   to the mode it names; `None` is refused because every mode needs a verb.
+//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//!   exhaustive `match`).
+//! - Refuses a validation or build result that reports failure (mechanism:
+//!   `anyhow::Result`).
+//! - `MUST NOT` apply `--Verbose` or `--LogFormat`: `InitLogging` is a stub
+//!   that always returns `Ok(())`.
+//!
+//! ## Limits
+//!
+//! - `InitLogging` is a stub; verbosity and log format are not applied.
+//! - An unrecognised `--Transport` value silently falls back to the default
+//!   transport.
+//!
+//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! cannot be parsed and then silently ignored.
+//!
+//! Implementation detail: `InitLogging`, `RunStandalone`, `RunService`,
+//! `RunValidation`, `RunBuild`, `RunList` and `KeepRunning` are private helpers
+//! used by `Fn` alone.
+
+use std::path::PathBuf;
+
+use crate::{
+	Binary::{
+		Build::{RuntimeBuild, ServiceRegister},
+		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
+	},
+	CLI::Verb::Enum,
+	Transport::{
+		GRPCTransport,
+		IPCTransport::IPCTransport,
+		Strategy::Transport as TransportEnum,
+		WASMTransport::WASMTransportImpl,
+	},
+};
+
+/// Returns `Ok(())` without configuring logging; the arguments are kept as the
+/// logging seam for the binary.
+///
+/// ## Parameters
+///
+/// * `_verbose` - Verbosity level (0-3).
+/// * `_format` - Log format (`"plain"` or `"json"`).
+fn InitLogging(_verbose:u8, _format:&str) -> anyhow::Result<()> { Ok(()) }
+
+/// Runs Grove in standalone mode.
+///
+/// ## Parameters
+///
+/// * `Extension` - Path to extension directory or manifest.
+/// * `transport_type` - Transport type (`"grpc"`, `"ipc"`, `"wasm"`).
+/// * `grpc_address` - Listen address for the gRPC server.
+/// * `wasi` - Enables WASM WASI support.
+/// * `memory_limit_mb` - Memory limit in MB for WASM modules.
+/// * `max_execution_time_ms` - Maximum execution time in milliseconds.
+async fn RunStandalone(
+	Extension:Option<PathBuf>,
+
+	transport_type:String,
+
+	grpc_address:String,
+
+	wasi:bool,
+
+	memory_limit_mb:u64,
+
+	max_execution_time_ms:u64,
+) -> anyhow::Result<()> {
+	crate::dev_log!("grove", "Starting Grove in standalone mode...");
+
+	let transport = match transport_type.as_str() {
+		"grpc" => {
+			TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?)
+		},
+
+		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
+
+		"wasm" => {
+			TransportEnum::WASM(
+				WASMTransportImpl::new(
+					wasi,
+					memory_limit_mb,
+					max_execution_time_ms,
+				)
+				.await?,
+			)
+		},
+
+		_ => TransportEnum::default(),
+	};
+
+	crate::dev_log!("transport", "Using transport: {:?}", transport_type);
+
+	let host = RuntimeBuild::RuntimeBuild::BuildHostWithDefaults(
+		transport,
+		wasi,
+		memory_limit_mb,
+		max_execution_time_ms,
+	)
+	.await?;
+
+	match Extension {
+		Some(path) => {
+			crate::dev_log!("extensions", "Loading extension from: {:?}", path);
+
+			let ext_id = host.LoadExtension(&path).await.map_err(|e| {
+				crate::dev_log!(
+					"extensions",
+					"error: failed to load extension: {}",
+					e
+				);
+
+				e
+			})?;
+
+			crate::dev_log!(
+				"extensions",
+				"Extension loaded successfully with ID: {}",
+				ext_id
+			);
+
+			host.activate(&ext_id).await?;
+
+			crate::dev_log!("extensions", "Extension activated");
+		},
+
+		None => {
+			crate::dev_log!(
+				"grove",
+				"No extension specified, running in daemon mode"
+			);
+
+			KeepRunning().await;
+		},
+	}
+
+	Ok(())
+}
+
+/// Run Grove as a service connected to Mountain.
+async fn RunService(
+	mountain_address:String,
+
+	service_name:Option<String>,
+
+	auto_reconnect:bool,
+) -> anyhow::Result<()> {
+	crate::dev_log!("grove", "Starting Grove as service...");
+
+	let name = service_name.unwrap_or_else(|| "grove-host".to_string());
+
+	crate::dev_log!("grove", "Service name: {}", name);
+
+	crate::dev_log!("grove", "Mountain address: {}", mountain_address);
+
+	// Register with Mountain
+	ServiceRegister::ServiceRegister::RegisterWithMountain(
+		&name,
+		&mountain_address,
+		auto_reconnect,
+	)
+	.await?;
+
+	KeepRunning().await;
+
+	Ok(())
+}
+
+/// Validate an extension manifest.
+async fn RunValidation(
+	manifest_path:PathBuf,
+
+	detailed:bool,
+) -> anyhow::Result<()> {
+	crate::dev_log!(
+		"extensions",
+		"Validating extension manifest: {:?}",
+		manifest_path
+	);
+
+	let result:ValidationResult =
+		Entry::ValidateExtension(&manifest_path, detailed).await?;
+
+	if result.is_valid {
+		crate::dev_log!("extensions", "Extension manifest is valid");
+
+		if detailed {
+			println!("{:#?}", result);
+		}
+	} else {
+		crate::dev_log!(
+			"extensions",
+			"error: extension manifest validation failed"
+		);
+
+		return Err(anyhow::anyhow!("Validation failed"));
+	}
+
+	Ok(())
+}
+
+/// Build a WASM module from Rust source.
+async fn RunBuild(
+	source:PathBuf,
+
+	output:PathBuf,
+
+	opt_level:String,
+
+	Target:Option<String>,
+) -> anyhow::Result<()> {
+	crate::dev_log!("wasm", "Building WASM module from: {:?}", source);
+
+	crate::dev_log!("wasm", "Output path: {:?}", output);
+
+	crate::dev_log!("wasm", "Optimization level: {}", opt_level);
+
+	let result:BuildResult =
+		Entry::BuildWASMModule(source, output, opt_level, Target).await?;
+
+	if result.success() {
+		crate::dev_log!("wasm", "WASM module built successfully");
+	} else {
+		crate::dev_log!("wasm", "error: WASM module build failed");
+
+		return Err(anyhow::anyhow!("Build failed"));
+	}
+
+	Ok(())
+}
+
+/// List all loaded extensions.
+async fn RunList(detailed:bool) -> anyhow::Result<()> {
+	crate::dev_log!("extensions", "Listing extensions...");
+
+	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
+
+	if extensions.is_empty() {
+		crate::dev_log!("extensions", "No extensions loaded");
+	} else {
+		println!("Loaded extensions:");
+
+		for ext in extensions {
+			if detailed {
+				println!("  {:#?}", ext);
+			} else {
+				println!("  {} ({})", ext.name, ext.version);
+			}
+		}
+	}
+
+	Ok(())
+}
+
+/// Keep the process running until Ctrl+C.
+///
+/// ## Panics
+///
+/// Panics if the Ctrl+C signal listener cannot be registered.
+async fn KeepRunning() {
+	crate::dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
+
+	tokio::signal::ctrl_c().await.expect("Failed to listen for ctrl+c");
+
+	crate::dev_log!("lifecycle", "Shutting down Grove...");
+}
+
+/// Dispatch one parsed verb to the mode it names.
+///
+/// # Errors
+///
+/// Returns the mode's error, or a refusal when no verb was given.
+pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+	match Verb {
+		Some(Enum::Standalone {
+			Common,
+			Extension,
+			Transport,
+			GrpcAddress,
+			Wasi,
+			MemoryLimitMb,
+			MaxExecutionTimeMs,
+		}) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunStandalone(
+				Extension,
+				Transport,
+				GrpcAddress,
+				Wasi,
+				MemoryLimitMb,
+				MaxExecutionTimeMs,
+			)
+			.await
+		},
+
+		Some(Enum::Service {
+			Common,
+			MountainAddress,
+			ServiceName,
+			AutoReconnect,
+		}) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunService(MountainAddress, ServiceName, AutoReconnect).await
+		},
+
+		Some(Enum::Validate { Common, ManifestPath, Detailed }) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunValidation(ManifestPath, Detailed).await
+		},
+
+		Some(Enum::Build { Common, Source, Output, OptLevel, Target }) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunBuild(Source, Output, OptLevel, Target).await
+		},
+
+		Some(Enum::List { Common, Detailed }) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunList(Detailed).await
+		},
+
+		None => {
+			Err(anyhow::anyhow!(
+				"Grove needs a verb: Standalone, Service, Validate, Build or \
+				 List"
+			))
+		},
+	}
+}

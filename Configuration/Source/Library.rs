@@ -48,6 +48,9 @@ pub mod Assembly;
 
 pub mod Binary;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 /// VS Code-compatible API facade and shared API value types.
 pub mod API;
 

@@ -474,24 +474,27 @@ cargo test -p Grove --test Assembly
 
 ```bash
 # Standalone host (optionally load and activate one extension)
-cargo run -p Grove -- standalone \
-  --extension /path/to/extension \
-  --transport wasm \
-  --memory-limit-mb 512 \
-  --max-execution-time-ms 30000
+cargo run -p Grove -- Standalone \
+  --Extension /path/to/extension \
+  --Transport wasm \
+  --MemoryLimitMb 512 \
+  --MaxExecutionTimeMs 30000
 
 # Service mode connected to Mountain
-cargo run -p Grove -- service --mountain-address 127.0.0.1:50050
+cargo run -p Grove -- Service --MountainAddress 127.0.0.1:50050
 
 # Validate an extension manifest
-cargo run -p Grove -- validate /path/to/extension/package.json
+cargo run -p Grove -- Validate --ManifestPath /path/to/extension/package.json
 
 # Build a WASM module
-cargo run -p Grove -- build --source /path/to/src --output module.wasm --opt-level 3
+cargo run -p Grove -- Build --Source /path/to/src --Output module.wasm --OptLevel 3
 
 # List loaded extensions
-cargo run -p Grove -- list
+cargo run -p Grove -- List
 ```
+
+Every verb also accepts `--Verbose` (`-v`, repeatable) and
+`--LogFormat plain|json`.
 
 ### As a Library 📦
 
