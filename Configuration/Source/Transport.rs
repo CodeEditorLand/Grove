@@ -167,9 +167,9 @@ pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
 /// connected with `.connect().await` before use.
 #[cfg(feature = "websocket")]
 pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::WebSocket(MistTransport::MistTransport::New(
-		Address,
-	)))
+	Ok(Strategy::Transport::WebSocket(
+		MistTransport::websocket::MistTransport::New(Address),
+	))
 }
 
 /// Creates a WASM transport with the given configuration.

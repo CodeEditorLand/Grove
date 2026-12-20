@@ -40,7 +40,7 @@ use crate::Transport::{
 	WASMTransport::WASMTransportImpl,
 };
 #[cfg(feature = "websocket")]
-use crate::Transport::MistTransport::MistTransport;
+use crate::Transport::MistTransport::websocket::MistTransport;
 
 /// Transport strategy trait
 ///

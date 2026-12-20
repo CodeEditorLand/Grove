@@ -24,13 +24,9 @@
 //!   client lock is held.
 
 #[cfg(feature = "websocket")]
-/// Re-exports `MistTransport` at the `Transport::MistTransport` module
-/// root.
-pub use websocket::MistTransport;
-
 /// Feature-gated Mist WebSocket transport and its error type.
 #[cfg(feature = "websocket")]
-mod websocket {
+pub mod websocket {
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
