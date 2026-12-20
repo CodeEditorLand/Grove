@@ -278,7 +278,7 @@ impl Transport {
 	}
 
 	/// Get WASM transport reference (if applicable)
-	pub fn AsWasm(&self) -> Option<&WASMTransportImpl> {
+	pub fn AsWASM(&self) -> Option<&WASMTransportImpl> {
 		match self {
 			Self::WASM(transport) => Some(transport),
 

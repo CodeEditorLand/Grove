@@ -8,8 +8,8 @@
 //!   manager and host bridge and start connected.
 //! - `TransportStrategy` implementation: `connect` sets the flag; `close`
 //!   clears it; `send` parses `module_id:function_name:base64_args` and calls
-//!   `CallWasmFunction`; `SendNoResponse` delegates to `send`.
-//! - `CallWasmFunction(module_id, function_name, args) -> Result<Bytes>`:
+//!   `CallWASMFunction`; `SendNoResponse` delegates to `send`.
+//! - `CallWASMFunction(module_id, function_name, args) -> Result<Bytes>`:
 //!   refuses an unknown module (mechanism: `G!(Guard(...))`), records call and
 //!   transport statistics and returns an empty `Bytes`.
 //! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
@@ -20,9 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - `CallWasmFunction` is a stub: it never executes WASM, and the module map
+//! - `CallWASMFunction` is a stub: it never executes WASM, and the module map
 //!   is never populated, so every module id is refused as not found.
-//! - `GetWasmStats` reports the module count as both loaded modules and active
+//! - `GetWASMStats` reports the module count as both loaded modules and active
 //!   instances, maps `messages_sent` to `function_calls`, and reports zero
 //!   execution time.
 
@@ -241,7 +241,7 @@ impl WASMTransportImpl {
 	}
 
 	/// Get WASM runtime statistics
-	pub async fn GetWasmStats(&self) -> WASMStats {
+	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
 
 		let mut ModuleCount = 0usize;
@@ -268,7 +268,7 @@ impl WASMTransportImpl {
 	}
 
 	/// Call a function in a WASM module
-	pub async fn CallWasmFunction(
+	pub async fn CallWASMFunction(
 		&self,
 
 		module_id:&str,
@@ -375,7 +375,7 @@ impl TransportStrategy for WASMTransportImpl {
 
 		// Call the WASM function
 		let response = self
-			.CallWasmFunction(module_id, function_name, args)
+			.CallWASMFunction(module_id, function_name, args)
 			.await
 			.map_err(|e| {
 				WASMTransportError::FunctionCallFailed(e.to_string())
@@ -519,7 +519,7 @@ mod Test {
 	async fn test_get_wasm_stats() {
 		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
 
-		let stats = transport.GetWasmStats().await;
+		let stats = transport.GetWASMStats().await;
 
 		assert_eq!(stats.modules_loaded, 0);
 

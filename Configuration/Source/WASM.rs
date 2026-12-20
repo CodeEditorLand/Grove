@@ -10,7 +10,7 @@
 //! - `WASMStats`: counts of loaded modules, active instances, total memory,
 //!   total execution time and function calls; `Default` starts every field at
 //!   zero.
-//! - `InitWasmRuntime() -> Result<Runtime::WASMRuntime>`: async; creates a
+//! - `InitWASMRuntime() -> Result<Runtime::WASMRuntime>`: async; creates a
 //!   runtime with `WASMConfig::default()`.
 //! - Refuses runtime creation when `WASMRuntime::new` fails (mechanism:
 //!   `Result`).
@@ -84,7 +84,7 @@ impl Default for WASMStats {
 /// use Grove::WASM;
 ///
 /// # async fn example() -> anyhow::Result<()> {
-/// let runtime = WASM::InitWasmRuntime().await?;
+/// let runtime = WASM::InitWASMRuntime().await?;
 /// # Ok(())
 /// # }
 /// ```
@@ -92,7 +92,7 @@ impl Default for WASMStats {
 /// # Errors
 ///
 /// Returns an error when the WASM runtime cannot be created.
-pub async fn InitWasmRuntime() -> Result<Runtime::WASMRuntime> {
+pub async fn InitWASMRuntime() -> Result<Runtime::WASMRuntime> {
 	Runtime::WASMRuntime::new(Runtime::WASMConfig::default()).await
 }
 

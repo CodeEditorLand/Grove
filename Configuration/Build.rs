@@ -8,7 +8,7 @@
 //!   flags.
 //! - `CompileProtos() -> Result<(), anyhow::Error>`: generates the server and
 //!   client into `OUT_DIR` from `Proto/Grove.proto`.
-//! - `ConfigureWasmBuild(<Directives>, <IsWasm>)`: adds `wasm32` and
+//! - `ConfigureWASMBuild(<Directives>, <IsWasm>)`: adds `wasm32` and
 //!   `web_sys_unstable_apis` cfg flags when the target is WASM.
 //! - `MUST` skip proto compilation for WASM or without the `grpc` feature,
 //!   emitting a warning directive instead.
@@ -106,7 +106,7 @@ fn main() -> anyhow::Result<()> {
 	}
 
 	// WASM-specific configuration
-	ConfigureWasmBuild(&mut Directives, is_wasm);
+	ConfigureWASMBuild(&mut Directives, is_wasm);
 
 	Directives.Emit().map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
@@ -144,7 +144,7 @@ fn CompileProtos() -> anyhow::Result<()> {
 	Ok(())
 }
 
-fn ConfigureWasmBuild(Directives:&mut Build, is_wasm:bool) {
+fn ConfigureWASMBuild(Directives:&mut Build, is_wasm:bool) {
 	// Set linker flags for WASM
 	if is_wasm {
 		// Optimize for smaller WASM binaries
