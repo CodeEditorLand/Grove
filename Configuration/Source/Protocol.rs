@@ -42,9 +42,9 @@ pub mod SpineConnection {
 	//!   `Connected`.
 	//! - `SendRequest` does not transmit the payload and returns an empty
 	//!   `Vec`.
-	//! - `ConnectEchoClient`, `SendEchoAction`, `SendRPCViaEcho`,
-	//!   `SendEventViaEcho` and `IsEchoAvailable` exist only under
-	//!   `grove_echo`.
+	//! - No EchoAction client exists: the `grove_echo` block referenced a
+	//!   `crate::vine::generated::vine` module that is not in this crate and
+	//!   was removed (a gate naming an undeclared feature never compiled).
 
 	use std::sync::Arc;
 
@@ -52,12 +52,6 @@ pub mod SpineConnection {
 	use tokio::sync::RwLock;
 
 	use crate::{Protocol::ProtocolConfig, dev_log};
-	#[cfg(feature = "grove_echo")]
-	use crate::vine::generated::vine::{
-		EchoAction,
-		EchoActionResponse,
-		echo_action_service_client::EchoActionServiceClient,
-	};
 
 	/// Connection state for Spine connection
 	#[derive(Debug, Clone, Copy, PartialEq)]
@@ -124,10 +118,6 @@ pub mod SpineConnection {
 		/// Current connection state
 		state:Arc<RwLock<ConnectionState>>,
 
-		#[cfg(feature = "grove_echo")]
-		/// Echo client for testing
-		echo_client:Option<EchoActionServiceClient<tonic::transport::Channel>>,
-
 		/// Heartbeat configuration
 		heartbeat_config:HeartbeatConfig,
 
@@ -151,9 +141,6 @@ pub mod SpineConnection {
 		pub fn new(config:ProtocolConfig) -> Self {
 			Self {
 				config:Arc::new(RwLock::new(config)),
-
-				#[cfg(feature = "grove_echo")]
-				echo_client:None,
 
 				heartbeat_config:HeartbeatConfig::default(),
 
@@ -187,11 +174,6 @@ pub mod SpineConnection {
 		/// Disconnect from the Spine service
 		pub async fn Disconnect(&mut self) -> Result<()> {
 			dev_log!("grpc", "Disconnecting from Spine");
-
-			#[cfg(feature = "grove_echo")]
-			{
-				self.echo_client = None;
-			}
 
 			*self.state.write().await = ConnectionState::Disconnected;
 			dev_log!("grpc", "Successfully disconnected from Spine");
@@ -244,140 +226,6 @@ pub mod SpineConnection {
 		pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
 			self.heartbeat_config = config;
 		}
-	}
-
-	#[cfg(feature = "grove_echo")]
-	impl SpineConnectionImpl {
-		/// Connects the EchoAction client to the configured Mountain endpoint.
-		pub async fn ConnectEchoClient(&mut self) -> Result<()> {
-			let guard = self.config.read().await;
-
-			let url = guard.mountain_endpoint.clone();
-
-			drop(guard);
-
-			dev_log!("grpc", "Connecting EchoAction client to: {}", url);
-
-			let channel = tonic::transport::Channel::from_shared(url)
-				.context("Invalid Mountain URL")?
-				.connect()
-				.await
-				.context("Failed to connect EchoAction client")?;
-
-			self.echo_client = Some(EchoActionServiceClient::new(channel));
-
-			dev_log!("grpc", "EchoAction client connected");
-
-			Ok(())
-		}
-
-		/// Sends one EchoAction and returns the response; errors when not
-		/// connected, when the client is absent, or when the response reports
-		/// failure.
-		pub async fn SendEchoAction(
-			&self,
-
-			action:EchoAction,
-		) -> Result<EchoActionResponse> {
-			if self.GetState().await != ConnectionState::Connected {
-				return Err(anyhow::anyhow!("Not connected to Spine"));
-			}
-
-			let client = self.echo_client.as_ref().ok_or_else(|| {
-				anyhow::anyhow!("EchoAction client not connected")
-			})?;
-
-			let response = client
-				.send_echo_action(action)
-				.await
-				.context("Failed to send EchoAction")?
-				.into_inner();
-
-			if !response.success {
-				anyhow::bail!("EchoAction failed: {}", response.error);
-			}
-
-			Ok(response)
-		}
-
-		/// Wraps an RPC method and payload in an EchoAction and returns the
-		/// response payload.
-		pub async fn SendRPCViaEcho(
-			&self,
-
-			method:&str,
-
-			payload:Vec<u8>,
-
-			metadata:HashMap<String, String>,
-		) -> Result<Vec<u8>> {
-			let mut headers = metadata;
-
-			headers.insert("rpc_method".to_string(), method.to_string());
-
-			let action = EchoAction {
-				action_id:uuid::Uuid::new_v4().to_string(),
-
-				action_type:"rpc".to_string(),
-
-				headers,
-
-				nested_actions:vec![],
-
-				payload,
-
-				source:"grove".to_string(),
-
-				target:"mountain".to_string(),
-
-				timestamp:chrono::Utc::now().timestamp(),
-			};
-
-			let response = self.SendEchoAction(action).await?;
-
-			Ok(response.result)
-		}
-
-		/// Wraps a named event and payload in an EchoAction and discards the
-		/// response payload.
-		pub async fn SendEventViaEcho(
-			&self,
-
-			event_name:&str,
-
-			payload:Vec<u8>,
-
-			metadata:HashMap<String, String>,
-		) -> Result<()> {
-			let mut headers = metadata;
-
-			headers.insert("event_name".to_string(), event_name.to_string());
-
-			let action = EchoAction {
-				action_id:uuid::Uuid::new_v4().to_string(),
-
-				action_type:"event".to_string(),
-
-				headers,
-
-				nested_actions:vec![],
-
-				payload,
-
-				source:"grove".to_string(),
-
-				target:"mountain".to_string(),
-
-				timestamp:chrono::Utc::now().timestamp(),
-			};
-
-			self.SendEchoAction(action).await?;
-
-			Ok(())
-		}
-
-		/// Returns whether an EchoAction client has been connected.
-		pub fn IsEchoAvailable(&self) -> bool { self.echo_client.is_some() }
 	}
 
 	#[cfg(test)]

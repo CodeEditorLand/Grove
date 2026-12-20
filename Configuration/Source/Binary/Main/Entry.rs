@@ -152,8 +152,9 @@ impl Entry {
 		// Placeholder transport; registration opens its own connection.
 		let _transport = Transport::default();
 
-		// Register with Mountain
-		#[cfg(feature = "gRPC")]
+		// Register with Mountain (the `grpc` feature gates the registration
+		// path; the former `gRPC` spelling never matched the declared feature)
+		#[cfg(feature = "grpc")]
 		{
 			match crate::Binary::Build::ServiceRegister::RegisterWithMountain(
 				"grove-host",
