@@ -7,8 +7,9 @@
 //! - `NewWithTransport(<ConfigPath>, <Transport>) -> Self`: the same service
 //!   wired to a Mountain transport for `GetAsync`/`SetAsync`.
 //! - `GetAsync<<T>>(<Key>) -> Result<T, String>` and `SetAsync(<Key>, <Value>)
-//!   -> Result<(), String>`: forward `configuration:get` / `configuration:update`
-//!   through the transport; both refuse with `Err` when no transport is wired.
+//!   -> Result<(), String>`: forward `configuration:get` /
+//!   `configuration:update` through the transport; both refuse with `Err` when
+//!   no transport is wired.
 //! - `get(<Key>) -> Option<Value>` and `GetWithDefault(<Key>, <Default>) ->
 //!   Value`: read from the in-memory map.
 //! - `set(<Key>, <Value>, <Scope>) -> Result<()>`: inserts with the current
@@ -158,6 +159,7 @@ impl ConfigurationServiceImpl {
 	/// send fails or the reply does not deserialise as `T`.
 	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
 		&self,
+
 		key:&str,
 	) -> Result<T, String> {
 		let Some(Transport) = &self.transport else {
@@ -188,18 +190,14 @@ impl ConfigurationServiceImpl {
 	///
 	/// Returns `Err` when no transport is wired, serialisation fails or the
 	/// send fails.
-	pub async fn SetAsync(
-		&self,
-		key:&str,
-		value:Value,
-	) -> Result<(), String> {
+	pub async fn SetAsync(&self, key:&str, value:Value) -> Result<(), String> {
 		let Some(Transport) = &self.transport else {
 			return Err("No transport wired".to_string());
 		};
 
 		let Message = serde_json::json!({
 			"method": "configuration:update",
-			"parameters": { "key": key, "value": value, "section": Value::Null }
+			"parameters": { "key": key, "section": Value::Null, "value": value }
 		});
 
 		let Bytes = serde_json::to_vec(&Message)

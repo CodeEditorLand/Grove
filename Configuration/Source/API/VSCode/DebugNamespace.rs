@@ -58,6 +58,7 @@ impl DebugNamespace {
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
+
 			transport:Some(transport),
 		}
 	}
@@ -144,6 +145,7 @@ impl DebugNamespace {
 	/// serialised.
 	pub fn StartDebugging(
 		&self,
+
 		Config:serde_json::Value,
 	) -> Result<(), String> {
 		self.Forward("debug.startDebugging", "config", Config)
@@ -161,8 +163,11 @@ impl DebugNamespace {
 	/// Forward one `method` notification with `Key`/`Value` parameters.
 	fn Forward(
 		&self,
+
 		Method:&str,
+
 		Key:&str,
+
 		Value:serde_json::Value,
 	) -> Result<(), String> {
 		let Some(Transport) = &self.transport else {
@@ -172,8 +177,8 @@ impl DebugNamespace {
 		let Notification = serde_json::json!({
 			"method": Method,
 			"parameters": {
-				"extension_id": "grove-extension",
 				Key: Value,
+				"extension_id": "grove-extension",
 			}
 		});
 

@@ -53,7 +53,10 @@ impl CommentsNamespace {
 
 	/// Create a new CommentsNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active comment-controller registrations.
@@ -118,8 +121,7 @@ impl CommentsNamespace {
 				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
 					let TransportClone = Arc::clone(Transport);
 
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current()
-					{
+					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
 						Runtime.spawn(async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						});

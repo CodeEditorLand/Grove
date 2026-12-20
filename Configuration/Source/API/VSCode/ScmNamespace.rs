@@ -16,9 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not send the source-control object to Mountain, only the id and
-//!   label strings; resource groups, quick-diff providers and status-bar
-//!   commands are not forwarded.
+//! - Does not send the source-control object to Mountain, only the id and label
+//!   strings; resource groups, quick-diff providers and status-bar commands are
+//!   not forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track source-control state; it only forwards create/dispose.
 
@@ -53,7 +53,10 @@ impl ScmNamespace {
 
 	/// Create a new ScmNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active source-control registrations.
@@ -118,8 +121,7 @@ impl ScmNamespace {
 				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
 					let TransportClone = Arc::clone(Transport);
 
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current()
-					{
+					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
 						Runtime.spawn(async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						});

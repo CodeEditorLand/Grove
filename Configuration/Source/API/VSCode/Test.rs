@@ -71,14 +71,20 @@ mod Test {
 
 		assert_eq!(API.comments.ActiveRegistrationCount(), 0);
 
+		assert_eq!(API.notebooks.ActiveRegistrationCount(), 0);
+
 		let TaskDisposable = API.tasks.RegisterTaskProvider("npm");
 
-		let DebugDisposable = API.debug.RegisterDebugConfigurationProvider("node");
+		let DebugDisposable =
+			API.debug.RegisterDebugConfigurationProvider("node");
 
 		let ScmDisposable = API.scm.RegisterSourceControl("git", "Git");
 
 		let CommentsDisposable =
 			API.comments.CreateCommentController("water", "Water");
+
+		let NotebooksDisposable =
+			API.notebooks.RegisterNotebookSerializer("water", "Water");
 
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 1);
 
@@ -88,6 +94,8 @@ mod Test {
 
 		assert_eq!(API.comments.ActiveRegistrationCount(), 1);
 
+		assert_eq!(API.notebooks.ActiveRegistrationCount(), 1);
+
 		TaskDisposable.dispose();
 
 		DebugDisposable.dispose();
@@ -96,6 +104,8 @@ mod Test {
 
 		CommentsDisposable.dispose();
 
+		NotebooksDisposable.dispose();
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
@@ -103,6 +113,8 @@ mod Test {
 		assert_eq!(API.scm.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.comments.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.notebooks.ActiveRegistrationCount(), 0);
 
 		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
 	}
