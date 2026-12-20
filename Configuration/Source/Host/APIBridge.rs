@@ -753,6 +753,58 @@ impl Default for APIBridgeImpl {
 mod Test {
 	use super::*;
 
+	/// Built-in methods are registered and answer through `Call`; an unknown
+	/// method is refused with `success: false`.
+	#[tokio::test]
+	async fn BuiltinMethodsAnswer() {
+		let Bridge = APIBridgeImpl::new();
+
+		let Names = Bridge
+			.GetMethods()
+			.await
+			.into_iter()
+			.map(|M| M.name)
+			.collect::<Vec<_>>();
+
+		assert!(Names.contains(&"env.appName".to_string()));
+
+		assert!(Names.contains(&"extensions.all".to_string()));
+
+		assert!(Names.contains(&"commands.registerCommand".to_string()));
+
+		let Response = Bridge
+			.Call(APICallRequest {
+				api_method:"env.appName".to_string(),
+
+				arguments:Vec::new(),
+
+				correlation_id:None,
+
+				extension_id:"test".to_string(),
+			})
+			.await
+			.expect("call");
+
+		assert!(Response.success);
+
+		assert_eq!(Response.data, Some(serde_json::json!("VS Code")));
+
+		let Missing = Bridge
+			.Call(APICallRequest {
+				api_method:"no.such.method".to_string(),
+
+				arguments:Vec::new(),
+
+				correlation_id:None,
+
+				extension_id:"test".to_string(),
+			})
+			.await
+			.expect("call");
+
+		assert!(!Missing.success);
+	}
+
 	#[tokio::test]
 	async fn test_api_bridge_creation() {
 		let bridge = APIBridgeImpl::new();
