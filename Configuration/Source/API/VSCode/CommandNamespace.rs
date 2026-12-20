@@ -5,29 +5,30 @@
 //! - `CommandNamespace::new() -> Self`: builds a namespace with no transport;
 //!   `NewWithTransport(<Transport>) -> Self` wires one.
 //! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: stores the
-//!   callback in the namespace's shared local registry under the id and
-//!   returns a `Command` handle.
+//!   callback in the namespace's shared local registry under the id and returns
+//!   a `Command` handle.
 //! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: runs a locally
 //!   registered callback first and deserializes its JSON result as `T`;
 //!   otherwise sends `commands:execute` to Mountain and deserializes the
 //!   response as `T`.
 //! - `MUST` fail `ExecuteCommand` when no transport is wired and no local
-//!   callback is registered, without pretending the command reached the
-//!   editor.
+//!   callback is registered, without pretending the command reached the editor.
 //! - Refuses a missing transport, a serialisation or transport failure, or an
 //!   undeserializable response when the call returns an error (mechanism:
 //!   `Result`).
 //!
 //! ## Limits
 //!
-//! - `RegisterCommand` registers only in the local registry shared by clones
-//!   of this namespace; it does not forward the registration to Mountain.
+//! - `RegisterCommand` registers only in the local registry shared by clones of
+//!   this namespace; it does not forward the registration to Mountain.
 //! - When a command is registered both locally and in Mountain, the local
 //!   callback wins and Mountain is not called.
 
-use std::collections::HashMap;
-use std::fmt;
-use std::sync::{Arc, RwLock};
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
 
 use serde_json;
 
@@ -49,7 +50,11 @@ impl fmt::Debug for CommandNamespace {
 			.field("transport", &self.transport)
 			.field(
 				"commands",
-				&self.commands.read().map(|Commands| Commands.len()).unwrap_or(0),
+				&self
+					.commands
+					.read()
+					.map(|Commands| Commands.len())
+					.unwrap_or(0),
 			)
 			.finish()
 	}
@@ -58,16 +63,14 @@ impl fmt::Debug for CommandNamespace {
 impl CommandNamespace {
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
-		Self {
-			commands:Arc::new(RwLock::new(HashMap::new())),
-			transport:None,
-		}
+		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
 	}
 
 	/// Create a CommandNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			commands:Arc::new(RwLock::new(HashMap::new())),
+
 			transport:Some(transport),
 		}
 	}
@@ -154,9 +157,9 @@ pub struct Command {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
-
 	use serde_json::json;
+
+	use super::*;
 
 	/// A locally registered command executes its callback and deserializes
 	/// the result, with no transport wired.
@@ -242,15 +245,14 @@ mod Test {
 		let Commands = CommandNamespace::new();
 
 		let Err(Error) = Commands
-			.ExecuteCommand::<serde_json::Value>(
-				"missing".to_string(),
-				vec![],
-			)
+			.ExecuteCommand::<serde_json::Value>("missing".to_string(), vec![])
 			.await
 		else {
 			panic!("execute without transport or callback must fail");
 		};
 
-		assert!(Error.contains("No transport - cannot execute command: missing"));
+		assert!(
+			Error.contains("No transport - cannot execute command: missing")
+		);
 	}
 }

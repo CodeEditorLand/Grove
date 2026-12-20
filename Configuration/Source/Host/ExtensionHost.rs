@@ -440,6 +440,7 @@ impl ExtensionHostImpl {
 	/// Dispatch one VS Code API call through the host's API bridge.
 	pub async fn CallAPI(
 		&self,
+
 		request:APICallRequest,
 	) -> Result<APICallResponse> {
 		self.api_bridge.Call(request).await

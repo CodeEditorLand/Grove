@@ -10,8 +10,8 @@
 //!   Result<()>`: connect and send `grove:unregisterService` /
 //!   `grove:heartbeat` requests.
 //! - `QueryService(<Id>) -> Result<ServiceRegistration>`: sends
-//!   `grove:getServiceInfo` and deserializes the response; an empty response
-//!   is refused with an error naming the service id.
+//!   `grove:getServiceInfo` and deserializes the response; an empty response is
+//!   refused with an error naming the service id.
 //! - `ListServices() -> Result<Vec<ServiceRegistration>>`: sends
 //!   `grove:getAllServices`; an empty response yields an empty list.
 //! - `UpdateRegistration(<Id>, <Registration>) ->

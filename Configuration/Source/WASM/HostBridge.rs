@@ -21,9 +21,9 @@
 //!
 //! ## Limits
 //!
-//! - `MarshalArgs` maps JSON integers to `I32` (truncating), booleans to
-//!   `I32` `0`/`1` and floats to `F64` raw bits (`wasmtime::Val::F64` stores
-//!   `u64` bits in wasmtime 51; `UnmarshalReturn` converts with
+//! - `MarshalArgs` maps JSON integers to `I32` (truncating), booleans to `I32`
+//!   `0`/`1` and floats to `F64` raw bits (`wasmtime::Val::F64` stores `u64`
+//!   bits in wasmtime 51; `UnmarshalReturn` converts with
 //!   `f32::from_bits`/`f64::from_bits`); strings, nulls and other values are
 //!   refused with an error naming the JSON type (no guest memory is available
 //!   to allocate a string).
@@ -627,9 +627,7 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 
 						None => {
 							match n.as_f64() {
-								Some(f) => {
-									Ok(wasmtime::Val::F64(f.to_bits()))
-								},
+								Some(f) => Ok(wasmtime::Val::F64(f.to_bits())),
 
 								None => {
 									Err(anyhow::anyhow!("Invalid number value"))
@@ -643,10 +641,12 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 					Ok(wasmtime::Val::I32(if B { 1 } else { 0 }))
 				},
 
-				serde_json::Value::String(_) => Err(anyhow::anyhow!(
-					"Unsupported argument type string: only numbers and \
+				serde_json::Value::String(_) => {
+					Err(anyhow::anyhow!(
+						"Unsupported argument type string: only numbers and \
 					 booleans can be marshalled without guest memory"
-				)),
+					))
+				},
 
 				Other => {
 					Err(anyhow::anyhow!(
@@ -801,8 +801,8 @@ mod Test {
 		}
 
 		// UnmarshalReturn reads the raw bits back as a JSON float.
-		let Back = UnmarshalReturn(wasmtime::Val::F64(1.5f64.to_bits()))
-			.unwrap();
+		let Back =
+			UnmarshalReturn(wasmtime::Val::F64(1.5f64.to_bits())).unwrap();
 
 		assert_eq!(serde_json::from_slice::<f64>(&Back).unwrap(), 1.5);
 

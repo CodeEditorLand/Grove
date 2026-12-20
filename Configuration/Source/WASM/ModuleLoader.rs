@@ -23,10 +23,10 @@
 //! - `ModuleLoadOptions` is not a parameter anywhere: `CompileBytes` reads only
 //!   the default's `validate` flag, so `lazy_compilation`, `enable_cache`,
 //!   `cache_dir`, `custom_linker` and `optimized` have no effect.
-//! - `ExtractModuleInfo` reads the module name through `wasmtime::Module::name()`
-//!   (the name section); a module without a name section yields `None` and
-//!   `GenerateModuleID(None)`. `ComputeHash` uses `DefaultHasher`, not a
-//!   cryptographic hash.
+//! - `ExtractModuleInfo` reads the module name through
+//!   `wasmtime::Module::name()` (the name section); a module without a name
+//!   section yields `None` and `GenerateModuleID(None)`. `ComputeHash` uses
+//!   `DefaultHasher`, not a cryptographic hash.
 //! - The `linkers` and `config` fields are stored but never read again after
 //!   `new`.
 //! - `LoadFromURL` performs no validation before fetching.

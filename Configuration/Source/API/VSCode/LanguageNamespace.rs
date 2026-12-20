@@ -28,9 +28,9 @@
 //! - `RegisterCompletionItemProvider` stores and forwards its trigger
 //!   characters; the provider object itself is still dropped, and it is `async`
 //!   but awaits nothing.
-//! - Does not remove the Mountain-side provider on disposal; the callback
-//!   removes only the local store entry.
-//! - Serialization failures for forwarded notifications are discarded.
+//! - On disposal the Mountain-side provider is unregistered with a spawned
+//!   `unregister_<provider>` notification when a transport is wired;
+//!   serialization failures for forwarded notifications are discarded.
 
 use std::sync::Arc;
 
@@ -175,15 +175,39 @@ impl LanguageNamespace {
 			None => {},
 		}
 
+		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
+
+		let DisposableType = ProviderTypeOwned.clone();
+
 		Disposable::WithCallback(Box::new(move || {
 			Store.remove(Handle);
 
 			dev_log!(
 				"extensions",
 				"[LanguageNamespace] disposed {} handle={}",
-				ProviderTypeOwned,
+				DisposableType,
 				Handle
 			);
+
+			if let Some(Transport) = &TransportForDispose {
+				let Notification = serde_json::json!({
+					"method": format!("unregister_{}", DisposableType),
+					"parameters": {
+						"extension_id": "grove-extension",
+						"handle": Handle,
+					}
+				});
+
+				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
+					let TransportClone = Arc::clone(Transport);
+
+					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
+						Runtime.spawn(async move {
+							let _ = TransportClone.SendNoResponse(&Bytes).await;
+						});
+					}
+				}
+			}
 		}))
 	}
 

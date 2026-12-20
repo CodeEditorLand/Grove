@@ -19,8 +19,8 @@
 //!   with the key and section and deserializes the response as `T`.
 //! - `update(<Key>, <Value>) -> Result<(), String>`: sends
 //!   `configuration:update` as a fire-and-forget `SendNoResponse` notification,
-//!   drops the cached value for the updated key (section-qualified and bare)
-//!   so synchronous reads never serve a stale value, and returns `Ok(())`.
+//!   drops the cached value for the updated key (section-qualified and bare) so
+//!   synchronous reads never serve a stale value, and returns `Ok(())`.
 //! - `MUST` return an error from `GetAsync`, `Refresh` and `update` when no
 //!   transport is wired (mechanism: `G!` with `Let_Some`).
 //!
@@ -263,20 +263,13 @@ impl WorkspaceConfiguration {
 #[cfg(test)]
 mod Test {
 	use super::*;
-
-	use crate::Transport::{
-		IPCTransport::IPCTransport,
-		Strategy::Transport,
-	};
+	use crate::Transport::{IPCTransport::IPCTransport, Strategy::Transport};
 
 	/// Build a configuration with a wired but disconnected IPC transport.
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
 		let Transport = Transport::IPC(IPCTransport::New().unwrap());
 
-		WorkspaceConfiguration::NewWithTransport(
-			section,
-			Arc::new(Transport),
-		)
+		WorkspaceConfiguration::NewWithTransport(section, Arc::new(Transport))
 	}
 
 	/// `update` drops the cached section-qualified key so `get` and `has` stop
@@ -330,9 +323,8 @@ mod Test {
 
 		Config.Prime("fontSize".to_string(), serde_json::json!(14));
 
-		let Err(Error) = Config
-			.update("fontSize".to_string(), serde_json::json!(16))
-			.await
+		let Err(Error) =
+			Config.update("fontSize".to_string(), serde_json::json!(16)).await
 		else {
 			panic!("update without transport must fail");
 		};
