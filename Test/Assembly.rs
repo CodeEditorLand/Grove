@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Compositional::Element_Assembly_Test!(Grove, "Grove")`: generates the test
-//!   that folds `Grove::Assembly` and checks the declaration passes `Check`
-//!   with every material carrying an address.
+//! - `Compositional::Element_Assembly_Test!(Grove, "Grove")`: generates the
+//!   test that folds `Grove::Assembly` and checks the declaration passes
+//!   `Check` with every material carrying an address.
 //! - `MUST` fail when the graph does not fold or a material has no address
 //!   (mechanism: the macro-generated test assertion).
 //!
