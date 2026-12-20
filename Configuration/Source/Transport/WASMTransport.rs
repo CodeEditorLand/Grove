@@ -9,9 +9,15 @@
 //! - `TransportStrategy` implementation: `connect` sets the flag; `close`
 //!   clears it; `send` parses `module_id:function_name:base64_args` and calls
 //!   `CallWASMFunction`; `SendNoResponse` delegates to `send`.
+//! - `LoadModule(module_id, wasm_bytes) -> Result<()>`: compiles the bytes with
+//!   the runtime, instantiates the module in a fresh store with the runtime's
+//!   linker (WASI preview1 when enabled) and records the instance and its
+//!   metadata; refuses duplicate module ids.
 //! - `CallWASMFunction(module_id, function_name, args) -> Result<Bytes>`:
-//!   refuses an unknown module (mechanism: `G!(Guard(...))`), records call and
-//!   transport statistics and returns an empty `Bytes`.
+//!   refuses an unknown module (`G!(Guard(...))`) or an unknown export,
+//!   marshals `args` through `HostBridge::MarshalArgs`, calls the export
+//!   through Wasmtime and unmarshals the first result through
+//!   `HostBridge::UnmarshalReturn`; records call and transport statistics.
 //! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
 //! - `send` refuses a disconnected transport (`NotConnected`), invalid UTF-8,
 //!   fewer than three colon-separated fields or invalid base64
@@ -20,11 +26,11 @@
 //!
 //! ## Limits
 //!
-//! - `CallWASMFunction` is a stub: it never executes WASM, and the module map
-//!   is never populated, so every module id is refused as not found.
 //! - `GetWASMStats` reports the module count as both loaded modules and active
 //!   instances, maps `messages_sent` to `function_calls`, and reports zero
 //!   execution time.
+//! - Only the first result of a multi-value export is unmarshalled; a void
+//!   export returns empty `Bytes`.
 
 use std::{
 	collections::HashMap,
@@ -48,13 +54,28 @@ use crate::{
 		TransportConfig,
 	},
 	WASM::{
-		HostBridge::HostBridgeImpl,
+		HostBridge::{HostBridgeImpl, MarshalArgs, UnmarshalReturn},
 		MemoryManager::{MemoryLimits, MemoryManagerImpl},
-		Runtime::{WASMConfig, WASMRuntime},
+		Runtime::{StoreData, WASMConfig, WASMRuntime},
 		WASMStats,
 	},
 	dev_log,
 };
+
+/// One instantiated WASM module: the store that owns it and the instance.
+pub struct ModuleInstance {
+	/// Store holding the instance's memory, limits and WASI context.
+	pub store:wasmtime::Store<StoreData>,
+
+	/// The instantiated module.
+	pub instance:wasmtime::Instance,
+}
+
+impl std::fmt::Debug for ModuleInstance {
+	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		f.debug_struct("ModuleInstance").finish_non_exhaustive()
+	}
+}
 
 /// WASM transport for direct module communication
 #[derive(Clone, Debug)]
@@ -68,8 +89,11 @@ pub struct WASMTransportImpl {
 	/// Host bridge for communication
 	bridge:Arc<HostBridgeImpl>,
 
-	/// Loaded modules, keyed by module id; never populated in this stub.
+	/// Loaded modules, keyed by module id.
 	modules:Arc<BBTreeMap<String, WASMModuleInfo>>,
+
+	/// Instantiated modules, keyed by module id.
+	instances:Arc<tokio::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
 
 	/// Transport configuration
 	config:TransportConfig,
@@ -215,6 +239,7 @@ impl WASMTransportImpl {
 			bridge,
 			config:transport_config,
 			connected:Arc::new(AtomicBool::new(true)),
+			instances:Arc::new(tokio::sync::Mutex::new(BBTreeMap::new())),
 			memory_manager,
 			modules:Arc::new(BBTreeMap::new()),
 			runtime, /* WASM transport is
@@ -267,6 +292,65 @@ impl WASMTransportImpl {
 		}
 	}
 
+	/// Load a WASM module: compile it, instantiate it in a fresh store and
+	/// record its metadata.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the module id is already loaded, the bytes do not
+	/// compile, or instantiation fails.
+	pub async fn LoadModule(
+		&self,
+
+		module_id:&str,
+
+		wasm_bytes:&[u8],
+	) -> anyhow::Result<()> {
+		if self.modules.contains_key(module_id) {
+			return Err(anyhow::anyhow!(
+				"Module already loaded: {}",
+				module_id
+			));
+		}
+
+		let Module = self.runtime.CompileModule(wasm_bytes)?;
+
+		let mut Store = self.runtime.CreateStore()?;
+
+		let Linker = self.runtime.CreateLinker(false)?;
+
+		let Instance = Linker.instantiate(&mut Store, &Module).map_err(|e| {
+			anyhow::anyhow!(
+				"Failed to instantiate module {}: {}",
+				module_id,
+				e
+			)
+		})?;
+
+		let loaded_at = std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|d| d.as_secs())
+			.unwrap_or(0);
+
+		let _ = self.modules.insert(
+			module_id.to_string(),
+			WASMModuleInfo {
+				function_stats:HashMap::new(),
+				id:module_id.to_string(),
+				loaded_at,
+				name:Some(module_id.to_string()),
+				path:None,
+			},
+		);
+
+		self.instances.lock().await.insert(
+			module_id.to_string(),
+			ModuleInstance { instance:Instance, store:Store },
+		);
+
+		Ok(())
+	}
+
 	/// Call a function in a WASM module
 	pub async fn CallWASMFunction(
 		&self,
@@ -292,8 +376,59 @@ impl WASMTransportImpl {
 			anyhow::anyhow!("Module not found: {}", module_id)
 		));
 
-		// The module is never executed; return an empty response.
-		let response = Bytes::new();
+		let WasmArgs = MarshalArgs(args.clone())?;
+
+		let response = {
+			let Instances = self.instances.lock().await;
+
+			let Outcome =
+				Instances.update(module_id, |_, Entry| -> anyhow::Result<Bytes> {
+					let ModuleInstance { store, instance } = Entry;
+
+					let Function = instance
+						.get_func(&mut *store, function_name)
+						.ok_or_else(|| {
+							anyhow::anyhow!(
+								"Function not found: {}::{}",
+								module_id,
+								function_name
+							)
+						})?;
+
+					let ResultCount = Function.ty(&*store).results().len();
+
+					let mut Results =
+						vec![wasmtime::Val::I32(0); ResultCount];
+
+					Function
+						.call(&mut *store, &WasmArgs, &mut Results)
+						.map_err(|e| {
+							anyhow::anyhow!(
+								"WASM call failed: {}::{}: {}",
+								module_id,
+								function_name,
+								e
+							)
+						})?;
+
+					match Results.into_iter().next() {
+						Some(Value) => UnmarshalReturn(Value),
+
+						None => Ok(Bytes::new()),
+					}
+				});
+
+			match Outcome {
+				Some(Result) => Result?,
+
+				None => {
+					return Err(anyhow::anyhow!(
+						"Module not instantiated: {}",
+						module_id
+					));
+				},
+			}
+		};
 
 		// Update statistics
 		self.modules.update(module_id, |_, module| {
@@ -524,5 +659,55 @@ mod Test {
 		assert_eq!(stats.modules_loaded, 0);
 
 		assert_eq!(stats.active_instances, 0);
+	}
+
+	/// The WASM binary for
+	/// `(module (func (export "add") (param i32 i32) (result i32) local.get 0
+	/// local.get 1 i32.add))`.
+	const AddModule:[u8; 41] = [
+		0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, /* magic + version */
+		0x01, 0x07, 0x01, 0x60, 0x02, 0x7f, 0x7f, 0x01, 0x7f, /* (i32,i32)->i32 */
+		0x03, 0x02, 0x01, 0x00, /* function section */
+		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, /* export add */
+		0x0a, 0x08, 0x01, 0x06, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6a, 0x0b, /* code */
+	];
+
+	/// Asserts a loaded module's export runs through Wasmtime and its result is
+	/// unmarshalled back to JSON bytes.
+	#[tokio::test]
+	async fn test_call_wasm_function_invokes_export() {
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("adder", &AddModule).await.unwrap();
+
+		let response = transport
+			.CallWASMFunction(
+				"adder",
+				"add",
+				vec![Bytes::from_static(b"2"), Bytes::from_static(b"3")],
+			)
+			.await
+			.unwrap();
+
+		assert_eq!(std::str::from_utf8(&response).unwrap(), "5");
+	}
+
+	/// Asserts an unknown export is refused by name.
+	#[tokio::test]
+	async fn test_call_wasm_function_refuses_unknown_export() {
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("adder", &AddModule).await.unwrap();
+
+		let result = transport.CallWASMFunction("adder", "sub", vec![]).await;
+
+		assert!(result.is_err());
+
+		assert!(
+			result
+				.unwrap_err()
+				.to_string()
+				.contains("Function not found")
+		);
 	}
 }

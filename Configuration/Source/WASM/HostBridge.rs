@@ -21,13 +21,10 @@
 //!
 //! ## Limits
 //!
-//! - The host-to-WASM receiver is dropped at construction, so `SendToWASM`
-//!   always returns `BridgeClosed` until a receiver is wired; the WASM-to-host
-//!   sender is dropped, so `ReceiveFromWASM` returns `None`.
 //! - `MarshalArgs` maps JSON integers to `I32` (truncating) and floats to
 //!   `F64`; it does not marshal `Bool` or strings.
-//! - `CreateAsyncCallback` drops the oneshot receiver, so `AsyncCallback::send`
-//!   always reports `BridgeClosed`; no response is delivered yet.
+//! - `ReceiveFromWASM` returns `None` once every `wasm_to_host_tx` clone is
+//!   dropped; `SendFromWASM` pushes into that queue for the host side.
 
 use std::sync::Arc;
 
@@ -253,10 +250,19 @@ pub struct HostBridgeImpl {
 	host_functions:Arc<BBTreeMap<String, HostFunction>>,
 
 	/// Channel for receiving messages from WASM
-	wasm_to_host_rx:mpsc::UnboundedReceiver<WASMMessage>,
+	wasm_to_host_rx:Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
+
+	/// Channel for sending messages from WASM to the host
+	wasm_to_host_tx:mpsc::UnboundedSender<WASMMessage>,
 
 	/// Channel for sending messages to WASM
 	host_to_wasm_tx:mpsc::UnboundedSender<WASMMessage>,
+
+	/// Channel for receiving messages addressed to WASM
+	host_to_wasm_rx:Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
+
+	/// Pending async response receivers, keyed by callback token
+	async_receivers:Arc<tokio::sync::Mutex<BBTreeMap<u64, oneshot::Receiver<HostResponse>>>>,
 
 	/// Active async callbacks
 	async_callbacks:Arc<BBTreeMap<u64, AsyncCallback>>,
@@ -268,26 +274,31 @@ pub struct HostBridgeImpl {
 impl HostBridgeImpl {
 	/// Create a new host bridge
 	pub fn new() -> Self {
-		let (_wasm_to_host_tx, wasm_to_host_rx) = mpsc::unbounded_channel();
+		let (wasm_to_host_tx, wasm_to_host_rx) = mpsc::unbounded_channel();
 
 		let (host_to_wasm_tx, host_to_wasm_rx) = mpsc::unbounded_channel();
 
-		// The host-to-WASM receiver is dropped: no receiver is wired, so
-		// `SendToWASM` reports `BridgeClosed` until one is attached. The
-		// WASM-to-host sender is dropped as well, so `ReceiveFromWASM` yields
-		// `None`.
-		drop(host_to_wasm_rx);
-
+		// Both ends of each channel stay alive for the bridge's lifetime: the
+		// host-to-WASM receiver is retained here (and drained by
+		// `ReceiveToWASM`), and the WASM-to-host sender is retained so
+		// `SendFromWASM` can push messages the host reads through
+		// `ReceiveFromWASM`.
 		Self {
 			async_callbacks:Arc::new(BBTreeMap::new()),
 
+			async_receivers:Arc::new(tokio::sync::Mutex::new(BBTreeMap::new())),
+
 			host_functions:Arc::new(BBTreeMap::new()),
+
+			host_to_wasm_rx:Arc::new(tokio::sync::Mutex::new(host_to_wasm_rx)),
 
 			host_to_wasm_tx,
 
 			next_callback_token:Arc::new(std::sync::atomic::AtomicU64::new(0)),
 
-			wasm_to_host_rx,
+			wasm_to_host_rx:Arc::new(tokio::sync::Mutex::new(wasm_to_host_rx)),
+
+			wasm_to_host_tx,
 		}
 	}
 
@@ -441,7 +452,21 @@ impl HostBridgeImpl {
 
 	/// Receive a message from WASM (blocking)
 	pub async fn ReceiveFromWASM(&mut self) -> Option<WASMMessage> {
-		self.wasm_to_host_rx.recv().await
+		self.wasm_to_host_rx.lock().await.recv().await
+	}
+
+	/// Push a message from WASM into the host receiver queue
+	pub fn SendFromWASM(&self, message:WASMMessage) -> BridgeResult<()> {
+		self.wasm_to_host_tx
+			.send(message)
+			.map_err(|_| BridgeError::BridgeClosed)?;
+
+		Ok(())
+	}
+
+	/// Receive the next message addressed to WASM
+	pub async fn ReceiveToWASM(&self) -> Option<WASMMessage> {
+		self.host_to_wasm_rx.lock().await.recv().await
 	}
 
 	/// Create async callback
@@ -454,7 +479,7 @@ impl HostBridgeImpl {
 			.next_callback_token
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
-		let (tx, _rx) = oneshot::channel();
+		let (tx, rx) = oneshot::channel();
 
 		// Create callback with Arc-wrapped sender
 		let callback = AsyncCallback {
@@ -465,7 +490,29 @@ impl HostBridgeImpl {
 
 		let _ = self.async_callbacks.insert(token, callback.clone());
 
+		let _ = self.async_receivers.lock().await.insert(token, rx);
+
 		(callback, token)
+	}
+
+	/// Await the response delivered through the callback with `token`
+	///
+	/// # Errors
+	///
+	/// Returns `BridgeClosed` when the token is unknown or the sender was
+	/// dropped before a response arrived.
+	pub async fn AwaitResponse(&self, token:u64) -> BridgeResult<HostResponse> {
+		let Receiver = {
+			let mut Receivers = self.async_receivers.lock().await;
+
+			Receivers.remove(&token)
+		};
+
+		match Receiver {
+			Some(rx) => rx.await.map_err(|_| BridgeError::BridgeClosed),
+
+			None => Err(BridgeError::BridgeClosed),
+		}
 	}
 
 	/// Get callback by token
@@ -524,6 +571,8 @@ impl HostBridgeImpl {
 		for Token in Tokens {
 			self.async_callbacks.remove(&Token);
 		}
+
+		self.async_receivers.lock().await.clear();
 	}
 }
 
@@ -699,5 +748,68 @@ mod Test {
 		let marshaled = MarshalArgs(args);
 
 		assert!(marshaled.is_ok());
+	}
+
+	/// Asserts a message sent to WASM is received on the WASM side.
+	#[tokio::test]
+	async fn test_send_to_wasm_roundtrip() {
+		let bridge = HostBridgeImpl::new();
+
+		bridge
+			.SendToWASM(WASMMessage {
+				args:vec![],
+				function:"ping".to_string(),
+			})
+			.await
+			.unwrap();
+
+		let Received = bridge.ReceiveToWASM().await.unwrap();
+
+		assert_eq!(Received.function, "ping");
+	}
+
+	/// Asserts a message pushed from WASM is received by the host.
+	#[tokio::test]
+	async fn test_receive_from_wasm() {
+		let mut bridge = HostBridgeImpl::new();
+
+		bridge
+			.SendFromWASM(WASMMessage {
+				args:vec![],
+				function:"pong".to_string(),
+			})
+			.unwrap();
+
+		let Received = bridge.ReceiveFromWASM().await.unwrap();
+
+		assert_eq!(Received.function, "pong");
+	}
+
+	/// Asserts an async callback's response reaches the awaiting host.
+	#[tokio::test]
+	async fn test_async_callback_delivers_response() {
+		let bridge = HostBridgeImpl::new();
+
+		let (callback, token) = bridge.CreateAsyncCallback("m1".to_string()).await;
+
+		let Sender = tokio::spawn(async move {
+			callback
+				.send(HostResponse {
+					data:Some(Bytes::from_static(b"ok")),
+					error:None,
+					message_id:"m1".to_string(),
+					success:true,
+				})
+				.await
+				.unwrap();
+		});
+
+		let response = bridge.AwaitResponse(token).await.unwrap();
+
+		Sender.await.unwrap();
+
+		assert!(response.success);
+
+		assert_eq!(response.data.unwrap(), Bytes::from_static(b"ok"));
 	}
 }
