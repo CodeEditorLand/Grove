@@ -20,10 +20,11 @@
 //!
 //! ## Limits
 //!
-//! - `UnloadExtension` removes the map entry without updating
-//!   `stats.total_loaded` and returns `Ok(())` even for an unknown id.
+//! - `UnloadExtension` refuses an unknown id and decrements
+//!   `stats.total_loaded` for the removed entry.
 //! - `DiscoverInPath` returns an empty list for a missing directory.
-//! - `ExtensionStats::total_activation_time_ms` is never incremented here.
+//! - `ExtensionStats::total_activation_time_ms` is incremented by
+//!   `RecordActivationTime`, called from `ActivationEngine`.
 //! - `DetermineExtensionType` classifies WASM by `extension.wasm`, Native by
 //!   `Cargo.toml` and JavaScript by an existing `.js`/`.ts` `main`; anything
 //!   else is `Unknown`.
@@ -262,11 +263,21 @@ impl ExtensionManagerImpl {
 		Ok(extension_id)
 	}
 
-	/// Unload an extension
+	/// Unload an extension: refuses an unknown id and decrements
+	/// `stats.total_loaded` for the removed entry.
 	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
-		self.extensions.remove(extension_id);
+		if self.extensions.remove(extension_id).is_none() {
+			return Err(anyhow::anyhow!(
+				"Extension not loaded: {}",
+				extension_id
+			));
+		}
+
+		let mut Stats = self.stats.write().await;
+
+		Stats.total_loaded = Stats.total_loaded.saturating_sub(1);
 
 		dev_log!("extensions", "Extension unloaded: {}", extension_id);
 
@@ -303,7 +314,16 @@ impl ExtensionManagerImpl {
 			.collect()
 	}
 
-	/// Update extension state
+	/// Add one activation's measured time to `stats.total_activation_time_ms`.
+	pub async fn RecordActivationTime(&self, millis:u64) {
+		let mut Stats = self.stats.write().await;
+
+		Stats.total_activation_time_ms =
+			Stats.total_activation_time_ms.saturating_add(millis);
+	}
+
+	/// Update the state of a loaded extension: refuses an unknown id and
+	/// increments the activation or deactivation counter for the new state.
 	pub async fn UpdateState(
 		&self,
 

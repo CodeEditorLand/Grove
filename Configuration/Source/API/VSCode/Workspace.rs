@@ -4,11 +4,13 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build a
 //!   namespace with an optional Mountain transport.
-//! - `WorkspaceFolders() -> Vec<WorkspaceFolder>`: logs and returns an empty
-//!   list without querying.
+//! - `WorkspaceFolders() -> Vec<WorkspaceFolder>`: returns the cached folders
+//!   (empty until `WorkspaceFoldersAsync` or `Prime` fills them).
 //! - `WorkspaceFoldersAsync() -> Vec<WorkspaceFolder>`: sends
-//!   `workspaces:getFolders` and deserializes the response, returning an empty
-//!   list on missing transport, serialization, transport or parse failure.
+//!   `workspaces:getFolders`, stores the parsed folders in the cache and
+//!   returns them; an empty list on missing transport, serialization,
+//!   transport or parse failure.
+//! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
 //!   configuration handle wired to the namespace's transport when present.
 //! - `MUST` return an empty list rather than an error when a folder query fails
@@ -16,11 +18,11 @@
 //!
 //! ## Limits
 //!
-//! - `WorkspaceFolders` never reads live folders; only `WorkspaceFoldersAsync`
-//!   queries Mountain.
-//! - Does not cache folders and logs transport errors without surfacing them.
+//! - `WorkspaceFolders` reads only the cache; call `WorkspaceFoldersAsync` or
+//!   `Prime` first for live data.
+//! - Logs transport errors without surfacing them.
 
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 use serde::{Deserialize, Serialize};
 
@@ -32,30 +34,46 @@ use super::WorkspaceConfiguration::WorkspaceConfiguration;
 pub struct Workspace {
 	/// Optional transport to Mountain for configuration calls.
 	transport:Option<Arc<Transport>>,
+
+	/// Cached workspace folders for the synchronous accessor.
+	folders:Arc<RwLock<Vec<WorkspaceFolder>>>,
 }
 
 impl Workspace {
 	/// Create a new Workspace instance
-	pub fn new() -> Self { Self { transport:None } }
+	pub fn new() -> Self {
+		Self {
+			folders:Arc::new(RwLock::new(Vec::new())),
+
+			transport:None,
+		}
+	}
 
 	/// Create a Workspace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { transport:Some(transport) }
+		Self {
+			folders:Arc::new(RwLock::new(Vec::new())),
+
+			transport:Some(transport),
+		}
 	}
 
-	/// Get workspace folders (sync).
-	///
-	/// Returns an empty vec when called from a synchronous context. Use
-	/// `WorkspaceFoldersAsync` from an async context to retrieve live data
-	/// from Mountain.
-	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
-		dev_log!(
-			"workspace",
-			"[Workspace::WorkspaceFolders] transport wired but called \
-			 synchronously"
-		);
+	/// Store folders in the cache for `WorkspaceFolders`.
+	pub fn Prime(&self, folders:Vec<WorkspaceFolder>) {
+		if let Ok(mut Cache) = self.folders.write() {
+			*Cache = folders;
+		}
+	}
 
-		Vec::new()
+	/// Get workspace folders (sync) from the cache.
+	///
+	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
+	/// `Prime`; empty until then.
+	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
+		self.folders
+			.read()
+			.map(|Cache| Cache.clone())
+			.unwrap_or_default()
 	}
 
 	/// Get workspace folders by querying Mountain via the transport.
@@ -74,7 +92,23 @@ impl Workspace {
 
 		match t.send(&bytes).await {
 			Ok(response) => {
-				G!(serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) |> Default)
+				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) {
+					Ok(Folders) => {
+						self.Prime(Folders.clone());
+
+						Folders
+					},
+
+					Err(e) => {
+						dev_log!(
+							"workspace",
+							"[WorkspaceFoldersAsync] parse error: {}",
+							e
+						);
+
+						Vec::new()
+					},
+				}
 			},
 
 			Err(e) => {

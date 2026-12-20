@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `insert(<ProviderType>, <Selector>) -> u32`: allocates the next handle and
-//!   stores `(provider_type, selector)` under it.
+//!   stores `(provider_type, selector, "")` under it.
+//! - `insert_with_trigger(<ProviderType>, <Selector>, <Trigger>) -> u32`: the
+//!   same with a comma-joined trigger-character list.
 //! - `remove(<Handle>)`: removes the entry for the handle; a missing handle is
 //!   a no-op.
 //! - `len() -> usize`: counts the stored registrations by scanning the map.
@@ -36,23 +38,42 @@ use super::{
 /// removed when `Disposable::dispose()` is called on the returned handle.
 #[derive(Debug, Default)]
 pub struct ProviderStore {
-	/// Map from handle to `(provider_type, selector)`. The key is `u64`
-	/// because a thread-shared `BBTreeMap` needs an inline key (only 64- and
-	/// 128-bit integers have one).
-	pub entries:BBTreeMap<u64, (String, String)>,
+	/// Map from handle to `(provider_type, selector, trigger_characters)`. The
+	/// key is `u64` because a thread-shared `BBTreeMap` needs an inline key
+	/// (only 64- and 128-bit integers have one).
+	pub entries:BBTreeMap<u64, (String, String, String)>,
 
 	/// Monotonically increasing handle counter.
 	pub next_handle:AtomicU32,
 }
 
 impl ProviderStore {
-	/// Allocates the next handle and inserts a registration record.
+	/// Allocates the next handle and inserts a registration record with no
+	/// trigger characters.
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
+		self.insert_with_trigger(provider_type, selector, "")
+	}
+
+	/// Allocates the next handle and inserts a registration record with a
+	/// comma-joined trigger-character list.
+	pub fn insert_with_trigger(
+		&self,
+
+		provider_type:&str,
+
+		selector:&str,
+
+		trigger_characters:&str,
+	) -> u32 {
 		let Handle = self.next_handle.fetch_add(1, Ordering::Relaxed);
 
 		let _ = self.entries.insert(
 			u64::from(Handle),
-			(provider_type.to_string(), selector.to_string()),
+			(
+				provider_type.to_string(),
+				selector.to_string(),
+				trigger_characters.to_string(),
+			),
 		);
 
 		Handle

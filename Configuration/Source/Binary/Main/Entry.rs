@@ -19,8 +19,10 @@
 //!   `WASMRuntime::CompileModule`, copies the bytes to `<Output>` (creating its
 //!   parent directory) and returns the measured compile time; refuses an
 //!   unreadable source, a module Wasmtime rejects, or an unwritable output.
-//! - `ListExtensions(<Detailed>) -> Result<Vec<ExtensionInfo>>`: returns an
-//!   empty list without querying.
+//! - `ListExtensions(<Detailed>) -> Result<Vec<ExtensionInfo>>`: discovers
+//!   extensions from the host's configured discovery paths, reads each
+//!   `package.json` for `name` and `version`, and reports `is_active: false`;
+//!   a directory without a readable manifest is skipped.
 //! - Refuses an unknown mode or a failed extension activation when the call
 //!   returns `Err` (mechanism: `anyhow::Result`).
 //!
@@ -29,12 +31,14 @@
 //! - `BuildWASMModule` validates and copies a pre-built `.wasm` file; it does
 //!   not invoke rustc/cargo for a `wasm32-wasi` source tree, and `<OptLevel>`
 //!   and `<Target>` are accepted but unused.
-//! - `ListExtensions` is a placeholder and does not enumerate anything.
+//! - `ListExtensions` reports discovery state only: it creates a fresh
+//!   manager (default discovery paths) and marks every entry inactive rather
+//!   than querying a running host's activation state.
 //! - `RunService` does not honour `auto_reconnect` and skips registration
 //!   without the `gRPC` feature.
 //! - `WaitForShutdown` panics if the Ctrl+C listener cannot be installed.
 
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
 
@@ -316,12 +320,67 @@ impl Entry {
 		})
 	}
 
-	/// List loaded extensions; placeholder that always returns an empty list.
-	pub async fn ListExtensions(_detailed:bool) -> Result<Vec<ExtensionInfo>> {
+	/// List discovered extensions with name, version and path.
+	pub async fn ListExtensions(detailed:bool) -> Result<Vec<ExtensionInfo>> {
 		dev_log!("extensions", "Listing extensions");
 
-		// Placeholder: does not query the extension manager.
-		Ok(Vec::new())
+		let runtime = Arc::new(
+			crate::WASM::Runtime::WASMRuntime::new(
+				crate::WASM::Runtime::WASMConfig::default(),
+			)
+			.await
+			.context("Failed to create WASM runtime")?,
+		);
+
+		let manager = crate::Host::ExtensionManager::ExtensionManagerImpl::new(
+			runtime,
+			crate::Host::Config::HostConfig::default(),
+		);
+
+		let mut Out:Vec<ExtensionInfo> = Vec::new();
+
+		for Path in manager.DiscoverExtensions().await? {
+			let Manifest = Path.join("package.json");
+
+			let Ok(Text) = std::fs::read_to_string(&Manifest) else {
+				continue;
+			};
+
+			let Ok(Json) = serde_json::from_str::<serde_json::Value>(&Text) else {
+				continue;
+			};
+
+			let Name = Json
+				.get("name")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or_default()
+				.to_string();
+
+			let Version = Json
+				.get("version")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or_default()
+				.to_string();
+
+			if detailed {
+				dev_log!(
+					"extensions",
+					"Extension: {}@{} ({})",
+					Name,
+					Version,
+					Path.display()
+				);
+			}
+
+			Out.push(ExtensionInfo {
+				is_active:false,
+				name:Name,
+				path:Path,
+				version:Version,
+			});
+		}
+
+		Ok(Out)
 	}
 
 	/// Create transport based on arguments

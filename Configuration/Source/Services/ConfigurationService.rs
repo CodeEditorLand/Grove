@@ -18,11 +18,12 @@
 //!
 //! ## Limits
 //!
-//! - `LoadFromValue` silently ignores a non-object value and returns `Ok(())`.
-//! - `remove` does not notify watchers; `set` does.
+//! - `LoadFromValue` refuses a non-object value with an error.
+//! - `remove` notifies watchers with `null` when a key was removed; `set`
+//!   notifies with the new value.
 //! - Watcher callback failures are logged and swallowed, not returned.
-//! - `GetConfigPaths` reflects only scopes recorded by `new` and
-//!   `LoadFromFile`; `SaveToFile` does not record its path.
+//! - `GetConfigPaths` reflects scopes recorded by `new`, `LoadFromFile` and
+//!   `SaveToFile`.
 
 use std::{
 	collections::HashMap,
@@ -33,7 +34,7 @@ use std::{
 	},
 };
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use anyhow::{Context, Result};
 use serde_json::Value;
 use tokio::sync::RwLock;
@@ -72,16 +73,16 @@ pub struct ConfigurationServiceImpl {
 	name:String,
 
 	/// Configuration data
-	config:Arc<BBTreeMap<String, ConfigurationValue>>,
+	config:Arc<std::sync::RwLock<BBTreeMap<String, ConfigurationValue>>>,
 
 	/// Configuration paths
-	config_paths:Arc<BBTreeMap<ConfigurationScope, PathBuf>>,
+	config_paths:Arc<std::sync::RwLock<BBTreeMap<ConfigurationScope, PathBuf>>>,
 
 	/// Running flag
 	running:Arc<AtomicBool>,
 
 	/// Watchers
-	watchers:Arc<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
+	watchers:Arc<std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>>,
 }
 
 /// Shared watcher callback invoked with the key and new value when that key
@@ -92,7 +93,7 @@ type ConfigurationWatcherCallback =
 impl ConfigurationServiceImpl {
 	/// Create a new configuration service
 	pub fn new(config_path:Option<PathBuf>) -> Self {
-		let config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
+		let mut config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
 			BBTreeMap::new();
 
 		match config_path {
@@ -104,15 +105,15 @@ impl ConfigurationServiceImpl {
 		}
 
 		Self {
-			config:Arc::new(BBTreeMap::new()),
+			config:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
 
-			config_paths:Arc::new(config_paths),
+			config_paths:Arc::new(std::sync::RwLock::new(config_paths)),
 
 			name:"ConfigurationService".to_string(),
 
 			running:Arc::new(AtomicBool::new(false)),
 
-			watchers:Arc::new(BBTreeMap::new()),
+			watchers:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
 		}
 	}
 
@@ -120,7 +121,10 @@ impl ConfigurationServiceImpl {
 	pub async fn get(&self, key:&str) -> Option<Value> {
 		dev_log!("config", "Getting configuration value: {}", key);
 
-		self.config.read(key, |_, v| v.value.clone())
+		self.config
+			.read()
+			.ok()
+			.and_then(|Config| Config.get(key).map(|v| v.value.clone()))
 	}
 
 	/// Get a configuration value with a default
@@ -153,7 +157,9 @@ impl ConfigurationServiceImpl {
 		let config_value =
 			ConfigurationValue { modified_at:now, scope, value:value.clone() };
 
-		let _ = self.config.insert(key.clone(), config_value);
+		if let Ok(mut Config) = self.config.write() {
+			let _ = Config.insert(key.clone(), config_value);
+		}
 
 		// Notify watchers
 		self.NotifyWatchers(key, value).await;
@@ -165,7 +171,15 @@ impl ConfigurationServiceImpl {
 	pub async fn remove(&self, key:String) -> Result<bool> {
 		dev_log!("config", "Removing configuration value: {}", key);
 
-		let removed = self.config.remove(&key).is_some();
+		let removed = self
+			.config
+			.write()
+			.map(|mut Config| Config.remove(&key).is_some())
+			.unwrap_or(false);
+
+		if removed {
+			self.NotifyWatchers(key, Value::Null).await;
+		}
 
 		Ok(removed)
 	}
@@ -173,9 +187,14 @@ impl ConfigurationServiceImpl {
 	/// Get all configuration values
 	pub async fn GetAll(&self) -> HashMap<String, Value> {
 		self.config
-			.range_cloned::<String, _>(..)
-			.map(|(k, v)| (k, v.value))
-			.collect()
+			.read()
+			.map(|Config| {
+				Config
+					.iter()
+					.map(|(k, v)| (k.clone(), v.value.clone()))
+					.collect()
+			})
+			.unwrap_or_default()
 	}
 
 	/// Get all configuration values in a scope
@@ -185,10 +204,15 @@ impl ConfigurationServiceImpl {
 		scope:ConfigurationScope,
 	) -> HashMap<String, Value> {
 		self.config
-			.range_cloned::<String, _>(..)
-			.filter(|(_, v)| v.scope == scope)
-			.map(|(k, v)| (k, v.value))
-			.collect()
+			.read()
+			.map(|Config| {
+				Config
+					.iter()
+					.filter(|(_, v)| v.scope == scope)
+					.map(|(k, v)| (k.clone(), v.value.clone()))
+					.collect()
+			})
+			.unwrap_or_default()
 	}
 
 	/// Load configuration from a file
@@ -211,7 +235,9 @@ impl ConfigurationServiceImpl {
 		self.LoadFromValue(config, scope).await?;
 
 		// Store path for future reference
-		let _ = self.config_paths.insert(scope, path.to_path_buf());
+		if let Ok(mut Paths) = self.config_paths.write() {
+			let _ = Paths.insert(scope, path.to_path_buf());
+		}
 
 		dev_log!("config", "Configuration loaded successfully");
 
@@ -233,19 +259,25 @@ impl ConfigurationServiceImpl {
 					.map(|d| d.as_secs())
 					.unwrap_or(0);
 
-				for (key, val) in object {
-					let _ = self.config.insert(
-						key,
-						ConfigurationValue {
-							modified_at:now,
-							scope,
-							value:val,
-						},
-					);
+				if let Ok(mut Config) = self.config.write() {
+					for (key, val) in object {
+						let _ = Config.insert(
+							key,
+							ConfigurationValue {
+								modified_at:now,
+								scope,
+								value:val,
+							},
+						);
+					}
 				}
 			},
 
-			_ => {},
+			_ => {
+				return Err(anyhow::anyhow!(
+					"Configuration value must be a JSON object"
+				));
+			},
 		}
 
 		Ok(())
@@ -273,6 +305,10 @@ impl ConfigurationServiceImpl {
 			.await
 			.context("Failed to write configuration file")?;
 
+		if let Ok(mut Paths) = self.config_paths.write() {
+			let _ = Paths.insert(scope, path.to_path_buf());
+		}
+
 		dev_log!("config", "Configuration saved successfully");
 
 		Ok(())
@@ -284,10 +320,12 @@ impl ConfigurationServiceImpl {
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
 
-		let _ =
-			self.watchers.update_or_insert(key, Vec::new(), |_, List, _| {
-				List.push(Arc::new(RwLock::new(callback)));
-			});
+		if let Ok(mut Watchers) = self.watchers.write() {
+			Watchers
+				.entry(key)
+				.or_default()
+				.push(Arc::new(RwLock::new(callback)));
+		}
 
 		dev_log!(
 			"config",
@@ -298,14 +336,22 @@ impl ConfigurationServiceImpl {
 
 	/// Unregister a configuration watcher
 	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
-		let removed = self.watchers.remove(&key).is_some();
+		let removed = self
+			.watchers
+			.write()
+			.map(|mut Watchers| Watchers.remove(&key).is_some())
+			.unwrap_or(false);
 
 		Ok(removed)
 	}
 
 	/// Notify watchers of configuration changes
 	async fn NotifyWatchers(&self, key:String, value:Value) {
-		let Callbacks = self.watchers.get_cloned(&key);
+		let Callbacks = self
+			.watchers
+			.read()
+			.ok()
+			.and_then(|Watchers| Watchers.get(&key).cloned());
 
 		match Callbacks {
 			Some(callbacks) => {
@@ -331,7 +377,12 @@ impl ConfigurationServiceImpl {
 
 	/// Get configuration paths
 	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
-		self.config_paths.range_cloned::<ConfigurationScope, _>(..).collect()
+		self.config_paths
+			.read()
+			.map(|Paths| {
+				Paths.iter().map(|(k, v)| (*k, v.clone())).collect()
+			})
+			.unwrap_or_default()
 	}
 }
 

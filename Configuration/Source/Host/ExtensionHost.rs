@@ -27,7 +27,8 @@
 //! - `ActivateAll` wraps a failed `ActivationResult`'s string error in a fresh
 //!   `anyhow::Error`, so only the `Err` path preserves a typed
 //!   `ActivationError`.
-//! - `shutdown` always returns `Ok(())` after logging cleanup errors.
+//! - `shutdown` runs every cleanup step (deactivate, close transport, WASM
+//!   shutdown) and returns the first error after logging each.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -450,50 +451,52 @@ impl ExtensionHostImpl {
 
 		*self.state.write().await = HostState::ShuttingDown;
 
-		// Deactivate all extensions
-		match self.DeactivateAll().await {
-			Err(e) => {
-				dev_log!(
-					"lifecycle",
-					"error: error deactivating extensions during shutdown: {}",
-					e
-				);
-			},
+		let mut FirstError:Option<anyhow::Error> = None;
 
-			Ok(_) => {},
+		// Deactivate all extensions
+		if let Err(e) = self.DeactivateAll().await {
+			dev_log!(
+				"lifecycle",
+				"error: error deactivating extensions during shutdown: {}",
+				e
+			);
+
+			if FirstError.is_none() {
+				FirstError = Some(e);
+			}
 		}
 
 		// Close transport
-		match self.transport.close().await {
-			Err(e) => {
-				dev_log!(
-					"lifecycle",
-					"error: error closing transport during shutdown: {}",
-					e
-				);
-			},
+		if let Err(e) = self.transport.close().await {
+			dev_log!(
+				"lifecycle",
+				"error: error closing transport during shutdown: {}",
+				e
+			);
 
-			Ok(_) => {},
+			if FirstError.is_none() {
+				FirstError = Some(e);
+			}
 		}
 
 		// Shutdown WASM runtime
-		match self.wasm_runtime.shutdown().await {
-			Err(e) => {
-				dev_log!(
-					"wasm",
-					"error: error shutting down WASM runtime: {}",
-					e
-				);
-			},
+		if let Err(e) = self.wasm_runtime.shutdown().await {
+			dev_log!("wasm", "error: error shutting down WASM runtime: {}", e);
 
-			Ok(_) => {},
+			if FirstError.is_none() {
+				FirstError = Some(e);
+			}
 		}
 
 		*self.state.write().await = HostState::Terminated;
 
 		dev_log!("lifecycle", "Extension host shutdown complete");
 
-		Ok(())
+		match FirstError {
+			Some(e) => Err(e),
+
+			None => Ok(()),
+		}
 	}
 }
 

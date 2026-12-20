@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `RegisterWithMountain(<Name>, <Address>, <AutoReconnect>) ->
-//!   Result<ServiceRegistrationResult>`: connects a `SpineConnectionImpl` and
-//!   returns a synthetic success result with a `grove-<UUID>` service id; it
-//!   does not send the registration over the connection.
+//!   Result<ServiceRegistrationResult>`: connects to `<Address>` and sends
+//!   `grove:registerService` with the registration payload; deserializes the
+//!   reply, refusing an empty reply.
 //! - `UnregisterFromMountain(<Id>) -> Result<()>` and `SendHeartbeat(<Id>) ->
 //!   Result<()>`: connect and send `grove:unregisterService` /
 //!   `grove:heartbeat` requests.
@@ -15,8 +15,8 @@
 //! - `ListServices() -> Result<Vec<ServiceRegistration>>`: sends
 //!   `grove:getAllServices`; an empty response yields an empty list.
 //! - `UpdateRegistration(<Id>, <Registration>) ->
-//!   Result<ServiceRegistrationResult>`: logs the registration and returns a
-//!   synthetic success result without contacting Mountain.
+//!   Result<ServiceRegistrationResult>`: sends `grove:updateService` with the
+//!   service id and registration and deserializes the reply.
 //! - `StartHeartbeatLoop(<Id>, <IntervalSeconds>) -> Result<()>`: spawns a
 //!   background loop that sends a heartbeat every interval and logs failures.
 //! - Refuses a connection, serialization, request or deserialization failure
@@ -24,12 +24,12 @@
 //!
 //! ## Limits
 //!
-//! - `RegisterWithMountain` and `UpdateRegistration` are placeholders;
-//!   `RegisterWithMountain` connects but sends no registration request.
-//! - `AutoReconnect` is accepted but unused; `RegisterWithMountain` uses the
-//!   service name as the Mountain endpoint.
+//! - `AutoReconnect` is accepted but unused; a dropped connection is not
+//!   re-established.
 //! - Does not retry or stop the heartbeat loop; a failed heartbeat is only
 //!   logged.
+//! - The `grove:*` requests need a Mountain handler; an empty reply is refused
+//!   by `RegisterWithMountain` and `UpdateRegistration`.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -97,9 +97,8 @@ pub struct ServiceRegistrationResult {
 }
 
 impl ServiceRegister {
-	/// Register Grove with Mountain.
-	/// Connects, then returns a synthetic success result; sends no registration
-	/// request.
+	/// Register Grove with Mountain: connect to `mountain_address`, send
+	/// `grove:registerService` and deserialize the reply.
 	pub async fn RegisterWithMountain(
 		service_name:&str,
 
@@ -116,7 +115,7 @@ impl ServiceRegister {
 
 		// Create Spine configuration
 		let spine_config = ProtocolConfig::new()
-			.WithMountainEndpoint(service_name.to_string());
+			.WithMountainEndpoint(mountain_address.to_string());
 
 		// Create Spine connection
 		let mut connection = SpineConnectionImpl::new(spine_config);
@@ -136,7 +135,8 @@ impl ServiceRegister {
 
 			metadata:serde_json::json!({
 				"features": ["wasm", "native", "ipc"],
-				"host_type": "grove"
+				"host_type": "grove",
+				"auto_reconnect": auto_reconnect
 			}),
 
 			name:service_name.to_string(),
@@ -148,20 +148,24 @@ impl ServiceRegister {
 
 		dev_log!("grove", "Service registration: {:?}", registration);
 
-		// Send registration request (placeholder - in real implementation, use
-		// gRPC)
-		let result = ServiceRegistrationResult {
-			error:None,
+		let payload = serde_json::to_vec(&registration)
+			.context("Failed to serialize registration payload")?;
 
-			service_id:Some(format!("grove-{}", uuid::Uuid::new_v4())),
+		let response = connection
+			.SendRequest("grove:registerService", payload)
+			.await
+			.context("Failed to send registration request")?;
 
-			success:true,
+		if response.is_empty() {
+			return Err(anyhow::anyhow!(
+				"Mountain returned no registration result for '{}'",
+				service_name
+			));
+		}
 
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
-		};
+		let result:ServiceRegistrationResult =
+			serde_json::from_slice(&response)
+				.context("Failed to deserialize registration result")?;
 
 		dev_log!("grove", "Service registration result: {:?}", result);
 
@@ -221,8 +225,8 @@ impl ServiceRegister {
 		Ok(())
 	}
 
-	/// Update service information; logs and returns a synthetic success result
-	/// without contacting Mountain.
+	/// Update service information: connect, send `grove:updateService` with the
+	/// service id and registration, and deserialize the reply.
 	pub async fn UpdateRegistration(
 		service_id:&str,
 
@@ -230,17 +234,33 @@ impl ServiceRegister {
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!("grove", "Updating service registration: {}", service_id);
 
-		dev_log!("grove", "Updated registration: {:?}", registration);
+		let spine_config = ProtocolConfig::new()
+			.WithMountainEndpoint(service_id.to_string());
 
-		Ok(ServiceRegistrationResult {
-			error:None,
-			service_id:Some(service_id.to_string()),
-			success:true,
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
-		})
+		let mut connection = SpineConnectionImpl::new(spine_config);
+
+		connection.Connect().await.context("Failed to connect to Mountain")?;
+
+		let payload = serde_json::to_vec(&serde_json::json!({
+			"serviceId": service_id,
+			"registration": registration
+		}))
+		.context("Failed to serialize update payload")?;
+
+		let response = connection
+			.SendRequest("grove:updateService", payload)
+			.await
+			.context("Failed to send update request")?;
+
+		if response.is_empty() {
+			return Err(anyhow::anyhow!(
+				"Mountain returned no update result for '{}'",
+				service_id
+			));
+		}
+
+		serde_json::from_slice(&response)
+			.context("Failed to deserialize update result")
 	}
 
 	/// Query service information from Mountain via SpineConnection.

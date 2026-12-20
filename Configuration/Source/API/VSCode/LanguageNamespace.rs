@@ -22,10 +22,12 @@
 //!
 //! ## Limits
 //!
-//! - Does not send the provider or trigger characters to Mountain; only the
-//!   comma-joined `language` values of the selector are forwarded.
-//! - `RegisterCompletionItemProvider` always returns `Ok` and ignores its
-//!   provider and trigger characters; it is `async` but awaits nothing.
+//! - Does not send the provider object to Mountain; the comma-joined
+//!   `language` values of the selector and the comma-joined trigger characters
+//!   are forwarded.
+//! - `RegisterCompletionItemProvider` stores and forwards its trigger
+//!   characters; the provider object itself is still dropped, and it is `async`
+//!   but awaits nothing.
 //! - Does not remove the Mountain-side provider on disposal; the callback
 //!   removes only the local store entry.
 //! - Serialization failures for forwarded notifications are discarded.
@@ -93,14 +95,29 @@ impl LanguageNamespace {
 	/// Returns the number of active provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Internal helper: insert a registration and return a disposable handle.
-	/// Only the selector's `language` values are forwarded to Mountain.
+	/// Internal helper: insert a registration with no trigger characters and
+	/// return a disposable handle. Only the selector's `language` values are
+	/// forwarded to Mountain.
 	fn register(
 		&self,
 
 		provider_type:&str,
 
 		selector:&DocumentSelector,
+	) -> Disposable {
+		self.register_with_trigger(provider_type, selector, None)
+	}
+
+	/// Internal helper: insert a registration (optionally with trigger
+	/// characters) and return a disposable handle.
+	fn register_with_trigger(
+		&self,
+
+		provider_type:&str,
+
+		selector:&DocumentSelector,
+
+		trigger_characters:Option<&str>,
 	) -> Disposable {
 		let ProviderTypeOwned = provider_type.to_string();
 
@@ -110,16 +127,23 @@ impl LanguageNamespace {
 			.collect::<Vec<_>>()
 			.join(",");
 
-		let Handle = self.store.insert(&ProviderTypeOwned, &SelectorStr);
+		let TriggerStr = trigger_characters.unwrap_or("").to_string();
+
+		let Handle = self.store.insert_with_trigger(
+			&ProviderTypeOwned,
+			&SelectorStr,
+			&TriggerStr,
+		);
 
 		let Store = Arc::clone(&self.store);
 
 		dev_log!(
 			"extensions",
-			"[LanguageNamespace] registered {} handle={} selector={}",
+			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
 			ProviderTypeOwned,
 			Handle,
-			SelectorStr
+			SelectorStr,
+			TriggerStr
 		);
 
 		// Forward registration to Mountain if transport is wired
@@ -131,6 +155,7 @@ impl LanguageNamespace {
 						"extension_id": "grove-extension",
 						"handle": Handle,
 						"language_selector": SelectorStr,
+						"trigger_characters": TriggerStr,
 					}
 				});
 
@@ -171,9 +196,16 @@ impl LanguageNamespace {
 
 		_provider:T,
 
-		_trigger_characters:Option<Vec<String>>,
+		trigger_characters:Option<Vec<String>>,
 	) -> Result<Disposable, String> {
-		Ok(self.register("completion", &selector))
+		let TriggerStr = trigger_characters
+			.map(|Characters| Characters.join(","));
+
+		Ok(self.register_with_trigger(
+			"completion",
+			&selector,
+			TriggerStr.as_deref(),
+		))
 	}
 
 	/// Register hover provider

@@ -223,6 +223,8 @@ impl ActivationEngine {
 			.UpdateState(extension_id, ExtensionState::Activated)
 			.await?;
 
+		self.extension_manager.RecordActivationTime(elapsed_ms).await;
+
 		// Register handler
 		let _ = self.event_handlers.insert(
 			extension_id.to_string(),

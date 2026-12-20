@@ -43,7 +43,7 @@ use std::{
 
 use async_trait::async_trait;
 use base64::Engine;
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -90,10 +90,10 @@ pub struct WASMTransportImpl {
 	bridge:Arc<HostBridgeImpl>,
 
 	/// Loaded modules, keyed by module id.
-	modules:Arc<BBTreeMap<String, WASMModuleInfo>>,
+	modules:Arc<std::sync::Mutex<BBTreeMap<String, WASMModuleInfo>>>,
 
 	/// Instantiated modules, keyed by module id.
-	instances:Arc<tokio::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
+	instances:Arc<std::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
 
 	/// Transport configuration
 	config:TransportConfig,
@@ -239,9 +239,9 @@ impl WASMTransportImpl {
 			bridge,
 			config:transport_config,
 			connected:Arc::new(AtomicBool::new(true)),
-			instances:Arc::new(tokio::sync::Mutex::new(BBTreeMap::new())),
+			instances:Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
 			memory_manager,
-			modules:Arc::new(BBTreeMap::new()),
+			modules:Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
 			runtime, /* WASM transport is
 			          * always "connected"
 			          * locally */
@@ -262,20 +262,26 @@ impl WASMTransportImpl {
 
 	/// Get all loaded modules
 	pub async fn GetModules(&self) -> HashMap<String, WASMModuleInfo> {
-		self.modules.range_cloned::<String, _>(..).collect()
+		self.modules
+			.lock()
+			.map(|Modules| {
+				Modules
+					.iter()
+					.map(|(k, v)| (k.clone(), v.clone()))
+					.collect()
+			})
+			.unwrap_or_default()
 	}
 
 	/// Get WASM runtime statistics
 	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
 
-		let mut ModuleCount = 0usize;
-
-		let _ = self.modules.scan::<String, ()>(.., |_, _| {
-			ModuleCount += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
+		let ModuleCount = self
+			.modules
+			.lock()
+			.map(|Modules| Modules.len())
+			.unwrap_or(0);
 
 		WASMStats {
 			active_instances:ModuleCount,
@@ -306,7 +312,12 @@ impl WASMTransportImpl {
 
 		wasm_bytes:&[u8],
 	) -> anyhow::Result<()> {
-		if self.modules.contains_key(module_id) {
+		if self
+			.modules
+			.lock()
+			.map(|Modules| Modules.contains_key(module_id))
+			.unwrap_or(false)
+		{
 			return Err(anyhow::anyhow!(
 				"Module already loaded: {}",
 				module_id
@@ -333,21 +344,25 @@ impl WASMTransportImpl {
 			.map(|d| d.as_secs())
 			.unwrap_or(0);
 
-		let _ = self.modules.insert(
-			module_id.to_string(),
-			WASMModuleInfo {
-				function_stats:HashMap::new(),
-				id:module_id.to_string(),
-				loaded_at,
-				name:Some(module_id.to_string()),
-				path:None,
-			},
-		);
+		if let Ok(mut Modules) = self.modules.lock() {
+			let _ = Modules.insert(
+				module_id.to_string(),
+				WASMModuleInfo {
+					function_stats:HashMap::new(),
+					id:module_id.to_string(),
+					loaded_at,
+					name:Some(module_id.to_string()),
+					path:None,
+				},
+			);
+		}
 
-		self.instances.lock().await.insert(
-			module_id.to_string(),
-			ModuleInstance { instance:Instance, store:Store },
-		);
+		if let Ok(mut Instances) = self.instances.lock() {
+			let _ = Instances.insert(
+				module_id.to_string(),
+				ModuleInstance { instance:Instance, store:Store },
+			);
+		}
 
 		Ok(())
 	}
@@ -372,75 +387,73 @@ impl WASMTransportImpl {
 			args.len()
 		);
 
+		let Known = self
+			.modules
+			.lock()
+			.map(|Modules| Modules.contains_key(module_id))
+			.unwrap_or(false);
+
 		G!(Guard(
-			self.modules.contains_key(module_id),
+			Known,
 			anyhow::anyhow!("Module not found: {}", module_id)
 		));
 
 		let WasmArgs = MarshalArgs(args.clone())?;
 
 		let response = {
-			let Instances = self.instances.lock().await;
+			let mut Instances = self.instances.lock().map_err(|_| {
+				anyhow::anyhow!("Module instances lock poisoned")
+			})?;
 
-			let Outcome = Instances.update(
-				module_id,
-				|_, Entry| -> anyhow::Result<Bytes> {
-					let ModuleInstance { store, instance } = Entry;
+			let Entry = Instances.get_mut(module_id).ok_or_else(|| {
+				anyhow::anyhow!("Module not instantiated: {}", module_id)
+			})?;
 
-					let Function = instance
-						.get_func(&mut *store, function_name)
-						.ok_or_else(|| {
-							anyhow::anyhow!(
-								"Function not found: {}::{}",
-								module_id,
-								function_name
-							)
-						})?;
+			let ModuleInstance { store, instance } = Entry;
 
-					let ResultCount = Function.ty(&*store).results().len();
+			let Function = instance
+				.get_func(&mut *store, function_name)
+				.ok_or_else(|| {
+					anyhow::anyhow!(
+						"Function not found: {}::{}",
+						module_id,
+						function_name
+					)
+				})?;
 
-					let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
+			let ResultCount = Function.ty(&*store).results().len();
 
-					Function
-						.call(&mut *store, &WasmArgs, &mut Results)
-						.map_err(|e| {
-							anyhow::anyhow!(
-								"WASM call failed: {}::{}: {}",
-								module_id,
-								function_name,
-								e
-							)
-						})?;
+			let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
 
-					match Results.into_iter().next() {
-						Some(Value) => UnmarshalReturn(Value),
+			Function
+				.call(&mut *store, &WasmArgs, &mut Results)
+				.map_err(|e| {
+					anyhow::anyhow!(
+						"WASM call failed: {}::{}: {}",
+						module_id,
+						function_name,
+						e
+					)
+				})?;
 
-						None => Ok(Bytes::new()),
-					}
-				},
-			);
+			match Results.into_iter().next() {
+				Some(Value) => UnmarshalReturn(Value)?,
 
-			match Outcome {
-				Some(Result) => Result?,
-
-				None => {
-					return Err(anyhow::anyhow!(
-						"Module not instantiated: {}",
-						module_id
-					));
-				},
+				None => Bytes::new(),
 			}
 		};
 
 		// Update statistics
-		self.modules.update(module_id, |_, module| {
-			let stats = module
-				.function_stats
-				.entry(function_name.to_string())
-				.or_default();
+		if let Ok(mut Modules) = self.modules.lock() {
+			if let Some(module) = Modules.get_mut(module_id) {
+				let stats = module
+					.function_stats
+					.entry(function_name.to_string())
+					.or_default();
 
-			stats.RecordCall(start.elapsed().as_micros() as u64);
-		});
+				stats.RecordCall(start.elapsed().as_micros() as u64);
+			}
+		}
 
 		// Update transport statistics
 		let mut stats = self.stats.write().await;
@@ -673,8 +686,7 @@ mod Test {
 		0x03, 0x02, 0x01, 0x00, // function section
 		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00,
 		0x00, // export add
-		0x0A, 0x08, 0x01, 0x06, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A,
-		0x0B, // code
+		0x0a, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6a, 0x0b, // code
 	];
 
 	/// Asserts a loaded module's export runs through Wasmtime and its result is

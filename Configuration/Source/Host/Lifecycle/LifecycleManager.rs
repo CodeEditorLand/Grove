@@ -3,24 +3,28 @@
 //! ## Contract
 //!
 //! - `RegisterExtension(<ExtensionId>, <InitialState>) -> Result<()>`: records
-//!   a handler with the four base events and the initial state.
+//!   a handler with the seven base events and the initial state.
 //! - `transition(<ExtensionId>, <Event>) -> Result<LifecycleState>`: refuses an
-//!   unknown extension and an illegal state/event pair (mechanism: `Result`
-//!   from `DetermineNextState`); on success updates state and appends a record.
+//!   unknown extension, an event outside the extension's `supported_events`,
+//!   and an illegal state/event pair (mechanism: `Result` from
+//!   `DetermineNextState`); on success updates state and appends a record.
 //! - `DetermineNextState` accepts `Created + Initialize`, `Initializing +
 //!   Start`, `Running + Suspend`, `Suspending + any`, `Suspended + Resume`,
 //!   `Running + Stop`, `Stopping + any`, `Stopped|Suspended + Dispose`,
 //!   `Disposing + any` and `Running + Reload`; everything else is an error.
 //! - `MUST` append a history record for every successful transition and none
 //!   for a refused one.
+//! - `RegisterCallback(<ExtensionId>, <Callback>)`: registers a callback run
+//!   after each successful transition with `(event, previous, next)`; a
+//!   callback returning `Err` rolls the state back and the error is returned
+//!   with no history record.
 //!
 //! ## Limits
 //!
-//! - `PerformStateTransition` only updates the handler and state map; it does
-//!   not call the extension's lifecycle handler and does not roll back.
-//! - `RegisterExtension` overwrites an existing registration and its state.
-//! - `supported_events` is stored but never consulted when validating a
-//!   transition.
+//! - `PerformStateTransition` updates the handler and state map; callbacks run
+//!   after it and roll it back on error.
+//! - `RegisterExtension` overwrites an existing registration and its state; it
+//!   records the seven base events as `supported_events`.
 
 use std::sync::Arc;
 
@@ -37,6 +41,15 @@ use crate::{
 	dev_log,
 };
 
+/// Callback invoked after a successful transition with
+/// `(event, previous_state, next_state)`; returning `Err` rolls the
+/// transition back.
+pub type LifecycleCallback = Arc<
+	dyn Fn(&LifecycleEvent, LifecycleState, LifecycleState) -> Result<()>
+		+ Send
+		+ Sync,
+>;
+
 /// Lifecycle manager for extension lifecycle
 pub struct LifecycleManager {
 	/// Event handlers
@@ -47,17 +60,31 @@ pub struct LifecycleManager {
 
 	/// Event history
 	event_history:Arc<RwLock<Vec<LifecycleEventRecord>>>,
+
+	/// Transition callbacks keyed by extension id
+	callbacks:Arc<std::sync::RwLock<BBTreeMap<String, Vec<LifecycleCallback>>>>,
 }
 
 impl LifecycleManager {
 	/// Create a new lifecycle manager
 	pub fn new() -> Self {
 		Self {
+			callbacks:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
+
 			event_history:Arc::new(RwLock::new(Vec::new())),
 
 			handlers:Arc::new(BBTreeMap::new()),
 
 			states:Arc::new(BBTreeMap::new()),
+		}
+	}
+
+	/// Register a transition callback for `extension_id`, invoked after each
+	/// successful transition with `(event, previous, next)`; a failing
+	/// callback rolls the transition back and its error is returned.
+	pub fn RegisterCallback(&self, extension_id:&str, callback:LifecycleCallback) {
+		if let Ok(mut Callbacks) = self.callbacks.write() {
+			Callbacks.entry(extension_id.to_string()).or_default().push(callback);
 		}
 	}
 
@@ -91,6 +118,9 @@ impl LifecycleManager {
 					LifecycleEvent::Start,
 					LifecycleEvent::Stop,
 					LifecycleEvent::Dispose,
+					LifecycleEvent::Reload,
+					LifecycleEvent::Suspend,
+					LifecycleEvent::Resume,
 				],
 			},
 		);
@@ -147,20 +177,56 @@ impl LifecycleManager {
 				anyhow::anyhow!("Extension not found: {}", extension_id)
 			})?;
 
+		// Refuse an event the extension did not declare as supported.
+		let Supported = self
+			.handlers
+			.read(extension_id, |_, handler| {
+				handler.supported_events.contains(&event)
+			})
+			.unwrap_or(false);
+
+		if !Supported {
+			return Err(anyhow::anyhow!(
+				"Event {:?} is not supported by extension {}",
+				event,
+				extension_id
+			));
+		}
+
 		// Clone event for later use before moving it
 		let event_clone = event.clone();
 
 		// Determine new state based on event
 		let new_state = self.DetermineNextState(current_state, event)?;
 
-		// Update the manager's recorded state; extension callbacks are not
-		// called here.
+		// Update the manager's recorded state, then invoke callbacks; a failing
+		// callback rolls the state back to `current_state`.
 		self.PerformStateTransition(
 			extension_id,
 			event_clone.clone(),
 			new_state,
 		)
 		.await?;
+
+		let Callbacks = self
+			.callbacks
+			.read()
+			.ok()
+			.and_then(|Map| Map.get(extension_id).cloned())
+			.unwrap_or_default();
+
+		for Callback in Callbacks {
+			if let Err(e) = Callback(&event_clone, current_state, new_state) {
+				self.PerformStateTransition(
+					extension_id,
+					event_clone.clone(),
+					current_state,
+				)
+				.await?;
+
+				return Err(e);
+			}
+		}
 
 		let elapsed_ms = start.elapsed().as_millis() as u64;
 
