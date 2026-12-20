@@ -44,7 +44,7 @@
 
 use std::{env, path::PathBuf};
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 #[macro_use]
 #[path = "Source/Template.rs"]

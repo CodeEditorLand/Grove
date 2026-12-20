@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Grove, "Grove")`: generates the test
+//! - `Compositional::Element_Assembly_Test!(Grove, "Grove")`: generates the test
 //!   that folds `Grove::Assembly` and checks the declaration passes `Check`
 //!   with every material carrying an address.
 //! - `MUST` fail when the graph does not fold or a material has no address
@@ -32,4 +32,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Grove, "Grove");
+Compositional::Element_Assembly_Test!(Grove, "Grove");

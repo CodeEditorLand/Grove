@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly!`: declares Grove's five materials
+//! - `Compositional::Element_Assembly!`: declares Grove's five materials
 //!   (`Module`, `WASMRuntime`, `ExtensionHost`, `Transport`, `Policy`), the
 //!   `socket` provider it requires and the `extension-host` key it provides.
 //!
@@ -11,7 +11,7 @@
 //! - Declares the assembly only; the macro expansion owns material validation
 //!   and graph folding.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Grove",
 
 	Materials: [
