@@ -16,6 +16,7 @@
 /// Extension activation result
 #[derive(Debug, Clone)]
 pub struct ActivationResult {
+
 	/// Extension ID
 	pub extension_id:String,
 

@@ -37,6 +37,7 @@ use crate::Transport::Strategy::Transport;
 /// Commands namespace
 #[derive(Clone)]
 pub struct CommandNamespace {
+
 	/// Optional transport to Mountain for command forwarding.
 	transport:Option<Arc<Transport>>,
 
@@ -45,11 +46,13 @@ pub struct CommandNamespace {
 }
 
 impl fmt::Debug for CommandNamespace {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		f.debug_struct("CommandNamespace")
 			.field("transport", &self.transport)
 			.field(
 				"commands",
+
 				&self
 					.commands
 					.read()
@@ -61,6 +64,7 @@ impl fmt::Debug for CommandNamespace {
 }
 
 impl CommandNamespace {
+
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
 		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
@@ -115,6 +119,7 @@ impl CommandNamespace {
 			return serde_json::from_value::<T>(Value).map_err(|e| {
 				format!(
 					"Command '{}' result does not deserialize: {}",
+
 					command_id, e
 				)
 			});
@@ -123,6 +128,7 @@ impl CommandNamespace {
 		let transport = G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
+
 				command_id
 			));
 		}));
@@ -146,11 +152,13 @@ pub type CommandCallback = Box<
 	dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String>
 		+ Send
 		+ Sync,
+
 >;
 
 /// Command representation
 #[derive(Debug, Clone)]
 pub struct Command {
+
 	/// The unique identifier of the command
 	pub id:String,
 }
@@ -170,6 +178,7 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"math.add".to_string(),
+
 				Box::new(|args| {
 					let A = args
 						.first()
@@ -204,6 +213,7 @@ mod Test {
 		Clone
 			.RegisterCommand(
 				"echo".to_string(),
+
 				Box::new(|args| Ok(json!(args))),
 			)
 			.unwrap();
@@ -224,6 +234,7 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"fail".to_string(),
+
 				Box::new(|_| Err("boom".to_string())),
 			)
 			.unwrap();

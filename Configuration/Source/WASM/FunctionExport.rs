@@ -31,8 +31,11 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker};
 
 use crate::{
@@ -49,6 +52,7 @@ use crate::{
 
 /// Host function registry for WASM exports
 pub struct HostFunctionRegistry {
+
 	/// Registered host functions
 	functions:Arc<BBTreeMap<String, RegisteredHostFunction>>,
 
@@ -59,6 +63,7 @@ pub struct HostFunctionRegistry {
 /// Registered host function with metadata
 #[derive(Debug, Clone)]
 struct RegisteredHostFunction {
+
 	/// Function name
 	name:String,
 
@@ -78,6 +83,7 @@ struct RegisteredHostFunction {
 /// Function statistics
 #[derive(Debug, Clone, Default)]
 pub struct FunctionStats {
+
 	/// Number of times called
 	pub call_count:u64,
 
@@ -94,6 +100,7 @@ pub struct FunctionStats {
 /// Export configuration for WASM functions
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExportConfig {
+
 	/// Enable function export by default
 	pub auto_export:bool,
 
@@ -108,6 +115,7 @@ pub struct ExportConfig {
 }
 
 impl Default for ExportConfig {
+
 	fn default() -> Self {
 		Self {
 			auto_export:true,
@@ -123,6 +131,7 @@ impl Default for ExportConfig {
 
 /// Function export for WASM
 pub struct FunctionExportImpl {
+
 	/// Shared registry of registered host functions.
 	registry:Arc<HostFunctionRegistry>,
 
@@ -131,6 +140,7 @@ pub struct FunctionExportImpl {
 }
 
 impl FunctionExportImpl {
+
 	/// Create a new function export manager
 	pub fn new(bridge:Arc<HostBridge>) -> Self {
 		Self {
@@ -184,6 +194,7 @@ impl FunctionExportImpl {
 		if Count >= self.config.max_functions {
 			return Err(anyhow::anyhow!(
 				"Maximum number of exported functions reached: {}",
+
 				self.config.max_functions
 			));
 		}
@@ -194,6 +205,7 @@ impl FunctionExportImpl {
 
 		let _ = self.registry.functions.insert(
 			name.to_string(),
+
 			RegisteredHostFunction {
 				callback:Some(callback),
 				name:name.to_string(),
@@ -315,7 +327,9 @@ impl FunctionExportImpl {
 				"host function '{}' has signature {:?} -> {:?}; the i32->i32 \
 				 export supports only (i32) -> i32",
 				name,
+
 				WasmparserSignature.params(),
+
 				WasmparserSignature.results()
 			));
 		}
@@ -333,7 +347,9 @@ impl FunctionExportImpl {
 		                              args:&[wasmtime::Val]|
 		      -> Result<
 			Vec<wasmtime::Val>,
+
 			wasmtime::Trap,
+
 		> {
 			let _start = std::time::Instant::now();
 
@@ -370,7 +386,9 @@ impl FunctionExportImpl {
 			let args_bytes = args_bytes.map_err(|_| {
 				dev_log!(
 					"wasm",
+
 					"warn: error converting arguments for function '{}'",
+
 					func_name_inner
 				);
 
@@ -389,6 +407,7 @@ impl FunctionExportImpl {
 					.map_err(|_| {
 						dev_log!(
 							"wasm",
+
 							"warn: error deserializing response for function \
 							 '{}'",
 							func_name_inner
@@ -409,6 +428,7 @@ impl FunctionExportImpl {
 										_ => {
 											dev_log!(
 												"wasm",
+
 												"warn: invalid number format \
 												 for function '{}'",
 												func_name_inner
@@ -426,6 +446,7 @@ impl FunctionExportImpl {
 						_ => {
 							dev_log!(
 								"wasm",
+
 								"warn: unsupported response type for function \
 								 '{}'",
 								func_name_inner
@@ -442,8 +463,11 @@ impl FunctionExportImpl {
 					// Error handling
 					dev_log!(
 						"wasm",
+
 						"host function '{}' returned error: {}",
+
 						func_name_inner,
+
 						e
 					);
 
@@ -455,6 +479,7 @@ impl FunctionExportImpl {
 		// Unused placeholder signature; the live export below is `i32 -> i32`.
 		let _wasmparser_signature = wasmparser::FuncType::new(
 			[wasmparser::ValType::I32],
+
 			[wasmparser::ValType::I32],
 		);
 
@@ -466,7 +491,9 @@ impl FunctionExportImpl {
 		linker
 			.func_wrap(
 				"_host", // Module name for host functions
+
 				&func_name,
+
 				move |_caller:wasmtime::Caller<'_, T>,
 
 				      input_param:i32|
@@ -477,22 +504,29 @@ impl FunctionExportImpl {
 					// Convert input parameter to bytes for callback
 					let args_bytes = match serde_json::to_vec(&input_param)
 						.map(bytes::Bytes::from)
+
 					{
 						Ok(b) => b,
 						Err(e) => {
 							dev_log!(
 								"wasm",
+
 								"warn: serialization error for function '{}': \
 								 {}",
 								func_name_for_logging,
+
 								e
 							);
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								start.elapsed().as_micros() as u64,
+
 								true,
 							);
 
@@ -508,11 +542,15 @@ impl FunctionExportImpl {
 							// Deserialize response
 							let result_val:serde_json::Value = G!(Take_Ok(
 								serde_json::from_slice(&response_bytes),
+
 								v,
+
 								_,
+
 								{
 									dev_log!(
 										"wasm",
+
 										"warn: error deserializing response \
 										 for function '{}'",
 										func_name_for_logging
@@ -535,6 +573,7 @@ impl FunctionExportImpl {
 												_ => {
 													dev_log!(
 														"wasm",
+
 														"warn: invalid number \
 														 format for function \
 														 '{}'",
@@ -557,6 +596,7 @@ impl FunctionExportImpl {
 								_ => {
 									dev_log!(
 										"wasm",
+
 										"warn: unsupported response type for \
 										 function '{}', expected number or \
 										 bool",
@@ -572,17 +612,23 @@ impl FunctionExportImpl {
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								duration.as_micros() as u64,
+
 								false,
 							);
 
 							dev_log!(
 								"wasm",
+
 								"[FunctionExport] Host function '{}' executed \
 								 successfully in {}µs",
 								func_name_for_logging,
+
 								duration.as_micros()
 							);
 
@@ -592,17 +638,23 @@ impl FunctionExportImpl {
 							// Error handling - return error code to WASM caller
 							dev_log!(
 								"wasm",
+
 								"[FunctionExport] Host function '{}' returned \
 								 error: {}",
 								func_name_for_logging,
+
 								e
 							);
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								start.elapsed().as_micros() as u64,
+
 								true,
 							);
 
@@ -615,9 +667,11 @@ impl FunctionExportImpl {
 			.map_err(|e| {
 				dev_log!(
 					"wasm",
+
 					"warn: [FunctionExport] failed to wrap host function \
 					 '{}': {}",
 					func_name_for_debug,
+
 					e
 				);
 
@@ -626,7 +680,9 @@ impl FunctionExportImpl {
 
 		dev_log!(
 			"wasm",
+
 			"[FunctionExport] Host function '{}' registered successfully",
+
 			func_name_for_debug
 		);
 
@@ -730,7 +786,9 @@ impl FunctionExportImpl {
 		} else {
 			dev_log!(
 				"wasm",
+
 				"warn: attempted to unregister non-existent function: {}",
+
 				name
 			);
 		}

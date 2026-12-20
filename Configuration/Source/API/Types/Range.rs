@@ -20,6 +20,7 @@ use crate::API::Types::Position::Position;
 /// A range in a text document
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Range {
+
 	/// The range's start position
 	pub start:Position,
 
@@ -28,6 +29,7 @@ pub struct Range {
 }
 
 impl Range {
+
 	/// Create a new range
 	pub fn new(start:Position, end:Position) -> Self { Self { end, start } }
 
@@ -43,5 +45,6 @@ impl Range {
 }
 
 impl Default for Range {
+
 	fn default() -> Self { Self::empty(Position::zero()) }
 }

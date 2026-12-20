@@ -37,7 +37,9 @@
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -58,6 +60,7 @@ use crate::{
 
 /// Main extension host controller
 pub struct ExtensionHostImpl {
+
 	/// Host configuration
 	config:HostConfig,
 
@@ -89,6 +92,7 @@ pub struct ExtensionHostImpl {
 /// Host state
 #[derive(Debug, Clone, PartialEq)]
 pub enum HostState {
+
 	/// Host has been created but not initialized
 	Created,
 
@@ -108,6 +112,7 @@ pub enum HostState {
 /// Host statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct HostStats {
+
 	/// Number of loaded extensions
 	pub loaded_extensions:usize,
 
@@ -131,6 +136,7 @@ pub struct HostStats {
 }
 
 impl ExtensionHostImpl {
+
 	/// Create a new extension host
 	///
 	/// # Arguments
@@ -188,7 +194,9 @@ impl ExtensionHostImpl {
 
 		dev_log!(
 			"grove",
+
 			"Using WASM runtime config: {:?}",
+
 			wasm_runtime.config()
 		);
 
@@ -198,6 +206,7 @@ impl ExtensionHostImpl {
 		// Create extension manager
 		let extension_manager = Arc::new(ExtensionManagerImpl::new(
 			Arc::clone(&wasm_runtime),
+
 			config.clone(),
 		));
 
@@ -205,6 +214,7 @@ impl ExtensionHostImpl {
 		let activation_engine =
 			Arc::new(Activation::ActivationEngine::ActivationEngine::new(
 				Arc::clone(&extension_manager),
+
 				config.clone(),
 			));
 
@@ -279,8 +289,11 @@ impl ExtensionHostImpl {
 		if result.success {
 			dev_log!(
 				"extensions",
+
 				"Extension activated in {}ms: {}",
+
 				elapsed,
+
 				extension_id
 			);
 
@@ -295,7 +308,9 @@ impl ExtensionHostImpl {
 		} else {
 			dev_log!(
 				"extensions",
+
 				"error: extension activation failed: {}",
+
 				extension_id
 			);
 		}
@@ -348,8 +363,11 @@ impl ExtensionHostImpl {
 
 					dev_log!(
 						"extensions",
+
 						"error: failed to activate {}: {}",
+
 						extension_id,
+
 						reason
 					);
 
@@ -362,8 +380,11 @@ impl ExtensionHostImpl {
 				Err(error) => {
 					dev_log!(
 						"extensions",
+
 						"error: failed to activate {}: {:#}",
+
 						extension_id,
+
 						error
 					);
 
@@ -377,8 +398,11 @@ impl ExtensionHostImpl {
 
 		dev_log!(
 			"extensions",
+
 			"warn: activated {} extensions, {} failed",
+
 			report.activated.len(),
+
 			report.failed.len()
 		);
 
@@ -396,8 +420,11 @@ impl ExtensionHostImpl {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"error: failed to deactivate {}: {}",
+
 						extension_id,
+
 						e
 					);
 				},
@@ -482,7 +509,9 @@ impl ExtensionHostImpl {
 		if let Err(e) = self.DeactivateAll().await {
 			dev_log!(
 				"lifecycle",
+
 				"error: error deactivating extensions during shutdown: {}",
+
 				e
 			);
 
@@ -495,7 +524,9 @@ impl ExtensionHostImpl {
 		if let Err(e) = self.transport.close().await {
 			dev_log!(
 				"lifecycle",
+
 				"error: error closing transport during shutdown: {}",
+
 				e
 			);
 
@@ -526,6 +557,7 @@ impl ExtensionHostImpl {
 }
 
 impl Drop for ExtensionHostImpl {
+
 	fn drop(&mut self) {
 		dev_log!("lifecycle", "ExtensionHost dropped");
 	}

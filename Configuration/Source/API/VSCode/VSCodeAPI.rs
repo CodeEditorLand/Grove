@@ -46,6 +46,7 @@ use crate::{
 	},
 	Transport::Strategy::Transport,
 };
+
 use super::{
 	CommandNamespace::CommandNamespace,
 	CommentsNamespace::CommentsNamespace,
@@ -63,6 +64,7 @@ use super::{
 /// VS Code API facade - the main entry point for extensions
 #[derive(Debug, Clone)]
 pub struct VSCodeAPI {
+
 	/// Commands namespace
 	pub commands:Arc<CommandNamespace>,
 
@@ -98,6 +100,7 @@ pub struct VSCodeAPI {
 }
 
 impl VSCodeAPI {
+
 	/// Create a new VS Code API facade (no transport - registrations stored
 	/// locally only)
 	pub fn new() -> Self {
@@ -173,5 +176,6 @@ impl VSCodeAPI {
 }
 
 impl Default for VSCodeAPI {
+
 	fn default() -> Self { Self::new() }
 }

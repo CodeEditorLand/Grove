@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 /// and parsed `package.json` object.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The canonical extension identifier in the form of `publisher.name`
 	pub id:String,
 

@@ -33,6 +33,7 @@ use crate::{
 /// a Mountain transport.
 #[derive(Debug, Clone)]
 pub struct DiagnosticCollection {
+
 	/// The optional name of the diagnostic collection.
 	name:Option<String>,
 
@@ -41,6 +42,7 @@ pub struct DiagnosticCollection {
 }
 
 impl DiagnosticCollection {
+
 	/// Create a new diagnostic collection.
 	///
 	/// # Arguments
@@ -86,6 +88,7 @@ impl DiagnosticCollection {
 	pub fn set(&self, uri:String, diagnostics:Vec<Diagnostic>) {
 		self.fire(
 			"diagnostics:set",
+
 			serde_json::json!({"diagnostics": diagnostics, "uri": uri}),
 		);
 	}
@@ -104,6 +107,7 @@ impl DiagnosticCollection {
 	pub fn dispose(&self) {
 		self.fire(
 			"diagnostics:dispose",
+
 			serde_json::json!({"name": self.name}),
 		);
 	}

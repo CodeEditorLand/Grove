@@ -33,10 +33,15 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::dev_log;
@@ -44,6 +49,7 @@ use crate::dev_log;
 /// Host bridge error types
 #[derive(Debug, thiserror::Error)]
 pub enum BridgeError {
+
 	/// Function not found error
 	#[error("Function not found: {0}")]
 	FunctionNotFound(String),
@@ -79,6 +85,7 @@ pub type BridgeResult<T> = Result<T, BridgeError>;
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FunctionSignature {
+
 	/// Function name
 	pub name:String,
 
@@ -782,7 +789,9 @@ mod Test {
 	fn test_marshal_bool_float_and_refusal() {
 		let Args = vec![
 			SerializeToBytes(&true).unwrap(),
+
 			SerializeToBytes(&false).unwrap(),
+
 			SerializeToBytes(&1.5f64).unwrap(),
 		];
 

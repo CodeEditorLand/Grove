@@ -27,11 +27,13 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
+
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// SCM namespace - the `vscode.scm` surface.
 #[derive(Debug)]
 pub struct ScmNamespace {
+
 	/// Active source-control registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,12 +42,14 @@ pub struct ScmNamespace {
 }
 
 impl Clone for ScmNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl ScmNamespace {
+
 	/// Create a new ScmNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -70,8 +74,11 @@ impl ScmNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[ScmNamespace] registered source control handle={} id={}",
+
 			Handle,
+
 			Id
 		);
 
@@ -106,7 +113,9 @@ impl ScmNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[ScmNamespace] disposed source control handle={}",
+
 				Handle
 			);
 
@@ -134,6 +143,7 @@ impl ScmNamespace {
 }
 
 impl Default for ScmNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

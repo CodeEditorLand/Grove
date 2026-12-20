@@ -25,16 +25,19 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::Transport::Strategy::Transport;
+
 use super::OutputChannel::OutputChannel;
 
 /// Window namespace
 #[derive(Debug, Clone)]
 pub struct Window {
+
 	/// Transport for forwarding notifications to Mountain
 	transport:Option<Arc<Transport>>,
 }
 
 impl Window {
+
 	/// Create a new Window instance
 	pub fn new() -> Self { Self { transport:None } }
 

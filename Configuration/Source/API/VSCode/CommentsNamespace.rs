@@ -27,11 +27,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Comments namespace - the `vscode.comments` surface.
 #[derive(Debug)]
 pub struct CommentsNamespace {
+
 	/// Active comment-controller registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,12 +42,14 @@ pub struct CommentsNamespace {
 }
 
 impl Clone for CommentsNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl CommentsNamespace {
+
 	/// Create a new CommentsNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -70,8 +74,11 @@ impl CommentsNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[CommentsNamespace] created comment controller handle={} id={}",
+
 			Handle,
+
 			Id
 		);
 
@@ -106,7 +113,9 @@ impl CommentsNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[CommentsNamespace] disposed comment controller handle={}",
+
 				Handle
 			);
 
@@ -134,6 +143,7 @@ impl CommentsNamespace {
 }
 
 impl Default for CommentsNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

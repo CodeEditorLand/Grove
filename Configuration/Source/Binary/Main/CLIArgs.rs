@@ -17,6 +17,7 @@
 /// Command-line arguments for the standalone Grove binary.
 #[derive(Debug, Clone)]
 pub struct CLIArgs {
+
 	/// Mode of operation
 	pub mode:String,
 
@@ -46,6 +47,7 @@ pub struct CLIArgs {
 }
 
 impl Default for CLIArgs {
+
 	fn default() -> Self {
 		Self {
 			Extension:None,

@@ -24,6 +24,7 @@ use crate::API::Types::{
 /// A diagnostic message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Diagnostic {
+
 	/// The range at which the message applies
 	pub range:Range,
 
@@ -47,6 +48,7 @@ pub struct Diagnostic {
 }
 
 impl Diagnostic {
+
 	/// Create a new diagnostic
 	pub fn new(range:Range, message:String) -> Self {
 		Self {

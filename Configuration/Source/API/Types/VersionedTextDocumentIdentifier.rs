@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 /// Versioned text document identifier
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct VersionedTextDocumentIdentifier {
+
 	/// The text document's uri
 	pub uri:String,
 
@@ -23,6 +24,7 @@ pub struct VersionedTextDocumentIdentifier {
 }
 
 impl VersionedTextDocumentIdentifier {
+
 	/// Create a new versioned text document identifier
 	pub fn new(uri:String, version:i32) -> Self { Self { uri, version } }
 }

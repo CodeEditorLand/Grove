@@ -30,11 +30,13 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
+
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// Debug namespace - the `vscode.debug` surface.
 #[derive(Debug)]
 pub struct DebugNamespace {
+
 	/// Active debug configuration provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -43,12 +45,14 @@ pub struct DebugNamespace {
 }
 
 impl Clone for DebugNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl DebugNamespace {
+
 	/// Create a new DebugNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -75,8 +79,11 @@ impl DebugNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[DebugNamespace] registered debug provider handle={} type={}",
+
 			Handle,
+
 			Type
 		);
 
@@ -110,7 +117,9 @@ impl DebugNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[DebugNamespace] disposed debug provider handle={}",
+
 				Handle
 			);
 
@@ -198,6 +207,7 @@ impl DebugNamespace {
 }
 
 impl Default for DebugNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

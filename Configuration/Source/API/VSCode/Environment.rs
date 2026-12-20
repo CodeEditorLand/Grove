@@ -20,6 +20,7 @@
 pub struct Environment;
 
 impl Environment {
+
 	/// Create a new Environment instance
 	pub fn new() -> Self { Self }
 

@@ -49,8 +49,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{
 	Engine,
 	Instance,
@@ -61,6 +64,7 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
+
 use wasmtime_wasi::{
 	WasiCtxBuilder,
 	p1::{self, WasiP1Ctx},
@@ -84,6 +88,7 @@ use crate::{
 /// Configuration for the WASM runtime
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WASMConfig {
+
 	/// Memory limit in MB for WASM modules
 	pub memory_limit_mb:u64,
 
@@ -107,6 +112,7 @@ pub struct WASMConfig {
 }
 
 impl Default for WASMConfig {
+
 	fn default() -> Self {
 		Self {
 			allow_host_memory:false,
@@ -127,6 +133,7 @@ impl Default for WASMConfig {
 }
 
 impl WASMConfig {
+
 	/// Create a new WASM configuration with custom settings
 	pub fn new(
 		memory_limit_mb:u64,
@@ -162,6 +169,7 @@ impl WASMConfig {
 		if self.enable_wasi {
 			dev_log!(
 				"wasm",
+
 				"[WASMRuntime] WASI support enabled, imports added in \
 				 CreateLinker"
 			);
@@ -211,6 +219,7 @@ impl WASMConfig {
 /// They live in one value: `limits` is the limiter projection target, `wasi` is
 /// the WASI one.
 pub struct StoreData {
+
 	/// Enforced memory, table and instance ceilings for this store.
 	pub limits:StoreLimits,
 
@@ -227,6 +236,7 @@ pub struct StoreData {
 /// WASM Runtime - manages WASMtime engine and stores
 #[derive(Clone)]
 pub struct WASMRuntime {
+
 	/// WASMtime engine driving compilation and stores.
 	engine:Engine,
 
@@ -258,6 +268,7 @@ pub struct WASMRuntime {
 }
 
 impl WASMRuntime {
+
 	/// Create a new WASM runtime with the given configuration.
 	///
 	/// The sandbox limits are derived from `config`: the per-instance memory
@@ -310,9 +321,11 @@ impl WASMRuntime {
 		if limits.max_memory_mb != config.memory_limit_mb {
 			dev_log!(
 				"wasm",
+
 				"warn: sandbox ceiling ({} MiB) differs from \
 				 WASMConfig::memory_limit_mb ({} MiB); the sandbox limits win",
 				limits.max_memory_mb,
+
 				config.memory_limit_mb
 			);
 		}
@@ -360,7 +373,9 @@ impl WASMRuntime {
 						ticker.tick().await;
 
 						if tick_stop.load(Ordering::Relaxed)
+
 							|| tick_keepalive.upgrade().is_none()
+
 						{
 							dev_log!("wasm", "epoch ticker stopping");
 
@@ -373,7 +388,9 @@ impl WASMRuntime {
 
 				dev_log!(
 					"wasm",
+
 					"epoch ticker started ({}ms ticks)",
+
 					EpochTickMilliseconds
 				);
 			},
@@ -383,6 +400,7 @@ impl WASMRuntime {
 				// metering still bounds executed instructions.
 				dev_log!(
 					"wasm",
+
 					"warn: no tokio runtime available for epoch ticker ({}); \
 					 wall-clock bound falls back to fuel only",
 					e
@@ -471,6 +489,7 @@ impl WASMRuntime {
 		let ticks = if deadline_ms == 0 {
 			dev_log!(
 				"wasm",
+
 				"max_execution_time_ms is 0; no wall-clock execution bound"
 			);
 
@@ -478,6 +497,7 @@ impl WASMRuntime {
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
 			deadline_ms.saturating_add(EpochTickMilliseconds - 1)
+
 				/ EpochTickMilliseconds
 		};
 
@@ -491,6 +511,7 @@ impl WASMRuntime {
 		store.epoch_deadline_callback(|_ctx| {
 			dev_log!(
 				"wasm",
+
 				"warn: WASM epoch deadline exceeded (wall-clock execution \
 				 budget exhausted); trapping guest"
 			);
@@ -503,16 +524,24 @@ impl WASMRuntime {
 
 		dev_log!(
 			"wasm",
+
 			"store limits installed: {}MiB memory ceiling (limiter active), \
 			 {} instances, {} memories, {} tables, {} table elements, epoch \
 			 deadline {} ticks (~{}ms), fuel metering {}",
 			self.limits.max_memory_mb,
+
 			self.limits.max_instances,
+
 			self.limits.max_memories,
+
 			self.limits.max_tables,
+
 			self.limits.max_table_size,
+
 			ticks,
+
 			deadline_ms,
+
 			self.config.enable_fuel_metering
 		);
 
@@ -527,6 +556,7 @@ impl WASMRuntime {
 			let fuel = if self.config.max_execution_time_ms == 0 {
 				dev_log!(
 					"wasm",
+
 					"max_execution_time_ms is 0; fuel metering left unlimited"
 				);
 
@@ -534,10 +564,13 @@ impl WASMRuntime {
 			} else {
 				G!(Take_Some_Or(
 					self.config.max_execution_time_ms.checked_mul(1_000),
+
 					fuel,
+
 					{
 						dev_log!(
 							"wasm",
+
 							"warn: max_execution_time_ms {} overflows the \
 							 fuel conversion; saturating at u64::MAX",
 							self.config.max_execution_time_ms
@@ -589,6 +622,7 @@ impl WASMRuntime {
 				true => {
 					p1::add_to_linker_async(
 						&mut linker,
+
 						|data:&mut StoreData| &mut data.wasi,
 					)
 				},
@@ -596,6 +630,7 @@ impl WASMRuntime {
 				false => {
 					p1::add_to_linker_sync(
 						&mut linker,
+
 						|data:&mut StoreData| &mut data.wasi,
 					)
 				},
@@ -604,13 +639,16 @@ impl WASMRuntime {
 			Added.map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to add WASI preview1 imports to the linker: {}",
+
 					e
 				)
 			})?;
 
 			dev_log!(
 				"wasm",
+
 				"[WASMRuntime] WASI preview1 imports added to linker ({})",
+
 				match async_support {
 					true => "async",
 
@@ -679,7 +717,9 @@ impl WASMRuntime {
 		if instances.len() >= self.limits.max_instances {
 			return Err(anyhow::anyhow!(
 				"Maximum number of instances exceeded: {} (limit {})",
+
 				instances.len(),
+
 				self.limits.max_instances
 			));
 		}
@@ -730,7 +770,9 @@ impl WASMRuntime {
 		if InstanceCount > 0 {
 			dev_log!(
 				"wasm",
+
 				"warn: shutting down with {} active instances",
+
 				InstanceCount
 			);
 		}
@@ -747,8 +789,11 @@ impl WASMRuntime {
 				if Freed > 0 {
 					dev_log!(
 						"wasm",
+
 						"Released {} allocation(s) for instance {}",
+
 						Freed,
+
 						Id
 					);
 				}
@@ -800,6 +845,7 @@ mod Test {
 	/// and defines no memories or tables.
 	const EmptyModule:&[u8] = &[
 		0x00, 0x61, 0x73, 0x6D, // Magic number
+
 		0x01, 0x00, 0x00, 0x00, // Version 1
 	];
 
@@ -808,6 +854,7 @@ mod Test {
 	const OneTableModule:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+
 		// table section (id 4): 1 table, funcref, min 1, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x01,
 	];
@@ -816,6 +863,7 @@ mod Test {
 	const TableOf8Module:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+
 		// table section (id 4): 1 table, funcref, min 8, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x08,
 	];
@@ -845,6 +893,7 @@ mod Test {
 		// `max_instances = 2` must refuse the third instantiation.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
+
 			SandboxLimits(2, 10, 1024),
 		)
 		.await
@@ -862,6 +911,7 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
+
 			"the third instantiation must be refused by the configured limit \
 			 of 2"
 		);
@@ -897,6 +947,7 @@ mod Test {
 
 		let tight = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
+
 			SandboxLimits(10, 1, 1024),
 		)
 		.await
@@ -910,6 +961,7 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
+
 			"the second table must be refused by the configured limit of 1"
 		);
 
@@ -934,6 +986,7 @@ mod Test {
 		// elements.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
+
 			SandboxLimits(10, 10, 4),
 		)
 		.await
@@ -945,6 +998,7 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
+
 			"a table of 8 elements must be refused by the configured limit of \
 			 4"
 		);
@@ -967,7 +1021,9 @@ mod Test {
 
 		assert_eq!(
 			store.get_fuel().unwrap(),
+
 			u64::MAX,
+
 			"a disabled budget must install the maximum fuel allowance"
 		);
 
@@ -1016,6 +1072,7 @@ mod Test {
 		// The 8-byte header is a valid empty module.
 		let empty_wasm = vec![
 			0x00, 0x61, 0x73, 0x6D, // Magic number
+
 			0x01, 0x00, 0x00, 0x00, // Version 1
 		];
 
@@ -1056,6 +1113,7 @@ mod Test {
 }
 
 impl std::fmt::Debug for WASMRuntime {
+
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "WASMRuntime")
 	}
