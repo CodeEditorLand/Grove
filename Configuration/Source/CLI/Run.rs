@@ -6,6 +6,8 @@
 //!   to the mode it names; `None` is refused because every mode needs a verb.
 //! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
+//! - `MUST` refuse an unrecognised `--Transport` value naming the known
+//!   transports (`grpc`, `ipc`, `wasm`) instead of falling back to the default.
 //! - Refuses a validation or build result that reports failure (mechanism:
 //!   `anyhow::Result`).
 //! - `MUST NOT` apply `--Verbose` or `--LogFormat`: `InitLogging` is a stub
@@ -14,8 +16,6 @@
 //! ## Limits
 //!
 //! - `InitLogging` is a stub; verbosity and log format are not applied.
-//! - An unrecognised `--Transport` value silently falls back to the default
-//!   transport.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
@@ -92,7 +92,12 @@ async fn RunStandalone(
 			)
 		},
 
-		_ => TransportEnum::default(),
+		Other => {
+			anyhow::bail!(
+				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
+				Other
+			)
+		},
 	};
 
 	crate::dev_log!("transport", "Using transport: {:?}", transport_type);
