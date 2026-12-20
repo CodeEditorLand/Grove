@@ -4,6 +4,11 @@
 //!
 //! - `ConfigurationServiceImpl::new(<ConfigPath>) -> Self`: starts empty; an
 //!   optional path is recorded as the `Global` scope path.
+//! - `NewWithTransport(<ConfigPath>, <Transport>) -> Self`: the same service
+//!   wired to a Mountain transport for `GetAsync`/`SetAsync`.
+//! - `GetAsync<<T>>(<Key>) -> Result<T, String>` and `SetAsync(<Key>, <Value>)
+//!   -> Result<(), String>`: forward `configuration:get` / `configuration:update`
+//!   through the transport; both refuse with `Err` when no transport is wired.
 //! - `get(<Key>) -> Option<Value>` and `GetWithDefault(<Key>, <Default>) ->
 //!   Value`: read from the in-memory map.
 //! - `set(<Key>, <Value>, <Scope>) -> Result<()>`: inserts with the current
@@ -22,6 +27,8 @@
 //! - `remove` notifies watchers with `null` when a key was removed; `set`
 //!   notifies with the new value.
 //! - Watcher callback failures are logged and swallowed, not returned.
+//! - `GetAsync` sends `section: null`; a sectioned read goes through
+//!   `WorkspaceConfiguration` instead.
 //! - `GetConfigPaths` reflects scopes recorded by `new`, `LoadFromFile` and
 //!   `SaveToFile`.
 
@@ -39,7 +46,11 @@ use anyhow::{Context, Result};
 use serde_json::Value;
 use tokio::sync::RwLock;
 
-use crate::{Services::Service::Trait as Service, dev_log};
+use crate::{
+	Services::Service::Trait as Service,
+	Transport::Strategy::Transport,
+	dev_log,
+};
 
 /// Configuration scope
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -85,6 +96,9 @@ pub struct ConfigurationServiceImpl {
 	watchers: Arc<
 		std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
 	>,
+
+	/// Optional Mountain transport for `GetAsync`/`SetAsync`
+	transport:Option<Arc<Transport>>,
 }
 
 /// Shared watcher callback invoked with the key and new value when that key
@@ -115,8 +129,88 @@ impl ConfigurationServiceImpl {
 
 			running:Arc::new(AtomicBool::new(false)),
 
+			transport:None,
+
 			watchers:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
 		}
+	}
+
+	/// Create a configuration service wired to a Mountain transport;
+	/// `GetAsync` and `SetAsync` then forward to Mountain.
+	pub fn NewWithTransport(
+		config_path:Option<PathBuf>,
+
+		transport:Arc<Transport>,
+	) -> Self {
+		let mut Service = Self::new(config_path);
+
+		Service.transport = Some(transport);
+
+		Service
+	}
+
+	/// Read `key` through the transport (`configuration:get`); refuses when
+	/// no transport is wired or the reply does not parse.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when no transport is wired, serialisation fails, the
+	/// send fails or the reply does not deserialise as `T`.
+	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
+		&self,
+		key:&str,
+	) -> Result<T, String> {
+		let Some(Transport) = &self.transport else {
+			return Err("No transport wired".to_string());
+		};
+
+		let Message = serde_json::json!({
+			"method": "configuration:get",
+			"parameters": { "key": key, "section": Value::Null }
+		});
+
+		let Bytes = serde_json::to_vec(&Message)
+			.map_err(|e| format!("configuration:get serialise: {}", e))?;
+
+		let Response = Transport
+			.send(&Bytes)
+			.await
+			.map_err(|e| format!("configuration:get send: {}", e))?;
+
+		serde_json::from_slice::<T>(&Response)
+			.map_err(|e| format!("configuration:get parse: {}", e))
+	}
+
+	/// Update `key` to `value` through the transport (`configuration:update`);
+	/// refuses when no transport is wired.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when no transport is wired, serialisation fails or the
+	/// send fails.
+	pub async fn SetAsync(
+		&self,
+		key:&str,
+		value:Value,
+	) -> Result<(), String> {
+		let Some(Transport) = &self.transport else {
+			return Err("No transport wired".to_string());
+		};
+
+		let Message = serde_json::json!({
+			"method": "configuration:update",
+			"parameters": { "key": key, "value": value, "section": Value::Null }
+		});
+
+		let Bytes = serde_json::to_vec(&Message)
+			.map_err(|e| format!("configuration:update serialise: {}", e))?;
+
+		Transport
+			.send(&Bytes)
+			.await
+			.map_err(|e| format!("configuration:update send: {}", e))?;
+
+		Ok(())
 	}
 
 	/// Get a configuration value
