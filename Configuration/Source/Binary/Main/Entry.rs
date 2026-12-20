@@ -14,8 +14,11 @@
 //! - `ValidateExtension(<Path>, <Detailed>) -> Result<ValidationResult>`:
 //!   checks path existence and parses `package.json`; reports errors in the
 //!   result.
-//! - `BuildWASMModule(...) -> Result<BuildResult>`: returns a placeholder
-//!   success result without compiling.
+//! - `BuildWASMModule(<Source>, <Output>, <OptLevel>, <Target>) ->
+//!   Result<BuildResult>`: reads the `.wasm` source, compiles it with
+//!   `WASMRuntime::CompileModule`, copies the bytes to `<Output>` (creating its
+//!   parent directory) and returns the measured compile time; refuses an
+//!   unreadable source, a module Wasmtime rejects, or an unwritable output.
 //! - `ListExtensions(<Detailed>) -> Result<Vec<ExtensionInfo>>`: returns an
 //!   empty list without querying.
 //! - Refuses an unknown mode or a failed extension activation when the call
@@ -23,8 +26,10 @@
 //!
 //! ## Limits
 //!
-//! - `BuildWASMModule` and `ListExtensions` are placeholders and do not compile
-//!   or enumerate anything.
+//! - `BuildWASMModule` validates and copies a pre-built `.wasm` file; it does
+//!   not invoke rustc/cargo for a `wasm32-wasi` source tree, and `<OptLevel>`
+//!   and `<Target>` are accepted but unused.
+//! - `ListExtensions` is a placeholder and does not enumerate anything.
 //! - `RunService` does not honour `auto_reconnect` and skips registration
 //!   without the `gRPC` feature.
 //! - `WaitForShutdown` panics if the Ctrl+C listener cannot be installed.
@@ -256,7 +261,8 @@ impl Entry {
 		Ok(ValidationResult { errors, is_valid })
 	}
 
-	/// Build a WASM module; placeholder that returns success without compiling.
+	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
+	/// and copy them to the output path.
 	pub async fn BuildWASMModule(
 		source:PathBuf,
 
@@ -270,9 +276,44 @@ impl Entry {
 
 		dev_log!("wasm", "Output: {:?}", output);
 
-		// Placeholder: returns success without invoking rustc/cargo for
-		// wasm32-wasi.
-		Ok(BuildResult { compile_time_ms:0, output_path:output, success:true })
+		let start = std::time::Instant::now();
+
+		let bytes = std::fs::read(&source).with_context(|| {
+			format!("Failed to read WASM source: {}", source.display())
+		})?;
+
+		let runtime = crate::WASM::Runtime::WASMRuntime::new(
+			crate::WASM::Runtime::WASMConfig::default(),
+		)
+		.await
+		.context("Failed to create WASM runtime")?;
+
+		runtime.CompileModule(&bytes).with_context(|| {
+			format!("Failed to compile WASM module: {}", source.display())
+		})?;
+
+		if let Some(parent) = output.parent() {
+			if !parent.as_os_str().is_empty() {
+				std::fs::create_dir_all(parent).with_context(|| {
+					format!(
+						"Failed to create WASM output directory: {}",
+						parent.display()
+					)
+				})?;
+			}
+		}
+
+		std::fs::write(&output, &bytes).with_context(|| {
+			format!("Failed to write WASM output: {}", output.display())
+		})?;
+
+		Ok(BuildResult {
+			compile_time_ms:start.elapsed().as_millis() as u64,
+
+			output_path:output,
+
+			success:true,
+		})
 	}
 
 	/// List loaded extensions; placeholder that always returns an empty list.
