@@ -587,15 +587,17 @@ impl WASMRuntime {
 		if self.config.enable_wasi {
 			let Added = match async_support {
 				true => {
-					p1::add_to_linker_async(&mut linker, |data:&mut StoreData| {
-						&mut data.wasi
-					})
+					p1::add_to_linker_async(
+						&mut linker,
+						|data:&mut StoreData| &mut data.wasi,
+					)
 				},
 
 				false => {
-					p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| {
-						&mut data.wasi
-					})
+					p1::add_to_linker_sync(
+						&mut linker,
+						|data:&mut StoreData| &mut data.wasi,
+					)
 				},
 			};
 

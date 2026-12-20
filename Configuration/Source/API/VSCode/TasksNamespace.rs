@@ -5,10 +5,11 @@
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
 //! - `RegisterTaskProvider(<Type>) -> Disposable`: stores a registration under
-//!   `"task"` with `<Type>` as selector, forwards a `tasks.registerTaskProvider`
-//!   notification (`{extension_id, handle, type}`) when a transport is wired,
-//!   and returns a `Disposable` that removes the registration and forwards
-//!   `tasks.unregisterTaskProvider` (`{extension_id, handle}`).
+//!   `"task"` with `<Type>` as selector, forwards a
+//!   `tasks.registerTaskProvider` notification (`{extension_id, handle, type}`)
+//!   when a transport is wired, and returns a `Disposable` that removes the
+//!   registration and forwards `tasks.unregisterTaskProvider` (`{extension_id,
+//!   handle}`).
 //! - `ExecuteTask(<Task>) -> Result<(), String>`: forwards `tasks.executeTask`
 //!   (`{task}`) through the transport; refuses with `Err` when no transport is
 //!   wired (mechanism: `Result`).
@@ -53,7 +54,10 @@ impl TasksNamespace {
 
 	/// Create a new TasksNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active task provider registrations.
@@ -117,8 +121,7 @@ impl TasksNamespace {
 				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
 					let TransportClone = Arc::clone(Transport);
 
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current()
-					{
+					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
 						Runtime.spawn(async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						});
@@ -189,7 +192,8 @@ mod Test {
 	fn ExecuteTaskWithoutTransportRefuses() {
 		let Namespace = TasksNamespace::new();
 
-		let Refused = Namespace.ExecuteTask(serde_json::json!({ "type": "npm" }));
+		let Refused =
+			Namespace.ExecuteTask(serde_json::json!({ "type": "npm" }));
 
 		assert!(Refused.is_err());
 

@@ -7,8 +7,7 @@
 //!   `env.appName`, `env.isMac`, `env.isWindows`, `env.isLinux`,
 //!   `env.getEnvVar`, `extensions.all`, `extensions.getExtension`,
 //!   `workspace.workspaceFolders`, `workspace.asRelativePath`,
-//!   `workspace.getConfiguration`,
-//!   `window.showInformationMessage`,
+//!   `workspace.getConfiguration`, `window.showInformationMessage`,
 //!   `window.showWarningMessage`, `window.showErrorMessage`,
 //!   `window.createOutputChannel` and `commands.registerCommand`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
@@ -30,8 +29,8 @@
 //!
 //! - Built-in handlers are synchronous: the async window notifications spawn
 //!   their namespace call and return `"OK"` immediately.
-//! - `workspace.getConfiguration` returns the cached section snapshot as a
-//!   JSON object; live transport refresh is owned by `WorkspaceConfiguration`.
+//! - `workspace.getConfiguration` returns the cached section snapshot as a JSON
+//!   object; live transport refresh is owned by `WorkspaceConfiguration`.
 
 use std::sync::Arc;
 
@@ -334,7 +333,8 @@ impl APIBridgeImpl {
 			"workspace.asRelativePath",
 			"Path relative to the first workspace folder (arg 0: path)",
 			Arc::new(move |_, Args| {
-				let Some(Path) = Args.first().and_then(serde_json::Value::as_str)
+				let Some(Path) =
+					Args.first().and_then(serde_json::Value::as_str)
 				else {
 					return Err(anyhow::anyhow!(
 						"workspace.asRelativePath needs a string path"
@@ -356,7 +356,8 @@ impl APIBridgeImpl {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from);
 
-				let Configuration = Workspace.workspace.GetConfiguration(Section);
+				let Configuration =
+					Workspace.workspace.GetConfiguration(Section);
 
 				Ok(Configuration.Snapshot())
 			}),

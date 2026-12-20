@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the facade children: `CommandNamespace`,
-//!   `CompletionItemProvider`, `DiagnosticCollection`, `Disposable`,
-//!   `DocumentFilter`, `DocumentSelector`, `Environment`, `Extension`,
-//!   `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
+//!   `CompletionItemProvider`, `DebugNamespace`, `DiagnosticCollection`,
+//!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
+//!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
 //!   `ProviderStore`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
 //!   `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
@@ -19,6 +19,9 @@
 pub mod CommandNamespace;
 
 pub mod CompletionItemProvider;
+
+/// The `vscode.debug` surface.
+pub mod DebugNamespace;
 
 pub mod DiagnosticCollection;
 

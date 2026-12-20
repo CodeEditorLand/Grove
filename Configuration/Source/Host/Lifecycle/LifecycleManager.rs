@@ -11,15 +11,15 @@
 //! - `DetermineNextState` accepts `Created + Initialize`, `Initializing +
 //!   Start`, `Running + Suspend`, `Suspending + any`, `Suspended + Resume`,
 //!   `Suspended + Reload`, `Suspended + Stop`, `Running + Stop`, `Stopping +
-//!   any`, `Stopped|Suspended|Error + Dispose`, `Disposing + any` and
-//!   `Running + Reload`; everything else is an error.
+//!   any`, `Stopped|Suspended|Error + Dispose`, `Disposing + any` and `Running
+//!   + Reload`; everything else is an error.
 //! - `MUST` append a history record for every successful transition and none
 //!   for a refused one; a refused transition leaves the state unchanged.
 //! - `RegisterCallback(<ExtensionId>, <Callback>)`: registers a callback run
 //!   after each successful transition with `(event, previous, next)`; a
 //!   callback returning `Err` moves the extension to `LifecycleState::Error`,
-//!   appends a failed history record (`success: false`, `error: Some(...)`)
-//!   and returns the error.
+//!   appends a failed history record (`success: false`, `error: Some(...)`) and
+//!   returns the error.
 //!
 //! ## Limits
 //!
@@ -493,9 +493,7 @@ struct LifecycleHandlerInfo {
 mod Tests {
 	use super::*;
 
-	fn Manager() -> LifecycleManager {
-		LifecycleManager::new()
-	}
+	fn Manager() -> LifecycleManager { LifecycleManager::new() }
 
 	#[tokio::test]
 	async fn callback_failure_produces_error_and_failure_record() {
@@ -516,10 +514,7 @@ mod Tests {
 
 		assert!(Outcome.is_err());
 
-		assert_eq!(
-			Manager.GetState("ext").await,
-			Some(LifecycleState::Error)
-		);
+		assert_eq!(Manager.GetState("ext").await, Some(LifecycleState::Error));
 
 		let History = Manager.GetEventHistoryForExtension("ext").await;
 
@@ -553,26 +548,17 @@ mod Tests {
 			.unwrap();
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Suspend)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
 			LifecycleState::Suspending
 		);
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Suspend)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
 			LifecycleState::Suspended
 		);
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Reload)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Reload).await.unwrap(),
 			LifecycleState::Running
 		);
 
@@ -581,10 +567,7 @@ mod Tests {
 			Some(LifecycleState::Running)
 		);
 
-		assert_eq!(
-			Manager.GetEventHistoryForExtension("ext").await.len(),
-			3
-		);
+		assert_eq!(Manager.GetEventHistoryForExtension("ext").await.len(), 3);
 	}
 
 	#[tokio::test]
@@ -597,18 +580,12 @@ mod Tests {
 			.unwrap();
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Stop)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
 			LifecycleState::Stopping
 		);
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Stop)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
 			LifecycleState::Stopped
 		);
 	}
@@ -617,24 +594,15 @@ mod Tests {
 	async fn error_can_be_disposed() {
 		let Manager = Manager();
 
-		Manager
-			.RegisterExtension("ext", LifecycleState::Error)
-			.await
-			.unwrap();
+		Manager.RegisterExtension("ext", LifecycleState::Error).await.unwrap();
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Dispose)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
 			LifecycleState::Disposing
 		);
 
 		assert_eq!(
-			Manager
-				.transition("ext", LifecycleEvent::Dispose)
-				.await
-				.unwrap(),
+			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
 			LifecycleState::Disposed
 		);
 	}
@@ -649,10 +617,7 @@ mod Tests {
 			.unwrap();
 
 		assert!(
-			Manager
-				.transition("ext", LifecycleEvent::Start)
-				.await
-				.is_err()
+			Manager.transition("ext", LifecycleEvent::Start).await.is_err()
 		);
 
 		assert_eq!(
@@ -660,12 +625,6 @@ mod Tests {
 			Some(LifecycleState::Created)
 		);
 
-		assert!(
-			Manager
-				.GetEventHistoryForExtension("ext")
-				.await
-				.is_empty()
-		);
+		assert!(Manager.GetEventHistoryForExtension("ext").await.is_empty());
 	}
 }
-
