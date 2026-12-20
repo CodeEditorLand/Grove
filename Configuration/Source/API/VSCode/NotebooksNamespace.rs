@@ -54,6 +54,7 @@ impl NotebooksNamespace {
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
+
 			transport:Some(transport),
 		}
 	}
@@ -65,7 +66,9 @@ impl NotebooksNamespace {
 	/// `Disposable` that removes the registration and forwards the disposal.
 	pub fn RegisterNotebookSerializer(
 		&self,
+
 		Id:&str,
+
 		Label:&str,
 	) -> Disposable {
 		let Handle = self.store.insert_with_trigger("notebooks", Id, Label);
