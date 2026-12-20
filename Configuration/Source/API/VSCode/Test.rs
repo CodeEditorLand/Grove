@@ -55,4 +55,55 @@ mod Test {
 
 		disposable.dispose();
 	}
+
+	/// The `tasks`, `debug` and `scm` namespaces are wired into the facade and
+	/// their registration stores start empty; `ExecuteTask` refuses without a
+	/// transport.
+	#[test]
+	fn test_tasks_debug_scm_namespaces() {
+		let API = VSCodeAPI::new();
+
+		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.scm.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.comments.ActiveRegistrationCount(), 0);
+
+		let TaskDisposable = API.tasks.RegisterTaskProvider("npm");
+
+		let DebugDisposable = API.debug.RegisterDebugConfigurationProvider("node");
+
+		let ScmDisposable = API.scm.RegisterSourceControl("git", "Git");
+
+		let CommentsDisposable =
+			API.comments.CreateCommentController("water", "Water");
+
+		assert_eq!(API.tasks.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.debug.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.scm.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.comments.ActiveRegistrationCount(), 1);
+
+		TaskDisposable.dispose();
+
+		DebugDisposable.dispose();
+
+		ScmDisposable.dispose();
+
+		CommentsDisposable.dispose();
+
+		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.scm.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.comments.ActiveRegistrationCount(), 0);
+
+		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
+	}
 }

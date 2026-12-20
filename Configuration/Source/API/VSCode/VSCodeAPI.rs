@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
-//!   `languages`, `tasks`, `debug`, `extensions` and `env` with no transport.
+//!   `languages`, `tasks`, `debug`, `scm`, `comments`, `extensions` and `env`
+//!   with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
-//!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`
-//!   and `debug`; `env` and `extensions` hold no transport.
+//!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
+//!   `debug`, `scm` and `comments`; `env` and `extensions` hold no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!
@@ -46,10 +47,12 @@ use crate::{
 };
 use super::{
 	CommandNamespace::CommandNamespace,
+	CommentsNamespace::CommentsNamespace,
 	DebugNamespace::DebugNamespace,
 	Environment::Environment,
 	ExtensionNamespace::ExtensionNamespace,
 	LanguageNamespace::LanguageNamespace,
+	ScmNamespace::ScmNamespace,
 	TasksNamespace::TasksNamespace,
 	Window::Window,
 	Workspace::Workspace,
@@ -81,6 +84,12 @@ pub struct VSCodeAPI {
 
 	/// Debug namespace
 	pub debug:Arc<DebugNamespace>,
+
+	/// SCM namespace
+	pub scm:Arc<ScmNamespace>,
+
+	/// Comments namespace
+	pub comments:Arc<CommentsNamespace>,
 }
 
 impl VSCodeAPI {
@@ -99,6 +108,10 @@ impl VSCodeAPI {
 			tasks:Arc::new(TasksNamespace::new()),
 
 			debug:Arc::new(DebugNamespace::new()),
+
+			scm:Arc::new(ScmNamespace::new()),
+
+			comments:Arc::new(CommentsNamespace::new()),
 
 			window:Arc::new(Window::new()),
 
@@ -128,6 +141,14 @@ impl VSCodeAPI {
 			))),
 
 			debug:Arc::new(DebugNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
+
+			scm:Arc::new(ScmNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
+
+			comments:Arc::new(CommentsNamespace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
 
