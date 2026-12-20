@@ -22,16 +22,19 @@
 
 use std::fmt;
 
+#[cfg(feature = "wasm")]
 use wasmtime::Trap;
 
 /// Why a single extension did not activate
 #[derive(Debug)]
 pub enum ActivationError {
 	/// The guest trapped while its `activate` export was running
+	#[cfg(feature = "wasm")]
 	Trap(Trap),
 
 	/// The guest trapped while it was being instantiated, before `activate`
 	/// was entered
+	#[cfg(feature = "wasm")]
 	InstantiationTrap(Trap),
 
 	/// The `activate` export could not be fetched or called: it is missing, or
@@ -52,10 +55,18 @@ impl ActivationError {
 	pub fn FromCall(error:impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
-		match error.downcast_ref::<Trap>() {
-			Some(trap) => Self::Trap(trap.clone()),
+		#[cfg(feature = "wasm")]
+		{
+			return match error.downcast_ref::<Trap>() {
+				Some(trap) => Self::Trap(trap.clone()),
 
-			None => Self::Other(error),
+				None => Self::Other(error),
+			};
+		}
+
+		#[cfg(not(feature = "wasm"))]
+		{
+			Self::Other(error)
 		}
 	}
 
@@ -63,12 +74,20 @@ impl ActivationError {
 	pub fn FromInstantiation(error:impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
-		match error.downcast_ref::<Trap>() {
-			Some(trap) => Self::InstantiationTrap(trap.clone()),
+		#[cfg(feature = "wasm")]
+		{
+			return match error.downcast_ref::<Trap>() {
+				Some(trap) => Self::InstantiationTrap(trap.clone()),
 
-			None => {
-				Self::Other(error.context("Failed to instantiate WASM module"))
-			},
+				None => {
+					Self::Other(error.context("Failed to instantiate WASM module"))
+				},
+			};
+		}
+
+		#[cfg(not(feature = "wasm"))]
+		{
+			Self::Other(error.context("Failed to instantiate WASM module"))
 		}
 	}
 
@@ -78,6 +97,7 @@ impl ActivationError {
 	}
 
 	/// The trap, when this failure was one
+	#[cfg(feature = "wasm")]
 	pub fn trap(&self) -> Option<&Trap> {
 		match self {
 			Self::Trap(trap) | Self::InstantiationTrap(trap) => Some(trap),
@@ -85,15 +105,21 @@ impl ActivationError {
 			Self::Export(_) | Self::Other(_) => None,
 		}
 	}
+
+	/// No typed trap without the WASM feature.
+	#[cfg(not(feature = "wasm"))]
+	pub fn trap(&self) -> Option<&()> { None }
 }
 
 impl fmt::Display for ActivationError {
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
+			#[cfg(feature = "wasm")]
 			Self::Trap(trap) => {
 				write!(formatter, "guest trapped during activation: {}", trap)
 			},
 
+			#[cfg(feature = "wasm")]
 			Self::InstantiationTrap(trap) => {
 				write!(
 					formatter,
@@ -114,6 +140,7 @@ impl fmt::Display for ActivationError {
 impl std::error::Error for ActivationError {
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
+			#[cfg(feature = "wasm")]
 			Self::Trap(trap) | Self::InstantiationTrap(trap) => Some(trap),
 
 			Self::Export(error) | Self::Other(error) => Some(error.as_ref()),

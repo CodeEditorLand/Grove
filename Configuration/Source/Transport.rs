@@ -31,12 +31,14 @@
 //! - Without the `websocket` feature, `MistTransport` and
 //!   `CreateWebSocketTransport` do not exist.
 
+#[cfg(feature = "grpc")]
 pub mod GRPCTransport;
 
 pub mod IPCTransport;
 
 pub mod Strategy;
 
+#[cfg(feature = "wasm")]
 pub mod WASMTransport;
 
 #[cfg(feature = "websocket")]
@@ -148,7 +150,17 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 /// Propagates any error from `GRPCTransport::Struct::New`; that constructor
 /// currently never fails.
 pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
-	Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?))
+	#[cfg(feature = "grpc")]
+	{
+		return Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?));
+	}
+
+	#[cfg(not(feature = "grpc"))]
+	{
+		let _ = Address;
+
+		Err(anyhow::anyhow!("gRPC feature disabled"))
+	}
 }
 
 /// Creates an IPC transport using the default socket/pipe path.
@@ -180,6 +192,7 @@ pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
 /// # Errors
 ///
 /// Returns an error when the WASM runtime cannot be created.
+#[cfg(feature = "wasm")]
 pub async fn CreateWASMTransport(
 	EnableWASI:bool,
 
@@ -231,9 +244,11 @@ mod Test {
 		let TransportValue = CreateDefaultTransport();
 
 		match TransportValue {
-			Strategy::Transport::gRPC(_)
-			| Strategy::Transport::IPC(_)
-			| Strategy::Transport::WASM(_) => {},
+			#[cfg(feature = "grpc")]
+			Strategy::Transport::gRPC(_) => {},
+			Strategy::Transport::IPC(_) => {},
+			#[cfg(feature = "wasm")]
+			Strategy::Transport::WASM(_) => {},
 		}
 	}
 }

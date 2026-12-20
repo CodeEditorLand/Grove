@@ -71,6 +71,7 @@ pub mod Protocol;
 
 pub mod Transport;
 
+#[cfg(feature = "wasm")]
 pub mod WASM;
 
 /// Library version string (from `CARGO_PKG_VERSION`).

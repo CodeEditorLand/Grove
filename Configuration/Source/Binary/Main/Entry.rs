@@ -146,7 +146,7 @@ impl Entry {
 	}
 
 	/// Run as a service
-	async fn RunService(_args:CLIArgs) -> Result<()> {
+	async fn RunService(args:CLIArgs) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
 		// Placeholder transport; registration opens its own connection.
@@ -156,7 +156,7 @@ impl Entry {
 		// path; the former `gRPC` spelling never matched the declared feature)
 		#[cfg(feature = "grpc")]
 		{
-			match crate::Binary::Build::ServiceRegister::RegisterWithMountain(
+			match crate::Binary::Build::ServiceRegister::ServiceRegister::RegisterWithMountain(
 				"grove-host",
 				&args.mountain_address,
 				true, // auto reconnect
@@ -175,7 +175,7 @@ impl Entry {
 			}
 		}
 
-		#[cfg(not(feature = "gRPC"))]
+		#[cfg(not(feature = "grpc"))]
 		{
 			dev_log!(
 				"grpc",

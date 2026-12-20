@@ -34,11 +34,11 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
-use crate::Transport::{
-	GRPCTransport,
-	IPCTransport::IPCTransport,
-	WASMTransport::WASMTransportImpl,
-};
+use crate::Transport::IPCTransport::IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::WASMTransport::WASMTransportImpl;
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::websocket::MistTransport;
 
@@ -129,12 +129,14 @@ impl std::str::FromStr for TransportType {
 #[derive(Debug)]
 pub enum Transport {
 	/// gRPC-based transport (Mountain/Air communication).
+	#[cfg(feature = "grpc")]
 	gRPC(GRPCTransport::Struct),
 
 	/// IPC transport (same-machine process communication).
 	IPC(IPCTransport),
 
 	/// Direct WASM module transport (browser).
+	#[cfg(feature = "wasm")]
 	WASM(WASMTransportImpl),
 
 	/// JSON-RPC WebSocket transport via Mist (high-frequency Sky to Mountain).
@@ -146,10 +148,12 @@ impl Transport {
 	/// Get the transport type
 	pub fn TransportType(&self) -> TransportType {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(_) => TransportType::gRPC,
 
 			Self::IPC(_) => TransportType::IPC,
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(_) => TransportType::WASM,
 
 			#[cfg(feature = "websocket")]
@@ -160,6 +164,7 @@ impl Transport {
 	/// Connect to the transport
 	pub async fn connect(&self) -> anyhow::Result<()> {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(transport) => {
 				G!(transport.connect().await |> Try_Anyhow("gRPC connect error: {}"))
 			},
@@ -168,6 +173,7 @@ impl Transport {
 				G!(transport.connect().await |> Try_Anyhow("IPC connect error: {}"))
 			},
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(transport) => {
 				G!(transport.connect().await |> Try_Anyhow("WASM connect error: {}"))
 			},
@@ -182,6 +188,7 @@ impl Transport {
 	/// Send a request and receive a response
 	pub async fn send(&self, request:&[u8]) -> anyhow::Result<Vec<u8>> {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(transport) => {
 				G!(transport.send(request).await |> Try_Anyhow("gRPC send error: {}"))
 			},
@@ -190,6 +197,7 @@ impl Transport {
 				G!(transport.send(request).await |> Try_Anyhow("IPC send error: {}"))
 			},
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(transport) => {
 				G!(transport.send(request).await |> Try_Anyhow("WASM send error: {}"))
 			},
@@ -204,6 +212,7 @@ impl Transport {
 	/// Send data without expecting a response
 	pub async fn SendNoResponse(&self, data:&[u8]) -> anyhow::Result<()> {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(transport) => {
 				G!(transport.SendNoResponse(data).await |> Try_Anyhow("gRPC send error: {}"))
 			},
@@ -212,6 +221,7 @@ impl Transport {
 				G!(transport.SendNoResponse(data).await |> Try_Anyhow("IPC send error: {}"))
 			},
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(transport) => {
 				G!(transport.SendNoResponse(data).await |> Try_Anyhow("WASM send error: {}"))
 			},
@@ -226,6 +236,7 @@ impl Transport {
 	/// Close the transport
 	pub async fn close(&self) -> anyhow::Result<()> {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(transport) => {
 				G!(transport.close().await |> Try_Anyhow("gRPC close error: {}"))
 			},
@@ -234,6 +245,7 @@ impl Transport {
 				G!(transport.close().await |> Try_Anyhow("IPC close error: {}"))
 			},
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(transport) => {
 				G!(transport.close().await |> Try_Anyhow("WASM close error: {}"))
 			},
@@ -248,10 +260,12 @@ impl Transport {
 	/// Check if the transport is connected
 	pub fn IsConnected(&self) -> bool {
 		match self {
+			#[cfg(feature = "grpc")]
 			Self::gRPC(transport) => transport.IsConnected(),
 
 			Self::IPC(transport) => transport.IsConnected(),
 
+			#[cfg(feature = "wasm")]
 			Self::WASM(transport) => transport.IsConnected(),
 
 			#[cfg(feature = "websocket")]
@@ -260,6 +274,7 @@ impl Transport {
 	}
 
 	/// Get gRPC transport reference (if applicable)
+	#[cfg(feature = "grpc")]
 	pub fn AsgRPC(&self) -> Option<&GRPCTransport::Struct> {
 		match self {
 			Self::gRPC(Transport) => Some(Transport),
@@ -278,6 +293,7 @@ impl Transport {
 	}
 
 	/// Get WASM transport reference (if applicable)
+	#[cfg(feature = "wasm")]
 	pub fn AsWASM(&self) -> Option<&WASMTransportImpl> {
 		match self {
 			Self::WASM(transport) => Some(transport),
@@ -289,14 +305,25 @@ impl Transport {
 
 impl Default for Transport {
 	fn default() -> Self {
-		Self::gRPC(
-			GRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
-				|_| {
-					GRPCTransport::Struct::New("0.0.0.0:50050")
-						.expect("Failed to create default gRPC transport")
-				},
-			),
-		)
+		#[cfg(feature = "grpc")]
+		{
+			return Self::gRPC(
+				GRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
+					|_| {
+						GRPCTransport::Struct::New("0.0.0.0:50050")
+							.expect("Failed to create default gRPC transport")
+					},
+				),
+			);
+		}
+
+		#[cfg(not(feature = "grpc"))]
+		{
+			Self::IPC(
+				IPCTransport::IPCTransport::New()
+					.expect("Failed to create default IPC transport"),
+			)
+		}
 	}
 }
 
