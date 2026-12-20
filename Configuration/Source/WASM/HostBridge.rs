@@ -250,7 +250,8 @@ pub struct HostBridgeImpl {
 	host_functions:Arc<BBTreeMap<String, HostFunction>>,
 
 	/// Channel for receiving messages from WASM
-	wasm_to_host_rx:Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
+	wasm_to_host_rx:
+		Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
 
 	/// Channel for sending messages from WASM to the host
 	wasm_to_host_tx:mpsc::UnboundedSender<WASMMessage>,
@@ -259,10 +260,13 @@ pub struct HostBridgeImpl {
 	host_to_wasm_tx:mpsc::UnboundedSender<WASMMessage>,
 
 	/// Channel for receiving messages addressed to WASM
-	host_to_wasm_rx:Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
+	host_to_wasm_rx:
+		Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
 
 	/// Pending async response receivers, keyed by callback token
-	async_receivers:Arc<tokio::sync::Mutex<BBTreeMap<u64, oneshot::Receiver<HostResponse>>>>,
+	async_receivers: Arc<
+		tokio::sync::Mutex<BBTreeMap<u64, oneshot::Receiver<HostResponse>>>,
+	>,
 
 	/// Active async callbacks
 	async_callbacks:Arc<BBTreeMap<u64, AsyncCallback>>,
@@ -790,7 +794,8 @@ mod Test {
 	async fn test_async_callback_delivers_response() {
 		let bridge = HostBridgeImpl::new();
 
-		let (callback, token) = bridge.CreateAsyncCallback("m1".to_string()).await;
+		let (callback, token) =
+			bridge.CreateAsyncCallback("m1".to_string()).await;
 
 		let Sender = tokio::spawn(async move {
 			callback

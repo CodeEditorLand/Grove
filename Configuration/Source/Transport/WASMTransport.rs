@@ -319,13 +319,14 @@ impl WASMTransportImpl {
 
 		let Linker = self.runtime.CreateLinker(false)?;
 
-		let Instance = Linker.instantiate(&mut Store, &Module).map_err(|e| {
-			anyhow::anyhow!(
-				"Failed to instantiate module {}: {}",
-				module_id,
-				e
-			)
-		})?;
+		let Instance =
+			Linker.instantiate(&mut Store, &Module).map_err(|e| {
+				anyhow::anyhow!(
+					"Failed to instantiate module {}: {}",
+					module_id,
+					e
+				)
+			})?;
 
 		let loaded_at = std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
@@ -381,8 +382,9 @@ impl WASMTransportImpl {
 		let response = {
 			let Instances = self.instances.lock().await;
 
-			let Outcome =
-				Instances.update(module_id, |_, Entry| -> anyhow::Result<Bytes> {
+			let Outcome = Instances.update(
+				module_id,
+				|_, Entry| -> anyhow::Result<Bytes> {
 					let ModuleInstance { store, instance } = Entry;
 
 					let Function = instance
@@ -397,8 +399,7 @@ impl WASMTransportImpl {
 
 					let ResultCount = Function.ty(&*store).results().len();
 
-					let mut Results =
-						vec![wasmtime::Val::I32(0); ResultCount];
+					let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
 
 					Function
 						.call(&mut *store, &WasmArgs, &mut Results)
@@ -416,7 +417,8 @@ impl WASMTransportImpl {
 
 						None => Ok(Bytes::new()),
 					}
-				});
+				},
+			);
 
 			match Outcome {
 				Some(Result) => Result?,
@@ -665,11 +667,14 @@ mod Test {
 	/// `(module (func (export "add") (param i32 i32) (result i32) local.get 0
 	/// local.get 1 i32.add))`.
 	const AddModule:[u8; 41] = [
-		0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, /* magic + version */
-		0x01, 0x07, 0x01, 0x60, 0x02, 0x7f, 0x7f, 0x01, 0x7f, /* (i32,i32)->i32 */
-		0x03, 0x02, 0x01, 0x00, /* function section */
-		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, /* export add */
-		0x0a, 0x08, 0x01, 0x06, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6a, 0x0b, /* code */
+		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, // magic + version
+		0x01, 0x07, 0x01, 0x60, 0x02, 0x7F, 0x7F, 0x01,
+		0x7F, // (i32,i32)->i32
+		0x03, 0x02, 0x01, 0x00, // function section
+		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00,
+		0x00, // export add
+		0x0A, 0x08, 0x01, 0x06, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A,
+		0x0B, // code
 	];
 
 	/// Asserts a loaded module's export runs through Wasmtime and its result is
@@ -703,11 +708,6 @@ mod Test {
 
 		assert!(result.is_err());
 
-		assert!(
-			result
-				.unwrap_err()
-				.to_string()
-				.contains("Function not found")
-		);
+		assert!(result.unwrap_err().to_string().contains("Function not found"));
 	}
 }
