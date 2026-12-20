@@ -29,9 +29,9 @@ Connective = { workspace = true }
 Compositional = { workspace = true }
 Composite = { workspace = true }
 Console = { workspace = true }
+Common = { workspace = true }
 
 bbtree = { workspace = true }
-Common = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true, features = ["codec"] }
 wasmtime = { workspace = true, features = [
