@@ -6,7 +6,9 @@
 //!   returns it. The built-in methods are backed by one `VSCodeAPI` facade:
 //!   `env.appName`, `env.isMac`, `env.isWindows`, `env.isLinux`,
 //!   `env.getEnvVar`, `extensions.all`, `extensions.getExtension`,
-//!   `workspace.workspaceFolders`, `window.showInformationMessage`,
+//!   `workspace.workspaceFolders`, `workspace.asRelativePath`,
+//!   `workspace.getConfiguration`,
+//!   `window.showInformationMessage`,
 //!   `window.showWarningMessage`, `window.showErrorMessage`,
 //!   `window.createOutputChannel` and `commands.registerCommand`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
@@ -28,8 +30,8 @@
 //!
 //! - Built-in handlers are synchronous: the async window notifications spawn
 //!   their namespace call and return `"OK"` immediately.
-//! - `workspace.getConfiguration` is not registered here; the configuration
-//!   surface is reached through `WorkspaceConfiguration` directly.
+//! - `workspace.getConfiguration` returns the cached section snapshot as a
+//!   JSON object; live transport refresh is owned by `WorkspaceConfiguration`.
 
 use std::sync::Arc;
 
@@ -323,6 +325,40 @@ impl APIBridgeImpl {
 			"Cached workspace folders",
 			Arc::new(move |_, _| {
 				Ok(serde_json::json!(Workspace.workspace.WorkspaceFolders()))
+			}),
+		);
+
+		let Workspace = Arc::clone(&API);
+
+		self.RegisterBuiltin(
+			"workspace.asRelativePath",
+			"Path relative to the first workspace folder (arg 0: path)",
+			Arc::new(move |_, Args| {
+				let Some(Path) = Args.first().and_then(serde_json::Value::as_str)
+				else {
+					return Err(anyhow::anyhow!(
+						"workspace.asRelativePath needs a string path"
+					));
+				};
+
+				Ok(serde_json::json!(Workspace.workspace.AsRelativePath(Path)))
+			}),
+		);
+
+		let Workspace = Arc::clone(&API);
+
+		self.RegisterBuiltin(
+			"workspace.getConfiguration",
+			"Configuration section snapshot (arg 0: optional section)",
+			Arc::new(move |_, Args| {
+				let Section = Args
+					.first()
+					.and_then(serde_json::Value::as_str)
+					.map(String::from);
+
+				let Configuration = Workspace.workspace.GetConfiguration(Section);
+
+				Ok(Configuration.Snapshot())
 			}),
 		);
 
@@ -770,6 +806,8 @@ mod Test {
 
 		assert!(Names.contains(&"extensions.all".to_string()));
 
+		assert!(Names.contains(&"workspace.getConfiguration".to_string()));
+
 		assert!(Names.contains(&"commands.registerCommand".to_string()));
 
 		let Response = Bridge
@@ -788,6 +826,23 @@ mod Test {
 		assert!(Response.success);
 
 		assert_eq!(Response.data, Some(serde_json::json!("VS Code")));
+
+		let Configuration = Bridge
+			.Call(APICallRequest {
+				api_method:"workspace.getConfiguration".to_string(),
+
+				arguments:vec![serde_json::json!("editor")],
+
+				correlation_id:None,
+
+				extension_id:"test".to_string(),
+			})
+			.await
+			.expect("configuration call");
+
+		assert!(Configuration.success);
+
+		assert!(Configuration.data.unwrap_or_default().is_object());
 
 		let Missing = Bridge
 			.Call(APICallRequest {

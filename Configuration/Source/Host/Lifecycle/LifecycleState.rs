@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - `Error` is declared but no transition in `LifecycleManager` produces it.
+//! - `Error` is produced when a transition callback fails; an extension in
+//!   `Error` can still be disposed (`Error + Dispose -> Disposing`).
 
 use serde::{Deserialize, Serialize};
 

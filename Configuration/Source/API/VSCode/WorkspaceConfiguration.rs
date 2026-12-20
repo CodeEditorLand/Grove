@@ -157,6 +157,22 @@ impl WorkspaceConfiguration {
 		}
 	}
 
+	/// Snapshot the cached section values as a JSON object.
+	pub fn Snapshot(&self) -> serde_json::Value {
+		let Object = self
+			.cache
+			.read()
+			.map(|Cache| {
+				Cache
+					.iter()
+					.map(|(Key, Value)| (Key.clone(), Value.clone()))
+					.collect::<serde_json::Map<String, serde_json::Value>>()
+			})
+			.unwrap_or_default();
+
+		serde_json::Value::Object(Object)
+	}
+
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
 	pub async fn Refresh(&self) -> Result<(), String> {

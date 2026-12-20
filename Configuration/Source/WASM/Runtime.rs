@@ -30,8 +30,8 @@
 //!
 //! ## Limits
 //!
-//! - `async_support` only toggles `allow_shadowing`; the linker always uses the
-//!   synchronous WASI imports.
+//! - `async_support` selects `p1::add_to_linker_async` (and enables
+//!   `allow_shadowing`) when true and `p1::add_to_linker_sync` when false.
 //! - `ValidateModule` logs the validation error and returns `Ok(false)`; the
 //!   error is not propagated.
 //! - `shutdown` signals the ticker, releases each registered instance's
@@ -585,10 +585,21 @@ impl WASMRuntime {
 		// import" rather than silently running without the interface it asked
 		// for.
 		if self.config.enable_wasi {
-			p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| {
-				&mut data.wasi
-			})
-			.map_err(|e| {
+			let Added = match async_support {
+				true => {
+					p1::add_to_linker_async(&mut linker, |data:&mut StoreData| {
+						&mut data.wasi
+					})
+				},
+
+				false => {
+					p1::add_to_linker_sync(&mut linker, |data:&mut StoreData| {
+						&mut data.wasi
+					})
+				},
+			};
+
+			Added.map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to add WASI preview1 imports to the linker: {}",
 					e
@@ -597,7 +608,12 @@ impl WASMRuntime {
 
 			dev_log!(
 				"wasm",
-				"[WASMRuntime] WASI preview1 imports added to linker"
+				"[WASMRuntime] WASI preview1 imports added to linker ({})",
+				match async_support {
+					true => "async",
+
+					false => "sync",
+				}
 			);
 		}
 

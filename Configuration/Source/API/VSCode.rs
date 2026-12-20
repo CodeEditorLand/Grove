@@ -6,7 +6,7 @@
 //!   `CompletionItemProvider`, `DiagnosticCollection`, `Disposable`,
 //!   `DocumentFilter`, `DocumentSelector`, `Environment`, `Extension`,
 //!   `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
-//!   `ProviderStore`, `VSCodeAPI`, `Window`, `Workspace` and
+//!   `ProviderStore`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
 //!   `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
@@ -39,6 +39,9 @@ pub mod LanguageNamespace;
 pub mod OutputChannel;
 
 pub mod ProviderStore;
+
+/// The `vscode.tasks` surface.
+pub mod TasksNamespace;
 
 pub mod VSCodeAPI;
 

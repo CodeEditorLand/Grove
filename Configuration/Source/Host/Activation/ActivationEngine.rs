@@ -26,8 +26,8 @@
 //!
 //! - `TriggerActivation` converts a failure into `ActivationResult::error`
 //!   formatted with `{:#}`, losing the typed `ActivationError`.
-//! - A failed activation in `activate` is recorded but the handler is not
-//!   marked active and the extension state is not changed.
+//! - A failed activation in `activate` is recorded, the extension state is set
+//!   to `Error` and the handler is not marked active.
 //! - The engine does not build an `ActivationReport`; `ExtensionHost` does.
 
 use std::sync::Arc;
@@ -200,6 +200,13 @@ impl ActivationEngine {
 					Some(format!("{:#}", error)),
 				)
 				.await;
+
+				// Mark the extension as errored so a retry or a status
+				// read sees the failed activation.
+				let _ = self
+					.extension_manager
+					.UpdateState(extension_id, ExtensionState::Error)
+					.await;
 
 				return Err(error.context("Activation failed"));
 			}

@@ -11,7 +11,8 @@
 //! ## Limits
 //!
 //! - Nothing at this level: serializable data struct; `LifecycleManager` writes
-//!   records with `success: true` and `error: None`.
+//!   successful records with `success: true` and `error: None`, and failed
+//!   callback records with `success: false` and `error: Some(message)`.
 
 use serde::{Deserialize, Serialize};
 

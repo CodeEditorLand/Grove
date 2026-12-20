@@ -10,19 +10,21 @@
 //!   `DetermineNextState`); on success updates state and appends a record.
 //! - `DetermineNextState` accepts `Created + Initialize`, `Initializing +
 //!   Start`, `Running + Suspend`, `Suspending + any`, `Suspended + Resume`,
-//!   `Running + Stop`, `Stopping + any`, `Stopped|Suspended + Dispose`,
-//!   `Disposing + any` and `Running + Reload`; everything else is an error.
+//!   `Suspended + Reload`, `Suspended + Stop`, `Running + Stop`, `Stopping +
+//!   any`, `Stopped|Suspended|Error + Dispose`, `Disposing + any` and
+//!   `Running + Reload`; everything else is an error.
 //! - `MUST` append a history record for every successful transition and none
-//!   for a refused one.
+//!   for a refused one; a refused transition leaves the state unchanged.
 //! - `RegisterCallback(<ExtensionId>, <Callback>)`: registers a callback run
 //!   after each successful transition with `(event, previous, next)`; a
-//!   callback returning `Err` rolls the state back and the error is returned
-//!   with no history record.
+//!   callback returning `Err` moves the extension to `LifecycleState::Error`,
+//!   appends a failed history record (`success: false`, `error: Some(...)`)
+//!   and returns the error.
 //!
 //! ## Limits
 //!
 //! - `PerformStateTransition` updates the handler and state map; callbacks run
-//!   after it and roll it back on error.
+//!   after it and a failing callback drives the extension to `Error`.
 //! - `RegisterExtension` overwrites an existing registration and its state; it
 //!   records the seven base events as `supported_events`.
 
@@ -233,9 +235,34 @@ impl LifecycleManager {
 				self.PerformStateTransition(
 					extension_id,
 					event_clone.clone(),
-					current_state,
+					LifecycleState::Error,
 				)
 				.await?;
+
+				let elapsed_ms = start.elapsed().as_millis() as u64;
+
+				let record = LifecycleEventRecord {
+					duration_ms:elapsed_ms,
+
+					error:Some(e.to_string()),
+
+					event:event_clone,
+
+					extension_id:extension_id.to_string(),
+
+					new_state:LifecycleState::Error,
+
+					previous_state:current_state,
+
+					success:false,
+
+					timestamp:std::time::SystemTime::now()
+						.duration_since(std::time::UNIX_EPOCH)
+						.map(|d| d.as_secs())
+						.unwrap_or(0),
+				};
+
+				self.event_history.write().await.push(record);
 
 				return Err(e);
 			}
@@ -306,6 +333,14 @@ impl LifecycleManager {
 				Ok(LifecycleState::Running)
 			},
 
+			(LifecycleState::Suspended, LifecycleEvent::Reload) => {
+				Ok(LifecycleState::Running)
+			},
+
+			(LifecycleState::Suspended, LifecycleEvent::Stop) => {
+				Ok(LifecycleState::Stopping)
+			},
+
 			(LifecycleState::Running, LifecycleEvent::Stop) => {
 				Ok(LifecycleState::Stopping)
 			},
@@ -313,7 +348,9 @@ impl LifecycleManager {
 			(LifecycleState::Stopping, _) => Ok(LifecycleState::Stopped),
 
 			(
-				LifecycleState::Stopped | LifecycleState::Suspended,
+				LifecycleState::Stopped
+				| LifecycleState::Suspended
+				| LifecycleState::Error,
 				LifecycleEvent::Dispose,
 			) => Ok(LifecycleState::Disposing),
 
@@ -343,8 +380,8 @@ impl LifecycleManager {
 
 		new_state:LifecycleState,
 	) -> Result<()> {
-		// Only the manager's handler and state map are updated: extension
-		// callbacks and rollback are not implemented.
+		// Only the manager's handler and state map are updated; callbacks and
+		// failure handling live in `transition`.
 
 		dev_log!(
 			"lifecycle",
@@ -451,3 +488,184 @@ struct LifecycleHandlerInfo {
 	/// Last state change timestamp
 	last_state_change:Option<u64>,
 }
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	fn Manager() -> LifecycleManager {
+		LifecycleManager::new()
+	}
+
+	#[tokio::test]
+	async fn callback_failure_produces_error_and_failure_record() {
+		let Manager = Manager();
+
+		Manager
+			.RegisterExtension("ext", LifecycleState::Created)
+			.await
+			.unwrap();
+
+		let Callback:LifecycleCallback =
+			Arc::new(|_, _, _| Err(anyhow::anyhow!("boom")));
+
+		Manager.RegisterCallback("ext", Callback);
+
+		let Outcome =
+			Manager.transition("ext", LifecycleEvent::Initialize).await;
+
+		assert!(Outcome.is_err());
+
+		assert_eq!(
+			Manager.GetState("ext").await,
+			Some(LifecycleState::Error)
+		);
+
+		let History = Manager.GetEventHistoryForExtension("ext").await;
+
+		assert_eq!(History.len(), 1);
+
+		let Record = &History[0];
+
+		assert!(!Record.success);
+
+		assert_eq!(Record.previous_state, LifecycleState::Created);
+
+		assert_eq!(Record.new_state, LifecycleState::Error);
+
+		assert_eq!(Record.event, LifecycleEvent::Initialize);
+
+		assert!(
+			Record
+				.error
+				.as_deref()
+				.is_some_and(|Message| Message.contains("boom"))
+		);
+	}
+
+	#[tokio::test]
+	async fn suspended_reload_returns_to_running() {
+		let Manager = Manager();
+
+		Manager
+			.RegisterExtension("ext", LifecycleState::Running)
+			.await
+			.unwrap();
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Suspend)
+				.await
+				.unwrap(),
+			LifecycleState::Suspending
+		);
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Suspend)
+				.await
+				.unwrap(),
+			LifecycleState::Suspended
+		);
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Reload)
+				.await
+				.unwrap(),
+			LifecycleState::Running
+		);
+
+		assert_eq!(
+			Manager.GetState("ext").await,
+			Some(LifecycleState::Running)
+		);
+
+		assert_eq!(
+			Manager.GetEventHistoryForExtension("ext").await.len(),
+			3
+		);
+	}
+
+	#[tokio::test]
+	async fn suspended_stop_enters_stopping_and_stops() {
+		let Manager = Manager();
+
+		Manager
+			.RegisterExtension("ext", LifecycleState::Suspended)
+			.await
+			.unwrap();
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Stop)
+				.await
+				.unwrap(),
+			LifecycleState::Stopping
+		);
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Stop)
+				.await
+				.unwrap(),
+			LifecycleState::Stopped
+		);
+	}
+
+	#[tokio::test]
+	async fn error_can_be_disposed() {
+		let Manager = Manager();
+
+		Manager
+			.RegisterExtension("ext", LifecycleState::Error)
+			.await
+			.unwrap();
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Dispose)
+				.await
+				.unwrap(),
+			LifecycleState::Disposing
+		);
+
+		assert_eq!(
+			Manager
+				.transition("ext", LifecycleEvent::Dispose)
+				.await
+				.unwrap(),
+			LifecycleState::Disposed
+		);
+	}
+
+	#[tokio::test]
+	async fn invalid_transition_is_refused_without_side_effects() {
+		let Manager = Manager();
+
+		Manager
+			.RegisterExtension("ext", LifecycleState::Created)
+			.await
+			.unwrap();
+
+		assert!(
+			Manager
+				.transition("ext", LifecycleEvent::Start)
+				.await
+				.is_err()
+		);
+
+		assert_eq!(
+			Manager.GetState("ext").await,
+			Some(LifecycleState::Created)
+		);
+
+		assert!(
+			Manager
+				.GetEventHistoryForExtension("ext")
+				.await
+				.is_empty()
+		);
+	}
+}
+

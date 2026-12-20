@@ -12,7 +12,9 @@
 //!   or parse failure.
 //! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
-//!   configuration handle wired to the namespace's transport when present.
+//!   configuration handle sharing the transport.
+//! - `AsRelativePath(<Path>) -> String`: returns `Path` relative to the first
+//!   cached workspace folder root that prefixes it, else `Path` unchanged.
 //! - `MUST` return an empty list rather than an error when a folder query fails
 //!   (mechanism: `G!` default and `match` on `send`).
 //!
@@ -126,6 +128,27 @@ impl Workspace {
 
 			None => WorkspaceConfiguration::new(section),
 		}
+	}
+
+	/// Return `Path` relative to the first cached workspace folder whose root
+	/// is a prefix of it; otherwise return `Path` unchanged.
+	///
+	/// A folder root is its `file://` URI without the scheme (percent-encoding
+	/// is not decoded).
+	pub fn AsRelativePath(&self, Path:&str) -> String {
+		for Folder in self.WorkspaceFolders() {
+			let Root = Folder
+				.uri
+				.strip_prefix("file://")
+				.unwrap_or(&Folder.uri)
+				.trim_end_matches('/');
+
+			if let Ok(Rest) = std::path::Path::new(Path).strip_prefix(Root) {
+				return Rest.display().to_string();
+			}
+		}
+
+		Path.to_string()
 	}
 }
 
