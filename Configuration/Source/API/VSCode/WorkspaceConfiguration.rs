@@ -37,7 +37,6 @@
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::Transport::Strategy::Transport;
@@ -45,7 +44,6 @@ use crate::Transport::Strategy::Transport;
 /// Workspace configuration
 #[derive(Debug, Clone)]
 pub struct WorkspaceConfiguration {
-
 	/// The configuration section name
 	section:Option<String>,
 
@@ -57,7 +55,6 @@ pub struct WorkspaceConfiguration {
 }
 
 impl WorkspaceConfiguration {
-
 	/// Create a new workspace configuration
 	///
 	/// # Arguments
@@ -142,7 +139,6 @@ impl WorkspaceConfiguration {
 				serde_json::from_value(Value).map_err(|e| {
 					format!(
 						"Configuration value for '{}' does not deserialize: {}",
-
 						Full, e
 					)
 				})
@@ -283,7 +279,6 @@ impl WorkspaceConfiguration {
 #[cfg(test)]
 mod Test {
 	use super::*;
-
 	use crate::Transport::{IPCTransport::IPCTransport, Strategy::Transport};
 
 	/// Build a configuration with a wired but disconnected IPC transport.

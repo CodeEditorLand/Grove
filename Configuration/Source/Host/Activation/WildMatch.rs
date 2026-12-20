@@ -17,13 +17,11 @@
 
 /// Simple wildcard matching for flexible activation events
 pub(crate) struct WildMatch {
-
 	/// Lowercased match pattern
 	pattern:String,
 }
 
 impl WildMatch {
-
 	/// Creates a case-insensitive matcher for `pattern`.
 	pub fn new(pattern:&str) -> Self { Self { pattern:pattern.to_lowercase() } }
 

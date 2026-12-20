@@ -26,13 +26,11 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
-
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Notebooks namespace - the `vscode.notebooks` surface.
 #[derive(Debug)]
 pub struct NotebooksNamespace {
-
 	/// Active notebook-serializer registrations.
 	store:Arc<ProviderStore>,
 
@@ -41,14 +39,12 @@ pub struct NotebooksNamespace {
 }
 
 impl Clone for NotebooksNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl NotebooksNamespace {
-
 	/// Create a new NotebooksNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -79,11 +75,8 @@ impl NotebooksNamespace {
 
 		dev_log!(
 			"extensions",
-
 			"[NotebooksNamespace] registered notebook serializer handle={} id={}",
-
 			Handle,
-
 			Id
 		);
 
@@ -118,9 +111,7 @@ impl NotebooksNamespace {
 
 			dev_log!(
 				"extensions",
-
 				"[NotebooksNamespace] disposed notebook serializer handle={}",
-
 				Handle
 			);
 
@@ -148,7 +139,6 @@ impl NotebooksNamespace {
 }
 
 impl Default for NotebooksNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 

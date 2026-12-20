@@ -31,7 +31,6 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -45,7 +44,6 @@ use crate::{
 /// IPC transport for local process communication.
 #[derive(Clone, Debug)]
 pub struct IPCTransport {
-
 	/// Unix domain socket path (macOS/Linux).
 	SocketPath:Option<PathBuf>,
 
@@ -70,7 +68,6 @@ pub struct IPCTransport {
 }
 
 impl IPCTransport {
-
 	/// Creates a new IPC transport using the platform default socket path or
 	/// pipe name.
 	pub fn New() -> anyhow::Result<Self> {
@@ -154,9 +151,7 @@ impl IPCTransport {
 
 					dev_log!(
 						"transport",
-
 						"Removed existing socket: {:?}",
-
 						SocketPath
 					);
 				}
@@ -171,7 +166,6 @@ impl IPCTransport {
 
 #[async_trait]
 impl TransportStrategy for IPCTransport {
-
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -187,9 +181,7 @@ impl TransportStrategy for IPCTransport {
 
 			dev_log!(
 				"transport",
-
 				"IPC connection established: {:?}",
-
 				self.SocketPath
 			);
 		}
@@ -230,9 +222,7 @@ impl TransportStrategy for IPCTransport {
 
 		dev_log!(
 			"transport",
-
 			"Sending IPC notification ({} bytes)",
-
 			data.len()
 		);
 
@@ -257,9 +247,7 @@ impl TransportStrategy for IPCTransport {
 							|E| {
 								dev_log!(
 									"transport",
-
 									"warn: failed to remove socket: {}",
-
 									E
 								);
 
@@ -286,7 +274,6 @@ impl TransportStrategy for IPCTransport {
 /// IPC transport error variants.
 #[derive(Debug, thiserror::Error)]
 pub enum IPCTransportError {
-
 	/// Failed to establish IPC connection
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),
@@ -347,7 +334,6 @@ mod Test {
 
 		assert_eq!(
 			Transport.GetSocketPath(),
-
 			Some(Path::new("/tmp/test.sock"))
 		);
 	}

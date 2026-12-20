@@ -15,7 +15,6 @@
 /// The enabled flag and name a service is configured with.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Whether the service is enabled.
 	pub enabled:bool,
 

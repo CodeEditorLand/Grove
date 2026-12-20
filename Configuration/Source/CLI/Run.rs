@@ -45,7 +45,6 @@ use crate::{
 /// * `verbose` - Verbosity level (0-3).
 /// * `format` - Log format (`"plain"` or `"json"`).
 fn InitLogging(verbose:u8, format:&str) -> anyhow::Result<()> {
-
 	use tracing_subscriber::filter::LevelFilter;
 
 	let Level = match verbose {
@@ -100,7 +99,6 @@ async fn RunStandalone(
 
 	max_execution_time_ms:u64,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
@@ -114,9 +112,7 @@ async fn RunStandalone(
 			TransportEnum::WASM(
 				WASMTransportImpl::new(
 					wasi,
-
 					memory_limit_mb,
-
 					max_execution_time_ms,
 				)
 				.await?,
@@ -126,7 +122,6 @@ async fn RunStandalone(
 		Other => {
 			anyhow::bail!(
 				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 				Other
 			)
 		},
@@ -136,11 +131,8 @@ async fn RunStandalone(
 
 	let host = RuntimeBuild::RuntimeBuild::BuildHostWithDefaults(
 		transport,
-
 		wasi,
-
 		memory_limit_mb,
-
 		max_execution_time_ms,
 	)
 	.await?;
@@ -152,9 +144,7 @@ async fn RunStandalone(
 			let ext_id = host.LoadExtension(&path).await.map_err(|e| {
 				crate::dev_log!(
 					"extensions",
-
 					"error: failed to load extension: {}",
-
 					e
 				);
 
@@ -163,9 +153,7 @@ async fn RunStandalone(
 
 			crate::dev_log!(
 				"extensions",
-
 				"Extension loaded successfully with ID: {}",
-
 				ext_id
 			);
 
@@ -177,7 +165,6 @@ async fn RunStandalone(
 		None => {
 			crate::dev_log!(
 				"grove",
-
 				"No extension specified, running in daemon mode"
 			);
 
@@ -196,7 +183,6 @@ async fn RunService(
 
 	auto_reconnect:bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove as service...");
 
 	let name = service_name.unwrap_or_else(|| "grove-host".to_string());
@@ -208,9 +194,7 @@ async fn RunService(
 	// Register with Mountain
 	ServiceRegister::ServiceRegister::RegisterWithMountain(
 		&name,
-
 		&mountain_address,
-
 		auto_reconnect,
 	)
 	.await?;
@@ -226,12 +210,9 @@ async fn RunValidation(
 
 	detailed:bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!(
 		"extensions",
-
 		"Validating extension manifest: {:?}",
-
 		manifest_path
 	);
 
@@ -247,7 +228,6 @@ async fn RunValidation(
 	} else {
 		crate::dev_log!(
 			"extensions",
-
 			"error: extension manifest validation failed"
 		);
 
@@ -267,7 +247,6 @@ async fn RunBuild(
 
 	Target:Option<String>,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("wasm", "Building WASM module from: {:?}", source);
 
 	crate::dev_log!("wasm", "Output path: {:?}", output);
@@ -290,7 +269,6 @@ async fn RunBuild(
 
 /// List all loaded extensions.
 async fn RunList(detailed:bool) -> anyhow::Result<()> {
-
 	crate::dev_log!("extensions", "Listing extensions...");
 
 	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
@@ -318,7 +296,6 @@ async fn RunList(detailed:bool) -> anyhow::Result<()> {
 ///
 /// Panics if the Ctrl+C signal listener cannot be registered.
 async fn KeepRunning() {
-
 	crate::dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
 
 	tokio::signal::ctrl_c().await.expect("Failed to listen for ctrl+c");
@@ -332,7 +309,6 @@ async fn KeepRunning() {
 ///
 /// Returns the mode's error, or a refusal when no verb was given.
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
-
 	match Verb {
 		Some(Enum::Standalone {
 			Common,
@@ -347,15 +323,10 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 			RunStandalone(
 				Extension,
-
 				Transport,
-
 				GrpcAddress,
-
 				Wasi,
-
 				MemoryLimitMb,
-
 				MaxExecutionTimeMs,
 			)
 			.await

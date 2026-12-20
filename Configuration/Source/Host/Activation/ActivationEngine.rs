@@ -33,9 +33,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -62,7 +60,6 @@ use crate::{
 
 /// Activation engine for managing extension activation
 pub struct ActivationEngine {
-
 	/// Extension manager
 	extension_manager:Arc<ExtensionManagerImpl>,
 
@@ -90,7 +87,6 @@ pub struct ActivationEngine {
 }
 
 impl ActivationEngine {
-
 	/// Create a new activation engine
 	pub fn new(
 		extension_manager:Arc<ExtensionManagerImpl>,
@@ -104,7 +100,6 @@ impl ActivationEngine {
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
 			Arc::clone(extension_manager.WASMRuntime()),
-
 			WASMConfig::default(),
 		));
 
@@ -161,9 +156,7 @@ impl ActivationEngine {
 		if AlreadyActive {
 			dev_log!(
 				"extensions",
-
 				"warn: extension already active: {}",
-
 				extension_id
 			);
 
@@ -193,24 +186,17 @@ impl ActivationEngine {
 		// Run the activation through the extension-type dispatcher.
 		let activation_result = G!(Take_Ok(
 			self.PerformActivation(extension_id, &context).await,
-
 			result,
-
 			error,
-
 			{
 				// A failed activation is still an activation: it is
 				// recorded before the error is returned, so the history is
 				// not a list of successes only.
 				self.RecordActivation(
 					extension_id,
-
 					&extension_info.activation_events,
-
 					start.elapsed().as_millis() as u64,
-
 					false,
-
 					Some(format!("{:#}", error)),
 				)
 				.await;
@@ -232,13 +218,9 @@ impl ActivationEngine {
 		let activation_timestamp = self
 			.RecordActivation(
 				extension_id,
-
 				&extension_info.activation_events,
-
 				elapsed_ms,
-
 				activation_result.success,
-
 				activation_result.error.clone(),
 			)
 			.await;
@@ -253,7 +235,6 @@ impl ActivationEngine {
 		// Register handler
 		let _ = self.event_handlers.insert(
 			extension_id.to_string(),
-
 			ActivationHandler::ActivationHandler {
 				activation_function:"activate".to_string(),
 				Events:activation_events,
@@ -265,11 +246,8 @@ impl ActivationEngine {
 
 		dev_log!(
 			"extensions",
-
 			"Extension activated in {}ms: {}",
-
 			elapsed_ms,
-
 			extension_id
 		);
 
@@ -361,12 +339,10 @@ impl ActivationEngine {
 
 		let _ = self.event_handlers.scan::<String, ()>(
 			..,
-
 			|ExtensionId, handler| {
 				// Check if extension should activate on this event
 				if !handler.is_active
 					&& self.ShouldActivate(&activation_event, &handler.Events)
-
 				{
 					Matches.push(ExtensionId.clone());
 				}
@@ -380,11 +356,8 @@ impl ActivationEngine {
 		for extension_id in Matches {
 			dev_log!(
 				"extensions",
-
 				"Activating extension {} for event: {}",
-
 				extension_id,
-
 				event
 			);
 
@@ -394,13 +367,10 @@ impl ActivationEngine {
 				Err(error) => {
 					dev_log!(
 						"extensions",
-
 						"warn: failed to activate extension {} for event {}: \
 						 {:#}",
 						extension_id,
-
 						event,
-
 						error
 					);
 
@@ -463,13 +433,10 @@ impl ActivationEngine {
 	) -> Result<ActivationResult> {
 		let extension_info = G!(Take_Some_Or(
 			self.extension_manager.GetExtension(extension_id).await,
-
 			info,
-
 			{
 				return Err(anyhow::anyhow!(
 					"Extension not found: {}",
-
 					extension_id
 				));
 			}
@@ -545,7 +512,6 @@ impl ActivationEngine {
 							.instance
 							.get_typed_func::<(), ()>(
 								&mut guest.store,
-
 								"activate",
 							)
 							.map_err(ActivationError::FromExport)?;
@@ -564,7 +530,6 @@ impl ActivationEngine {
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"activation task did not complete: {}",
-
 						error
 					)
 				})?
@@ -573,17 +538,13 @@ impl ActivationEngine {
 				if called {
 					dev_log!(
 						"extensions",
-
 						"WASM activate() called for {}",
-
 						extension_id
 					);
 				} else {
 					dev_log!(
 						"extensions",
-
 						"no activate export in WASM module for {}",
-
 						extension_id
 					);
 				}
@@ -602,9 +563,7 @@ impl ActivationEngine {
 			| ExtensionType::Unknown => {
 				dev_log!(
 					"extensions",
-
 					"non-WASM extension activation deferred to host: {}",
-
 					extension_id
 				);
 

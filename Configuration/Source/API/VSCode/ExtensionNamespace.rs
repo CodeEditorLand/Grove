@@ -27,13 +27,11 @@ use crate::API::VSCode::Extension::Struct as Extension;
 /// Extensions namespace
 #[derive(Debug, Clone)]
 pub struct ExtensionNamespace {
-
 	/// Registered extensions keyed by id.
 	extensions:Arc<RwLock<BBTreeMap<String, Extension>>>,
 }
 
 impl ExtensionNamespace {
-
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self {
 		Self { extensions:Arc::new(RwLock::new(BBTreeMap::new())) }

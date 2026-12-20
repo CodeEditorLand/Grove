@@ -16,7 +16,6 @@ use serde::{Deserialize, Serialize};
 /// Text document item
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct TextDocumentItem {
-
 	/// The text document's uri
 	pub uri:String,
 
@@ -32,7 +31,6 @@ pub struct TextDocumentItem {
 }
 
 impl TextDocumentItem {
-
 	/// Create a new text document item
 	pub fn new(
 		uri:String,

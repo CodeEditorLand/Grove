@@ -37,9 +37,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::dev_log;
@@ -47,7 +45,6 @@ use crate::dev_log;
 /// Memory limits for WASM instances
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MemoryLimits {
-
 	/// Maximum memory per instance in MB
 	pub max_memory_mb:u64,
 
@@ -68,7 +65,6 @@ pub struct MemoryLimits {
 }
 
 impl Default for MemoryLimits {
-
 	fn default() -> Self {
 		Self {
 			initial_memory_mb:64,
@@ -87,7 +83,6 @@ impl Default for MemoryLimits {
 }
 
 impl MemoryLimits {
-
 	/// Create custom memory limits
 	pub fn new(
 		max_memory_mb:u64,
@@ -128,9 +123,7 @@ impl MemoryLimits {
 		if self.initial_memory_mb > self.max_memory_mb {
 			return Err(anyhow::anyhow!(
 				"initial_memory_mb ({}) exceeds max_memory_mb ({})",
-
 				self.initial_memory_mb,
-
 				self.max_memory_mb
 			));
 		}
@@ -156,15 +149,11 @@ impl MemoryLimits {
 		// the ceiling check below, so refuse it instead.
 		let total = G!(Take_Some_Or(
 			current_usage.checked_add(requested_bytes),
-
 			total,
-
 			{
 				return Err(anyhow::anyhow!(
 					"Memory request overflows: {} + {} bytes",
-
 					current_usage,
-
 					requested_bytes
 				));
 			}
@@ -173,11 +162,8 @@ impl MemoryLimits {
 		if total > self.MaxMemoryBytes() {
 			return Err(anyhow::anyhow!(
 				"Memory request exceeds limit: {} + {} > {} bytes",
-
 				current_usage,
-
 				requested_bytes,
-
 				self.MaxMemoryBytes()
 			));
 		}
@@ -189,7 +175,6 @@ impl MemoryLimits {
 /// Memory allocation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MemoryAllocation {
-
 	/// Unique allocation identifier
 	pub id:String,
 
@@ -215,7 +200,6 @@ pub struct MemoryAllocation {
 /// Memory statistics
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MemoryStats {
-
 	/// Total memory allocated in bytes
 	pub total_allocated:u64,
 
@@ -236,7 +220,6 @@ pub struct MemoryStats {
 }
 
 impl Default for MemoryStats {
-
 	fn default() -> Self {
 		Self {
 			allocation_count:0,
@@ -255,7 +238,6 @@ impl Default for MemoryStats {
 }
 
 impl MemoryStats {
-
 	/// Update stats with new allocation
 	pub fn RecordAllocation(&mut self, size_bytes:u64) {
 		self.total_allocated += size_bytes;
@@ -286,7 +268,6 @@ impl MemoryStats {
 /// WASM Memory Manager
 #[derive(Debug)]
 pub struct MemoryManagerImpl {
-
 	/// Configured limits for this manager.
 	limits:MemoryLimits,
 
@@ -301,7 +282,6 @@ pub struct MemoryManagerImpl {
 }
 
 impl MemoryManagerImpl {
-
 	/// Create a new memory manager with the given limits
 	pub fn new(limits:MemoryLimits) -> Self {
 		Self {
@@ -405,11 +385,9 @@ impl MemoryManagerImpl {
 
 		dev_log!(
 			"wasm",
-
 			"Reserved configured initial allocation of {} bytes for instance \
 			 {}",
 			bytes,
-
 			instance_id
 		);
 
@@ -433,13 +411,9 @@ impl MemoryManagerImpl {
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
-
 			"Allocating {} bytes for instance {} (type: {})",
-
 			requested_bytes,
-
 			instance_id,
-
 			memory_type
 		);
 
@@ -454,7 +428,6 @@ impl MemoryManagerImpl {
 		if self.allocations.len() >= self.limits.max_memories {
 			return Err(anyhow::anyhow!(
 				"Maximum number of memory allocations reached: {}",
-
 				self.limits.max_memories
 			));
 		}
@@ -500,9 +473,7 @@ impl MemoryManagerImpl {
 
 		dev_log!(
 			"wasm",
-
 			"Memory allocated successfully. Total usage: {} MB",
-
 			self.CurrentUsageMB()
 		);
 
@@ -519,11 +490,8 @@ impl MemoryManagerImpl {
 	) -> Result<bool> {
 		dev_log!(
 			"wasm",
-
 			"Deallocating memory {} for instance {}",
-
 			memory_id,
-
 			instance_id
 		);
 
@@ -542,9 +510,7 @@ impl MemoryManagerImpl {
 
 				dev_log!(
 					"wasm",
-
 					"Memory deallocated successfully. Remaining usage: {} MB",
-
 					self.CurrentUsageMB()
 				);
 
@@ -554,11 +520,8 @@ impl MemoryManagerImpl {
 			None => {
 				dev_log!(
 					"wasm",
-
 					"warn: memory allocation not found: {} for instance {}",
-
 					memory_id,
-
 					instance_id
 				);
 
@@ -571,9 +534,7 @@ impl MemoryManagerImpl {
 	pub fn DeallocateAllForInstance(&mut self, instance_id:&str) -> usize {
 		dev_log!(
 			"wasm",
-
 			"Deallocating all memory for instance {}",
-
 			instance_id
 		);
 
@@ -586,11 +547,8 @@ impl MemoryManagerImpl {
 		if deallocated_count > 0 {
 			dev_log!(
 				"wasm",
-
 				"Deallocated {} memory allocations for instance {}",
-
 				deallocated_count,
-
 				instance_id
 			);
 		}
@@ -615,13 +573,9 @@ impl MemoryManagerImpl {
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
-
 			"Growing memory {} for instance {} by {} bytes",
-
 			memory_id,
-
 			instance_id,
-
 			additional_bytes
 		);
 
@@ -643,9 +597,7 @@ impl MemoryManagerImpl {
 
 		dev_log!(
 			"wasm",
-
 			"Memory grown successfully. New size: {} bytes",
-
 			allocation.size_bytes
 		);
 
@@ -672,7 +624,6 @@ impl MemoryManagerImpl {
 	/// Get memory usage percentage
 	pub fn UsagePercentage(&self) -> f64 {
 		(self.CurrentUsageBytes() as f64 / self.limits.MaxMemoryBytes() as f64)
-
 			* 100.0
 	}
 

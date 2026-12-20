@@ -30,7 +30,6 @@ mod Test {
 
 		assert_eq!(
 			event,
-
 			ActivationEvent::ActivationEvent::Command(
 				"test.command".to_string()
 			)
@@ -42,7 +41,6 @@ mod Test {
 
 		assert_eq!(
 			event,
-
 			ActivationEvent::ActivationEvent::Language("rust".to_string())
 		);
 	}
@@ -54,14 +52,12 @@ mod Test {
 		assert_eq!(
 			ActivationEvent::ActivationEvent::Command("test".to_string())
 				.ToString(),
-
 			"onCommand:test"
 		);
 
 		assert_eq!(
 			ActivationEvent::ActivationEvent::Language("rust".to_string())
 				.ToString(),
-
 			"onLanguage:rust"
 		);
 	}

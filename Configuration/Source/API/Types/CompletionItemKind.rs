@@ -16,7 +16,6 @@ use serde::{Deserialize, Serialize};
 /// Completion item kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Text completion
 	Text = 1,
 

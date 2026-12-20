@@ -35,11 +35,8 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{API::VSCode::VSCodeAPI::VSCodeAPI, dev_log};
@@ -49,13 +46,11 @@ pub type APIHandler = Arc<
 	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 		+ Send
 		+ Sync,
-
 >;
 
 /// API call request from an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct APICallRequest {
-
 	/// Extension ID
 	pub extension_id:String,
 
@@ -72,7 +67,6 @@ pub struct APICallRequest {
 /// API call response to an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct APICallResponse {
-
 	/// Success flag
 	pub success:bool,
 
@@ -88,7 +82,6 @@ pub struct APICallResponse {
 
 /// VS Code API call representation
 pub struct APICall {
-
 	/// Extension ID
 	extension_id:String,
 
@@ -104,7 +97,6 @@ pub struct APICall {
 
 /// API method registration
 pub struct APIMethodInfo {
-
 	/// Method name
 	name:String,
 
@@ -132,7 +124,6 @@ pub struct APIMethodInfo {
 
 /// VS Code API bridge for Grove
 pub struct APIBridgeImpl {
-
 	/// Registered API methods
 	api_methods:Arc<BBTreeMap<String, APIMethodInfo>>,
 
@@ -149,7 +140,6 @@ pub struct APIBridgeImpl {
 /// API statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct APIStats {
-
 	/// Total number of API calls
 	pub total_calls:u64,
 
@@ -169,7 +159,6 @@ pub struct APIStats {
 /// API context representing an extension's API session
 #[derive(Debug, Clone)]
 pub struct APIContext {
-
 	/// Extension ID
 	pub extension_id:String,
 
@@ -192,7 +181,6 @@ pub struct APIContext {
 /// Text selection range
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Selection {
-
 	/// Starting line number (0-based)
 	pub start_line:u32,
 
@@ -207,14 +195,12 @@ pub struct Selection {
 }
 
 impl Default for Selection {
-
 	fn default() -> Self {
 		Self { end_character:0, end_line:0, start_character:0, start_line:0 }
 	}
 }
 
 impl APIBridgeImpl {
-
 	/// Create a new API bridge
 	pub fn new() -> Self {
 		let bridge = Self {
@@ -236,7 +222,6 @@ impl APIBridgeImpl {
 	fn RegisterBuiltin(&self, name:&str, description:&str, handler:APIHandler) {
 		let _ = self.api_methods.insert(
 			name.to_string(),
-
 			APIMethodInfo {
 				call_count:0,
 				description:description.to_string(),
@@ -259,9 +244,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"env.appName",
-
 			"Product name of the host",
-
 			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.AppName()))),
 		);
 
@@ -269,9 +252,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"env.isMac",
-
 			"Whether the host OS is macOS",
-
 			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsMac()))),
 		);
 
@@ -279,9 +260,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"env.isWindows",
-
 			"Whether the host OS is Windows",
-
 			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsWindows()))),
 		);
 
@@ -289,9 +268,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"env.isLinux",
-
 			"Whether the host OS is Linux",
-
 			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsLinux()))),
 		);
 
@@ -299,13 +276,10 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"env.getEnvVar",
-
 			"Read one environment variable (arg 0: name)",
-
 			Arc::new(move |_, Args| {
 				let Some(Name) =
 					Args.first().and_then(serde_json::Value::as_str)
-
 				else {
 					return Err(anyhow::anyhow!(
 						"env.getEnvVar needs a string name"
@@ -320,9 +294,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"extensions.all",
-
 			"All registered extensions",
-
 			Arc::new(move |_, _| Ok(serde_json::json!(Ext.extensions.all()))),
 		);
 
@@ -330,12 +302,9 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"extensions.getExtension",
-
 			"One registered extension by id (arg 0: id)",
-
 			Arc::new(move |_, Args| {
 				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
-
 				else {
 					return Err(anyhow::anyhow!(
 						"extensions.getExtension needs a string id"
@@ -352,9 +321,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"workspace.workspaceFolders",
-
 			"Cached workspace folders",
-
 			Arc::new(move |_, _| {
 				Ok(serde_json::json!(Workspace.workspace.WorkspaceFolders()))
 			}),
@@ -364,13 +331,10 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"workspace.asRelativePath",
-
 			"Path relative to the first workspace folder (arg 0: path)",
-
 			Arc::new(move |_, Args| {
 				let Some(Path) =
 					Args.first().and_then(serde_json::Value::as_str)
-
 				else {
 					return Err(anyhow::anyhow!(
 						"workspace.asRelativePath needs a string path"
@@ -385,9 +349,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"workspace.getConfiguration",
-
 			"Configuration section snapshot (arg 0: optional section)",
-
 			Arc::new(move |_, Args| {
 				let Section = Args
 					.first()
@@ -405,9 +367,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"window.showInformationMessage",
-
 			"Show an information message (arg 0: message)",
-
 			Arc::new(move |_, Args| {
 				let Message = Args
 					.first()
@@ -431,9 +391,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"window.showWarningMessage",
-
 			"Show a warning message (arg 0: message)",
-
 			Arc::new(move |_, Args| {
 				let Message = Args
 					.first()
@@ -457,9 +415,7 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"window.showErrorMessage",
-
 			"Show an error message (arg 0: message)",
-
 			Arc::new(move |_, Args| {
 				let Message = Args
 					.first()
@@ -483,13 +439,10 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"window.createOutputChannel",
-
 			"Create an output channel (arg 0: name)",
-
 			Arc::new(move |_, Args| {
 				let Some(Name) =
 					Args.first().and_then(serde_json::Value::as_str)
-
 				else {
 					return Err(anyhow::anyhow!(
 						"window.createOutputChannel needs a string name"
@@ -506,12 +459,9 @@ impl APIBridgeImpl {
 
 		self.RegisterBuiltin(
 			"commands.registerCommand",
-
 			"Register a command id (arg 0: id)",
-
 			Arc::new(move |_, Args| {
 				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
-
 				else {
 					return Err(anyhow::anyhow!(
 						"commands.registerCommand needs a string id"
@@ -522,7 +472,6 @@ impl APIBridgeImpl {
 					.commands
 					.RegisterCommand(
 						Id.to_string(),
-
 						Box::new(|_| Ok(serde_json::Value::Null)),
 					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
@@ -553,24 +502,19 @@ impl APIBridgeImpl {
 				dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 					+ Send
 					+ Sync,
-
 			>,
-
 		>,
 	) -> Result<()> {
 		if self.api_methods.contains_key(name) {
 			dev_log!(
 				"extensions",
-
 				"warn: API method already registered: {}",
-
 				name
 			);
 		}
 
 		let _ = self.api_methods.insert(
 			name.to_string(),
-
 			APIMethodInfo {
 				call_count:0,
 				description:description.to_string(),
@@ -626,9 +570,7 @@ impl APIBridgeImpl {
 
 		dev_log!(
 			"extensions",
-
 			"Created API context for extension: {}",
-
 			extension_id
 		);
 
@@ -691,11 +633,8 @@ impl APIBridgeImpl {
 
 		dev_log!(
 			"extensions",
-
 			"Handling API call: {} from extension {}",
-
 			request.api_method,
-
 			request.extension_id
 		);
 
@@ -708,7 +647,6 @@ impl APIBridgeImpl {
 				data:None,
 				error:Some(format!(
 					"API method not found: {}",
-
 					request.api_method
 				)),
 				success:false,
@@ -719,9 +657,7 @@ impl APIBridgeImpl {
 		let result = self
 			.ExecuteMethod(
 				&request.extension_id,
-
 				&request.api_method,
-
 				&request.arguments,
 			)
 			.await;
@@ -742,7 +678,6 @@ impl APIBridgeImpl {
 		// Update average latency across every dispatched call
 		stats.avg_latency_us = (stats.avg_latency_us * (stats.total_calls - 1)
 			+ elapsed_us)
-
 			/ stats.total_calls;
 
 		// Update method statistics
@@ -756,11 +691,8 @@ impl APIBridgeImpl {
 
 		dev_log!(
 			"extensions",
-
 			"API call {} completed in {}µs",
-
 			request.api_method,
-
 			elapsed_us
 		);
 
@@ -803,7 +735,6 @@ impl APIBridgeImpl {
 					None => {
 						Err(anyhow::anyhow!(
 							"Method '{}' has no handler",
-
 							method_name
 						))
 					},
@@ -852,7 +783,6 @@ impl APIBridgeImpl {
 }
 
 impl Default for APIBridgeImpl {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -960,15 +890,10 @@ mod Test {
 		let result:Result<()> = bridge
 			.RegisterMethod(
 				"test.method",
-
 				"Test method",
-
 				None,
-
 				None,
-
 				false,
-
 				None,
 			)
 			.await;

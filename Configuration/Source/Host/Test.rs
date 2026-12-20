@@ -14,7 +14,6 @@ use crate::Host::{Activation::Result::ActivationResult, Config::HostConfig};
 
 #[test]
 fn test_host_config_default() {
-
 	let config = HostConfig::default();
 
 	assert_eq!(config.max_extensions, 100);
@@ -24,7 +23,6 @@ fn test_host_config_default() {
 
 #[test]
 fn test_host_config_builder() {
-
 	let config =
 		HostConfig::default().WithMaxExtensions(50).WithLazyActivation(false);
 
@@ -35,7 +33,6 @@ fn test_host_config_builder() {
 
 #[test]
 fn test_activation_result() {
-
 	let result = ActivationResult {
 		contributes:vec!["command.test".to_string()],
 

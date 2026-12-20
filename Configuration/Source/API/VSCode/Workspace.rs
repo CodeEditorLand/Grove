@@ -29,13 +29,11 @@ use std::sync::{Arc, RwLock};
 use serde::{Deserialize, Serialize};
 
 use crate::{Transport::Strategy::Transport, dev_log};
-
 use super::WorkspaceConfiguration::WorkspaceConfiguration;
 
 /// Workspace namespace
 #[derive(Debug, Clone)]
 pub struct Workspace {
-
 	/// Optional transport to Mountain for configuration calls.
 	transport:Option<Arc<Transport>>,
 
@@ -44,7 +42,6 @@ pub struct Workspace {
 }
 
 impl Workspace {
-
 	/// Create a new Workspace instance
 	pub fn new() -> Self {
 		Self { folders:Arc::new(RwLock::new(Vec::new())), transport:None }
@@ -91,7 +88,6 @@ impl Workspace {
 		match t.send(&bytes).await {
 			Ok(response) => {
 				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
-
 				{
 					Ok(Folders) => {
 						self.Prime(Folders.clone());
@@ -102,9 +98,7 @@ impl Workspace {
 					Err(e) => {
 						dev_log!(
 							"workspace",
-
 							"[WorkspaceFoldersAsync] parse error: {}",
-
 							e
 						);
 
@@ -161,7 +155,6 @@ impl Workspace {
 /// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceFolder {
-
 	/// The uri of the workspace folder
 	pub uri:String,
 

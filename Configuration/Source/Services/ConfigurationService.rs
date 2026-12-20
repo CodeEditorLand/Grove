@@ -43,11 +43,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -59,7 +56,6 @@ use crate::{
 /// Configuration scope
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ConfigurationScope {
-
 	/// Global configuration
 	Global,
 
@@ -73,7 +69,6 @@ pub enum ConfigurationScope {
 /// Configuration value
 #[derive(Debug, Clone)]
 pub struct ConfigurationValue {
-
 	/// Value
 	pub value:Value,
 
@@ -86,7 +81,6 @@ pub struct ConfigurationValue {
 
 /// Configuration service
 pub struct ConfigurationServiceImpl {
-
 	/// Service name
 	name:String,
 
@@ -102,7 +96,6 @@ pub struct ConfigurationServiceImpl {
 	/// Watchers
 	watchers: Arc<
 		std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
-
 	>,
 
 	/// Optional Mountain transport for `GetAsync`/`SetAsync`
@@ -115,7 +108,6 @@ type ConfigurationWatcherCallback =
 	Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>;
 
 impl ConfigurationServiceImpl {
-
 	/// Create a new configuration service
 	pub fn new(config_path:Option<PathBuf>) -> Self {
 		let mut config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
@@ -246,11 +238,8 @@ impl ConfigurationServiceImpl {
 	) -> Result<()> {
 		dev_log!(
 			"config",
-
 			"Setting configuration value: {} = {:?}",
-
 			key,
-
 			value
 		);
 
@@ -368,7 +357,6 @@ impl ConfigurationServiceImpl {
 					for (key, val) in object {
 						let _ = Config.insert(
 							key,
-
 							ConfigurationValue {
 								modified_at:now,
 								scope,
@@ -422,7 +410,6 @@ impl ConfigurationServiceImpl {
 
 	/// Register a configuration watcher
 	pub async fn RegisterWatcher<F>(&self, key:String, callback:F)
-
 	where
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
@@ -436,9 +423,7 @@ impl ConfigurationServiceImpl {
 
 		dev_log!(
 			"config",
-
 			"Registered configuration watcher for: {}",
-
 			key_clone
 		);
 	}
@@ -469,7 +454,6 @@ impl ConfigurationServiceImpl {
 						Err(e) => {
 							dev_log!(
 								"config",
-
 								"warn: configuration watcher callback failed: \
 								 {}",
 								e
@@ -495,7 +479,6 @@ impl ConfigurationServiceImpl {
 }
 
 impl Service for ConfigurationServiceImpl {
-
 	fn name(&self) -> &str { &self.name }
 
 	async fn start(&self) -> Result<()> {
@@ -535,9 +518,7 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"test.key".to_string(),
-
 				serde_json::json!("test-value"),
-
 				ConfigurationScope::Global,
 			)
 			.await;
@@ -568,9 +549,7 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"key1".to_string(),
-
 				serde_json::json!("value1"),
-
 				ConfigurationScope::Global,
 			)
 			.await;
@@ -578,9 +557,7 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"key2".to_string(),
-
 				serde_json::json!("value2"),
-
 				ConfigurationScope::Workspace,
 			)
 			.await;
@@ -592,7 +569,6 @@ mod Test {
 
 		assert_eq!(
 			global_values.get("key1"),
-
 			Some(&serde_json::json!("value1"))
 		);
 	}
