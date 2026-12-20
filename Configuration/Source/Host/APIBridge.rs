@@ -2,8 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `APIBridgeImpl::new() -> Self`: builds an empty bridge, runs
-//!   `RegisterBuiltinMethods` and returns it.
+//! - `new() -> Self`: builds an empty bridge, runs `RegisterBuiltinMethods`
+//!   and returns it. The built-in methods are backed by one `VSCodeAPI`
+//!   facade: `env.appName`, `env.isMac`, `env.isWindows`, `env.isLinux`,
+//!   `env.getEnvVar`, `extensions.all`, `extensions.getExtension`,
+//!   `workspace.workspaceFolders`, `window.showInformationMessage`,
+//!   `window.showWarningMessage`, `window.showErrorMessage`,
+//!   `window.createOutputChannel` and `commands.registerCommand`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
 //!   <Handler>) -> Result<()>`: inserts or replaces the method, logging a
 //!   warning when the name exists.
@@ -21,10 +26,10 @@
 //!
 //! ## Limits
 //!
-//! - `RegisterBuiltinMethods` only logs; no VS Code API method is registered.
-//! - `Call` increments `successful_calls` even when the handler returns `Err`;
-//!   `failed_calls` is never incremented.
-//! - `UpdateContext` does not refresh `active_contexts`.
+//! - Built-in handlers are synchronous: the async window notifications spawn
+//!   their namespace call and return `"OK"` immediately.
+//! - `workspace.getConfiguration` is not registered here; the configuration
+//!   surface is reached through `WorkspaceConfiguration` directly.
 
 use std::sync::Arc;
 
@@ -33,7 +38,12 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
-use crate::dev_log;
+use crate::{API::VSCode::VSCodeAPI::VSCodeAPI, dev_log};
+
+/// Handler registered for one API method: `(extension_id, args) -> value`.
+pub type APIHandler = Arc<
+	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value> + Send + Sync,
+>;
 
 /// API call request from an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -106,13 +116,7 @@ pub struct APIMethodInfo {
 	total_time_us:u64,
 
 	/// Registered handler function
-	handler: Option<
-		Arc<
-			dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
-				+ Send
-				+ Sync,
-		>,
-	>,
+	handler:Option<APIHandler>,
 }
 
 /// VS Code API bridge for Grove
@@ -125,6 +129,9 @@ pub struct APIBridgeImpl {
 
 	/// Active API contexts
 	contexts:Arc<BBTreeMap<String, APIContext>>,
+
+	/// VS Code API facade the built-in methods call into
+	api:Arc<VSCodeAPI>,
 }
 
 /// API statistics
@@ -194,6 +201,8 @@ impl APIBridgeImpl {
 	/// Create a new API bridge
 	pub fn new() -> Self {
 		let bridge = Self {
+			api:Arc::new(VSCodeAPI::new()),
+
 			api_methods:Arc::new(BBTreeMap::new()),
 
 			contexts:Arc::new(BBTreeMap::new()),
@@ -206,15 +215,146 @@ impl APIBridgeImpl {
 		bridge
 	}
 
-	/// Register built-in VS Code API methods
-	fn RegisterBuiltinMethods(&self) {
-		// This would register all the VS Code API methods
-		// For now, we just demonstrate a few examples
+	/// Insert one built-in method with a synchronous handler.
+	fn RegisterBuiltin(&self, name:&str, description:&str, handler:APIHandler) {
+		let _ = self.api_methods.insert(
+			name.to_string(),
+			APIMethodInfo {
+				call_count:0,
+				description:description.to_string(),
+				handler:Some(handler),
+				is_async:false,
+				name:name.to_string(),
+				parameters:None,
+				returns:None,
+				total_time_us:0,
+			},
+		);
+	}
 
-		// Example: commands.registerCommand
-		// Example: window.showInformationMessage
-		// Example: workspace.getConfiguration
-		// etc.
+	/// Register built-in VS Code API methods backed by the `VSCodeAPI`
+	/// facade.
+	fn RegisterBuiltinMethods(&self) {
+		let API = Arc::clone(&self.api);
+
+		let Env = Arc::clone(&API);
+		self.RegisterBuiltin("env.appName", "Product name of the host", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.AppName()))));
+
+		let Env = Arc::clone(&API);
+		self.RegisterBuiltin("env.isMac", "Whether the host OS is macOS", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsMac()))));
+
+		let Env = Arc::clone(&API);
+		self.RegisterBuiltin("env.isWindows", "Whether the host OS is Windows", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsWindows()))));
+
+		let Env = Arc::clone(&API);
+		self.RegisterBuiltin("env.isLinux", "Whether the host OS is Linux", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsLinux()))));
+
+		let Env = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"env.getEnvVar",
+			"Read one environment variable (arg 0: name)",
+			Arc::new(move |_, Args| {
+				let Some(Name) = Args.first().and_then(serde_json::Value::as_str) else {
+					return Err(anyhow::anyhow!("env.getEnvVar needs a string name"));
+				};
+
+				Ok(serde_json::json!(Env.env.GetEnvVar(Name.to_string())))
+			}),
+		);
+
+		let Ext = Arc::clone(&API);
+		self.RegisterBuiltin("extensions.all", "All registered extensions", Arc::new(move |_, _| Ok(serde_json::json!(Ext.extensions.all()))));
+
+		let Ext = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"extensions.getExtension",
+			"One registered extension by id (arg 0: id)",
+			Arc::new(move |_, Args| {
+				let Some(Id) = Args.first().and_then(serde_json::Value::as_str) else {
+					return Err(anyhow::anyhow!("extensions.getExtension needs a string id"));
+				};
+
+				Ok(serde_json::json!(Ext.extensions.GetExtension(Id.to_string())))
+			}),
+		);
+
+		let Workspace = Arc::clone(&API);
+		self.RegisterBuiltin("workspace.workspaceFolders", "Cached workspace folders", Arc::new(move |_, _| Ok(serde_json::json!(Workspace.workspace.WorkspaceFolders()))));
+
+		let Window = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"window.showInformationMessage",
+			"Show an information message (arg 0: message)",
+			Arc::new(move |_, Args| {
+				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Window = Arc::clone(&Window.window);
+				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
+					Handle.spawn(async move { let _ = Window.ShowInformationMessage(Message).await; });
+				}
+				Ok(serde_json::json!("OK"))
+			}),
+		);
+
+		let Window = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"window.showWarningMessage",
+			"Show a warning message (arg 0: message)",
+			Arc::new(move |_, Args| {
+				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Window = Arc::clone(&Window.window);
+				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
+					Handle.spawn(async move { let _ = Window.ShowWarningMessage(Message).await; });
+				}
+				Ok(serde_json::json!("OK"))
+			}),
+		);
+
+		let Window = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"window.showErrorMessage",
+			"Show an error message (arg 0: message)",
+			Arc::new(move |_, Args| {
+				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Window = Arc::clone(&Window.window);
+				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
+					Handle.spawn(async move { let _ = Window.ShowErrorMessage(Message).await; });
+				}
+				Ok(serde_json::json!("OK"))
+			}),
+		);
+
+		let Window = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"window.createOutputChannel",
+			"Create an output channel (arg 0: name)",
+			Arc::new(move |_, Args| {
+				let Some(Name) = Args.first().and_then(serde_json::Value::as_str) else {
+					return Err(anyhow::anyhow!("window.createOutputChannel needs a string name"));
+				};
+
+				let _ = Window.window.CreateOutputChannel(Name.to_string());
+
+				Ok(serde_json::json!({ "name": Name }))
+			}),
+		);
+
+		let Commands = Arc::clone(&API);
+		self.RegisterBuiltin(
+			"commands.registerCommand",
+			"Register a command id (arg 0: id)",
+			Arc::new(move |_, Args| {
+				let Some(Id) = Args.first().and_then(serde_json::Value::as_str) else {
+					return Err(anyhow::anyhow!("commands.registerCommand needs a string id"));
+				};
+
+				Commands
+					.commands
+					.RegisterCommand(Id.to_string(), Box::new(|_| Ok(serde_json::Value::Null)))
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!({ "id": Id }))
+			}),
+		);
 
 		dev_log!("extensions", "Registered built-in VS Code API methods");
 	}
@@ -322,6 +462,19 @@ impl APIBridgeImpl {
 	pub async fn UpdateContext(&self, context:APIContext) -> Result<()> {
 		let _ = self.contexts.insert(context.context_id.clone(), context);
 
+		// Refresh the active context count after the upsert
+		let mut Active = 0usize;
+
+		let _ = self.contexts.scan::<String, ()>(.., |_, _| {
+			Active += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		let mut stats = self.stats.write().await;
+
+		stats.active_contexts = Active;
+
 		Ok(())
 	}
 
@@ -392,15 +545,15 @@ impl APIBridgeImpl {
 
 		stats.total_calls += 1;
 
-		if exists {
+		if result.is_ok() {
 			stats.successful_calls += 1;
-
-			// Update average latency
-			stats.avg_latency_us = (stats.avg_latency_us
-				* (stats.successful_calls - 1)
-				+ elapsed_us)
-				/ stats.successful_calls;
+		} else {
+			stats.failed_calls += 1;
 		}
+
+		// Update average latency across every dispatched call
+		stats.avg_latency_us =
+			(stats.avg_latency_us * (stats.total_calls - 1) + elapsed_us) / stats.total_calls;
 
 		// Update method statistics
 		{

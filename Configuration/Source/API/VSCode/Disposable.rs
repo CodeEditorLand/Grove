@@ -4,27 +4,30 @@
 //!
 //! - `Disposable::new() -> Self` and `Default`: build a handle with no
 //!   callback.
-//! - `WithCallback(<Callback>) -> Self`: stores a boxed `FnOnce` callback.
-//! - `dispose(self)`: consumes the handle and runs the stored callback at most
-//!   once.
-//! - `Clone`: produces a no-op copy without the callback; the original keeps
-//!   it.
-//! - `MUST NOT` run the callback more than once: `dispose` takes `self` and
-//!   `callback.take()`.
+//! - `WithCallback(<Callback>) -> Self`: stores a boxed `FnOnce` callback in a
+//!   shared slot.
+//! - `dispose(self)`: runs the stored callback at most once across every
+//!   clone: the slot is taken under a mutex before the callback runs.
+//! - `Clone`: shares the callback with the original, so disposing any clone
+//!   disposes the registration once.
+//! - `MUST NOT` run the callback more than once: `dispose` takes the callback
+//!   out of the shared slot (`Option::take`) before invoking it.
 //!
 //! ## Limits
 //!
 //! - Does not run the callback on drop; a handle dropped without `dispose`
 //!   leaves its registration in place.
-//! - A clone cannot dispose the original's registration.
+
+use std::sync::{Arc, Mutex};
 
 /// Disposable resource handle.
 ///
 /// Returned by all `register_*_provider` methods. Calling `dispose()` removes
 /// the provider registration from the `LanguageNamespace` store.
 pub struct Disposable {
-	/// The callback invoked on `dispose`; `None` for a no-op handle.
-	callback:Option<Box<dyn FnOnce() + Send + Sync>>,
+	/// The callback invoked on `dispose`, shared with every clone; `None` for
+	/// a no-op handle.
+	callback:Option<Arc<Mutex<Option<Box<dyn FnOnce() + Send + Sync>>>>>,
 }
 
 impl std::fmt::Debug for Disposable {
@@ -36,9 +39,9 @@ impl std::fmt::Debug for Disposable {
 }
 
 impl Clone for Disposable {
-	/// Cloning a Disposable produces a no-op copy.
-	/// The original disposable retains the callback.
-	fn clone(&self) -> Self { Self { callback:None } }
+	/// Cloning shares the callback, so disposing any clone disposes the
+	/// registration once.
+	fn clone(&self) -> Self { Self { callback:self.callback.clone() } }
 }
 
 impl Disposable {
@@ -47,17 +50,22 @@ impl Disposable {
 
 	/// Create a disposable with a callback invoked on `dispose()`.
 	pub fn WithCallback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self {
-		Self { callback:Some(callback) }
+		Self {
+			callback:Some(Arc::new(Mutex::new(Some(callback)))),
+		}
 	}
 
-	/// Dispose the resource, invoking the registered callback if present.
-	pub fn dispose(mut self) {
-		match self.callback.take() {
-			Some(Callback) => {
-				Callback();
-			},
+	/// Dispose the resource, invoking the registered callback at most once
+	/// across every clone.
+	pub fn dispose(self) {
+		let Some(Shared) = self.callback else {
+			return;
+		};
 
-			None => {},
+		let Callback = Shared.lock().ok().and_then(|mut Slot| Slot.take());
+
+		if let Some(Callback) = Callback {
+			Callback();
 		}
 	}
 }

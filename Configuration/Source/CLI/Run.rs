@@ -10,12 +10,9 @@
 //!   transports (`grpc`, `ipc`, `wasm`) instead of falling back to the default.
 //! - Refuses a validation or build result that reports failure (mechanism:
 //!   `anyhow::Result`).
-//! - `MUST NOT` apply `--Verbose` or `--LogFormat`: `InitLogging` is a stub
-//!   that always returns `Ok(())`.
-//!
-//! ## Limits
-//!
-//! - `InitLogging` is a stub; verbosity and log format are not applied.
+//! - `MUST` apply `--Verbose` and `--LogFormat`: `InitLogging` installs a
+//!   tracing subscriber with max level `WARN`/`INFO`/`DEBUG`/`TRACE` for
+//!   verbose 0/1/2/3+ and JSON output when the format is `json`.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
@@ -40,14 +37,44 @@ use crate::{
 	},
 };
 
-/// Returns `Ok(())` without configuring logging; the arguments are kept as the
-/// logging seam for the binary.
+/// Install the tracing subscriber: `verbose` 0/1/2/3+ selects max level
+/// `WARN`/`INFO`/`DEBUG`/`TRACE`; `format == "json"` emits JSON lines.
 ///
 /// ## Parameters
 ///
-/// * `_verbose` - Verbosity level (0-3).
-/// * `_format` - Log format (`"plain"` or `"json"`).
-fn InitLogging(_verbose:u8, _format:&str) -> anyhow::Result<()> { Ok(()) }
+/// * `verbose` - Verbosity level (0-3).
+/// * `format` - Log format (`"plain"` or `"json"`).
+fn InitLogging(verbose:u8, format:&str) -> anyhow::Result<()> {
+	use tracing_subscriber::filter::LevelFilter;
+
+	let Level = match verbose {
+		0 => LevelFilter::WARN,
+
+		1 => LevelFilter::INFO,
+
+		2 => LevelFilter::DEBUG,
+
+		_ => LevelFilter::TRACE,
+	};
+
+	let Builder = tracing_subscriber::fmt()
+		.with_max_level(Level)
+		.with_target(true)
+		.with_ansi(format != "json");
+
+	if format == "json" {
+		Builder
+			.json()
+			.try_init()
+			.map_err(|e| anyhow::anyhow!("logging init: {}", e))?;
+	} else {
+		Builder
+			.try_init()
+			.map_err(|e| anyhow::anyhow!("logging init: {}", e))?;
+	}
+
+	Ok(())
+}
 
 /// Runs Grove in standalone mode.
 ///

@@ -5,7 +5,8 @@
 //! - `new(<Name>) -> Self` / `NewWithTransport(<Name>, <Transport>) -> Self`:
 //!   build a named channel, optionally wired to a transport.
 //! - `AppendLine(<Line>)` and `append(<Value>)`: write the prefixed line to the
-//!   local dev log (`output` tag).
+//!   local dev log (`output` tag) and forward `output:append` with the channel
+//!   name and line over the transport when one is wired.
 //! - `show()`, `hide()` and `dispose()`: send `output:show`, `output:hide` and
 //!   `output:dispose` with the channel name over the transport when one is
 //!   wired; otherwise they are no-ops.
@@ -14,8 +15,6 @@
 //!
 //! ## Limits
 //!
-//! - Does not send appended lines to Mountain; `AppendLine` and `append` only
-//!   log locally.
 //! - Does not track channel state or delivery; serialization failures are
 //!   discarded.
 
@@ -25,14 +24,14 @@ use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
 
-/// A named output channel that logs locally and forwards show/hide/dispose to
-/// Mountain.
+/// A named output channel that logs locally and forwards append/show/hide/
+/// dispose to Mountain.
 #[derive(Debug, Clone)]
 pub struct OutputChannel {
 	/// The name of the output channel
 	name:String,
 
-	/// Transport for forwarding show/hide/dispose notifications to Mountain
+	/// Transport for forwarding notifications to Mountain
 	transport:Option<Arc<Transport>>,
 }
 
@@ -49,82 +48,59 @@ impl OutputChannel {
 		Self { name, transport:Some(transport) }
 	}
 
-	/// Append a line to the channel (local dev log only).
-	pub fn AppendLine(&self, line:&str) {
-		dev_log!("output", "[{}] {}", self.name, line);
+	/// Send one `SendNoResponse` JSON notification for this channel when a
+	/// transport is wired; serialization failures are discarded.
+	fn Notify(&self, method:&str, parameters:serde_json::Value) {
+		let Some(t) = &self.transport else {
+			return;
+		};
+
+		let msg = serde_json::json!({ "method": method, "parameters": parameters });
+
+		let Ok(bytes) = serde_json::to_vec(&msg) else {
+			return;
+		};
+
+		let t = Arc::clone(t);
+
+		tokio::spawn(async move {
+			let _ = t.SendNoResponse(&bytes).await;
+		});
 	}
 
-	/// Append a string to the channel (local dev log only).
+	/// Append a line to the channel: logs locally and forwards `output:append`.
+	pub fn AppendLine(&self, line:&str) {
+		dev_log!("output", "[{}] {}", self.name, line);
+
+		self.Notify(
+			"output:append",
+			serde_json::json!({ "channel": self.name, "line": line }),
+		);
+	}
+
+	/// Append a string to the channel: logs locally and forwards
+	/// `output:append`.
 	pub fn append(&self, value:&str) {
 		dev_log!("output", "[{}] {}", self.name, value);
+
+		self.Notify(
+			"output:append",
+			serde_json::json!({ "channel": self.name, "line": value }),
+		);
 	}
 
 	/// Show the output channel
 	pub fn show(&self) {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"output:show","parameters":{"channel":self.name}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify("output:show", serde_json::json!({ "channel": self.name }));
 	}
 
 	/// Hide the output channel
 	pub fn hide(&self) {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"output:hide","parameters":{"channel":self.name}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify("output:hide", serde_json::json!({ "channel": self.name }));
 	}
 
 	/// Dispose the output channel
 	pub fn dispose(&self) {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"output:dispose","parameters":{"channel":self.name}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify("output:dispose", serde_json::json!({ "channel": self.name }));
 	}
 }

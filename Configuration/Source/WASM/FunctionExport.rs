@@ -245,6 +245,12 @@ impl FunctionExportImpl {
 	pub async fn ExportToLinker<T>(&self, linker:&mut Linker<T>) -> Result<()>
 	where
 		T: Send + 'static, {
+		if !self.config.auto_export {
+			dev_log!("wasm", "auto_export is off; no host functions exported");
+
+			return Ok(());
+		}
+
 		let mut Count = 0usize;
 
 		let _ = self.registry.functions.scan::<String, ()>(.., |_, _| {
@@ -296,6 +302,29 @@ impl FunctionExportImpl {
 		let func_name_for_debug = func_name.clone();
 
 		let func_name_inner = func_name.clone();
+
+		// The exported wrapper is `i32 -> i32`: refuse a signature that does
+		// not match instead of exporting a wrong ABI.
+		let WasmparserSignature =
+			Self::WasmtimeSignatureFromSignature(&func.signature)?;
+
+		if WasmparserSignature.params() != [wasmparser::ValType::I32]
+			|| WasmparserSignature.results() != [wasmparser::ValType::I32]
+		{
+			return Err(anyhow::anyhow!(
+				"host function '{}' has signature {:?} -> {:?}; the i32->i32 \
+				 export supports only (i32) -> i32",
+				name,
+				WasmparserSignature.params(),
+				WasmparserSignature.results()
+			));
+		}
+
+		let Stats = Arc::clone(&self.registry.functions);
+
+		let StatsKey = name.to_string();
+
+		let StatsEnabled = self.config.enable_stats;
 
 		// Unused `Val`-based wrapper; the `i32 -> i32` wrapper registered with
 		// `func_wrap` below is the live path.
@@ -442,7 +471,7 @@ impl FunctionExportImpl {
 
 				      input_param:i32|
 				      -> i32 {
-					// Time the call for the completion log
+					// Time the call for the completion log and stats
 					let start = std::time::Instant::now();
 
 					// Convert input parameter to bytes for callback
@@ -457,6 +486,14 @@ impl FunctionExportImpl {
 								 {}",
 								func_name_for_logging,
 								e
+							);
+
+							Self::RecordStats(
+								&Stats,
+								&StatsKey,
+								StatsEnabled,
+								start.elapsed().as_micros() as u64,
+								true,
 							);
 
 							return -1i32;
@@ -533,6 +570,14 @@ impl FunctionExportImpl {
 							// Log successful call
 							let duration = start.elapsed();
 
+							Self::RecordStats(
+								&Stats,
+								&StatsKey,
+								StatsEnabled,
+								duration.as_micros() as u64,
+								false,
+							);
+
 							dev_log!(
 								"wasm",
 								"[FunctionExport] Host function '{}' executed \
@@ -551,6 +596,14 @@ impl FunctionExportImpl {
 								 error: {}",
 								func_name_for_logging,
 								e
+							);
+
+							Self::RecordStats(
+								&Stats,
+								&StatsKey,
+								StatsEnabled,
+								start.elapsed().as_micros() as u64,
+								true,
 							);
 
 							// Return -1 to indicate error to WASM caller
@@ -580,15 +633,78 @@ impl FunctionExportImpl {
 		Ok(())
 	}
 
-	/// Convert our signature to WASMtime signature type
+	/// Convert our signature to the wasmparser `FuncType` Wasmtime uses.
 	fn WasmtimeSignatureFromSignature(
-		&self,
-
-		_sig:&FunctionSignature,
+		sig:&FunctionSignature,
 	) -> Result<wasmparser::FuncType> {
-		// Placeholder: always returns an empty `FuncType`; no mapping from
-		// `ParamType` and `ReturnType` exists yet.
-		Ok(wasmparser::FuncType::new([], []))
+		let Params:Vec<wasmparser::ValType> = sig
+			.param_types
+			.iter()
+			.map(|Each| {
+				match Each {
+					ParamType::I32 | ParamType::Ptr | ParamType::Length => {
+						wasmparser::ValType::I32
+					},
+
+					ParamType::I64 => wasmparser::ValType::I64,
+
+					ParamType::F32 => wasmparser::ValType::F32,
+
+					ParamType::F64 => wasmparser::ValType::F64,
+				}
+			})
+			.collect();
+
+		let Results:Vec<wasmparser::ValType> = match &sig.return_type {
+			Some(ReturnType::I32) => vec![wasmparser::ValType::I32],
+
+			Some(ReturnType::I64) => vec![wasmparser::ValType::I64],
+
+			Some(ReturnType::F32) => vec![wasmparser::ValType::F32],
+
+			Some(ReturnType::F64) => vec![wasmparser::ValType::F64],
+
+			Some(ReturnType::Void) | None => Vec::new(),
+		};
+
+		Ok(wasmparser::FuncType::new(Params, Results))
+	}
+
+	/// Record one call in a function's `FunctionStats` when stats are on.
+	fn RecordStats(
+		Stats:&Arc<BBTreeMap<String, RegisteredHostFunction>>,
+
+		Key:&str,
+
+		Enabled:bool,
+
+		Micros:u64,
+
+		Failed:bool,
+	) {
+		if !Enabled {
+			return;
+		}
+
+		let Now = std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|d| d.as_secs())
+			.unwrap_or(0);
+
+		let _ = Stats.update(Key, |_, Entry| {
+			Entry.stats.call_count += 1;
+
+			Entry.stats.total_execution_ns = Entry
+				.stats
+				.total_execution_ns
+				.saturating_add(Micros.saturating_mul(1_000));
+
+			Entry.stats.last_call_at = Some(Now);
+
+			if Failed {
+				Entry.stats.error_count += 1;
+			}
+		});
 	}
 
 	/// Get all registered function names
