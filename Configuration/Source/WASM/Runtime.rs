@@ -32,10 +32,12 @@
 //!
 //! - `async_support` only toggles `allow_shadowing`; the linker always uses the
 //!   synchronous WASI imports.
-//! - `ValidateModule` discards the validation error and returns `Ok(false)`.
-//! - `shutdown` does not drop the engine, clear the memory manager or wait for
-//!   the ticker task; it only signals the ticker and empties the instance
-//!   registry.
+//! - `ValidateModule` logs the validation error and returns `Ok(false)`; the
+//!   error is not propagated.
+//! - `shutdown` signals the ticker, releases each registered instance's
+//!   memory-manager allocations (`DeallocateAllForInstance`) and empties the
+//!   instance registry; it cannot drop the shared `Engine` (held by clones) and
+//!   does not await in-flight guest calls.
 //! - `EpochTickMilliseconds` bounds epoch granularity to 100 ms.
 
 use std::{
@@ -715,6 +717,26 @@ impl WASMRuntime {
 			);
 		}
 
+		// Release the memory manager's bookkeeping for every live instance.
+		let InstanceIds = self.instances.read().await.clone();
+
+		{
+			let mut MemoryManager = self.memory_manager.write().await;
+
+			for Id in &InstanceIds {
+				let Freed = MemoryManager.DeallocateAllForInstance(Id);
+
+				if Freed > 0 {
+					dev_log!(
+						"wasm",
+						"Released {} allocation(s) for instance {}",
+						Freed,
+						Id
+					);
+				}
+			}
+		}
+
 		// Clear instances
 		self.instances.write().await.clear();
 
@@ -981,6 +1003,37 @@ mod Test {
 
 		// Result intentionally unchecked; the test only exercises the call.
 		let result = runtime.ValidateModule(&empty_wasm);
+	}
+
+	/// Asserts `shutdown` releases each registered instance's memory-manager
+	/// allocations and empties the instance registry.
+	#[tokio::test]
+	async fn test_shutdown_releases_instance_allocations() {
+		let Runtime = WASMRuntime::new(WASMConfig::default()).await.unwrap();
+
+		Runtime.RegisterInstance("instance-1".to_string()).await.unwrap();
+
+		{
+			let Shared = Runtime.MemoryManager();
+
+			let mut Manager = Shared.write().await;
+
+			Manager
+				.AllocateMemory("instance-1", "linear", 1024)
+				.expect("allocation");
+		}
+
+		let Usage = Runtime.MemoryManager().read().await.CurrentUsageBytes();
+
+		assert!(Usage > 0);
+
+		Runtime.shutdown().await.unwrap();
+
+		let After = Runtime.MemoryManager().read().await.CurrentUsageBytes();
+
+		assert_eq!(After, 0);
+
+		assert_eq!(Runtime.InstanceCount().await, 0);
 	}
 }
 

@@ -23,9 +23,10 @@
 //! - `ModuleLoadOptions` is not a parameter anywhere: `CompileBytes` reads only
 //!   the default's `validate` flag, so `lazy_compilation`, `enable_cache`,
 //!   `cache_dir`, `custom_linker` and `optimized` have no effect.
-//! - `ExtractModuleInfo` does not parse the name section, so `WASMModule::name`
-//!   is always `None`; `ComputeHash` uses `DefaultHasher`, not a cryptographic
-//!   hash.
+//! - `ExtractModuleInfo` reads the module name through `wasmtime::Module::name()`
+//!   (the name section); a module without a name section yields `None` and
+//!   `GenerateModuleID(None)`. `ComputeHash` uses `DefaultHasher`, not a
+//!   cryptographic hash.
 //! - The `linkers` and `config` fields are stored but never read again after
 //!   `new`.
 //! - `LoadFromURL` performs no validation before fetching.
@@ -535,7 +536,7 @@ impl ModuleLoaderImpl {
 
 			imports,
 
-			name:None,
+			name:module.name().map(str::to_string),
 		}
 	}
 
@@ -558,8 +559,8 @@ impl ModuleLoaderImpl {
 
 /// Name, exports and imports extracted from a compiled module.
 struct ModuleInfo {
-	/// Module name from the name section; always `None` because it is not
-	/// parsed.
+	/// Module name from the name section (`wasmtime::Module::name()`), `None`
+	/// when the module carries no name section.
 	name:Option<String>,
 
 	/// Export names grouped by kind.

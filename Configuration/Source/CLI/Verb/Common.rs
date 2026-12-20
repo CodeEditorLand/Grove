@@ -10,7 +10,8 @@
 //! ## Limits
 //!
 //! - Carries no behaviour; `CLI::Run::Fn` passes the values to `InitLogging`,
-//!   which is a stub and applies neither.
+//!   which applies `Verbose` as the log level filter and `LogFormat` as plain
+//!   or JSON output.
 //!
 //! Because: the logging flags were global before the parser tree existed; each
 //! verb flattens this struct so the root keeps no flag table.

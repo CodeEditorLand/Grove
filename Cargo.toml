@@ -103,3 +103,7 @@ all = ["grpc", "wasm", "telemetry"]
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

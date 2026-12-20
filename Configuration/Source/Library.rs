@@ -46,6 +46,9 @@ pub mod Template;
 
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 pub mod Binary;
 
 /// The parser tree and the dispatch.

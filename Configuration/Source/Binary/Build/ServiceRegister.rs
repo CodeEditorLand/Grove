@@ -11,7 +11,7 @@
 //!   `grove:heartbeat` requests.
 //! - `QueryService(<Id>) -> Result<ServiceRegistration>`: sends
 //!   `grove:getServiceInfo` and deserializes the response; an empty response
-//!   yields a placeholder registration.
+//!   is refused with an error naming the service id.
 //! - `ListServices() -> Result<Vec<ServiceRegistration>>`: sends
 //!   `grove:getAllServices`; an empty response yields an empty list.
 //! - `UpdateRegistration(<Id>, <Registration>) ->
@@ -29,7 +29,7 @@
 //! - Does not retry or stop the heartbeat loop; a failed heartbeat is only
 //!   logged.
 //! - The `grove:*` requests need a Mountain handler; an empty reply is refused
-//!   by `RegisterWithMountain` and `UpdateRegistration`.
+//!   by `RegisterWithMountain`, `UpdateRegistration` and `QueryService`.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -284,14 +284,11 @@ impl ServiceRegister {
 			.context("query_service: SendRequest")?;
 
 		if response_bytes.is_empty() {
-			return Ok(ServiceRegistration {
-				capabilities:Vec::new(),
-				endpoint:String::new(),
-				metadata:serde_json::Value::Null,
-				name:service_id.to_string(),
-				service_type:ServiceType::ExtensionHost,
-				version:"unknown".to_string(),
-			});
+			return Err(anyhow::anyhow!(
+				"grove:getServiceInfo returned an empty reply for service \
+				 '{}'",
+				service_id
+			));
 		}
 
 		serde_json::from_slice::<ServiceRegistration>(&response_bytes)

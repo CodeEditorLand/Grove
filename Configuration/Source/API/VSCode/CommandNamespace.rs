@@ -4,56 +4,95 @@
 //!
 //! - `CommandNamespace::new() -> Self`: builds a namespace with no transport;
 //!   `NewWithTransport(<Transport>) -> Self` wires one.
-//! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: returns a
-//!   `Command` handle for the id and discards the callback.
-//! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: sends
-//!   `commands:execute` to Mountain and deserializes the response as `T`.
-//! - `MUST` fail `ExecuteCommand` when no transport is wired, without
-//!   pretending the command reached the editor.
+//! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: stores the
+//!   callback in the namespace's shared local registry under the id and
+//!   returns a `Command` handle.
+//! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: runs a locally
+//!   registered callback first and deserializes its JSON result as `T`;
+//!   otherwise sends `commands:execute` to Mountain and deserializes the
+//!   response as `T`.
+//! - `MUST` fail `ExecuteCommand` when no transport is wired and no local
+//!   callback is registered, without pretending the command reached the
+//!   editor.
 //! - Refuses a missing transport, a serialisation or transport failure, or an
 //!   undeserializable response when the call returns an error (mechanism:
 //!   `Result`).
 //!
 //! ## Limits
 //!
-//! - `RegisterCommand` keeps no callback and registers nothing in Mountain;
-//!   only `ExecuteCommand` crosses the transport.
+//! - `RegisterCommand` registers only in the local registry shared by clones
+//!   of this namespace; it does not forward the registration to Mountain.
+//! - When a command is registered both locally and in Mountain, the local
+//!   callback wins and Mountain is not called.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::{Arc, RwLock};
 
 use serde_json;
 
 use crate::Transport::Strategy::Transport;
 
 /// Commands namespace
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct CommandNamespace {
 	/// Optional transport to Mountain for command forwarding.
 	transport:Option<Arc<Transport>>,
+
+	/// Locally registered command callbacks shared by clones.
+	commands:Arc<RwLock<HashMap<String, Arc<CommandCallback>>>>,
+}
+
+impl fmt::Debug for CommandNamespace {
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		f.debug_struct("CommandNamespace")
+			.field("transport", &self.transport)
+			.field(
+				"commands",
+				&self.commands.read().map(|Commands| Commands.len()).unwrap_or(0),
+			)
+			.finish()
+	}
 }
 
 impl CommandNamespace {
 	/// Create a new CommandNamespace instance
-	pub fn new() -> Self { Self { transport:None } }
+	pub fn new() -> Self {
+		Self {
+			commands:Arc::new(RwLock::new(HashMap::new())),
+			transport:None,
+		}
+	}
 
 	/// Create a CommandNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { transport:Some(transport) }
+		Self {
+			commands:Arc::new(RwLock::new(HashMap::new())),
+			transport:Some(transport),
+		}
 	}
 
-	/// Return a command handle for `command_id`; `_callback` is ignored.
+	/// Register `command_id` in the local registry with `callback`.
 	pub fn RegisterCommand(
 		&self,
 
 		command_id:String,
 
-		_callback:CommandCallback,
+		callback:CommandCallback,
 	) -> Result<Command, String> {
-		Ok(Command { id:command_id.clone() })
+		let mut Commands = self
+			.commands
+			.write()
+			.map_err(|_| "Command registry poisoned".to_string())?;
+
+		let _ = Commands.insert(command_id.clone(), Arc::from(callback));
+
+		Ok(Command { id:command_id })
 	}
 
-	/// Execute a command by forwarding `commands:execute` to Mountain.
-	/// When no transport is wired, returns an error so callers can fall back.
+	/// Execute a command: runs a locally registered callback when one exists,
+	/// otherwise forwards `commands:execute` to Mountain.
+	/// When neither is available, returns an error so callers can fall back.
 	pub async fn ExecuteCommand<T:serde::de::DeserializeOwned>(
 		&self,
 
@@ -61,6 +100,23 @@ impl CommandNamespace {
 
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
+		let Local = self
+			.commands
+			.read()
+			.ok()
+			.and_then(|Commands| Commands.get(&command_id).cloned());
+
+		if let Some(Callback) = Local {
+			let Value = Callback(args)?;
+
+			return serde_json::from_value::<T>(Value).map_err(|e| {
+				format!(
+					"Command '{}' result does not deserialize: {}",
+					command_id, e
+				)
+			});
+		}
+
 		let transport = G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
@@ -94,4 +150,107 @@ pub type CommandCallback = Box<
 pub struct Command {
 	/// The unique identifier of the command
 	pub id:String,
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	use serde_json::json;
+
+	/// A locally registered command executes its callback and deserializes
+	/// the result, with no transport wired.
+	#[tokio::test]
+	async fn test_register_command_executes_local_callback() {
+		let Commands = CommandNamespace::new();
+
+		Commands
+			.RegisterCommand(
+				"math.add".to_string(),
+				Box::new(|args| {
+					let A = args
+						.first()
+						.and_then(serde_json::Value::as_u64)
+						.unwrap_or(0);
+
+					let B = args
+						.get(1)
+						.and_then(serde_json::Value::as_u64)
+						.unwrap_or(0);
+
+					Ok(json!(A + B))
+				}),
+			)
+			.unwrap();
+
+		let Result:u64 = Commands
+			.ExecuteCommand("math.add".to_string(), vec![json!(2), json!(3)])
+			.await
+			.unwrap();
+
+		assert_eq!(Result, 5);
+	}
+
+	/// The local registry is shared across clones of the namespace.
+	#[tokio::test]
+	async fn test_register_command_shares_registry_across_clones() {
+		let Commands = CommandNamespace::new();
+
+		let Clone = Commands.clone();
+
+		Clone
+			.RegisterCommand(
+				"echo".to_string(),
+				Box::new(|args| Ok(json!(args))),
+			)
+			.unwrap();
+
+		let Result:serde_json::Value = Commands
+			.ExecuteCommand("echo".to_string(), vec![json!("hi")])
+			.await
+			.unwrap();
+
+		assert_eq!(Result, json!(["hi"]));
+	}
+
+	/// A callback error propagates unchanged out of `ExecuteCommand`.
+	#[tokio::test]
+	async fn test_local_command_error_propagates() {
+		let Commands = CommandNamespace::new();
+
+		Commands
+			.RegisterCommand(
+				"fail".to_string(),
+				Box::new(|_| Err("boom".to_string())),
+			)
+			.unwrap();
+
+		let Err(Error) = Commands
+			.ExecuteCommand::<serde_json::Value>("fail".to_string(), vec![])
+			.await
+		else {
+			panic!("a failing local callback must surface an error");
+		};
+
+		assert_eq!(Error, "boom");
+	}
+
+	/// An unregistered command with no transport still fails rather than
+	/// pretending it reached the editor.
+	#[tokio::test]
+	async fn test_unregistered_command_without_transport_errors() {
+		let Commands = CommandNamespace::new();
+
+		let Err(Error) = Commands
+			.ExecuteCommand::<serde_json::Value>(
+				"missing".to_string(),
+				vec![],
+			)
+			.await
+		else {
+			panic!("execute without transport or callback must fail");
+		};
+
+		assert!(Error.contains("No transport - cannot execute command: missing"));
+	}
 }

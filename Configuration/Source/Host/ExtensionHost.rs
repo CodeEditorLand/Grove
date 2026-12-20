@@ -18,11 +18,15 @@
 //! - `shutdown() -> Result<()>`: moves through `ShuttingDown` to `Terminated`,
 //!   logging but not propagating deactivation, transport-close and
 //!   runtime-shutdown errors.
+//! - `CallAPI(<APICallRequest>) -> Result<APICallResponse>`: dispatches one VS
+//!   Code API call through the host's `APIBridgeImpl`; `APIBridge()` exposes
+//!   the bridge.
 //! - `MUST` never override the limits of a runtime passed to `WithRuntime`.
 //!
 //! ## Limits
 //!
-//! - `HostStats::api_calls` and `uptime_seconds` are always `0`;
+//! - `HostStats::api_calls` is the API bridge's `total_calls` and
+//!   `uptime_seconds` is whole seconds since the host was constructed;
 //!   `total_activation_time_ms` is copied from the extension manager's stats.
 //! - `ActivateAll` wraps a failed `ActivationResult`'s string error in a fresh
 //!   `anyhow::Error`, so only the `Err` path preserves a typed
@@ -38,6 +42,7 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
+		APIBridge::{APIBridgeImpl, APICallRequest, APICallResponse},
 		Activation,
 		Activation::{
 			ActivationReport::{self, Failure},
@@ -67,6 +72,12 @@ pub struct ExtensionHostImpl {
 
 	/// WASM runtime
 	wasm_runtime:Arc<WASMRuntime>,
+
+	/// VS Code API bridge the host dispatches API calls through
+	api_bridge:Arc<APIBridgeImpl>,
+
+	/// When the host was constructed (for `HostStats::uptime_seconds`)
+	started_at:std::time::Instant,
 
 	/// Active extensions
 	active_extensions:Arc<RwLock<Vec<String>>>,
@@ -202,8 +213,10 @@ impl ExtensionHostImpl {
 		Ok(Self {
 			activation_engine,
 			active_extensions:Arc::new(RwLock::new(Vec::new())),
+			api_bridge:Arc::new(APIBridgeImpl::new()),
 			config,
 			extension_manager,
+			started_at:std::time::Instant::now(),
 			state:Arc::new(RwLock::new(HostState::Created)),
 			transport,
 			wasm_runtime,
@@ -410,19 +423,30 @@ impl ExtensionHostImpl {
 		HostStats {
 			active_extensions,
 
-			api_calls:0,
+			api_calls:self.api_bridge.stats().await.total_calls,
 
 			errors:extension_stats.errors,
 
 			loaded_extensions,
 
-			total_activation_time_ms:extension_stats.total_activation_time_ms, /* Track through API bridge */
+			total_activation_time_ms:extension_stats.total_activation_time_ms,
 
 			total_activations:extension_stats.total_activated as u64,
 
-			uptime_seconds:0, // Track from host start time
+			uptime_seconds:self.started_at.elapsed().as_secs(),
 		}
 	}
+
+	/// Dispatch one VS Code API call through the host's API bridge.
+	pub async fn CallAPI(
+		&self,
+		request:APICallRequest,
+	) -> Result<APICallResponse> {
+		self.api_bridge.Call(request).await
+	}
+
+	/// Get the API bridge
+	pub fn APIBridge(&self) -> &Arc<APIBridgeImpl> { &self.api_bridge }
 
 	/// Get host state
 	pub async fn state(&self) -> HostState { self.state.read().await.clone() }
