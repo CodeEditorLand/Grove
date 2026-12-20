@@ -21,8 +21,8 @@
 //!   unreadable source, a module Wasmtime rejects, or an unwritable output.
 //! - `ListExtensions(<Detailed>) -> Result<Vec<ExtensionInfo>>`: discovers
 //!   extensions from the host's configured discovery paths, reads each
-//!   `package.json` for `name` and `version`, and reports `is_active: false`;
-//!   a directory without a readable manifest is skipped.
+//!   `package.json` for `name` and `version`, and reports `is_active: false`; a
+//!   directory without a readable manifest is skipped.
 //! - Refuses an unknown mode or a failed extension activation when the call
 //!   returns `Err` (mechanism: `anyhow::Result`).
 //!
@@ -31,9 +31,9 @@
 //! - `BuildWASMModule` validates and copies a pre-built `.wasm` file; it does
 //!   not invoke rustc/cargo for a `wasm32-wasi` source tree, and `<OptLevel>`
 //!   and `<Target>` are accepted but unused.
-//! - `ListExtensions` reports discovery state only: it creates a fresh
-//!   manager (default discovery paths) and marks every entry inactive rather
-//!   than querying a running host's activation state.
+//! - `ListExtensions` reports discovery state only: it creates a fresh manager
+//!   (default discovery paths) and marks every entry inactive rather than
+//!   querying a running host's activation state.
 //! - `RunService` does not honour `auto_reconnect` and skips registration
 //!   without the `gRPC` feature.
 //! - `WaitForShutdown` panics if the Ctrl+C listener cannot be installed.
@@ -346,7 +346,8 @@ impl Entry {
 				continue;
 			};
 
-			let Ok(Json) = serde_json::from_str::<serde_json::Value>(&Text) else {
+			let Ok(Json) = serde_json::from_str::<serde_json::Value>(&Text)
+			else {
 				continue;
 			};
 

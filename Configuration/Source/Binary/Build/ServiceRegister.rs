@@ -134,9 +134,9 @@ impl ServiceRegister {
 			endpoint:mountain_address.to_string(),
 
 			metadata:serde_json::json!({
+				"auto_reconnect": auto_reconnect,
 				"features": ["wasm", "native", "ipc"],
-				"host_type": "grove",
-				"auto_reconnect": auto_reconnect
+				"host_type": "grove"
 			}),
 
 			name:service_name.to_string(),
@@ -234,16 +234,16 @@ impl ServiceRegister {
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!("grove", "Updating service registration: {}", service_id);
 
-		let spine_config = ProtocolConfig::new()
-			.WithMountainEndpoint(service_id.to_string());
+		let spine_config =
+			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string());
 
 		let mut connection = SpineConnectionImpl::new(spine_config);
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;
 
 		let payload = serde_json::to_vec(&serde_json::json!({
-			"serviceId": service_id,
-			"registration": registration
+			"registration": registration,
+			"serviceId": service_id
 		}))
 		.context("Failed to serialize update payload")?;
 

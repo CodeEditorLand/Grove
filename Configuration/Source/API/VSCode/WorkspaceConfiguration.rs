@@ -11,10 +11,10 @@
 //!   (or the bare key).
 //! - `Prime(<Key>, <Value>)`: stores one value in the cache under the
 //!   section-qualified key.
-//! - `Refresh() -> Result<(), String>`: sends `configuration:get` with
-//!   `key: null` and the section, and replaces the cache with the returned
-//!   object; refuses a missing transport, a transport error or a response that
-//!   is not an object.
+//! - `Refresh() -> Result<(), String>`: sends `configuration:get` with `key:
+//!   null` and the section, and replaces the cache with the returned object;
+//!   refuses a missing transport, a transport error or a response that is not
+//!   an object.
 //! - `GetAsync<<T>>(<Key>) -> Result<T, String>`: sends `configuration:get`
 //!   with the key and section and deserializes the response as `T`.
 //! - `update(<Key>, <Value>) -> Result<(), String>`: sends
@@ -91,7 +91,9 @@ impl WorkspaceConfiguration {
 	/// `<Key>`.
 	fn Full_Key(&self, key:&str) -> String {
 		match &self.section {
-			Some(Section) if !Section.is_empty() => format!("{}.{}", Section, key),
+			Some(Section) if !Section.is_empty() => {
+				format!("{}.{}", Section, key)
+			},
 
 			_ => key.to_string(),
 		}
@@ -116,12 +118,14 @@ impl WorkspaceConfiguration {
 		};
 
 		match Value {
-			Some(Value) => serde_json::from_value(Value).map_err(|e| {
-				format!(
-					"Configuration value for '{}' does not deserialize: {}",
-					Full, e
-				)
-			}),
+			Some(Value) => {
+				serde_json::from_value(Value).map_err(|e| {
+					format!(
+						"Configuration value for '{}' does not deserialize: {}",
+						Full, e
+					)
+				})
+			},
 
 			None => Err(format!("Configuration key not loaded: {}", Full)),
 		}

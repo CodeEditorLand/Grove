@@ -22,9 +22,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not send the provider object to Mountain; the comma-joined
-//!   `language` values of the selector and the comma-joined trigger characters
-//!   are forwarded.
+//! - Does not send the provider object to Mountain; the comma-joined `language`
+//!   values of the selector and the comma-joined trigger characters are
+//!   forwarded.
 //! - `RegisterCompletionItemProvider` stores and forwards its trigger
 //!   characters; the provider object itself is still dropped, and it is `async`
 //!   but awaits nothing.
@@ -198,8 +198,8 @@ impl LanguageNamespace {
 
 		trigger_characters:Option<Vec<String>>,
 	) -> Result<Disposable, String> {
-		let TriggerStr = trigger_characters
-			.map(|Characters| Characters.join(","));
+		let TriggerStr =
+			trigger_characters.map(|Characters| Characters.join(","));
 
 		Ok(self.register_with_trigger(
 			"completion",

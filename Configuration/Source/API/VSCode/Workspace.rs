@@ -8,8 +8,8 @@
 //!   (empty until `WorkspaceFoldersAsync` or `Prime` fills them).
 //! - `WorkspaceFoldersAsync() -> Vec<WorkspaceFolder>`: sends
 //!   `workspaces:getFolders`, stores the parsed folders in the cache and
-//!   returns them; an empty list on missing transport, serialization,
-//!   transport or parse failure.
+//!   returns them; an empty list on missing transport, serialization, transport
+//!   or parse failure.
 //! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
 //!   configuration handle wired to the namespace's transport when present.
@@ -42,11 +42,7 @@ pub struct Workspace {
 impl Workspace {
 	/// Create a new Workspace instance
 	pub fn new() -> Self {
-		Self {
-			folders:Arc::new(RwLock::new(Vec::new())),
-
-			transport:None,
-		}
+		Self { folders:Arc::new(RwLock::new(Vec::new())), transport:None }
 	}
 
 	/// Create a Workspace wired to a Mountain transport.
@@ -70,10 +66,7 @@ impl Workspace {
 	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
 	/// `Prime`; empty until then.
 	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
-		self.folders
-			.read()
-			.map(|Cache| Cache.clone())
-			.unwrap_or_default()
+		self.folders.read().map(|Cache| Cache.clone()).unwrap_or_default()
 	}
 
 	/// Get workspace folders by querying Mountain via the transport.
@@ -92,7 +85,8 @@ impl Workspace {
 
 		match t.send(&bytes).await {
 			Ok(response) => {
-				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response) {
+				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
+				{
 					Ok(Folders) => {
 						self.Prime(Folders.clone());
 

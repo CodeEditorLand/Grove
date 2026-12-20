@@ -34,9 +34,7 @@ pub struct ExtensionNamespace {
 impl ExtensionNamespace {
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self {
-		Self {
-			extensions:Arc::new(RwLock::new(BBTreeMap::new())),
-		}
+		Self { extensions:Arc::new(RwLock::new(BBTreeMap::new())) }
 	}
 
 	/// Register (or replace) an extension by its id.

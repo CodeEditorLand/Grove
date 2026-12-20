@@ -82,7 +82,9 @@ pub struct ConfigurationServiceImpl {
 	running:Arc<AtomicBool>,
 
 	/// Watchers
-	watchers:Arc<std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>>,
+	watchers: Arc<
+		std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
+	>,
 }
 
 /// Shared watcher callback invoked with the key and new value when that key
@@ -379,9 +381,7 @@ impl ConfigurationServiceImpl {
 	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
 		self.config_paths
 			.read()
-			.map(|Paths| {
-				Paths.iter().map(|(k, v)| (*k, v.clone())).collect()
-			})
+			.map(|Paths| Paths.iter().map(|(k, v)| (*k, v.clone())).collect())
 			.unwrap_or_default()
 	}
 }

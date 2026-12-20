@@ -265,10 +265,7 @@ impl WASMTransportImpl {
 		self.modules
 			.lock()
 			.map(|Modules| {
-				Modules
-					.iter()
-					.map(|(k, v)| (k.clone(), v.clone()))
-					.collect()
+				Modules.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
 			})
 			.unwrap_or_default()
 	}
@@ -277,11 +274,8 @@ impl WASMTransportImpl {
 	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
 
-		let ModuleCount = self
-			.modules
-			.lock()
-			.map(|Modules| Modules.len())
-			.unwrap_or(0);
+		let ModuleCount =
+			self.modules.lock().map(|Modules| Modules.len()).unwrap_or(0);
 
 		WASMStats {
 			active_instances:ModuleCount,
@@ -393,10 +387,7 @@ impl WASMTransportImpl {
 			.map(|Modules| Modules.contains_key(module_id))
 			.unwrap_or(false);
 
-		G!(Guard(
-			Known,
-			anyhow::anyhow!("Module not found: {}", module_id)
-		));
+		G!(Guard(Known, anyhow::anyhow!("Module not found: {}", module_id)));
 
 		let WasmArgs = MarshalArgs(args.clone())?;
 
@@ -425,16 +416,16 @@ impl WASMTransportImpl {
 
 			let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
 
-			Function
-				.call(&mut *store, &WasmArgs, &mut Results)
-				.map_err(|e| {
+			Function.call(&mut *store, &WasmArgs, &mut Results).map_err(
+				|e| {
 					anyhow::anyhow!(
 						"WASM call failed: {}::{}: {}",
 						module_id,
 						function_name,
 						e
 					)
-				})?;
+				},
+			)?;
 
 			match Results.into_iter().next() {
 				Some(Value) => UnmarshalReturn(Value)?,
@@ -686,7 +677,8 @@ mod Test {
 		0x03, 0x02, 0x01, 0x00, // function section
 		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00,
 		0x00, // export add
-		0x0a, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6a, 0x0b, // code
+		0x0A, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A,
+		0x0B, // code
 	];
 
 	/// Asserts a loaded module's export runs through Wasmtime and its result is
