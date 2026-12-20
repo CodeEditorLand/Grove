@@ -19,13 +19,13 @@
 //!
 //! ## Limits
 //!
-//! - Every exported function is wrapped as `i32 -> i32` regardless of its
-//!   `FunctionSignature`; `WasmtimeSignatureFromSignature` is an unused
-//!   placeholder returning an empty `FuncType`.
-//! - The registered wrapper does not update `FunctionStats`; they stay at their
-//!   defaults.
-//! - `ExportConfig::auto_export` and `enable_stats` are carried but not
-//!   consulted; only `max_functions` and `name_prefix` are applied.
+//! - The exported wrapper is `i32 -> i32`: `ExportSingleFunction` refuses a
+//!   registered function whose mapped signature is not `(i32) -> i32`
+//!   (`WasmtimeSignatureFromSignature` maps `ParamType`/`ReturnType` to
+//!   `wasmparser::ValType`).
+//! - `FunctionStats` (`call_count`, `total_execution_ns`, `last_call_at`,
+//!   `error_count`) are updated by the wrapper only when `enable_stats` is on;
+//!   `ExportToLinker` exports nothing when `auto_export` is off.
 //! - The `HostFunctionRegistry::bridge` handle is stored but never used.
 
 use std::sync::Arc;

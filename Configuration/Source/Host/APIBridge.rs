@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `new() -> Self`: builds an empty bridge, runs `RegisterBuiltinMethods`
-//!   and returns it. The built-in methods are backed by one `VSCodeAPI`
-//!   facade: `env.appName`, `env.isMac`, `env.isWindows`, `env.isLinux`,
+//! - `new() -> Self`: builds an empty bridge, runs `RegisterBuiltinMethods` and
+//!   returns it. The built-in methods are backed by one `VSCodeAPI` facade:
+//!   `env.appName`, `env.isMac`, `env.isWindows`, `env.isLinux`,
 //!   `env.getEnvVar`, `extensions.all`, `extensions.getExtension`,
 //!   `workspace.workspaceFolders`, `window.showInformationMessage`,
 //!   `window.showWarningMessage`, `window.showErrorMessage`,
@@ -42,7 +42,9 @@ use crate::{API::VSCode::VSCodeAPI::VSCodeAPI, dev_log};
 
 /// Handler registered for one API method: `(extension_id, args) -> value`.
 pub type APIHandler = Arc<
-	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value> + Send + Sync,
+	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
+		+ Send
+		+ Sync,
 >;
 
 /// API call request from an extension
@@ -238,24 +240,49 @@ impl APIBridgeImpl {
 		let API = Arc::clone(&self.api);
 
 		let Env = Arc::clone(&API);
-		self.RegisterBuiltin("env.appName", "Product name of the host", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.AppName()))));
+
+		self.RegisterBuiltin(
+			"env.appName",
+			"Product name of the host",
+			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.AppName()))),
+		);
 
 		let Env = Arc::clone(&API);
-		self.RegisterBuiltin("env.isMac", "Whether the host OS is macOS", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsMac()))));
+
+		self.RegisterBuiltin(
+			"env.isMac",
+			"Whether the host OS is macOS",
+			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsMac()))),
+		);
 
 		let Env = Arc::clone(&API);
-		self.RegisterBuiltin("env.isWindows", "Whether the host OS is Windows", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsWindows()))));
+
+		self.RegisterBuiltin(
+			"env.isWindows",
+			"Whether the host OS is Windows",
+			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsWindows()))),
+		);
 
 		let Env = Arc::clone(&API);
-		self.RegisterBuiltin("env.isLinux", "Whether the host OS is Linux", Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsLinux()))));
+
+		self.RegisterBuiltin(
+			"env.isLinux",
+			"Whether the host OS is Linux",
+			Arc::new(move |_, _| Ok(serde_json::json!(Env.env.IsLinux()))),
+		);
 
 		let Env = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"env.getEnvVar",
 			"Read one environment variable (arg 0: name)",
 			Arc::new(move |_, Args| {
-				let Some(Name) = Args.first().and_then(serde_json::Value::as_str) else {
-					return Err(anyhow::anyhow!("env.getEnvVar needs a string name"));
+				let Some(Name) =
+					Args.first().and_then(serde_json::Value::as_str)
+				else {
+					return Err(anyhow::anyhow!(
+						"env.getEnvVar needs a string name"
+					));
 				};
 
 				Ok(serde_json::json!(Env.env.GetEnvVar(Name.to_string())))
@@ -263,73 +290,126 @@ impl APIBridgeImpl {
 		);
 
 		let Ext = Arc::clone(&API);
-		self.RegisterBuiltin("extensions.all", "All registered extensions", Arc::new(move |_, _| Ok(serde_json::json!(Ext.extensions.all()))));
+
+		self.RegisterBuiltin(
+			"extensions.all",
+			"All registered extensions",
+			Arc::new(move |_, _| Ok(serde_json::json!(Ext.extensions.all()))),
+		);
 
 		let Ext = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"extensions.getExtension",
 			"One registered extension by id (arg 0: id)",
 			Arc::new(move |_, Args| {
-				let Some(Id) = Args.first().and_then(serde_json::Value::as_str) else {
-					return Err(anyhow::anyhow!("extensions.getExtension needs a string id"));
+				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
+				else {
+					return Err(anyhow::anyhow!(
+						"extensions.getExtension needs a string id"
+					));
 				};
 
-				Ok(serde_json::json!(Ext.extensions.GetExtension(Id.to_string())))
+				Ok(serde_json::json!(
+					Ext.extensions.GetExtension(Id.to_string())
+				))
 			}),
 		);
 
 		let Workspace = Arc::clone(&API);
-		self.RegisterBuiltin("workspace.workspaceFolders", "Cached workspace folders", Arc::new(move |_, _| Ok(serde_json::json!(Workspace.workspace.WorkspaceFolders()))));
+
+		self.RegisterBuiltin(
+			"workspace.workspaceFolders",
+			"Cached workspace folders",
+			Arc::new(move |_, _| {
+				Ok(serde_json::json!(Workspace.workspace.WorkspaceFolders()))
+			}),
+		);
 
 		let Window = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"window.showInformationMessage",
 			"Show an information message (arg 0: message)",
 			Arc::new(move |_, Args| {
-				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Message = Args
+					.first()
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				let Window = Arc::clone(&Window.window);
+
 				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
-					Handle.spawn(async move { let _ = Window.ShowInformationMessage(Message).await; });
+					Handle.spawn(async move {
+						let _ = Window.ShowInformationMessage(Message).await;
+					});
 				}
+
 				Ok(serde_json::json!("OK"))
 			}),
 		);
 
 		let Window = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"window.showWarningMessage",
 			"Show a warning message (arg 0: message)",
 			Arc::new(move |_, Args| {
-				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Message = Args
+					.first()
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				let Window = Arc::clone(&Window.window);
+
 				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
-					Handle.spawn(async move { let _ = Window.ShowWarningMessage(Message).await; });
+					Handle.spawn(async move {
+						let _ = Window.ShowWarningMessage(Message).await;
+					});
 				}
+
 				Ok(serde_json::json!("OK"))
 			}),
 		);
 
 		let Window = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"window.showErrorMessage",
 			"Show an error message (arg 0: message)",
 			Arc::new(move |_, Args| {
-				let Message = Args.first().and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+				let Message = Args
+					.first()
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
 				let Window = Arc::clone(&Window.window);
+
 				if let Ok(Handle) = tokio::runtime::Handle::try_current() {
-					Handle.spawn(async move { let _ = Window.ShowErrorMessage(Message).await; });
+					Handle.spawn(async move {
+						let _ = Window.ShowErrorMessage(Message).await;
+					});
 				}
+
 				Ok(serde_json::json!("OK"))
 			}),
 		);
 
 		let Window = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"window.createOutputChannel",
 			"Create an output channel (arg 0: name)",
 			Arc::new(move |_, Args| {
-				let Some(Name) = Args.first().and_then(serde_json::Value::as_str) else {
-					return Err(anyhow::anyhow!("window.createOutputChannel needs a string name"));
+				let Some(Name) =
+					Args.first().and_then(serde_json::Value::as_str)
+				else {
+					return Err(anyhow::anyhow!(
+						"window.createOutputChannel needs a string name"
+					));
 				};
 
 				let _ = Window.window.CreateOutputChannel(Name.to_string());
@@ -339,17 +419,24 @@ impl APIBridgeImpl {
 		);
 
 		let Commands = Arc::clone(&API);
+
 		self.RegisterBuiltin(
 			"commands.registerCommand",
 			"Register a command id (arg 0: id)",
 			Arc::new(move |_, Args| {
-				let Some(Id) = Args.first().and_then(serde_json::Value::as_str) else {
-					return Err(anyhow::anyhow!("commands.registerCommand needs a string id"));
+				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
+				else {
+					return Err(anyhow::anyhow!(
+						"commands.registerCommand needs a string id"
+					));
 				};
 
 				Commands
 					.commands
-					.RegisterCommand(Id.to_string(), Box::new(|_| Ok(serde_json::Value::Null)))
+					.RegisterCommand(
+						Id.to_string(),
+						Box::new(|_| Ok(serde_json::Value::Null)),
+					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!({ "id": Id }))
@@ -552,8 +639,9 @@ impl APIBridgeImpl {
 		}
 
 		// Update average latency across every dispatched call
-		stats.avg_latency_us =
-			(stats.avg_latency_us * (stats.total_calls - 1) + elapsed_us) / stats.total_calls;
+		stats.avg_latency_us = (stats.avg_latency_us * (stats.total_calls - 1)
+			+ elapsed_us)
+			/ stats.total_calls;
 
 		// Update method statistics
 		{

@@ -84,7 +84,9 @@ impl LifecycleManager {
 	/// callback rolls the transition back and its error is returned.
 	pub fn RegisterCallback(
 		&self,
+
 		extension_id:&str,
+
 		callback:LifecycleCallback,
 	) {
 		if let Ok(mut Callbacks) = self.callbacks.write() {

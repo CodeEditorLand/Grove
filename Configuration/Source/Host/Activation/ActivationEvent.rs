@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - `FromStr` uses `trim_start_matches`, so a repeated prefix is stripped
-//!   more than once rather than kept in the payload.
+//! - `FromStr` uses `trim_start_matches`, so a repeated prefix is stripped more
+//!   than once rather than kept in the payload.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};

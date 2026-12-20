@@ -6,8 +6,8 @@
 //!   callback.
 //! - `WithCallback(<Callback>) -> Self`: stores a boxed `FnOnce` callback in a
 //!   shared slot.
-//! - `dispose(self)`: runs the stored callback at most once across every
-//!   clone: the slot is taken under a mutex before the callback runs.
+//! - `dispose(self)`: runs the stored callback at most once across every clone:
+//!   the slot is taken under a mutex before the callback runs.
 //! - `Clone`: shares the callback with the original, so disposing any clone
 //!   disposes the registration once.
 //! - `MUST NOT` run the callback more than once: `dispose` takes the callback
@@ -50,9 +50,7 @@ impl Disposable {
 
 	/// Create a disposable with a callback invoked on `dispose()`.
 	pub fn WithCallback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self {
-		Self {
-			callback:Some(Arc::new(Mutex::new(Some(callback)))),
-		}
+		Self { callback:Some(Arc::new(Mutex::new(Some(callback)))) }
 	}
 
 	/// Dispose the resource, invoking the registered callback at most once

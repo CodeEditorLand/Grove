@@ -55,7 +55,8 @@ impl OutputChannel {
 			return;
 		};
 
-		let msg = serde_json::json!({ "method": method, "parameters": parameters });
+		let msg =
+			serde_json::json!({ "method": method, "parameters": parameters });
 
 		let Ok(bytes) = serde_json::to_vec(&msg) else {
 			return;
@@ -101,6 +102,9 @@ impl OutputChannel {
 
 	/// Dispose the output channel
 	pub fn dispose(&self) {
-		self.Notify("output:dispose", serde_json::json!({ "channel": self.name }));
+		self.Notify(
+			"output:dispose",
+			serde_json::json!({ "channel": self.name }),
+		);
 	}
 }
