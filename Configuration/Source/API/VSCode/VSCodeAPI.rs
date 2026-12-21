@@ -4,10 +4,10 @@
 //!
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
 //!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`, `webview`,
-//!   `extensions` and `env` with no transport.
+//!   `lm`, `extensions` and `env` with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
-//!   `debug`, `scm`, `comments`, `notebooks` and `webview`; `env` and
+//!   `debug`, `scm`, `comments`, `notebooks`, `webview` and `lm`; `env` and
 //!   `extensions` hold no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
@@ -53,6 +53,7 @@ use super::{
 	Environment::Environment,
 	ExtensionNamespace::ExtensionNamespace,
 	LanguageNamespace::LanguageNamespace,
+	LmNamespace::LmNamespace,
 	NotebooksNamespace::NotebooksNamespace,
 	ScmNamespace::ScmNamespace,
 	TasksNamespace::TasksNamespace,
@@ -99,6 +100,9 @@ pub struct VSCodeAPI {
 
 	/// Webview namespace
 	pub webview:Arc<WebviewNamespace>,
+
+	/// Language-model namespace
+	pub lm:Arc<LmNamespace>,
 }
 
 impl VSCodeAPI {
@@ -125,6 +129,8 @@ impl VSCodeAPI {
 			notebooks:Arc::new(NotebooksNamespace::new()),
 
 			webview:Arc::new(WebviewNamespace::new()),
+
+			lm:Arc::new(LmNamespace::new()),
 
 			window:Arc::new(Window::new()),
 
@@ -172,6 +178,8 @@ impl VSCodeAPI {
 			webview:Arc::new(WebviewNamespace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
+
+			lm:Arc::new(LmNamespace::NewWithTransport(Arc::clone(&transport))),
 
 			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
 

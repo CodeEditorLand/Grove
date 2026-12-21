@@ -7,8 +7,8 @@
 //!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
 //!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`, `NotebooksNamespace`,
-//!   `WebviewNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace`
-//!   and `WorkspaceConfiguration`.
+//!   `WebviewNamespace`, `LmNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`,
+//!   `Workspace` and `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!
@@ -55,6 +55,9 @@ pub mod NotebooksNamespace;
 
 /// The `vscode.window.createWebviewPanel` surface.
 pub mod WebviewNamespace;
+
+/// The `vscode.lm` surface.
+pub mod LmNamespace;
 
 /// The `vscode.tasks` surface.
 pub mod TasksNamespace;
