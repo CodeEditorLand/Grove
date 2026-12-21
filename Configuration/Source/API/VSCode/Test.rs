@@ -83,6 +83,8 @@ mod Test {
 
 		assert_eq!(API.terminal.ActiveRegistrationCount(), 0);
 
+		assert_eq!(API.chat.ActiveRegistrationCount(), 0);
+
 		let TaskDisposable = API.tasks.RegisterTaskProvider("npm");
 
 		let DebugDisposable =
@@ -108,6 +110,8 @@ mod Test {
 
 		let TerminalDisposable = API.terminal.CreateTerminal("water", "/bin/zsh");
 
+		let ChatDisposable = API.chat.RegisterChatParticipant("water", "Water");
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 1);
@@ -127,6 +131,8 @@ mod Test {
 		assert_eq!(API.tests.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.terminal.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.chat.ActiveRegistrationCount(), 1);
 
 		TaskDisposable.dispose();
 
@@ -148,6 +154,8 @@ mod Test {
 
 		TerminalDisposable.dispose();
 
+		ChatDisposable.dispose();
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
@@ -167,6 +175,8 @@ mod Test {
 		assert_eq!(API.tests.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.terminal.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.chat.ActiveRegistrationCount(), 0);
 
 		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
 	}

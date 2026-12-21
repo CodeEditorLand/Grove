@@ -4,12 +4,12 @@
 //!
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
 //!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`, `webview`,
-//!   `lm`, `authentication`, `tests`, `terminal`, `extensions` and `env` with
-//!   no transport.
+//!   `lm`, `authentication`, `tests`, `terminal`, `chat`, `extensions` and `env`
+//!   with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
 //!   `debug`, `scm`, `comments`, `notebooks`, `webview`, `lm`, `authentication`,
-//!   `tests` and `terminal`; `env` and `extensions` hold no transport.
+//!   `tests`, `terminal` and `chat`; `env` and `extensions` hold no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!
@@ -49,6 +49,7 @@ use crate::{
 };
 use super::{
 	AuthenticationNamespace::AuthenticationNamespace,
+	ChatNamespace::ChatNamespace,
 	CommandNamespace::CommandNamespace,
 	CommentsNamespace::CommentsNamespace,
 	DebugNamespace::DebugNamespace,
@@ -116,6 +117,9 @@ pub struct VSCodeAPI {
 
 	/// Terminal namespace
 	pub terminal:Arc<TerminalNamespace>,
+
+	/// Chat namespace
+	pub chat:Arc<ChatNamespace>,
 }
 
 impl VSCodeAPI {
@@ -150,6 +154,8 @@ impl VSCodeAPI {
 			tests:Arc::new(TestingNamespace::new()),
 
 			terminal:Arc::new(TerminalNamespace::new()),
+
+			chat:Arc::new(ChatNamespace::new()),
 
 			window:Arc::new(Window::new()),
 
@@ -209,6 +215,10 @@ impl VSCodeAPI {
 			))),
 
 			terminal:Arc::new(TerminalNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
+
+			chat:Arc::new(ChatNamespace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
 
