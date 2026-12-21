@@ -14,6 +14,13 @@
 //!   tracing subscriber with max level `WARN`/`INFO`/`DEBUG`/`TRACE` for
 //!   verbose 0/1/2/3+ and JSON output when the format is `json`.
 //!
+//! ## Limits
+//!
+//! - Dispatches only; each mode's build, service and validation work lives in
+//!   `Binary::Main::Entry` and the transport modules.
+//! - Installs the global tracing subscriber once; a second call replaces
+//!   nothing.
+//!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 //!
