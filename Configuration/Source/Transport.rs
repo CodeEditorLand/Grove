@@ -152,7 +152,9 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
 	#[cfg(feature = "grpc")]
 	{
-		return Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(Address)?));
+		return Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(
+			Address,
+		)?));
 	}
 
 	#[cfg(not(feature = "grpc"))]
@@ -246,7 +248,9 @@ mod Test {
 		match TransportValue {
 			#[cfg(feature = "grpc")]
 			Strategy::Transport::gRPC(_) => {},
+
 			Strategy::Transport::IPC(_) => {},
+
 			#[cfg(feature = "wasm")]
 			Strategy::Transport::WASM(_) => {},
 		}

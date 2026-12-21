@@ -158,7 +158,9 @@ impl Entry {
 		{
 			match crate::Binary::Build::ServiceRegister::ServiceRegister::RegisterWithMountain(
 				"grove-host",
+
 				&args.mountain_address,
+
 				true, // auto reconnect
 			)
 			.await
@@ -168,7 +170,9 @@ impl Entry {
 				Err(e) => {
 					dev_log!(
 						"grove",
+
 						"warn: failed to register with Mountain: {}",
+
 						e
 					)
 				},

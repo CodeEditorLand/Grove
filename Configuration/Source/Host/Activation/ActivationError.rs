@@ -80,7 +80,9 @@ impl ActivationError {
 				Some(trap) => Self::InstantiationTrap(trap.clone()),
 
 				None => {
-					Self::Other(error.context("Failed to instantiate WASM module"))
+					Self::Other(
+						error.context("Failed to instantiate WASM module"),
+					)
 				},
 			};
 		}
