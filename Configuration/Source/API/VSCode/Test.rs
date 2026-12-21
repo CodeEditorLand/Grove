@@ -77,6 +77,8 @@ mod Test {
 
 		assert_eq!(API.lm.ActiveRegistrationCount(), 0);
 
+		assert_eq!(API.authentication.ActiveRegistrationCount(), 0);
+
 		let TaskDisposable = API.tasks.RegisterTaskProvider("npm");
 
 		let DebugDisposable =
@@ -94,6 +96,9 @@ mod Test {
 
 		let LmDisposable = API.lm.RegisterChatModelProvider("water", "Water");
 
+		let AuthenticationDisposable =
+			API.authentication.RegisterAuthenticationProvider("water", "Water");
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 1);
@@ -107,6 +112,8 @@ mod Test {
 		assert_eq!(API.webview.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.lm.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.authentication.ActiveRegistrationCount(), 1);
 
 		TaskDisposable.dispose();
 
@@ -122,6 +129,8 @@ mod Test {
 
 		LmDisposable.dispose();
 
+		AuthenticationDisposable.dispose();
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
@@ -135,6 +144,8 @@ mod Test {
 		assert_eq!(API.webview.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.lm.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.authentication.ActiveRegistrationCount(), 0);
 
 		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
 	}
