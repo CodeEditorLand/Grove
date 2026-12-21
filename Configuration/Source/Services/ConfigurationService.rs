@@ -248,7 +248,9 @@ impl ConfigurationServiceImpl {
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
+
 			scope,
+
 			value:value.clone(),
 		};
 
@@ -328,6 +330,7 @@ impl ConfigurationServiceImpl {
 						.context("Failed to read configuration file")?,
 				)
 				.context("Failed to parse configuration file")?;
+
 				Eliminated
 			},
 			scope,

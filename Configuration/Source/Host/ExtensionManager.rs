@@ -469,6 +469,7 @@ impl ExtensionManagerImpl {
 			let Eliminated:serde_json::Value =
 				serde_json::from_str(&manifest_content)
 					.context("Failed to parse manifest")?;
+
 			Eliminated
 		})
 	}

@@ -263,6 +263,7 @@ async fn RunBuild(
 	if {
 		let Eliminated:BuildResult =
 			Entry::BuildWASMModule(source, output, opt_level, Target).await?;
+
 		Eliminated
 	}
 	.success()

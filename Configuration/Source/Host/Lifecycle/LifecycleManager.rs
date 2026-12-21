@@ -505,6 +505,7 @@ mod Tests {
 		Manager.RegisterCallback("ext", {
 			let Eliminated:LifecycleCallback =
 				Arc::new(|_, _, _| Err(anyhow::anyhow!("boom")));
+
 			Eliminated
 		});
 
