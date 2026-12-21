@@ -180,4 +180,30 @@ mod Test {
 
 		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
 	}
+
+	#[test]
+	fn GetCommandsListsLocalRegistrations() {
+		let API = VSCodeAPI::new();
+
+		let _ = API
+			.commands
+			.RegisterCommand(
+				"water.second".to_string(),
+				Box::new(|_| Ok(serde_json::json!(null))),
+			)
+			.expect("register second");
+
+		let _ = API
+			.commands
+			.RegisterCommand(
+				"water.first".to_string(),
+				Box::new(|_| Ok(serde_json::json!(null))),
+			)
+			.expect("register first");
+
+		assert_eq!(
+			API.commands.GetCommands(),
+			vec!["water.first".to_string(), "water.second".to_string()]
+		);
+	}
 }

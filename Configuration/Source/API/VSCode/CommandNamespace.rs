@@ -7,6 +7,8 @@
 //! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: stores the
 //!   callback in the namespace's shared local registry under the id and returns
 //!   a `Command` handle.
+//! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
+//!   sorted by id.
 //! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: runs a locally
 //!   registered callback first and deserializes its JSON result as `T`;
 //!   otherwise sends `commands:execute` to Mountain and deserializes the
@@ -91,6 +93,19 @@ impl CommandNamespace {
 		let _ = Commands.insert(command_id.clone(), Arc::from(callback));
 
 		Ok(Command { id:command_id })
+	}
+
+	/// Return the locally registered command ids, sorted.
+	pub fn GetCommands(&self) -> Vec<String> {
+		let mut Ids:Vec<String> = self
+			.commands
+			.read()
+			.map(|Commands| Commands.keys().cloned().collect())
+			.unwrap_or_default();
+
+		Ids.sort();
+
+		Ids
 	}
 
 	/// Execute a command: runs a locally registered callback when one exists,
