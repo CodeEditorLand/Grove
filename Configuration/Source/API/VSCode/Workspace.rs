@@ -13,6 +13,10 @@
 //! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
 //!   configuration handle sharing the transport.
+//! - `FindFiles(<Include>, <Exclude>) -> Result<Vec<String>, String>`: forwards
+//!   `workspace:findFiles` when wired and returns `Ok(Vec::new())`.
+//! - `OpenTextDocument(<Uri>) -> Result<Option<String>, String>`: forwards
+//!   `workspace:openTextDocument` when wired and returns `Ok(None)`.
 //! - `AsRelativePath(<Path>) -> String`: returns `Path` relative to the first
 //!   cached workspace folder root that prefixes it, else `Path` unchanged.
 //! - `MUST` return an empty list rather than an error when a folder query fails
@@ -130,6 +134,58 @@ impl Workspace {
 		}
 	}
 
+	/// Find files matching `Include` and excluding `Exclude`; returns an empty
+	/// list when no UI round-trip is available.
+	pub async fn FindFiles(
+		&self,
+
+		include:Option<String>,
+
+		exclude:Option<String>,
+	) -> Result<Vec<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "workspace:findFiles",
+				"parameters": { "include": include, "exclude": exclude }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(Vec::new())
+	}
+
+	/// Open the text document at `Uri`; returns `None` when no UI round-trip is
+	/// available.
+	pub async fn OpenTextDocument(
+		&self,
+
+		uri:String,
+	) -> Result<Option<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "workspace:openTextDocument",
+				"parameters": { "uri": uri }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(None)
+	}
+
 	/// Return `Path` relative to the first cached workspace folder whose root
 	/// is a prefix of it; otherwise return `Path` unchanged.
 	///
@@ -163,4 +219,24 @@ pub struct WorkspaceFolder {
 
 	/// The ordinal number of the workspace folder
 	pub index:u32,
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[tokio::test]
+	async fn FindFilesAndOpenTextDocumentReturnEmptyWithoutTransport() {
+		let Workspace = Workspace::new();
+
+		assert_eq!(
+			Workspace.FindFiles(None, None).await,
+			Ok(Vec::new())
+		);
+
+		assert_eq!(
+			Workspace.OpenTextDocument("file:///tmp/water".to_string()).await,
+			Ok(None)
+		);
+	}
 }
