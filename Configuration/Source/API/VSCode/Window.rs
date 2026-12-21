@@ -10,6 +10,10 @@
 //!   return `Ok("OK")`.
 //! - `CreateOutputChannel(<Name>) -> OutputChannel`: returns an output channel
 //!   wired to the namespace's transport when present.
+//! - `ShowQuickPick(<Items>) -> Result<Option<String>, String>` and
+//!   `ShowInputBox(<Prompt>) -> Result<Option<String>, String>`: forward
+//!   `window:showQuickPick` / `window:showInputBox` notifications when wired
+//!   and return `Ok(None)` (no UI round-trip in Grove).
 //! - `MUST NOT` block on the transport: message notifications are spawned as
 //!   background tasks.
 //!
@@ -130,6 +134,56 @@ impl Window {
 		Ok("OK".to_string())
 	}
 
+	/// Show a quick-pick list and return the selected item, or `None` when no
+	/// UI round-trip is available.
+	pub async fn ShowQuickPick(
+		&self,
+
+		items:Vec<String>,
+	) -> Result<Option<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "window:showQuickPick",
+				"parameters": { "items": items }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(None)
+	}
+
+	/// Show an input box and return the entered value, or `None` when no UI
+	/// round-trip is available.
+	pub async fn ShowInputBox(
+		&self,
+
+		prompt:String,
+	) -> Result<Option<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "window:showInputBox",
+				"parameters": { "prompt": prompt }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(None)
+	}
+
 	/// Create and show a new output channel
 	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
 		match &self.transport {
@@ -137,5 +191,25 @@ impl Window {
 
 			None => OutputChannel::new(name),
 		}
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[tokio::test]
+	async fn ShowQuickPickAndInputBoxReturnNoneWithoutTransport() {
+		let Window = Window::new();
+
+		assert_eq!(
+			Window.ShowQuickPick(vec!["one".to_string()]).await,
+			Ok(None)
+		);
+
+		assert_eq!(
+			Window.ShowInputBox("Prompt".to_string()).await,
+			Ok(None)
+		);
 	}
 }
