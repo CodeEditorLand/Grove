@@ -77,6 +77,8 @@ fn main() -> anyhow::Result<()> {
 
 	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
+	Maintain::Identity::Emit::Fn(&mut Directives, &manifest_dir)?;
+
 	let proto_dir = manifest_dir.join("Proto");
 
 	Directives.Watch(&proto_dir.join("Grove.proto").display().to_string());
