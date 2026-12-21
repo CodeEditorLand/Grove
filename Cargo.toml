@@ -30,6 +30,7 @@ Compositional = { workspace = true }
 Composite = { workspace = true }
 Console = { workspace = true }
 Common = { workspace = true }
+Hosted = { workspace = true }
 
 bbtree = { workspace = true }
 tokio = { workspace = true }
