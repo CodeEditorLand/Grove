@@ -77,7 +77,7 @@ fn main() -> anyhow::Result<()> {
 
 	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
 
-	Maintain::Identity::Emit::Fn(&mut Directives, &manifest_dir)
+	Identity::Emit::Fn(&mut Directives, &manifest_dir)
 		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
 	let proto_dir = manifest_dir.join("Proto");

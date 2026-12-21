@@ -75,7 +75,7 @@ Mist = { workspace = true, optional = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
 Lexeme = { workspace = true }
-Maintain = { workspace = true }
+Identity = { workspace = true }
 
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
 # `tonic-build` now only ships manual codegen + `CodeGenBuilder`; the
