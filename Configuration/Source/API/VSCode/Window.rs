@@ -14,6 +14,10 @@
 //!   `ShowInputBox(<Prompt>) -> Result<Option<String>, String>`: forward
 //!   `window:showQuickPick` / `window:showInputBox` notifications when wired
 //!   and return `Ok(None)` (no UI round-trip in Grove).
+//! - `ShowOpenDialog(<Options>) -> Result<Vec<String>, String>` and
+//!   `ShowSaveDialog(<Options>) -> Result<Option<String>, String>`: forward
+//!   `window:showOpenDialog` / `window:showSaveDialog` notifications when wired
+//!   and return `Ok(Vec::new())` / `Ok(None)` (no UI round-trip in Grove).
 //! - `MUST NOT` block on the transport: message notifications are spawned as
 //!   background tasks.
 //!
@@ -184,6 +188,56 @@ impl Window {
 		Ok(None)
 	}
 
+	/// Show a save dialog and return the chosen path, or `None` when no UI
+	/// round-trip is available.
+	pub async fn ShowSaveDialog(
+		&self,
+
+		options:serde_json::Value,
+	) -> Result<Option<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "window:showSaveDialog",
+				"parameters": { "options": options }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(None)
+	}
+
+	/// Show an open dialog and return the chosen paths, or an empty list when
+	/// no UI round-trip is available.
+	pub async fn ShowOpenDialog(
+		&self,
+
+		options:serde_json::Value,
+	) -> Result<Vec<String>, String> {
+		if let Some(t) = &self.transport {
+			let msg = serde_json::json!({
+				"method": "window:showOpenDialog",
+				"parameters": { "options": options }
+			});
+
+			if let Ok(bytes) = serde_json::to_vec(&msg) {
+				let t = Arc::clone(t);
+
+				tokio::spawn(async move {
+					let _ = t.SendNoResponse(&bytes).await;
+				});
+			}
+		}
+
+		Ok(Vec::new())
+	}
+
 	/// Create and show a new output channel
 	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
 		match &self.transport {
@@ -210,6 +264,16 @@ mod Test {
 		assert_eq!(
 			Window.ShowInputBox("Prompt".to_string()).await,
 			Ok(None)
+		);
+
+		assert_eq!(
+			Window.ShowSaveDialog(serde_json::json!({})).await,
+			Ok(None)
+		);
+
+		assert_eq!(
+			Window.ShowOpenDialog(serde_json::json!({})).await,
+			Ok(Vec::new())
 		);
 	}
 }
