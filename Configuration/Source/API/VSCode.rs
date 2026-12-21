@@ -8,8 +8,8 @@
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
 //!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`, `NotebooksNamespace`,
 //!   `WebviewNamespace`, `LmNamespace`, `AuthenticationNamespace`,
-//!   `TestingNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace`
-//!   and `WorkspaceConfiguration`.
+//!   `TestingNamespace`, `TerminalNamespace`, `TasksNamespace`, `VSCodeAPI`,
+//!   `Window`, `Workspace` and `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!
@@ -65,6 +65,9 @@ pub mod AuthenticationNamespace;
 
 /// The `vscode.tests` surface.
 pub mod TestingNamespace;
+
+/// The `vscode.window.createTerminal` surface.
+pub mod TerminalNamespace;
 
 /// The `vscode.tasks` surface.
 pub mod TasksNamespace;
