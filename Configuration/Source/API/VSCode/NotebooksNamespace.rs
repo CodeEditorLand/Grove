@@ -71,70 +71,18 @@ impl NotebooksNamespace {
 
 		Label:&str,
 	) -> Disposable {
-		let Handle = self.store.insert_with_trigger("notebooks", Id, Label);
-
-		dev_log!(
-			"extensions",
-			"[NotebooksNamespace] registered notebook serializer handle={} id={}",
-			Handle,
-			Id
-		);
-
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": "notebooks.registerNotebookSerializer",
-				"parameters": {
-					"extension_id": "grove-extension",
-					"handle": Handle,
-					"id": Id,
-					"label": Label,
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = TransportClone.SendNoResponse(&Bytes).await;
-					});
-				}
-			}
-		}
-
-		let Store = Arc::clone(&self.store);
-
-		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
-
-		Disposable::WithCallback(Box::new(move || {
-			Store.remove(Handle);
-
-			dev_log!(
-				"extensions",
-				"[NotebooksNamespace] disposed notebook serializer handle={}",
-				Handle
-			);
-
-			if let Some(Transport) = &TransportForDispose {
-				let Notification = serde_json::json!({
-					"method": "notebooks.disposeNotebookSerializer",
-					"parameters": {
-						"extension_id": "grove-extension",
-						"handle": Handle,
-					}
-				});
-
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
-
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = TransportClone.SendNoResponse(&Bytes).await;
-						});
-					}
-				}
-			}
-		}))
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"notebooks",
+			Id,
+			Label,
+			"notebooks.registerNotebookSerializer",
+			"notebooks.disposeNotebookSerializer",
+			"NotebooksNamespace",
+			"registered notebook serializer",
+			"disposed notebook serializer",
+		)
 	}
 }
 

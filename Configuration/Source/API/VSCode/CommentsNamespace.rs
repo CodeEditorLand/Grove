@@ -66,70 +66,18 @@ impl CommentsNamespace {
 	/// Create a comment controller with `Id` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards the disposal.
 	pub fn CreateCommentController(&self, Id:&str, Label:&str) -> Disposable {
-		let Handle = self.store.insert_with_trigger("comments", Id, Label);
-
-		dev_log!(
-			"extensions",
-			"[CommentsNamespace] created comment controller handle={} id={}",
-			Handle,
-			Id
-		);
-
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": "comments.createCommentController",
-				"parameters": {
-					"extension_id": "grove-extension",
-					"handle": Handle,
-					"id": Id,
-					"label": Label,
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = TransportClone.SendNoResponse(&Bytes).await;
-					});
-				}
-			}
-		}
-
-		let Store = Arc::clone(&self.store);
-
-		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
-
-		Disposable::WithCallback(Box::new(move || {
-			Store.remove(Handle);
-
-			dev_log!(
-				"extensions",
-				"[CommentsNamespace] disposed comment controller handle={}",
-				Handle
-			);
-
-			if let Some(Transport) = &TransportForDispose {
-				let Notification = serde_json::json!({
-					"method": "comments.disposeCommentController",
-					"parameters": {
-						"extension_id": "grove-extension",
-						"handle": Handle,
-					}
-				});
-
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
-
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = TransportClone.SendNoResponse(&Bytes).await;
-						});
-					}
-				}
-			}
-		}))
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"comments",
+			Id,
+			Label,
+			"comments.createCommentController",
+			"comments.disposeCommentController",
+			"CommentsNamespace",
+			"created comment controller",
+			"disposed comment controller",
+		)
 	}
 }
 

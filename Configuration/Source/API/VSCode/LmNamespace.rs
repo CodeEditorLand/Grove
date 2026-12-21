@@ -66,70 +66,18 @@ impl LmNamespace {
 	/// Register a language-model chat provider with `Id` and `Label`; returns
 	/// a `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterChatModelProvider(&self, Id:&str, Label:&str) -> Disposable {
-		let Handle = self.store.insert_with_trigger("lm", Id, Label);
-
-		dev_log!(
-			"extensions",
-			"[LmNamespace] registered chat model provider handle={} id={}",
-			Handle,
-			Id
-		);
-
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": "lm.registerLanguageModelChatProvider",
-				"parameters": {
-					"extension_id": "grove-extension",
-					"handle": Handle,
-					"id": Id,
-					"label": Label,
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = TransportClone.SendNoResponse(&Bytes).await;
-					});
-				}
-			}
-		}
-
-		let Store = Arc::clone(&self.store);
-
-		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
-
-		Disposable::WithCallback(Box::new(move || {
-			Store.remove(Handle);
-
-			dev_log!(
-				"extensions",
-				"[LmNamespace] unregistered chat model provider handle={}",
-				Handle
-			);
-
-			if let Some(Transport) = &TransportForDispose {
-				let Notification = serde_json::json!({
-					"method": "lm.unregisterLanguageModelChatProvider",
-					"parameters": {
-						"extension_id": "grove-extension",
-						"handle": Handle,
-					}
-				});
-
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
-
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = TransportClone.SendNoResponse(&Bytes).await;
-						});
-					}
-				}
-			}
-		}))
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lm",
+			Id,
+			Label,
+			"lm.registerLanguageModelChatProvider",
+			"lm.unregisterLanguageModelChatProvider",
+			"LmNamespace",
+			"registered chat model provider",
+			"unregistered chat model provider",
+		)
 	}
 }
 

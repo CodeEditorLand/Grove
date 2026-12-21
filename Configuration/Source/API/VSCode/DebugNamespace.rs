@@ -71,69 +71,17 @@ impl DebugNamespace {
 	/// `Disposable` that removes the registration and forwards the
 	/// unregistration.
 	pub fn RegisterDebugConfigurationProvider(&self, Type:&str) -> Disposable {
-		let Handle = self.store.insert_with_trigger("debug", Type, "");
-
-		dev_log!(
-			"extensions",
-			"[DebugNamespace] registered debug provider handle={} type={}",
-			Handle,
-			Type
-		);
-
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": "debug.registerDebugConfigurationProvider",
-				"parameters": {
-					"extension_id": "grove-extension",
-					"handle": Handle,
-					"type": Type,
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = TransportClone.SendNoResponse(&Bytes).await;
-					});
-				}
-			}
-		}
-
-		let Store = Arc::clone(&self.store);
-
-		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
-
-		Disposable::WithCallback(Box::new(move || {
-			Store.remove(Handle);
-
-			dev_log!(
-				"extensions",
-				"[DebugNamespace] disposed debug provider handle={}",
-				Handle
-			);
-
-			if let Some(Transport) = &TransportForDispose {
-				let Notification = serde_json::json!({
-					"method": "debug.unregisterDebugConfigurationProvider",
-					"parameters": {
-						"extension_id": "grove-extension",
-						"handle": Handle,
-					}
-				});
-
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
-
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = TransportClone.SendNoResponse(&Bytes).await;
-						});
-					}
-				}
-			}
-		}))
+		super::Registration::Register_Type(
+			&self.store,
+			&self.transport,
+			"debug",
+			Type,
+			"debug.registerDebugConfigurationProvider",
+			"debug.unregisterDebugConfigurationProvider",
+			"DebugNamespace",
+			"registered debug provider",
+			"disposed debug provider",
+		)
 	}
 
 	/// Ask Mountain to start debugging with `Config`; refuses when no

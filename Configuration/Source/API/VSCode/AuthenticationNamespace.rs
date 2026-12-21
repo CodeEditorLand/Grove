@@ -73,71 +73,18 @@ impl AuthenticationNamespace {
 
 		Label:&str,
 	) -> Disposable {
-		let Handle =
-			self.store.insert_with_trigger("authentication", Id, Label);
-
-		dev_log!(
-			"extensions",
-			"[AuthenticationNamespace] registered authentication provider handle={} id={}",
-			Handle,
-			Id
-		);
-
-		if let Some(Transport) = &self.transport {
-			let Notification = serde_json::json!({
-				"method": "authentication.registerAuthenticationProvider",
-				"parameters": {
-					"extension_id": "grove-extension",
-					"handle": Handle,
-					"id": Id,
-					"label": Label,
-				}
-			});
-
-			if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-				let TransportClone = Arc::clone(Transport);
-
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
-						let _ = TransportClone.SendNoResponse(&Bytes).await;
-					});
-				}
-			}
-		}
-
-		let Store = Arc::clone(&self.store);
-
-		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
-
-		Disposable::WithCallback(Box::new(move || {
-			Store.remove(Handle);
-
-			dev_log!(
-				"extensions",
-				"[AuthenticationNamespace] unregistered authentication provider handle={}",
-				Handle
-			);
-
-			if let Some(Transport) = &TransportForDispose {
-				let Notification = serde_json::json!({
-					"method": "authentication.unregisterAuthenticationProvider",
-					"parameters": {
-						"extension_id": "grove-extension",
-						"handle": Handle,
-					}
-				});
-
-				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
-					let TransportClone = Arc::clone(Transport);
-
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
-							let _ = TransportClone.SendNoResponse(&Bytes).await;
-						});
-					}
-				}
-			}
-		}))
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"authentication",
+			Id,
+			Label,
+			"authentication.registerAuthenticationProvider",
+			"authentication.unregisterAuthenticationProvider",
+			"AuthenticationNamespace",
+			"registered authentication provider",
+			"unregistered authentication provider",
+		)
 	}
 }
 

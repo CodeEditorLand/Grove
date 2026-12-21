@@ -57,25 +57,10 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"info"}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify(
+			"notification:show",
+			serde_json::json!({ "message": message, "severity": "info" }),
+		);
 
 		Ok("OK".to_string())
 	}
@@ -86,25 +71,10 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"warning"}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify(
+			"notification:show",
+			serde_json::json!({ "message": message, "severity": "warning" }),
+		);
 
 		Ok("OK".to_string())
 	}
@@ -115,25 +85,10 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		match &self.transport {
-			Some(t) => {
-				let msg = serde_json::json!({"method":"notification:show","parameters":{"message":message,"severity":"error"}});
-
-				match serde_json::to_vec(&msg) {
-					Ok(bytes) => {
-						let t = Arc::clone(t);
-
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
-					},
-
-					Err(_) => {},
-				}
-			},
-
-			None => {},
-		}
+		self.Notify(
+			"notification:show",
+			serde_json::json!({ "message": message, "severity": "error" }),
+		);
 
 		Ok("OK".to_string())
 	}
@@ -145,20 +100,10 @@ impl Window {
 
 		items:Vec<String>,
 	) -> Result<Option<String>, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({
-				"method": "window:showQuickPick",
-				"parameters": { "items": items }
-			});
-
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
-
-				tokio::spawn(async move {
-					let _ = t.SendNoResponse(&bytes).await;
-				});
-			}
-		}
+		self.Notify(
+			"window:showQuickPick",
+			serde_json::json!({ "items": items }),
+		);
 
 		Ok(None)
 	}
@@ -170,20 +115,10 @@ impl Window {
 
 		prompt:String,
 	) -> Result<Option<String>, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({
-				"method": "window:showInputBox",
-				"parameters": { "prompt": prompt }
-			});
-
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
-
-				tokio::spawn(async move {
-					let _ = t.SendNoResponse(&bytes).await;
-				});
-			}
-		}
+		self.Notify(
+			"window:showInputBox",
+			serde_json::json!({ "prompt": prompt }),
+		);
 
 		Ok(None)
 	}
@@ -195,20 +130,10 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Result<Option<String>, String> {
-		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({
-				"method": "window:showSaveDialog",
-				"parameters": { "options": options }
-			});
-
-			if let Ok(bytes) = serde_json::to_vec(&msg) {
-				let t = Arc::clone(t);
-
-				tokio::spawn(async move {
-					let _ = t.SendNoResponse(&bytes).await;
-				});
-			}
-		}
+		self.Notify(
+			"window:showSaveDialog",
+			serde_json::json!({ "options": options }),
+		);
 
 		Ok(None)
 	}
@@ -220,11 +145,18 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Result<Vec<String>, String> {
+		self.Notify(
+			"window:showOpenDialog",
+			serde_json::json!({ "options": options }),
+		);
+
+		Ok(Vec::new())
+	}
+
+	/// Forward one notification without blocking the caller.
+	fn Notify(&self, method:&str, parameters:serde_json::Value) {
 		if let Some(t) = &self.transport {
-			let msg = serde_json::json!({
-				"method": "window:showOpenDialog",
-				"parameters": { "options": options }
-			});
+			let msg = serde_json::json!({ "method": method, "parameters": parameters });
 
 			if let Ok(bytes) = serde_json::to_vec(&msg) {
 				let t = Arc::clone(t);
@@ -234,8 +166,6 @@ impl Window {
 				});
 			}
 		}
-
-		Ok(Vec::new())
 	}
 
 	/// Create and show a new output channel

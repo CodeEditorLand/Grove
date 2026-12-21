@@ -7,7 +7,7 @@
 //!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
 //!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`,
-//!   `NotebooksNamespace`, `WebviewNamespace`, `LmNamespace`,
+//!   `NotebooksNamespace`, `Registration`, `WebviewNamespace`, `LmNamespace`,
 //!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
 //!   `ChatNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
 //!   `WorkspaceConfiguration`.
@@ -54,6 +54,9 @@ pub mod CommentsNamespace;
 
 /// The `vscode.notebooks` surface.
 pub mod NotebooksNamespace;
+
+/// One registration in a VSCode API namespace.
+pub mod Registration;
 
 /// The `vscode.window.createWebviewPanel` surface.
 pub mod WebviewNamespace;

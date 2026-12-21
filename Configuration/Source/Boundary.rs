@@ -50,5 +50,5 @@ pub fn Report(GroveRoot:&Path) -> Result<Summary, String> {
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Check(GroveRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(GroveRoot, "grove")
+	Common::Boundary::Check_Named(GroveRoot, "grove", false)
 }
