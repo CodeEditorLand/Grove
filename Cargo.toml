@@ -1,65 +1,69 @@
-[lints]
-workspace = true
+# Grove - the Rust/WebAssembly extension host for native extensions.
 
 [package]
-build = "Configuration/Build.rs"
+authors.workspace = true
 autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Grove 🌿"
-edition = "2024"
-license-file = "LICENSE"
+build = "Configuration/Build.rs"
+description = "Grove 🌿 - The Rust/WebAssembly extension host for native extensions."
+edition.workspace = true
+license.workspace = true
 name = "Grove"
-publish = false
-version = "0.1.0"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
+crate-type = ["cdylib", "rlib"]
 name = "Grove"
 path = "Configuration/Source/Library.rs"
-crate-type = ["cdylib", "rlib"]
 
 [[bin]]
 name = "Grove"
 path = "Configuration/Source/Main.rs"
 
-[dependencies]
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Composite = { workspace = true }
-Console = { workspace = true }
-Common = { workspace = true }
-Hosted = { workspace = true }
+[features]
+default = ["grpc", "wasm"]
+all = ["grpc", "wasm", "telemetry"]
+debug = ["dev"]
+dev = ["telemetry"]
+grpc = ["tonic"]
+telemetry = [
+	"opentelemetry",
+	"opentelemetry-otlp",
+	"opentelemetry-semantic-conventions",
+	"tracing-opentelemetry",
+	"metrics-exporter-prometheus",
+]
+wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
+websocket = ["Mist"]
 
-bbtree = { workspace = true }
-tokio = { workspace = true }
-tokio-util = { workspace = true, features = ["codec"] }
-wasmtime = { workspace = true, features = [
-	"async",
-	"component-model",
-	"runtime",
-	"cranelift",
-], optional = true }
-wasmtime-wasi = { workspace = true, optional = true }
-wasmparser = { workspace = true, optional = true }
-tonic = { workspace = true, optional = true }
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Console = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Mist = { workspace = true, optional = true }
+
+# --- External crates ---
 anyhow = { workspace = true }
-thiserror = { workspace = true }
-tracing = { workspace = true }
-tracing-subscriber = { workspace = true, features = ["json"] }
-clap = { workspace = true, features = ["derive"] }
-bytes = { workspace = true, features = ["serde"] }
-futures = { workspace = true }
 async-trait = { workspace = true }
-semver = { workspace = true }
-chrono = { workspace = true }
-uuid = { workspace = true, features = ["v4", "serde"] }
-shellexpand = { workspace = true }
-reqwest = { workspace = true, features = ["json"], optional = true }
 base64 = { workspace = true }
+bbtree = { workspace = true }
+bytes = { workspace = true, features = ["serde"] }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+futures = { workspace = true }
 metrics-exporter-prometheus = { workspace = true, optional = true }
 opentelemetry = { workspace = true, default-features = false, features = [
 	"trace",
@@ -68,40 +72,46 @@ opentelemetry-otlp = { workspace = true, features = [
 	"grpc-tonic",
 ], optional = true }
 opentelemetry-semantic-conventions = { workspace = true, optional = true }
+reqwest = { workspace = true, features = ["json"], optional = true }
+semver = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+shellexpand = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true, features = ["codec"] }
+tonic = { workspace = true, optional = true }
+tracing = { workspace = true }
 tracing-opentelemetry = { workspace = true, optional = true }
-Mist = { workspace = true, optional = true }
+tracing-subscriber = { workspace = true, features = ["json"] }
+uuid = { workspace = true, features = ["v4", "serde"] }
+wasmparser = { workspace = true, optional = true }
+wasmtime = { workspace = true, features = [
+	"async",
+	"component-model",
+	"runtime",
+	"cranelift",
+], optional = true }
+wasmtime-wasi = { workspace = true, optional = true }
 
 [build-dependencies]
-Connective = { workspace = true }
+# --- Workspace crates ---
 Compositional = { workspace = true }
-Lexeme = { workspace = true }
+Connective = { workspace = true }
 Identity = { workspace = true }
+Lexeme = { workspace = true }
 
+# --- External crates ---
+anyhow = { workspace = true }
 # tonic 0.14 split proto-compilation into the `tonic-prost-build` crate.
 # `tonic-build` now only ships manual codegen + `CodeGenBuilder`; the
 # `configure()` / `compile_protos()` flow the build script needs lives in
 # `tonic-prost-build`. Both are pinned to the same 0.14.x workspace version
 # so tonic / prost / tonic-prost stay in lockstep.
 tonic-prost-build = { workspace = true }
-anyhow = { workspace = true }
 vergen = { workspace = true, features = ["build", "cargo", "rustc"] }
 
-[features]
-default = ["grpc", "wasm"]
-grpc = ["tonic"]
-wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
-websocket = ["Mist"]
-telemetry = [
-	"opentelemetry",
-	"opentelemetry-otlp",
-	"opentelemetry-semantic-conventions",
-	"tracing-opentelemetry",
-	"metrics-exporter-prometheus",
-]
-dev = ["telemetry"]
-debug = ["dev"]
-all = ["grpc", "wasm", "telemetry"]
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
