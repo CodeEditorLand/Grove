@@ -166,10 +166,12 @@ impl ExtensionHostImpl {
 
 		config:HostConfig,
 	) -> Result<Self> {
-		let wasm_runtime =
-			Arc::new(WASMRuntime::new(WASMConfig::default()).await?);
-
-		Self::WithRuntime(transport, wasm_runtime, config).await
+		Self::WithRuntime(
+			transport,
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await?),
+			config,
+		)
+		.await
 	}
 
 	/// Create a new extension host around an already-built WASM runtime

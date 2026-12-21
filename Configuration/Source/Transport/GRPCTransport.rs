@@ -120,12 +120,10 @@ impl Struct {
 
 	/// Builds an endpoint from the address string.
 	fn BuildEndpoint(&self) -> anyhow::Result<Endpoint> {
-		let EndpointValue = Endpoint::from_shared(self.Endpoint.clone())?
+		Ok(Endpoint::from_shared(self.Endpoint.clone())?
 			.timeout(self.Configuration.ConnectionTimeout)
 			.connect_timeout(self.Configuration.ConnectionTimeout)
-			.tcp_keepalive(Some(self.Configuration.KeepaliveInterval));
-
-		Ok(EndpointValue)
+			.tcp_keepalive(Some(self.Configuration.KeepaliveInterval)))
 	}
 }
 
@@ -254,16 +252,12 @@ mod Test {
 
 		assert!(Result.is_ok());
 
-		let Transport = Result.unwrap();
-
-		assert_eq!(Transport.Address(), "127.0.0.1:50050");
+		assert_eq!(Result.unwrap().Address(), "127.0.0.1:50050");
 	}
 
 	/// Asserts a new transport starts disconnected.
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
-		let Transport = Struct::New("127.0.0.1:50050").unwrap();
-
-		assert!(!Transport.IsConnected());
+		assert!(!Struct::New("127.0.0.1:50050").unwrap().IsConnected());
 	}
 }

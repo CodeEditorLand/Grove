@@ -483,9 +483,7 @@ mod Test {
 		// Create a dummy transport to test Display implementation
 		let transport = Transport::default();
 
-		let display = format!("{}", transport);
-
-		assert!(display.contains("Transport"));
+		assert!(format!("{}", transport).contains("Transport"));
 	}
 
 	/// Asserts `new` records the type, payload and a non-empty message ID.

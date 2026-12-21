@@ -166,21 +166,21 @@ impl ConfigurationServiceImpl {
 			return Err("No transport wired".to_string());
 		};
 
-		let Message = serde_json::json!({
-			"method": "configuration:get",
-			"parameters": { "key": key, "section": Value::Null }
-		});
-
-		let Bytes = serde_json::to_vec(&Message)
-			.map_err(|e| format!("configuration:get serialise: {}", e))?;
-
-		let Response = Transport
-			.send(&Bytes)
-			.await
-			.map_err(|e| format!("configuration:get send: {}", e))?;
-
-		serde_json::from_slice::<T>(&Response)
-			.map_err(|e| format!("configuration:get parse: {}", e))
+		serde_json::from_slice::<T>(
+			&Transport
+				.send(
+					&serde_json::to_vec(&serde_json::json!({
+						"method": "configuration:get",
+						"parameters": { "key": key, "section": Value::Null }
+					}))
+					.map_err(|e| {
+						format!("configuration:get serialise: {}", e)
+					})?,
+				)
+				.await
+				.map_err(|e| format!("configuration:get send: {}", e))?,
+		)
+		.map_err(|e| format!("configuration:get parse: {}", e))
 	}
 
 	/// Update `key` to `value` through the transport (`configuration:update`);
@@ -195,16 +195,16 @@ impl ConfigurationServiceImpl {
 			return Err("No transport wired".to_string());
 		};
 
-		let Message = serde_json::json!({
-			"method": "configuration:update",
-			"parameters": { "key": key, "section": Value::Null, "value": value }
-		});
-
-		let Bytes = serde_json::to_vec(&Message)
-			.map_err(|e| format!("configuration:update serialise: {}", e))?;
-
 		Transport
-			.send(&Bytes)
+			.send(
+				&serde_json::to_vec(&serde_json::json!({
+					"method": "configuration:update",
+					"parameters": { "key": key, "section": Value::Null, "value": value }
+				}))
+				.map_err(|e| {
+					format!("configuration:update serialise: {}", e)
+				})?,
+			)
 			.await
 			.map_err(|e| format!("configuration:update send: {}", e))?;
 
@@ -243,13 +243,14 @@ impl ConfigurationServiceImpl {
 			value
 		);
 
-		let now = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|d| d.as_secs())
-			.unwrap_or(0);
-
-		let config_value =
-			ConfigurationValue { modified_at:now, scope, value:value.clone() };
+		let config_value = ConfigurationValue {
+			modified_at:std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|d| d.as_secs())
+				.unwrap_or(0),
+			scope,
+			value:value.clone(),
+		};
 
 		if let Ok(mut Config) = self.config.write() {
 			let _ = Config.insert(key.clone(), config_value);
@@ -319,14 +320,19 @@ impl ConfigurationServiceImpl {
 	) -> Result<()> {
 		dev_log!("config", "Loading configuration from: {:?}", path);
 
-		let content = tokio::fs::read_to_string(path)
-			.await
-			.context("Failed to read configuration file")?;
-
-		let config:Value = serde_json::from_str(&content)
-			.context("Failed to parse configuration file")?;
-
-		self.LoadFromValue(config, scope).await?;
+		self.LoadFromValue(
+			{
+				let Eliminated:Value = serde_json::from_str(
+					&tokio::fs::read_to_string(path)
+						.await
+						.context("Failed to read configuration file")?,
+				)
+				.context("Failed to parse configuration file")?;
+				Eliminated
+			},
+			scope,
+		)
+		.await?;
 
 		// Store path for future reference
 		if let Ok(mut Paths) = self.config_paths.write() {
@@ -387,17 +393,19 @@ impl ConfigurationServiceImpl {
 	) -> Result<()> {
 		dev_log!("config", "Saving configuration to: {:?}", path);
 
-		let config = self.GetAllInScope(scope).await;
-
-		let config_value =
-			Value::Object(config.into_iter().map(|(k, v)| (k, v)).collect());
-
-		let content = serde_json::to_string_pretty(&config_value)
-			.context("Failed to serialize configuration")?;
-
-		tokio::fs::write(path, content)
-			.await
-			.context("Failed to write configuration file")?;
+		tokio::fs::write(
+			path,
+			serde_json::to_string_pretty(&Value::Object(
+				self.GetAllInScope(scope)
+					.await
+					.into_iter()
+					.map(|(k, v)| (k, v))
+					.collect(),
+			))
+			.context("Failed to serialize configuration")?,
+		)
+		.await
+		.context("Failed to write configuration file")?;
 
 		if let Ok(mut Paths) = self.config_paths.write() {
 			let _ = Paths.insert(scope, path.to_path_buf());
@@ -430,13 +438,11 @@ impl ConfigurationServiceImpl {
 
 	/// Unregister a configuration watcher
 	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
-		let removed = self
+		Ok(self
 			.watchers
 			.write()
 			.map(|mut Watchers| Watchers.remove(&key).is_some())
-			.unwrap_or(false);
-
-		Ok(removed)
+			.unwrap_or(false))
 	}
 
 	/// Notify watchers of configuration changes
@@ -523,23 +529,24 @@ mod Test {
 			)
 			.await;
 
-		let value = service.get("test.key").await;
-
-		assert_eq!(value, Some(serde_json::json!("test-value")));
+		assert_eq!(
+			service.get("test.key").await,
+			Some(serde_json::json!("test-value"))
+		);
 
 		let _:anyhow::Result<()> = service.stop().await;
 	}
 
 	#[tokio::test]
 	async fn test_get_with_default() {
-		let service = ConfigurationServiceImpl::new(None);
-
 		let default = serde_json::json!("default-value");
 
-		let value =
-			service.GetWithDefault("nonexistent.key", default.clone()).await;
-
-		assert_eq!(value, default);
+		assert_eq!(
+			ConfigurationServiceImpl::new(None)
+				.GetWithDefault("nonexistent.key", default.clone())
+				.await,
+			default
+		);
 	}
 
 	#[tokio::test]

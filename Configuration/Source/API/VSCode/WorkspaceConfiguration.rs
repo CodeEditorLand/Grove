@@ -159,18 +159,17 @@ impl WorkspaceConfiguration {
 
 	/// Snapshot the cached section values as a JSON object.
 	pub fn Snapshot(&self) -> serde_json::Value {
-		let Object = self
-			.cache
-			.read()
-			.map(|Cache| {
-				Cache
-					.iter()
-					.map(|(Key, Value)| (Key.clone(), Value.clone()))
-					.collect::<serde_json::Map<String, serde_json::Value>>()
-			})
-			.unwrap_or_default();
-
-		serde_json::Value::Object(Object)
+		serde_json::Value::Object(
+			self.cache
+				.read()
+				.map(|Cache| {
+					Cache
+						.iter()
+						.map(|(Key, Value)| (Key.clone(), Value.clone()))
+						.collect::<serde_json::Map<String, serde_json::Value>>()
+				})
+				.unwrap_or_default(),
+		)
 	}
 
 	/// Fetch the whole section (or the whole configuration when no section is
@@ -283,9 +282,10 @@ mod Test {
 
 	/// Build a configuration with a wired but disconnected IPC transport.
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
-		let Transport = Transport::IPC(IPCTransport::New().unwrap());
-
-		WorkspaceConfiguration::NewWithTransport(section, Arc::new(Transport))
+		WorkspaceConfiguration::NewWithTransport(
+			section,
+			Arc::new(Transport::IPC(IPCTransport::New().unwrap())),
+		)
 	}
 
 	/// `update` drops the cached section-qualified key so `get` and `has` stop

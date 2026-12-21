@@ -159,11 +159,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterDebugConfigurationProvider("node");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.RegisterDebugConfigurationProvider("node").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

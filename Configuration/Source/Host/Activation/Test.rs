@@ -20,27 +20,22 @@ mod Test {
 
 	#[test]
 	fn test_activation_event_parsing() {
-		let event = ActivationEvent::ActivationEvent::FromStr("*").unwrap();
-
-		assert_eq!(event, ActivationEvent::ActivationEvent::Star);
-
-		let event =
-			ActivationEvent::ActivationEvent::FromStr("onCommand:test.command")
-				.unwrap();
+		assert_eq!(
+			ActivationEvent::ActivationEvent::FromStr("*").unwrap(),
+			ActivationEvent::ActivationEvent::Star
+		);
 
 		assert_eq!(
-			event,
+			ActivationEvent::ActivationEvent::FromStr("onCommand:test.command")
+				.unwrap(),
 			ActivationEvent::ActivationEvent::Command(
 				"test.command".to_string()
 			)
 		);
 
-		let event =
-			ActivationEvent::ActivationEvent::FromStr("onLanguage:rust")
-				.unwrap();
-
 		assert_eq!(
-			event,
+			ActivationEvent::ActivationEvent::FromStr("onLanguage:rust")
+				.unwrap(),
 			ActivationEvent::ActivationEvent::Language("rust".to_string())
 		);
 	}
@@ -75,9 +70,7 @@ mod Test {
 
 	#[test]
 	fn test_wildcard_matching() {
-		let matcher = WildMatch::WildMatch::new("*");
-
-		assert!(matcher.matches("anything"));
+		assert!(WildMatch::WildMatch::new("*").matches("anything"));
 
 		let matcher = WildMatch::WildMatch::new("prefix*");
 

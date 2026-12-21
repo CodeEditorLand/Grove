@@ -43,18 +43,12 @@ mod Test {
 	/// Appending a line to an output channel does not fail.
 	#[test]
 	fn test_output_channel() {
-		let channel = OutputChannel::new("test".to_string());
-
-		channel.AppendLine("test message");
+		OutputChannel::new("test".to_string()).AppendLine("test message");
 	}
 
 	/// Disposing a no-op handle succeeds.
 	#[test]
-	fn test_disposable() {
-		let disposable = Disposable::new();
-
-		disposable.dispose();
-	}
+	fn test_disposable() { Disposable::new().dispose(); }
 
 	/// The `tasks`, `debug` and `scm` namespaces are wired into the facade and
 	/// their registration stores start empty; `ExecuteTask` refuses without a

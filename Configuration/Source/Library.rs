@@ -132,8 +132,6 @@ mod Test {
 
 	#[test]
 	fn test_grove_info() {
-		let info = Struct::new();
-
-		assert_eq!(info.version(), Version);
+		assert_eq!(Struct::new().version(), Version);
 	}
 }

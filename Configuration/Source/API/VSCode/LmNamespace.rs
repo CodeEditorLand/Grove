@@ -95,11 +95,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterChatModelProvider("water", "Water");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.RegisterChatModelProvider("water", "Water").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

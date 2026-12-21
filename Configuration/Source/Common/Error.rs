@@ -615,9 +615,10 @@ mod Test {
 
 	#[test]
 	fn test_error_creation() {
-		let err = GroveError::CreateExtensionNotFound("test.ext");
-
-		assert_eq!(err.error_code(), "EXT_NOT_FOUND");
+		assert_eq!(
+			GroveError::CreateExtensionNotFound("test.ext").error_code(),
+			"EXT_NOT_FOUND"
+		);
 	}
 
 	#[test]
@@ -646,11 +647,13 @@ mod Test {
 
 	#[test]
 	fn test_io_error_conversion() {
-		let io_err =
-			std::io::Error::new(std::io::ErrorKind::NotFound, "file not found");
-
-		let grove_err = GroveError::from(io_err);
-
-		assert_eq!(grove_err.error_code(), "IO_ERROR");
+		assert_eq!(
+			GroveError::from(std::io::Error::new(
+				std::io::ErrorKind::NotFound,
+				"file not found"
+			))
+			.error_code(),
+			"IO_ERROR"
+		);
 	}
 }

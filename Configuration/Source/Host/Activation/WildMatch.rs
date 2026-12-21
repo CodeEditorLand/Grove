@@ -36,16 +36,12 @@ impl WildMatch {
 
 		// Handle patterns starting with *
 		if self.pattern.starts_with('*') {
-			let suffix = &self.pattern[1..];
-
-			return text.ends_with(suffix);
+			return text.ends_with(&self.pattern[1..]);
 		}
 
 		// Handle patterns ending with *
 		if self.pattern.ends_with('*') {
-			let prefix = &self.pattern[..self.pattern.len() - 1];
-
-			return text.starts_with(prefix);
+			return text.starts_with(&self.pattern[..self.pattern.len() - 1]);
 		}
 
 		// Exact match

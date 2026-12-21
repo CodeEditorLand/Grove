@@ -100,11 +100,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterNotebookSerializer("water", "Water");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.RegisterNotebookSerializer("water", "Water").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

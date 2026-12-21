@@ -248,15 +248,13 @@ pub mod SpineConnection {
 
 		#[tokio::test]
 		async fn test_spine_connection_creation() {
-			let config = ProtocolConfig {
-				mountain_endpoint:"http://127.0.0.1:50051".to_string(),
-				..Default::default()
-			};
-
-			let connection = SpineConnectionImpl::new(config);
-
 			assert_eq!(
-				connection.GetState().await,
+				SpineConnectionImpl::new(ProtocolConfig {
+					mountain_endpoint:"http://127.0.0.1:50051".to_string(),
+					..Default::default()
+				})
+				.GetState()
+				.await,
 				ConnectionState::Disconnected
 			);
 		}
@@ -479,12 +477,8 @@ mod Test {
 	fn test_message_type_conversion() {
 		assert_eq!(MessageType::Heartbeat.AsU32(), 0);
 
-		let converted = MessageType::FromU32(0);
+		assert_eq!(MessageType::FromU32(0), Some(MessageType::Heartbeat));
 
-		assert_eq!(converted, Some(MessageType::Heartbeat));
-
-		let invalid = MessageType::FromU32(999);
-
-		assert_eq!(invalid, None);
+		assert_eq!(MessageType::FromU32(999), None);
 	}
 }

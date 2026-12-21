@@ -38,11 +38,8 @@ pub const MaxVSCodeAPIVersion:&str = "1.90.0";
 pub fn IsAPIVersionSupported(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
-			let min = MinVSCodeAPIVersion.parse::<semver::Version>().unwrap();
-
-			let max = MaxVSCodeAPIVersion.parse::<semver::Version>().unwrap();
-
-			v >= min && v <= max
+			v >= MinVSCodeAPIVersion.parse::<semver::Version>().unwrap()
+				&& v <= MaxVSCodeAPIVersion.parse::<semver::Version>().unwrap()
 		},
 
 		Err(_) => false,

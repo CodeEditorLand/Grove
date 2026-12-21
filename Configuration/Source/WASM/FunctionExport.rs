@@ -397,45 +397,47 @@ impl FunctionExportImpl {
 						wasmtime::Trap::StackOverflow
 					})?;
 
-					let ret_val = match result_val {
-						serde_json::Value::Number(n) => {
-							match n.as_i64() {
-								Some(i) => wasmtime::Val::I32(i as i32),
+					Ok(vec![
+						(match result_val {
+							serde_json::Value::Number(n) => {
+								match n.as_i64() {
+									Some(i) => wasmtime::Val::I32(i as i32),
 
-								_ => {
-									match n.as_f64() {
-										Some(f) => wasmtime::Val::I64(f as i64),
+									_ => {
+										match n.as_f64() {
+											Some(f) => {
+												wasmtime::Val::I64(f as i64)
+											},
 
-										_ => {
-											dev_log!(
-												"wasm",
-												"warn: invalid number format \
+											_ => {
+												dev_log!(
+													"wasm",
+													"warn: invalid number format \
 												 for function '{}'",
-												func_name_inner
-											);
+													func_name_inner
+												);
 
-											return Err(
+												return Err(
 												wasmtime::Trap::StackOverflow,
 											);
-										},
-									}
-								},
-							}
-						},
+											},
+										}
+									},
+								}
+							},
 
-						_ => {
-							dev_log!(
-								"wasm",
-								"warn: unsupported response type for function \
+							_ => {
+								dev_log!(
+									"wasm",
+									"warn: unsupported response type for function \
 								 '{}'",
-								func_name_inner
-							);
+									func_name_inner
+								);
 
-							return Err(wasmtime::Trap::StackOverflow);
-						},
-					};
-
-					Ok(vec![ret_val])
+								return Err(wasmtime::Trap::StackOverflow);
+							},
+						}),
+					])
 				},
 
 				Err(e) => {
@@ -637,24 +639,6 @@ impl FunctionExportImpl {
 	fn WasmtimeSignatureFromSignature(
 		sig:&FunctionSignature,
 	) -> Result<wasmparser::FuncType> {
-		let Params:Vec<wasmparser::ValType> = sig
-			.param_types
-			.iter()
-			.map(|Each| {
-				match Each {
-					ParamType::I32 | ParamType::Ptr | ParamType::Length => {
-						wasmparser::ValType::I32
-					},
-
-					ParamType::I64 => wasmparser::ValType::I64,
-
-					ParamType::F32 => wasmparser::ValType::F32,
-
-					ParamType::F64 => wasmparser::ValType::F64,
-				}
-			})
-			.collect();
-
 		let Results:Vec<wasmparser::ValType> = match &sig.return_type {
 			Some(ReturnType::I32) => vec![wasmparser::ValType::I32],
 
@@ -667,7 +651,29 @@ impl FunctionExportImpl {
 			Some(ReturnType::Void) | None => Vec::new(),
 		};
 
-		Ok(wasmparser::FuncType::new(Params, Results))
+		Ok(wasmparser::FuncType::new(
+			{
+				let Eliminated:Vec<wasmparser::ValType> = sig
+					.param_types
+					.iter()
+					.map(|Each| {
+						match Each {
+							ParamType::I32
+							| ParamType::Ptr
+							| ParamType::Length => wasmparser::ValType::I32,
+
+							ParamType::I64 => wasmparser::ValType::I64,
+
+							ParamType::F32 => wasmparser::ValType::F32,
+
+							ParamType::F64 => wasmparser::ValType::F64,
+						}
+					})
+					.collect();
+				Eliminated
+			},
+			Results,
+		))
 	}
 
 	/// Record one call in a function's `FunctionStats` when stats are on.
@@ -763,36 +769,37 @@ mod Test {
 	/// Asserts a fresh export manager has no registered functions.
 	#[tokio::test]
 	async fn test_function_export_creation() {
-		let bridge = Arc::new(HostBridgeImpl::new());
-
-		let export = FunctionExportImpl::new(bridge);
-
-		assert_eq!(export.GetFunctionNames().await.len(), 0);
+		assert_eq!(
+			FunctionExportImpl::new(Arc::new(HostBridgeImpl::new()))
+				.GetFunctionNames()
+				.await
+				.len(),
+			0
+		);
 	}
 
 	/// Asserts registering a function adds it to the registry.
 	#[tokio::test]
 	async fn test_register_function() {
-		let bridge = Arc::new(HostBridgeImpl::new());
+		let export = FunctionExportImpl::new(Arc::new(HostBridgeImpl::new()));
 
-		let export = FunctionExportImpl::new(bridge);
+		let result:anyhow::Result<()> = export
+			.RegisterFunction(
+				"echo",
+				FunctionSignature {
+					is_async:false,
 
-		let signature = FunctionSignature {
-			is_async:false,
+					name:"echo".to_string(),
 
-			name:"echo".to_string(),
+					param_types:vec![ParamType::I32],
 
-			param_types:vec![ParamType::I32],
-
-			return_type:Some(ReturnType::I32),
-		};
-
-		let callback = |args:Vec<bytes::Bytes>| {
-			Ok(args.get(0).cloned().unwrap_or(bytes::Bytes::new()))
-		};
-
-		let result:anyhow::Result<()> =
-			export.RegisterFunction("echo", signature, callback).await;
+					return_type:Some(ReturnType::I32),
+				},
+				|args:Vec<bytes::Bytes>| {
+					Ok(args.get(0).cloned().unwrap_or(bytes::Bytes::new()))
+				},
+			)
+			.await;
 
 		assert!(result.is_ok());
 
@@ -802,24 +809,23 @@ mod Test {
 	/// Asserts unregistering a known function reports `true` and removes it.
 	#[tokio::test]
 	async fn test_unregister_function() {
-		let bridge = Arc::new(HostBridgeImpl::new());
+		let export = FunctionExportImpl::new(Arc::new(HostBridgeImpl::new()));
 
-		let export = FunctionExportImpl::new(bridge);
+		let _:anyhow::Result<()> = export
+			.RegisterFunction(
+				"test",
+				FunctionSignature {
+					is_async:false,
 
-		let signature = FunctionSignature {
-			is_async:false,
+					name:"test".to_string(),
 
-			name:"test".to_string(),
+					param_types:vec![ParamType::I32],
 
-			param_types:vec![ParamType::I32],
-
-			return_type:Some(ReturnType::I32),
-		};
-
-		let callback = |_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new());
-
-		let _:anyhow::Result<()> =
-			export.RegisterFunction("test", signature, callback).await;
+					return_type:Some(ReturnType::I32),
+				},
+				|_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new()),
+			)
+			.await;
 
 		let result:bool = export.UnregisterFunction("test").await.unwrap();
 

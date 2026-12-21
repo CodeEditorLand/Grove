@@ -335,20 +335,22 @@ impl ExtensionManagerImpl {
 
 		let mut Deactivated = false;
 
-		let Updated = self.extensions.update(extension_id, |_, info| {
-			info.state = state;
+		if self
+			.extensions
+			.update(extension_id, |_, info| {
+				info.state = state;
 
-			if state == ExtensionState::Activated {
-				info.activated_at =
-					Some(G!(Since(std::time::SystemTime::now())));
+				if state == ExtensionState::Activated {
+					info.activated_at =
+						Some(G!(Since(std::time::SystemTime::now())));
 
-				Activated = true;
-			} else if state == ExtensionState::Deactivated {
-				Deactivated = true;
-			}
-		});
-
-		if Updated.is_none() {
+					Activated = true;
+				} else if state == ExtensionState::Deactivated {
+					Deactivated = true;
+				}
+			})
+			.is_none()
+		{
 			return Err(anyhow::anyhow!(
 				"Extension not found: {}",
 				extension_id
@@ -463,11 +465,12 @@ impl ExtensionManagerImpl {
 			return Err(anyhow::anyhow!("No manifest found in extension path"));
 		};
 
-		let manifest:serde_json::Value =
-			serde_json::from_str(&manifest_content)
-				.context("Failed to parse manifest")?;
-
-		Ok(manifest)
+		Ok({
+			let Eliminated:serde_json::Value =
+				serde_json::from_str(&manifest_content)
+					.context("Failed to parse manifest")?;
+			Eliminated
+		})
 	}
 
 	/// Extract extension ID from manifest
@@ -476,13 +479,14 @@ impl ExtensionManagerImpl {
 
 		manifest:&serde_json::Value,
 	) -> Result<String> {
-		let publisher = G!(manifest |> Key("publisher") |> Texted)
-			.ok_or_else(|| anyhow::anyhow!("Missing publisher in manifest"))?;
-
-		let name = G!(manifest |> Key("name") |> Texted)
-			.ok_or_else(|| anyhow::anyhow!("Missing name in manifest"))?;
-
-		Ok(format!("{}.{}", publisher, name))
+		Ok(format!(
+			"{}.{}",
+			G!(manifest |> Key("publisher") |> Texted).ok_or_else(|| {
+				anyhow::anyhow!("Missing publisher in manifest")
+			})?,
+			G!(manifest |> Key("name") |> Texted)
+				.ok_or_else(|| anyhow::anyhow!("Missing name in manifest"))?
+		))
 	}
 
 	/// Determine extension type
@@ -512,9 +516,7 @@ impl ExtensionManagerImpl {
 
 		match main {
 			Some(main) => {
-				let main_path = path.join(main);
-
-				if main_path.exists()
+				if path.join(main).exists()
 					&& (main.ends_with(".js") || main.ends_with(".ts"))
 				{
 					return Ok(ExtensionType::JavaScript);
@@ -593,19 +595,22 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_extension_manager_creation() {
-		let wasm_runtime = Arc::new(
-			crate::WASM::Runtime::WASMRuntime::new(
-				crate::WASM::Runtime::WASMConfig::default(),
+		assert_eq!(
+			ExtensionManagerImpl::new(
+				Arc::new(
+					crate::WASM::Runtime::WASMRuntime::new(
+						crate::WASM::Runtime::WASMConfig::default(),
+					)
+					.await
+					.unwrap(),
+				),
+				HostConfig::default()
 			)
+			.ListExtensions()
 			.await
-			.unwrap(),
+			.len(),
+			0
 		);
-
-		let config = HostConfig::default();
-
-		let manager = ExtensionManagerImpl::new(wasm_runtime, config);
-
-		assert_eq!(manager.ListExtensions().await.len(), 0);
 	}
 
 	#[test]

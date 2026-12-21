@@ -496,30 +496,29 @@ impl ActivationEngine {
 					move || -> Result<bool, ActivationError> {
 						let _permit = permit;
 
-						let store = runtime
-							.CreateStore()
-							.map_err(ActivationError::Other)?;
-
 						let mut guest = loader
-							.instantiate(&module, store)
+							.instantiate(
+								&module,
+								runtime
+									.CreateStore()
+									.map_err(ActivationError::Other)?,
+							)
 							.map_err(ActivationError::FromInstantiation)?;
 
 						if !has_activate {
 							return Ok(false);
 						}
 
-						let activate = guest
+						// The trap keeps its own type here: a caller can tell
+						// an exhausted budget from an `unreachable` without
+						// parsing the rendered message.
+						guest
 							.instance
 							.get_typed_func::<(), ()>(
 								&mut guest.store,
 								"activate",
 							)
-							.map_err(ActivationError::FromExport)?;
-
-						// The trap keeps its own type here: a caller can tell
-						// an exhausted budget from an `unreachable` without
-						// parsing the rendered message.
-						activate
+							.map_err(ActivationError::FromExport)?
 							.call(&mut guest.store, ())
 							.map_err(ActivationError::FromCall)?;
 

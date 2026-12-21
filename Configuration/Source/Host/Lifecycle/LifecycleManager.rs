@@ -239,10 +239,8 @@ impl LifecycleManager {
 				)
 				.await?;
 
-				let elapsed_ms = start.elapsed().as_millis() as u64;
-
 				let record = LifecycleEventRecord {
-					duration_ms:elapsed_ms,
+					duration_ms:start.elapsed().as_millis() as u64,
 
 					error:Some(e.to_string()),
 
@@ -504,15 +502,18 @@ mod Tests {
 			.await
 			.unwrap();
 
-		let Callback:LifecycleCallback =
-			Arc::new(|_, _, _| Err(anyhow::anyhow!("boom")));
+		Manager.RegisterCallback("ext", {
+			let Eliminated:LifecycleCallback =
+				Arc::new(|_, _, _| Err(anyhow::anyhow!("boom")));
+			Eliminated
+		});
 
-		Manager.RegisterCallback("ext", Callback);
-
-		let Outcome =
-			Manager.transition("ext", LifecycleEvent::Initialize).await;
-
-		assert!(Outcome.is_err());
+		assert!(
+			Manager
+				.transition("ext", LifecycleEvent::Initialize)
+				.await
+				.is_err()
+		);
 
 		assert_eq!(Manager.GetState("ext").await, Some(LifecycleState::Error));
 

@@ -232,9 +232,8 @@ pub mod websocket {
 				Ok(()) => Ok(()),
 
 				Err(Error) if IsDisconnect(&Error) => {
-					let Fresh = self.Reconnect().await?;
-
-					Fresh
+					self.Reconnect()
+						.await?
 						.notify(&Method, Params)
 						.await
 						.map_err(MistTransportError::RequestFailed)

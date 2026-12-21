@@ -91,9 +91,7 @@ impl Entry {
 		// Load and activate extension if specified
 		match args.Extension {
 			Some(extension_path) => {
-				let path = PathBuf::from(extension_path);
-
-				host.LoadExtension(&path).await?;
+				host.LoadExtension(&PathBuf::from(extension_path)).await?;
 
 				let report = host.ActivateAll().await?;
 
@@ -197,11 +195,9 @@ impl Entry {
 	async fn RunValidation(args:CLIArgs) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 
-		let extension_path = args.Extension.ok_or_else(|| {
+		let path = PathBuf::from(args.Extension.ok_or_else(|| {
 			anyhow::anyhow!("Extension path required for validation")
-		})?;
-
-		let path = PathBuf::from(extension_path);
+		})?);
 
 		let result = Self::ValidateExtension(&path, false).await?;
 
@@ -291,13 +287,13 @@ impl Entry {
 			format!("Failed to read WASM source: {}", source.display())
 		})?;
 
-		let runtime = crate::WASM::Runtime::WASMRuntime::new(
+		crate::WASM::Runtime::WASMRuntime::new(
 			crate::WASM::Runtime::WASMConfig::default(),
 		)
 		.await
-		.context("Failed to create WASM runtime")?;
-
-		runtime.CompileModule(&bytes).with_context(|| {
+		.context("Failed to create WASM runtime")?
+		.CompileModule(&bytes)
+		.with_context(|| {
 			format!("Failed to compile WASM module: {}", source.display())
 		})?;
 
@@ -329,16 +325,14 @@ impl Entry {
 	pub async fn ListExtensions(detailed:bool) -> Result<Vec<ExtensionInfo>> {
 		dev_log!("extensions", "Listing extensions");
 
-		let runtime = Arc::new(
-			crate::WASM::Runtime::WASMRuntime::new(
-				crate::WASM::Runtime::WASMConfig::default(),
-			)
-			.await
-			.context("Failed to create WASM runtime")?,
-		);
-
 		let manager = crate::Host::ExtensionManager::ExtensionManagerImpl::new(
-			runtime,
+			Arc::new(
+				crate::WASM::Runtime::WASMRuntime::new(
+					crate::WASM::Runtime::WASMConfig::default(),
+				)
+				.await
+				.context("Failed to create WASM runtime")?,
+			),
 			crate::Host::Config::HostConfig::default(),
 		);
 
@@ -495,10 +489,8 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_entry_default() {
-		let entry = Entry::default();
-
 		// Just test that it can be created
-		let _ = entry;
+		let _ = Entry::default();
 	}
 
 	#[tokio::test]

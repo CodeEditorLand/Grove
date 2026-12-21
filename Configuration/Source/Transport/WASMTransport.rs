@@ -224,19 +224,15 @@ impl WASMTransportImpl {
 				|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e),
 			)?);
 
-		let memory_limits = MemoryLimits::new(
-			wasm_config.memory_limit_mb,
-			(wasm_config.memory_limit_mb as f64 * 0.75) as u64,
-			100,
-		);
-
 		let memory_manager =
-			Arc::new(RwLock::new(MemoryManagerImpl::new(memory_limits)));
-
-		let bridge = Arc::new(HostBridgeImpl::new());
+			Arc::new(RwLock::new(MemoryManagerImpl::new(MemoryLimits::new(
+				wasm_config.memory_limit_mb,
+				(wasm_config.memory_limit_mb as f64 * 0.75) as u64,
+				100,
+			))));
 
 		Ok(Self {
-			bridge,
+			bridge:Arc::new(HostBridgeImpl::new()),
 			config:transport_config,
 			connected:Arc::new(AtomicBool::new(true)),
 			instances:Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
@@ -396,11 +392,10 @@ impl WASMTransportImpl {
 				anyhow::anyhow!("Module instances lock poisoned")
 			})?;
 
-			let Entry = Instances.get_mut(module_id).ok_or_else(|| {
-				anyhow::anyhow!("Module not instantiated: {}", module_id)
-			})?;
-
-			let ModuleInstance { store, instance } = Entry;
+			let ModuleInstance { store, instance } =
+				Instances.get_mut(module_id).ok_or_else(|| {
+					anyhow::anyhow!("Module not instantiated: {}", module_id)
+				})?;
 
 			let Function = instance
 				.get_func(&mut *store, function_name)
@@ -412,9 +407,10 @@ impl WASMTransportImpl {
 					)
 				})?;
 
-			let ResultCount = Function.ty(&*store).results().len();
-
-			let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
+			let mut Results = vec![
+				wasmtime::Val::I32(0);
+				Function.ty(&*store).results().len()
+			];
 
 			Function.call(&mut *store, &WASMArgs, &mut Results).map_err(
 				|e| {
@@ -437,12 +433,11 @@ impl WASMTransportImpl {
 		// Update statistics
 		if let Ok(mut Modules) = self.modules.lock() {
 			if let Some(module) = Modules.get_mut(module_id) {
-				let stats = module
+				module
 					.function_stats
 					.entry(function_name.to_string())
-					.or_default();
-
-				stats.RecordCall(start.elapsed().as_micros() as u64);
+					.or_default()
+					.RecordCall(start.elapsed().as_micros() as u64);
 			}
 		}
 
@@ -500,37 +495,27 @@ impl TransportStrategy for WASMTransportImpl {
 			));
 		}
 
-		let module_id = parts[0];
-
-		let function_name = parts[1];
-
-		let args_base64 = parts[2];
-
 		// Decode arguments from base64
 		use base64::engine::general_purpose::STANDARD;
 
 		let args =
-			vec![Bytes::from(STANDARD.decode(args_base64).map_err(|e| {
+			vec![Bytes::from(STANDARD.decode(parts[2]).map_err(|e| {
 				WASMTransportError::InvalidRequest(e.to_string())
 			})?)];
 
 		// Call the WASM function
-		let response = self
-			.CallWASMFunction(module_id, function_name, args)
-			.await
-			.map_err(|e| {
-				WASMTransportError::FunctionCallFailed(e.to_string())
-			})?;
+		let response =
+			self.CallWASMFunction(parts[0], parts[1], args).await.map_err(
+				|e| WASMTransportError::FunctionCallFailed(e.to_string()),
+			)?;
 
 		// Convert response to Vec<u8>
 		let response_vec = response.to_vec();
 
-		let latency_us = start.elapsed().as_micros() as u64;
-
 		dev_log!(
 			"transport",
 			"WASM transport request completed in {}µs",
-			latency_us
+			(start.elapsed().as_micros() as u64)
 		);
 
 		Ok(response_vec)
@@ -623,10 +608,8 @@ mod Test {
 
 		assert!(result.is_ok());
 
-		let transport = result.unwrap();
-
 		// WASM transport should always be connected
-		assert!(transport.IsConnected());
+		assert!(result.unwrap().IsConnected());
 	}
 
 	/// Asserts `RecordCall` increments the count and records the time and
@@ -689,16 +672,23 @@ mod Test {
 
 		transport.LoadModule("adder", &AddModule).await.unwrap();
 
-		let response = transport
-			.CallWASMFunction(
-				"adder",
-				"add",
-				vec![Bytes::from_static(b"2"), Bytes::from_static(b"3")],
+		assert_eq!(
+			std::str::from_utf8(
+				&transport
+					.CallWASMFunction(
+						"adder",
+						"add",
+						vec![
+							Bytes::from_static(b"2"),
+							Bytes::from_static(b"3")
+						],
+					)
+					.await
+					.unwrap()
 			)
-			.await
-			.unwrap();
-
-		assert_eq!(std::str::from_utf8(&response).unwrap(), "5");
+			.unwrap(),
+			"5"
+		);
 	}
 
 	/// Asserts an unknown export is refused by name.

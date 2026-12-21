@@ -128,11 +128,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterTaskProvider("npm");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.RegisterTaskProvider("npm").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

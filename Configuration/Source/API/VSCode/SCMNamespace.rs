@@ -95,11 +95,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterSourceControl("git", "Git");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.RegisterSourceControl("git", "Git").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

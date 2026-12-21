@@ -219,10 +219,8 @@ mod Test {
 	/// Asserts the default config carries the default connection timeout.
 	#[test]
 	fn TestTransportConfigDefault() {
-		let Configuration = TransportConfig::default();
-
 		assert_eq!(
-			Configuration.ConnectionTimeout.as_millis(),
+			TransportConfig::default().ConnectionTimeout.as_millis(),
 			DefaultConnectionTimeoutMilliseconds as u128
 		);
 	}
@@ -243,9 +241,7 @@ mod Test {
 	/// strategies.
 	#[test]
 	fn TestTransportDefault() {
-		let TransportValue = CreateDefaultTransport();
-
-		match TransportValue {
+		match CreateDefaultTransport() {
 			#[cfg(feature = "grpc")]
 			Strategy::Transport::gRPC(_) => {},
 

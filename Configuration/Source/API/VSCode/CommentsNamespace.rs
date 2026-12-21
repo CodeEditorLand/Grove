@@ -95,11 +95,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.CreateCommentController("water", "Water");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Disposable.dispose();
+		Namespace.CreateCommentController("water", "Water").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

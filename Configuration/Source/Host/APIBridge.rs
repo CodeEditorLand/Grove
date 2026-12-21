@@ -351,13 +351,11 @@ impl APIBridgeImpl {
 			"workspace.getConfiguration",
 			"Configuration section snapshot (arg 0: optional section)",
 			Arc::new(move |_, Args| {
-				let Section = Args
-					.first()
-					.and_then(serde_json::Value::as_str)
-					.map(String::from);
-
-				let Configuration =
-					Workspace.workspace.GetConfiguration(Section);
+				let Configuration = Workspace.workspace.GetConfiguration(
+					Args.first()
+						.and_then(serde_json::Value::as_str)
+						.map(String::from),
+				);
 
 				Ok(Configuration.Snapshot())
 			}),
@@ -845,20 +843,21 @@ mod Test {
 
 		assert!(Configuration.data.unwrap_or_default().is_object());
 
-		let Missing = Bridge
-			.Call(APICallRequest {
-				api_method:"no.such.method".to_string(),
+		assert!(
+			!Bridge
+				.Call(APICallRequest {
+					api_method:"no.such.method".to_string(),
 
-				arguments:Vec::new(),
+					arguments:Vec::new(),
 
-				correlation_id:None,
+					correlation_id:None,
 
-				extension_id:"test".to_string(),
-			})
-			.await
-			.expect("call");
-
-		assert!(!Missing.success);
+					extension_id:"test".to_string(),
+				})
+				.await
+				.expect("call")
+				.success
+		);
 	}
 
 	#[tokio::test]

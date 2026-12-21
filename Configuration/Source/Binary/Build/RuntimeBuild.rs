@@ -74,14 +74,19 @@ impl RuntimeBuild {
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building Grove extension host with defaults");
 
-		let wasm_config =
-			WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
-
-		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
-
-		let host_config = HostConfig::default();
-
-		Self::BuildHost(transport, wasm_runtime, host_config).await
+		Self::BuildHost(
+			transport,
+			Arc::new(
+				WASMRuntime::new(WASMConfig::new(
+					memory_limit_mb,
+					max_execution_time_ms,
+					wasi,
+				))
+				.await?,
+			),
+			HostConfig::default(),
+		)
+		.await
 	}
 
 	/// Build a minimal extension host for testing
@@ -94,11 +99,14 @@ impl RuntimeBuild {
 			.WithMaxExtensions(10)
 			.WithLazyActivation(true);
 
-		let wasm_config = WASMConfig::new(64, 10000, false);
-
-		let wasm_runtime = Arc::new(WASMRuntime::new(wasm_config).await?);
-
-		Self::BuildHost(transport, wasm_runtime, host_config).await
+		Self::BuildHost(
+			transport,
+			Arc::new(
+				WASMRuntime::new(WASMConfig::new(64, 10000, false)).await?,
+			),
+			host_config,
+		)
+		.await
 	}
 
 	/// Validate build configuration; fails when `max_extensions` is `0`.
@@ -125,17 +133,13 @@ mod Test {
 
 	#[test]
 	fn test_runtime_build_default() {
-		let builder = RuntimeBuild::default();
-
 		// Just test that it can be created
-		let _ = builder;
+		let _ = RuntimeBuild::default();
 	}
 
 	#[test]
 	fn test_validate_config() {
-		let valid_config = HostConfig::default();
-
-		assert!(RuntimeBuild::ValidateConfig(&valid_config).is_ok());
+		assert!(RuntimeBuild::ValidateConfig(&HostConfig::default()).is_ok());
 
 		let mut invalid_config = HostConfig::default();
 

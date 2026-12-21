@@ -431,20 +431,18 @@ impl WASMRuntime {
 		let memory_size =
 			usize::try_from(self.limits.MaxMemoryBytes()).unwrap_or(usize::MAX);
 
-		let store_limits = StoreLimitsBuilder::new()
-			.memory_size(memory_size)
-			.table_elements(self.limits.max_table_size as usize)
-			.instances(self.limits.max_instances)
-			.memories(self.limits.max_memories)
-			.tables(self.limits.max_tables)
-			.build();
-
 		// The limiter and the WASI context share one store data value, so this
 		// is the single place that builds both: a store never exists without
 		// its limiter installed, and never without the WASI context its linker
 		// imports project from.
 		let data = StoreData {
-			limits:store_limits,
+			limits:StoreLimitsBuilder::new()
+				.memory_size(memory_size)
+				.table_elements(self.limits.max_table_size as usize)
+				.instances(self.limits.max_instances)
+				.memories(self.limits.max_memories)
+				.tables(self.limits.max_tables)
+				.build(),
 
 			wasi:WasiCtxBuilder::new().build_p1(),
 		};
@@ -585,7 +583,7 @@ impl WASMRuntime {
 		// import" rather than silently running without the interface it asked
 		// for.
 		if self.config.enable_wasi {
-			let Added = match async_support {
+			(match async_support {
 				true => {
 					p1::add_to_linker_async(
 						&mut linker,
@@ -599,9 +597,8 @@ impl WASMRuntime {
 						|data:&mut StoreData| &mut data.wasi,
 					)
 				},
-			};
-
-			Added.map_err(|e| {
+			})
+			.map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to add WASI preview1 imports to the linker: {}",
 					e
@@ -635,23 +632,18 @@ impl WASMRuntime {
 	pub fn CompileModule(&self, wasm_bytes:&[u8]) -> Result<Module> {
 		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
 
-		let module =
-			Module::from_binary(&self.engine, wasm_bytes).map_err(|e| {
-				anyhow::anyhow!("Failed to compile WASM module: {}", e)
-			})?;
-
 		dev_log!("wasm", "WASM module compiled successfully");
 
-		Ok(module)
+		Ok(Module::from_binary(&self.engine, wasm_bytes).map_err(|e| {
+			anyhow::anyhow!("Failed to compile WASM module: {}", e)
+		})?)
 	}
 
 	/// Validate a WASM module without compiling
 	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
 		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
 
-		let result = Module::validate(&self.engine, wasm_bytes);
-
-		match result {
+		match Module::validate(&self.engine, wasm_bytes) {
 			Ok(()) => {
 				dev_log!("wasm", "WASM module validation passed");
 
@@ -771,9 +763,7 @@ mod Test {
 	/// Asserts a runtime can be created with the default configuration.
 	#[tokio::test]
 	async fn test_wasm_runtime_creation() {
-		let runtime = WASMRuntime::new(WASMConfig::default()).await;
-
-		assert!(runtime.is_ok());
+		assert!(WASMRuntime::new(WASMConfig::default()).await.is_ok());
 	}
 
 	/// Asserts the default config enables WASI and sets a 512 MB memory limit.
@@ -789,11 +779,13 @@ mod Test {
 	/// Asserts a store can be created from the default runtime.
 	#[tokio::test]
 	async fn test_create_store() {
-		let runtime = WASMRuntime::new(WASMConfig::default()).await.unwrap();
-
-		let store = runtime.CreateStore();
-
-		assert!(store.is_ok());
+		assert!(
+			WASMRuntime::new(WASMConfig::default())
+				.await
+				.unwrap()
+				.CreateStore()
+				.is_ok()
+		);
 	}
 
 	/// A valid module with no sections at all: instantiates with no imports
@@ -971,9 +963,14 @@ mod Test {
 			"a disabled budget must install the maximum fuel allowance"
 		);
 
-		let module = Module::new(runtime.engine(), EmptyModule).unwrap();
-
-		assert!(Instance::new(&mut store, &module, &[]).is_ok());
+		assert!(
+			Instance::new(
+				&mut store,
+				&Module::new(runtime.engine(), EmptyModule).unwrap(),
+				&[]
+			)
+			.is_ok()
+		);
 	}
 
 	/// Asserts an overflowing millisecond budget saturates fuel to `u64::MAX`.
@@ -986,11 +983,16 @@ mod Test {
 			..WASMConfig::default()
 		};
 
-		let runtime = WASMRuntime::new(config).await.unwrap();
-
-		let store = runtime.CreateStore().unwrap();
-
-		assert_eq!(store.get_fuel().unwrap(), u64::MAX);
+		assert_eq!(
+			WASMRuntime::new(config)
+				.await
+				.unwrap()
+				.CreateStore()
+				.unwrap()
+				.get_fuel()
+				.unwrap(),
+			u64::MAX
+		);
 	}
 
 	/// Asserts registering and unregistering an instance updates the count.
@@ -1041,15 +1043,11 @@ mod Test {
 				.expect("allocation");
 		}
 
-		let Usage = Runtime.MemoryManager().read().await.CurrentUsageBytes();
-
-		assert!(Usage > 0);
+		assert!(Runtime.MemoryManager().read().await.CurrentUsageBytes() > 0);
 
 		Runtime.shutdown().await.unwrap();
 
-		let After = Runtime.MemoryManager().read().await.CurrentUsageBytes();
-
-		assert_eq!(After, 0);
+		assert_eq!(Runtime.MemoryManager().read().await.CurrentUsageBytes(), 0);
 
 		assert_eq!(Runtime.InstanceCount().await, 0);
 	}

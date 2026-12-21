@@ -316,9 +316,7 @@ mod Test {
 	fn TestIPCTransportCreation() {
 		#[cfg(any(unix, windows))]
 		{
-			let Result = IPCTransport::New();
-
-			assert!(Result.is_ok());
+			assert!(IPCTransport::New().is_ok());
 		}
 	}
 
@@ -330,10 +328,8 @@ mod Test {
 
 		assert!(Result.is_ok());
 
-		let Transport = Result.unwrap();
-
 		assert_eq!(
-			Transport.GetSocketPath(),
+			Result.unwrap().GetSocketPath(),
 			Some(Path::new("/tmp/test.sock"))
 		);
 	}
@@ -343,9 +339,7 @@ mod Test {
 	async fn TestIPCTransportNotConnected() {
 		#[cfg(any(unix, windows))]
 		{
-			let Transport = IPCTransport::New().unwrap();
-
-			assert!(!Transport.IsConnected());
+			assert!(!IPCTransport::New().unwrap().IsConnected());
 		}
 	}
 }

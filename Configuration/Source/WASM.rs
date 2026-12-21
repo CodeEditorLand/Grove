@@ -103,9 +103,10 @@ mod Test {
 	/// Asserts the default config carries the default memory limit.
 	#[test]
 	fn test_default_config() {
-		let config = Runtime::WASMConfig::default();
-
-		assert_eq!(config.memory_limit_mb, DefaultMemoryLimitMB);
+		assert_eq!(
+			Runtime::WASMConfig::default().memory_limit_mb,
+			DefaultMemoryLimitMB
+		);
 	}
 
 	/// Asserts a default `WASMStats` starts with zero modules and instances.

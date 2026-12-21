@@ -304,7 +304,8 @@ impl ModuleLoaderImpl {
 
 		let runtime = Arc::clone(&self.runtime);
 
-		let module =
+		self.FinishLoad(
+			wasm_bytes,
 			tokio::task::spawn_blocking(move || CompileBytes(&runtime, &bytes))
 				.await
 				.map_err(|error| {
@@ -312,9 +313,11 @@ impl ModuleLoaderImpl {
 						"WASM compile task did not complete: {}",
 						error
 					)
-				})??;
-
-		self.FinishLoad(wasm_bytes, module, source_type, None).await
+				})??,
+			source_type,
+			None,
+		)
+		.await
 	}
 
 	/// Load a WASM module from a URL
@@ -512,20 +515,18 @@ impl ModuleLoaderImpl {
 		}
 
 		for import in module.imports() {
-			let kind = match import.ty() {
-				wasmtime::ExternType::Func(_) => ImportKind::Function,
-
-				wasmtime::ExternType::Memory(_) => ImportKind::Memory,
-
-				wasmtime::ExternType::Table(_) => ImportKind::Table,
-
-				wasmtime::ExternType::Global(_) => ImportKind::Global,
-
-				_ => ImportKind::Tag,
-			};
-
 			imports.push(ImportDeclaration {
-				kind,
+				kind:match import.ty() {
+					wasmtime::ExternType::Func(_) => ImportKind::Function,
+
+					wasmtime::ExternType::Memory(_) => ImportKind::Memory,
+
+					wasmtime::ExternType::Table(_) => ImportKind::Table,
+
+					wasmtime::ExternType::Global(_) => ImportKind::Global,
+
+					_ => ImportKind::Tag,
+				},
 				module:import.module().to_string(),
 				name:import.name().to_string(),
 			});
@@ -625,15 +626,19 @@ mod Test {
 	/// Asserts a fresh loader has no loaded modules.
 	#[tokio::test]
 	async fn test_module_loader_creation() {
-		let runtime =
-			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
-
-		let config = WASMConfig::default();
-
-		let loader = ModuleLoaderImpl::new(runtime, config);
-
 		// Just test creation
-		assert_eq!(loader.GetLoadedModules().await.len(), 0);
+		assert_eq!(
+			ModuleLoaderImpl::new(
+				Arc::new(
+					WASMRuntime::new(WASMConfig::default()).await.unwrap()
+				),
+				WASMConfig::default()
+			)
+			.GetLoadedModules()
+			.await
+			.len(),
+			0
+		);
 	}
 
 	/// Asserts the default load options enable validation and caching.
@@ -650,10 +655,10 @@ mod Test {
 	/// metadata and instantiates.
 	#[tokio::test]
 	async fn test_load_from_memory_returns_compiled_module() {
-		let runtime =
-			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap());
-
-		let loader = ModuleLoaderImpl::new(runtime, WASMConfig::default());
+		let loader = ModuleLoaderImpl::new(
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+			WASMConfig::default(),
+		);
 
 		// The smallest module that validates: the header and no sections.
 		let empty_wasm = b"\0asm\x01\0\0\0";
@@ -673,11 +678,13 @@ mod Test {
 		// it instantiates without the bytes being compiled again.
 		let store = loader.runtime().CreateStore().unwrap();
 
-		let instance = loader
-			.instantiate(&compiled.module, store)
-			.expect("an empty module instantiates");
-
-		assert!(instance.id.starts_with("instance-"));
+		assert!(
+			loader
+				.instantiate(&compiled.module, store)
+				.expect("an empty module instantiates")
+				.id
+				.starts_with("instance-")
+		);
 	}
 
 	/// Asserts module ids derive from the name or a fresh UUID and differ.

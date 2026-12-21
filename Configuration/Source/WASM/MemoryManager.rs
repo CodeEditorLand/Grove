@@ -465,9 +465,7 @@ impl MemoryManagerImpl {
 		// Update peak usage
 		let new_peak = self.CurrentUsageBytes();
 
-		let current_peak = self.peak_usage.load(Ordering::Relaxed);
-
-		if new_peak > current_peak {
+		if new_peak > self.peak_usage.load(Ordering::Relaxed) {
 			self.peak_usage.store(new_peak, Ordering::Relaxed);
 		}
 
@@ -695,9 +693,7 @@ mod Test {
 	/// Asserts a new manager starts with zero usage and no allocations.
 	#[test]
 	fn test_memory_manager_creation() {
-		let limits = MemoryLimits::default();
-
-		let manager = MemoryManagerImpl::new(limits);
+		let manager = MemoryManagerImpl::new(MemoryLimits::default());
 
 		assert_eq!(manager.CurrentUsageBytes(), 0);
 
@@ -707,13 +703,9 @@ mod Test {
 	/// Asserts one allocation records its size as current usage.
 	#[test]
 	fn test_memory_allocation() {
-		let limits = MemoryLimits::default();
+		let mut manager = MemoryManagerImpl::new(MemoryLimits::default());
 
-		let mut manager = MemoryManagerImpl::new(limits);
-
-		let result = manager.AllocateMemory("test-instance", "heap", 1024);
-
-		assert!(result.is_ok());
+		assert!(manager.AllocateMemory("test-instance", "heap", 1024).is_ok());
 
 		assert_eq!(manager.CurrentUsageBytes(), 1024);
 
@@ -723,19 +715,17 @@ mod Test {
 	/// Asserts deallocating a known allocation clears it and its usage.
 	#[test]
 	fn test_memory_deallocation() {
-		let limits = MemoryLimits::default();
-
-		let mut manager = MemoryManagerImpl::new(limits);
+		let mut manager = MemoryManagerImpl::new(MemoryLimits::default());
 
 		manager.AllocateMemory("test-instance", "heap", 1024).unwrap();
 
 		let allocation = &manager.allocations[0];
 
-		let memory_id = allocation.id.clone();
-
-		let result = manager.DeallocateMemory("test-instance", &memory_id);
-
-		assert!(result.is_ok());
+		assert!(
+			manager
+				.DeallocateMemory("test-instance", &allocation.id.clone())
+				.is_ok()
+		);
 
 		assert_eq!(manager.CurrentUsageBytes(), 0);
 
@@ -788,11 +778,10 @@ mod Test {
 	/// Asserts `CanAllocate` returns `false` for a request that overflows.
 	#[test]
 	fn test_can_allocate_refuses_overflow() {
-		let limits = MemoryLimits::default();
-
-		let manager = MemoryManagerImpl::new(limits);
-
-		assert!(!manager.CanAllocate(u64::MAX));
+		assert!(
+			!MemoryManagerImpl::new(MemoryLimits::default())
+				.CanAllocate(u64::MAX)
+		);
 	}
 
 	/// Asserts `validate` refuses an initial grant above the ceiling.

@@ -313,9 +313,10 @@ mod Test {
 
 	#[test]
 	fn test_grove_error_display() {
-		let err = GroveError::ExtensionNotFound("test.ext".to_string());
-
-		assert_eq!(err.to_string(), "Extension not found: test.ext");
+		assert_eq!(
+			GroveError::ExtensionNotFound("test.ext".to_string()).to_string(),
+			"Extension not found: test.ext"
+		);
 
 		assert_eq!(GroveError::Timeout.to_string(), "Operation timed out");
 	}

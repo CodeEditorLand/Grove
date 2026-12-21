@@ -118,16 +118,13 @@ impl CommandNamespace {
 
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
-		let Local = self
+		if let Some(Callback) = self
 			.commands
 			.read()
 			.ok()
-			.and_then(|Commands| Commands.get(&command_id).cloned());
-
-		if let Some(Callback) = Local {
-			let Value = Callback(args)?;
-
-			return serde_json::from_value::<T>(Value).map_err(|e| {
+			.and_then(|Commands| Commands.get(&command_id).cloned())
+		{
+			return serde_json::from_value::<T>(Callback(args)?).map_err(|e| {
 				format!(
 					"Command '{}' result does not deserialize: {}",
 					command_id, e
@@ -186,17 +183,17 @@ mod Test {
 			.RegisterCommand(
 				"math.add".to_string(),
 				Box::new(|args| {
-					let A = args
-						.first()
-						.and_then(serde_json::Value::as_u64)
-						.unwrap_or(0);
-
 					let B = args
 						.get(1)
 						.and_then(serde_json::Value::as_u64)
 						.unwrap_or(0);
 
-					Ok(json!(A + B))
+					Ok(json!(
+						args.first()
+							.and_then(serde_json::Value::as_u64)
+							.unwrap_or(0)
+							+ B
+					))
 				}),
 			)
 			.unwrap();
@@ -214,9 +211,8 @@ mod Test {
 	async fn test_register_command_shares_registry_across_clones() {
 		let Commands = CommandNamespace::new();
 
-		let Clone = Commands.clone();
-
-		Clone
+		Commands
+			.clone()
 			.RegisterCommand(
 				"echo".to_string(),
 				Box::new(|args| Ok(json!(args))),

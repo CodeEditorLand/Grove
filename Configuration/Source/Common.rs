@@ -105,18 +105,14 @@ mod Test {
 
 	#[test]
 	fn test_now_unix_timestamp() {
-		let ts = utils::NowUnixTimestamp();
-
-		assert!(ts > 0);
+		assert!(utils::NowUnixTimestamp() > 0);
 	}
 
 	#[test]
 	fn test_generate_id() {
 		let id1 = utils::GenerateID();
 
-		let id2 = utils::GenerateID();
-
-		assert_ne!(id1, id2);
+		assert_ne!(id1, utils::GenerateID());
 
 		assert!(id1.contains('-'));
 	}

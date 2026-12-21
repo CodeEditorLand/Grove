@@ -418,20 +418,18 @@ impl HostBridgeImpl {
 						// Async call
 						let future = async_callback(args);
 
-						let result = future.await.map_err(|e| {
-							BridgeError::HostFunctionError(format!(
-								"{}: {}",
-								function_name, e
-							))
-						})?;
-
 						dev_log!(
 							"wasm",
 							"Async host function call completed: {}",
 							function_name
 						);
 
-						Ok(result)
+						Ok(future.await.map_err(|e| {
+							BridgeError::HostFunctionError(format!(
+								"{}: {}",
+								function_name, e
+							))
+						})?)
 					},
 
 					_ => {
@@ -618,9 +616,11 @@ pub fn DeserializeFromBytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
 pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
-			let value:serde_json::Value = serde_json::from_slice(bytes)?;
-
-			match value {
+			match {
+				let Eliminated:serde_json::Value =
+					serde_json::from_slice(bytes)?;
+				Eliminated
+			} {
 				serde_json::Value::Number(n) => {
 					match n.as_i64() {
 						Some(i) => Ok(wasmtime::Val::I32(i as i32)),
@@ -668,28 +668,16 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 /// or JSON serialization fails.
 pub fn UnmarshalReturn(val:wasmtime::Val) -> Result<Bytes> {
 	match val {
-		wasmtime::Val::I32(i) => {
-			let json = serde_json::to_string(&i)?;
+		wasmtime::Val::I32(i) => Ok(Bytes::from(serde_json::to_string(&i)?)),
 
-			Ok(Bytes::from(json))
-		},
-
-		wasmtime::Val::I64(i) => {
-			let json = serde_json::to_string(&i)?;
-
-			Ok(Bytes::from(json))
-		},
+		wasmtime::Val::I64(i) => Ok(Bytes::from(serde_json::to_string(&i)?)),
 
 		wasmtime::Val::F32(f) => {
-			let json = serde_json::to_string(&f32::from_bits(f))?;
-
-			Ok(Bytes::from(json))
+			Ok(Bytes::from(serde_json::to_string(&f32::from_bits(f))?))
 		},
 
 		wasmtime::Val::F64(f) => {
-			let json = serde_json::to_string(&f64::from_bits(f))?;
-
-			Ok(Bytes::from(json))
+			Ok(Bytes::from(serde_json::to_string(&f64::from_bits(f))?))
 		},
 
 		_ => Err(anyhow::anyhow!("Unsupported return type")),
@@ -721,9 +709,7 @@ mod Test {
 	/// Asserts a fresh bridge has no registered host functions.
 	#[tokio::test]
 	async fn test_host_bridge_creation() {
-		let bridge = HostBridgeImpl::new();
-
-		assert_eq!(bridge.GetHostFunctions().await.len(), 0);
+		assert_eq!(HostBridgeImpl::new().GetHostFunctions().await.len(), 0);
 	}
 
 	/// Asserts registering a host function adds it to the registry.
@@ -731,21 +717,24 @@ mod Test {
 	async fn test_register_host_function() {
 		let bridge = HostBridgeImpl::new();
 
-		let signature = FunctionSignature {
-			is_async:false,
+		assert!(
+			bridge
+				.RegisterHostFunction(
+					"echo",
+					FunctionSignature {
+						is_async:false,
 
-			name:"echo".to_string(),
+						name:"echo".to_string(),
 
-			param_types:vec![ParamType::I32],
+						param_types:vec![ParamType::I32],
 
-			return_type:Some(ReturnType::I32),
-		};
-
-		let result = bridge
-			.RegisterHostFunction("echo", signature, |args| Ok(args[0].clone()))
-			.await;
-
-		assert!(result.is_ok());
+						return_type:Some(ReturnType::I32),
+					},
+					|args| Ok(args[0].clone())
+				)
+				.await
+				.is_ok()
+		);
 
 		assert_eq!(bridge.GetHostFunctions().await.len(), 1);
 	}
@@ -765,13 +754,11 @@ mod Test {
 	/// Asserts `MarshalArgs` accepts JSON-encoded numbers.
 	#[test]
 	fn test_marshal_unmarshal() {
-		let args = vec![
+		// Test that marshaling works (we don't assert on exact type conversion)
+		let marshaled = MarshalArgs(vec![
 			SerializeToBytes(&42i32).unwrap(),
 			SerializeToBytes(&3.14f64).unwrap(),
-		];
-
-		// Test that marshaling works (we don't assert on exact type conversion)
-		let marshaled = MarshalArgs(args);
+		]);
 
 		assert!(marshaled.is_ok());
 	}
@@ -780,13 +767,12 @@ mod Test {
 	/// and refuses a string naming its JSON type.
 	#[test]
 	fn test_marshal_bool_float_and_refusal() {
-		let Args = vec![
+		let Marshaled = MarshalArgs(vec![
 			SerializeToBytes(&true).unwrap(),
 			SerializeToBytes(&false).unwrap(),
 			SerializeToBytes(&1.5f64).unwrap(),
-		];
-
-		let Marshaled = MarshalArgs(Args).unwrap();
+		])
+		.unwrap();
 
 		assert_eq!(Marshaled.len(), 3);
 
@@ -826,9 +812,7 @@ mod Test {
 			.await
 			.unwrap();
 
-		let Received = bridge.ReceiveToWASM().await.unwrap();
-
-		assert_eq!(Received.function, "ping");
+		assert_eq!(bridge.ReceiveToWASM().await.unwrap().function, "ping");
 	}
 
 	/// Asserts a message pushed from WASM is received by the host.
@@ -843,9 +827,7 @@ mod Test {
 			})
 			.unwrap();
 
-		let Received = bridge.ReceiveFromWASM().await.unwrap();
-
-		assert_eq!(Received.function, "pong");
+		assert_eq!(bridge.ReceiveFromWASM().await.unwrap().function, "pong");
 	}
 
 	/// Asserts an async callback's response reaches the awaiting host.
