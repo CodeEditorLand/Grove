@@ -55,6 +55,7 @@ impl TerminalNamespace {
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
+
 			transport:Some(transport),
 		}
 	}

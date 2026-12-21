@@ -56,6 +56,7 @@ impl AuthenticationNamespace {
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
+
 			transport:Some(transport),
 		}
 	}
@@ -67,7 +68,9 @@ impl AuthenticationNamespace {
 	/// `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterAuthenticationProvider(
 		&self,
+
 		Id:&str,
+
 		Label:&str,
 	) -> Disposable {
 		let Handle =
