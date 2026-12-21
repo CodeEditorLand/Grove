@@ -1,43 +1,46 @@
-# Rust
-/target/
+# =============================================================================
+# Git Ignore Configuration for Grove
+# =============================================================================
+
+# Build output
+/Target/
 Cargo.lock
-**/*.rs.bk
-*.pdb
-*.o
-*.so
-*.dll
-*.dylib
+.turbo/
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Rust formatter backup files
+*.rs.bk
 
-# Build outputs
-.wasm/
-/dist/
-/build/
+# Backup files
+*.backup
 
-# Protocol buffer generated code
-
-# Logs
-*.log
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Testing
-/tests/**/*.rs.bk
-
-# Environment
-.env
-.env.local
-
+# Documentation build output (Documentation/Rust cargo target directory)
 Documentation/Rust/debug
 Documentation/Rust/release
 Documentation/Rust/.rustc_info.json
 Documentation/Rust/.rustdoc_fingerprint.json
 Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
