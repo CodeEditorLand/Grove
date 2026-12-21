@@ -5,10 +5,10 @@
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
 //! - `RegisterChatModelProvider(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"lm"` with `<Id>` as selector and `<Label>` as
-//!   trigger text, forwards a `lm.registerLanguageModelChatProvider`
-//!   notification (`{extension_id, handle, id, label}`) when a transport is
-//!   wired, and returns a `Disposable` that removes it and forwards
+//!   registration under `"lm"` with `<Id>` as selector and `<Label>` as trigger
+//!   text, forwards a `lm.registerLanguageModelChatProvider` notification
+//!   (`{extension_id, handle, id, label}`) when a transport is wired, and
+//!   returns a `Disposable` that removes it and forwards
 //!   `lm.unregisterLanguageModelChatProvider` (`{extension_id, handle}`).
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
 //! - `MUST NOT` block the caller on the transport: notification sends are
@@ -53,7 +53,10 @@ impl LmNamespace {
 
 	/// Create a new LmNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active language-model provider registrations.
@@ -118,8 +121,7 @@ impl LmNamespace {
 				if let Ok(Bytes) = serde_json::to_vec(&Notification) {
 					let TransportClone = Arc::clone(Transport);
 
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current()
-					{
+					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
 						Runtime.spawn(async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						});

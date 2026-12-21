@@ -146,7 +146,7 @@ impl Workspace {
 		if let Some(t) = &self.transport {
 			let msg = serde_json::json!({
 				"method": "workspace:findFiles",
-				"parameters": { "include": include, "exclude": exclude }
+				"parameters": { "exclude": exclude, "include": include }
 			});
 
 			if let Ok(bytes) = serde_json::to_vec(&msg) {
@@ -229,10 +229,7 @@ mod Test {
 	async fn FindFilesAndOpenTextDocumentReturnEmptyWithoutTransport() {
 		let Workspace = Workspace::new();
 
-		assert_eq!(
-			Workspace.FindFiles(None, None).await,
-			Ok(Vec::new())
-		);
+		assert_eq!(Workspace.FindFiles(None, None).await, Ok(Vec::new()));
 
 		assert_eq!(
 			Workspace.OpenTextDocument("file:///tmp/water".to_string()).await,

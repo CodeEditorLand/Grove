@@ -6,10 +6,11 @@
 //!   `CompletionItemProvider`, `DebugNamespace`, `DiagnosticCollection`,
 //!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
-//!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`, `NotebooksNamespace`,
-//!   `WebviewNamespace`, `LmNamespace`, `AuthenticationNamespace`,
-//!   `TestingNamespace`, `TerminalNamespace`, `ChatNamespace`, `TasksNamespace`,
-//!   `VSCodeAPI`, `Window`, `Workspace` and `WorkspaceConfiguration`.
+//!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`,
+//!   `NotebooksNamespace`, `WebviewNamespace`, `LmNamespace`,
+//!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
+//!   `ChatNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
+//!   `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!

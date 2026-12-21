@@ -261,10 +261,7 @@ mod Test {
 			Ok(None)
 		);
 
-		assert_eq!(
-			Window.ShowInputBox("Prompt".to_string()).await,
-			Ok(None)
-		);
+		assert_eq!(Window.ShowInputBox("Prompt".to_string()).await, Ok(None));
 
 		assert_eq!(
 			Window.ShowSaveDialog(serde_json::json!({})).await,

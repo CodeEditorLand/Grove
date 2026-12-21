@@ -52,7 +52,10 @@ impl ChatNamespace {
 
 	/// Create a new ChatNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active chat-participant registrations.

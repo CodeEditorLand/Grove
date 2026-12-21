@@ -98,7 +98,8 @@ mod Test {
 		let NotebooksDisposable =
 			API.notebooks.RegisterNotebookSerializer("water", "Water");
 
-		let WebviewDisposable = API.webview.CreateWebviewPanel("water", "Water");
+		let WebviewDisposable =
+			API.webview.CreateWebviewPanel("water", "Water");
 
 		let LmDisposable = API.lm.RegisterChatModelProvider("water", "Water");
 
@@ -108,7 +109,8 @@ mod Test {
 		let TestingDisposable =
 			API.tests.RegisterTestController("water", "Water");
 
-		let TerminalDisposable = API.terminal.CreateTerminal("water", "/bin/zsh");
+		let TerminalDisposable =
+			API.terminal.CreateTerminal("water", "/bin/zsh");
 
 		let ChatDisposable = API.chat.RegisterChatParticipant("water", "Water");
 

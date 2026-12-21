@@ -4,12 +4,13 @@
 //!
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
 //!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`, `webview`,
-//!   `lm`, `authentication`, `tests`, `terminal`, `chat`, `extensions` and `env`
-//!   with no transport.
+//!   `lm`, `authentication`, `tests`, `terminal`, `chat`, `extensions` and
+//!   `env` with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
-//!   `debug`, `scm`, `comments`, `notebooks`, `webview`, `lm`, `authentication`,
-//!   `tests`, `terminal` and `chat`; `env` and `extensions` hold no transport.
+//!   `debug`, `scm`, `comments`, `notebooks`, `webview`, `lm`,
+//!   `authentication`, `tests`, `terminal` and `chat`; `env` and `extensions`
+//!   hold no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!

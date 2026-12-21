@@ -54,7 +54,10 @@ impl AuthenticationNamespace {
 
 	/// Create a new AuthenticationNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:Some(transport) }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+			transport:Some(transport),
+		}
 	}
 
 	/// Returns the number of active authentication-provider registrations.
@@ -62,8 +65,13 @@ impl AuthenticationNamespace {
 
 	/// Register an authentication provider with `Id` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
-	pub fn RegisterAuthenticationProvider(&self, Id:&str, Label:&str) -> Disposable {
-		let Handle = self.store.insert_with_trigger("authentication", Id, Label);
+	pub fn RegisterAuthenticationProvider(
+		&self,
+		Id:&str,
+		Label:&str,
+	) -> Disposable {
+		let Handle =
+			self.store.insert_with_trigger("authentication", Id, Label);
 
 		dev_log!(
 			"extensions",
@@ -144,7 +152,8 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Disposable = Namespace.RegisterAuthenticationProvider("water", "Water");
+		let Disposable =
+			Namespace.RegisterAuthenticationProvider("water", "Water");
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
