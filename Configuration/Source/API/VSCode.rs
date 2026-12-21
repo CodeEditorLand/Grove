@@ -6,8 +6,8 @@
 //!   `CompletionItemProvider`, `DebugNamespace`, `DiagnosticCollection`,
 //!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
-//!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`,
-//!   `NotebooksNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace`
+//!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`, `NotebooksNamespace`,
+//!   `WebviewNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace`
 //!   and `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
@@ -52,6 +52,9 @@ pub mod CommentsNamespace;
 
 /// The `vscode.notebooks` surface.
 pub mod NotebooksNamespace;
+
+/// The `vscode.window.createWebviewPanel` surface.
+pub mod WebviewNamespace;
 
 /// The `vscode.tasks` surface.
 pub mod TasksNamespace;

@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
-//!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`,
+//!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`, `webview`,
 //!   `extensions` and `env` with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
-//!   `debug`, `scm`, `comments` and `notebooks`; `env` and `extensions` hold no
-//!   transport.
+//!   `debug`, `scm`, `comments`, `notebooks` and `webview`; `env` and
+//!   `extensions` hold no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!
@@ -56,6 +56,7 @@ use super::{
 	NotebooksNamespace::NotebooksNamespace,
 	ScmNamespace::ScmNamespace,
 	TasksNamespace::TasksNamespace,
+	WebviewNamespace::WebviewNamespace,
 	Window::Window,
 	Workspace::Workspace,
 };
@@ -95,6 +96,9 @@ pub struct VSCodeAPI {
 
 	/// Notebooks namespace
 	pub notebooks:Arc<NotebooksNamespace>,
+
+	/// Webview namespace
+	pub webview:Arc<WebviewNamespace>,
 }
 
 impl VSCodeAPI {
@@ -119,6 +123,8 @@ impl VSCodeAPI {
 			comments:Arc::new(CommentsNamespace::new()),
 
 			notebooks:Arc::new(NotebooksNamespace::new()),
+
+			webview:Arc::new(WebviewNamespace::new()),
 
 			window:Arc::new(Window::new()),
 
@@ -162,6 +168,10 @@ impl VSCodeAPI {
 			notebooks:Arc::new(NotebooksNamespace::NewWithTransport(
 				Arc::clone(&transport),
 			)),
+
+			webview:Arc::new(WebviewNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
 
 			window:Arc::new(Window::NewWithTransport(Arc::clone(&transport))),
 
