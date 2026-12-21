@@ -79,6 +79,8 @@ mod Test {
 
 		assert_eq!(API.authentication.ActiveRegistrationCount(), 0);
 
+		assert_eq!(API.tests.ActiveRegistrationCount(), 0);
+
 		let TaskDisposable = API.tasks.RegisterTaskProvider("npm");
 
 		let DebugDisposable =
@@ -99,6 +101,9 @@ mod Test {
 		let AuthenticationDisposable =
 			API.authentication.RegisterAuthenticationProvider("water", "Water");
 
+		let TestingDisposable =
+			API.tests.RegisterTestController("water", "Water");
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 1);
@@ -114,6 +119,8 @@ mod Test {
 		assert_eq!(API.lm.ActiveRegistrationCount(), 1);
 
 		assert_eq!(API.authentication.ActiveRegistrationCount(), 1);
+
+		assert_eq!(API.tests.ActiveRegistrationCount(), 1);
 
 		TaskDisposable.dispose();
 
@@ -131,6 +138,8 @@ mod Test {
 
 		AuthenticationDisposable.dispose();
 
+		TestingDisposable.dispose();
+
 		assert_eq!(API.tasks.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.debug.ActiveRegistrationCount(), 0);
@@ -146,6 +155,8 @@ mod Test {
 		assert_eq!(API.lm.ActiveRegistrationCount(), 0);
 
 		assert_eq!(API.authentication.ActiveRegistrationCount(), 0);
+
+		assert_eq!(API.tests.ActiveRegistrationCount(), 0);
 
 		assert!(API.tasks.ExecuteTask(serde_json::json!({})).is_err());
 	}
