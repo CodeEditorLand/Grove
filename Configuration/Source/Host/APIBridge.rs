@@ -13,7 +13,7 @@
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
 //!   <Handler>) -> Result<()>`: inserts or replaces the method, logging a
 //!   warning when the name exists.
-//! - `CreateContext(<ExtensionId>) -> Result<APIContext>`: creates a context
+//! - `CreateContext(<ExtensionID>) -> Result<APIContext>`: creates a context
 //!   with a fresh UUID id and updates `active_contexts`.
 //! - `Call(<APICallRequest>) -> Result<APICallResponse>`: returns `success:
 //!   false` for an unknown method; otherwise dispatches to the registered
@@ -304,7 +304,7 @@ impl APIBridgeImpl {
 			"extensions.getExtension",
 			"One registered extension by id (arg 0: id)",
 			Arc::new(move |_, Args| {
-				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
+				let Some(ID) = Args.first().and_then(serde_json::Value::as_str)
 				else {
 					return Err(anyhow::anyhow!(
 						"extensions.getExtension needs a string id"
@@ -312,7 +312,7 @@ impl APIBridgeImpl {
 				};
 
 				Ok(serde_json::json!(
-					Ext.extensions.GetExtension(Id.to_string())
+					Ext.extensions.GetExtension(ID.to_string())
 				))
 			}),
 		);
@@ -461,7 +461,7 @@ impl APIBridgeImpl {
 			"commands.registerCommand",
 			"Register a command id (arg 0: id)",
 			Arc::new(move |_, Args| {
-				let Some(Id) = Args.first().and_then(serde_json::Value::as_str)
+				let Some(ID) = Args.first().and_then(serde_json::Value::as_str)
 				else {
 					return Err(anyhow::anyhow!(
 						"commands.registerCommand needs a string id"
@@ -471,12 +471,12 @@ impl APIBridgeImpl {
 				Commands
 					.commands
 					.RegisterCommand(
-						Id.to_string(),
+						ID.to_string(),
 						Box::new(|_| Ok(serde_json::Value::Null)),
 					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!({ "id": Id }))
+				Ok(serde_json::json!({ "id": ID }))
 			}),
 		);
 

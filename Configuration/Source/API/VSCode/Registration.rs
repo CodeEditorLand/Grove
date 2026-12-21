@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Register(Store, Transport, Kind, Id, Label, Register_Method,
+//! - `Register(Store, Transport, Kind, ID, Label, Register_Method,
 //!   Dispose_Method, Namespace, Registered, Disposed) -> Disposable`: inserts a
 //!   registration under `Kind`, logs `<Namespace> <Registered>`, forwards
 //!   `Register_Method` with `{extension_id, handle, id, label}` when a
@@ -40,7 +40,7 @@ pub fn Register(
 
 	Kind:&str,
 
-	Id:&str,
+	ID:&str,
 
 	Label:&str,
 
@@ -58,7 +58,7 @@ pub fn Register(
 		Store,
 		Transport,
 		Kind,
-		Id,
+		ID,
 		Label,
 		"id",
 		Register_Method,
@@ -66,11 +66,11 @@ pub fn Register(
 		Namespace,
 		Registered,
 		Disposed,
-		|Handle, Id, Label| {
+		|Handle, ID, Label| {
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"handle": Handle,
-				"id": Id,
+				"id": ID,
 				"label": Label,
 			})
 		},

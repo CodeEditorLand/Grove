@@ -10,7 +10,7 @@
 //!   loaded.
 //! - `LoadExtension` refuses a missing path, missing manifest, unparsable JSON
 //!   or missing `publisher`/`name` (mechanism: `Result` with context).
-//! - `UpdateState(<ExtensionId>, <State>) -> Result<()>`: refuses an unknown id
+//! - `UpdateState(<ExtensionID>, <State>) -> Result<()>`: refuses an unknown id
 //!   (mechanism: `Result`); increments `total_activated` or `total_deactivated`
 //!   for the matching state.
 //! - `DiscoverExtensions() -> Result<Vec<PathBuf>>`: expands `~` in configured
@@ -297,7 +297,7 @@ impl ExtensionManagerImpl {
 	pub async fn ListExtensions(&self) -> Vec<String> {
 		self.extensions
 			.range_cloned::<String, _>(..)
-			.map(|(Id, _)| Id)
+			.map(|(ID, _)| ID)
 			.collect()
 	}
 

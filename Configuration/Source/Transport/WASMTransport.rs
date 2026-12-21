@@ -389,7 +389,7 @@ impl WASMTransportImpl {
 
 		G!(Guard(Known, anyhow::anyhow!("Module not found: {}", module_id)));
 
-		let WasmArgs = MarshalArgs(args.clone())?;
+		let WASMArgs = MarshalArgs(args.clone())?;
 
 		let response = {
 			let mut Instances = self.instances.lock().map_err(|_| {
@@ -416,7 +416,7 @@ impl WASMTransportImpl {
 
 			let mut Results = vec![wasmtime::Val::I32(0); ResultCount];
 
-			Function.call(&mut *store, &WasmArgs, &mut Results).map_err(
+			Function.call(&mut *store, &WASMArgs, &mut Results).map_err(
 				|e| {
 					anyhow::anyhow!(
 						"WASM call failed: {}::{}: {}",

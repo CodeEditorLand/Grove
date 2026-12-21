@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterChatParticipant(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"chat"` with `<Id>` as selector and `<Label>` as
+//! - `RegisterChatParticipant(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"chat"` with `<ID>` as selector and `<Label>` as
 //!   trigger text, forwards a `chat.registerChatParticipant` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
 //!   returns a `Disposable` that removes it and forwards
@@ -62,14 +62,14 @@ impl ChatNamespace {
 	/// Returns the number of active chat-participant registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register a chat participant with `Id` and `Label`; returns a
+	/// Register a chat participant with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
-	pub fn RegisterChatParticipant(&self, Id:&str, Label:&str) -> Disposable {
+	pub fn RegisterChatParticipant(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
 			&self.transport,
 			"chat",
-			Id,
+			ID,
 			Label,
 			"chat.registerChatParticipant",
 			"chat.unregisterChatParticipant",

@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterAuthenticationProvider(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"authentication"` with `<Id>` as selector and
+//! - `RegisterAuthenticationProvider(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"authentication"` with `<ID>` as selector and
 //!   `<Label>` as trigger text, forwards an
 //!   `authentication.registerAuthenticationProvider` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
@@ -64,12 +64,12 @@ impl AuthenticationNamespace {
 	/// Returns the number of active authentication-provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register an authentication provider with `Id` and `Label`; returns a
+	/// Register an authentication provider with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterAuthenticationProvider(
 		&self,
 
-		Id:&str,
+		ID:&str,
 
 		Label:&str,
 	) -> Disposable {
@@ -77,7 +77,7 @@ impl AuthenticationNamespace {
 			&self.store,
 			&self.transport,
 			"authentication",
-			Id,
+			ID,
 			Label,
 			"authentication.registerAuthenticationProvider",
 			"authentication.unregisterAuthenticationProvider",

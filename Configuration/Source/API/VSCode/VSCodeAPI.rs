@@ -59,7 +59,7 @@ use super::{
 	LanguageNamespace::LanguageNamespace,
 	LmNamespace::LmNamespace,
 	NotebooksNamespace::NotebooksNamespace,
-	ScmNamespace::ScmNamespace,
+	SCMNamespace::SCMNamespace,
 	TasksNamespace::TasksNamespace,
 	TerminalNamespace::TerminalNamespace,
 	TestingNamespace::TestingNamespace,
@@ -96,7 +96,7 @@ pub struct VSCodeAPI {
 	pub debug:Arc<DebugNamespace>,
 
 	/// SCM namespace
-	pub scm:Arc<ScmNamespace>,
+	pub scm:Arc<SCMNamespace>,
 
 	/// Comments namespace
 	pub comments:Arc<CommentsNamespace>,
@@ -140,7 +140,7 @@ impl VSCodeAPI {
 
 			debug:Arc::new(DebugNamespace::new()),
 
-			scm:Arc::new(ScmNamespace::new()),
+			scm:Arc::new(SCMNamespace::new()),
 
 			comments:Arc::new(CommentsNamespace::new()),
 
@@ -189,7 +189,7 @@ impl VSCodeAPI {
 				&transport,
 			))),
 
-			scm:Arc::new(ScmNamespace::NewWithTransport(Arc::clone(
+			scm:Arc::new(SCMNamespace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
 

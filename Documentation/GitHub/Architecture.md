@@ -161,11 +161,11 @@ graph LR
 ```rust
 pub enum TransportStrategy {
     /// gRPC over TCP (default)
-    Grpc(GrpcConfig),
+    gRPC(gRPCConfig),
     /// Unix domain socket or named pipe
-    Ipc(IpcConfig),
+    IPC(IPCConfig),
     /// Direct WASM host function calls
-    Wasm(WasmConfig),
+    WASM(WASMConfig),
 }
 ```
 

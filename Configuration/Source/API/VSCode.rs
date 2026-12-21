@@ -6,7 +6,7 @@
 //!   `CompletionItemProvider`, `DebugNamespace`, `DiagnosticCollection`,
 //!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
 //!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
-//!   `ProviderStore`, `ScmNamespace`, `CommentsNamespace`,
+//!   `ProviderStore`, `SCMNamespace`, `CommentsNamespace`,
 //!   `NotebooksNamespace`, `Registration`, `WebviewNamespace`, `LmNamespace`,
 //!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
 //!   `ChatNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
@@ -47,7 +47,7 @@ pub mod OutputChannel;
 pub mod ProviderStore;
 
 /// The `vscode.scm` surface.
-pub mod ScmNamespace;
+pub mod SCMNamespace;
 
 /// The `vscode.comments` surface.
 pub mod CommentsNamespace;

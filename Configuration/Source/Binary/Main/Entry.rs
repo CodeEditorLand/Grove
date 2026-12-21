@@ -351,18 +351,18 @@ impl Entry {
 				continue;
 			};
 
-			let Ok(Json) = serde_json::from_str::<serde_json::Value>(&Text)
+			let Ok(JSON) = serde_json::from_str::<serde_json::Value>(&Text)
 			else {
 				continue;
 			};
 
-			let Name = Json
+			let Name = JSON
 				.get("name")
 				.and_then(serde_json::Value::as_str)
 				.unwrap_or_default()
 				.to_string();
 
-			let Version = Json
+			let Version = JSON
 				.get("version")
 				.and_then(serde_json::Value::as_str)
 				.unwrap_or_default()

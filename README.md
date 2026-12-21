@@ -512,8 +512,8 @@ use Grove::Transport::Strategy::Transport;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let Host = ExtensionHostImpl::new(Transport::default()).await?;
-    let ExtensionId = Host.LoadExtension(&PathBuf::from("/path/to/extension")).await?;
-    Host.activate(&ExtensionId).await?;
+    let ExtensionID = Host.LoadExtension(&PathBuf::from("/path/to/extension")).await?;
+    Host.activate(&ExtensionID).await?;
     Ok(())
 }
 ```

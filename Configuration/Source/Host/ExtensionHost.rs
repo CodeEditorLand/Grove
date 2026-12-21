@@ -10,7 +10,7 @@
 //!   engine; a connection failure returns `Err` with context.
 //! - `LoadExtension(<Path>) -> Result<String>`: delegates to `ExtensionManager`
 //!   and sets state to `Ready`.
-//! - `activate(<ExtensionId>) -> Result<ActivationResult>`: returns the
+//! - `activate(<ExtensionID>) -> Result<ActivationResult>`: returns the
 //!   engine's result; on success adds the id to `active_extensions` and sets
 //!   state to `Running`; an engine error returns `Err` with context.
 //! - `ActivateAll() -> Result<ActivationReport>`: attempts every loaded

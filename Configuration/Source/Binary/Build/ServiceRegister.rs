@@ -6,18 +6,18 @@
 //!   Result<ServiceRegistrationResult>`: connects to `<Address>` and sends
 //!   `grove:registerService` with the registration payload; deserializes the
 //!   reply, refusing an empty reply.
-//! - `UnregisterFromMountain(<Id>) -> Result<()>` and `SendHeartbeat(<Id>) ->
+//! - `UnregisterFromMountain(<ID>) -> Result<()>` and `SendHeartbeat(<ID>) ->
 //!   Result<()>`: connect and send `grove:unregisterService` /
 //!   `grove:heartbeat` requests.
-//! - `QueryService(<Id>) -> Result<ServiceRegistration>`: sends
+//! - `QueryService(<ID>) -> Result<ServiceRegistration>`: sends
 //!   `grove:getServiceInfo` and deserializes the response; an empty response is
 //!   refused with an error naming the service id.
 //! - `ListServices() -> Result<Vec<ServiceRegistration>>`: sends
 //!   `grove:getAllServices`; an empty response yields an empty list.
-//! - `UpdateRegistration(<Id>, <Registration>) ->
+//! - `UpdateRegistration(<ID>, <Registration>) ->
 //!   Result<ServiceRegistrationResult>`: sends `grove:updateService` with the
 //!   service id and registration and deserializes the reply.
-//! - `StartHeartbeatLoop(<Id>, <IntervalSeconds>) -> Result<()>`: spawns a
+//! - `StartHeartbeatLoop(<ID>, <IntervalSeconds>) -> Result<()>`: spawns a
 //!   background loop that sends a heartbeat every interval and logs failures.
 //! - Refuses a connection, serialization, request or deserialization failure
 //!   when the call returns `Err` (mechanism: `Result` with `anyhow` context).

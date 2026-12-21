@@ -321,7 +321,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Common,
 			Extension,
 			Transport,
-			GrpcAddress,
+			gRPCAddress,
 			Wasi,
 			MemoryLimitMb,
 			MaxExecutionTimeMs,
@@ -331,7 +331,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			RunStandalone(
 				Extension,
 				Transport,
-				GrpcAddress,
+				gRPCAddress,
 				Wasi,
 				MemoryLimitMb,
 				MaxExecutionTimeMs,

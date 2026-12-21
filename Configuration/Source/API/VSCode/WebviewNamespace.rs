@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `CreateWebviewPanel(<Id>, <Title>) -> Disposable`: stores a registration
-//!   under `"webview"` with `<Id>` as selector and `<Title>` as trigger text,
+//! - `CreateWebviewPanel(<ID>, <Title>) -> Disposable`: stores a registration
+//!   under `"webview"` with `<ID>` as selector and `<Title>` as trigger text,
 //!   forwards a `webview.createWebviewPanel` notification (`{extension_id,
 //!   handle, id, title}`) when a transport is wired, and returns a `Disposable`
 //!   that removes it and forwards `webview.disposeWebviewPanel`
@@ -63,16 +63,16 @@ impl WebviewNamespace {
 	/// Returns the number of active webview-panel registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Create a webview panel with `Id` and `Title`; returns a `Disposable`
+	/// Create a webview panel with `ID` and `Title`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
-	pub fn CreateWebviewPanel(&self, Id:&str, Title:&str) -> Disposable {
-		let Handle = self.store.insert_with_trigger("webview", Id, Title);
+	pub fn CreateWebviewPanel(&self, ID:&str, Title:&str) -> Disposable {
+		let Handle = self.store.insert_with_trigger("webview", ID, Title);
 
 		dev_log!(
 			"extensions",
 			"[WebviewNamespace] created webview panel handle={} id={}",
 			Handle,
-			Id
+			ID
 		);
 
 		if let Some(Transport) = &self.transport {
@@ -81,7 +81,7 @@ impl WebviewNamespace {
 				"parameters": {
 					"extension_id": "grove-extension",
 					"handle": Handle,
-					"id": Id,
+					"id": ID,
 					"title": Title,
 				}
 			});

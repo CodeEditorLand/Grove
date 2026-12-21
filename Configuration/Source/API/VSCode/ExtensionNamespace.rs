@@ -5,10 +5,10 @@
 //! - `new() -> Self`: builds a namespace with an empty registry.
 //! - `Register(<Extension>)`: stores the extension by its `id`, replacing an
 //!   existing row with the same id.
-//! - `Unregister(<Id>) -> bool`: removes the extension and reports whether it
+//! - `Unregister(<ID>) -> bool`: removes the extension and reports whether it
 //!   was present.
 //! - `all() -> Vec<Extension>`: returns every registered extension in id order.
-//! - `GetExtension(<ExtensionId>) -> Option<Extension>`: returns the registered
+//! - `GetExtension(<ExtensionID>) -> Option<Extension>`: returns the registered
 //!   extension for that id, or `None`.
 //!
 //! ## Limits

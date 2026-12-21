@@ -46,7 +46,7 @@ mod Test {
 			Some(Enum::Standalone {
 				Extension,
 				Transport,
-				GrpcAddress,
+				gRPCAddress,
 				MemoryLimitMb,
 				MaxExecutionTimeMs,
 				..
@@ -55,7 +55,7 @@ mod Test {
 
 				assert_eq!(Transport, "wasm");
 
-				assert_eq!(GrpcAddress, "127.0.0.1:50051");
+				assert_eq!(gRPCAddress, "127.0.0.1:50051");
 
 				assert_eq!(MemoryLimitMb, 512);
 

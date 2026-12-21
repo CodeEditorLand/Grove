@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterExtension(<ExtensionId>, <InitialState>) -> Result<()>`: records
+//! - `RegisterExtension(<ExtensionID>, <InitialState>) -> Result<()>`: records
 //!   a handler with the seven base events and the initial state.
-//! - `transition(<ExtensionId>, <Event>) -> Result<LifecycleState>`: refuses an
+//! - `transition(<ExtensionID>, <Event>) -> Result<LifecycleState>`: refuses an
 //!   unknown extension, an event outside the extension's `supported_events`,
 //!   and an illegal state/event pair (mechanism: `Result` from
 //!   `DetermineNextState`); on success updates state and appends a record.
@@ -15,7 +15,7 @@
 //!   + Reload`; everything else is an error.
 //! - `MUST` append a history record for every successful transition and none
 //!   for a refused one; a refused transition leaves the state unchanged.
-//! - `RegisterCallback(<ExtensionId>, <Callback>)`: registers a callback run
+//! - `RegisterCallback(<ExtensionID>, <Callback>)`: registers a callback run
 //!   after each successful transition with `(event, previous, next)`; a
 //!   callback returning `Err` moves the extension to `LifecycleState::Error`,
 //!   appends a failed history record (`success: false`, `error: Some(...)`) and
@@ -450,7 +450,7 @@ impl LifecycleManager {
 
 	/// Get all registered extensions
 	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
-		self.handlers.range_cloned::<String, _>(..).map(|(Id, _)| Id).collect()
+		self.handlers.range_cloned::<String, _>(..).map(|(ID, _)| ID).collect()
 	}
 
 	/// Get extensions in a specific state
@@ -462,7 +462,7 @@ impl LifecycleManager {
 		self.states
 			.range_cloned::<String, _>(..)
 			.filter(|(_, s)| *s == state)
-			.map(|(Id, _)| Id)
+			.map(|(ID, _)| ID)
 			.collect()
 	}
 }

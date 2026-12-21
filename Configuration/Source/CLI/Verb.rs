@@ -46,7 +46,7 @@ pub enum Enum {
 
 		/// Listen address for the gRPC server
 		#[arg(long = "GrpcAddress", default_value = "127.0.0.1:50051")]
-		GrpcAddress:String,
+		gRPCAddress:String,
 
 		/// Enable WASM WASI support
 		#[arg(long = "Wasi")]

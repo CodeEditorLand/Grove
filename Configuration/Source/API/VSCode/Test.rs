@@ -90,7 +90,7 @@ mod Test {
 		let DebugDisposable =
 			API.debug.RegisterDebugConfigurationProvider("node");
 
-		let ScmDisposable = API.scm.RegisterSourceControl("git", "Git");
+		let SCMDisposable = API.scm.RegisterSourceControl("git", "Git");
 
 		let CommentsDisposable =
 			API.comments.CreateCommentController("water", "Water");
@@ -140,7 +140,7 @@ mod Test {
 
 		DebugDisposable.dispose();
 
-		ScmDisposable.dispose();
+		SCMDisposable.dispose();
 
 		CommentsDisposable.dispose();
 

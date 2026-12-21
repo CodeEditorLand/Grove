@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterChatModelProvider(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"lm"` with `<Id>` as selector and `<Label>` as trigger
+//! - `RegisterChatModelProvider(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"lm"` with `<ID>` as selector and `<Label>` as trigger
 //!   text, forwards a `lm.registerLanguageModelChatProvider` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
 //!   returns a `Disposable` that removes it and forwards
@@ -63,14 +63,14 @@ impl LmNamespace {
 	/// Returns the number of active language-model provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register a language-model chat provider with `Id` and `Label`; returns
+	/// Register a language-model chat provider with `ID` and `Label`; returns
 	/// a `Disposable` that removes the registration and forwards disposal.
-	pub fn RegisterChatModelProvider(&self, Id:&str, Label:&str) -> Disposable {
+	pub fn RegisterChatModelProvider(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
 			&self.transport,
 			"lm",
-			Id,
+			ID,
 			Label,
 			"lm.registerLanguageModelChatProvider",
 			"lm.unregisterLanguageModelChatProvider",

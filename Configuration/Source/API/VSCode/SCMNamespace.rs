@@ -1,11 +1,11 @@
-//! # VSCode::ScmNamespace: the `scm` API surface
+//! # VSCode::SCMNamespace: the `scm` API surface
 //!
 //! ## Contract
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterSourceControl(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"scm"` with `<Id>` as selector and `<Label>` as
+//! - `RegisterSourceControl(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"scm"` with `<ID>` as selector and `<Label>` as
 //!   trigger text, forwards a `scm.createSourceControl` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
 //!   returns a `Disposable` that removes it and forwards
@@ -31,7 +31,7 @@ use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// SCM namespace - the `vscode.scm` surface.
 #[derive(Debug)]
-pub struct ScmNamespace {
+pub struct SCMNamespace {
 	/// Active source-control registrations.
 	store:Arc<ProviderStore>,
 
@@ -39,19 +39,19 @@ pub struct ScmNamespace {
 	transport:Option<Arc<Transport>>,
 }
 
-impl Clone for ScmNamespace {
+impl Clone for SCMNamespace {
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
-impl ScmNamespace {
-	/// Create a new ScmNamespace instance (local storage only).
+impl SCMNamespace {
+	/// Create a new SCMNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
 	}
 
-	/// Create a new ScmNamespace wired to a Mountain transport.
+	/// Create a new SCMNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
@@ -63,14 +63,14 @@ impl ScmNamespace {
 	/// Returns the number of active source-control registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register a source control with `Id` and `Label`; returns a `Disposable`
+	/// Register a source control with `ID` and `Label`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
-	pub fn RegisterSourceControl(&self, Id:&str, Label:&str) -> Disposable {
+	pub fn RegisterSourceControl(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
 			&self.transport,
 			"scm",
-			Id,
+			ID,
 			Label,
 			"scm.createSourceControl",
 			"scm.disposeSourceControl",
@@ -81,7 +81,7 @@ impl ScmNamespace {
 	}
 }
 
-impl Default for ScmNamespace {
+impl Default for SCMNamespace {
 	fn default() -> Self { Self::new() }
 }
 
@@ -91,7 +91,7 @@ mod Test {
 
 	#[test]
 	fn RegisterSourceControlStoresAndDisposes() {
-		let Namespace = ScmNamespace::new();
+		let Namespace = SCMNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 

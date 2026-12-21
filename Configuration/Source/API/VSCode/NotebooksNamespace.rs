@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterNotebookSerializer(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"notebooks"` with `<Id>` as selector and `<Label>` as
+//! - `RegisterNotebookSerializer(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"notebooks"` with `<ID>` as selector and `<Label>` as
 //!   trigger text, forwards a `notebooks.registerNotebookSerializer`
 //!   notification (`{extension_id, handle, id, label}`) when a transport is
 //!   wired, and returns a `Disposable` that removes it and forwards
@@ -62,12 +62,12 @@ impl NotebooksNamespace {
 	/// Returns the number of active notebook-serializer registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register a notebook serializer with `Id` and `Label`; returns a
+	/// Register a notebook serializer with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards the disposal.
 	pub fn RegisterNotebookSerializer(
 		&self,
 
-		Id:&str,
+		ID:&str,
 
 		Label:&str,
 	) -> Disposable {
@@ -75,7 +75,7 @@ impl NotebooksNamespace {
 			&self.store,
 			&self.transport,
 			"notebooks",
-			Id,
+			ID,
 			Label,
 			"notebooks.registerNotebookSerializer",
 			"notebooks.disposeNotebookSerializer",

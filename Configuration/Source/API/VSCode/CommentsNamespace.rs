@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `CreateCommentController(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"comments"` with `<Id>` as selector and `<Label>` as
+//! - `CreateCommentController(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"comments"` with `<ID>` as selector and `<Label>` as
 //!   trigger text, forwards a `comments.createCommentController` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
 //!   returns a `Disposable` that removes it and forwards
@@ -63,14 +63,14 @@ impl CommentsNamespace {
 	/// Returns the number of active comment-controller registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Create a comment controller with `Id` and `Label`; returns a
+	/// Create a comment controller with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards the disposal.
-	pub fn CreateCommentController(&self, Id:&str, Label:&str) -> Disposable {
+	pub fn CreateCommentController(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
 			&self.transport,
 			"comments",
-			Id,
+			ID,
 			Label,
 			"comments.createCommentController",
 			"comments.disposeCommentController",

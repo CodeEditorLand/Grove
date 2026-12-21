@@ -4,12 +4,12 @@
 //!
 //! - `CommandNamespace::new() -> Self`: builds a namespace with no transport;
 //!   `NewWithTransport(<Transport>) -> Self` wires one.
-//! - `RegisterCommand(<Id>, <Callback>) -> Result<Command, String>`: stores the
+//! - `RegisterCommand(<ID>, <Callback>) -> Result<Command, String>`: stores the
 //!   callback in the namespace's shared local registry under the id and returns
 //!   a `Command` handle.
 //! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
 //!   sorted by id.
-//! - `ExecuteCommand<<T>>(<Id>, <Args>) -> Result<T, String>`: runs a locally
+//! - `ExecuteCommand<<T>>(<ID>, <Args>) -> Result<T, String>`: runs a locally
 //!   registered callback first and deserializes its JSON result as `T`;
 //!   otherwise sends `commands:execute` to Mountain and deserializes the
 //!   response as `T`.
@@ -97,15 +97,15 @@ impl CommandNamespace {
 
 	/// Return the locally registered command ids, sorted.
 	pub fn GetCommands(&self) -> Vec<String> {
-		let mut Ids:Vec<String> = self
+		let mut IDs:Vec<String> = self
 			.commands
 			.read()
 			.map(|Commands| Commands.keys().cloned().collect())
 			.unwrap_or_default();
 
-		Ids.sort();
+		IDs.sort();
 
-		Ids
+		IDs
 	}
 
 	/// Execute a command: runs a locally registered callback when one exists,

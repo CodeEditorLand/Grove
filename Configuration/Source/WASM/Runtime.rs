@@ -736,20 +736,20 @@ impl WASMRuntime {
 		}
 
 		// Release the memory manager's bookkeeping for every live instance.
-		let InstanceIds = self.instances.read().await.clone();
+		let InstanceIDs = self.instances.read().await.clone();
 
 		{
 			let mut MemoryManager = self.memory_manager.write().await;
 
-			for Id in &InstanceIds {
-				let Freed = MemoryManager.DeallocateAllForInstance(Id);
+			for ID in &InstanceIDs {
+				let Freed = MemoryManager.DeallocateAllForInstance(ID);
 
 				if Freed > 0 {
 					dev_log!(
 						"wasm",
 						"Released {} allocation(s) for instance {}",
 						Freed,
-						Id
+						ID
 					);
 				}
 			}

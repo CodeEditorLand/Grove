@@ -4,8 +4,8 @@
 //!
 //! - `new() -> Self` / `NewWithTransport(<Transport>) -> Self`: build the
 //!   namespace with an empty registration store and an optional transport.
-//! - `RegisterTestController(<Id>, <Label>) -> Disposable`: stores a
-//!   registration under `"tests"` with `<Id>` as selector and `<Label>` as
+//! - `RegisterTestController(<ID>, <Label>) -> Disposable`: stores a
+//!   registration under `"tests"` with `<ID>` as selector and `<Label>` as
 //!   trigger text, forwards a `tests.registerTestController` notification
 //!   (`{extension_id, handle, id, label}`) when a transport is wired, and
 //!   returns a `Disposable` that removes it and forwards
@@ -62,14 +62,14 @@ impl TestingNamespace {
 	/// Returns the number of active test-controller registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 
-	/// Register a test controller with `Id` and `Label`; returns a
+	/// Register a test controller with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
-	pub fn RegisterTestController(&self, Id:&str, Label:&str) -> Disposable {
+	pub fn RegisterTestController(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
 			&self.transport,
 			"tests",
-			Id,
+			ID,
 			Label,
 			"tests.registerTestController",
 			"tests.unregisterTestController",

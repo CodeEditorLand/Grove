@@ -5,7 +5,7 @@
 //! - `ActivationEngine::new(<ExtensionManager>, <Config>) -> Self`: sizes the
 //!   permit pool from `HostConfig::ActivationConcurrency` and starts with no
 //!   handlers or history.
-//! - `activate(<ExtensionId>) -> Result<ActivationResult>`: refuses an unknown
+//! - `activate(<ExtensionID>) -> Result<ActivationResult>`: refuses an unknown
 //!   extension (mechanism: `Result`); returns an immediate success with
 //!   `time_ms: 0` when already active; otherwise parses events, runs
 //!   `PerformActivation`, records the outcome, sets state `Activated` and
@@ -339,12 +339,12 @@ impl ActivationEngine {
 
 		let _ = self.event_handlers.scan::<String, ()>(
 			..,
-			|ExtensionId, handler| {
+			|ExtensionID, handler| {
 				// Check if extension should activate on this event
 				if !handler.is_active
 					&& self.ShouldActivate(&activation_event, &handler.Events)
 				{
-					Matches.push(ExtensionId.clone());
+					Matches.push(ExtensionID.clone());
 				}
 
 				std::ops::ControlFlow::Continue(())
