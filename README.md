@@ -107,6 +107,11 @@ runtime: an extension can only touch what you explicitly grant.
 
     Extensions run in a `WASMtime` sandbox with a default 512 MB memory limit
     and 30 s execution deadline. Host functions are registered explicitly.
+    `WASMConfig` exposes memory limit, max execution time, WASI, debug, threads,
+    host-memory and fuel flags; `MemoryLimits` defaults to 512 MB max / 64 MB
+    initial, table size 1024, 10 memories, 10 tables and 100 instances, and the
+    runtime ticks epochs every 100 ms (falling back to fuel-only without a
+    tokio runtime).
 
 - **Multiple Transport Strategies.**
 
@@ -126,7 +131,12 @@ runtime: an extension can only touch what you explicitly grant.
 - **`VS Code` API Compatibility.**
 
     Implements the `VS Code` extension API for native extensions. Supported API
-    versions are 1.80.0 to 1.90.0, currently 1.85.0.
+    versions are 1.80.0 to 1.90.0, currently 1.85.0. The API tree covers
+    authentication, chat, commands, comments, debug, extensions, l10n, language,
+    lm, notebooks, SCM, tasks, terminal, testing, webview, window and workspace
+    namespaces. `l10n` exposes `t` with positional `{n}` substitution, a
+    synthesized `bundle` (`contents` empty, `uri` from `VSCODE_L10N_URI`) and
+    `uri`; it does not load `.l10n.json` from disk.
 
 - **Secure by Default.**
 
