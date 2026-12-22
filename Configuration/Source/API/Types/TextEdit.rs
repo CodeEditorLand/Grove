@@ -21,6 +21,7 @@ use crate::API::Types::{Position::Position, Range::Range};
 /// A text change for a document range.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TextEdit {
+
 	/// The range of the text document to be manipulated
 	pub range:Range,
 
@@ -29,6 +30,7 @@ pub struct TextEdit {
 }
 
 impl TextEdit {
+
 	/// Create a new text edit
 	pub fn new(range:Range, new_text:String) -> Self {
 		Self { new_text, range }

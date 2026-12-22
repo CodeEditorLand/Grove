@@ -17,6 +17,7 @@ use crate::API::VSCode::CompletionItemProvider::CompletionItemProvider;
 /// How completion was triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Completion was triggered by invoking it explicitly.
 	#[serde(rename = "Invoke")]
 	Invoke = 0,

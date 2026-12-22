@@ -28,6 +28,7 @@ use wasmtime::Trap;
 /// Why a single extension did not activate
 #[derive(Debug)]
 pub enum ActivationError {
+
 	/// The guest trapped while its `activate` export was running
 	#[cfg(feature = "wasm")]
 	Trap(Trap),
@@ -47,6 +48,7 @@ pub enum ActivationError {
 }
 
 impl ActivationError {
+
 	/// Classify the error a guest call returned
 	///
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]
@@ -114,6 +116,7 @@ impl ActivationError {
 }
 
 impl fmt::Display for ActivationError {
+
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			#[cfg(feature = "wasm")]
@@ -125,7 +128,9 @@ impl fmt::Display for ActivationError {
 			Self::InstantiationTrap(trap) => {
 				write!(
 					formatter,
+
 					"guest trapped during instantiation: {}",
+
 					trap
 				)
 			},
@@ -140,6 +145,7 @@ impl fmt::Display for ActivationError {
 }
 
 impl std::error::Error for ActivationError {
+
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
 			#[cfg(feature = "wasm")]

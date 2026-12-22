@@ -33,11 +33,13 @@ use std::sync::{Arc, RwLock};
 use serde::{Deserialize, Serialize};
 
 use crate::{Transport::Strategy::Transport, dev_log};
+
 use super::WorkspaceConfiguration::WorkspaceConfiguration;
 
 /// Workspace namespace
 #[derive(Debug, Clone)]
 pub struct Workspace {
+
 	/// Optional transport to Mountain for configuration calls.
 	transport:Option<Arc<Transport>>,
 
@@ -46,6 +48,7 @@ pub struct Workspace {
 }
 
 impl Workspace {
+
 	/// Create a new Workspace instance
 	pub fn new() -> Self {
 		Self { folders:Arc::new(RwLock::new(Vec::new())), transport:None }
@@ -92,6 +95,7 @@ impl Workspace {
 		match t.send(&bytes).await {
 			Ok(response) => {
 				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
+
 				{
 					Ok(Folders) => {
 						self.Prime(Folders.clone());
@@ -102,7 +106,9 @@ impl Workspace {
 					Err(e) => {
 						dev_log!(
 							"workspace",
+
 							"[WorkspaceFoldersAsync] parse error: {}",
+
 							e
 						);
 
@@ -208,6 +214,7 @@ impl Workspace {
 
 				if Bytes.len() >= 3
 					&& Bytes[1].is_ascii_alphabetic()
+
 					&& Bytes[2] == b':'
 				{
 					Root.remove(0);
@@ -216,6 +223,7 @@ impl Workspace {
 
 			if let Ok(Rest) =
 				std::path::Path::new(Path).strip_prefix(Root.as_str())
+
 			{
 				return Rest.display().to_string();
 			}
@@ -228,6 +236,7 @@ impl Workspace {
 /// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceFolder {
+
 	/// The uri of the workspace folder
 	pub uri:String,
 
@@ -250,6 +259,7 @@ mod Test {
 
 		assert_eq!(
 			Workspace.OpenTextDocument("file:///tmp/water".to_string()).await,
+
 			Ok(None)
 		);
 	}
@@ -278,6 +288,7 @@ mod Test {
 
 		assert_eq!(
 			Workspace.AsRelativePath(&File.to_string_lossy()),
+
 			std::path::Path::new("src").join("main.rs").display().to_string()
 		);
 	}

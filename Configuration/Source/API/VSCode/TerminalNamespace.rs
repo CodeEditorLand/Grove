@@ -27,11 +27,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Terminal namespace - the `vscode.window.createTerminal` surface.
 #[derive(Debug)]
 pub struct TerminalNamespace {
+
 	/// Active terminal registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,12 +42,14 @@ pub struct TerminalNamespace {
 }
 
 impl Clone for TerminalNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl TerminalNamespace {
+
 	/// Create a new TerminalNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -70,8 +74,11 @@ impl TerminalNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[TerminalNamespace] created terminal handle={} name={}",
+
 			Handle,
+
 			Name
 		);
 
@@ -106,7 +113,9 @@ impl TerminalNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[TerminalNamespace] disposed terminal handle={}",
+
 				Handle
 			);
 
@@ -134,6 +143,7 @@ impl TerminalNamespace {
 }
 
 impl Default for TerminalNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

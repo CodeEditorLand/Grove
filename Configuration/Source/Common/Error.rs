@@ -34,6 +34,7 @@ pub type GroveResult<T> = Result<T, GroveError>;
 /// Grove error type
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum GroveError {
+
 	/// Extension not found error
 	ExtensionNotFound {
 		/// The extension identifier
@@ -269,6 +270,7 @@ Compositional::Names! {
 }
 
 impl GroveError {
+
 	/// Create extension not found error
 	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
 		Self::ExtensionNotFound {
@@ -375,6 +377,7 @@ impl GroveError {
 	pub fn IsRecoverable(&self) -> bool {
 		matches!(
 			self,
+
 			Self::Timeout { .. }
 				| Self::TransportError { .. }
 				| Self::ConnectionError { .. }
@@ -386,6 +389,7 @@ impl GroveError {
 	pub fn IsTransient(&self) -> bool {
 		matches!(
 			self,
+
 			Self::Timeout { .. }
 				| Self::TransportError { .. }
 				| Self::ConnectionError { .. }
@@ -394,6 +398,7 @@ impl GroveError {
 }
 
 impl fmt::Display for GroveError {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::ExtensionNotFound { extension_id, message } => {
@@ -401,7 +406,9 @@ impl fmt::Display for GroveError {
 					Some(msg) => {
 						write!(
 							f,
+
 							"Extension not found: {} - {}",
+
 							extension_id, msg
 						)
 					},
@@ -417,7 +424,9 @@ impl fmt::Display for GroveError {
 					Some(path) => {
 						write!(
 							f,
+
 							"Failed to load extension #{:?}: {} - {}",
+
 							path, extension_id, reason
 						)
 					},
@@ -425,7 +434,9 @@ impl fmt::Display for GroveError {
 					None => {
 						write!(
 							f,
+
 							"Failed to load extension {}: {}",
+
 							extension_id, reason
 						)
 					},
@@ -435,7 +446,9 @@ impl fmt::Display for GroveError {
 			Self::ActivationFailed { extension_id, reason } => {
 				write!(
 					f,
+
 					"Activation failed for extension {}: {}",
+
 					extension_id, reason
 				)
 			},
@@ -443,7 +456,9 @@ impl fmt::Display for GroveError {
 			Self::DeactivationFailed { extension_id, reason } => {
 				write!(
 					f,
+
 					"Deactivation failed for extension {}: {}",
+
 					extension_id, reason
 				)
 			},
@@ -453,7 +468,9 @@ impl fmt::Display for GroveError {
 					Some(id) => {
 						write!(
 							f,
+
 							"WASM runtime error for module {}: {}",
+
 							id, reason
 						)
 					},
@@ -469,7 +486,9 @@ impl fmt::Display for GroveError {
 					Some(path) => {
 						write!(
 							f,
+
 							"WASM compilation failed for {:?}: {}",
+
 							path, reason
 						)
 					},
@@ -507,7 +526,9 @@ impl fmt::Display for GroveError {
 			Self::SerializationError { type_name, reason } => {
 				write!(
 					f,
+
 					"Serialization error for type '{}': {}",
+
 					type_name, reason
 				)
 			},
@@ -515,7 +536,9 @@ impl fmt::Display for GroveError {
 			Self::DeserializationError { type_name, reason } => {
 				write!(
 					f,
+
 					"Deserialization error for type '{}': {}",
+
 					type_name, reason
 				)
 			},
@@ -523,7 +546,9 @@ impl fmt::Display for GroveError {
 			Self::Timeout { operation, timeout_ms } => {
 				write!(
 					f,
+
 					"Timeout after {}ms for operation: {}",
+
 					timeout_ms, operation
 				)
 			},
@@ -555,6 +580,7 @@ impl std::error::Error for GroveError {}
 
 /// Convert from std::io::Error
 impl From<std::io::Error> for GroveError {
+
 	fn from(err:std::io::Error) -> Self {
 		Self::IOError {
 			operation:"unknown".to_string(),
@@ -568,6 +594,7 @@ impl From<std::io::Error> for GroveError {
 
 /// Convert from serde_json::Error
 impl From<serde_json::Error> for GroveError {
+
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
 			Self::IOError {
@@ -589,6 +616,7 @@ impl From<serde_json::Error> for GroveError {
 
 /// Result extension trait for error handling
 pub trait ResultExt<T> {
+
 	/// Map error to GroveError
 	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T>;
 }
@@ -596,7 +624,9 @@ pub trait ResultExt<T> {
 impl<T, E> ResultExt<T> for Result<T, E>
 where
 	E: std::error::Error + Send + Sync + 'static,
+
 {
+
 	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T> {
 		self.map_err(|e| {
 			GroveError::InternalError {
@@ -617,6 +647,7 @@ mod Test {
 	fn test_error_creation() {
 		assert_eq!(
 			GroveError::CreateExtensionNotFound("test.ext").error_code(),
+
 			"EXT_NOT_FOUND"
 		);
 	}
@@ -650,9 +681,11 @@ mod Test {
 		assert_eq!(
 			GroveError::from(std::io::Error::new(
 				std::io::ErrorKind::NotFound,
+
 				"file not found"
 			))
 			.error_code(),
+
 			"IO_ERROR"
 		);
 	}

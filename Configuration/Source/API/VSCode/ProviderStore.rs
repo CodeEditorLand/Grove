@@ -27,6 +27,7 @@ use std::sync::{
 use bbtree::BBTreeMap;
 
 use crate::dev_log;
+
 use super::{
 	Disposable::Disposable,
 	DocumentSelector::Type as DocumentSelector,
@@ -38,6 +39,7 @@ use super::{
 /// removed when `Disposable::dispose()` is called on the returned handle.
 #[derive(Debug, Default)]
 pub struct ProviderStore {
+
 	/// Map from handle to `(provider_type, selector, trigger_characters)`. The
 	/// key is `u64` because a thread-shared `BBTreeMap` needs an inline key
 	/// (only 64- and 128-bit integers have one).
@@ -48,6 +50,7 @@ pub struct ProviderStore {
 }
 
 impl ProviderStore {
+
 	/// Allocates the next handle and inserts a registration record with no
 	/// trigger characters.
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
@@ -69,9 +72,12 @@ impl ProviderStore {
 
 		let _ = self.entries.insert(
 			u64::from(Handle),
+
 			(
 				provider_type.to_string(),
+
 				selector.to_string(),
+
 				trigger_characters.to_string(),
 			),
 		);

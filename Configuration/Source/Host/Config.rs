@@ -22,6 +22,7 @@ use crate::Host::Concurrency::MaxConcurrentActivations;
 /// Host configuration
 #[derive(Debug, Clone)]
 pub struct HostConfig {
+
 	/// Maximum number of concurrent extensions
 	pub max_extensions:usize,
 
@@ -36,18 +37,21 @@ pub struct HostConfig {
 
 	/// Enable API logging
 	pub api_logging:bool,
+
 	// No execution-timeout field: the effective bound is
 	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::BuildHost`
 	// threads into `ExtensionHostImpl` as the live WASM runtime.
 }
 
 impl Default for HostConfig {
+
 	fn default() -> Self {
 		Self {
 			api_logging:false,
 
 			discovery_paths:vec![
 				"~/.vscode/extensions".to_string(),
+
 				"~/.grove/extensions".to_string(),
 			],
 
@@ -61,6 +65,7 @@ impl Default for HostConfig {
 }
 
 impl HostConfig {
+
 	/// Create a new host configuration
 	pub fn new() -> Self { Self::default() }
 

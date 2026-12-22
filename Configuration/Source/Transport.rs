@@ -57,6 +57,7 @@ pub const DefaultRequestTimeoutMilliseconds:u64 = 30000;
 /// Transport configuration.
 #[derive(Debug, Clone)]
 pub struct TransportConfig {
+
 	/// Connection timeout.
 	pub ConnectionTimeout:Duration,
 
@@ -77,6 +78,7 @@ pub struct TransportConfig {
 }
 
 impl Default for TransportConfig {
+
 	fn default() -> Self {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
@@ -99,6 +101,7 @@ impl Default for TransportConfig {
 }
 
 impl TransportConfig {
+
 	/// Creates a new `TransportConfig` with default values.
 	pub fn New() -> Self { Self::default() }
 
@@ -140,6 +143,7 @@ impl TransportConfig {
 
 /// Creates the default transport (gRPC to localhost).
 pub fn CreateDefaultTransport() -> Strategy::Transport {
+
 	Strategy::Transport::default()
 }
 
@@ -150,6 +154,7 @@ pub fn CreateDefaultTransport() -> Strategy::Transport {
 /// Propagates any error from `GRPCTransport::Struct::New`; that constructor
 /// currently never fails.
 pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
+
 	#[cfg(feature = "grpc")]
 	{
 		return Ok(Strategy::Transport::gRPC(GRPCTransport::Struct::New(
@@ -172,6 +177,7 @@ pub fn CreateGRPCTransport(Address:&str) -> Result<Strategy::Transport> {
 /// Propagates any error from `IPCTransport::IPCTransport::New`, which fails on
 /// platforms that are neither Unix nor Windows.
 pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
+
 	Ok(Strategy::Transport::IPC(IPCTransport::IPCTransport::New()?))
 }
 
@@ -181,6 +187,7 @@ pub fn CreateIPCTransport() -> Result<Strategy::Transport> {
 /// connected with `.connect().await` before use.
 #[cfg(feature = "websocket")]
 pub fn CreateWebSocketTransport(Address:&str) -> Result<Strategy::Transport> {
+
 	Ok(Strategy::Transport::WebSocket(
 		MistTransport::websocket::MistTransport::New(Address),
 	))
@@ -202,10 +209,13 @@ pub async fn CreateWASMTransport(
 
 	MaxExecutionTimeMilliseconds:u64,
 ) -> Result<Strategy::Transport> {
+
 	Ok(Strategy::Transport::WASM(
 		WASMTransport::WASMTransportImpl::new(
 			EnableWASI,
+
 			MemoryLimitMegabytes,
+
 			MaxExecutionTimeMilliseconds,
 		)
 		.await?,
@@ -221,6 +231,7 @@ mod Test {
 	fn TestTransportConfigDefault() {
 		assert_eq!(
 			TransportConfig::default().ConnectionTimeout.as_millis(),
+
 			DefaultConnectionTimeoutMilliseconds as u128
 		);
 	}

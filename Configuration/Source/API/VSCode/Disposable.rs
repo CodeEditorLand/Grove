@@ -25,12 +25,14 @@ use std::sync::{Arc, Mutex};
 /// Returned by all `register_*_provider` methods. Calling `dispose()` removes
 /// the provider registration from the `LanguageNamespace` store.
 pub struct Disposable {
+
 	/// The callback invoked on `dispose`, shared with every clone; `None` for
 	/// a no-op handle.
 	callback:Option<Arc<Mutex<Option<Box<dyn FnOnce() + Send + Sync>>>>>,
 }
 
 impl std::fmt::Debug for Disposable {
+
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("Disposable")
 			.field("has_callback", &self.callback.is_some())
@@ -39,12 +41,14 @@ impl std::fmt::Debug for Disposable {
 }
 
 impl Clone for Disposable {
+
 	/// Cloning shares the callback, so disposing any clone disposes the
 	/// registration once.
 	fn clone(&self) -> Self { Self { callback:self.callback.clone() } }
 }
 
 impl Disposable {
+
 	/// Create a no-op disposable.
 	pub fn new() -> Self { Self { callback:None } }
 
@@ -69,5 +73,6 @@ impl Disposable {
 }
 
 impl Default for Disposable {
+
 	fn default() -> Self { Self::new() }
 }

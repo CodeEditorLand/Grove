@@ -21,6 +21,7 @@ use clap::Args;
 /// The flags every verb carries: verbosity and log format.
 #[derive(Args, Debug, Clone)]
 pub struct Struct {
+
 	/// Verbosity level (-v, -vv, -vvv)
 	#[arg(long = "Verbose", short = 'v', action = clap::ArgAction::Count)]
 	pub Verbose:u8,

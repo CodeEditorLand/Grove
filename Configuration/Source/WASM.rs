@@ -44,6 +44,7 @@ pub const DefaultTableSize:u32 = 1024;
 /// WASM runtime statistics
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WASMStats {
+
 	/// Number of loaded modules
 	pub modules_loaded:usize,
 
@@ -61,6 +62,7 @@ pub struct WASMStats {
 }
 
 impl Default for WASMStats {
+
 	fn default() -> Self {
 		Self {
 			active_instances:0,
@@ -93,6 +95,7 @@ impl Default for WASMStats {
 ///
 /// Returns an error when the WASM runtime cannot be created.
 pub async fn InitWASMRuntime() -> Result<Runtime::WASMRuntime> {
+
 	Runtime::WASMRuntime::new(Runtime::WASMConfig::default()).await
 }
 
@@ -105,6 +108,7 @@ mod Test {
 	fn test_default_config() {
 		assert_eq!(
 			Runtime::WASMConfig::default().memory_limit_mb,
+
 			DefaultMemoryLimitMB
 		);
 	}

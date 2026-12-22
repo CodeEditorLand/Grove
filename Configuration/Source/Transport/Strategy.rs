@@ -31,14 +31,19 @@
 use std::fmt;
 
 use async_trait::async_trait;
+
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};
 
 use crate::Transport::IPCTransport::IPCTransport;
+
 #[cfg(feature = "grpc")]
 use crate::Transport::GRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::WASMTransport::WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::MistTransport::websocket::MistTransport;
 
@@ -48,6 +53,7 @@ use crate::Transport::MistTransport::websocket::MistTransport;
 /// a common interface for connecting, sending, and closing connections.
 #[async_trait]
 pub trait TransportStrategy: Send + Sync {
+
 	/// Error type for this transport
 	type Error: std::error::Error + Send + Sync + 'static;
 
@@ -73,6 +79,7 @@ pub trait TransportStrategy: Send + Sync {
 /// Transport type enumeration
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TransportType {
+
 	/// gRPC transport
 	gRPC,
 
@@ -90,6 +97,7 @@ pub enum TransportType {
 }
 
 impl fmt::Display for TransportType {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::gRPC => write!(f, "grpc"),
@@ -106,6 +114,7 @@ impl fmt::Display for TransportType {
 }
 
 impl std::str::FromStr for TransportType {
+
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> {
@@ -128,6 +137,7 @@ impl std::str::FromStr for TransportType {
 /// Union type wrapping all supported transport implementations.
 #[derive(Debug)]
 pub enum Transport {
+
 	/// gRPC-based transport (Mountain/Air communication).
 	#[cfg(feature = "grpc")]
 	gRPC(GRPCTransport::Struct),
@@ -145,6 +155,7 @@ pub enum Transport {
 }
 
 impl Transport {
+
 	/// Get the transport type
 	pub fn TransportType(&self) -> TransportType {
 		match self {
@@ -304,6 +315,7 @@ impl Transport {
 }
 
 impl Default for Transport {
+
 	fn default() -> Self {
 		#[cfg(feature = "grpc")]
 		{
@@ -328,6 +340,7 @@ impl Default for Transport {
 }
 
 impl fmt::Display for Transport {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(f, "Transport({})", self.TransportType())
 	}
@@ -336,6 +349,7 @@ impl fmt::Display for Transport {
 /// Transport message wrapper
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TransportMessage {
+
 	/// Message type identifier
 	pub message_type:String,
 
@@ -353,6 +367,7 @@ pub struct TransportMessage {
 }
 
 impl TransportMessage {
+
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {
@@ -397,6 +412,7 @@ impl TransportMessage {
 /// Transport statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TransportStats {
+
 	/// Number of messages sent
 	pub messages_sent:u64,
 
@@ -420,6 +436,7 @@ pub struct TransportStats {
 }
 
 impl TransportStats {
+
 	/// Update statistics with a sent message
 	pub fn RecordSent(&mut self, bytes:u64, latency_us:u64) {
 		self.messages_sent += 1;
@@ -430,6 +447,7 @@ impl TransportStats {
 		if self.messages_sent > 0 {
 			self.avg_latency_us =
 				(self.avg_latency_us * (self.messages_sent - 1) + latency_us)
+
 					/ self.messages_sent;
 		}
 	}
@@ -464,6 +482,7 @@ mod Test {
 	fn test_transport_type_from_str() {
 		assert_eq!(
 			"grpc".parse::<TransportType>().unwrap(),
+
 			TransportType::gRPC
 		);
 
@@ -471,6 +490,7 @@ mod Test {
 
 		assert_eq!(
 			"wasm".parse::<TransportType>().unwrap(),
+
 			TransportType::WASM
 		);
 

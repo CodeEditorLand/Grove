@@ -52,6 +52,7 @@ pub mod Failure {
 /// The outcome of one activation pass: what activated, what did not.
 #[derive(Debug, Default)]
 pub struct ActivationReport {
+
 	/// Extensions that activated, in the order they were attempted
 	pub activated:Vec<ActivationResult>,
 
@@ -60,6 +61,7 @@ pub struct ActivationReport {
 }
 
 impl ActivationReport {
+
 	/// An empty report
 	pub fn New() -> Self { Self::default() }
 

@@ -33,16 +33,19 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::Transport::Strategy::Transport;
+
 use super::OutputChannel::OutputChannel;
 
 /// Window namespace
 #[derive(Debug, Clone)]
 pub struct Window {
+
 	/// Transport for forwarding notifications to Mountain
 	transport:Option<Arc<Transport>>,
 }
 
 impl Window {
+
 	/// Create a new Window instance
 	pub fn new() -> Self { Self { transport:None } }
 
@@ -59,6 +62,7 @@ impl Window {
 	) -> Result<String, String> {
 		self.Notify(
 			"notification:show",
+
 			serde_json::json!({ "message": message, "severity": "info" }),
 		);
 
@@ -73,6 +77,7 @@ impl Window {
 	) -> Result<String, String> {
 		self.Notify(
 			"notification:show",
+
 			serde_json::json!({ "message": message, "severity": "warning" }),
 		);
 
@@ -87,6 +92,7 @@ impl Window {
 	) -> Result<String, String> {
 		self.Notify(
 			"notification:show",
+
 			serde_json::json!({ "message": message, "severity": "error" }),
 		);
 
@@ -102,6 +108,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		self.Notify(
 			"window:showQuickPick",
+
 			serde_json::json!({ "items": items }),
 		);
 
@@ -117,6 +124,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		self.Notify(
 			"window:showInputBox",
+
 			serde_json::json!({ "prompt": prompt }),
 		);
 
@@ -132,6 +140,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		self.Notify(
 			"window:showSaveDialog",
+
 			serde_json::json!({ "options": options }),
 		);
 
@@ -147,6 +156,7 @@ impl Window {
 	) -> Result<Vec<String>, String> {
 		self.Notify(
 			"window:showOpenDialog",
+
 			serde_json::json!({ "options": options }),
 		);
 
@@ -188,6 +198,7 @@ mod Test {
 
 		assert_eq!(
 			Window.ShowQuickPick(vec!["one".to_string()]).await,
+
 			Ok(None)
 		);
 
@@ -195,11 +206,13 @@ mod Test {
 
 		assert_eq!(
 			Window.ShowSaveDialog(serde_json::json!({})).await,
+
 			Ok(None)
 		);
 
 		assert_eq!(
 			Window.ShowOpenDialog(serde_json::json!({})).await,
+
 			Ok(Vec::new())
 		);
 	}

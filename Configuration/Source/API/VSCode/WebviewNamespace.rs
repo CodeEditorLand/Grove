@@ -27,11 +27,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Webview namespace - the `vscode.window.createWebviewPanel` surface.
 #[derive(Debug)]
 pub struct WebviewNamespace {
+
 	/// Active webview-panel registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,12 +42,14 @@ pub struct WebviewNamespace {
 }
 
 impl Clone for WebviewNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl WebviewNamespace {
+
 	/// Create a new WebviewNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -70,8 +74,11 @@ impl WebviewNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[WebviewNamespace] created webview panel handle={} id={}",
+
 			Handle,
+
 			ID
 		);
 
@@ -106,7 +113,9 @@ impl WebviewNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[WebviewNamespace] disposed webview panel handle={}",
+
 				Handle
 			);
 
@@ -134,6 +143,7 @@ impl WebviewNamespace {
 }
 
 impl Default for WebviewNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

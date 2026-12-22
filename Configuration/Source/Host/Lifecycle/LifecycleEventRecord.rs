@@ -24,6 +24,7 @@ use crate::Host::Lifecycle::{
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Extension ID
 	pub extension_id:String,
 

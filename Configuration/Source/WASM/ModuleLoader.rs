@@ -38,8 +38,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
@@ -50,6 +53,7 @@ use crate::{
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WASMModule {
+
 	/// Unique module identifier
 	pub id:String,
 
@@ -87,6 +91,7 @@ pub struct WASMModule {
 /// Source type of a WASM module
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum ModuleSourceType {
+
 	/// Module loaded from a file
 	File,
 
@@ -103,6 +108,7 @@ pub enum ModuleSourceType {
 /// Import declaration for a WASM module
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportDeclaration {
+
 	/// Module name being imported from
 	pub module:String,
 
@@ -116,6 +122,7 @@ pub struct ImportDeclaration {
 /// Kind of import
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum ImportKind {
+
 	/// Function import
 	Function,
 
@@ -135,6 +142,7 @@ pub enum ImportKind {
 /// Module loading options
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModuleLoadOptions {
+
 	/// Enable lazy compilation
 	pub lazy_compilation:bool,
 
@@ -155,6 +163,7 @@ pub struct ModuleLoadOptions {
 }
 
 impl Default for ModuleLoadOptions {
+
 	fn default() -> Self {
 		Self {
 			cache_dir:None,
@@ -174,6 +183,7 @@ impl Default for ModuleLoadOptions {
 
 /// Module instance with store
 pub struct WASMInstance {
+
 	/// The WASM instance
 	pub instance:Instance,
 
@@ -193,6 +203,7 @@ pub struct WASMInstance {
 /// travels back to the caller instead of being dropped on the floor: a caller
 /// that instantiates must not pay for a second compile of the same bytes.
 pub struct CompiledModule {
+
 	/// Metadata extracted from the compiled module
 	pub metadata:WASMModule,
 
@@ -202,6 +213,7 @@ pub struct CompiledModule {
 
 /// WASM Module Loader
 pub struct ModuleLoaderImpl {
+
 	/// Runtime used to compile modules and create linkers.
 	runtime:Arc<WASMRuntime>,
 
@@ -217,6 +229,7 @@ pub struct ModuleLoaderImpl {
 }
 
 impl ModuleLoaderImpl {
+
 	/// Create a new module loader
 	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
 		Self {
@@ -255,6 +268,7 @@ impl ModuleLoaderImpl {
 			move || -> Result<(Vec<u8>, Module)> {
 				let wasm_bytes = fs::read(&read_path).context(format!(
 					"Failed to read WASM file: {:?}",
+
 					read_path
 				))?;
 
@@ -270,8 +284,11 @@ impl ModuleLoaderImpl {
 
 		self.FinishLoad(
 			&wasm_bytes,
+
 			module,
+
 			ModuleSourceType::File,
+
 			Some(source_path),
 		)
 		.await
@@ -296,7 +313,9 @@ impl ModuleLoaderImpl {
 	) -> Result<CompiledModule> {
 		dev_log!(
 			"wasm",
+
 			"Loading WASM module from memory ({} bytes)",
+
 			wasm_bytes.len()
 		);
 
@@ -306,15 +325,19 @@ impl ModuleLoaderImpl {
 
 		self.FinishLoad(
 			wasm_bytes,
+
 			tokio::task::spawn_blocking(move || CompileBytes(&runtime, &bytes))
 				.await
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"WASM compile task did not complete: {}",
+
 						error
 					)
 				})??,
+
 			source_type,
+
 			None,
 		)
 		.await
@@ -336,8 +359,10 @@ impl ModuleLoaderImpl {
 
 		G!(Guard(
 			response.status().is_success(),
+
 			anyhow::anyhow!(
 				"Failed to fetch WASM module: HTTP {}",
+
 				response.status()
 			)
 		));
@@ -560,6 +585,7 @@ impl ModuleLoaderImpl {
 
 /// Name, exports and imports extracted from a compiled module.
 struct ModuleInfo {
+
 	/// Module name from the name section (`wasmtime::Module::name()`), `None`
 	/// when the module carries no name section.
 	name:Option<String>,
@@ -573,6 +599,7 @@ struct ModuleInfo {
 
 /// Export names grouped by kind.
 struct Exports {
+
 	/// Exported function names.
 	functions:Vec<String>,
 
@@ -594,6 +621,7 @@ struct Exports {
 /// synchronous and CPU-bound - the load entry points run this on a blocking
 /// thread.
 fn CompileBytes(runtime:&WASMRuntime, wasm_bytes:&[u8]) -> Result<Module> {
+
 	// Validate if option is set
 	if ModuleLoadOptions::default().validate
 		&& !runtime.ValidateModule(wasm_bytes)?
@@ -607,6 +635,7 @@ fn CompileBytes(runtime:&WASMRuntime, wasm_bytes:&[u8]) -> Result<Module> {
 /// Build a module id from the module name, or from a UUID when the name is
 /// absent.
 fn GenerateModuleID(name:&Option<String>) -> String {
+
 	match name {
 		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
 
@@ -616,6 +645,7 @@ fn GenerateModuleID(name:&Option<String>) -> String {
 
 /// Build a unique instance id from a UUID.
 fn GenerateInstanceID() -> String {
+
 	format!("instance-{}", uuid::Uuid::new_v4())
 }
 
@@ -632,11 +662,13 @@ mod Test {
 				Arc::new(
 					WASMRuntime::new(WASMConfig::default()).await.unwrap()
 				),
+
 				WASMConfig::default()
 			)
 			.GetLoadedModules()
 			.await
 			.len(),
+
 			0
 		);
 	}
@@ -657,6 +689,7 @@ mod Test {
 	async fn test_load_from_memory_returns_compiled_module() {
 		let loader = ModuleLoaderImpl::new(
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+
 			WASMConfig::default(),
 		);
 

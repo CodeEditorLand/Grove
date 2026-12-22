@@ -26,11 +26,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Chat namespace - the `vscode.chat` surface.
 #[derive(Debug)]
 pub struct ChatNamespace {
+
 	/// Active chat-participant registrations.
 	store:Arc<ProviderStore>,
 
@@ -39,12 +41,14 @@ pub struct ChatNamespace {
 }
 
 impl Clone for ChatNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl ChatNamespace {
+
 	/// Create a new ChatNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -67,20 +71,30 @@ impl ChatNamespace {
 	pub fn RegisterChatParticipant(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
+
 			&self.transport,
+
 			"chat",
+
 			ID,
+
 			Label,
+
 			"chat.registerChatParticipant",
+
 			"chat.unregisterChatParticipant",
+
 			"ChatNamespace",
+
 			"registered chat participant",
+
 			"unregistered chat participant",
 		)
 	}
 }
 
 impl Default for ChatNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

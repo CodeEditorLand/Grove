@@ -27,11 +27,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Language-model namespace - the `vscode.lm` surface.
 #[derive(Debug)]
 pub struct LmNamespace {
+
 	/// Active language-model provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,12 +42,14 @@ pub struct LmNamespace {
 }
 
 impl Clone for LmNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl LmNamespace {
+
 	/// Create a new LmNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -68,20 +72,30 @@ impl LmNamespace {
 	pub fn RegisterChatModelProvider(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
+
 			&self.transport,
+
 			"lm",
+
 			ID,
+
 			Label,
+
 			"lm.registerLanguageModelChatProvider",
+
 			"lm.unregisterLanguageModelChatProvider",
+
 			"LmNamespace",
+
 			"registered chat model provider",
+
 			"unregistered chat model provider",
 		)
 	}
 }
 
 impl Default for LmNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

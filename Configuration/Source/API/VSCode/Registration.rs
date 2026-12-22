@@ -30,6 +30,7 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Insert a registration, forward its creation and return its disposer.
@@ -54,18 +55,30 @@ pub fn Register(
 
 	Disposed:&'static str,
 ) -> Disposable {
+
 	Register_Inner(
 		Store,
+
 		Transport,
+
 		Kind,
+
 		ID,
+
 		Label,
+
 		"id",
+
 		Register_Method,
+
 		Dispose_Method,
+
 		Namespace,
+
 		Registered,
+
 		Disposed,
+
 		|Handle, ID, Label| {
 			serde_json::json!({
 				"extension_id": "grove-extension",
@@ -98,18 +111,30 @@ pub fn Register_Type(
 
 	Disposed:&'static str,
 ) -> Disposable {
+
 	Register_Inner(
 		Store,
+
 		Transport,
+
 		Kind,
+
 		Type,
+
 		"",
+
 		"type",
+
 		Register_Method,
+
 		Dispose_Method,
+
 		Namespace,
+
 		Registered,
+
 		Disposed,
+
 		|Handle, Type, _Label| {
 			serde_json::json!({
 				"extension_id": "grove-extension",
@@ -147,15 +172,22 @@ fn Register_Inner(
 
 	Payload:fn(u32, &str, &str) -> serde_json::Value,
 ) -> Disposable {
+
 	let Handle = Store.insert_with_trigger(Kind, Selector, Trigger);
 
 	dev_log!(
 		"extensions",
+
 		"[{}] {} handle={} {}={}",
+
 		Namespace,
+
 		Registered,
+
 		Handle,
+
 		Field,
+
 		Selector
 	);
 
@@ -172,16 +204,22 @@ fn Register_Inner(
 
 		dev_log!(
 			"extensions",
+
 			"[{}] {} handle={}",
+
 			Namespace,
+
 			Disposed,
+
 			Handle
 		);
 
 		if let Some(Transport) = &TransportForDispose {
 			Send(
 				Transport,
+
 				Dispose_Method,
+
 				serde_json::json!({
 					"extension_id": "grove-extension",
 					"handle": Handle,
@@ -193,6 +231,7 @@ fn Register_Inner(
 
 /// Send one notification without blocking the caller.
 fn Send(Transport:&Arc<Transport>, Method:&str, Parameters:serde_json::Value) {
+
 	let Notification =
 		serde_json::json!({ "method": Method, "parameters": Parameters });
 

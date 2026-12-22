@@ -32,6 +32,7 @@
 //!   by `RegisterWithMountain`, `UpdateRegistration` and `QueryService`.
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -45,6 +46,7 @@ pub struct ServiceRegister;
 /// Service registration information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceRegistration {
+
 	/// Service name
 	pub name:String,
 
@@ -67,6 +69,7 @@ pub struct ServiceRegistration {
 /// Service type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ServiceType {
+
 	/// Extension host service
 	ExtensionHost = 0,
 
@@ -83,6 +86,7 @@ pub enum ServiceType {
 /// Service registration result
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceRegistrationResult {
+
 	/// Registration success
 	pub success:bool,
 
@@ -97,6 +101,7 @@ pub struct ServiceRegistrationResult {
 }
 
 impl ServiceRegister {
+
 	/// Register Grove with Mountain: connect to `mountain_address`, send
 	/// `grove:registerService` and deserialize the reply.
 	pub async fn RegisterWithMountain(
@@ -108,8 +113,11 @@ impl ServiceRegister {
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!(
 			"grove",
+
 			"Registering service '{}' with Mountain at {}",
+
 			service_name,
+
 			mountain_address
 		);
 
@@ -127,7 +135,9 @@ impl ServiceRegister {
 		let registration = ServiceRegistration {
 			capabilities:vec![
 				"wasm-runtime".to_string(),
+
 				"native-rust".to_string(),
+
 				"cocoon-compatible".to_string(),
 			],
 
@@ -151,6 +161,7 @@ impl ServiceRegister {
 		let response = connection
 			.SendRequest(
 				"grove:registerService",
+
 				serde_json::to_vec(&registration)
 					.context("Failed to serialize registration payload")?,
 			)
@@ -160,6 +171,7 @@ impl ServiceRegister {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no registration result for '{}'",
+
 				service_name
 			));
 		}
@@ -177,7 +189,9 @@ impl ServiceRegister {
 	pub async fn UnregisterFromMountain(service_id:&str) -> Result<()> {
 		dev_log!(
 			"grove",
+
 			"Unregistering service from Mountain: {}",
+
 			service_id
 		);
 
@@ -190,6 +204,7 @@ impl ServiceRegister {
 		connection
 			.SendRequest(
 				"grove:unregisterService",
+
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceId": service_id }),
 				)
@@ -240,6 +255,7 @@ impl ServiceRegister {
 		let response = connection
 			.SendRequest(
 				"grove:updateService",
+
 				serde_json::to_vec(&serde_json::json!({
 					"registration": registration,
 					"serviceId": service_id
@@ -252,6 +268,7 @@ impl ServiceRegister {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no update result for '{}'",
+
 				service_id
 			));
 		}
@@ -273,6 +290,7 @@ impl ServiceRegister {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getServiceInfo",
+
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceId": service_id }),
 				)
@@ -307,6 +325,7 @@ impl ServiceRegister {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getAllServices",
+
 				serde_json::to_vec(&serde_json::json!({}))
 					.context("list_services: serialise")?,
 			)
@@ -329,8 +348,11 @@ impl ServiceRegister {
 	) -> Result<()> {
 		dev_log!(
 			"grove",
+
 			"Starting heartbeat loop for service: {} (interval: {}s)",
+
 			service_id,
+
 			interval_sec
 		);
 
@@ -358,6 +380,7 @@ impl ServiceRegister {
 }
 
 impl Default for ServiceRegister {
+
 	fn default() -> Self { Self }
 }
 

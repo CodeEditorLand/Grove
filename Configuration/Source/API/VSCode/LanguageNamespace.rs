@@ -44,6 +44,7 @@ use crate::{
 	Transport::Strategy::Transport,
 	dev_log,
 };
+
 use super::{
 	DiagnosticCollection::DiagnosticCollection,
 	Disposable::Disposable,
@@ -62,6 +63,7 @@ use super::{
 /// 4. Returns a `Disposable` that removes the registration on dispose
 #[derive(Debug)]
 pub struct LanguageNamespace {
+
 	/// Active provider registration store.
 	store:Arc<ProviderStore>,
 
@@ -70,12 +72,14 @@ pub struct LanguageNamespace {
 }
 
 impl Clone for LanguageNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl LanguageNamespace {
+
 	/// Create a new LanguageNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -131,7 +135,9 @@ impl LanguageNamespace {
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
+
 			&SelectorStr,
+
 			&TriggerStr,
 		);
 
@@ -139,10 +145,15 @@ impl LanguageNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
+
 			ProviderTypeOwned,
+
 			Handle,
+
 			SelectorStr,
+
 			TriggerStr
 		);
 
@@ -184,8 +195,11 @@ impl LanguageNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[LanguageNamespace] disposed {} handle={}",
+
 				DisposableType,
+
 				Handle
 			);
 
@@ -227,7 +241,9 @@ impl LanguageNamespace {
 
 		Ok(self.register_with_trigger(
 			"completion",
+
 			&selector,
+
 			TriggerStr.as_deref(),
 		))
 	}
@@ -456,6 +472,7 @@ impl LanguageNamespace {
 	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
 		self.register(
 			"languageConfiguration",
+
 			&vec![DocumentFilter {
 				language:Some(language),
 				scheme:None,

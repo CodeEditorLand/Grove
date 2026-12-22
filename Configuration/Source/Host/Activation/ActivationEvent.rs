@@ -17,11 +17,13 @@
 //!   than once rather than kept in the payload.
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
 
 /// Extension activation event types
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ActivationEvent {
+
 	/// Activate when the extension host starts up
 	Startup,
 
@@ -51,6 +53,7 @@ pub enum ActivationEvent {
 }
 
 impl ActivationEvent {
+
 	/// Parse an activation event from a string
 	pub fn FromStr(event_str:&str) -> Result<Self> {
 		match event_str {
@@ -119,6 +122,7 @@ impl ActivationEvent {
 }
 
 impl std::str::FromStr for ActivationEvent {
+
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }

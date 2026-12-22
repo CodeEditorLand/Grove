@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 /// A document filter: optional language id, URI scheme and glob pattern.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// A language id, like `typescript`
 	pub language:Option<String>,
 

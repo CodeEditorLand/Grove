@@ -28,11 +28,13 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
+
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// Tasks namespace - the `vscode.tasks` surface.
 #[derive(Debug)]
 pub struct TasksNamespace {
+
 	/// Active task provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -41,12 +43,14 @@ pub struct TasksNamespace {
 }
 
 impl Clone for TasksNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl TasksNamespace {
+
 	/// Create a new TasksNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -69,13 +73,21 @@ impl TasksNamespace {
 	pub fn RegisterTaskProvider(&self, Type:&str) -> Disposable {
 		super::Registration::Register_Type(
 			&self.store,
+
 			&self.transport,
+
 			"task",
+
 			Type,
+
 			"tasks.registerTaskProvider",
+
 			"tasks.unregisterTaskProvider",
+
 			"TasksNamespace",
+
 			"registered task provider",
+
 			"disposed task provider",
 		)
 	}
@@ -115,6 +127,7 @@ impl TasksNamespace {
 }
 
 impl Default for TasksNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

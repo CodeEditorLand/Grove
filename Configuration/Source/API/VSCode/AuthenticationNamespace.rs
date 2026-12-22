@@ -28,11 +28,13 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
+
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Authentication namespace - the `vscode.authentication` surface.
 #[derive(Debug)]
 pub struct AuthenticationNamespace {
+
 	/// Active authentication-provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -41,12 +43,14 @@ pub struct AuthenticationNamespace {
 }
 
 impl Clone for AuthenticationNamespace {
+
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl AuthenticationNamespace {
+
 	/// Create a new AuthenticationNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -75,20 +79,30 @@ impl AuthenticationNamespace {
 	) -> Disposable {
 		super::Registration::Register(
 			&self.store,
+
 			&self.transport,
+
 			"authentication",
+
 			ID,
+
 			Label,
+
 			"authentication.registerAuthenticationProvider",
+
 			"authentication.unregisterAuthenticationProvider",
+
 			"AuthenticationNamespace",
+
 			"registered authentication provider",
+
 			"unregistered authentication provider",
 		)
 	}
 }
 
 impl Default for AuthenticationNamespace {
+
 	fn default() -> Self { Self::new() }
 }
 

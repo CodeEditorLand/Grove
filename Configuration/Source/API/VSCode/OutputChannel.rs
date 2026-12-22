@@ -28,6 +28,7 @@ use crate::{Transport::Strategy::Transport, dev_log};
 /// dispose to Mountain.
 #[derive(Debug, Clone)]
 pub struct OutputChannel {
+
 	/// The name of the output channel
 	name:String,
 
@@ -36,6 +37,7 @@ pub struct OutputChannel {
 }
 
 impl OutputChannel {
+
 	/// Create a new output channel
 	///
 	/// # Arguments
@@ -75,6 +77,7 @@ impl OutputChannel {
 
 		self.Notify(
 			"output:append",
+
 			serde_json::json!({ "channel": self.name, "line": line }),
 		);
 	}
@@ -86,6 +89,7 @@ impl OutputChannel {
 
 		self.Notify(
 			"output:append",
+
 			serde_json::json!({ "channel": self.name, "line": value }),
 		);
 	}
@@ -104,6 +108,7 @@ impl OutputChannel {
 	pub fn dispose(&self) {
 		self.Notify(
 			"output:dispose",
+
 			serde_json::json!({ "channel": self.name }),
 		);
 	}

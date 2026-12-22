@@ -16,6 +16,7 @@ use crate::API::Types::CreateFileOptions::Struct as CreateFileOptions;
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// A file or folder uri
 	pub uri:String,
 

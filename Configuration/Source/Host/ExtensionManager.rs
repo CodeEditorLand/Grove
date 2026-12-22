@@ -36,14 +36,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{Host::Config::HostConfig, WASM::Runtime::WASMRuntime, dev_log};
 
 /// Extension manager for handling extension lifecycle
 pub struct ExtensionManagerImpl {
+
 	/// WASM runtime for executing extensions
 	wasm_runtime:Arc<WASMRuntime>,
 
@@ -60,6 +64,7 @@ pub struct ExtensionManagerImpl {
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExtensionInfo {
+
 	/// Extension ID (e.g., "publisher.extension-name")
 	pub id:String,
 
@@ -109,6 +114,7 @@ pub struct ExtensionInfo {
 /// Extension type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExtensionType {
+
 	/// WebAssembly extension
 	WASM,
 
@@ -125,6 +131,7 @@ pub enum ExtensionType {
 /// Extension state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExtensionState {
+
 	/// Extension is loaded but not activated
 	Loaded,
 
@@ -141,6 +148,7 @@ pub enum ExtensionState {
 /// Extension statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ExtensionStats {
+
 	/// Total number of extensions loaded
 	pub total_loaded:usize,
 
@@ -158,6 +166,7 @@ pub struct ExtensionStats {
 }
 
 impl ExtensionManagerImpl {
+
 	/// Get a reference to the underlying WASM runtime
 	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
 
@@ -181,6 +190,7 @@ impl ExtensionManagerImpl {
 		// Validate path
 		G!(Guard(
 			path.exists(),
+
 			anyhow::anyhow!("Extension path does not exist: {:?}", path)
 		));
 
@@ -193,7 +203,9 @@ impl ExtensionManagerImpl {
 		if self.extensions.contains_key(&extension_id) {
 			dev_log!(
 				"extensions",
+
 				"warn: extension already loaded: {}",
+
 				extension_id
 			);
 
@@ -226,7 +238,9 @@ impl ExtensionManagerImpl {
 
 			entry_point:path.join(G!(Texted(
 				manifest,
+
 				"main",
+
 				"dist/extension.js"
 			))),
 
@@ -257,7 +271,9 @@ impl ExtensionManagerImpl {
 
 		dev_log!(
 			"extensions",
+
 			"Extension loaded successfully: {}",
+
 			extension_id
 		);
 
@@ -272,6 +288,7 @@ impl ExtensionManagerImpl {
 		if self.extensions.remove(extension_id).is_none() {
 			return Err(anyhow::anyhow!(
 				"Extension not loaded: {}",
+
 				extension_id
 			));
 		}
@@ -351,9 +368,11 @@ impl ExtensionManagerImpl {
 				}
 			})
 			.is_none()
+
 		{
 			return Err(anyhow::anyhow!(
 				"Extension not found: {}",
+
 				extension_id
 			));
 		}
@@ -389,8 +408,11 @@ impl ExtensionManagerImpl {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: failed to discover extensions in {}: {}",
+
 						discovery_path,
+
 						e
 					);
 				},
@@ -435,7 +457,9 @@ impl ExtensionManagerImpl {
 
 				dev_log!(
 					"extensions",
+
 					"Discovered extension: {:?}",
+
 					entry_path
 				);
 			}
@@ -487,9 +511,11 @@ impl ExtensionManagerImpl {
 	) -> Result<String> {
 		Ok(format!(
 			"{}.{}",
+
 			G!(manifest |> Key("publisher") |> Texted).ok_or_else(|| {
 				anyhow::anyhow!("Missing publisher in manifest")
 			})?,
+
 			G!(manifest |> Key("name") |> Texted)
 				.ok_or_else(|| anyhow::anyhow!("Missing name in manifest"))?
 		))
@@ -523,7 +549,9 @@ impl ExtensionManagerImpl {
 		match main {
 			Some(main) => {
 				if path.join(main).exists()
+
 					&& (main.ends_with(".js") || main.ends_with(".ts"))
+
 				{
 					return Ok(ExtensionType::JavaScript);
 				}
@@ -610,11 +638,13 @@ mod Test {
 					.await
 					.unwrap(),
 				),
+
 				HostConfig::default()
 			)
 			.ListExtensions()
 			.await
 			.len(),
+
 			0
 		);
 	}
