@@ -14,8 +14,9 @@
 //!   (mechanism: `Result`); increments `total_activated` or `total_deactivated`
 //!   for the matching state.
 //! - `DiscoverExtensions() -> Result<Vec<PathBuf>>`: expands `~` in configured
-//!   paths and returns directories holding `package.json` or `manifest.json`;
-//!   per-path failures are logged and skipped.
+//!   paths and returns directories holding `package.json` or `manifest.json`,
+//!   sorted by path within each configured root; per-path failures are logged
+//!   and skipped.
 //! - `MUST` keep `ParseManifest` async so reads use the caller's tokio reactor.
 //!
 //! ## Limits
@@ -439,6 +440,10 @@ impl ExtensionManagerImpl {
 				);
 			}
 		}
+
+		// `read_dir` yields entries in filesystem order; sort so the discovered
+		// list is stable across filesystems and operating systems.
+		extensions.sort();
 
 		Ok(extensions)
 	}

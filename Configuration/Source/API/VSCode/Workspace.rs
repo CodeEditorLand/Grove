@@ -190,16 +190,31 @@ impl Workspace {
 	/// is a prefix of it; otherwise return `Path` unchanged.
 	///
 	/// A folder root is its `file://` URI without the scheme (percent-encoding
-	/// is not decoded).
+	/// is not decoded). On Windows the URI's leading `/` before the drive
+	/// letter (`/C:/...`) is URI syntax, not part of the filesystem path, and
+	/// is removed so a native `C:\...` path still strips the folder root.
 	pub fn AsRelativePath(&self, Path:&str) -> String {
 		for Folder in self.WorkspaceFolders() {
-			let Root = Folder
+			let mut Root = Folder
 				.uri
 				.strip_prefix("file://")
 				.unwrap_or(&Folder.uri)
-				.trim_end_matches('/');
+				.trim_end_matches('/')
+				.to_string();
 
-			if let Ok(Rest) = std::path::Path::new(Path).strip_prefix(Root) {
+			#[cfg(windows)]
+			if Root.starts_with('/') {
+				let Bytes = Root.as_bytes();
+
+				if Bytes.len() >= 3
+					&& Bytes[1].is_ascii_alphabetic()
+					&& Bytes[2] == b':'
+				{
+					Root.remove(0);
+				}
+			}
+
+			if let Ok(Rest) = std::path::Path::new(Path).strip_prefix(&Root) {
 				return Rest.display().to_string();
 			}
 		}
@@ -234,6 +249,34 @@ mod Test {
 		assert_eq!(
 			Workspace.OpenTextDocument("file:///tmp/water".to_string()).await,
 			Ok(None)
+		);
+	}
+
+	#[test]
+	fn AsRelativePathStripsFolderRoot() {
+		let Root = std::env::temp_dir().join("grove-workspace-relative-test");
+
+		let RootText = Root.to_string_lossy().replace('\\', "/");
+
+		let Uri = if RootText.starts_with('/') {
+			format!("file://{RootText}")
+		} else {
+			format!("file:///{RootText}")
+		};
+
+		let Workspace = Workspace::new();
+
+		Workspace.Prime(vec![WorkspaceFolder {
+			uri:Uri,
+			name:"root".to_string(),
+			index:0,
+		}]);
+
+		let File = Root.join("src").join("main.rs");
+
+		assert_eq!(
+			Workspace.AsRelativePath(&File.to_string_lossy()),
+			std::path::Path::new("src").join("main.rs").display().to_string()
 		);
 	}
 }
