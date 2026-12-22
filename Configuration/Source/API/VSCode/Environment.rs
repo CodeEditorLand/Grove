@@ -87,7 +87,10 @@ impl Environment {
 					.unwrap_or("")
 					.replace('_', "-");
 
-				if !Base.is_empty() && Base != "C" && Base != "POSIX" {
+				if !Base.is_empty()
+					&& Base.as_str() != "C"
+					&& Base.as_str() != "POSIX"
+				{
 					return Base;
 				}
 			}
@@ -182,6 +185,6 @@ mod Test {
 
 		assert_eq!(Env.UriScheme(), "vscode");
 
-		assert!(!Env.IsWeb());
+		assert!(!Env.Language().is_empty());
 	}
 }

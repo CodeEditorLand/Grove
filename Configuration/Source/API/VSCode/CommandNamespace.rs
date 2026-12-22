@@ -13,6 +13,8 @@
 //!   `commands.registerTextEditorCommand`.
 //! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
 //!   sorted by id.
+//! - `UnregisterCommand(<ID>) -> bool`: removes a local command and forwards
+//!   `commands:unregisterCommand` when it was present.
 //! - `ExecuteCommand<<T>>(<ID>, <Args>) -> Result<T, String>`: runs a locally
 //!   registered callback first and deserializes its JSON result as `T`;
 //!   otherwise sends `commands:execute` to Mountain and deserializes the
@@ -93,7 +95,7 @@ impl CommandNamespace {
 		let Command = self.Insert(command_id.clone(), callback)?;
 
 		self.Notify(
-			"commands.registerCommand",
+			"commands:registerCommand",
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"id": command_id,
@@ -114,7 +116,7 @@ impl CommandNamespace {
 		let Command = self.Insert(command_id.clone(), callback)?;
 
 		self.Notify(
-			"commands.registerTextEditorCommand",
+			"commands:registerTextEditorCommand",
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"id": command_id,
@@ -177,6 +179,27 @@ impl CommandNamespace {
 		IDs.sort();
 
 		IDs
+	}
+
+	/// Remove a locally registered command and forward the unregistration.
+	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
+		let removed = self
+			.commands
+			.write()
+			.map(|mut Commands| Commands.remove(command_id).is_some())
+			.unwrap_or(false);
+
+		if removed {
+			self.Notify(
+				"commands:unregisterCommand",
+				serde_json::json!({
+					"extension_id": "grove-extension",
+					"id": command_id,
+				}),
+			);
+		}
+
+		removed
 	}
 
 	/// Execute a command: runs a locally registered callback when one exists,

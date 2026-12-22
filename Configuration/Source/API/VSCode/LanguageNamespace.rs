@@ -475,7 +475,7 @@ impl LanguageNamespace {
 
 		for Filter in selector {
 			let LanguageMatch = match &Filter.language {
-				Some(Expected) => Expected == language,
+				Some(Expected) => Expected.as_str() == language,
 
 				None => true,
 			};
@@ -485,7 +485,7 @@ impl LanguageNamespace {
 			}
 
 			let SchemeMatch = match &Filter.scheme {
-				Some(Expected) => Expected == Scheme,
+				Some(Expected) => Expected.as_str() == Scheme,
 
 				None => true,
 			};
@@ -840,5 +840,51 @@ impl LanguageNamespace {
 				pattern:None,
 			}],
 		)
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	/// A language + scheme filter scores 10 for a matching document and 0 for
+	/// a mismatched language or scheme.
+	#[test]
+	fn MatchScoresLanguageAndScheme() {
+		let Namespace = LanguageNamespace::new();
+
+		let Selector:DocumentSelector = vec![DocumentFilter {
+			language:Some("rust".to_string()),
+			scheme:Some("file".to_string()),
+			pattern:None,
+		}];
+
+		assert_eq!(
+			Namespace.Match(&Selector, "file:///tmp/main.rs", "rust"),
+			10
+		);
+
+		assert_eq!(
+			Namespace.Match(&Selector, "file:///tmp/main.rs", "python"),
+			0
+		);
+
+		assert_eq!(
+			Namespace.Match(&Selector, "untitled:Untitled-1", "rust"),
+			0
+		);
+	}
+
+	/// Primed languages are returned by the synchronous accessor.
+	#[test]
+	fn PrimeLanguagesFillsCache() {
+		let Namespace = LanguageNamespace::new();
+
+		Namespace.PrimeLanguages(vec!["rust".to_string(), "water".to_string()]);
+
+		assert_eq!(
+			Namespace.GetLanguages(),
+			vec!["rust".to_string(), "water".to_string()]
+		);
 	}
 }

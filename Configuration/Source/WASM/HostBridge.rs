@@ -15,6 +15,9 @@
 //! - `SendToWASM` refuses a closed channel (`BridgeClosed`); `GetCallback`
 //!   removes and returns the callback for a token; `clear` drops all functions
 //!   and async callbacks.
+//! - `SnapshotSyncFunctions() -> Vec<(String, FunctionSignature,
+//!   HostFunctionCallback)>`: returns the synchronous registrations so another
+//!   registry can export them to a Wasmtime linker.
 //! - `SerializeToBytes`, `DeserializeFromBytes`, `MarshalArgs` and
 //!   `UnmarshalReturn` convert between JSON, `Bytes` and `wasmtime::Val`; they
 //!   refuse invalid JSON or unsupported value types (mechanism: `Result`).

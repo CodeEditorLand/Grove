@@ -8,12 +8,12 @@
 //!   `ShowErrorMessage(<Message>) -> Result<String, String>`: send
 //!   `notification:show` with the severity over the transport when wired, then
 //!   return `Ok("OK")`.
-//! - `ShowQuickPick(<Items>)`, `ShowInputBox(<Prompt>)`,
-//!   `ShowSaveDialog(<Options>)`, `ShowOpenDialog(<Options>)`,
-//!   `ShowWorkspaceFolderPick(<Options>)` and `ShowTextDocument(<Uri>)`:
-//!   round-trip the matching `window:*` request over the transport when wired
-//!   and parse the reply; without a transport they return `Ok(None)` /
-//!   `Ok(Vec::new())`.
+//! - `ShowQuickPick(<Items>)` / `ShowInputBox(<Prompt>)` round-trip
+//!   `quickInput:showQuickPick` / `quickInput:showInputBox`;
+//!   `ShowSaveDialog` / `ShowOpenDialog` round-trip `dialog:showSaveDialog` /
+//!   `dialog:showOpenDialog`; `ShowWorkspaceFolderPick` and `ShowTextDocument`
+//!   round-trip `quickInput:showWorkspaceFolderPick` / `window:showTextDocument`.
+//!   Without a transport they return `Ok(None)` / `Ok(Vec::new())`.
 //! - `CreateOutputChannel(<Name>)`, `CreateWebviewPanel(<ID>, <Title>)`,
 //!   `CreateTerminal(<Name>, <Shell>)` and `CreateStatusBarItem(...)`: build
 //!   the matching child surface or forward `window:createStatusBarItem`.
@@ -176,7 +176,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		match self
 			.Request(
-				"window:showQuickPick",
+				"quickInput:showQuickPick",
 				serde_json::json!({ "items": items }),
 			)
 			.await?
@@ -204,7 +204,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		match self
 			.Request(
-				"window:showInputBox",
+				"quickInput:showInputBox",
 				serde_json::json!({ "prompt": prompt }),
 			)
 			.await?
@@ -232,7 +232,7 @@ impl Window {
 	) -> Result<Option<String>, String> {
 		match self
 			.Request(
-				"window:showSaveDialog",
+				"dialog:showSaveDialog",
 				serde_json::json!({ "options": options }),
 			)
 			.await?
@@ -260,7 +260,7 @@ impl Window {
 	) -> Result<Vec<String>, String> {
 		match self
 			.Request(
-				"window:showOpenDialog",
+				"dialog:showOpenDialog",
 				serde_json::json!({ "options": options }),
 			)
 			.await?
@@ -296,7 +296,7 @@ impl Window {
 		options:serde_json::Value,
 	) -> Result<Option<serde_json::Value>, String> {
 		self.Request(
-			"window:showWorkspaceFolderPick",
+			"quickInput:showWorkspaceFolderPick",
 			serde_json::json!({ "options": options }),
 		)
 		.await
@@ -333,14 +333,6 @@ impl Window {
 		&self,
 		options:serde_json::Value,
 	) -> Result<(), String> {
-		let msg = serde_json::json!({
-			"method": "window:withProgress",
-			"parameters": { "options": options },
-		});
-
-		let _ = serde_json::to_vec(&msg)
-			.map_err(|e| format!("window:withProgress serialise: {}", e))?;
-
 		self.Notify(
 			"window:withProgress",
 			serde_json::json!({ "options": options }),
@@ -389,7 +381,7 @@ impl Window {
 			.Request(
 				"window:createStatusBarItem",
 				serde_json::json!({
-					"alignment": alignment,
+					"alignment": alignment.clone(),
 					"priority": priority,
 				}),
 			)

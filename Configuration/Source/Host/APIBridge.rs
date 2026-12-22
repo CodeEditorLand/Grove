@@ -46,10 +46,21 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	API::VSCode::{
-		DocumentSelector::Type as DocumentSelector,
-		VSCodeAPI::VSCodeAPI,
-		Workspace::WorkspaceFolder,
+	API::{
+		Types::{
+			CompletionItem::CompletionItem,
+			Position::Position,
+			TextDocumentIdentifier::TextDocumentIdentifier,
+		},
+		VSCode::{
+			CompletionItemProvider::{
+				CompletionContext::Struct as CompletionContext,
+				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+			},
+			DocumentSelector::Type as DocumentSelector,
+			VSCodeAPI::VSCodeAPI,
+			Workspace::WorkspaceFolder,
+		},
 	},
 	Transport::Strategy::Transport,
 	dev_log,
@@ -61,6 +72,26 @@ pub type APIHandler = Arc<
 		+ Send
 		+ Sync,
 >;
+
+/// Placeholder completion provider used by the `languages.registerCompletionItemProvider`
+/// bridge built-in; the provider object itself is not transported.
+struct EmptyCompletionProvider;
+
+impl CompletionItemProviderTrait for EmptyCompletionProvider {
+	fn ProvideCompletionItems(
+		&self,
+
+		_document:TextDocumentIdentifier,
+
+		_position:Position,
+
+		_context:CompletionContext,
+
+		_token:Option<String>,
+	) -> Vec<CompletionItem> {
+		Vec::new()
+	}
+}
 
 /// API call request from an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -611,6 +642,58 @@ impl APIBridgeImpl {
 			),
 			("window.onDidOpenTerminal", "Subscribe to terminal opens"),
 			("window.onDidCloseTerminal", "Subscribe to terminal closes"),
+			(
+				"window.onDidChangeActiveTerminal",
+				"Subscribe to active terminal changes",
+			),
+			(
+				"window.onDidChangeTerminalState",
+				"Subscribe to terminal state changes",
+			),
+			(
+				"window.onDidChangeTerminalShellIntegration",
+				"Subscribe to terminal shell-integration changes",
+			),
+			(
+				"window.onDidStartTerminalShellExecution",
+				"Subscribe to terminal shell-execution starts",
+			),
+			(
+				"window.onDidEndTerminalShellExecution",
+				"Subscribe to terminal shell-execution ends",
+			),
+			(
+				"window.onDidChangeTextEditorVisibleRanges",
+				"Subscribe to visible-range changes",
+			),
+			(
+				"window.onDidChangeTextEditorOptions",
+				"Subscribe to text-editor option changes",
+			),
+			(
+				"window.onDidChangeTextEditorViewColumn",
+				"Subscribe to view-column changes",
+			),
+			(
+				"window.onDidChangeWindowState",
+				"Subscribe to window state changes",
+			),
+			(
+				"window.onDidChangeActiveNotebookEditor",
+				"Subscribe to active notebook-editor changes",
+			),
+			(
+				"window.onDidChangeVisibleNotebookEditors",
+				"Subscribe to visible notebook-editor changes",
+			),
+			(
+				"window.onDidChangeNotebookEditorSelection",
+				"Subscribe to notebook-editor selection changes",
+			),
+			(
+				"window.onDidChangeNotebookEditorVisibleRanges",
+				"Subscribe to notebook-editor visible-range changes",
+			),
 			("languages.getLanguages", "List known languages"),
 			("languages.match", "Match a selector against a document"),
 			(
@@ -630,12 +713,49 @@ impl APIBridgeImpl {
 				"languages.onDidChangeDiagnostics",
 				"Subscribe to diagnostics changes",
 			),
+			("languages.registerCompletionItemProvider", "Register a completion provider"),
+			("languages.registerHoverProvider", "Register a hover provider"),
+			("languages.registerDefinitionProvider", "Register a definition provider"),
+			("languages.registerReferenceProvider", "Register a reference provider"),
+			("languages.registerCodeActionsProvider", "Register a code-action provider"),
+			("languages.registerDocumentHighlightProvider", "Register a highlight provider"),
+			("languages.registerDocumentSymbolProvider", "Register a symbol provider"),
+			("languages.registerWorkspaceSymbolProvider", "Register a workspace symbol provider"),
+			("languages.registerRenameProvider", "Register a rename provider"),
+			("languages.registerDocumentFormattingEditProvider", "Register a formatting provider"),
+			("languages.registerDocumentRangeFormattingEditProvider", "Register a range formatting provider"),
+			("languages.registerOnTypeFormattingEditProvider", "Register an on-type formatting provider"),
+			("languages.registerSignatureHelpProvider", "Register a signature-help provider"),
+			("languages.registerCodeLensProvider", "Register a code-lens provider"),
+			("languages.registerFoldingRangeProvider", "Register a folding-range provider"),
+			("languages.registerSelectionRangeProvider", "Register a selection-range provider"),
+			("languages.registerDocumentSemanticTokensProvider", "Register a semantic-tokens provider"),
+			("languages.registerDocumentRangeSemanticTokensProvider", "Register a range semantic-tokens provider"),
+			("languages.registerInlayHintsProvider", "Register an inlay-hints provider"),
+			("languages.registerTypeHierarchyProvider", "Register a type-hierarchy provider"),
+			("languages.registerCallHierarchyProvider", "Register a call-hierarchy provider"),
+			("languages.registerLinkedEditingRangeProvider", "Register a linked-editing provider"),
+			("languages.registerDeclarationProvider", "Register a declaration provider"),
+			("languages.registerImplementationProvider", "Register an implementation provider"),
+			("languages.registerTypeDefinitionProvider", "Register a type-definition provider"),
+			("languages.registerDocumentLinkProvider", "Register a document-link provider"),
+			("languages.registerColorProvider", "Register a color provider"),
+			("languages.registerDocumentDropEditProvider", "Register a drop-edit provider"),
+			("languages.registerDocumentPasteEditProvider", "Register a paste-edit provider"),
+			("languages.registerEvaluatableExpressionProvider", "Register an evaluatable-expression provider"),
+			("languages.registerInlineValuesProvider", "Register an inline-values provider"),
+			("languages.registerInlineCompletionItemProvider", "Register an inline-completion provider"),
+			("languages.registerMultiDocumentHighlightProvider", "Register a multi-document highlight provider"),
+			("languages.registerNewSymbolNamesProvider", "Register a new-symbol-names provider"),
+			("languages.registerStructuralDiffProvider", "Register a structural-diff provider"),
 			("tasks.registerTaskProvider", "Register a task provider"),
 			("tasks.executeTask", "Execute a task"),
 			("tasks.fetchTasks", "Fetch tasks"),
 			("tasks.taskExecutions", "List task executions"),
 			("tasks.onDidStartTask", "Subscribe to task starts"),
 			("tasks.onDidEndTask", "Subscribe to task ends"),
+			("tasks.onDidStartTaskProcess", "Subscribe to task-process starts"),
+			("tasks.onDidEndTaskProcess", "Subscribe to task-process ends"),
 			(
 				"debug.registerDebugConfigurationProvider",
 				"Register a debug provider",
@@ -660,6 +780,18 @@ impl APIBridgeImpl {
 			("debug.onDidStartDebugSession", "Subscribe to debug starts"),
 			("debug.onDidTerminateDebugSession", "Subscribe to debug ends"),
 			("debug.onDidChangeBreakpoints", "Subscribe to breakpoint changes"),
+			(
+				"debug.onDidChangeActiveDebugSession",
+				"Subscribe to active debug-session changes",
+			),
+			(
+				"debug.onDidChangeActiveStackItem",
+				"Subscribe to active stack-item changes",
+			),
+			(
+				"debug.onDidReceiveDebugSessionCustomEvent",
+				"Subscribe to custom debug-session events",
+			),
 			("scm.createSourceControl", "Create a source control"),
 			("scm.inputBox", "Create an SCM input box"),
 			("comments.createCommentController", "Create a comment controller"),
@@ -1541,6 +1673,84 @@ impl APIBridgeImpl {
 				Ok(serde_json::json!(true))
 			},
 
+			"window.onDidChangeActiveTerminal" => {
+				let _ = API.window.OnDidChangeActiveTerminal();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeTerminalState" => {
+				let _ = API.window.OnDidChangeTerminalState();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeTerminalShellIntegration" => {
+				let _ = API.window.OnDidChangeTerminalShellIntegration();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidStartTerminalShellExecution" => {
+				let _ = API.window.OnDidStartTerminalShellExecution();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidEndTerminalShellExecution" => {
+				let _ = API.window.OnDidEndTerminalShellExecution();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeTextEditorVisibleRanges" => {
+				let _ = API.window.OnDidChangeTextEditorVisibleRanges();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeTextEditorOptions" => {
+				let _ = API.window.OnDidChangeTextEditorOptions();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeTextEditorViewColumn" => {
+				let _ = API.window.OnDidChangeTextEditorViewColumn();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeWindowState" => {
+				let _ = API.window.OnDidChangeWindowState();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeActiveNotebookEditor" => {
+				let _ = API.window.OnDidChangeActiveNotebookEditor();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeVisibleNotebookEditors" => {
+				let _ = API.window.OnDidChangeVisibleNotebookEditors();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeNotebookEditorSelection" => {
+				let _ = API.window.OnDidChangeNotebookEditorSelection();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.onDidChangeNotebookEditorVisibleRanges" => {
+				let _ = API.window.OnDidChangeNotebookEditorVisibleRanges();
+
+				Ok(serde_json::json!(true))
+			},
+
 			"languages.getLanguages" => {
 				let Languages = API.languages.GetLanguagesAsync().await;
 
@@ -1607,7 +1817,16 @@ impl APIBridgeImpl {
 			"languages.registerCompletionItemProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterHoverProvider(Selector);
+				let Triggers = Arg_Strings(args, 2);
+
+				let _ = API
+					.languages
+					.RegisterCompletionItemProvider(
+						Selector,
+						EmptyCompletionProvider,
+						Some(Triggers),
+					)
+					.await;
 
 				Ok(serde_json::json!(true))
 			},
@@ -1955,6 +2174,18 @@ impl APIBridgeImpl {
 				Ok(serde_json::json!(true))
 			},
 
+			"tasks.onDidStartTaskProcess" => {
+				let _ = API.tasks.OnDidStartTaskProcess();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"tasks.onDidEndTaskProcess" => {
+				let _ = API.tasks.OnDidEndTaskProcess();
+
+				Ok(serde_json::json!(true))
+			},
+
 			"debug.registerDebugConfigurationProvider" => {
 				let Type = Arg_Str(args, 0, method)?;
 
@@ -2085,6 +2316,24 @@ impl APIBridgeImpl {
 
 			"debug.onDidChangeBreakpoints" => {
 				let _ = API.debug.OnDidChangeBreakpoints();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"debug.onDidChangeActiveDebugSession" => {
+				let _ = API.debug.OnDidChangeActiveDebugSession();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"debug.onDidChangeActiveStackItem" => {
+				let _ = API.debug.OnDidChangeActiveStackItem();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"debug.onDidReceiveDebugSessionCustomEvent" => {
+				let _ = API.debug.OnDidReceiveDebugSessionCustomEvent();
 
 				Ok(serde_json::json!(true))
 			},
