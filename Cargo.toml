@@ -30,17 +30,7 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 default = ["grpc", "wasm"]
-all = ["grpc", "wasm", "telemetry"]
-debug = ["dev"]
-dev = ["telemetry"]
 grpc = ["tonic"]
-telemetry = [
-	"opentelemetry",
-	"opentelemetry-otlp",
-	"opentelemetry-semantic-conventions",
-	"tracing-opentelemetry",
-	"metrics-exporter-prometheus",
-]
 wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
 websocket = ["Mist/WebSocket"]
 
@@ -49,7 +39,6 @@ websocket = ["Mist/WebSocket"]
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
@@ -64,14 +53,6 @@ bytes = { workspace = true, features = ["serde"] }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 futures = { workspace = true }
-metrics-exporter-prometheus = { workspace = true, optional = true }
-opentelemetry = { workspace = true, default-features = false, features = [
-	"trace",
-], optional = true }
-opentelemetry-otlp = { workspace = true, features = [
-	"grpc-tonic",
-], optional = true }
-opentelemetry-semantic-conventions = { workspace = true, optional = true }
 reqwest = { workspace = true, features = ["json"], optional = true }
 semver = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -79,10 +60,8 @@ serde_json = { workspace = true }
 shellexpand = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
-tokio-util = { workspace = true, features = ["codec"] }
 tonic = { workspace = true, optional = true }
 tracing = { workspace = true }
-tracing-opentelemetry = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 wasmparser = { workspace = true, optional = true }

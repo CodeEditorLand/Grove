@@ -164,7 +164,7 @@ controlled by `Trace` (`grove`, `wasm`, `transport`, `grpc`, `extensions`,
 | **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::GRPCTransport`, `Transport::IPCTransport`, `Transport::WASMTransport`, `Transport::MistTransport` |
 | **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between `Cocoon` 🦋 and `Grove` 🌳.                            | `API::VSCode`, `API::Types`, `Host::APIBridge`, `Host::Activation`                                                                                      |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer and protocol handling; each module compiles and tests independently.   | `Host::*`, `WASM::*`, `Transport::*`, `Protocol::*`, `API::*`                                                                                           |
-| **Feature-Gated Edges**   | `gRPC`, `WASM`, `Mist` and telemetry are Cargo features so a standalone or minimal build does not pull unused runtimes.                 | `Cargo.toml`, `Transport::MistTransport`, `WASM::*`, `DevLog`                                                                                           |
+| **Feature-Gated Edges**   | `gRPC`, `WASM` and `Mist` are Cargo features so a standalone or minimal build does not pull unused runtimes.                            | `Cargo.toml`, `Transport::MistTransport`, `WASM::*`, `DevLog`                                                                                           |
 
 ---
 
@@ -442,14 +442,14 @@ cargo build --target wasm32-wasi --release
 ### Build with Features 📦
 
 ```bash
-# All features enabled
-cargo build --release --features all
+# WASM + gRPC (default)
+cargo build --release
 
 # WASM only
-cargo build --release --features wasm
+cargo build --release --no-default-features --features wasm
 
 # gRPC only
-cargo build --release --features grpc
+cargo build --release --no-default-features --features grpc
 ```
 
 ### Available Features ⚙️
@@ -460,10 +460,6 @@ cargo build --release --features grpc
 | `grpc`      | `gRPC` transport support (`tonic` + `prost`)                 |
 | `wasm`      | `WebAssembly` runtime support (`wasmtime` + `wasmtime-wasi`) |
 | `websocket` | `Mist` pub/sub `WebSocket` transport (`MistTransport`)       |
-| `telemetry` | `OpenTelemetry` + `Prometheus` metrics export                |
-| `dev`       | Enables `telemetry` for local development builds             |
-| `debug`     | Enables `dev`                                                |
-| `all`       | `grpc` + `wasm` + `telemetry`                                |
 
 ### Test 🧪
 
@@ -520,20 +516,20 @@ async fn main() -> anyhow::Result<()> {
 
 ### Key Dependencies 🧩
 
-| Crate                                                                              | Purpose                                                             |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Common`                                                                           | Shared telemetry, DTO and error contracts                           |
-| `wasmtime`, `wasmtime-wasi`, `wasmparser`                                          | `WASM` runtime, WASI support and module parsing (`wasm` feature)    |
-| `tonic`                                                                            | `gRPC` transport (`grpc` feature)                                   |
-| `Mist`                                                                             | WebSocket JSON-RPC transport (`websocket` feature)                  |
-| `tokio`, `tokio-util`                                                              | Async runtime and codecs                                            |
-| `serde`, `serde_json`                                                              | Manifest, configuration and message serialization                   |
-| `clap`                                                                             | CLI parsing for the standalone binary                               |
-| `bbtree`                                                                           | Ordered maps for host and extension state                           |
-| `tracing`, `opentelemetry`, `tracing-opentelemetry`, `metrics-exporter-prometheus` | Telemetry feature export                                            |
-| `Lexeme`, `Connective`, `Composite`, `Console`                                     | Workspace substrates for lexemes, assembly, composition and logging |
-| `anyhow`, `thiserror`                                                              | Error handling                                                      |
-| `reqwest`                                                                          | HTTP client (`wasm` feature)                                        |
+| Crate                                     | Purpose                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `Common`                                  | Shared telemetry, DTO and error contracts                           |
+| `wasmtime`, `wasmtime-wasi`, `wasmparser` | `WASM` runtime, WASI support and module parsing (`wasm` feature)    |
+| `tonic`                                   | `gRPC` transport (`grpc` feature)                                   |
+| `Mist`                                    | WebSocket JSON-RPC transport (`websocket` feature)                  |
+| `tokio`                                   | Async runtime                                                       |
+| `serde`, `serde_json`                     | Manifest, configuration and message serialization                   |
+| `clap`                                    | CLI parsing for the standalone binary                               |
+| `bbtree`                                  | Ordered maps for host and extension state                           |
+| `tracing`                                 | Structured logging                                                  |
+| `Lexeme`, `Composite`, `Console`          | Workspace substrates for lexemes, assembly, composition and logging |
+| `anyhow`, `thiserror`                     | Error handling                                                      |
+| `reqwest`                                 | HTTP client (`wasm` feature)                                        |
 
 ---
 
