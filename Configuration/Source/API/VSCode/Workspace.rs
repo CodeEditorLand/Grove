@@ -214,7 +214,9 @@ impl Workspace {
 				}
 			}
 
-			if let Ok(Rest) = std::path::Path::new(Path).strip_prefix(&Root) {
+			if let Ok(Rest) =
+				std::path::Path::new(Path).strip_prefix(Root.as_str())
+			{
 				return Rest.display().to_string();
 			}
 		}
