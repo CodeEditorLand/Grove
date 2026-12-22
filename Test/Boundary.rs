@@ -1,4 +1,4 @@
-//! # Grove::Test::Boundary: product-plane boundary gate tests
+//! # LibraryGrove::Test::Boundary: product-plane boundary gate tests
 //!
 //! ## Contract
 //!

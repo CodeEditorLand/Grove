@@ -68,18 +68,22 @@ capability-based, not a policy."_
 
 ## Overview 📋
 
-**Grove** 🌳 is the high-performance `Rust`/`WebAssembly` extension host for the
-**Land** 🏞️ Code Editor. It complements `Cocoon` 🦋 (`Node.js`) by providing a
-native environment for running `Rust` and `WASM`-compiled `VS Code` extensions.
-Grove offers capability-based sandboxing through `WASMtime`, multiple transport
-strategies (`gRPC`, `IPC`, direct `WASM`, and `Mist` WebSocket behind the
-`websocket` feature), and compatibility with the `VS Code` API surface
-(1.80.0-1.90.0, current 1.85.0).
+**Grove** 🌳 is the native `Rust`/`WebAssembly` extension host for the
+**Land** 🏞️ Code Editor. It runs `Rust` and `WASM`-compiled `VS Code`
+extensions, complementing **Cocoon** 🦋, which runs `Node.js` extensions. Grove
+supports `gRPC`, `IPC`, direct `WASM` and `Mist` `WebSocket` transports. It
+implements the `VS Code` API surface for versions 1.80.0 to 1.90.0, currently
+1.85.0.
 
-`VS Code` extensions run with full `Node.js` capabilities in a shared process -
-a malicious or buggy extension can access any file, make any network request,
-and read another extension's state. Grove solves this by enforcing sandboxing in
-the `WASMtime` runtime: an extension can only touch what you explicitly grant.
+For **Land** 🏞️ users, Grove adds a native path for extensions that need more
+than the `Node.js` host provides. Each extension runs in a `WASMtime` sandbox
+with memory and time limits. It can only use the capabilities it is granted.
+Extensions keep the `VS Code` API surface, so they can move between hosts.
+
+`VS Code` extensions run with full `Node.js` capabilities in a shared process. A
+malicious or buggy extension can access any file, make any network request, and
+read another extension's state. Grove enforces sandboxing in the `WASMtime`
+runtime: an extension can only touch what you explicitly grant.
 
 **Grove is engineered to:**
 
@@ -92,67 +96,61 @@ the `WASMtime` runtime: an extension can only touch what you explicitly grant.
 3. **Support Multiple Transports** - Communicate with `Mountain` ⛰️ via `gRPC`,
    `IPC`, `WASM` host functions, or the `Mist` WebSocket transport.
 4. **Maintain Cocoon Compatibility** - Share the same `VS Code` API surface and
-   activation semantics for seamless extension porting between the `Node.js` and
-   native hosting environments.
+   activation semantics so extensions can move between the `Node.js` and native
+   hosting environments.
 
 ---
 
 ## Key Features 🔐
 
-**`WASM` Runtime Integration** - Full `WebAssembly` support through `WASMtime`:
-`WASM::Runtime` builds the engine, store and epoch ticker (100 ms granularity)
-that enforces `max_execution_time_ms` (default 30,000 ms);
-`enable_fuel_metering` defaults to true; `WASM::MemoryManager` enforces
-`memory_limit_mb` (default 512 MB); `WASM::ModuleLoader` compiles and
-instantiates modules; `WASM::HostBridge` and `WASM::FunctionExport` expose
-explicitly registered host functions.
+- **`WASM` Runtime Integration.**
 
-**Multiple Transport Strategies** - `Transport::Strategy::TransportStrategy` is
-implemented by `GRPCTransport` (`tonic` channel to `Mountain`), `IPCTransport`
-(Unix domain socket `grove-ipc.sock` or `Windows` named pipe
-`\\.\pipe\grove-ipc`), `WASMTransport` (direct module communication), and
-`MistTransport` (JSON-RPC over `Mist` WebSocket, behind the `websocket` feature,
-with `MountainWebSocketSecret` auth and reconnect backoff). The
-`Transport::Strategy::Transport` enum unifies them behind one interface.
+    Extensions run in a `WASMtime` sandbox with a default 512 MB memory limit
+    and 30 s execution deadline. Host functions are registered explicitly.
 
-**Standalone Binary and Modes** - `Configuration/Source/Main.rs` is a `clap`
-binary with `standalone`, `service`, `validate`, `build` and `list` subcommands.
-`standalone` accepts `--extension`, `--transport grpc|ipc|wasm`,
-`--grpc-address` (default `127.0.0.1:50051`), `--wasi`, `--memory-limit-mb`
-(default `512`) and `--max-execution-time-ms` (default `30000`); `service`
-connects to `--mountain-address` (default `127.0.0.1:50050`).
+- **Multiple Transport Strategies.**
 
-**Cross-Platform** - Native support for `macOS`, `Linux` and `Windows` with
-platform-specific IPC (Unix socket vs named pipe), `windows_subsystem`
-attributes and signal-driven shutdown in `Binary/Main/Entry`.
+    Grove can reach **Mountain** ⛰️ over `gRPC`, `IPC`, direct `WASM` calls, or
+    the **Mist** 🌫️ `WebSocket` transport behind the `websocket` feature.
 
-**`VS Code` API Compatibility** - Implements the `VS Code` extension API through
-the `Host::APIBridge` facade and typed wrappers under `API/VSCode/`.
-`API::IsAPIVersionSupported` accepts versions in the `1.80.0`-`1.90.0` range
-(current `1.85.0`), with `API/Types/` providing shared value types.
+- **Standalone Binary and Modes.**
 
-**Secure by Default** - `#![deny(unsafe_code)]`, `#![warn(missing_docs)]` and
-`#![warn(clippy::all)]` at the crate root; `WASMtime` capability isolation;
-configurable per-extension memory and execution limits; and explicit host
-function registration through `WASM::FunctionExport`.
+    The `Grove` binary exposes `Standalone`, `Service`, `Validate`, `Build` and
+    `List` modes. Standalone mode can load one extension with its own limits.
 
-**`Spine` Protocol** - `Protocol::SpineConnection` models the gRPC connection to
-`Mountain` with `ConnectionState`, `HeartbeatConfig`, `ConnectionMetrics` and
-`ProtocolConfig` (protocol version `1.0.0`, default endpoint `127.0.0.1:50050`,
-5 s connection timeout, 30 s heartbeat, 8 KiB buffer, TLS and compression
-flags), plus `MessageType` and `ProtocolError`.
+- **Cross-Platform.**
 
-**Development Logging and Telemetry** - `dev_log!` writes tag-filtered lines
-controlled by `Trace` (`grove`, `wasm`, `transport`, `grpc`, `extensions`,
-`lifecycle`, `config`, `ipc`, `vfs`, `storage`, or `all` / `short`).
-`otel_span!` and `DevLog::EmitOTLPSpan` export spans through
-`Console::Telemetry` in debug builds, and the binary initializes
-`Common::Telemetry` with `Tier::Enum::Grove` at boot.
+    Runs on `macOS`, `Linux` and `Windows`. Local `IPC` uses a Unix socket on
+    Unix and a named pipe on `Windows`.
 
-**Element Assembly** - `Configuration/Source/Assembly.rs` declares Grove's
-`Composite::Element_Assembly!` materials (`Module`, `WASMRuntime`,
-`ExtensionHost`, `Transport`, `Policy`) with `Requires: ["socket"]` and
-`Provides: ["extension-host"]`.
+- **`VS Code` API Compatibility.**
+
+    Implements the `VS Code` extension API for native extensions. Supported API
+    versions are 1.80.0 to 1.90.0, currently 1.85.0.
+
+- **Secure by Default.**
+
+    Unsafe code is denied at the crate root. Each extension runs in a `WASMtime`
+    sandbox with explicit host functions and configurable limits.
+
+- **`Spine` Protocol.**
+
+    Grove models the `Spine` connection to **Mountain** ⛰️ with connection
+    state, heartbeats and metrics. The protocol defaults to version 1.0.0 at
+    `127.0.0.1:50050`, with a 5 s connect timeout, 30 s heartbeat and 8 KiB
+    buffer.
+
+- **Development Logging and Telemetry.**
+
+    Development logs are tag-filtered by area, such as `grove`, `wasm`,
+    `transport` and `extensions`. Debug builds can export OTLP spans, and the
+    binary initializes shared telemetry at boot.
+
+- **Element Assembly.**
+
+    Grove's Element assembly declares `Module`, `WASMRuntime`, `ExtensionHost`,
+    `Transport` and `Policy` materials. It requires a socket and provides the
+    extension-host capability.
 
 ---
 
@@ -487,10 +485,10 @@ cargo run -p Grove -- Service --MountainAddress 127.0.0.1:50050
 # Validate an extension manifest
 cargo run -p Grove -- Validate --ManifestPath /path/to/extension/package.json
 
-# Build a WASM module
+# Validate and place a pre-built WASM module
 cargo run -p Grove -- Build --Source /path/to/src --Output module.wasm --OptLevel 3
 
-# List loaded extensions
+# List discovered extensions
 cargo run -p Grove -- List
 ```
 

@@ -1,4 +1,4 @@
-//! # Grove::Build: compile Grove protos and configure the WASM build
+//! # LibraryGrove::Build: compile Grove protos and configure the WASM build
 //!
 //! ## Contract
 //!

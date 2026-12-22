@@ -1,4 +1,4 @@
-//! # Grove::CLI::Test: command-line parsing tests
+//! # LibraryGrove::CLI::Test: command-line parsing tests
 //!
 //! ## Contract
 //!

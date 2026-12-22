@@ -21,7 +21,7 @@ workspace = true
 
 [lib]
 crate-type = ["cdylib", "rlib"]
-name = "Grove"
+name = "LibraryGrove"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]

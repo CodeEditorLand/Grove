@@ -1,4 +1,4 @@
-//! # Grove::Boundary: the product-plane boundary gate
+//! # LibraryGrove::Boundary: the product-plane boundary gate
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Grove::Main: the binary entry point
+//! # LibraryGrove::Main: the binary entry point
 //!
 //! ## Contract
 //!
@@ -38,7 +38,7 @@
 )]
 
 use clap::Parser;
-use Grove::CLI;
+use LibraryGrove::CLI;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

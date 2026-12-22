@@ -140,7 +140,7 @@ impl ExtensionHostImpl {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// use Grove::{
+	/// use LibraryGrove::{
 	/// 	Host::ExtensionHost::ExtensionHostImpl,
 	/// 	Transport::Strategy::Transport,
 	/// };
