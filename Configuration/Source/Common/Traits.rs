@@ -29,7 +29,6 @@ use serde::{Deserialize, Serialize};
 
 /// Provides extension-specific context information.
 pub trait ExtensionContext: Send + Sync {
-
 	/// Returns the extension ID.
 	fn ExtensionID(&self) -> &str;
 
@@ -51,7 +50,6 @@ pub trait ExtensionContext: Send + Sync {
 
 /// Provides metadata from an extension's `package.json` manifest.
 pub trait ExtensionMetadata: Send + Sync {
-
 	/// Returns the extension name.
 	fn name(&self) -> &str;
 
@@ -86,7 +84,6 @@ pub type GroveResult<T> = Result<T, GroveError>;
 /// Grove error type.
 #[derive(Debug, thiserror::Error)]
 pub enum GroveError {
-
 	/// Extension not found.
 	#[error("Extension not found: {0}")]
 	ExtensionNotFound(String),
@@ -146,21 +143,18 @@ pub enum GroveError {
 
 /// Trait for objects with a unique identifier.
 pub trait Identifiable {
-
 	/// Returns the unique identifier.
 	fn id(&self) -> &str;
 }
 
 /// Trait for objects with a name.
 pub trait Named {
-
 	/// Returns the name.
 	fn name(&self) -> &str;
 }
 
 /// Trait for objects that can be configured.
 pub trait Configurable {
-
 	/// The configuration type.
 	type Config;
 
@@ -173,21 +167,18 @@ pub trait Configurable {
 
 /// Trait for objects that can be reset to their initial state.
 pub trait Resettable {
-
 	/// Resets the object to its initial state.
 	fn reset(&mut self) -> anyhow::Result<()>;
 }
 
 /// Trait for objects that require cleanup when disposed.
 pub trait Disposable {
-
 	/// Disposes of the object, releasing resources.
 	fn dispose(&mut self) -> anyhow::Result<()>;
 }
 
 /// Trait for objects that can be cloned with additional context.
 pub trait ContextClone {
-
 	/// Clones the object with additional context data.
 	fn CloneWithContext(
 		&self,
@@ -200,7 +191,6 @@ pub trait ContextClone {
 
 /// Trait for objects with observable state.
 pub trait Stateful {
-
 	/// The state type.
 	type State: Clone;
 
@@ -216,7 +206,6 @@ pub trait Stateful {
 
 /// Trait for objects that can emit events.
 pub trait Observable {
-
 	/// The event type.
 	type Event;
 
@@ -229,14 +218,12 @@ pub trait Observable {
 
 /// Trait for objects that can be validated.
 pub trait Validatable {
-
 	/// Validates the object, returning an error if invalid.
 	fn validate(&self) -> anyhow::Result<()>;
 }
 
 /// Trait for objects that can be serialized to/from JSON.
 pub trait Serializable: Serialize + for<'de> Deserialize<'de> {
-
 	/// Serializes to a JSON string.
 	fn ToJSON(&self) -> anyhow::Result<String> {
 		G!(serde_json::to_string(self) |> Try_Anyhow("Serialization failed: {}"))
@@ -261,7 +248,6 @@ impl<T> Serializable for T where T: Serialize + for<'de> Deserialize<'de> {}
 
 /// Trait for objects with version information.
 pub trait Versioned {
-
 	/// Returns the version string.
 	fn version(&self) -> &str;
 
@@ -271,7 +257,6 @@ pub trait Versioned {
 
 /// Trait for operations that can be retried on failure.
 pub trait Retryable {
-
 	/// Executes an operation with retry logic.
 	///
 	/// ## Parameters
@@ -294,9 +279,7 @@ pub trait Retryable {
 	) -> anyhow::Result<T>
 	where
 		F: FnMut() -> Result<T, E> + Send,
-
 		E: std::fmt::Display + Send + 'static,
-
 		T: Send, {
 		let mut last_error = None;
 
@@ -318,9 +301,7 @@ pub trait Retryable {
 
 		Err(anyhow::anyhow!(
 			"Operation failed after {} attempts: {}",
-
 			max_retries + 1,
-
 			last_error.unwrap_or_else(|| "Unknown error".to_string())
 		))
 	}
@@ -334,7 +315,6 @@ mod Test {
 	fn test_grove_error_display() {
 		assert_eq!(
 			GroveError::ExtensionNotFound("test.ext".to_string()).to_string(),
-
 			"Extension not found: test.ext"
 		);
 
@@ -367,9 +347,7 @@ mod Test {
 
 				if attempt_count < 3 { Err("Not ready") } else { Ok("Success") }
 			},
-
 			5,
-
 			100,
 		);
 

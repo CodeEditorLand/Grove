@@ -19,7 +19,6 @@ use crate::API::Types::CompletionItemDocumentationValue::Struct as CompletionIte
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Enum {
-
 	/// Markdown string
 	String(String),
 

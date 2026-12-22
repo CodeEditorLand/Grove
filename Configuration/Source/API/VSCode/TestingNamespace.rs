@@ -11,6 +11,8 @@
 //!   returns a `Disposable` that removes it and forwards
 //!   `tests.unregisterTestController` (`{extension_id, handle}`).
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
+//! - `CreateTestController(<ID>, <Label>) -> Disposable`: alias for
+//!   `RegisterTestController` matching the VS Code name.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -26,13 +28,11 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
-
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Testing namespace - the `vscode.tests` surface.
 #[derive(Debug)]
 pub struct TestingNamespace {
-
 	/// Active test-controller registrations.
 	store:Arc<ProviderStore>,
 
@@ -41,14 +41,12 @@ pub struct TestingNamespace {
 }
 
 impl Clone for TestingNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl TestingNamespace {
-
 	/// Create a new TestingNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -71,30 +69,25 @@ impl TestingNamespace {
 	pub fn RegisterTestController(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
-
 			&self.transport,
-
 			"tests",
-
 			ID,
-
 			Label,
-
 			"tests.registerTestController",
-
 			"tests.unregisterTestController",
-
 			"TestingNamespace",
-
 			"registered test controller",
-
 			"unregistered test controller",
 		)
+	}
+
+	/// Create a test controller (VS Code spelling).
+	pub fn CreateTestController(&self, ID:&str, Label:&str) -> Disposable {
+		self.RegisterTestController(ID, Label)
 	}
 }
 
 impl Default for TestingNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -108,9 +101,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.RegisterTestController("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterTestController("water", "Water").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

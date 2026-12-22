@@ -42,7 +42,6 @@ use crate::{
 /// Extensions namespace
 #[derive(Debug, Clone)]
 pub struct ExtensionNamespace {
-
 	/// Registered extensions keyed by id.
 	extensions:Arc<RwLock<BBTreeMap<String, Extension>>>,
 
@@ -54,7 +53,6 @@ pub struct ExtensionNamespace {
 }
 
 impl ExtensionNamespace {
-
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self {
 		Self {
@@ -113,23 +111,14 @@ impl ExtensionNamespace {
 	pub fn OnDidChange(&self) -> Disposable {
 		super::Registration::Register(
 			&self.store,
-
 			&self.transport,
-
 			"extensions",
-
 			"onDidChange",
-
 			"",
-
 			"extensions.onDidChange",
-
 			"extensions.unregisterOnDidChange",
-
 			"ExtensionNamespace",
-
 			"registered extension change listener",
-
 			"unregistered extension change listener",
 		)
 	}

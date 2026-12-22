@@ -42,15 +42,10 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -69,7 +64,6 @@ use crate::{
 
 /// One instantiated WASM module: the store that owns it and the instance.
 pub struct ModuleInstance {
-
 	/// Store holding the instance's memory, limits and WASI context.
 	pub store:wasmtime::Store<StoreData>,
 
@@ -78,7 +72,6 @@ pub struct ModuleInstance {
 }
 
 impl std::fmt::Debug for ModuleInstance {
-
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("ModuleInstance").finish_non_exhaustive()
 	}
@@ -87,7 +80,6 @@ impl std::fmt::Debug for ModuleInstance {
 /// WASM transport for direct module communication
 #[derive(Clone, Debug)]
 pub struct WASMTransportImpl {
-
 	/// WASM runtime
 	runtime:Arc<WASMRuntime>,
 
@@ -123,7 +115,6 @@ pub struct WASMTransportImpl {
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
 pub struct WASMModuleInfo {
-
 	/// Module ID
 	pub id:String,
 
@@ -143,7 +134,6 @@ pub struct WASMModuleInfo {
 /// Statistics for function calls
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FunctionCallStats {
-
 	/// Number of calls
 	pub call_count:u64,
 
@@ -158,7 +148,6 @@ pub struct FunctionCallStats {
 }
 
 impl FunctionCallStats {
-
 	/// Record a successful function call
 	pub fn RecordCall(&mut self, time_us:u64) {
 		self.call_count += 1;
@@ -178,14 +167,12 @@ impl FunctionCallStats {
 }
 
 impl Default for FunctionCallStats {
-
 	fn default() -> Self {
 		Self { call_count:0, error_count:0, last_call_at:None, total_time_us:0 }
 	}
 }
 
 impl WASMTransportImpl {
-
 	/// Creates a WASM transport with the given WASI flag, memory limit and
 	/// execution-time budget, using the default transport configuration.
 	///
@@ -202,12 +189,9 @@ impl WASMTransportImpl {
 		Self::WithConfig(
 			WASMConfig::new(
 				memory_limit_mb,
-
 				max_execution_time_ms,
-
 				enable_wasi,
 			),
-
 			TransportConfig::default(),
 		)
 		.await
@@ -243,9 +227,7 @@ impl WASMTransportImpl {
 		let memory_manager =
 			Arc::new(RwLock::new(MemoryManagerImpl::new(MemoryLimits::new(
 				wasm_config.memory_limit_mb,
-
 				(wasm_config.memory_limit_mb as f64 * 0.75) as u64,
-
 				100,
 			))));
 
@@ -325,11 +307,9 @@ impl WASMTransportImpl {
 			.lock()
 			.map(|Modules| Modules.contains_key(module_id))
 			.unwrap_or(false)
-
 		{
 			return Err(anyhow::anyhow!(
 				"Module already loaded: {}",
-
 				module_id
 			));
 		}
@@ -344,9 +324,7 @@ impl WASMTransportImpl {
 			Linker.instantiate(&mut Store, &Module).map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to instantiate module {}: {}",
-
 					module_id,
-
 					e
 				)
 			})?;
@@ -359,7 +337,6 @@ impl WASMTransportImpl {
 		if let Ok(mut Modules) = self.modules.lock() {
 			let _ = Modules.insert(
 				module_id.to_string(),
-
 				WASMModuleInfo {
 					function_stats:HashMap::new(),
 					id:module_id.to_string(),
@@ -373,7 +350,6 @@ impl WASMTransportImpl {
 		if let Ok(mut Instances) = self.instances.lock() {
 			let _ = Instances.insert(
 				module_id.to_string(),
-
 				ModuleInstance { instance:Instance, store:Store },
 			);
 		}
@@ -395,13 +371,9 @@ impl WASMTransportImpl {
 
 		dev_log!(
 			"wasm",
-
 			"Calling WASM function: {}::{} with {} arguments",
-
 			module_id,
-
 			function_name,
-
 			args.len()
 		);
 
@@ -430,16 +402,13 @@ impl WASMTransportImpl {
 				.ok_or_else(|| {
 					anyhow::anyhow!(
 						"Function not found: {}::{}",
-
 						module_id,
-
 						function_name
 					)
 				})?;
 
 			let mut Results = vec![
 				wasmtime::Val::I32(0);
-
 				Function.ty(&*store).results().len()
 			];
 
@@ -447,11 +416,8 @@ impl WASMTransportImpl {
 				|e| {
 					anyhow::anyhow!(
 						"WASM call failed: {}::{}: {}",
-
 						module_id,
-
 						function_name,
-
 						e
 					)
 				},
@@ -480,7 +446,6 @@ impl WASMTransportImpl {
 
 		stats.RecordSent(
 			args.iter().map(|b| b.len() as u64).sum(),
-
 			start.elapsed().as_micros() as u64,
 		);
 
@@ -492,7 +457,6 @@ impl WASMTransportImpl {
 
 #[async_trait]
 impl TransportStrategy for WASMTransportImpl {
-
 	type Error = WASMTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -513,9 +477,7 @@ impl TransportStrategy for WASMTransportImpl {
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request ({} bytes)",
-
 			request.len()
 		);
 
@@ -552,9 +514,7 @@ impl TransportStrategy for WASMTransportImpl {
 
 		dev_log!(
 			"transport",
-
 			"WASM transport request completed in {}µs",
-
 			(start.elapsed().as_micros() as u64)
 		);
 
@@ -566,9 +526,7 @@ impl TransportStrategy for WASMTransportImpl {
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request without response ({} bytes)",
-
 			data.len()
 		);
 
@@ -601,7 +559,6 @@ impl TransportStrategy for WASMTransportImpl {
 /// WASM transport errors
 #[derive(Debug, thiserror::Error)]
 pub enum WASMTransportError {
-
 	/// Module not found error
 	#[error("Module not found: {0}")]
 	ModuleNotFound(String),
@@ -642,7 +599,6 @@ pub enum WASMTransportError {
 #[cfg(test)]
 mod Test {
 	use super::*;
-
 	use crate::Transport::Strategy::TransportStrategy;
 
 	/// Asserts a new transport starts connected.
@@ -699,19 +655,12 @@ mod Test {
 	/// local.get 1 i32.add))`.
 	const AddModule:[u8; 41] = [
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, // magic + version
-
 		0x01, 0x07, 0x01, 0x60, 0x02, 0x7F, 0x7F, 0x01,
-
 		0x7F, // (i32,i32)->i32
-
 		0x03, 0x02, 0x01, 0x00, // function section
-
 		0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00,
-
 		0x00, // export add
-
 		0x0A, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A,
-
 		0x0B, // code
 	];
 
@@ -728,12 +677,9 @@ mod Test {
 				&transport
 					.CallWASMFunction(
 						"adder",
-
 						"add",
-
 						vec![
 							Bytes::from_static(b"2"),
-
 							Bytes::from_static(b"3")
 						],
 					)
@@ -741,7 +687,6 @@ mod Test {
 					.unwrap()
 			)
 			.unwrap(),
-
 			"5"
 		);
 	}

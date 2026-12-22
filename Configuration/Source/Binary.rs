@@ -21,7 +21,6 @@ pub mod Main;
 /// Binary configuration
 #[derive(Debug, Clone)]
 pub struct BinaryConfig {
-
 	/// Binary name
 	pub name:String,
 
@@ -36,7 +35,6 @@ pub struct BinaryConfig {
 }
 
 impl BinaryConfig {
-
 	/// Create a new binary configuration
 	pub fn new() -> Self {
 		Self {
@@ -66,7 +64,6 @@ impl BinaryConfig {
 }
 
 impl Default for BinaryConfig {
-
 	fn default() -> Self { Self::new() }
 }
 

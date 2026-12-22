@@ -17,7 +17,6 @@ use crate::API::Types::Range::Range;
 /// A location inside a resource.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Location {
-
 	/// The resource identifier of this location
 	pub uri:String,
 
@@ -26,7 +25,6 @@ pub struct Location {
 }
 
 impl Location {
-
 	/// Create a new location
 	pub fn new(uri:String, range:Range) -> Self { Self { range, uri } }
 }

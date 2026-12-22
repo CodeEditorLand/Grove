@@ -23,7 +23,6 @@ use crate::API::Types::{
 /// Completion item
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompletionItem {
-
 	/// The label of this completion item
 	pub label:String,
 
@@ -48,7 +47,6 @@ pub struct CompletionItem {
 }
 
 impl CompletionItem {
-
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
 		Self {

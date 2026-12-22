@@ -9,8 +9,8 @@
 //!   `notification:show` with the severity over the transport when wired, then
 //!   return `Ok("OK")`.
 //! - `ShowQuickPick(<Items>)`, `ShowInputBox(<Prompt>)`,
-+//!   `ShowSaveDialog(<Options>)`, `ShowOpenDialog(<Options>)`,
-+//!   `ShowWorkspaceFolderPick(<Options>)` and `ShowTextDocument(<Uri>)`:
+//!   `ShowSaveDialog(<Options>)`, `ShowOpenDialog(<Options>)`,
+//!   `ShowWorkspaceFolderPick(<Options>)` and `ShowTextDocument(<Uri>)`:
 //!   round-trip the matching `window:*` request over the transport when wired
 //!   and parse the reply; without a transport they return `Ok(None)` /
 //!   `Ok(Vec::new())`.
@@ -42,13 +42,13 @@ use serde_json;
 
 use crate::Transport::Strategy::Transport;
 use super::{
-+	Disposable::Disposable,
-+	OutputChannel::OutputChannel,
-+	ProviderStore::ProviderStore,
-+	Registration,
-+	TerminalNamespace::TerminalNamespace,
-+	WebviewNamespace::WebviewNamespace,
-+};
+	Disposable::Disposable,
+	OutputChannel::OutputChannel,
+	ProviderStore::ProviderStore,
+	Registration,
+	TerminalNamespace::TerminalNamespace,
+	WebviewNamespace::WebviewNamespace,
+};
 
 /// Window namespace
 #[derive(Debug, Clone)]
@@ -71,11 +71,11 @@ impl Window {
 	pub fn new() -> Self {
 		Self {
 			active_editor:Arc::new(RwLock::new(None)),
-+
+
 			store:Arc::new(ProviderStore::default()),
-+
+
 			transport:None,
-+
+
 			visible_editors:Arc::new(RwLock::new(Vec::new())),
 		}
 	}
@@ -84,11 +84,11 @@ impl Window {
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			active_editor:Arc::new(RwLock::new(None)),
-+
+
 			store:Arc::new(ProviderStore::default()),
-+
+
 			transport:Some(transport),
-+
+
 			visible_editors:Arc::new(RwLock::new(Vec::new())),
 		}
 	}
@@ -136,65 +136,64 @@ impl Window {
 	}
 
 	/// Send one request over the transport and parse its JSON reply.
-+	///
-+	/// Without a transport this returns `Ok(None)` so callers keep their
-+	/// previous "no UI round-trip" behaviour.
-+	async fn Request(
-+		&self,
-+
-+		method:&str,
-+
-+		parameters:serde_json::Value,
-+	) -> Result<Option<serde_json::Value>, String> {
-+		let Some(t) = &self.transport else {
-+			return Ok(None);
-+		};
-+
-+		let msg = serde_json::json!({ "method": method, "parameters": parameters });
-+
-+		let bytes = serde_json::to_vec(&msg)
-+			.map_err(|e| format!("{} serialise: {}", method, e))?;
-+
-+		let response = t
-+			.send(&bytes)
-+			.await
-+			.map_err(|e| format!("{} send: {}", method, e))?;
-+
-+		let value:serde_json::Value = serde_json::from_slice(&response)
-+			.map_err(|e| format!("{} parse: {}", method, e))?;
-+
-+		if value.is_null() {
-+			Ok(None)
-+		} else {
-+			Ok(Some(value))
-+		}
-+	}
-+
-+	/// Show a quick-pick list and return the selected item, or `None` when no
-+	/// UI round-trip is available.
+	///
+	/// Without a transport this returns `Ok(None)` so callers keep their
+	/// previous "no UI round-trip" behaviour.
+	async fn Request(
+		&self,
+
+		method:&str,
+
+		parameters:serde_json::Value,
+	) -> Result<Option<serde_json::Value>, String> {
+		let Some(t) = &self.transport else {
+			return Ok(None);
+		};
+
+		let msg =
+			serde_json::json!({ "method": method, "parameters": parameters });
+
+		let bytes = serde_json::to_vec(&msg)
+			.map_err(|e| format!("{} serialise: {}", method, e))?;
+
+		let response = t
+			.send(&bytes)
+			.await
+			.map_err(|e| format!("{} send: {}", method, e))?;
+
+		let value:serde_json::Value = serde_json::from_slice(&response)
+			.map_err(|e| format!("{} parse: {}", method, e))?;
+
+		if value.is_null() { Ok(None) } else { Ok(Some(value)) }
+	}
+
+	/// Show a quick-pick list and return the selected item, or `None` when no
+	/// UI round-trip is available.
 	pub async fn ShowQuickPick(
 		&self,
 
 		items:Vec<String>,
 	) -> Result<Option<String>, String> {
 		match self
-+			.Request(
-+				"window:showQuickPick",
-+				serde_json::json!({ "items": items }),
-+			)
-+			.await?
-+		{
-+			Some(serde_json::Value::String(Item)) => Ok(Some(Item)),
-+
-+			Some(serde_json::Value::Object(Object)) => Ok(Object
-+				.get("label")
-+				.or_else(|| Object.get("value"))
-+				.and_then(serde_json::Value::as_str)
-+				.map(String::from)),
-+
-+			_ => Ok(None),
-+		}
-+	}
+			.Request(
+				"window:showQuickPick",
+				serde_json::json!({ "items": items }),
+			)
+			.await?
+		{
+			Some(serde_json::Value::String(Item)) => Ok(Some(Item)),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("label")
+					.or_else(|| Object.get("value"))
+					.and_then(serde_json::Value::as_str)
+					.map(String::from))
+			},
+
+			_ => Ok(None),
+		}
+	}
 
 	/// Show an input box and return the entered value, or `None` when no UI
 	/// round-trip is available.
@@ -204,23 +203,25 @@ impl Window {
 		prompt:String,
 	) -> Result<Option<String>, String> {
 		match self
-+			.Request(
-+				"window:showInputBox",
-+				serde_json::json!({ "prompt": prompt }),
-+			)
-+			.await?
-+		{
-+			Some(serde_json::Value::String(Value)) => Ok(Some(Value)),
-+
-+			Some(serde_json::Value::Object(Object)) => Ok(Object
-+				.get("value")
-+				.or_else(|| Object.get("text"))
-+				.and_then(serde_json::Value::as_str)
-+				.map(String::from)),
-+
-+			_ => Ok(None),
-+		}
-+	}
+			.Request(
+				"window:showInputBox",
+				serde_json::json!({ "prompt": prompt }),
+			)
+			.await?
+		{
+			Some(serde_json::Value::String(Value)) => Ok(Some(Value)),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("value")
+					.or_else(|| Object.get("text"))
+					.and_then(serde_json::Value::as_str)
+					.map(String::from))
+			},
+
+			_ => Ok(None),
+		}
+	}
 
 	/// Show a save dialog and return the chosen path, or `None` when no UI
 	/// round-trip is available.
@@ -230,23 +231,25 @@ impl Window {
 		options:serde_json::Value,
 	) -> Result<Option<String>, String> {
 		match self
-+			.Request(
-+				"window:showSaveDialog",
-+				serde_json::json!({ "options": options }),
-+			)
-+			.await?
-+		{
-+			Some(serde_json::Value::String(Path)) => Ok(Some(Path)),
-+
-+			Some(serde_json::Value::Object(Object)) => Ok(Object
-+				.get("path")
-+				.or_else(|| Object.get("fsPath"))
-+				.and_then(serde_json::Value::as_str)
-+				.map(String::from)),
-+
-+			_ => Ok(None),
-+		}
-+	}
+			.Request(
+				"window:showSaveDialog",
+				serde_json::json!({ "options": options }),
+			)
+			.await?
+		{
+			Some(serde_json::Value::String(Path)) => Ok(Some(Path)),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("path")
+					.or_else(|| Object.get("fsPath"))
+					.and_then(serde_json::Value::as_str)
+					.map(String::from))
+			},
+
+			_ => Ok(None),
+		}
+	}
 
 	/// Show an open dialog and return the chosen paths, or an empty list when
 	/// no UI round-trip is available.
@@ -256,31 +259,35 @@ impl Window {
 		options:serde_json::Value,
 	) -> Result<Vec<String>, String> {
 		match self
-+			.Request(
-+				"window:showOpenDialog",
-+				serde_json::json!({ "options": options }),
-+			)
-+			.await?
-+		{
-+			Some(serde_json::Value::Array(Items)) => Ok(Items
-+				.into_iter()
-+				.filter_map(|Item| Item.as_str().map(String::from))
-+				.collect()),
-+
-+			Some(serde_json::Value::Object(Object)) => Ok(Object
-+				.get("paths")
-+				.and_then(serde_json::Value::as_array)
-+				.map(|Items| {
-+					Items
-+						.iter()
-+						.filter_map(|Item| Item.as_str().map(String::from))
-+						.collect()
-+				})
-+				.unwrap_or_default()),
-+
-+			_ => Ok(Vec::new()),
-+		}
-+	}
+			.Request(
+				"window:showOpenDialog",
+				serde_json::json!({ "options": options }),
+			)
+			.await?
+		{
+			Some(serde_json::Value::Array(Items)) => {
+				Ok(Items
+					.into_iter()
+					.filter_map(|Item| Item.as_str().map(String::from))
+					.collect())
+			},
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("paths")
+					.and_then(serde_json::Value::as_array)
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(|Item| Item.as_str().map(String::from))
+							.collect()
+					})
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
 
 	/// Show a workspace-folder picker and return the chosen folder.
 	pub async fn ShowWorkspaceFolderPick(
@@ -301,8 +308,11 @@ impl Window {
 
 		uri:String,
 	) -> Result<Option<serde_json::Value>, String> {
-		self.Request("window:showTextDocument", serde_json::json!({ "uri": uri }))
-			.await
+		self.Request(
+			"window:showTextDocument",
+			serde_json::json!({ "uri": uri }),
+		)
+		.await
 	}
 
 	/// Open the notebook document at `uri` and return the editor description.
@@ -319,7 +329,10 @@ impl Window {
 	}
 
 	/// Forward one `window:withProgress` notification.
-	pub fn WithProgress(&self, options:serde_json::Value) -> Result<(), String> {
+	pub fn WithProgress(
+		&self,
+		options:serde_json::Value,
+	) -> Result<(), String> {
 		let msg = serde_json::json!({
 			"method": "window:withProgress",
 			"parameters": { "options": options },
@@ -373,29 +386,29 @@ impl Window {
 		priority:Option<f64>,
 	) -> Result<serde_json::Value, String> {
 		let reply = self
-+			.Request(
-+				"window:createStatusBarItem",
-+				serde_json::json!({
-+					"alignment": alignment,
-+					"priority": priority,
-+				}),
-+			)
-+			.await?;
-+
-+		Ok(reply.unwrap_or_else(|| {
-+			serde_json::json!({
-+				"alignment": alignment.unwrap_or_else(|| "left".to_string()),
-+				"id": format!("status-{}", uuid::Uuid::new_v4()),
-+				"priority": priority,
-+			})
-+		}))
-+	}
+			.Request(
+				"window:createStatusBarItem",
+				serde_json::json!({
+					"alignment": alignment,
+					"priority": priority,
+				}),
+			)
+			.await?;
+
+		Ok(reply.unwrap_or_else(|| {
+			serde_json::json!({
+				"alignment": alignment.unwrap_or_else(|| "left".to_string()),
+				"id": format!("status-{}", uuid::Uuid::new_v4()),
+				"priority": priority,
+			})
+		}))
+	}
 
 	/// Create and show a new output channel
 	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
 		match &self.transport {
 			Some(t) => OutputChannel::NewWithTransport(name, Arc::clone(t)),
-+
+
 			None => OutputChannel::new(name),
 		}
 	}
@@ -407,7 +420,7 @@ impl Window {
 				WebviewNamespace::NewWithTransport(Arc::clone(t))
 					.CreateWebviewPanel(id, title)
 			},
-+
+
 			None => WebviewNamespace::new().CreateWebviewPanel(id, title),
 		}
 	}
@@ -419,7 +432,7 @@ impl Window {
 				TerminalNamespace::NewWithTransport(Arc::clone(t))
 					.CreateTerminal(name, shell)
 			},
-+
+
 			None => TerminalNamespace::new().CreateTerminal(name, shell),
 		}
 	}
@@ -681,7 +694,9 @@ impl Window {
 	pub async fn ActiveTextEditorAsync(
 		&self,
 	) -> Result<Option<serde_json::Value>, String> {
-		let reply = self.Request("window:activeTextEditor", serde_json::json!({})).await?;
+		let reply = self
+			.Request("window:activeTextEditor", serde_json::json!({}))
+			.await?;
 
 		self.PrimeActiveTextEditor(reply.clone());
 
@@ -750,7 +765,8 @@ impl Window {
 
 		parameters:serde_json::Value,
 	) {
-		let msg = serde_json::json!({ "method": method, "parameters": parameters });
+		let msg =
+			serde_json::json!({ "method": method, "parameters": parameters });
 
 		if let Ok(bytes) = serde_json::to_vec(&msg) {
 			let t = Arc::clone(transport);

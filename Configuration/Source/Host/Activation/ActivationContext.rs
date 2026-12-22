@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// Activation context passed to extensions
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ActivationContext {
-
 	/// Workspace root path
 	pub workspace_path:Option<PathBuf>,
 
@@ -40,7 +39,6 @@ pub struct ActivationContext {
 }
 
 impl Default for ActivationContext {
-
 	fn default() -> Self {
 		Self {
 			active_editor:false,

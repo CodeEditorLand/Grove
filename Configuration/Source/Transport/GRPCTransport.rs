@@ -31,9 +31,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::RwLock;
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -47,7 +45,6 @@ use crate::{
 /// gRPC transport for communication with Mountain and other gRPC services.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Connection endpoint address.
 	Endpoint:String,
 
@@ -72,7 +69,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a new gRPC transport with the given address.
 	pub fn New(Address:&str) -> anyhow::Result<Self> {
 		Ok(Self {
@@ -133,7 +129,6 @@ impl Struct {
 
 #[async_trait]
 impl TransportStrategy for Struct {
-
 	type Error = GRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -209,7 +204,6 @@ impl TransportStrategy for Struct {
 /// gRPC transport error variants.
 #[derive(Debug, thiserror::Error)]
 pub enum GRPCTransportError {
-
 	/// Failed to establish connection to gRPC server
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),
@@ -236,14 +230,12 @@ pub enum GRPCTransportError {
 }
 
 impl From<tonic::transport::Error> for GRPCTransportError {
-
 	fn from(Error:tonic::transport::Error) -> Self {
 		GRPCTransportError::ConnectionFailed(Error.to_string())
 	}
 }
 
 impl From<tonic::Status> for GRPCTransportError {
-
 	fn from(Status:tonic::Status) -> Self {
 		GRPCTransportError::Error(Status.to_string())
 	}

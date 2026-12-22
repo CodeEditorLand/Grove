@@ -52,7 +52,6 @@ use crate::{
 pub struct Entry;
 
 impl Entry {
-
 	/// Main entry point for the Grove binary
 	pub async fn run(args:CLIArgs) -> Result<()> {
 		dev_log!("lifecycle", "Starting Grove v{}", env!("CARGO_PKG_VERSION"));
@@ -82,11 +81,8 @@ impl Entry {
 		// --max-execution-time and --wasi are live.
 		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
-
 			args.wasi,
-
 			args.memory_limit_mb,
-
 			args.max_execution_time_ms,
 		)
 		.await
@@ -103,11 +99,8 @@ impl Entry {
 					for failure in &report.failed {
 						dev_log!(
 							"extensions",
-
 							"error: extension failed to activate: {}: {:#}",
-
 							failure.extension_id,
-
 							failure.error
 						);
 					}
@@ -120,20 +113,15 @@ impl Entry {
 
 					return Err(anyhow::anyhow!(
 						"{} of {} extension(s) failed to activate: {}",
-
 						report.failed.len(),
-
 						report.Attempted(),
-
 						ids.join(", ")
 					));
 				}
 
 				dev_log!(
 					"extensions",
-
 					"Activated {} extension(s)",
-
 					report.activated.len()
 				);
 			},
@@ -141,7 +129,6 @@ impl Entry {
 			None => {
 				dev_log!(
 					"grove",
-
 					"No extension specified, running in daemon mode"
 				);
 			},
@@ -194,7 +181,6 @@ impl Entry {
 		{
 			dev_log!(
 				"grpc",
-
 				"gRPC feature not enabled, skipping Mountain registration"
 			);
 		}
@@ -316,7 +302,6 @@ impl Entry {
 				std::fs::create_dir_all(parent).with_context(|| {
 					format!(
 						"Failed to create WASM output directory: {}",
-
 						parent.display()
 					)
 				})?;
@@ -348,7 +333,6 @@ impl Entry {
 				.await
 				.context("Failed to create WASM runtime")?,
 			),
-
 			crate::Host::Config::HostConfig::default(),
 		);
 
@@ -362,7 +346,6 @@ impl Entry {
 			};
 
 			let Ok(JSON) = serde_json::from_str::<serde_json::Value>(&Text)
-
 			else {
 				continue;
 			};
@@ -382,13 +365,9 @@ impl Entry {
 			if detailed {
 				dev_log!(
 					"extensions",
-
 					"Extension: {}@{} ({})",
-
 					Name,
-
 					Version,
-
 					Path.display()
 				);
 			}
@@ -434,9 +413,7 @@ impl Entry {
 				Ok(Transport::WASM(
 					WASMTransportImpl::new(
 						args.wasi,
-
 						args.memory_limit_mb,
-
 						args.max_execution_time_ms,
 					)
 					.await
@@ -459,14 +436,12 @@ impl Entry {
 }
 
 impl Default for Entry {
-
 	fn default() -> Self { Self }
 }
 
 /// Validation result
 #[derive(Debug, Clone)]
 pub struct ValidationResult {
-
 	/// Whether validation passed
 	pub is_valid:bool,
 
@@ -477,7 +452,6 @@ pub struct ValidationResult {
 /// Build result
 #[derive(Debug, Clone)]
 pub struct BuildResult {
-
 	/// Whether build succeeded
 	pub success:bool,
 
@@ -489,7 +463,6 @@ pub struct BuildResult {
 }
 
 impl BuildResult {
-
 	/// Check if build succeeded
 	pub fn success(&self) -> bool { self.success }
 }
@@ -497,7 +470,6 @@ impl BuildResult {
 /// Extension info for listing
 #[derive(Debug, Clone)]
 pub struct ExtensionInfo {
-
 	/// Extension name
 	pub name:String,
 
@@ -525,7 +497,6 @@ mod Test {
 	async fn test_validate_extension_nonexistent() {
 		let result = Entry::ValidateExtension(
 			&PathBuf::from("/nonexistent/path"),
-
 			false,
 		)
 		.await

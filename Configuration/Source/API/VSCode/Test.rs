@@ -185,7 +185,6 @@ mod Test {
 			.commands
 			.RegisterCommand(
 				"water.second".to_string(),
-
 				Box::new(|_| Ok(serde_json::json!(null))),
 			)
 			.expect("register second");
@@ -194,14 +193,12 @@ mod Test {
 			.commands
 			.RegisterCommand(
 				"water.first".to_string(),
-
 				Box::new(|_| Ok(serde_json::json!(null))),
 			)
 			.expect("register first");
 
 		assert_eq!(
 			API.commands.GetCommands(),
-
 			vec!["water.first".to_string(), "water.second".to_string()]
 		);
 	}

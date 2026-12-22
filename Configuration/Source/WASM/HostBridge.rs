@@ -33,15 +33,10 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::dev_log;
@@ -49,7 +44,6 @@ use crate::dev_log;
 /// Host bridge error types
 #[derive(Debug, thiserror::Error)]
 pub enum BridgeError {
-
 	/// Function not found error
 	#[error("Function not found: {0}")]
 	FunctionNotFound(String),
@@ -85,7 +79,6 @@ pub type BridgeResult<T> = Result<T, BridgeError>;
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FunctionSignature {
-
 	/// Function name
 	pub name:String,
 
@@ -557,6 +550,25 @@ impl HostBridgeImpl {
 		removed
 	}
 
+	/// Snapshot the synchronous host functions as `(name, signature, callback)`
+	/// triples so another registry (such as `FunctionExportImpl`) can export
+	/// them to a Wasmtime linker.
+	pub fn SnapshotSyncFunctions(
+		&self,
+	) -> Vec<(String, FunctionSignature, HostFunctionCallback)> {
+		let mut Out = Vec::new();
+
+		let _ = self.host_functions.scan::<String, ()>(.., |Name, Func| {
+			if let Some(Callback) = Func.callback {
+				Out.push((Name.clone(), Func.signature.clone(), Callback));
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Out
+	}
+
 	/// Clear all registered functions
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
@@ -776,9 +788,7 @@ mod Test {
 	fn test_marshal_bool_float_and_refusal() {
 		let Marshaled = MarshalArgs(vec![
 			SerializeToBytes(&true).unwrap(),
-
 			SerializeToBytes(&false).unwrap(),
-
 			SerializeToBytes(&1.5f64).unwrap(),
 		])
 		.unwrap();

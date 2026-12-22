@@ -11,6 +11,8 @@
 //!   returns a `Disposable` that removes it and forwards
 //!   `chat.unregisterChatParticipant` (`{extension_id, handle}`).
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
+//! - `CreateChatParticipant(<ID>, <Label>) -> Disposable`: alias for
+//!   `RegisterChatParticipant` matching the VS Code name.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -26,13 +28,11 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
-
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Chat namespace - the `vscode.chat` surface.
 #[derive(Debug)]
 pub struct ChatNamespace {
-
 	/// Active chat-participant registrations.
 	store:Arc<ProviderStore>,
 
@@ -41,14 +41,12 @@ pub struct ChatNamespace {
 }
 
 impl Clone for ChatNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl ChatNamespace {
-
 	/// Create a new ChatNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -71,30 +69,25 @@ impl ChatNamespace {
 	pub fn RegisterChatParticipant(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
-
 			&self.transport,
-
 			"chat",
-
 			ID,
-
 			Label,
-
 			"chat.registerChatParticipant",
-
 			"chat.unregisterChatParticipant",
-
 			"ChatNamespace",
-
 			"registered chat participant",
-
 			"unregistered chat participant",
 		)
+	}
+
+	/// Create a chat participant (VS Code spelling).
+	pub fn CreateChatParticipant(&self, ID:&str, Label:&str) -> Disposable {
+		self.RegisterChatParticipant(ID, Label)
 	}
 }
 
 impl Default for ChatNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -108,9 +101,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.RegisterChatParticipant("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterChatParticipant("water", "Water").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

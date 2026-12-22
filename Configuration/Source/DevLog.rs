@@ -54,7 +54,6 @@ pub fn EmitOTLPSpan(
 
 	Attributes:&[(&str, &str)],
 ) {
-
 	if !cfg!(debug_assertions) {
 		return;
 	}
@@ -68,15 +67,11 @@ pub fn EmitOTLPSpan(
 /// Usage: `otel_span!("grove:activate", StartNano, &[("extension", &ID)]);`
 #[macro_export]
 macro_rules! otel_span {
-
 	($Name:expr, $Start:expr, $Attrs:expr) => {
 		$crate::DevLog::EmitOTLPSpan(
 			$Name,
-
 			$Start,
-
 			$crate::DevLog::NowNano(),
-
 			$Attrs,
 		)
 	};
@@ -84,11 +79,8 @@ macro_rules! otel_span {
 	($Name:expr, $Start:expr) => {
 		$crate::DevLog::EmitOTLPSpan(
 			$Name,
-
 			$Start,
-
 			$crate::DevLog::NowNano(),
-
 			&[],
 		)
 	};

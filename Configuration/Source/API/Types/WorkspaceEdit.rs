@@ -19,13 +19,11 @@ use crate::API::Types::TextEdit::TextEdit;
 /// Workspace edit
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceEdit {
-
 	/// Holds changes to existing resources
 	pub changes:Option<std::collections::HashMap<String, Vec<TextEdit>>>,
 }
 
 impl WorkspaceEdit {
-
 	/// Create a new workspace edit
 	pub fn new() -> Self {
 		Self { changes:Some(std::collections::HashMap::new()) }
@@ -33,6 +31,5 @@ impl WorkspaceEdit {
 }
 
 impl Default for WorkspaceEdit {
-
 	fn default() -> Self { Self::new() }
 }

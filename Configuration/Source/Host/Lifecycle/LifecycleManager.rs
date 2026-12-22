@@ -31,9 +31,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -52,12 +50,10 @@ pub type LifecycleCallback = Arc<
 	dyn Fn(&LifecycleEvent, LifecycleState, LifecycleState) -> Result<()>
 		+ Send
 		+ Sync,
-
 >;
 
 /// Lifecycle manager for extension lifecycle
 pub struct LifecycleManager {
-
 	/// Event handlers
 	handlers:Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
 
@@ -72,7 +68,6 @@ pub struct LifecycleManager {
 }
 
 impl LifecycleManager {
-
 	/// Create a new lifecycle manager
 	pub fn new() -> Self {
 		Self {
@@ -118,15 +113,12 @@ impl LifecycleManager {
 	) -> Result<()> {
 		dev_log!(
 			"extensions",
-
 			"Registering extension for lifecycle management: {}",
-
 			extension_id
 		);
 
 		let _ = self.handlers.insert(
 			extension_id.to_string(),
-
 			LifecycleHandlerInfo {
 				extension_id:extension_id.to_string(),
 				last_state_change:Some(
@@ -159,9 +151,7 @@ impl LifecycleManager {
 	pub async fn UnregisterExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!(
 			"extensions",
-
 			"Unregistering extension from lifecycle management: {}",
-
 			extension_id
 		);
 
@@ -189,11 +179,8 @@ impl LifecycleManager {
 	) -> Result<LifecycleState> {
 		dev_log!(
 			"lifecycle",
-
 			"Transitioning extension {} with event: {:?}",
-
 			extension_id,
-
 			event
 		);
 
@@ -216,9 +203,7 @@ impl LifecycleManager {
 		if !Supported {
 			return Err(anyhow::anyhow!(
 				"Event {:?} is not supported by extension {}",
-
 				event,
-
 				extension_id
 			));
 		}
@@ -233,9 +218,7 @@ impl LifecycleManager {
 		// callback rolls the state back to `current_state`.
 		self.PerformStateTransition(
 			extension_id,
-
 			event_clone.clone(),
-
 			new_state,
 		)
 		.await?;
@@ -251,9 +234,7 @@ impl LifecycleManager {
 			if let Err(e) = Callback(&event_clone, current_state, new_state) {
 				self.PerformStateTransition(
 					extension_id,
-
 					event_clone.clone(),
-
 					LifecycleState::Error,
 				)
 				.await?;
@@ -313,15 +294,10 @@ impl LifecycleManager {
 
 		dev_log!(
 			"lifecycle",
-
 			"Extension {} transitioned from {:?} to {:?} in {}ms",
-
 			extension_id,
-
 			current_state,
-
 			new_state,
-
 			elapsed_ms
 		);
 
@@ -373,7 +349,6 @@ impl LifecycleManager {
 				LifecycleState::Stopped
 				| LifecycleState::Suspended
 				| LifecycleState::Error,
-
 				LifecycleEvent::Dispose,
 			) => Ok(LifecycleState::Disposing),
 
@@ -386,9 +361,7 @@ impl LifecycleManager {
 			_ => {
 				Err(anyhow::anyhow!(
 					"Invalid transition from {:?} with event {:?}",
-
 					current_state,
-
 					event
 				))
 			},
@@ -410,13 +383,9 @@ impl LifecycleManager {
 
 		dev_log!(
 			"lifecycle",
-
 			"Performing state transition for extension {}: {:?} -> {:?}",
-
 			extension_id,
-
 			event,
-
 			new_state
 		);
 
@@ -447,11 +416,8 @@ impl LifecycleManager {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"Triggering lifecycle event for {}: {:?}",
-
 			extension_id,
-
 			event
 		);
 
@@ -500,7 +466,6 @@ impl LifecycleManager {
 }
 
 impl Default for LifecycleManager {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -509,7 +474,6 @@ impl Default for LifecycleManager {
 /// Information about a lifecycle handler
 #[derive(Debug, Clone)]
 struct LifecycleHandlerInfo {
-
 	/// Extension ID
 	extension_id:String,
 
@@ -587,25 +551,21 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
-
 			LifecycleState::Suspending
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
-
 			LifecycleState::Suspended
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Reload).await.unwrap(),
-
 			LifecycleState::Running
 		);
 
 		assert_eq!(
 			Manager.GetState("ext").await,
-
 			Some(LifecycleState::Running)
 		);
 
@@ -623,13 +583,11 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
-
 			LifecycleState::Stopping
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
-
 			LifecycleState::Stopped
 		);
 	}
@@ -642,13 +600,11 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
-
 			LifecycleState::Disposing
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
-
 			LifecycleState::Disposed
 		);
 	}
@@ -668,7 +624,6 @@ mod Tests {
 
 		assert_eq!(
 			Manager.GetState("ext").await,
-
 			Some(LifecycleState::Created)
 		);
 

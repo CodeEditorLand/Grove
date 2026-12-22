@@ -13,6 +13,12 @@
 //! - `ExecuteTask(<Task>) -> Result<(), String>`: forwards `tasks.executeTask`
 //!   (`{task}`) through the transport; refuses with `Err` when no transport is
 //!   wired (mechanism: `Result`).
+//! - `FetchTasks(<Filter>) -> Result<Vec<serde_json::Value>, String>` and
+//!   `TaskExecutions() -> Result<Vec<serde_json::Value>, String>`: round-trip
+//!   `tasks:fetchTasks` / `tasks:taskExecutions`; refuse without a transport.
+//! - `OnDidStartTask`, `OnDidEndTask`, `OnDidStartTaskProcess` and
+//!   `OnDidEndTaskProcess`: register event subscriptions and forward their
+//!   lifecycle notifications.
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
@@ -28,13 +34,11 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
-
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// Tasks namespace - the `vscode.tasks` surface.
 #[derive(Debug)]
 pub struct TasksNamespace {
-
 	/// Active task provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -43,14 +47,12 @@ pub struct TasksNamespace {
 }
 
 impl Clone for TasksNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl TasksNamespace {
-
 	/// Create a new TasksNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -73,23 +75,129 @@ impl TasksNamespace {
 	pub fn RegisterTaskProvider(&self, Type:&str) -> Disposable {
 		super::Registration::Register_Type(
 			&self.store,
-
 			&self.transport,
-
 			"task",
-
 			Type,
-
 			"tasks.registerTaskProvider",
-
 			"tasks.unregisterTaskProvider",
-
 			"TasksNamespace",
-
 			"registered task provider",
-
 			"disposed task provider",
 		)
+	}
+
+	/// Send one `tasks:*` request and parse its JSON reply.
+	async fn Request(
+		&self,
+
+		Method:&str,
+
+		Parameters:serde_json::Value,
+	) -> Result<serde_json::Value, String> {
+		let Some(Transport) = &self.transport else {
+			return Err(format!("{} requires a transport", Method));
+		};
+
+		let Message = serde_json::json!({
+			"method": Method,
+			"parameters": Parameters,
+		});
+
+		let Bytes = serde_json::to_vec(&Message)
+			.map_err(|e| format!("{} serialise: {}", Method, e))?;
+
+		let Response = Transport
+			.send(&Bytes)
+			.await
+			.map_err(|e| format!("{} send: {}", Method, e))?;
+
+		serde_json::from_slice(&Response)
+			.map_err(|e| format!("{} parse: {}", Method, e))
+	}
+
+	/// Fetch the tasks known to Mountain.
+	pub async fn FetchTasks(
+		&self,
+
+		Filter:Option<serde_json::Value>,
+	) -> Result<Vec<serde_json::Value>, String> {
+		match self
+			.Request(
+				"tasks:fetchTasks",
+				serde_json::json!({ "filter": Filter }),
+			)
+			.await?
+		{
+			serde_json::Value::Array(Items) => Ok(Items),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("tasks")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
+
+	/// List the active task executions.
+	pub async fn TaskExecutions(
+		&self,
+	) -> Result<Vec<serde_json::Value>, String> {
+		match self
+			.Request("tasks:taskExecutions", serde_json::json!({}))
+			.await?
+		{
+			serde_json::Value::Array(Items) => Ok(Items),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("executions")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
+
+	/// Register one `tasks.<event>` subscription.
+	fn Subscribe(&self, Event:&str) -> Disposable {
+		let Method = format!("tasks.{}", Event);
+
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"taskEvent",
+			Event,
+			"",
+			&Method,
+			"tasks.unregisterEvent",
+			"TasksNamespace",
+			"subscribed to task event",
+			"unsubscribed from task event",
+		)
+	}
+
+	/// Subscribe to task starts.
+	pub fn OnDidStartTask(&self) -> Disposable {
+		self.Subscribe("onDidStartTask")
+	}
+
+	/// Subscribe to task ends.
+	pub fn OnDidEndTask(&self) -> Disposable { self.Subscribe("onDidEndTask") }
+
+	/// Subscribe to task-process starts.
+	pub fn OnDidStartTaskProcess(&self) -> Disposable {
+		self.Subscribe("onDidStartTaskProcess")
+	}
+
+	/// Subscribe to task-process ends.
+	pub fn OnDidEndTaskProcess(&self) -> Disposable {
+		self.Subscribe("onDidEndTaskProcess")
 	}
 
 	/// Ask Mountain to execute `Task`; refuses when no transport is wired.
@@ -127,7 +235,6 @@ impl TasksNamespace {
 }
 
 impl Default for TasksNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -141,9 +248,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.RegisterTaskProvider("npm");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterTaskProvider("npm").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

@@ -11,6 +11,8 @@
 //!   returns a `Disposable` that removes it and forwards
 //!   `scm.disposeSourceControl` (`{extension_id, handle}`).
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
+//! - `InputBox(<ID>) -> Disposable`: creates a source-control input box and
+//!   forwards its lifecycle notifications.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -27,13 +29,11 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport, dev_log};
-
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
 
 /// SCM namespace - the `vscode.scm` surface.
 #[derive(Debug)]
 pub struct SCMNamespace {
-
 	/// Active source-control registrations.
 	store:Arc<ProviderStore>,
 
@@ -42,14 +42,12 @@ pub struct SCMNamespace {
 }
 
 impl Clone for SCMNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl SCMNamespace {
-
 	/// Create a new SCMNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -72,30 +70,36 @@ impl SCMNamespace {
 	pub fn RegisterSourceControl(&self, ID:&str, Label:&str) -> Disposable {
 		super::Registration::Register(
 			&self.store,
-
 			&self.transport,
-
 			"scm",
-
 			ID,
-
 			Label,
-
 			"scm.createSourceControl",
-
 			"scm.disposeSourceControl",
-
 			"ScmNamespace",
-
 			"registered source control",
-
 			"disposed source control",
+		)
+	}
+
+	/// Create a source-control input box.
+	pub fn InputBox(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"scmInputBox",
+			ID,
+			"",
+			"scm.inputBox",
+			"scm.disposeInputBox",
+			"SCMNamespace",
+			"created scm input box",
+			"disposed scm input box",
 		)
 	}
 }
 
 impl Default for SCMNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -109,9 +113,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.RegisterSourceControl("git", "Git");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterSourceControl("git", "Git").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

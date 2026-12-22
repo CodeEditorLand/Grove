@@ -11,6 +11,9 @@
 //!   that removes it and forwards `webview.disposeWebviewPanel`
 //!   (`{extension_id, handle}`).
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
+//! - `RegisterWebviewViewProvider(<ViewID>) -> Disposable` and
+//!   `RegisterWebviewPanelSerializer(<ViewType>) -> Disposable`: register and
+//!   forward their lifecycle notifications.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -27,13 +30,11 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
-
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Webview namespace - the `vscode.window.createWebviewPanel` surface.
 #[derive(Debug)]
 pub struct WebviewNamespace {
-
 	/// Active webview-panel registrations.
 	store:Arc<ProviderStore>,
 
@@ -42,14 +43,12 @@ pub struct WebviewNamespace {
 }
 
 impl Clone for WebviewNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl WebviewNamespace {
-
 	/// Create a new WebviewNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -74,11 +73,8 @@ impl WebviewNamespace {
 
 		dev_log!(
 			"extensions",
-
 			"[WebviewNamespace] created webview panel handle={} id={}",
-
 			Handle,
-
 			ID
 		);
 
@@ -113,9 +109,7 @@ impl WebviewNamespace {
 
 			dev_log!(
 				"extensions",
-
 				"[WebviewNamespace] disposed webview panel handle={}",
-
 				Handle
 			);
 
@@ -140,10 +134,41 @@ impl WebviewNamespace {
 			}
 		}))
 	}
+
+	/// Register a webview view provider for `ViewID`.
+	pub fn RegisterWebviewViewProvider(&self, ViewID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"webviewViewProvider",
+			ViewID,
+			"",
+			"webview.registerWebviewViewProvider",
+			"webview.unregisterWebviewViewProvider",
+			"WebviewNamespace",
+			"registered webview view provider",
+			"unregistered webview view provider",
+		)
+	}
+
+	/// Register a webview panel serializer for `ViewType`.
+	pub fn RegisterWebviewPanelSerializer(&self, ViewType:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"webviewPanelSerializer",
+			ViewType,
+			"",
+			"webview.registerWebviewPanelSerializer",
+			"webview.unregisterWebviewPanelSerializer",
+			"WebviewNamespace",
+			"registered webview panel serializer",
+			"unregistered webview panel serializer",
+		)
+	}
 }
 
 impl Default for WebviewNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -157,9 +182,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.CreateWebviewPanel("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.CreateWebviewPanel("water", "Water").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

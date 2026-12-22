@@ -6,7 +6,11 @@
 //!   `NewWithTransport(<Transport>) -> Self` wires one.
 //! - `RegisterCommand(<ID>, <Callback>) -> Result<Command, String>`: stores the
 //!   callback in the namespace's shared local registry under the id and returns
-//!   a `Command` handle.
+//!   a `Command` handle; forwards `commands.registerCommand` when a transport
+//!   is wired.
+//! - `RegisterTextEditorCommand(<ID>, <Callback>) -> Result<Command, String>`:
+//!   the same for editor commands, forwarding
+//!   `commands.registerTextEditorCommand`.
 //! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
 //!   sorted by id.
 //! - `ExecuteCommand<<T>>(<ID>, <Args>) -> Result<T, String>`: runs a locally
@@ -21,8 +25,9 @@
 //!
 //! ## Limits
 //!
-//! - `RegisterCommand` registers only in the local registry shared by clones of
-//!   this namespace; it does not forward the registration to Mountain.
+//! - Registrations live in the local registry shared by clones of this
+//!   namespace; Mountain receives a notification only when a transport is
+//!   wired.
 //! - When a command is registered both locally and in Mountain, the local
 //!   callback wins and Mountain is not called.
 
@@ -39,7 +44,6 @@ use crate::Transport::Strategy::Transport;
 /// Commands namespace
 #[derive(Clone)]
 pub struct CommandNamespace {
-
 	/// Optional transport to Mountain for command forwarding.
 	transport:Option<Arc<Transport>>,
 
@@ -48,13 +52,11 @@ pub struct CommandNamespace {
 }
 
 impl fmt::Debug for CommandNamespace {
-
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		f.debug_struct("CommandNamespace")
 			.field("transport", &self.transport)
 			.field(
 				"commands",
-
 				&self
 					.commands
 					.read()
@@ -66,7 +68,6 @@ impl fmt::Debug for CommandNamespace {
 }
 
 impl CommandNamespace {
-
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
 		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
@@ -89,6 +90,48 @@ impl CommandNamespace {
 
 		callback:CommandCallback,
 	) -> Result<Command, String> {
+		let Command = self.Insert(command_id.clone(), callback)?;
+
+		self.Notify(
+			"commands.registerCommand",
+			serde_json::json!({
+				"extension_id": "grove-extension",
+				"id": command_id,
+			}),
+		);
+
+		Ok(Command)
+	}
+
+	/// Register an editor command and forward it to Mountain when wired.
+	pub fn RegisterTextEditorCommand(
+		&self,
+
+		command_id:String,
+
+		callback:CommandCallback,
+	) -> Result<Command, String> {
+		let Command = self.Insert(command_id.clone(), callback)?;
+
+		self.Notify(
+			"commands.registerTextEditorCommand",
+			serde_json::json!({
+				"extension_id": "grove-extension",
+				"id": command_id,
+			}),
+		);
+
+		Ok(Command)
+	}
+
+	/// Insert a command into the local registry without notifying Mountain.
+	fn Insert(
+		&self,
+
+		command_id:String,
+
+		callback:CommandCallback,
+	) -> Result<Command, String> {
 		let mut Commands = self
 			.commands
 			.write()
@@ -97,6 +140,30 @@ impl CommandNamespace {
 		let _ = Commands.insert(command_id.clone(), Arc::from(callback));
 
 		Ok(Command { id:command_id })
+	}
+
+	/// Forward one fire-and-forget `commands.*` notification.
+	fn Notify(&self, method:&str, parameters:serde_json::Value) {
+		let Some(Transport) = &self.transport else {
+			return;
+		};
+
+		let Message = serde_json::json!({
+			"method": method,
+			"parameters": parameters,
+		});
+
+		let Ok(Bytes) = serde_json::to_vec(&Message) else {
+			return;
+		};
+
+		let TransportClone = Arc::clone(Transport);
+
+		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
+			Runtime.spawn(async move {
+				let _ = TransportClone.SendNoResponse(&Bytes).await;
+			});
+		}
 	}
 
 	/// Return the locally registered command ids, sorted.
@@ -127,12 +194,10 @@ impl CommandNamespace {
 			.read()
 			.ok()
 			.and_then(|Commands| Commands.get(&command_id).cloned())
-
 		{
 			return serde_json::from_value::<T>(Callback(args)?).map_err(|e| {
 				format!(
 					"Command '{}' result does not deserialize: {}",
-
 					command_id, e
 				)
 			});
@@ -141,7 +206,6 @@ impl CommandNamespace {
 		let transport = G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
-
 				command_id
 			));
 		}));
@@ -165,13 +229,11 @@ pub type CommandCallback = Box<
 	dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String>
 		+ Send
 		+ Sync,
-
 >;
 
 /// Command representation
 #[derive(Debug, Clone)]
 pub struct Command {
-
 	/// The unique identifier of the command
 	pub id:String,
 }
@@ -191,7 +253,6 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"math.add".to_string(),
-
 				Box::new(|args| {
 					let B = args
 						.get(1)
@@ -225,7 +286,6 @@ mod Test {
 			.clone()
 			.RegisterCommand(
 				"echo".to_string(),
-
 				Box::new(|args| Ok(json!(args))),
 			)
 			.unwrap();
@@ -246,7 +306,6 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"fail".to_string(),
-
 				Box::new(|_| Err("boom".to_string())),
 			)
 			.unwrap();

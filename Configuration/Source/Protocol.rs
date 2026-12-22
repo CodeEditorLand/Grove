@@ -49,7 +49,6 @@ pub mod SpineConnection {
 	use std::sync::Arc;
 
 	use anyhow::Result;
-
 	use tokio::sync::RwLock;
 
 	use crate::{Protocol::ProtocolConfig, dev_log};
@@ -256,7 +255,6 @@ pub mod SpineConnection {
 				})
 				.GetState()
 				.await,
-
 				ConnectionState::Disconnected
 			);
 		}
@@ -284,7 +282,6 @@ pub const DefaultMessageBufferSize:usize = 8192;
 /// Protocol configuration
 #[derive(Debug, Clone)]
 pub struct ProtocolConfig {
-
 	/// Protocol version
 	pub version:String,
 
@@ -308,7 +305,6 @@ pub struct ProtocolConfig {
 }
 
 impl ProtocolConfig {
-
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {
@@ -365,14 +361,12 @@ impl ProtocolConfig {
 }
 
 impl Default for ProtocolConfig {
-
 	fn default() -> Self { Self::new() }
 }
 
 /// Message types for Spine protocol
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MessageType {
-
 	/// Heartbeat message
 	Heartbeat = 0,
 
@@ -396,7 +390,6 @@ pub enum MessageType {
 }
 
 impl MessageType {
-
 	/// Convert to u32
 	pub fn AsU32(self) -> u32 { self as u32 }
 
@@ -425,7 +418,6 @@ impl MessageType {
 /// Protocol error types
 #[derive(Debug, thiserror::Error)]
 pub enum ProtocolError {
-
 	/// Connection error
 	#[error("Connection error: {0}")]
 	ConnectionError(String),
@@ -463,7 +455,6 @@ mod Test {
 
 		assert_eq!(
 			config.connection_timeout_ms,
-
 			DefaultConnectionTimeoutMilliseconds
 		);
 	}

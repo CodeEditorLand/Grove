@@ -9,8 +9,27 @@
 //!   `RegisterCompletionItemProvider(...) -> Result<Disposable, String>`:
 //!   insert a registration under a fresh handle and return a `Disposable` that
 //!   removes it.
+//! - The full provider family from the VS Code surface is present, including
+//!   `RegisterDocumentLinkProvider`, `RegisterColorProvider`,
+//!   `RegisterDocumentDropEditProvider`, `RegisterDocumentPasteEditProvider`,
+//!   `RegisterDocumentRangeSemanticTokensProvider`,
+//!   `RegisterEvaluatableExpressionProvider`, `RegisterInlineValuesProvider`,
+//!   `RegisterInlineCompletionItemProvider`,
+//!   `RegisterMultiDocumentHighlightProvider`, `RegisterNewSymbolNamesProvider`
+//!   and `RegisterStructuralDiffProvider`.
 //! - `SetLanguageConfiguration(<Language>) -> Disposable`: registers a
 //!   `languageConfiguration` provider filtered to `<Language>`.
+//! - `SetTextDocumentLanguage(<Uri>, <Language>) -> Result<(), String>`:
+//!   forwards `languages:setTextDocumentLanguage` and refuses when no transport
+//!   is wired.
+//! - `GetLanguages() -> Vec<String>` / `GetLanguagesAsync() -> Vec<String>`:
+//!   read the language cache / fetch `languages:getLanguages`.
+//! - `Match(<Selector>, <Uri>, <Language>) -> u32`: scores a selector against a
+//!   language id and URI (0 = no match, 10 = language, 5 = scheme, 1 =
+//!   pattern).
+//! - `CreateLanguageStatusItem(<ID>, <Selector>) -> Disposable` and
+//!   `OnDidChangeDiagnostics() -> Disposable`: register and forward lifecycle
+//!   notifications.
 //! - `CreateDiagnosticCollection(<Name>) -> DiagnosticCollection`: returns a
 //!   collection wired to the namespace's transport when present.
 //! - `ActiveRegistrationCount() -> usize`: returns the number of stored
@@ -32,7 +51,7 @@
 //!   `unregister_<provider>` notification when a transport is wired;
 //!   serialization failures for forwarded notifications are discarded.
 
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 use serde_json;
 
@@ -44,12 +63,12 @@ use crate::{
 	Transport::Strategy::Transport,
 	dev_log,
 };
-
 use super::{
 	DiagnosticCollection::DiagnosticCollection,
 	Disposable::Disposable,
 	DocumentSelector::Type as DocumentSelector,
 	ProviderStore::ProviderStore,
+	Registration,
 };
 
 /// Languages namespace - mirrors the full vscode.languages API surface.
@@ -63,26 +82,38 @@ use super::{
 /// 4. Returns a `Disposable` that removes the registration on dispose
 #[derive(Debug)]
 pub struct LanguageNamespace {
-
 	/// Active provider registration store.
 	store:Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding registrations.
 	transport:Option<Arc<Transport>>,
+
+	/// Cached language identifiers for the synchronous accessor.
+	languages:Arc<RwLock<Vec<String>>>,
 }
 
 impl Clone for LanguageNamespace {
-
 	fn clone(&self) -> Self {
-		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
+		Self {
+			languages:Arc::clone(&self.languages),
+
+			store:Arc::clone(&self.store),
+
+			transport:self.transport.clone(),
+		}
 	}
 }
 
 impl LanguageNamespace {
-
 	/// Create a new LanguageNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self {
+			languages:Arc::new(RwLock::new(Vec::new())),
+
+			store:Arc::new(ProviderStore::default()),
+
+			transport:None,
+		}
 	}
 
 	/// Create a new LanguageNamespace wired to a Mountain transport.
@@ -90,6 +121,8 @@ impl LanguageNamespace {
 	/// notifications.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
+			languages:Arc::new(RwLock::new(Vec::new())),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:Some(transport),
@@ -135,9 +168,7 @@ impl LanguageNamespace {
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
-
 			&SelectorStr,
-
 			&TriggerStr,
 		);
 
@@ -145,15 +176,10 @@ impl LanguageNamespace {
 
 		dev_log!(
 			"extensions",
-
 			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
-
 			ProviderTypeOwned,
-
 			Handle,
-
 			SelectorStr,
-
 			TriggerStr
 		);
 
@@ -195,11 +221,8 @@ impl LanguageNamespace {
 
 			dev_log!(
 				"extensions",
-
 				"[LanguageNamespace] disposed {} handle={}",
-
 				DisposableType,
-
 				Handle
 			);
 
@@ -241,11 +264,350 @@ impl LanguageNamespace {
 
 		Ok(self.register_with_trigger(
 			"completion",
-
 			&selector,
-
 			TriggerStr.as_deref(),
 		))
+	}
+
+	/// Register a document link provider.
+	pub fn RegisterDocumentLinkProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentLink", &selector)
+	}
+
+	/// Register a color provider.
+	pub fn RegisterColorProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("color", &selector)
+	}
+
+	/// Register a document drop edit provider.
+	pub fn RegisterDocumentDropEditProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentDropEdit", &selector)
+	}
+
+	/// Register a document paste edit provider.
+	pub fn RegisterDocumentPasteEditProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentPasteEdit", &selector)
+	}
+
+	/// Register a document range semantic tokens provider.
+	pub fn RegisterDocumentRangeSemanticTokensProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentRangeSemanticTokens", &selector)
+	}
+
+	/// Register an evaluatable expression provider.
+	pub fn RegisterEvaluatableExpressionProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("evaluatableExpression", &selector)
+	}
+
+	/// Register an inline values provider.
+	pub fn RegisterInlineValuesProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("inlineValues", &selector)
+	}
+
+	/// Register an inline completion item provider.
+	pub fn RegisterInlineCompletionItemProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("inlineCompletionItem", &selector)
+	}
+
+	/// Register a multi-document highlight provider.
+	pub fn RegisterMultiDocumentHighlightProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("multiDocumentHighlight", &selector)
+	}
+
+	/// Register a new-symbol-names provider.
+	pub fn RegisterNewSymbolNamesProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("newSymbolNames", &selector)
+	}
+
+	/// Register a structural diff provider.
+	pub fn RegisterStructuralDiffProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("structuralDiff", &selector)
+	}
+
+	/// Set the language of a text document.
+	pub fn SetTextDocumentLanguage(
+		&self,
+
+		uri:&str,
+
+		language:&str,
+	) -> Result<(), String> {
+		let Some(Transport) = &self.transport else {
+			return Err(
+				"languages:setTextDocumentLanguage requires a transport"
+					.to_string(),
+			);
+		};
+
+		let Notification = serde_json::json!({
+			"method": "languages:setTextDocumentLanguage",
+			"parameters": { "language": language, "uri": uri },
+		});
+
+		let Bytes = serde_json::to_vec(&Notification).map_err(|e| {
+			format!("languages:setTextDocumentLanguage serialise: {}", e)
+		})?;
+
+		let TransportClone = Arc::clone(Transport);
+
+		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
+			Runtime.spawn(async move {
+				let _ = TransportClone.SendNoResponse(&Bytes).await;
+			});
+		}
+
+		Ok(())
+	}
+
+	/// Prime the cached language identifiers.
+	pub fn PrimeLanguages(&self, languages:Vec<String>) {
+		if let Ok(mut Cache) = self.languages.write() {
+			*Cache = languages;
+		}
+	}
+
+	/// Read the cached language identifiers.
+	pub fn GetLanguages(&self) -> Vec<String> {
+		self.languages.read().map(|Cache| Cache.clone()).unwrap_or_default()
+	}
+
+	/// Fetch the language identifiers from Mountain and cache them.
+	pub async fn GetLanguagesAsync(&self) -> Vec<String> {
+		let Some(Transport) = &self.transport else {
+			return self.GetLanguages();
+		};
+
+		let msg = serde_json::json!({
+			"method": "languages:getLanguages",
+			"parameters": {},
+		});
+
+		let Ok(bytes) = serde_json::to_vec(&msg) else {
+			return self.GetLanguages();
+		};
+
+		match Transport.send(&bytes).await {
+			Ok(response) => {
+				match serde_json::from_slice::<Vec<String>>(&response) {
+					Ok(Languages) => {
+						self.PrimeLanguages(Languages.clone());
+
+						Languages
+					},
+
+					Err(e) => {
+						dev_log!(
+							"extensions",
+							"[GetLanguagesAsync] parse error: {}",
+							e
+						);
+
+						self.GetLanguages()
+					},
+				}
+			},
+
+			Err(e) => {
+				dev_log!("extensions", "[GetLanguagesAsync] error: {}", e);
+
+				self.GetLanguages()
+			},
+		}
+	}
+
+	/// Score `selector` against `uri` and `language`; 0 means no match.
+	pub fn Match(
+		&self,
+
+		selector:&DocumentSelector,
+
+		uri:&str,
+
+		language:&str,
+	) -> u32 {
+		let Scheme = uri.split(':').next().unwrap_or("");
+
+		let mut Best = 0u32;
+
+		for Filter in selector {
+			let LanguageMatch = match &Filter.language {
+				Some(Expected) => Expected == language,
+
+				None => true,
+			};
+
+			if !LanguageMatch {
+				continue;
+			}
+
+			let SchemeMatch = match &Filter.scheme {
+				Some(Expected) => Expected == Scheme,
+
+				None => true,
+			};
+
+			if !SchemeMatch {
+				continue;
+			}
+
+			let PatternMatch = match &Filter.pattern {
+				Some(Pattern) => Self::GlobMatch(Pattern, uri),
+
+				None => true,
+			};
+
+			if !PatternMatch {
+				continue;
+			}
+
+			let Score = if Filter.language.is_some() {
+				10
+			} else if Filter.scheme.is_some() {
+				5
+			} else if Filter.pattern.is_some() {
+				1
+			} else {
+				10
+			};
+
+			if Score > Best {
+				Best = Score;
+			}
+		}
+
+		Best
+	}
+
+	/// Match a `*`/`?` glob pattern against a path.
+	fn GlobMatch(pattern:&str, path:&str) -> bool {
+		let Pattern:Vec<char> = pattern.chars().collect();
+
+		let Path:Vec<char> = path.chars().collect();
+
+		let mut P = 0usize;
+
+		let mut T = 0usize;
+
+		let mut Star:Option<usize> = None;
+
+		let mut Match = 0usize;
+
+		while T < Path.len() {
+			if P < Pattern.len() && (Pattern[P] == '?' || Pattern[P] == Path[T])
+			{
+				P += 1;
+
+				T += 1;
+			} else if P < Pattern.len() && Pattern[P] == '*' {
+				Star = Some(P);
+
+				Match = T;
+
+				P += 1;
+			} else if let Some(StarIndex) = Star {
+				P = StarIndex + 1;
+
+				Match += 1;
+
+				T = Match;
+			} else {
+				return false;
+			}
+		}
+
+		while P < Pattern.len() && Pattern[P] == '*' {
+			P += 1;
+		}
+
+		P == Pattern.len()
+	}
+
+	/// Create a language status item.
+	pub fn CreateLanguageStatusItem(
+		&self,
+
+		id:&str,
+
+		selector:&DocumentSelector,
+	) -> Disposable {
+		let Languages = selector
+			.iter()
+			.filter_map(|Filter| Filter.language.as_deref())
+			.collect::<Vec<_>>()
+			.join(",");
+
+		Registration::Register(
+			&self.store,
+			&self.transport,
+			"languageStatusItem",
+			id,
+			&Languages,
+			"languages.createLanguageStatusItem",
+			"languages.disposeLanguageStatusItem",
+			"LanguageNamespace",
+			"created language status item",
+			"disposed language status item",
+		)
+	}
+
+	/// Subscribe to diagnostics changes.
+	pub fn OnDidChangeDiagnostics(&self) -> Disposable {
+		Registration::Register(
+			&self.store,
+			&self.transport,
+			"languageEvent",
+			"onDidChangeDiagnostics",
+			"",
+			"languages.onDidChangeDiagnostics",
+			"languages.unregisterEvent",
+			"LanguageNamespace",
+			"subscribed to diagnostics changes",
+			"unsubscribed from diagnostics changes",
+		)
 	}
 
 	/// Register hover provider
@@ -472,7 +834,6 @@ impl LanguageNamespace {
 	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
 		self.register(
 			"languageConfiguration",
-
 			&vec![DocumentFilter {
 				language:Some(language),
 				scheme:None,

@@ -14,13 +14,11 @@ use serde::{Deserialize, Serialize};
 /// Text document identifier
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct TextDocumentIdentifier {
-
 	/// The text document's uri
 	pub uri:String,
 }
 
 impl TextDocumentIdentifier {
-
 	/// Create a new text document identifier
 	pub fn new(uri:String) -> Self { Self { uri } }
 }

@@ -10,6 +10,14 @@
 //!   handle, name, shell}`) when a transport is wired, and returns a
 //!   `Disposable` that removes it and forwards `terminal.disposeTerminal`
 //!   (`{extension_id, handle}`).
+//! - `RegisterTerminalProfileProvider(<ID>) -> Disposable` and
+//!   `RegisterTerminalLinkProvider(<ID>) -> Disposable`: register and forward
+//!   their lifecycle notifications.
+//! - `ActiveTerminal()` and `Terminals()`: round-trip `terminal:activeTerminal`
+//!   / `terminal:terminals`; refuse without a transport.
+//! - `OnDidOpenTerminal`, `OnDidCloseTerminal`, `OnDidChangeActiveTerminal`,
+//!   `OnDidChangeTerminalState` and `OnDidChangeTerminalShellIntegration`:
+//!   register event subscriptions and forward their lifecycle notifications.
 //! - `ActiveRegistrationCount() -> usize`: number of stored registrations.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
@@ -27,13 +35,11 @@ use std::sync::Arc;
 use serde_json;
 
 use super::{Disposable::Disposable, ProviderStore::ProviderStore};
-
 use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Terminal namespace - the `vscode.window.createTerminal` surface.
 #[derive(Debug)]
 pub struct TerminalNamespace {
-
 	/// Active terminal registrations.
 	store:Arc<ProviderStore>,
 
@@ -42,14 +48,12 @@ pub struct TerminalNamespace {
 }
 
 impl Clone for TerminalNamespace {
-
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
 }
 
 impl TerminalNamespace {
-
 	/// Create a new TerminalNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -74,11 +78,8 @@ impl TerminalNamespace {
 
 		dev_log!(
 			"extensions",
-
 			"[TerminalNamespace] created terminal handle={} name={}",
-
 			Handle,
-
 			Name
 		);
 
@@ -113,9 +114,7 @@ impl TerminalNamespace {
 
 			dev_log!(
 				"extensions",
-
 				"[TerminalNamespace] disposed terminal handle={}",
-
 				Handle
 			);
 
@@ -140,10 +139,144 @@ impl TerminalNamespace {
 			}
 		}))
 	}
+
+	/// Register a terminal profile provider for `ID`.
+	pub fn RegisterTerminalProfileProvider(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"terminalProfileProvider",
+			ID,
+			"",
+			"terminal.registerTerminalProfileProvider",
+			"terminal.unregisterTerminalProfileProvider",
+			"TerminalNamespace",
+			"registered terminal profile provider",
+			"unregistered terminal profile provider",
+		)
+	}
+
+	/// Register a terminal link provider.
+	pub fn RegisterTerminalLinkProvider(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"terminalLinkProvider",
+			ID,
+			"",
+			"terminal.registerTerminalLinkProvider",
+			"terminal.unregisterTerminalLinkProvider",
+			"TerminalNamespace",
+			"registered terminal link provider",
+			"unregistered terminal link provider",
+		)
+	}
+
+	/// Send one `terminal:*` request and parse its JSON reply.
+	async fn Request(
+		&self,
+
+		Method:&str,
+
+		Parameters:serde_json::Value,
+	) -> Result<serde_json::Value, String> {
+		let Some(Transport) = &self.transport else {
+			return Err(format!("{} requires a transport", Method));
+		};
+
+		let Message = serde_json::json!({
+			"method": Method,
+			"parameters": Parameters,
+		});
+
+		let Bytes = serde_json::to_vec(&Message)
+			.map_err(|e| format!("{} serialise: {}", Method, e))?;
+
+		let Response = Transport
+			.send(&Bytes)
+			.await
+			.map_err(|e| format!("{} send: {}", Method, e))?;
+
+		serde_json::from_slice(&Response)
+			.map_err(|e| format!("{} parse: {}", Method, e))
+	}
+
+	/// Get the active terminal.
+	pub async fn ActiveTerminal(
+		&self,
+	) -> Result<Option<serde_json::Value>, String> {
+		match self
+			.Request("terminal:activeTerminal", serde_json::json!({}))
+			.await?
+		{
+			serde_json::Value::Null => Ok(None),
+
+			Value => Ok(Some(Value)),
+		}
+	}
+
+	/// Get all terminals.
+	pub async fn Terminals(&self) -> Result<Vec<serde_json::Value>, String> {
+		match self.Request("terminal:terminals", serde_json::json!({})).await? {
+			serde_json::Value::Array(Items) => Ok(Items),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("terminals")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
+
+	/// Register one `terminal.<event>` subscription.
+	fn Subscribe(&self, Event:&str) -> Disposable {
+		let Method = format!("terminal.{}", Event);
+
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"terminalEvent",
+			Event,
+			"",
+			&Method,
+			"terminal.unregisterEvent",
+			"TerminalNamespace",
+			"subscribed to terminal event",
+			"unsubscribed from terminal event",
+		)
+	}
+
+	/// Subscribe to terminal opens.
+	pub fn OnDidOpenTerminal(&self) -> Disposable {
+		self.Subscribe("onDidOpenTerminal")
+	}
+
+	/// Subscribe to terminal closes.
+	pub fn OnDidCloseTerminal(&self) -> Disposable {
+		self.Subscribe("onDidCloseTerminal")
+	}
+
+	/// Subscribe to active-terminal changes.
+	pub fn OnDidChangeActiveTerminal(&self) -> Disposable {
+		self.Subscribe("onDidChangeActiveTerminal")
+	}
+
+	/// Subscribe to terminal state changes.
+	pub fn OnDidChangeTerminalState(&self) -> Disposable {
+		self.Subscribe("onDidChangeTerminalState")
+	}
+
+	/// Subscribe to terminal shell-integration changes.
+	pub fn OnDidChangeTerminalShellIntegration(&self) -> Disposable {
+		self.Subscribe("onDidChangeTerminalShellIntegration")
+	}
 }
 
 impl Default for TerminalNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -157,9 +290,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Handle = Namespace.CreateTerminal("water", "/bin/zsh");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.CreateTerminal("water", "/bin/zsh").dispose();
+		Handle.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

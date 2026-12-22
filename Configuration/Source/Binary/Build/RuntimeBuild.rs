@@ -37,7 +37,6 @@ use crate::{
 pub struct RuntimeBuild;
 
 impl RuntimeBuild {
-
 	/// Build a Grove extension host with the specified configuration.
 	pub async fn BuildHost(
 		transport:Transport,
@@ -52,9 +51,7 @@ impl RuntimeBuild {
 		// asked for (memory_limit_mb, max_execution_time_ms, enable_wasi).
 		let host = ExtensionHostImpl::WithRuntime(
 			transport,
-
 			wasm_runtime,
-
 			host_config,
 		)
 		.await
@@ -79,18 +76,14 @@ impl RuntimeBuild {
 
 		Self::BuildHost(
 			transport,
-
 			Arc::new(
 				WASMRuntime::new(WASMConfig::new(
 					memory_limit_mb,
-
 					max_execution_time_ms,
-
 					wasi,
 				))
 				.await?,
 			),
-
 			HostConfig::default(),
 		)
 		.await
@@ -108,11 +101,9 @@ impl RuntimeBuild {
 
 		Self::BuildHost(
 			transport,
-
 			Arc::new(
 				WASMRuntime::new(WASMConfig::new(64, 10000, false)).await?,
 			),
-
 			host_config,
 		)
 		.await
@@ -133,7 +124,6 @@ impl RuntimeBuild {
 }
 
 impl Default for RuntimeBuild {
-
 	fn default() -> Self { Self }
 }
 

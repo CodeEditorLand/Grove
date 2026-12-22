@@ -23,13 +23,11 @@ use crate::Transport::Strategy::Transport;
 /// Localization namespace - the `vscode.l10n` surface.
 #[derive(Debug, Clone)]
 pub struct L10nNamespace {
-
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
 }
 
 impl L10nNamespace {
-
 	/// Create a new L10nNamespace instance (local only).
 	pub fn new() -> Self { Self { transport:None } }
 
@@ -70,7 +68,6 @@ impl L10nNamespace {
 }
 
 impl Default for L10nNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -85,14 +82,8 @@ mod Test {
 		assert_eq!(
 			Namespace.T(
 				"Open {0} in {1}",
-
-				&[
-					serde_json::json!("main.rs"),
-
-					serde_json::json!("editor")
-				]
+				&[serde_json::json!("main.rs"), serde_json::json!("editor")]
 			),
-
 			"Open main.rs in editor"
 		);
 

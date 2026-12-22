@@ -37,7 +37,6 @@
 pub struct Environment;
 
 impl Environment {
-
 	/// Create a new Environment instance
 	pub fn new() -> Self { Self }
 
@@ -65,7 +64,8 @@ impl Environment {
 
 	/// Get the application host kind (`desktop`, `web` or `cli`).
 	pub fn AppHost(&self) -> String {
-		std::env::var("VSCODE_APP_HOST").unwrap_or_else(|_| "desktop".to_string())
+		std::env::var("VSCODE_APP_HOST")
+			.unwrap_or_else(|_| "desktop".to_string())
 	}
 
 	/// Get the display language identifier.
@@ -122,7 +122,8 @@ impl Environment {
 
 	/// Get the UI kind (`desktop` or `web`).
 	pub fn UiKind(&self) -> String {
-		std::env::var("VSCODE_UI_KIND").unwrap_or_else(|_| "desktop".to_string())
+		std::env::var("VSCODE_UI_KIND")
+			.unwrap_or_else(|_| "desktop".to_string())
 	}
 
 	/// Get the URI scheme used for this host.
@@ -166,7 +167,6 @@ impl Environment {
 }
 
 impl Default for Environment {
-
 	fn default() -> Self { Self::new() }
 }
 
