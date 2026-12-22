@@ -119,6 +119,11 @@ impl Environment {
 		}
 	}
 
+	/// Alias for [`Self::ClipboardReadText`].
+	pub async fn ReadClipboardText(&self) -> Result<Option<String>, String> {
+		self.ClipboardReadText().await
+	}
+
 	/// Write text to the system clipboard.
 	pub async fn ClipboardWriteText(&self, text:String) -> Result<(), String> {
 		if self.transport.is_none() {
@@ -136,6 +141,11 @@ impl Environment {
 		.await?;
 
 		Ok(())
+	}
+
+	/// Alias for [`Self::ClipboardWriteText`].
+	pub async fn WriteClipboardText(&self, text:String) -> Result<(), String> {
+		self.ClipboardWriteText(text).await
 	}
 
 	/// Open a URI with the host's default application.

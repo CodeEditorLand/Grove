@@ -58,6 +58,8 @@
 //!   registrations whose first argument is an object/selector (for example
 //!   `languages.registerCompletionItemProvider`) are not tracked for callback
 //!   routing.
+//! - Subscription and registration records are not removed when the returned
+//!   `Disposable` is disposed; the bridge observes calls, not disposal.
 
 use std::sync::Arc;
 

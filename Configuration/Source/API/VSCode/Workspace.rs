@@ -933,6 +933,10 @@ fn ParseEncodedBytes(Value:&serde_json::Value) -> Option<Vec<u8>> {
 		serde_json::Value::Object(Object) => {
 			if let Some(serde_json::Value::String(Text)) = Object.get("base64") {
 				base64::engine::general_purpose::STANDARD.decode(Text).ok()
+			} else if let Some(serde_json::Value::String(Text)) =
+				Object.get("contentBase64")
+			{
+				base64::engine::general_purpose::STANDARD.decode(Text).ok()
 			} else if let Some(Inner) = Object.get("bytes") {
 				ParseEncodedBytes(Inner)
 			} else if let Some(serde_json::Value::Array(Items)) =

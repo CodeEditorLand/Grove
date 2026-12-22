@@ -19,6 +19,11 @@
 //! - `TriggerActivation(<Event>, <Context>) -> Result<Vec<ActivationResult>>`:
 //!   matches inactive handlers with `ShouldActivate` and activates each,
 //!   turning an activation error into a failed `ActivationResult` entry.
+//! - `Events() -> &Arc<GuestEventDispatcher>` exposes the live-guest
+//!   dispatcher; `DispatchEvent(<ExtensionID>, <Event>, <Payload>)` targets one
+//!   guest and `DispatchEventToActive(<Event>, <Payload>)` targets every active
+//!   handler's guest; `CallProvider(<ExtensionID>, <Provider>, <Id>,
+//!   <Callback>, <Args>)` runs a provider request/response callback.
 //! - `MUST` hold one semaphore permit for the whole guest lifecycle and record
 //!   a failed activation before returning its error.
 //! - Refuses a guest trap or missing export as a typed `ActivationError` boxed

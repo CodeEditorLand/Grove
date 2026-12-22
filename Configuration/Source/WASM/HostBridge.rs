@@ -27,6 +27,8 @@
 //!   needs a `GuestMemory::GuestMemoryContext` (a `Caller` or a
 //!   `StoreInstance`). `UnmarshalStringFromGuest(val, context)` reads a
 //!   length-prefixed guest string back out.
+//! - `ReturnType::String` is the host-function string-return ABI: the exported
+//!   wrapper returns an `i32` pointer to a length-prefixed guest string.
 //!
 //! ## Limits
 //!
@@ -128,10 +130,11 @@ pub enum ParamType {
 	/// 64-bit floating point parameter
 	F64,
 
-	/// Pointer to memory
+	/// Pointer to memory. A `Ptr` immediately followed by a `Length` parameter
+	/// forms one UTF-8 string argument for the exported host-function wrapper.
 	Ptr,
 
-	/// Length parameter following a pointer
+	/// Length parameter following a pointer.
 	Length,
 }
 

@@ -400,12 +400,6 @@ impl WASMTransportImpl {
 					anyhow::anyhow!("Module not instantiated: {}", module_id)
 				})?;
 
-			let WASMArgs = {
-				let mut Context = StoreInstance::new(&mut *store, &*instance);
-
-				MarshalArgsWithGuest(args.clone(), &mut Context)?
-			};
-
 			let Function = instance
 				.get_func(&mut *store, function_name)
 				.ok_or_else(|| {
@@ -415,6 +409,12 @@ impl WASMTransportImpl {
 						function_name
 					)
 				})?;
+
+			let WASMArgs = {
+				let mut Context = StoreInstance::new(&mut *store, &*instance);
+
+				MarshalArgsWithGuest(args.clone(), &mut Context)?
+			};
 
 			let mut Results = vec![
 				wasmtime::Val::I32(0);

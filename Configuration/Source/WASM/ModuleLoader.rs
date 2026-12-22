@@ -47,7 +47,8 @@
 //! - `optimized` and the disk cache are engine settings. Options equal to
 //!   `ModuleLoadOptions::default()` reuse the loader's runtime (so a caller
 //!   that creates its store from `loader.runtime()` keeps the same engine);
-//!   other options select or build a runtime whose engine matches them.
+//!   other options select or build a runtime whose engine matches them and
+//!   retain that runtime in the loader for reuse.
 //! - `ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`. `ComputeHash` uses
@@ -164,22 +165,22 @@ pub enum ImportKind {
 /// Module loading options
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModuleLoadOptions {
-	/// Enable lazy compilation
+	/// Enable lazy compilation (advisory: wasmtime 52 compiles eagerly)
 	pub lazy_compilation:bool,
 
-	/// Enable module caching
+	/// Enable the loader-local compiled-module cache
 	pub enable_cache:bool,
 
-	/// Cache directory path
+	/// Cache directory path for wasmtime's compilation cache
 	pub cache_dir:Option<PathBuf>,
 
-	/// Custom linker configuration
+	/// Require a caller-supplied linker at instantiation
 	pub custom_linker:bool,
 
 	/// Validate module before loading
 	pub validate:bool,
 
-	/// Optimized compilation
+	/// Optimized compilation (selects the runtime's Cranelift opt level)
 	pub optimized:bool,
 }
 
@@ -840,8 +841,6 @@ impl ModuleLoaderImpl {
 		let mut effective = base.clone();
 
 		effective.optimized = options.optimized;
-
-		effective.lazy_compilation = options.lazy_compilation;
 
 		effective.enable_cache = match options.enable_cache {
 			true => base.enable_cache || options.cache_dir.is_some(),

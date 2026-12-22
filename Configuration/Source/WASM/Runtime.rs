@@ -630,7 +630,8 @@ impl WASMRuntime {
 	///
 	/// # Errors
 	///
-	/// Returns an error when the fuel limit cannot be set.
+	/// Returns an error when a configured WASI preopened directory cannot be
+	/// opened or the fuel limit cannot be set.
 	pub fn CreateStore(&self) -> Result<Store<StoreData>> {
 		// The configured limits are the enforced ones. `StoreLimits` is where
 		// the sandbox becomes real: `instances`, `tables` and `memories` are
@@ -657,7 +658,7 @@ impl WASMRuntime {
 		}
 
 		if !capabilities.env.is_empty() {
-			wasi_builder.envs(&capabilities.env);
+			wasi_builder.envs(capabilities.env.as_slice());
 		}
 
 		if capabilities.inherit_args {
@@ -665,7 +666,7 @@ impl WASMRuntime {
 		}
 
 		if !capabilities.args.is_empty() {
-			wasi_builder.args(&capabilities.args);
+			wasi_builder.args(capabilities.args.as_slice());
 		}
 
 		if capabilities.allow_network {
