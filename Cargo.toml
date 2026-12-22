@@ -42,7 +42,7 @@ telemetry = [
 	"metrics-exporter-prometheus",
 ]
 wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
-websocket = ["Mist"]
+websocket = ["Mist/WebSocket"]
 
 [dependencies]
 # --- Workspace crates ---
