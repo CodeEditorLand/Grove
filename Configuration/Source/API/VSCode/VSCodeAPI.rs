@@ -5,18 +5,18 @@
 //! - `new() -> Self` / `Default`: builds `commands`, `window`, `workspace`,
 //!   `languages`, `tasks`, `debug`, `scm`, `comments`, `notebooks`, `webview`,
 //!   `lm`, `authentication`, `tests`, `terminal`, `chat`, `extensions` and
-//!   `env` with no transport.
+//!   `env` plus `l10n` with no transport.
 //! - `NewWithTransport(<Transport>) -> Self`: builds the facade sharing one
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
 //!   `debug`, `scm`, `comments`, `notebooks`, `webview`, `lm`,
-//!   `authentication`, `tests`, `terminal` and `chat`; `env` and `extensions`
-//!   hold no transport.
+//!   `authentication`, `tests`, `terminal`, `chat`, `extensions` and `l10n`;
+//!   `env` holds no transport.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!
 //! ## Limits
 //!
-//! - Does not pass a transport to `Environment` or `ExtensionNamespace`.
+//! - Does not pass a transport to `Environment`.
 //! - Does not install or validate extensions or commands.
 
 use std::sync::Arc;
@@ -59,6 +59,7 @@ use super::{
 	ExtensionNamespace::ExtensionNamespace,
 	LanguageNamespace::LanguageNamespace,
 	LmNamespace::LmNamespace,
+	L10nNamespace::L10nNamespace,
 	NotebooksNamespace::NotebooksNamespace,
 	SCMNamespace::SCMNamespace,
 	TasksNamespace::TasksNamespace,
@@ -123,6 +124,9 @@ pub struct VSCodeAPI {
 
 	/// Chat namespace
 	pub chat:Arc<ChatNamespace>,
+
+	/// Localization namespace
+	pub l10n:Arc<L10nNamespace>,
 }
 
 impl VSCodeAPI {
@@ -161,6 +165,8 @@ impl VSCodeAPI {
 
 			chat:Arc::new(ChatNamespace::new()),
 
+			l10n:Arc::new(L10nNamespace::new()),
+
 			window:Arc::new(Window::new()),
 
 			workspace:Arc::new(Workspace::new()),
@@ -178,7 +184,9 @@ impl VSCodeAPI {
 
 			env:Arc::new(Environment::new()),
 
-			extensions:Arc::new(ExtensionNamespace::new()),
+			extensions:Arc::new(ExtensionNamespace::NewWithTransport(
+				Arc::clone(&transport),
+			)),
 
 			languages:Arc::new(LanguageNamespace::NewWithTransport(
 				Arc::clone(&transport),
@@ -223,6 +231,10 @@ impl VSCodeAPI {
 			))),
 
 			chat:Arc::new(ChatNamespace::NewWithTransport(Arc::clone(
+				&transport,
+			))),
+
+			l10n:Arc::new(L10nNamespace::NewWithTransport(Arc::clone(
 				&transport,
 			))),
 

@@ -9,8 +9,8 @@
 //!   `ProviderStore`, `SCMNamespace`, `CommentsNamespace`,
 //!   `NotebooksNamespace`, `Registration`, `WebviewNamespace`, `LmNamespace`,
 //!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
-//!   `ChatNamespace`, `TasksNamespace`, `VSCodeAPI`, `Window`, `Workspace` and
-//!   `WorkspaceConfiguration`.
+//!   `ChatNamespace`, `TasksNamespace`, `L10nNamespace`, `VSCodeAPI`, `Window`,
+//!   `Workspace` and `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!
@@ -78,6 +78,9 @@ pub mod ChatNamespace;
 
 /// The `vscode.tasks` surface.
 pub mod TasksNamespace;
+
+/// The `vscode.l10n` surface.
+pub mod L10nNamespace;
 
 pub mod VSCodeAPI;
 
