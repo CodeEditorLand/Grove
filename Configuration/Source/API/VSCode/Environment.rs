@@ -129,7 +129,9 @@ impl Environment {
 
 		self.Request(
 			"nativeHost:writeClipboardText",
-			serde_json::json!({ "text": text }),
+			// Mountain's `ClipboardText::Write` reads argument 0 as a string,
+			// so the text itself is the parameter value.
+			serde_json::json!(text),
 		)
 		.await?;
 
@@ -161,7 +163,9 @@ impl Environment {
 		match self
 			.Request(
 				"env:asExternalUri",
-				serde_json::json!({ "uri": uri.clone() }),
+				// Mountain's `env:asExternalUri` handler reads argument 0 as
+				// a URI string.
+				serde_json::json!(uri.clone()),
 			)
 			.await?
 		{

@@ -641,7 +641,7 @@ impl FunctionExportImpl {
 				ParamType::Ptr
 					if matches!(
 						signature.param_types.get(ParamIndex + 1),
-						Some(ParamType::Length)
+						Some(&ParamType::Length)
 					) =>
 				{
 					let Pointer = match args.get(Index) {

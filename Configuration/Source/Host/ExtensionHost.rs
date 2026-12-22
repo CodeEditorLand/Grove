@@ -20,7 +20,8 @@
 //!   runtime-shutdown errors.
 //! - `CallAPI(<APICallRequest>) -> Result<APICallResponse>`: dispatches one VS
 //!   Code API call through the host's `APIBridgeImpl`; `APIBridge()` exposes
-//!   the bridge.
+//!   the bridge. The bridge shares the host transport, so built-ins such as
+//!   `workspace.fs.*` and `env.clipboard.*` round-trip to Mountain.
 //! - `DispatchEvent(<Event>, <Payload>) -> Vec<EventDispatchResult>`: delivers
 //!   a host event to every active WASM guest's `on_event` export through the
 //!   activation engine's live-guest dispatcher.
@@ -73,7 +74,7 @@ pub struct ExtensionHostImpl {
 	config:HostConfig,
 
 	/// Transport for communication
-	transport:Transport,
+	transport:Arc<Transport>,
 
 	/// Extension manager
 	extension_manager:Arc<ExtensionManagerImpl>,
@@ -205,6 +206,8 @@ impl ExtensionHostImpl {
 			wasm_runtime.config()
 		);
 
+		let transport = Arc::new(transport);
+
 		// Connect transport
 		transport.connect().await.context("Failed to connect transport")?;
 
@@ -224,7 +227,8 @@ impl ExtensionHostImpl {
 		// Wire the activation engine's live-guest dispatcher into the API
 		// bridge so event subscriptions and provider callbacks can reach WASM
 		// extensions.
-		let api_bridge = Arc::new(APIBridgeImpl::new());
+		let api_bridge =
+			Arc::new(APIBridgeImpl::NewWithTransport(Arc::clone(&transport)));
 
 		api_bridge
 			.SetEventDispatcher(Some(Arc::clone(activation_engine.Events())));
@@ -514,7 +518,7 @@ impl ExtensionHostImpl {
 	pub async fn state(&self) -> HostState { self.state.read().await.clone() }
 
 	/// Get the transport
-	pub fn transport(&self) -> &Transport { &self.transport }
+	pub fn transport(&self) -> &Transport { self.transport.as_ref() }
 
 	/// Get the extension manager
 	pub fn ExtensionManager(&self) -> &Arc<ExtensionManagerImpl> {

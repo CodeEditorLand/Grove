@@ -38,8 +38,9 @@
 //!   is always `"OK"`.
 //! - Drops a notification silently when no transport is wired, and discards
 //!   serialization failures.
-//! - Event registrations forward the subscription to Mountain but do not
-//!   deliver events back into the extension.
+//! - Event registrations forward the subscription to Mountain; live delivery
+//!   into a WASM guest is owned by `Host::ExtensionHost` /
+//!   `WASM::EventDispatcher`, not by this namespace.
 //! - `CreateTreeView` and `RegisterCustomEditorProvider` forward the view id
 //!   only; the tree-view options and custom-editor options object are not
 //!   serialized.

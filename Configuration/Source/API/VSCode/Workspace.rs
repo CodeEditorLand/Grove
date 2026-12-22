@@ -45,8 +45,9 @@
 //! - `WorkspaceFolders` reads only the cache; call `WorkspaceFoldersAsync` or
 //!   `Prime` first for live data.
 //! - Logs transport errors without surfacing them.
-//! - Event subscriptions forward registration only; events are not delivered
-//!   back into the extension.
+//! - Event subscriptions forward registration only; live delivery into a WASM
+//!   guest is owned by `Host::ExtensionHost` / `WASM::EventDispatcher`, not by
+//!   this namespace.
 
 use std::sync::{Arc, RwLock};
 

@@ -497,6 +497,14 @@ fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
 					.map_err(|e| {
 						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
 					})
+			} else if let Some(serde_json::Value::String(Text)) =
+				Object.get("contentBase64")
+			{
+				base64::engine::general_purpose::STANDARD
+					.decode(Text)
+					.map_err(|e| {
+						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
+					})
 			} else if let Some(Inner) = Object.get("bytes") {
 				ParseBytes(Inner, Method)
 			} else if let Some(Inner) = Object.get("content") {

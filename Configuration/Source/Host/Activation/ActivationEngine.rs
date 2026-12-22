@@ -106,10 +106,7 @@ impl ActivationEngine {
 
 		config:HostConfig,
 	) -> Self {
-		use crate::WASM::{
-			ModuleLoader::ModuleLoaderImpl,
-			Runtime::WASMConfig,
-		};
+		use crate::WASM::ModuleLoader::ModuleLoaderImpl;
 
 		let runtime = extension_manager.WASMRuntime();
 
@@ -579,9 +576,11 @@ impl ActivationEngine {
 				// Everything that touches the guest runs on this blocking
 				// thread, never on a reactor worker: the store, the
 				// instantiation (which runs the module's start function) and
-				// the `activate` call. Only the compiled `Module` crosses the
-				// boundary; the store, the linker and the instance are created
-				// inside it.
+				// the `activate` call. Only the compiled module (with its
+				// runtime and load options) crosses the boundary; the store,
+				// the linker and the instance are created inside it, and the
+				// live guest is handed to the event dispatcher before the
+				// closure returns.
 				//
 				// The permit lives inside the closure, so it is released
 				// when the guest returns, traps, or the blocking task

@@ -49,16 +49,16 @@ use anyhow::Result;
 use bytes::Bytes;
 use serde::{Serialize, de::DeserializeOwned};
 use tokio::sync::{mpsc, oneshot};
-	use wasmtime::{Caller, Extern, Func, Linker, Store};
+use wasmtime::{Caller, Extern, Func, Linker, Store};
 
-	use crate::{
-		WASM::GuestMemory::{
-			DefaultAllocatorExport,
-			DefaultMemoryExport,
-			GuestMemoryContext,
-		},
-		dev_log,
-	};
+use crate::{
+	WASM::GuestMemory::{
+		DefaultAllocatorExport,
+		DefaultMemoryExport,
+		GuestMemoryContext,
+	},
+	dev_log,
+};
 
 /// Host bridge error types
 #[derive(Debug, thiserror::Error)]
