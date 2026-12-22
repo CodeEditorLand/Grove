@@ -6,6 +6,15 @@
 //!   host-memory and fuel flags; `Default` uses `DefaultMemoryLimitMB`,
 //!   `DefaultMaxExecutionTimeMilliseconds`, WASI on, fuel on, threads and host
 //!   memory off, debug from `cfg!(debug_assertions)`.
+//! - `WasiCapabilities`: the deny-by-default WASI preview1 grants; preopened
+//!   directories, environment variables, arguments, stdio inheritance, host
+//!   env/args inheritance and network access are all off/empty by default.
+//!   `GrantWasiDir`, `GrantWasiEnv`, `GrantWasiArg`, `InheritWasiEnv`,
+//!   `InheritWasiArgs`, `InheritWasiStdio` and `AllowWasiNetwork` add grants.
+//! - `WASMConfig::lazy_compilation` is advisory (wasmtime 52 has no lazy
+//!   compilation); `optimized` selects `OptLevel::Speed` or `OptLevel::None`;
+//!   `enable_cache`/`cache_dir` install wasmtime's engine-wide compilation
+//!   cache.
 //! - `WASMRuntime::new(config) -> Result<Self>`: derives limits (initial 75% of
 //!   `memory_limit_mb`, other fields from `MemoryLimits::default`) and
 //!   delegates to `NewWithLimits`; `NewWithLimits(config, limits) ->
@@ -19,6 +28,9 @@
 //!   `limits`, sets the epoch deadline (`max_execution_time_ms == 0` means
 //!   `u64::MAX` ticks, otherwise ceiling-divided ticks) and sets fuel when
 //!   enabled (`0` ms means `u64::MAX`, otherwise `ms * 1000` saturating).
+//!   Builds the WASI preview1 context from `config.wasi_capabilities`; a
+//!   preopened directory that cannot be opened refuses the store
+//!   (mechanism: `Result`).
 //! - `CreateLinker(async_support) -> Result<Linker<StoreData>>`: adds WASI
 //!   preview1 sync imports when `enable_wasi`, enables shadowing when
 //!   `async_support` is true.
@@ -42,6 +54,7 @@
 //! - `EpochTickMilliseconds` bounds epoch granularity to 100 ms.
 
 use std::{
+	path::PathBuf,
 	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
@@ -53,16 +66,20 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use wasmtime::{
+	Cache,
+	CacheConfig,
 	Engine,
 	Instance,
 	Linker,
 	Module,
+	OptLevel,
 	Store,
 	StoreLimits,
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
 use wasmtime_wasi::{
+	FsPerms,
 	WasiCtxBuilder,
 	p1::{self, WasiP1Ctx},
 };
@@ -82,8 +99,50 @@ use crate::{
 	dev_log,
 };
 
+/// One host directory granted to WASI guests.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WasiPreopenDir {
+	/// Host directory that is preopened.
+	pub host_path:PathBuf,
+
+	/// Guest-visible path the host directory is mounted at.
+	pub guest_path:String,
+
+	/// Whether the guest may write under the preopened directory.
+	pub read_write:bool,
+}
+
+/// WASI preview1 capability grants for one runtime.
+///
+/// Every field is denied or empty by default: a guest gets no directories, no
+/// environment, no arguments, no inherited stdio and no network unless the
+/// host grants it here.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WasiCapabilities {
+	/// Host directories mounted into the guest filesystem.
+	pub preopened_dirs:Vec<WasiPreopenDir>,
+
+	/// Environment variables granted to the guest.
+	pub env:Vec<(String, String)>,
+
+	/// Arguments granted to the guest.
+	pub args:Vec<String>,
+
+	/// Inherit the host process environment.
+	pub inherit_env:bool,
+
+	/// Inherit the host process arguments.
+	pub inherit_args:bool,
+
+	/// Inherit host stdin/stdout/stderr.
+	pub inherit_stdio:bool,
+
+	/// Allow WASI sockets (TCP, UDP and IP name lookup).
+	pub allow_network:bool,
+}
+
 /// Configuration for the WASM runtime
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WASMConfig {
 	/// Memory limit in MB for WASM modules
 	pub memory_limit_mb:u64,
@@ -105,6 +164,22 @@ pub struct WASMConfig {
 
 	/// Enable fuel metering for execution limits
 	pub enable_fuel_metering:bool,
+
+	/// WASI preview1 capability grants; denied by default.
+	pub wasi_capabilities:WasiCapabilities,
+
+	/// Request lazy compilation (advisory: wasmtime 52 compiles eagerly).
+	pub lazy_compilation:bool,
+
+	/// Enable the engine-wide wasmtime compilation cache.
+	pub enable_cache:bool,
+
+	/// Directory for the wasmtime compilation cache. A relative path is
+	/// resolved against the process working directory.
+	pub cache_dir:Option<PathBuf>,
+
+	/// Optimize compiled code; `false` compiles at `OptLevel::None`.
+	pub optimized:bool,
 }
 
 impl Default for WASMConfig {
@@ -114,15 +189,25 @@ impl Default for WASMConfig {
 
 			allow_threads:false,
 
+			cache_dir:None,
+
 			enable_debug:cfg!(debug_assertions),
+
+			enable_cache:false,
 
 			enable_fuel_metering:true,
 
 			enable_wasi:true,
 
+			lazy_compilation:false,
+
 			max_execution_time_ms:DefaultMaxExecutionTimeMilliseconds,
 
 			memory_limit_mb:DefaultMemoryLimitMB,
+
+			optimized:true,
+
+			wasi_capabilities:WasiCapabilities::default(),
 		}
 	}
 }
@@ -144,6 +229,75 @@ impl WASMConfig {
 			memory_limit_mb,
 			..Default::default()
 		}
+	}
+
+	/// Grant one host directory to WASI guests.
+	pub fn GrantWasiDir(
+		&mut self,
+
+		host_path:impl Into<PathBuf>,
+
+		guest_path:impl Into<String>,
+
+		read_write:bool,
+	) -> &mut Self {
+		self.wasi_capabilities.preopened_dirs.push(WasiPreopenDir {
+			guest_path:guest_path.into(),
+
+			host_path:host_path.into(),
+
+			read_write,
+		});
+
+		self
+	}
+
+	/// Grant one environment variable to WASI guests.
+	pub fn GrantWasiEnv(
+		&mut self,
+
+		key:impl Into<String>,
+
+		value:impl Into<String>,
+	) -> &mut Self {
+		self.wasi_capabilities.env.push((key.into(), value.into()));
+
+		self
+	}
+
+	/// Grant one argument to WASI guests.
+	pub fn GrantWasiArg(&mut self, arg:impl Into<String>) -> &mut Self {
+		self.wasi_capabilities.args.push(arg.into());
+
+		self
+	}
+
+	/// Let WASI guests inherit the host process environment.
+	pub fn InheritWasiEnv(&mut self) -> &mut Self {
+		self.wasi_capabilities.inherit_env = true;
+
+		self
+	}
+
+	/// Let WASI guests inherit the host process arguments.
+	pub fn InheritWasiArgs(&mut self) -> &mut Self {
+		self.wasi_capabilities.inherit_args = true;
+
+		self
+	}
+
+	/// Let WASI guests inherit host stdin/stdout/stderr.
+	pub fn InheritWasiStdio(&mut self) -> &mut Self {
+		self.wasi_capabilities.inherit_stdio = true;
+
+		self
+	}
+
+	/// Allow WASI guests TCP, UDP and IP name lookup.
+	pub fn AllowWasiNetwork(&mut self) -> &mut Self {
+		self.wasi_capabilities.allow_network = true;
+
+		self
 	}
 
 	/// Apply this configuration to a WASMtime engine builder
@@ -200,6 +354,59 @@ impl WASMConfig {
 			builder.wasm_backtrace_details(WasmBacktraceDetails::Enable);
 		}
 
+		// `optimized` is an engine-level Cranelift setting; a caller that
+		// wants a different level gets a runtime built with that config (the
+		// module loader selects one per `ModuleLoadOptions`).
+		builder.cranelift_opt_level(match self.optimized {
+			true => OptLevel::Speed,
+
+			false => OptLevel::None,
+		});
+
+		// wasmtime 52's Config has no lazy-compilation switch: modules are
+		// compiled eagerly. Say so instead of pretending the flag took effect.
+		if self.lazy_compilation {
+			dev_log!(
+				"wasm",
+				"warn: lazy_compilation requested but wasmtime 52 compiles \
+				 modules eagerly; the flag is advisory"
+			);
+		}
+
+		// The compilation cache is an engine-wide wasmtime facility. The cache
+		// directory must be absolute; resolve a relative path against the
+		// process working directory so the configuration is usable as written.
+		if self.enable_cache {
+			let mut cache_config = CacheConfig::new();
+
+			if let Some(directory) = &self.cache_dir {
+				let absolute = match directory.is_absolute() {
+					true => directory.clone(),
+
+					false => std::env::current_dir()
+						.map(|cwd| cwd.join(directory))
+						.map_err(|error| {
+							anyhow::anyhow!(
+								"Cannot resolve cache directory {:?}: {}",
+								directory,
+								error
+							)
+						})?,
+				};
+
+				cache_config.with_directory(absolute);
+			}
+
+			let cache = Cache::new(cache_config).map_err(|error| {
+				anyhow::anyhow!(
+					"Failed to create wasmtime compilation cache: {}",
+					error
+				)
+			})?;
+
+			builder.cache(Some(cache));
+		}
+
 		Ok(builder)
 	}
 }
@@ -217,11 +424,12 @@ pub struct StoreData {
 
 	/// WASI preview1 context for this store.
 	///
-	/// Built from an empty [`WasiCtxBuilder`]: no inherited stdio, no
-	/// preopened directories, no environment, no sockets. Every WASI
-	/// capability is therefore denied until a caller grants one explicitly.
-	/// The context exists even when `enable_wasi` is off; the flag only
-	/// decides whether the linker exposes the imports that would reach it.
+	/// Built from [`WASMConfig::wasi_capabilities`]: by default no inherited
+	/// stdio, no preopened directories, no environment, no arguments and no
+	/// sockets, so every WASI capability is denied until a caller grants one
+	/// explicitly. The context exists even when `enable_wasi` is off; the
+	/// flag only decides whether the linker exposes the imports that would
+	/// reach it.
 	pub wasi:WasiP1Ctx,
 }
 
@@ -436,6 +644,63 @@ impl WASMRuntime {
 		// is the single place that builds both: a store never exists without
 		// its limiter installed, and never without the WASI context its linker
 		// imports project from.
+		let capabilities = &self.config.wasi_capabilities;
+
+		let mut wasi_builder = WasiCtxBuilder::new();
+
+		if capabilities.inherit_stdio {
+			wasi_builder.inherit_stdio();
+		}
+
+		if capabilities.inherit_env {
+			wasi_builder.inherit_env();
+		}
+
+		if !capabilities.env.is_empty() {
+			wasi_builder.envs(&capabilities.env);
+		}
+
+		if capabilities.inherit_args {
+			wasi_builder.inherit_args();
+		}
+
+		if !capabilities.args.is_empty() {
+			wasi_builder.args(&capabilities.args);
+		}
+
+		if capabilities.allow_network {
+			wasi_builder.inherit_network();
+
+			wasi_builder.allow_tcp(true);
+
+			wasi_builder.allow_udp(true);
+
+			wasi_builder.allow_ip_name_lookup(true);
+		}
+
+		for directory in &capabilities.preopened_dirs {
+			let permissions = match directory.read_write {
+				true => FsPerms::ReadWrite,
+
+				false => FsPerms::ReadOnly,
+			};
+
+			wasi_builder
+				.preopened_dir(
+					&directory.host_path,
+					&directory.guest_path,
+					permissions,
+				)
+				.map_err(|error| {
+					anyhow::anyhow!(
+						"Failed to preopen WASI directory {:?} at {:?}: {}",
+						directory.host_path,
+						directory.guest_path,
+						error
+					)
+				})?;
+		}
+
 		let data = StoreData {
 			limits:StoreLimitsBuilder::new()
 				.memory_size(memory_size)
@@ -445,7 +710,7 @@ impl WASMRuntime {
 				.tables(self.limits.max_tables)
 				.build(),
 
-			wasi:WasiCtxBuilder::new().build_p1(),
+			wasi:wasi_builder.build_p1(),
 		};
 
 		let mut store = Store::new(&self.engine, data);

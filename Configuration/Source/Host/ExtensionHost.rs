@@ -21,6 +21,14 @@
 //! - `CallAPI(<APICallRequest>) -> Result<APICallResponse>`: dispatches one VS
 //!   Code API call through the host's `APIBridgeImpl`; `APIBridge()` exposes
 //!   the bridge.
+//! - `DispatchEvent(<Event>, <Payload>) -> Vec<EventDispatchResult>`: delivers
+//!   a host event to every active WASM guest's `on_event` export through the
+//!   activation engine's live-guest dispatcher.
+//! - `EmitEvent(<Event>, <Payload>) -> Vec<EventDispatchResult>`: delivers an
+//!   event to the extensions that subscribed through the API bridge.
+//! - `InvokeProviderCallback(<Provider>, <Id>, <Callback>, <Args>) ->
+//!   Result<Option<Value>>`: routes a provider callback to the registering
+//!   extension's guest through the API bridge's registration table.
 //! - `MUST` never override the limits of a runtime passed to `WithRuntime`.
 //!
 //! ## Limits
@@ -52,7 +60,10 @@ use crate::{
 		ExtensionManager::ExtensionManagerImpl,
 	},
 	Transport::Strategy::Transport,
-	WASM::Runtime::{WASMConfig, WASMRuntime},
+	WASM::{
+		EventDispatcher::EventDispatchResult,
+		Runtime::{WASMConfig, WASMRuntime},
+	},
 	dev_log,
 };
 
@@ -210,12 +221,20 @@ impl ExtensionHostImpl {
 				config.clone(),
 			));
 
+		// Wire the activation engine's live-guest dispatcher into the API
+		// bridge so event subscriptions and provider callbacks can reach WASM
+		// extensions.
+		let api_bridge = Arc::new(APIBridgeImpl::new());
+
+		api_bridge
+			.SetEventDispatcher(Some(Arc::clone(activation_engine.Events())));
+
 		dev_log!("grove", "Extension host created successfully");
 
 		Ok(Self {
 			activation_engine,
 			active_extensions:Arc::new(RwLock::new(Vec::new())),
-			api_bridge:Arc::new(APIBridgeImpl::new()),
+			api_bridge,
 			config,
 			extension_manager,
 			started_at:std::time::Instant::now(),
@@ -450,6 +469,46 @@ impl ExtensionHostImpl {
 
 	/// Get the API bridge
 	pub fn APIBridge(&self) -> &Arc<APIBridgeImpl> { &self.api_bridge }
+
+	/// Deliver one host event to every active WASM guest.
+	pub async fn DispatchEvent(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		self.activation_engine.DispatchEventToActive(event, payload).await
+	}
+
+	/// Deliver one host event to the extensions subscribed through the API
+	/// bridge.
+	pub async fn EmitEvent(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		self.api_bridge.EmitEvent(event, payload).await
+	}
+
+	/// Route one provider callback to the extension that registered it.
+	pub async fn InvokeProviderCallback(
+		&self,
+
+		provider:&str,
+
+		id:&str,
+
+		callback:&str,
+
+		args:serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.api_bridge
+			.InvokeProviderCallback(provider, id, callback, args)
+			.await
+	}
 
 	/// Get host state
 	pub async fn state(&self) -> HostState { self.state.read().await.clone() }

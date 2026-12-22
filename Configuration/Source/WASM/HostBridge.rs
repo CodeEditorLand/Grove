@@ -21,15 +21,24 @@
 //! - `SerializeToBytes`, `DeserializeFromBytes`, `MarshalArgs` and
 //!   `UnmarshalReturn` convert between JSON, `Bytes` and `wasmtime::Val`; they
 //!   refuse invalid JSON or unsupported value types (mechanism: `Result`).
+//! - `MarshalArgsWithGuest(args, context) -> Result<Vec<wasmtime::Val>>`
+//!   marshals strings, arrays and objects as guest pointers to length-prefixed
+//!   UTF-8 JSON buffers allocated through the guest's exported allocator; it
+//!   needs a `GuestMemory::GuestMemoryContext` (a `Caller` or a
+//!   `StoreInstance`). `UnmarshalStringFromGuest(val, context)` reads a
+//!   length-prefixed guest string back out.
 //!
 //! ## Limits
 //!
-//! - `MarshalArgs` maps JSON integers to `I32` (truncating), booleans to `I32`
-//!   `0`/`1` and floats to `F64` raw bits (`wasmtime::Val::F64` stores `u64`
-//!   bits in wasmtime 51; `UnmarshalReturn` converts with
-//!   `f32::from_bits`/`f64::from_bits`); strings, nulls and other values are
-//!   refused with an error naming the JSON type (no guest memory is available
-//!   to allocate a string).
+//! - `MarshalArgs` (no guest memory) maps JSON integers to `I32` (truncating),
+//!   booleans to `I32` `0`/`1`, floats to `F64` raw bits, and null to `I32(0)`;
+//!   strings and structured values are refused with an error naming the JSON
+//!   type and pointing at `MarshalArgsWithGuest`.
+//! - `MarshalArgsWithGuest` maps one JSON argument to one `Val`; a string,
+//!   array or object becomes an `I32` pointer to `[u32 LE length][bytes]` in
+//!   guest memory, allocated through `__grove_alloc` and written through
+//!   `memory`. Null still maps to `I32(0)`. The guest owns the returned
+//!   buffer and may reclaim it with its own free routine.
 //! - `ReceiveFromWASM` returns `None` once every `wasm_to_host_tx` clone is
 //!   dropped; `SendFromWASM` pushes into that queue for the host side.
 
@@ -40,9 +49,16 @@ use anyhow::Result;
 use bytes::Bytes;
 use serde::{Serialize, de::DeserializeOwned};
 use tokio::sync::{mpsc, oneshot};
-use wasmtime::{Caller, Extern, Func, Linker, Store};
+	use wasmtime::{Caller, Extern, Func, Linker, Store};
 
-use crate::dev_log;
+	use crate::{
+		WASM::GuestMemory::{
+			DefaultAllocatorExport,
+			DefaultMemoryExport,
+			GuestMemoryContext,
+		},
+		dev_log,
+	};
 
 /// Host bridge error types
 #[derive(Debug, thiserror::Error)]
@@ -135,6 +151,11 @@ pub enum ReturnType {
 
 	/// 64-bit floating point return type
 	F64,
+
+	/// UTF-8 string return type: the exported wrapper returns an `i32`
+	/// pointer to a length-prefixed guest string allocated through the
+	/// guest's `__grove_alloc` export.
+	String,
 
 	/// No return value (void)
 	Void,
@@ -631,10 +652,14 @@ pub fn DeserializeFromBytes<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
 
 /// Marshal arguments for WASM function call
 ///
+/// This variant has no guest memory to allocate into: it accepts numbers,
+/// booleans and null, and refuses strings and structured values. Use
+/// [`MarshalArgsWithGuest`] when a guest `Store`/`Caller` is available.
+///
 /// # Errors
 ///
-/// Returns an error when an argument is not valid JSON or is not a JSON
-/// number.
+/// Returns an error when an argument is not valid JSON, is a string or a
+/// structured value, or is a number that cannot be represented.
 pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
@@ -663,23 +688,127 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 					Ok(wasmtime::Val::I32(if B { 1 } else { 0 }))
 				},
 
+				serde_json::Value::Null => Ok(wasmtime::Val::I32(0)),
+
 				serde_json::Value::String(_) => {
 					Err(anyhow::anyhow!(
-						"Unsupported argument type string: only numbers and \
-					 booleans can be marshalled without guest memory"
+						"Unsupported argument type string: MarshalArgs has no \
+						 guest memory; use MarshalArgsWithGuest to allocate \
+						 the string in the guest"
 					))
 				},
 
 				Other => {
 					Err(anyhow::anyhow!(
-						"Unsupported argument type {}: only numbers and \
-						 booleans can be marshalled without guest memory",
+						"Unsupported argument type {}: MarshalArgs has no \
+						 guest memory; use MarshalArgsWithGuest to allocate \
+						 structured values in the guest",
 						Other
 					))
 				},
 			}
 		})
 		.collect()
+}
+
+/// Marshal arguments for a WASM call, allocating strings and structured
+/// values in guest memory.
+///
+/// Each argument becomes one `wasmtime::Val`:
+///
+/// - JSON `null` becomes `I32(0)`.
+/// - JSON booleans become `I32(0)`/`I32(1)`.
+/// - JSON integers become `I32` (truncating), JSON floats become `F64` raw
+///   bits, matching [`MarshalArgs`].
+/// - JSON strings, arrays and objects are serialized to UTF-8 and written to
+///   guest memory as `[u32 little-endian length][bytes]` through the guest's
+///   `__grove_alloc` allocator export; the argument becomes an `I32` pointer
+///   to that buffer.
+///
+/// # Errors
+///
+/// Returns an error when an argument is not valid JSON, the guest has no
+/// allocator/memory export, the allocation fails, or the transfer exceeds
+/// `GuestMemory::MaxTransferBytes`.
+pub fn MarshalArgsWithGuest<C:GuestMemoryContext>(
+	args:Vec<Bytes>,
+
+	context:&mut C,
+) -> Result<Vec<wasmtime::Val>> {
+	args.iter()
+		.map(|bytes| {
+			let value:serde_json::Value = serde_json::from_slice(bytes)?;
+
+			match value {
+				serde_json::Value::Null => Ok(wasmtime::Val::I32(0)),
+
+				serde_json::Value::Bool(B) => {
+					Ok(wasmtime::Val::I32(if B { 1 } else { 0 }))
+				},
+
+				serde_json::Value::Number(n) => {
+					match n.as_i64() {
+						Some(i) => Ok(wasmtime::Val::I32(i as i32)),
+
+						None => {
+							match n.as_f64() {
+								Some(f) => Ok(wasmtime::Val::F64(f.to_bits())),
+
+								None => {
+									Err(anyhow::anyhow!("Invalid number value"))
+								},
+							}
+						},
+					}
+				},
+
+				serde_json::Value::String(text) => {
+					let pointer = context.AllocateLengthPrefixedString(
+						DefaultAllocatorExport,
+						DefaultMemoryExport,
+						&text,
+					)?;
+
+					Ok(wasmtime::Val::I32(pointer as i32))
+				},
+
+				other => {
+					let text = serde_json::to_string(&other)?;
+
+					let pointer = context.AllocateLengthPrefixedString(
+						DefaultAllocatorExport,
+						DefaultMemoryExport,
+						&text,
+					)?;
+
+					Ok(wasmtime::Val::I32(pointer as i32))
+				},
+			}
+		})
+		.collect()
+}
+
+/// Read a length-prefixed guest string from an `I32` return value.
+///
+/// # Errors
+///
+/// Returns an error when the value is not `I32`, the guest memory read fails,
+/// or the bytes are not UTF-8.
+pub fn UnmarshalStringFromGuest<C:GuestMemoryContext>(
+	value:wasmtime::Val,
+
+	context:&mut C,
+) -> Result<String> {
+	match value {
+		wasmtime::Val::I32(pointer) if pointer >= 0 => {
+			context.ReadLengthPrefixedString(DefaultMemoryExport, pointer as u32)
+		},
+
+		other => Err(anyhow::anyhow!(
+			"Unsupported string return value {:?}",
+			other
+		)),
+	}
 }
 
 /// Unmarshal return values from WASM function call

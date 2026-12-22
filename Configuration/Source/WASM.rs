@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `FunctionExport`, `HostBridge`, `MemoryManager`, `ModuleLoader`
-//!   and `Runtime`.
+//! - Declares `EventDispatcher`, `FunctionExport`, `GuestMemory`, `HostBridge`,
+//!   `MemoryManager`, `ModuleLoader` and `Runtime`.
 //! - `DefaultMemoryLimitMB: u64 = 512`, `DefaultMaxExecutionTimeMilliseconds:
 //!   u64 = 30000` and `DefaultTableSize: u32 = 1024`: the default runtime
 //!   limits.
@@ -21,6 +21,10 @@
 //!   memory limits, host bridging and execution.
 
 pub mod FunctionExport;
+
+pub mod EventDispatcher;
+
+pub mod GuestMemory;
 
 pub mod HostBridge;
 

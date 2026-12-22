@@ -15,6 +15,9 @@
 //!   `CreateRendererMessaging(<ID>) -> Disposable` and
 //!   `RegisterNotebookCellStatusBarItemProvider(<ID>) -> Disposable`: register
 //!   and forward their lifecycle notifications.
+//! - `CreateNotebookControllerDetectionTask(<ID>) -> Disposable` and
+//!   `RegisterKernelSourceActionProvider(<ID>) -> Disposable`: the same
+//!   register/dispose lifecycle for newer notebook surfaces.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -24,6 +27,8 @@
 //!   strings; notebook document content, cells and renderers are not forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track notebook state; it only forwards register/dispose.
+//! - Controller detection tasks and kernel source action providers forward
+//!   only their id; the provider objects are not serialized.
 
 use std::sync::Arc;
 
@@ -138,6 +143,38 @@ impl NotebooksNamespace {
 			"NotebooksNamespace",
 			"registered notebook cell status bar item provider",
 			"unregistered notebook cell status bar item provider",
+		)
+	}
+
+	/// Create a notebook controller detection task.
+	pub fn CreateNotebookControllerDetectionTask(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"notebookControllerDetectionTask",
+			ID,
+			"",
+			"notebooks.createNotebookControllerDetectionTask",
+			"notebooks.disposeNotebookControllerDetectionTask",
+			"NotebooksNamespace",
+			"created notebook controller detection task",
+			"disposed notebook controller detection task",
+		)
+	}
+
+	/// Register a kernel source action provider.
+	pub fn RegisterKernelSourceActionProvider(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"notebookKernelSourceActionProvider",
+			ID,
+			"",
+			"notebooks.registerKernelSourceActionProvider",
+			"notebooks.unregisterKernelSourceActionProvider",
+			"NotebooksNamespace",
+			"registered kernel source action provider",
+			"unregistered kernel source action provider",
 		)
 	}
 }

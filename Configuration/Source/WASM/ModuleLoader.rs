@@ -9,15 +9,25 @@
 //!   compilation run on blocking threads; `LoadFromURL` fetches with
 //!   `reqwest::get` and refuses a non-success HTTP status (mechanism: `Result`,
 //!   `Guard`).
-//! - `LoadFromMemoryWithOptions(wasm_bytes, source_type, options)` honours the
-//!   supplied `ModuleLoadOptions::validate` flag (the other flags remain
-//!   advisory).
+//! - `LoadFromMemoryWithOptions(wasm_bytes, source_type, options)` honours
+//!   `validate`, `enable_cache`, `cache_dir`, `optimized` and `custom_linker`:
+//!   `enable_cache` keeps compiled modules in a loader-local cache keyed by
+//!   content hash and option set; `cache_dir`/`optimized` select a runtime
+//!   whose engine installs wasmtime's compilation cache or Cranelift opt
+//!   level; `custom_linker` marks the compiled module as requiring a
+//!   caller-supplied linker. `lazy_compilation` is advisory because wasmtime
+//!   52 compiles eagerly.
 //! - `CompileBytes(runtime, wasm_bytes) -> Result<Module>` validates when
 //!   `ModuleLoadOptions::default().validate` is true and refuses invalid or
 //!   uncompilable bytes (mechanism: `Result`).
 //! - `instantiate(module, store) -> Result<WASMInstance>`: creates a linker
 //!   with `async_support = true` and instantiates the module, propagating the
 //!   instantiation error unchanged.
+//! - `InstantiateCompiled(compiled)` / `InstantiateCompiledWithExports(compiled,
+//!   exports)` create the store and linker from `compiled.runtime`, so a
+//!   module compiled under per-load options instantiates against the engine
+//!   that compiled it; both refuse `custom_linker` modules and direct the
+//!   caller to `CreateStoreFor` + `InstantiateWithLinker`.
 //! - `InstantiateWithLinker(module, store, linker)` instantiates with a
 //!   caller-supplied linker; `InstantiateWithExports(module, store, exports)`
 //!   creates a runtime linker, exports the host functions from
@@ -27,9 +37,17 @@
 //!
 //! ## Limits
 //!
-//! - `CompileBytes` reads only the default's `validate` flag; `lazy_compilation`,
-//!   `enable_cache`, `cache_dir`, `custom_linker` and `optimized` have no
-//!   effect even through `LoadFromMemoryWithOptions`.
+//! - `lazy_compilation` has no effect: wasmtime 52's `Config` has no lazy
+//!   compilation switch, so a requested lazy load logs a warning and compiles
+//!   eagerly.
+//! - The loader-local cache holds `Module` values (not serialized artifacts);
+//!   the disk cache is wasmtime's engine-wide cache, enabled only when the
+//!   effective config has `enable_cache` and a cache directory. A relative
+//!   `cache_dir` is resolved against the process working directory.
+//! - `optimized` and the disk cache are engine settings. Options equal to
+//!   `ModuleLoadOptions::default()` reuse the loader's runtime (so a caller
+//!   that creates its store from `loader.runtime()` keeps the same engine);
+//!   other options select or build a runtime whose engine matches them.
 //! - `ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`. `ComputeHash` uses
@@ -39,6 +57,7 @@
 //! - `LoadFromURL` performs no validation before fetching.
 
 use std::{
+	collections::HashMap,
 	fs,
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -143,7 +162,7 @@ pub enum ImportKind {
 }
 
 /// Module loading options
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModuleLoadOptions {
 	/// Enable lazy compilation
 	pub lazy_compilation:bool,
@@ -208,6 +227,13 @@ pub struct CompiledModule {
 
 	/// The compiled module, ready to instantiate
 	pub module:Module,
+
+	/// The runtime whose engine compiled `module`; instantiate with a store
+	/// from this runtime (or `InstantiateCompiled`).
+	pub runtime:Arc<WASMRuntime>,
+
+	/// The load options the module was compiled with.
+	pub options:ModuleLoadOptions,
 }
 
 /// WASM Module Loader
@@ -224,6 +250,12 @@ pub struct ModuleLoaderImpl {
 
 	/// Metadata of modules recorded as loaded.
 	loaded_modules:Arc<RwLock<Vec<WASMModule>>>,
+
+	/// Compiled modules keyed by `(options key, content hash)`.
+	module_cache:Arc<std::sync::Mutex<HashMap<String, Module>>>,
+
+	/// Extra runtimes built for non-default per-load engine options.
+	option_runtimes:Arc<std::sync::Mutex<HashMap<String, Arc<WASMRuntime>>>>,
 }
 
 impl ModuleLoaderImpl {
@@ -235,6 +267,10 @@ impl ModuleLoaderImpl {
 			linkers:Arc::new(RwLock::new(Vec::new())),
 
 			loaded_modules:Arc::new(RwLock::new(Vec::new())),
+
+			module_cache:Arc::new(std::sync::Mutex::new(HashMap::new())),
+
+			option_runtimes:Arc::new(std::sync::Mutex::new(HashMap::new())),
 
 			runtime,
 		}
@@ -281,6 +317,8 @@ impl ModuleLoaderImpl {
 		self.FinishLoad(
 			&wasm_bytes,
 			module,
+			Arc::clone(&self.runtime),
+			ModuleLoadOptions::default(),
 			ModuleSourceType::File,
 			Some(source_path),
 		)
@@ -335,19 +373,64 @@ impl ModuleLoaderImpl {
 
 		let bytes = wasm_bytes.to_vec();
 
-		let runtime = Arc::clone(&self.runtime);
-
 		let options = options.clone();
+
+		let runtime = self.RuntimeForOptions(&options).await?;
+
+		let CacheKey = format!(
+			"{}:{}",
+			OptionsKey(&options),
+			ComputeHashValue(wasm_bytes)
+		);
+
+		let Cached = match options.enable_cache {
+			true => self
+				.module_cache
+				.lock()
+				.ok()
+				.and_then(|Cache| Cache.get(&CacheKey).cloned()),
+
+			false => None,
+		};
+
+		let module = match Cached {
+			Some(module) => module,
+
+			None => {
+				let compile_runtime = Arc::clone(&runtime);
+
+				let compile_options = options.clone();
+
+				let module = tokio::task::spawn_blocking(move || {
+					CompileBytesWithOptions(
+						&compile_runtime,
+						&bytes,
+						&compile_options,
+					)
+				})
+				.await
+				.map_err(|error| {
+					anyhow::anyhow!(
+						"WASM compile task did not complete: {}",
+						error
+					)
+				})??;
+
+				if options.enable_cache {
+					if let Ok(mut Cache) = self.module_cache.lock() {
+						let _ = Cache.insert(CacheKey, module.clone());
+					}
+				}
+
+				module
+			},
+		};
 
 		self.FinishLoad(
 			wasm_bytes,
-			tokio::task::spawn_blocking(move || {
-				CompileBytesWithOptions(&runtime, &bytes, &options)
-			})
-			.await
-			.map_err(|error| {
-				anyhow::anyhow!("WASM compile task did not complete: {}", error)
-			})??,
+			module,
+			runtime,
+			options,
 			source_type,
 			None,
 		)
@@ -418,6 +501,97 @@ impl ModuleLoaderImpl {
 			id:instance_id,
 			instance,
 			module:Arc::new(module.clone()),
+			store,
+		})
+	}
+
+	/// Create a store from the runtime that compiled `compiled`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the runtime cannot create a store.
+	pub fn CreateStoreFor(
+		&self,
+
+		compiled:&CompiledModule,
+	) -> Result<Store<StoreData>> {
+		compiled.runtime.CreateStore()
+	}
+
+	/// Instantiate a compiled module against the runtime that compiled it.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the module was loaded with `custom_linker`, the
+	/// runtime cannot create a store or linker, or instantiation fails.
+	pub fn InstantiateCompiled(
+		&self,
+
+		compiled:&CompiledModule,
+	) -> Result<WASMInstance> {
+		if compiled.options.custom_linker {
+			return Err(anyhow::anyhow!(
+				"Module was loaded with custom_linker enabled; create a store \
+				 with CreateStoreFor and instantiate with InstantiateWithLinker"
+			));
+		}
+
+		let runtime = &compiled.runtime;
+
+		let mut store = runtime.CreateStore()?;
+
+		let linker = runtime.CreateLinker(true)?;
+
+		let instance = linker.instantiate(&mut store, &compiled.module)?;
+
+		let instance_id = GenerateInstanceID();
+
+		Ok(WASMInstance {
+			id:instance_id,
+			instance,
+			module:Arc::new(compiled.module.clone()),
+			store,
+		})
+	}
+
+	/// Instantiate a compiled module with host exports against the runtime that
+	/// compiled it.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the module was loaded with `custom_linker`, the
+	/// runtime cannot create a store or linker, a host function cannot be
+	/// exported, or instantiation fails.
+	pub async fn InstantiateCompiledWithExports(
+		&self,
+
+		compiled:&CompiledModule,
+
+		exports:&FunctionExportImpl,
+	) -> Result<WASMInstance> {
+		if compiled.options.custom_linker {
+			return Err(anyhow::anyhow!(
+				"Module was loaded with custom_linker enabled; create a store \
+				 with CreateStoreFor and instantiate with InstantiateWithLinker"
+			));
+		}
+
+		let runtime = &compiled.runtime;
+
+		let mut store = runtime.CreateStore()?;
+
+		let mut linker = runtime.CreateLinker(true)?;
+
+		exports.ExportToLinker(&mut linker).await?;
+
+		let instance = linker.instantiate(&mut store, &compiled.module)?;
+
+		let instance_id = GenerateInstanceID();
+
+		Ok(WASMInstance {
+			id:instance_id,
+			instance,
+			module:Arc::new(compiled.module.clone()),
 			store,
 		})
 	}
@@ -498,6 +672,10 @@ impl ModuleLoaderImpl {
 
 		module:Module,
 
+		runtime:Arc<WASMRuntime>,
+
+		options:ModuleLoadOptions,
+
 		source_type:ModuleSourceType,
 
 		path:Option<PathBuf>,
@@ -539,7 +717,7 @@ impl ModuleLoaderImpl {
 
 		dev_log!("wasm", "WASM module loaded successfully: {}", wasm_module.id);
 
-		Ok(CompiledModule { metadata:wasm_module, module })
+		Ok(CompiledModule { metadata:wasm_module, module, options, runtime })
 	}
 
 	/// Get a reference to the underlying WASM runtime
@@ -641,16 +819,64 @@ impl ModuleLoaderImpl {
 
 	/// Compute a hash of the WASM bytes for caching
 	fn ComputeHash(&self, wasm_bytes:&[u8]) -> Option<String> {
-		use std::{
-			collections::hash_map::DefaultHasher,
-			hash::{Hash, Hasher},
+		Some(ComputeHashValue(wasm_bytes))
+	}
+
+	/// Select or build the runtime whose engine matches `options`.
+	///
+	/// Options equal to `ModuleLoadOptions::default()` reuse the loader's
+	/// runtime, keeping a caller's `loader.runtime().CreateStore()` valid.
+	async fn RuntimeForOptions(
+		&self,
+
+		options:&ModuleLoadOptions,
+	) -> Result<Arc<WASMRuntime>> {
+		if options == &ModuleLoadOptions::default() {
+			return Ok(Arc::clone(&self.runtime));
+		}
+
+		let base = self.runtime.config();
+
+		let mut effective = base.clone();
+
+		effective.optimized = options.optimized;
+
+		effective.lazy_compilation = options.lazy_compilation;
+
+		effective.enable_cache = match options.enable_cache {
+			true => base.enable_cache || options.cache_dir.is_some(),
+
+			false => false,
 		};
 
-		let mut hasher = DefaultHasher::new();
+		effective.cache_dir =
+			options.cache_dir.clone().or_else(|| base.cache_dir.clone());
 
-		wasm_bytes.hash(&mut hasher);
+		if effective == *base {
+			return Ok(Arc::clone(&self.runtime));
+		}
 
-		Some(format!("{:x}", hasher.finish()))
+		let key = OptionsKey(options);
+
+		if let Ok(Runtimes) = self.option_runtimes.lock() {
+			if let Some(existing) = Runtimes.get(&key) {
+				return Ok(Arc::clone(existing));
+			}
+		}
+
+		let runtime = Arc::new(
+			WASMRuntime::NewWithLimits(
+				effective,
+				self.runtime.limits().clone(),
+			)
+			.await?,
+		);
+
+		if let Ok(mut Runtimes) = self.option_runtimes.lock() {
+			let _ = Runtimes.insert(key, Arc::clone(&runtime));
+		}
+
+		Ok(runtime)
 	}
 }
 
@@ -703,12 +929,61 @@ fn CompileBytesWithOptions(
 
 	options:&ModuleLoadOptions,
 ) -> Result<Module> {
+	if options.lazy_compilation {
+		dev_log!(
+			"wasm",
+			"warn: lazy_compilation requested but wasmtime 52 compiles \
+			 eagerly; compiling eagerly"
+		);
+	}
+
+	if runtime.config().optimized != options.optimized {
+		dev_log!(
+			"wasm",
+			"warn: module load optimized={} differs from runtime engine \
+			 optimized={}; the engine setting wins",
+			options.optimized,
+			runtime.config().optimized
+		);
+	}
+
 	// Validate if option is set
 	if options.validate && !runtime.ValidateModule(wasm_bytes)? {
 		return Err(anyhow::anyhow!("WASM module validation failed"));
 	}
 
 	runtime.CompileModule(wasm_bytes)
+}
+
+/// Key for the engine-affecting subset of `ModuleLoadOptions`.
+fn OptionsKey(options:&ModuleLoadOptions) -> String {
+	format!(
+		"opt={};cache={};dir={};lazy={};custom={};validate={}",
+		options.optimized,
+		options.enable_cache,
+		options
+			.cache_dir
+			.as_ref()
+			.map(|path| path.display().to_string())
+			.unwrap_or_default(),
+		options.lazy_compilation,
+		options.custom_linker,
+		options.validate
+	)
+}
+
+/// Content hash of WASM bytes used as the loader-cache key.
+fn ComputeHashValue(wasm_bytes:&[u8]) -> String {
+	use std::{
+		collections::hash_map::DefaultHasher,
+		hash::{Hash, Hasher},
+	};
+
+	let mut hasher = DefaultHasher::new();
+
+	wasm_bytes.hash(&mut hasher);
+
+	format!("{:x}", hasher.finish())
 }
 
 /// Build a module id from the module name, or from a UUID when the name is

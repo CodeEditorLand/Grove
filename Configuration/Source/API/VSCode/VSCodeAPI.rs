@@ -10,13 +10,12 @@
 //!   transport across `commands`, `window`, `workspace`, `languages`, `tasks`,
 //!   `debug`, `scm`, `comments`, `notebooks`, `webview`, `lm`,
 //!   `authentication`, `tests`, `terminal`, `chat`, `extensions` and `l10n`;
-//!   `env` holds no transport.
+//!   `env` shares the same transport for clipboard/external-URI round-trips.
 //! - `MUST` give every namespace in one facade the same transport (mechanism:
 //!   `Arc::clone` of one `Transport`).
 //!
 //! ## Limits
 //!
-//! - Does not pass a transport to `Environment`.
 //! - Does not install or validate extensions or commands.
 
 use std::sync::Arc;
@@ -179,7 +178,9 @@ impl VSCodeAPI {
 				&transport,
 			))),
 
-			env:Arc::new(Environment::new()),
+			env:Arc::new(Environment::NewWithTransport(Arc::clone(
+				&transport,
+			))),
 
 			extensions:Arc::new(ExtensionNamespace::NewWithTransport(
 				Arc::clone(&transport),

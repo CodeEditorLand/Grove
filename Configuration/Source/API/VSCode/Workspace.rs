@@ -13,6 +13,13 @@
 //! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `GetConfiguration(<Section>) -> WorkspaceConfiguration`: returns a
 //!   configuration handle sharing the transport.
+//! - `fs`: the `workspace.fs` namespace sharing the transport; see
+//!   `WorkspaceFs` for the read/write/stat/directory/delete/rename/copy
+//!   contract.
+//! - `Encode(<Content>, <Options>) -> Result<Vec<u8>, String>` and
+//!   `Decode(<Content>, <Options>) -> Result<String, String>`: round-trip
+//!   `workspace:encode` / `workspace:decode` when a transport is wired and
+//!   fall back to UTF-8 locally when no transport or no usable reply exists.
 //! - `FindFiles(<Include>, <Exclude>) -> Result<Vec<String>, String>`: sends
 //!   `workspace:findFiles` and parses the file list; an empty list when no
 //!   transport is wired or the reply is not a list.
@@ -43,6 +50,7 @@
 
 use std::sync::{Arc, RwLock};
 
+use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
@@ -52,6 +60,7 @@ use super::{
 	ProviderStore::ProviderStore,
 	Registration,
 	WorkspaceConfiguration::WorkspaceConfiguration,
+	WorkspaceFs::WorkspaceFs,
 };
 
 /// Workspace namespace
@@ -65,6 +74,9 @@ pub struct Workspace {
 
 	/// Active workspace-level registrations (providers and event listeners).
 	store:Arc<ProviderStore>,
+
+	/// The `workspace.fs` namespace sharing this workspace's transport.
+	pub fs:Arc<WorkspaceFs>,
 
 	/// Cached open text documents for the synchronous accessor.
 	documents:Arc<RwLock<Vec<serde_json::Value>>>,
@@ -81,6 +93,8 @@ impl Workspace {
 
 			folders:Arc::new(RwLock::new(Vec::new())),
 
+			fs:Arc::new(WorkspaceFs::new()),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:None,
@@ -95,6 +109,8 @@ impl Workspace {
 			documents:Arc::new(RwLock::new(Vec::new())),
 
 			folders:Arc::new(RwLock::new(Vec::new())),
+
+			fs:Arc::new(WorkspaceFs::NewWithTransport(Arc::clone(&transport))),
 
 			store:Arc::new(ProviderStore::default()),
 
@@ -377,6 +393,107 @@ impl Workspace {
 			},
 
 			_ => Ok(None),
+		}
+	}
+
+	/// Encode `content` to bytes.
+	///
+	/// Uses the host's `workspace:encode` round-trip when wired; without a
+	/// transport or a usable reply it falls back to UTF-8 bytes.
+	pub async fn Encode(
+		&self,
+
+		content:&str,
+
+		options:Option<serde_json::Value>,
+	) -> Result<Vec<u8>, String> {
+		match self
+			.Request(
+				"workspace:encode",
+				serde_json::json!({ "content": content, "options": options }),
+			)
+			.await
+		{
+			Ok(Some(Value)) => {
+				match ParseEncodedBytes(&Value) {
+					Some(Bytes) => Ok(Bytes),
+
+					None => {
+						dev_log!(
+							"workspace",
+							"[Encode] unrecognized reply shape; using UTF-8 \
+							 fallback"
+						);
+
+						Ok(content.as_bytes().to_vec())
+					},
+				}
+			},
+
+			Ok(None) => Ok(content.as_bytes().to_vec()),
+
+			Err(e) => {
+				dev_log!(
+					"workspace",
+					"[Encode] host encode unavailable ({}); using UTF-8 \
+					 fallback",
+					e
+				);
+
+				Ok(content.as_bytes().to_vec())
+			},
+		}
+	}
+
+	/// Decode `content` to a string.
+	///
+	/// Uses the host's `workspace:decode` round-trip when wired; without a
+	/// transport or a usable reply it falls back to lossy UTF-8.
+	pub async fn Decode(
+		&self,
+
+		content:&[u8],
+
+		options:Option<serde_json::Value>,
+	) -> Result<String, String> {
+		let Encoded = base64::engine::general_purpose::STANDARD.encode(content);
+
+		match self
+			.Request(
+				"workspace:decode",
+				serde_json::json!({
+					"contentBase64": Encoded,
+					"contentLength": content.len(),
+					"options": options,
+				}),
+			)
+			.await
+		{
+			Ok(Some(serde_json::Value::String(Text))) => Ok(Text),
+
+			Ok(Some(serde_json::Value::Object(Object))) => {
+				Object
+					.get("content")
+					.or_else(|| Object.get("text"))
+					.and_then(serde_json::Value::as_str)
+					.map(String::from)
+					.ok_or_else(|| {
+						"workspace:decode reply object has no content".to_string()
+					})
+			},
+
+			Ok(_) => Ok(String::from_utf8_lossy(content).to_string()),
+
+			Err(e) => {
+				dev_log!(
+					"workspace",
+					"[Decode] host decode unavailable ({}); using UTF-8 \
+					 fallback",
+					e
+				);
+
+				Ok(String::from_utf8_lossy(content).to_string())
+			},
 		}
 	}
 
@@ -791,6 +908,42 @@ impl Workspace {
 		}
 
 		Ok(())
+	}
+}
+
+/// Parse a `workspace:encode` reply into bytes.
+fn ParseEncodedBytes(Value:&serde_json::Value) -> Option<Vec<u8>> {
+	match Value {
+		serde_json::Value::Array(Items) => {
+			let Bytes:Option<Vec<u8>> = Items
+				.iter()
+				.map(|Item| {
+					Item.as_u64().and_then(|Byte| u8::try_from(Byte).ok())
+				})
+				.collect();
+
+			Bytes
+		},
+
+		serde_json::Value::String(Text) => {
+			base64::engine::general_purpose::STANDARD.decode(Text).ok()
+		},
+
+		serde_json::Value::Object(Object) => {
+			if let Some(serde_json::Value::String(Text)) = Object.get("base64") {
+				base64::engine::general_purpose::STANDARD.decode(Text).ok()
+			} else if let Some(Inner) = Object.get("bytes") {
+				ParseEncodedBytes(Inner)
+			} else if let Some(serde_json::Value::Array(Items)) =
+				Object.get("content")
+			{
+				ParseEncodedBytes(&serde_json::Value::Array(Items.clone()))
+			} else {
+				None
+			}
+		},
+
+		_ => None,
 	}
 }
 

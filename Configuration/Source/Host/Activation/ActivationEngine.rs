@@ -11,9 +11,11 @@
 //!   `PerformActivation`, records the outcome, sets state `Activated` and
 //!   registers the handler.
 //! - `PerformActivation`: WASM extensions compile and instantiate through the
-//!   module loader and call the `activate` export on a blocking thread behind
-//!   one `activation_slots` permit; non-WASM extensions return success without
-//!   loading anything.
+//!   module loader (`InstantiateCompiled`, so per-load engine options are
+//!   honoured) and call the `activate` export on a blocking thread behind one
+//!   `activation_slots` permit; the live guest is then registered with the
+//!   engine's `GuestEventDispatcher` so host events and provider callbacks can
+//!   reach it. Non-WASM extensions return success without loading anything.
 //! - `TriggerActivation(<Event>, <Context>) -> Result<Vec<ActivationResult>>`:
 //!   matches inactive handlers with `ShouldActivate` and activates each,
 //!   turning an activation error into a failed `ActivationResult` entry.
@@ -29,6 +31,8 @@
 //! - A failed activation in `activate` is recorded, the extension state is set
 //!   to `Error` and the handler is not marked active.
 //! - The engine does not build an `ActivationReport`; `ExtensionHost` does.
+//! - A live guest keeps its store and memory after activation; `deactivate`
+//!   unregisters and drops it. Event dispatch is fire-and-forget.
 
 use std::sync::Arc;
 
@@ -54,7 +58,13 @@ use crate::{
 			ExtensionType,
 		},
 	},
-	WASM::ModuleLoader::ModuleLoaderImpl,
+	WASM::{
+		EventDispatcher::{
+			EventDispatchResult,
+			GuestEventDispatcher,
+		},
+		ModuleLoader::ModuleLoaderImpl,
+	},
 	dev_log,
 };
 
@@ -84,6 +94,9 @@ pub struct ActivationEngine {
 
 	/// Activation history
 	activation_history:Arc<RwLock<Vec<ActivationRecord::Struct>>>,
+
+	/// Live WASM guests and host-to-guest event/callback delivery.
+	events:Arc<GuestEventDispatcher>,
 }
 
 impl ActivationEngine {
@@ -98,9 +111,11 @@ impl ActivationEngine {
 			Runtime::WASMConfig,
 		};
 
+		let runtime = extension_manager.WASMRuntime();
+
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
-			Arc::clone(extension_manager.WASMRuntime()),
-			WASMConfig::default(),
+			Arc::clone(runtime),
+			runtime.config().clone(),
 		));
 
 		let activation_bound = config.ActivationConcurrency();
@@ -116,6 +131,8 @@ impl ActivationEngine {
 
 			event_handlers:Arc::new(BBTreeMap::new()),
 
+			events:Arc::new(GuestEventDispatcher::new()),
+
 			extension_manager,
 
 			module_loader,
@@ -127,6 +144,83 @@ impl ActivationEngine {
 	/// The same value sizes the permit pool, so this is the bound the
 	/// `activate` call actually runs under, not a declaration beside it.
 	pub fn MaxConcurrentActivations(&self) -> usize { self.activation_bound }
+
+	/// The dispatcher that owns live WASM guests for event delivery.
+	pub fn Events(&self) -> &Arc<GuestEventDispatcher> { &self.events }
+
+	/// Deliver one event notification to one activated extension's guest.
+	pub async fn DispatchEvent(
+		&self,
+
+		extension_id:&str,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Result<EventDispatchResult> {
+		self.events.DispatchEvent(extension_id, event, payload).await
+	}
+
+	/// Deliver one event to every active extension's guest.
+	pub async fn DispatchEventToActive(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		let mut Active:Vec<String> = Vec::new();
+
+		let _ = self.event_handlers.scan::<String, ()>(.., |Id, Handler| {
+			if Handler.is_active {
+				Active.push(Id.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		let mut Results = Vec::new();
+
+		for extension_id in Active {
+			match self.events.DispatchEvent(&extension_id, event, payload).await
+			{
+				Ok(result) => Results.push(result),
+
+				Err(error) => {
+					Results.push(EventDispatchResult {
+						delivered:false,
+						duration_ms:0,
+						error:Some(error.to_string()),
+						event:event.to_string(),
+						extension_id,
+						handler:None,
+						status:None,
+					});
+				},
+			}
+		}
+
+		Results
+	}
+
+	/// Call a provider callback on one activated extension's guest.
+	pub async fn CallProvider(
+		&self,
+
+		extension_id:&str,
+
+		provider:&str,
+
+		id:&str,
+
+		callback:&str,
+
+		args:serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.events
+			.CallProvider(extension_id, provider, id, callback, args)
+			.await
+	}
 
 	/// Activate an extension
 	pub async fn activate(
@@ -308,6 +402,9 @@ impl ActivationEngine {
 		// Remove handler
 		self.event_handlers.remove(extension_id);
 
+		// Drop the live guest so its store and memory are released.
+		self.events.UnregisterGuest(extension_id);
+
 		// Update extension state
 		self.extension_manager
 			.UpdateState(extension_id, ExtensionState::Deactivated)
@@ -462,14 +559,11 @@ impl ActivationEngine {
 					.iter()
 					.any(|f| f == "activate");
 
-				let module = compiled.module;
-
-				// Instantiation is owned by the loader: it builds the linker
-				// through `WASMRuntime::create_linker`, which is where every
-				// linker decision - WASI imports, shadowing - is made.
 				let loader = Arc::clone(&self.module_loader);
 
-				let runtime = Arc::clone(self.module_loader.runtime());
+				let events = Arc::clone(&self.events);
+
+				let extension_id_owned = extension_id.to_string();
 
 				// One permit for the whole guest lifecycle: the store does not
 				// exist until the closure below creates it, so no caller can
@@ -497,15 +591,12 @@ impl ActivationEngine {
 						let _permit = permit;
 
 						let mut guest = loader
-							.instantiate(
-								&module,
-								runtime
-									.CreateStore()
-									.map_err(ActivationError::Other)?,
-							)
+							.InstantiateCompiled(&compiled)
 							.map_err(ActivationError::FromInstantiation)?;
 
 						if !has_activate {
+							events.RegisterGuest(&extension_id_owned, guest);
+
 							return Ok(false);
 						}
 
@@ -521,6 +612,8 @@ impl ActivationEngine {
 							.map_err(ActivationError::FromExport)?
 							.call(&mut guest.store, ())
 							.map_err(ActivationError::FromCall)?;
+
+						events.RegisterGuest(&extension_id_owned, guest);
 
 						Ok(true)
 					},

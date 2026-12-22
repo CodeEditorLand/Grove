@@ -23,22 +23,200 @@
 //! - `IsNewAppInstall()`, `IsTelemetryEnabled()`, `IsPortable()`, `IsWeb()` and
 //!   `IsMobile() -> bool`: environment-derived capability flags (`true` only
 //!   for telemetry by default).
+//! - `NewWithTransport(<Transport>) -> Self`: builds the namespace with a
+//!   Mountain transport so the host round-trips below are live; `new()`
+//!   leaves it unwired.
+//! - `ClipboardReadText() -> Result<Option<String>, String>`: round-trips
+//!   `nativeHost:readClipboardText`; `None` without a transport.
+//! - `ClipboardWriteText(<Text>) -> Result<(), String>`: round-trips
+//!   `nativeHost:writeClipboardText`; refuses without a transport.
+//! - `OpenExternal(<Uri>) -> Result<bool, String>`: round-trips
+//!   `nativeHost:openExternal` and reports whether the host accepted the
+//!   open; `false` without a transport.
+//! - `AsExternalUri(<Uri>) -> Result<String, String>`: round-trips
+//!   `env:asExternalUri` and returns the resolved URI; without a transport
+//!   the URI is returned unchanged (the local no-op VS Code specifies).
 //!
 //! ## Limits
 //!
 //! - Reports the compile-time target, not the runtime platform.
 //! - Does not validate or normalise environment values; `AppName` is a
 //!   constant, not read from configuration.
-//! - Does not implement the `env.clipboard`, `env.openExternal` or
-//!   `env.asExternalUri` capabilities; those need a host UI round-trip.
+//! - Clipboard and external-URI calls depend entirely on the wired transport;
+//!   without one, read/open report absence rather than touching the local
+//!   system clipboard or shell.
+//! - `AsExternalUri` parses only the common string/object reply shapes; an
+//!   object reply must carry `uri` or `scheme`/`authority`/`path` fields.
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport, dev_log};
 
 /// Environment namespace
 #[derive(Debug, Clone)]
-pub struct Environment;
+pub struct Environment {
+	/// Optional transport to Mountain for host UI round-trips.
+	transport:Option<Arc<Transport>>,
+}
 
 impl Environment {
 	/// Create a new Environment instance
-	pub fn new() -> Self { Self }
+	pub fn new() -> Self { Self { transport:None } }
+
+	/// Create an Environment wired to a Mountain transport.
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+		Self { transport:Some(transport) }
+	}
+
+	/// Send one request over the transport and parse its JSON reply.
+	async fn Request(
+		&self,
+
+		method:&str,
+
+		parameters:serde_json::Value,
+	) -> Result<Option<serde_json::Value>, String> {
+		let Some(Transport) = &self.transport else {
+			return Ok(None);
+		};
+
+		let Message =
+			serde_json::json!({ "method": method, "parameters": parameters });
+
+		let Bytes = serde_json::to_vec(&Message)
+			.map_err(|e| format!("{} serialise: {}", method, e))?;
+
+		let Response = Transport
+			.send(&Bytes)
+			.await
+			.map_err(|e| format!("{} send: {}", method, e))?;
+
+		let Value:serde_json::Value = serde_json::from_slice(&Response)
+			.map_err(|e| format!("{} parse: {}", method, e))?;
+
+		if Value.is_null() { Ok(None) } else { Ok(Some(Value)) }
+	}
+
+	/// Read the system clipboard as text.
+	pub async fn ClipboardReadText(&self) -> Result<Option<String>, String> {
+		match self
+			.Request("nativeHost:readClipboardText", serde_json::json!({}))
+			.await?
+		{
+			Some(serde_json::Value::String(Text)) => Ok(Some(Text)),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("text")
+					.or_else(|| Object.get("value"))
+					.and_then(serde_json::Value::as_str)
+					.map(String::from))
+			},
+
+			_ => Ok(None),
+		}
+	}
+
+	/// Write text to the system clipboard.
+	pub async fn ClipboardWriteText(&self, text:String) -> Result<(), String> {
+		if self.transport.is_none() {
+			return Err(
+				"nativeHost:writeClipboardText requires a transport".to_string()
+			);
+		}
+
+		self.Request(
+			"nativeHost:writeClipboardText",
+			serde_json::json!({ "text": text }),
+		)
+		.await?;
+
+		Ok(())
+	}
+
+	/// Open a URI with the host's default application.
+	pub async fn OpenExternal(&self, uri:String) -> Result<bool, String> {
+		match self
+			.Request("nativeHost:openExternal", serde_json::json!({ "url": uri }))
+			.await?
+		{
+			Some(serde_json::Value::Bool(Opened)) => Ok(Opened),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("success")
+					.or_else(|| Object.get("opened"))
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false))
+			},
+
+			_ => Ok(false),
+		}
+	}
+
+	/// Resolve a URI to a form that is accessible externally.
+	pub async fn AsExternalUri(&self, uri:String) -> Result<String, String> {
+		match self
+			.Request(
+				"env:asExternalUri",
+				serde_json::json!({ "uri": uri.clone() }),
+			)
+			.await?
+		{
+			Some(serde_json::Value::String(Resolved)) => Ok(Resolved),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("uri")
+					.and_then(serde_json::Value::as_str)
+					.map(String::from)
+					.unwrap_or_else(|| {
+						let Scheme = Object
+							.get("scheme")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("file");
+
+						let Authority = Object
+							.get("authority")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("");
+
+						let Path = Object
+							.get("path")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("/");
+
+						let Query = Object
+							.get("query")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("");
+
+						let Fragment = Object
+							.get("fragment")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("");
+
+						let mut Resolved = format!("{}://{}{}", Scheme, Authority, Path);
+
+						if !Query.is_empty() {
+							Resolved.push('?');
+							Resolved.push_str(Query);
+						}
+
+						if !Fragment.is_empty() {
+							Resolved.push('#');
+							Resolved.push_str(Fragment);
+						}
+
+						Resolved
+					}))
+			},
+
+			_ => Ok(uri),
+		}
+	}
 
 	/// Get an environment variable; `None` when unset or not valid Unicode.
 	pub fn GetEnvVar(&self, name:String) -> Option<String> {

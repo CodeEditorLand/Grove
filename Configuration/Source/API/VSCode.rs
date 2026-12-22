@@ -10,7 +10,7 @@
 //!   `NotebooksNamespace`, `Registration`, `WebviewNamespace`, `LmNamespace`,
 //!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
 //!   `ChatNamespace`, `TasksNamespace`, `L10nNamespace`, `VSCodeAPI`, `Window`,
-//!   `Workspace` and `WorkspaceConfiguration`.
+//!   `Workspace`, `WorkspaceFs` and `WorkspaceConfiguration`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!
@@ -87,6 +87,8 @@ pub mod VSCodeAPI;
 pub mod Window;
 
 pub mod Workspace;
+
+pub mod WorkspaceFs;
 
 pub mod WorkspaceConfiguration;
 

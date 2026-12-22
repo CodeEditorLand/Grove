@@ -67,6 +67,7 @@ uuid = { workspace = true, features = ["v4", "serde"] }
 wasmparser = { workspace = true, optional = true }
 wasmtime = { workspace = true, features = [
 	"async",
+	"cache",
 	"component-model",
 	"runtime",
 	"cranelift",

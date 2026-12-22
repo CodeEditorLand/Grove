@@ -15,9 +15,19 @@
 //!   Result<Vec<Value>, String>` and `InvokeTool(<Name>, <Input>) ->
 //!   Result<Value, String>`: round-trip the matching `lm:*` request; refuse
 //!   without a transport.
+//! - `ComputeEmbeddings(<Input>) -> Result<Value, String>`,
+//!   `EmbeddingModels() -> Result<Vec<Value>, String>`,
+//!   `FileIsIgnored(<Uri>) -> Result<bool, String>` and
+//!   `McpServerDefinitions() -> Result<Vec<Value>, String>`: round-trip the
+//!   matching newer `lm:*` requests.
 //! - `OnDidChangeChatModels() -> Disposable`, `RegisterTool(<Name>) ->
 //!   Disposable` and `RegisterMcpServerDefinitionProvider(<ID>) -> Disposable`:
 //!   register and forward their lifecycle notifications.
+//! - `RegisterEmbeddingsProvider(<ID>)`, `RegisterToolDefinition(<Name>)`,
+//!   `RegisterIgnoredFileProvider(<ID>)`,
+//!   `OnDidChangeMcpServerDefinitions()`, `OnDidChangeEmbeddingModels()` and
+//!   `OnDidChangeChatRequestTools()`: the same register/dispose lifecycle for
+//!   the newer language-model surfaces.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -28,6 +38,8 @@
 //!   forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track model state; it only forwards register/unregister.
+//! - Embedding values, MCP server definitions and tool definitions are
+//!   opaque JSON; this namespace does not validate their shapes.
 
 use std::sync::Arc;
 
@@ -173,6 +185,179 @@ impl LmNamespace {
 			serde_json::json!({ "input": Input, "name": Name }),
 		)
 		.await
+	}
+
+	/// Compute embeddings through the host.
+	pub async fn ComputeEmbeddings(
+		&self,
+
+		Input:serde_json::Value,
+	) -> Result<serde_json::Value, String> {
+		match self
+			.Request("lm:computeEmbeddings", serde_json::json!({ "input": Input }))
+			.await?
+		{
+			serde_json::Value::Null => Ok(serde_json::Value::Null),
+
+			Value => Ok(Value),
+		}
+	}
+
+	/// List the embedding models available to the host.
+	pub async fn EmbeddingModels(&self) -> Result<Vec<serde_json::Value>, String> {
+		match self.Request("lm:embeddingModels", serde_json::json!({})).await? {
+			serde_json::Value::Array(Items) => Ok(Items),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("models")
+					.or_else(|| Object.get("embeddingModels"))
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
+
+	/// Register an embeddings provider.
+	pub fn RegisterEmbeddingsProvider(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmEmbeddingsProvider",
+			ID,
+			"",
+			"lm.registerEmbeddingsProvider",
+			"lm.unregisterEmbeddingsProvider",
+			"LmNamespace",
+			"registered embeddings provider",
+			"unregistered embeddings provider",
+		)
+	}
+
+	/// Register a language-model tool definition.
+	pub fn RegisterToolDefinition(&self, Name:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmToolDefinition",
+			Name,
+			"",
+			"lm.registerToolDefinition",
+			"lm.unregisterToolDefinition",
+			"LmNamespace",
+			"registered tool definition",
+			"unregistered tool definition",
+		)
+	}
+
+	/// Ask the host whether a file is ignored for language-model purposes.
+	pub async fn FileIsIgnored(&self, URI:&str) -> Result<bool, String> {
+		match self
+			.Request("lm:fileIsIgnored", serde_json::json!({ "uri": URI }))
+			.await?
+		{
+			serde_json::Value::Bool(Ignored) => Ok(Ignored),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("ignored")
+					.or_else(|| Object.get("isIgnored"))
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false))
+			},
+
+			_ => Ok(false),
+		}
+	}
+
+	/// Register an ignored-file provider.
+	pub fn RegisterIgnoredFileProvider(&self, ID:&str) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmIgnoredFileProvider",
+			ID,
+			"",
+			"lm.registerIgnoredFileProvider",
+			"lm.unregisterIgnoredFileProvider",
+			"LmNamespace",
+			"registered ignored file provider",
+			"unregistered ignored file provider",
+		)
+	}
+
+	/// List the MCP server definitions published to the host.
+	pub async fn McpServerDefinitions(
+		&self,
+	) -> Result<Vec<serde_json::Value>, String> {
+		match self
+			.Request("lm:mcpServerDefinitions", serde_json::json!({}))
+			.await?
+		{
+			serde_json::Value::Array(Items) => Ok(Items),
+
+			serde_json::Value::Object(Object) => {
+				Ok(Object
+					.get("servers")
+					.or_else(|| Object.get("definitions"))
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(Vec::new()),
+		}
+	}
+
+	/// Subscribe to MCP server definition changes.
+	pub fn OnDidChangeMcpServerDefinitions(&self) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmEvent",
+			"onDidChangeMcpServerDefinitions",
+			"",
+			"lm.onDidChangeMcpServerDefinitions",
+			"lm.unregisterOnDidChangeMcpServerDefinitions",
+			"LmNamespace",
+			"subscribed to mcp server definition changes",
+			"unsubscribed from mcp server definition changes",
+		)
+	}
+
+	/// Subscribe to embedding model changes.
+	pub fn OnDidChangeEmbeddingModels(&self) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmEvent",
+			"onDidChangeEmbeddingModels",
+			"",
+			"lm.onDidChangeEmbeddingModels",
+			"lm.unregisterOnDidChangeEmbeddingModels",
+			"LmNamespace",
+			"subscribed to embedding model changes",
+			"unsubscribed from embedding model changes",
+		)
+	}
+
+	/// Subscribe to chat request tool changes.
+	pub fn OnDidChangeChatRequestTools(&self) -> Disposable {
+		super::Registration::Register(
+			&self.store,
+			&self.transport,
+			"lmEvent",
+			"onDidChangeChatRequestTools",
+			"",
+			"lm.onDidChangeChatRequestTools",
+			"lm.unregisterOnDidChangeChatRequestTools",
+			"LmNamespace",
+			"subscribed to chat request tool changes",
+			"unsubscribed from chat request tool changes",
+		)
 	}
 
 	/// Subscribe to chat-model changes.

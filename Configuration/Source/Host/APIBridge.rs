@@ -13,6 +13,21 @@
 //!   `authentication.*`, `tests.*`, `chat.*` and `l10n.*`. Every name is
 //!   dispatched through `DispatchBuiltin`, which calls the matching `VSCodeAPI`
 //!   namespace (including async round-trips).
+//! - The built-in surface includes `workspace.fs.*` (readFile/writeFile/stat/
+//!   readDirectory/createDirectory/delete/rename/copy), `workspace.encode`/
+//!   `decode`, `env.clipboard.readText`/`writeText`, `env.openExternal`,
+//!   `env.asExternalUri`, `window.createTreeView`,
+//!   `window.registerCustomEditorProvider`, the newer `lm.*` embedding/tool/
+//!   ignored-file/MCP entries and the newer `notebooks.*` controller-detection/
+//!   kernel-source-action entries.
+//! - Event built-ins (`*.onDid*`/`*.onWill*`) record the calling extension in
+//!   `event_subscriptions`; provider-registration built-ins record
+//!   `(method, id) -> extension_id` in `provider_registrations`.
+//! - `SetEventDispatcher(Some(dispatcher))` wires a live-guest dispatcher:
+//!   `EmitEvent(event, payload)` delivers the event to subscribed extensions
+//!   through the dispatcher, and `InvokeProviderCallback(provider, id,
+//!   callback, args)` routes a provider callback to the registering
+//!   extension's guest through `GuestEventDispatcher::CallProvider`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
 //!   <Handler>) -> Result<()>`: inserts or replaces a custom method, logging a
 //!   warning when the name exists; replacing a built-in removes its built-in
@@ -35,13 +50,20 @@
 //!   handler or registered as a built-in.
 //! - `workspace.getConfiguration` returns the cached section snapshot as a JSON
 //!   object; live transport refresh is owned by `WorkspaceConfiguration`.
-//! - Event-registration built-ins return `true` after registering; they do not
-//!   deliver events back into the extension.
+//! - Event delivery is host-driven: `EmitEvent` is called by the host when an
+//!   event occurs; the built-ins themselves only record the subscription and
+//!   forward the namespace registration. Without a wired dispatcher,
+//!   `EmitEvent` returns an empty result list.
+//! - Provider registrations are keyed by the method's first string argument;
+//!   registrations whose first argument is an object/selector (for example
+//!   `languages.registerCompletionItemProvider`) are not tracked for callback
+//!   routing.
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use anyhow::Result;
+use base64::Engine;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
@@ -63,6 +85,7 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport,
+	WASM::EventDispatcher::{EventDispatchResult, GuestEventDispatcher},
 	dev_log,
 };
 
@@ -183,6 +206,15 @@ pub struct APIBridgeImpl {
 
 	/// VS Code API facade the built-in methods call into
 	api:Arc<VSCodeAPI>,
+
+	/// Live-guest event dispatcher, when a host wired one.
+	event_dispatcher:Arc<std::sync::RwLock<Option<Arc<GuestEventDispatcher>>>>,
+
+	/// Extensions subscribed to host events, keyed by API event method.
+	event_subscriptions:Arc<BBTreeMap<String, Vec<String>>>,
+
+	/// Extensions that registered a provider, keyed by `method:id`.
+	provider_registrations:Arc<BBTreeMap<String, String>>,
 }
 
 /// API statistics
@@ -411,6 +443,87 @@ fn Arg_Array(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
 	}
 }
 
+/// Extract a byte argument: an array of bytes, a base64 string or an object
+/// with `base64`/`bytes`/`data`/`content`.
+fn Arg_Bytes(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+
+	Method:&str,
+) -> Result<Vec<u8>> {
+	let Some(Value) = Args.get(Index) else {
+		return Err(anyhow::anyhow!(
+			"{} needs a byte argument {}",
+			Method,
+			Index
+		));
+	};
+
+	ParseBytes(Value, Method)
+}
+
+/// Parse a byte payload from an array, base64 string or object.
+fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
+	match Value {
+		serde_json::Value::Array(Items) => {
+			Items
+				.iter()
+				.map(|Item| {
+					Item.as_u64()
+						.and_then(|Byte| u8::try_from(Byte).ok())
+						.ok_or_else(|| {
+							anyhow::anyhow!(
+								"{}: byte array contains a non-byte value",
+								Method
+							)
+						})
+				})
+				.collect()
+		},
+
+		serde_json::Value::String(Text) => {
+			base64::engine::general_purpose::STANDARD
+				.decode(Text)
+				.map_err(|e| {
+					anyhow::anyhow!("{}: invalid base64: {}", Method, e)
+				})
+		},
+
+		serde_json::Value::Object(Object) => {
+			if let Some(serde_json::Value::String(Text)) = Object.get("base64") {
+				base64::engine::general_purpose::STANDARD
+					.decode(Text)
+					.map_err(|e| {
+						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
+					})
+			} else if let Some(Inner) = Object.get("bytes") {
+				ParseBytes(Inner, Method)
+			} else if let Some(Inner) = Object.get("content") {
+				ParseBytes(Inner, Method)
+			} else if let Some(serde_json::Value::String(Text)) =
+				Object.get("data")
+			{
+				base64::engine::general_purpose::STANDARD
+					.decode(Text)
+					.map_err(|e| {
+						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
+					})
+			} else {
+				Err(anyhow::anyhow!(
+					"{}: object has no base64/bytes/data/content field",
+					Method
+				))
+			}
+		},
+
+		_ => Err(anyhow::anyhow!(
+			"{} needs a byte array, base64 string or object",
+			Method
+		)),
+	}
+}
+
 impl APIBridgeImpl {
 	/// Create a new API bridge over a local facade.
 	pub fn new() -> Self { Self::WithAPI(Arc::new(VSCodeAPI::new())) }
@@ -428,6 +541,12 @@ impl APIBridgeImpl {
 			api_methods:Arc::new(BBTreeMap::new()),
 
 			contexts:Arc::new(BBTreeMap::new()),
+
+			event_dispatcher:Arc::new(std::sync::RwLock::new(None)),
+
+			event_subscriptions:Arc::new(BBTreeMap::new()),
+
+			provider_registrations:Arc::new(BBTreeMap::new()),
 
 			stats:Arc::new(RwLock::new(APIStats::default())),
 		};
@@ -461,6 +580,10 @@ impl APIBridgeImpl {
 			("env.isMobile", "Whether this is a mobile host"),
 			("env.getEnvVar", "Read one environment variable"),
 			("env.createTelemetryLogger", "Create a telemetry logger"),
+			("env.clipboard.readText", "Read the clipboard as text"),
+			("env.clipboard.writeText", "Write text to the clipboard"),
+			("env.openExternal", "Open a URI externally"),
+			("env.asExternalUri", "Resolve a URI for external use"),
 			("commands.executeCommand", "Execute a command"),
 			("commands.registerCommand", "Register a command"),
 			(
@@ -474,6 +597,16 @@ impl APIBridgeImpl {
 			("workspace.workspaceFolders", "Cached workspace folders"),
 			("workspace.asRelativePath", "Path relative to the workspace"),
 			("workspace.getConfiguration", "Configuration section snapshot"),
+			("workspace.encode", "Encode text to bytes"),
+			("workspace.decode", "Decode bytes to text"),
+			("workspace.fs.readFile", "Read a file"),
+			("workspace.fs.writeFile", "Write a file"),
+			("workspace.fs.stat", "Stat a file"),
+			("workspace.fs.readDirectory", "List a directory"),
+			("workspace.fs.createDirectory", "Create a directory"),
+			("workspace.fs.delete", "Delete a file or directory"),
+			("workspace.fs.rename", "Rename a file or directory"),
+			("workspace.fs.copy", "Copy a file or directory"),
 			("workspace.findFiles", "Find files"),
 			("workspace.openTextDocument", "Open a text document"),
 			("workspace.applyEdit", "Apply a workspace edit"),
@@ -605,6 +738,11 @@ impl APIBridgeImpl {
 			(
 				"window.registerTreeDataProvider",
 				"Register a tree data provider",
+			),
+			("window.createTreeView", "Create a tree view"),
+			(
+				"window.registerCustomEditorProvider",
+				"Register a custom editor provider",
 			),
 			(
 				"window.registerFileDecorationProvider",
@@ -808,6 +946,14 @@ impl APIBridgeImpl {
 				"notebooks.registerNotebookCellStatusBarItemProvider",
 				"Register a cell status bar provider",
 			),
+			(
+				"notebooks.createNotebookControllerDetectionTask",
+				"Create a controller detection task",
+			),
+			(
+				"notebooks.registerKernelSourceActionProvider",
+				"Register a kernel source action provider",
+			),
 			("lm.selectChatModels", "Select chat models"),
 			("lm.tools", "List language-model tools"),
 			("lm.invokeTool", "Invoke a language-model tool"),
@@ -820,6 +966,31 @@ impl APIBridgeImpl {
 			(
 				"lm.registerLanguageModelChatProvider",
 				"Register a chat model provider",
+			),
+			("lm.computeEmbeddings", "Compute embeddings"),
+			("lm.embeddingModels", "List embedding models"),
+			(
+				"lm.registerEmbeddingsProvider",
+				"Register an embeddings provider",
+			),
+			("lm.registerToolDefinition", "Register a tool definition"),
+			("lm.fileIsIgnored", "Whether a file is ignored"),
+			(
+				"lm.registerIgnoredFileProvider",
+				"Register an ignored-file provider",
+			),
+			("lm.mcpServerDefinitions", "List MCP server definitions"),
+			(
+				"lm.onDidChangeMcpServerDefinitions",
+				"Subscribe to MCP server definition changes",
+			),
+			(
+				"lm.onDidChangeEmbeddingModels",
+				"Subscribe to embedding model changes",
+			),
+			(
+				"lm.onDidChangeChatRequestTools",
+				"Subscribe to chat request tool changes",
 			),
 			("authentication.getSession", "Get an authentication session"),
 			("authentication.getAccounts", "Get authentication accounts"),
@@ -866,16 +1037,191 @@ impl APIBridgeImpl {
 		dev_log!("extensions", "Registered built-in VS Code API methods");
 	}
 
+	/// Whether `method` is an event subscription built-in.
+	fn IsEventMethod(method:&str) -> bool {
+		method.contains(".onDid") || method.contains(".onWill")
+	}
+
+	/// Whether `method` is a provider-registration built-in.
+	fn IsProviderRegistration(method:&str) -> bool {
+		method.contains(".register")
+			|| method.starts_with("window.create")
+			|| method.starts_with("scm.create")
+			|| method.starts_with("comments.create")
+			|| method.starts_with("notebooks.create")
+			|| method.starts_with("tests.create")
+			|| method.starts_with("chat.create")
+	}
+
+	/// Record one extension's subscription to an event built-in.
+	fn RecordSubscription(&self, extension_id:&str, event:&str) {
+		let Extension = extension_id.to_string();
+
+		let _ = self.event_subscriptions.update_or_insert(
+			event.to_string(),
+			vec![Extension.clone()],
+			|_, List, Fresh| {
+				let _ = Fresh;
+
+				if !List.contains(&Extension) {
+					List.push(Extension.clone());
+				}
+			},
+		);
+	}
+
+	/// Record one extension's provider registration for callback routing.
+	fn RecordProviderRegistration(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		id:&str,
+	) {
+		let _ = self.provider_registrations.insert(
+			format!("{}:{}", method, id),
+			extension_id.to_string(),
+		);
+	}
+
+	/// Wire or clear the live-guest event dispatcher.
+	pub fn SetEventDispatcher(
+		&self,
+
+		dispatcher:Option<Arc<GuestEventDispatcher>>,
+	) {
+		if let Ok(mut Slot) = self.event_dispatcher.write() {
+			*Slot = dispatcher;
+		}
+	}
+
+	/// Extensions subscribed to one event method.
+	pub async fn GetEventSubscriptions(&self, event:&str) -> Vec<String> {
+		self.event_subscriptions
+			.read(event, |_, Subscribers| Subscribers.clone())
+			.unwrap_or_default()
+	}
+
+	/// Deliver one host event to every subscribed extension's guest.
+	pub async fn EmitEvent(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		let Subscribers =
+			self.GetEventSubscriptions(event).await;
+
+		if Subscribers.is_empty() {
+			return Vec::new();
+		}
+
+		let Dispatcher = self
+			.event_dispatcher
+			.read()
+			.ok()
+			.and_then(|Slot| Slot.clone());
+
+		let Some(Dispatcher) = Dispatcher else {
+			dev_log!(
+				"extensions",
+				"warn: no event dispatcher wired; event '{}' not delivered",
+				event
+			);
+
+			return Vec::new();
+		};
+
+		let mut Results = Vec::new();
+
+		for extension_id in Subscribers {
+			match Dispatcher.DispatchEvent(&extension_id, event, payload).await {
+				Ok(result) => Results.push(result),
+
+				Err(error) => {
+					Results.push(EventDispatchResult {
+						delivered:false,
+						duration_ms:0,
+						error:Some(error.to_string()),
+						event:event.to_string(),
+						extension_id,
+						handler:None,
+						status:None,
+					});
+				},
+			}
+		}
+
+		Results
+	}
+
+	/// Route a provider callback to the extension that registered it.
+	///
+	/// `provider` is the registration built-in name (for example
+	/// `window.registerTreeDataProvider`) and `id` the registered view/provider
+	/// id. Returns `Ok(None)` when no registration or no dispatcher is known.
+	pub async fn InvokeProviderCallback(
+		&self,
+
+		provider:&str,
+
+		id:&str,
+
+		callback:&str,
+
+		args:serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		let Key = format!("{}:{}", provider, id);
+
+		let Some(extension_id) = self.provider_registrations.get_cloned(&Key)
+		else {
+			return Ok(None);
+		};
+
+		let Dispatcher = self
+			.event_dispatcher
+			.read()
+			.ok()
+			.and_then(|Slot| Slot.clone());
+
+		let Some(Dispatcher) = Dispatcher else {
+			dev_log!(
+				"extensions",
+				"warn: no event dispatcher wired; provider '{}' callback '{}' \
+				 not delivered",
+				provider,
+				callback
+			);
+
+			return Ok(None);
+		};
+
+		Dispatcher
+			.CallProvider(&extension_id, provider, id, callback, args)
+			.await
+	}
+
 	/// Dispatch one built-in method through the shared facade.
 	async fn DispatchBuiltin(
 		&self,
 
-		_extension_id:&str,
+		extension_id:&str,
 
 		method:&str,
 
 		args:&[serde_json::Value],
 	) -> Result<serde_json::Value> {
+		if Self::IsEventMethod(method) {
+			self.RecordSubscription(extension_id, method);
+		} else if Self::IsProviderRegistration(method) {
+			if let Ok(ID) = Arg_Str(args, 0, method) {
+				self.RecordProviderRegistration(extension_id, method, &ID);
+			}
+		}
+
 		let API = &self.api;
 
 		match method {
@@ -928,6 +1274,51 @@ impl APIBridgeImpl {
 			},
 
 			"env.createTelemetryLogger" => Ok(serde_json::json!({})),
+
+			"env.clipboard.readText" => {
+				let Text = API
+					.env
+					.ClipboardReadText()
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Text))
+			},
+
+			"env.clipboard.writeText" => {
+				let Text = Arg_Str(args, 0, method)?;
+
+				API.env
+					.ClipboardWriteText(Text)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
+			},
+
+			"env.openExternal" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Opened = API
+					.env
+					.OpenExternal(URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Opened))
+			},
+
+			"env.asExternalUri" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Resolved = API
+					.env
+					.AsExternalUri(URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Resolved))
+			},
 
 			"commands.getCommands" => {
 				Ok(serde_json::json!(API.commands.GetCommands()))
@@ -1008,6 +1399,145 @@ impl APIBridgeImpl {
 					.map(String::from);
 
 				Ok(API.workspace.GetConfiguration(Section).Snapshot())
+			},
+
+			"workspace.encode" => {
+				let Content = Arg_Str(args, 0, method)?;
+
+				let Options = args.get(1).cloned();
+
+				let Bytes = API
+					.workspace
+					.Encode(&Content, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Bytes))
+			},
+
+			"workspace.decode" => {
+				let Content = Arg_Bytes(args, 0, method)?;
+
+				let Options = args.get(1).cloned();
+
+				let Text = API
+					.workspace
+					.Decode(&Content, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Text))
+			},
+
+			"workspace.fs.readFile" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Bytes = API
+					.workspace
+					.fs
+					.ReadFile(&URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Bytes))
+			},
+
+			"workspace.fs.writeFile" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Content = Arg_Bytes(args, 1, method)?;
+
+				API.workspace
+					.fs
+					.WriteFile(&URI, &Content)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
+			},
+
+			"workspace.fs.stat" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Stat = API
+					.workspace
+					.fs
+					.Stat(&URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Stat))
+			},
+
+			"workspace.fs.readDirectory" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Entries = API
+					.workspace
+					.fs
+					.ReadDirectory(&URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Entries))
+			},
+
+			"workspace.fs.createDirectory" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				API.workspace
+					.fs
+					.CreateDirectory(&URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
+			},
+
+			"workspace.fs.delete" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Options = args.get(1).cloned();
+
+				API.workspace
+					.fs
+					.Delete(&URI, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
+			},
+
+			"workspace.fs.rename" => {
+				let Source = Arg_Uri(args, 0, method)?;
+
+				let Target = Arg_Uri(args, 1, method)?;
+
+				let Options = args.get(2).cloned();
+
+				API.workspace
+					.fs
+					.Rename(&Source, &Target, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
+			},
+
+			"workspace.fs.copy" => {
+				let Source = Arg_Uri(args, 0, method)?;
+
+				let Target = Arg_Uri(args, 1, method)?;
+
+				let Options = args.get(2).cloned();
+
+				API.workspace
+					.fs
+					.Copy(&Source, &Target, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(true))
 			},
 
 			"workspace.findFiles" => {
@@ -1589,6 +2119,22 @@ impl APIBridgeImpl {
 				let ID = Arg_Str(args, 0, method)?;
 
 				let _ = API.window.RegisterTreeDataProvider(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.createTreeView" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let _ = API.window.CreateTreeView(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"window.registerCustomEditorProvider" => {
+				let ViewType = Arg_Str(args, 0, method)?;
+
+				let _ = API.window.RegisterCustomEditorProvider(&ViewType);
 
 				Ok(serde_json::json!(true))
 			},
@@ -2404,6 +2950,26 @@ impl APIBridgeImpl {
 				Ok(serde_json::json!(true))
 			},
 
+			"notebooks.createNotebookControllerDetectionTask" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let _ = API
+					.notebooks
+					.CreateNotebookControllerDetectionTask(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"notebooks.registerKernelSourceActionProvider" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let _ = API
+					.notebooks
+					.RegisterKernelSourceActionProvider(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
 			"lm.selectChatModels" => {
 				let Selector =
 					args.first().cloned().unwrap_or(serde_json::Value::Null);
@@ -2470,6 +3036,93 @@ impl APIBridgeImpl {
 				let Label = Arg_Str_Or(args, 1, "");
 
 				let _ = API.lm.RegisterChatModelProvider(&ID, &Label);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.computeEmbeddings" => {
+				let Input =
+					args.first().cloned().unwrap_or(serde_json::Value::Null);
+
+				let Result = API
+					.lm
+					.ComputeEmbeddings(Input)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(Result)
+			},
+
+			"lm.embeddingModels" => {
+				let Models = API
+					.lm
+					.EmbeddingModels()
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Models))
+			},
+
+			"lm.registerEmbeddingsProvider" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let _ = API.lm.RegisterEmbeddingsProvider(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.registerToolDefinition" => {
+				let Name = Arg_Str(args, 0, method)?;
+
+				let _ = API.lm.RegisterToolDefinition(&Name);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.fileIsIgnored" => {
+				let URI = Arg_Uri(args, 0, method)?;
+
+				let Ignored = API
+					.lm
+					.FileIsIgnored(&URI)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Ignored))
+			},
+
+			"lm.registerIgnoredFileProvider" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let _ = API.lm.RegisterIgnoredFileProvider(&ID);
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.mcpServerDefinitions" => {
+				let Definitions = API
+					.lm
+					.McpServerDefinitions()
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!(Definitions))
+			},
+
+			"lm.onDidChangeMcpServerDefinitions" => {
+				let _ = API.lm.OnDidChangeMcpServerDefinitions();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.onDidChangeEmbeddingModels" => {
+				let _ = API.lm.OnDidChangeEmbeddingModels();
+
+				Ok(serde_json::json!(true))
+			},
+
+			"lm.onDidChangeChatRequestTools" => {
+				let _ = API.lm.OnDidChangeChatRequestTools();
 
 				Ok(serde_json::json!(true))
 			},

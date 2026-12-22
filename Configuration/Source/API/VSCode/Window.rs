@@ -24,6 +24,11 @@
 //!   `CreateQuickPick`, `CreateInputBox`, the `Register*Provider` methods and
 //!   the `OnDid*` event registrations forward their notifications and return a
 //!   `Disposable` that unregisters on dispose.
+//! - `CreateTreeView(<ViewID>) -> Disposable`: registers a tree view and
+//!   forwards `window.createTreeView` / `window.disposeTreeView`.
+//! - `RegisterCustomEditorProvider(<ViewType>) -> Disposable`: registers a
+//!   custom editor provider and forwards `window.registerCustomEditorProvider`
+//!   / `window.unregisterCustomEditorProvider`.
 //! - `MUST NOT` block on notification sends: they are spawned as background
 //!   tasks. Request/response calls await the transport reply.
 //!
@@ -35,6 +40,9 @@
 //!   serialization failures.
 //! - Event registrations forward the subscription to Mountain but do not
 //!   deliver events back into the extension.
+//! - `CreateTreeView` and `RegisterCustomEditorProvider` forward the view id
+//!   only; the tree-view options and custom-editor options object are not
+//!   serialized.
 
 use std::sync::{Arc, RwLock};
 
@@ -490,6 +498,38 @@ impl Window {
 			"Window",
 			"registered tree data provider",
 			"unregistered tree data provider",
+		)
+	}
+
+	/// Create a tree view for `view_id`.
+	pub fn CreateTreeView(&self, view_id:&str) -> Disposable {
+		Registration::Register(
+			&self.store,
+			&self.transport,
+			"treeView",
+			view_id,
+			"",
+			"window.createTreeView",
+			"window.disposeTreeView",
+			"Window",
+			"created tree view",
+			"disposed tree view",
+		)
+	}
+
+	/// Register a custom editor provider for `view_type`.
+	pub fn RegisterCustomEditorProvider(&self, view_type:&str) -> Disposable {
+		Registration::Register(
+			&self.store,
+			&self.transport,
+			"customEditorProvider",
+			view_type,
+			"",
+			"window.registerCustomEditorProvider",
+			"window.unregisterCustomEditorProvider",
+			"Window",
+			"registered custom editor provider",
+			"unregistered custom editor provider",
 		)
 	}
 

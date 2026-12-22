@@ -15,8 +15,10 @@
 //!   metadata; refuses duplicate module ids.
 //! - `CallWASMFunction(module_id, function_name, args) -> Result<Bytes>`:
 //!   refuses an unknown module (`G!(Guard(...))`) or an unknown export,
-//!   marshals `args` through `HostBridge::MarshalArgs`, calls the export
-//!   through Wasmtime and unmarshals the first result through
+//!   marshals `args` through `HostBridge::MarshalArgsWithGuest` against the
+//!   instance's `memory`/`__grove_alloc` exports (so strings and structured
+//!   values become length-prefixed guest pointers), calls the export through
+//!   Wasmtime and unmarshals the first result through
 //!   `HostBridge::UnmarshalReturn`; records call and transport statistics.
 //! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
 //! - `send` refuses a disconnected transport (`NotConnected`), invalid UTF-8,
@@ -31,6 +33,8 @@
 //!   execution time.
 //! - Only the first result of a multi-value export is unmarshalled; a void
 //!   export returns empty `Bytes`.
+//! - String/structured arguments require the guest to export `memory` and
+//!   `__grove_alloc`; numeric arguments need neither.
 
 use std::{
 	collections::HashMap,
@@ -54,7 +58,8 @@ use crate::{
 		TransportConfig,
 	},
 	WASM::{
-		HostBridge::{HostBridgeImpl, MarshalArgs, UnmarshalReturn},
+		GuestMemory::StoreInstance,
+		HostBridge::{HostBridgeImpl, MarshalArgsWithGuest, UnmarshalReturn},
 		MemoryManager::{MemoryLimits, MemoryManagerImpl},
 		Runtime::{StoreData, WASMConfig, WASMRuntime},
 		WASMStats,
@@ -385,8 +390,6 @@ impl WASMTransportImpl {
 
 		G!(Guard(Known, anyhow::anyhow!("Module not found: {}", module_id)));
 
-		let WASMArgs = MarshalArgs(args.clone())?;
-
 		let response = {
 			let mut Instances = self.instances.lock().map_err(|_| {
 				anyhow::anyhow!("Module instances lock poisoned")
@@ -396,6 +399,12 @@ impl WASMTransportImpl {
 				Instances.get_mut(module_id).ok_or_else(|| {
 					anyhow::anyhow!("Module not instantiated: {}", module_id)
 				})?;
+
+			let WASMArgs = {
+				let mut Context = StoreInstance::new(&mut *store, &*instance);
+
+				MarshalArgsWithGuest(args.clone(), &mut Context)?
+			};
 
 			let Function = instance
 				.get_func(&mut *store, function_name)
