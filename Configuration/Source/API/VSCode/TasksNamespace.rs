@@ -15,7 +15,10 @@
 //!   wired (mechanism: `Result`).
 //! - `FetchTasks(<Filter>) -> Result<Vec<serde_json::Value>, String>` and
 //!   `TaskExecutions() -> Result<Vec<serde_json::Value>, String>`: round-trip
-//!   `tasks:fetchTasks` / `tasks:taskExecutions`; refuse without a transport.
+//!   `tasks:fetchTasks` / `tasks:taskExecutions`. `TaskExecutions` falls back
+//!   to the local execution registry when the host has no handler or no
+//!   transport is wired; `ExecuteTask` records each accepted execution there
+//!   before forwarding.
 //! - `OnDidStartTask`, `OnDidEndTask`, `OnDidStartTaskProcess` and
 //!   `OnDidEndTaskProcess`: register event subscriptions and forward their
 //!   lifecycle notifications.
@@ -27,9 +30,12 @@
 //!
 //! - Does not send the provider object to Mountain, only the task type string.
 //! - Serialization failures for forwarded notifications are discarded.
-//! - `ExecuteTask` does not track executions; it only forwards the request.
+//! - Local executions are in-memory only; they are not reconciled with host
+//!   `tasks:taskExecutions` replies and do not transition to a finished state
+//!   without a host event.
 
 use std::sync::Arc;
+use std::sync::RwLock;
 
 use serde_json;
 
@@ -44,23 +50,40 @@ pub struct TasksNamespace {
 
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
+
+	/// Locally tracked task executions started through this namespace.
+	executions:Arc<RwLock<Vec<serde_json::Value>>>,
 }
 
 impl Clone for TasksNamespace {
 	fn clone(&self) -> Self {
-		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
+		Self {
+			executions:Arc::clone(&self.executions),
+
+			store:Arc::clone(&self.store),
+
+			transport:self.transport.clone(),
+		}
 	}
 }
 
 impl TasksNamespace {
 	/// Create a new TasksNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self {
+			executions:Arc::new(RwLock::new(Vec::new())),
+
+			store:Arc::new(ProviderStore::default()),
+
+			transport:None,
+		}
 	}
 
 	/// Create a new TasksNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
+			executions:Arc::new(RwLock::new(Vec::new())),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:Some(transport),
@@ -138,7 +161,12 @@ impl TasksNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"tasks:fetchTasks: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 
@@ -148,11 +176,11 @@ impl TasksNamespace {
 	) -> Result<Vec<serde_json::Value>, String> {
 		match self
 			.Request("tasks:taskExecutions", serde_json::json!({}))
-			.await?
+			.await
 		{
-			serde_json::Value::Array(Items) => Ok(Items),
+			Ok(serde_json::Value::Array(Items)) => Ok(Items),
 
-			serde_json::Value::Object(Object) => {
+			Ok(serde_json::Value::Object(Object)) => {
 				Ok(Object
 					.get("executions")
 					.and_then(serde_json::Value::as_array)
@@ -160,8 +188,16 @@ impl TasksNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			_ => Ok(self.LocalTaskExecutions()),
 		}
+	}
+
+	/// Snapshot the locally tracked task executions.
+	pub fn LocalTaskExecutions(&self) -> Vec<serde_json::Value> {
+		self.executions
+			.read()
+			.map(|Executions| Executions.clone())
+			.unwrap_or_default()
 	}
 
 	/// Register one `tasks.<event>` subscription.
@@ -211,6 +247,16 @@ impl TasksNamespace {
 			return Err("tasks.executeTask requires a transport".to_string());
 		};
 
+		let Execution = serde_json::json!({
+			"id": format!("task-execution-{}", uuid::Uuid::new_v4()),
+			"startedAt": std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Duration| Duration.as_millis() as u64)
+				.unwrap_or(0),
+			"state": "running",
+			"task": Task.clone(),
+		});
+
 		let Notification = serde_json::json!({
 			"method": "tasks.executeTask",
 			"parameters": {
@@ -228,6 +274,10 @@ impl TasksNamespace {
 			Runtime.spawn(async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			});
+		}
+
+		if let Ok(mut Executions) = self.executions.write() {
+			Executions.push(Execution);
 		}
 
 		Ok(())

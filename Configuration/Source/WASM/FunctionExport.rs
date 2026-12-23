@@ -1080,4 +1080,87 @@ mod Test {
 
 		assert_eq!(stats.error_count, 0);
 	}
+
+	/// The FunctionExport ABI maps every `ParamType`/`ReturnType` variant to
+	/// its wasmtime value type, with `Void`/`None` producing no result.
+	#[test]
+	fn test_wasmtime_types_from_signature() {
+		let Signature = FunctionSignature {
+			is_async:false,
+
+			name:"abi".to_string(),
+
+			param_types:vec![
+				ParamType::I32,
+				ParamType::Ptr,
+				ParamType::Length,
+				ParamType::I64,
+				ParamType::F32,
+				ParamType::F64,
+			],
+
+			return_type:Some(ReturnType::I64),
+		};
+
+		let (Params, Results) =
+			FunctionExportImpl::WasmtimeTypesFromSignature(&Signature);
+
+		assert_eq!(
+			Params,
+			vec![
+				wasmtime::ValType::I32,
+				wasmtime::ValType::I32,
+				wasmtime::ValType::I32,
+				wasmtime::ValType::I64,
+				wasmtime::ValType::F32,
+				wasmtime::ValType::F64,
+			]
+		);
+
+		assert_eq!(Results, vec![wasmtime::ValType::I64]);
+
+		for (Return, Expected) in [
+			(Some(ReturnType::I32), vec![wasmtime::ValType::I32]),
+			(Some(ReturnType::I64), vec![wasmtime::ValType::I64]),
+			(Some(ReturnType::F32), vec![wasmtime::ValType::F32]),
+			(Some(ReturnType::F64), vec![wasmtime::ValType::F64]),
+			(Some(ReturnType::String), vec![wasmtime::ValType::I32]),
+			(Some(ReturnType::Void), Vec::new()),
+			(None, Vec::new()),
+		] {
+			let Signature = FunctionSignature {
+				is_async:false,
+
+				name:"return".to_string(),
+
+				param_types:Vec::new(),
+
+				return_type:Return,
+			};
+
+			let (_, Results) =
+				FunctionExportImpl::WasmtimeTypesFromSignature(&Signature);
+
+			assert_eq!(Results, Expected, "{Return:?}");
+		}
+	}
+
+	/// The ABI JSON conversions accept numbers and booleans and refuse other
+	/// JSON values.
+	#[test]
+	fn test_json_abi_conversions() {
+		assert_eq!(JsonToI32(&serde_json::json!(7)).unwrap(), 7);
+		assert_eq!(JsonToI32(&serde_json::json!(true)).unwrap(), 1);
+		assert_eq!(JsonToI32(&serde_json::json!(false)).unwrap(), 0);
+		assert_eq!(JsonToI32(&serde_json::json!(2.9)).unwrap(), 2);
+		assert!(JsonToI32(&serde_json::json!("7")).is_err());
+
+		assert_eq!(JsonToI64(&serde_json::json!(9_000_000_000i64)).unwrap(), 9_000_000_000);
+		assert_eq!(JsonToI64(&serde_json::json!(true)).unwrap(), 1);
+		assert!(JsonToI64(&serde_json::json!("7")).is_err());
+
+		assert_eq!(JsonToF64(&serde_json::json!(1.5)).unwrap(), 1.5);
+		assert_eq!(JsonToF64(&serde_json::json!(true)).unwrap(), 1.0);
+		assert!(JsonToF64(&serde_json::json!("1.5")).is_err());
+	}
 }

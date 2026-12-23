@@ -13,6 +13,11 @@
 //! - `MUST` apply `--Verbose` and `--LogFormat`: `InitLogging` installs a
 //!   tracing subscriber with max level `WARN`/`INFO`/`DEBUG`/`TRACE` for
 //!   verbose 0/1/2/3+ and JSON output when the format is `json`.
+//! - `Standalone` applies the WASI capability flags (`--PreopenedDir`,
+//!   `--PreopenedDirRw`, `--WasiEnv`, `--AllowNetwork`) and the engine cache
+//!   flags (`--CacheDir`, `--EnableCache`) to the host's `WASMConfig`; a
+//!   malformed directory or environment grant is refused before the host is
+//!   built.
 //!
 //! ## Limits
 //!
@@ -28,7 +33,7 @@
 //! `RunValidation`, `RunBuild`, `RunList` and `KeepRunning` are private helpers
 //! used by `Fn` alone.
 
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Arc};
 
 use crate::{
 	Binary::{
@@ -36,13 +41,44 @@ use crate::{
 		Main::Entry::{BuildResult, Entry, ExtensionInfo, ValidationResult},
 	},
 	CLI::Verb::Enum,
+	Host::Config::HostConfig,
 	Transport::{
 		GRPCTransport,
 		IPCTransport::IPCTransport,
 		Strategy::Transport as TransportEnum,
 		WASMTransport::WASMTransportImpl,
 	},
+	WASM::Runtime::{WASMConfig, WASMRuntime},
 };
+
+/// Parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or
+/// `HOST=GUEST`) into `(host_path, guest_path)`.
+fn Parse_PreopenedDir(Spec:&str) -> anyhow::Result<(String, String)> {
+	let Spec = Spec.trim();
+
+	if Spec.is_empty() {
+		anyhow::bail!("empty WASI preopened directory grant");
+	}
+
+	match Spec.split_once('=') {
+		Some((Host, Guest)) => {
+			let Host = Host.trim();
+			let Guest = Guest.trim();
+
+			if Host.is_empty() || Guest.is_empty() {
+				anyhow::bail!(
+					"invalid WASI preopened directory grant '{}': expected \
+					 HOST or HOST=GUEST",
+					Spec
+				);
+			}
+
+			Ok((Host.to_string(), Guest.to_string()))
+		},
+
+		None => Ok((Spec.to_string(), Spec.to_string())),
+	}
+}
 
 /// Install the tracing subscriber: `verbose` 0/1/2/3+ selects max level
 /// `WARN`/`INFO`/`DEBUG`/`TRACE`; `format == "json"` emits JSON lines.
@@ -105,6 +141,18 @@ async fn RunStandalone(
 	memory_limit_mb:u64,
 
 	max_execution_time_ms:u64,
+
+	PreopenedDir:Vec<String>,
+
+	PreopenedDirRw:Vec<String>,
+
+	WasiEnv:Vec<String>,
+
+	AllowNetwork:bool,
+
+	CacheDir:Option<PathBuf>,
+
+	EnableCache:bool,
 ) -> anyhow::Result<()> {
 	crate::dev_log!("grove", "Starting Grove in standalone mode...");
 
@@ -136,11 +184,51 @@ async fn RunStandalone(
 
 	crate::dev_log!("transport", "Using transport: {:?}", transport_type);
 
-	let host = RuntimeBuild::RuntimeBuild::BuildHostWithDefaults(
+	// Build the host runtime from the CLI's WASI grants and engine cache
+	// options; the transport above is the wire bridge, this is the engine the
+	// guest modules compile and run on.
+	let mut WasmConfig =
+		WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
+
+	for Spec in &PreopenedDir {
+		let (Host, Guest) = Parse_PreopenedDir(Spec)?;
+
+		WasmConfig.GrantWasiDir(Host, Guest, false);
+	}
+
+	for Spec in &PreopenedDirRw {
+		let (Host, Guest) = Parse_PreopenedDir(Spec)?;
+
+		WasmConfig.GrantWasiDir(Host, Guest, true);
+	}
+
+	for Spec in &WasiEnv {
+		let (Key, Value) = Spec.split_once('=').ok_or_else(|| {
+			anyhow::anyhow!(
+				"invalid --WasiEnv '{}': expected KEY=VALUE",
+				Spec
+			)
+		})?;
+
+		if Key.trim().is_empty() {
+			anyhow::bail!("invalid --WasiEnv '{}': empty key", Spec);
+		}
+
+		WasmConfig.GrantWasiEnv(Key.trim(), Value);
+	}
+
+	if AllowNetwork {
+		WasmConfig.AllowWasiNetwork();
+	}
+
+	WasmConfig.enable_cache = EnableCache || CacheDir.is_some();
+
+	WasmConfig.cache_dir = CacheDir;
+
+	let host = RuntimeBuild::RuntimeBuild::BuildHost(
 		transport,
-		wasi,
-		memory_limit_mb,
-		max_execution_time_ms,
+		Arc::new(WASMRuntime::new(WasmConfig).await?),
+		HostConfig::default(),
 	)
 	.await?;
 
@@ -329,6 +417,12 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Wasi,
 			MemoryLimitMb,
 			MaxExecutionTimeMs,
+			PreopenedDir,
+			PreopenedDirRw,
+			WasiEnv,
+			AllowNetwork,
+			CacheDir,
+			EnableCache,
 		}) => {
 			InitLogging(Common.Verbose, &Common.LogFormat)?;
 
@@ -339,6 +433,12 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				Wasi,
 				MemoryLimitMb,
 				MaxExecutionTimeMs,
+				PreopenedDir,
+				PreopenedDirRw,
+				WasiEnv,
+				AllowNetwork,
+				CacheDir,
+				EnableCache,
 			)
 			.await
 		},

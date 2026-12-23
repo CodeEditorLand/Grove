@@ -14,7 +14,8 @@
 //!   `RegisterTerminalLinkProvider(<ID>) -> Disposable`: register and forward
 //!   their lifecycle notifications.
 //! - `ActiveTerminal()` and `Terminals()`: round-trip `terminal:activeTerminal`
-//!   / `terminal:terminals`; refuse without a transport.
+//!   / `terminal:terminals`; fall back to the local terminal registry when
+//!   the host has no handler or no transport is wired.
 //! - `OnDidOpenTerminal`, `OnDidCloseTerminal`, `OnDidChangeActiveTerminal`,
 //!   `OnDidChangeTerminalState` and `OnDidChangeTerminalShellIntegration`:
 //!   register event subscriptions and forward their lifecycle notifications.
@@ -28,9 +29,11 @@
 //!   name and shell strings; input/output and shell integration are not
 //!   forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
-//! - Does not track terminal state; it only forwards create/dispose.
+//! - Local terminal records are in-memory only and are not reconciled with a
+//!   host reply; process/PTY state is owned by Mountain.
 
 use std::sync::Arc;
+use std::sync::RwLock;
 
 use serde_json;
 
@@ -45,24 +48,41 @@ pub struct TerminalNamespace {
 
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
+
+	/// Locally tracked terminals created through this namespace.
+	terminals:Arc<RwLock<Vec<serde_json::Value>>>,
 }
 
 impl Clone for TerminalNamespace {
 	fn clone(&self) -> Self {
-		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
+		Self {
+			store:Arc::clone(&self.store),
+
+			terminals:Arc::clone(&self.terminals),
+
+			transport:self.transport.clone(),
+		}
 	}
 }
 
 impl TerminalNamespace {
 	/// Create a new TerminalNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self {
+			store:Arc::new(ProviderStore::default()),
+
+			terminals:Arc::new(RwLock::new(Vec::new())),
+
+			transport:None,
+		}
 	}
 
 	/// Create a new TerminalNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
 			store:Arc::new(ProviderStore::default()),
+
+			terminals:Arc::new(RwLock::new(Vec::new())),
 
 			transport:Some(transport),
 		}
@@ -75,6 +95,19 @@ impl TerminalNamespace {
 	/// removes the registration and forwards disposal.
 	pub fn CreateTerminal(&self, Name:&str, Shell:&str) -> Disposable {
 		let Handle = self.store.insert_with_trigger("terminal", Name, Shell);
+
+		let TerminalID = format!("terminal-{}", uuid::Uuid::new_v4());
+
+		let Terminal = serde_json::json!({
+			"handle": Handle,
+			"id": TerminalID.clone(),
+			"name": Name,
+			"shell": Shell,
+		});
+
+		if let Ok(mut Terminals) = self.terminals.write() {
+			Terminals.push(Terminal);
+		}
 
 		dev_log!(
 			"extensions",
@@ -107,10 +140,24 @@ impl TerminalNamespace {
 
 		let Store = Arc::clone(&self.store);
 
+		let TerminalsForDispose = Arc::clone(&self.terminals);
+
+		let TerminalIDForDispose = TerminalID.clone();
+
 		let TransportForDispose = self.transport.as_ref().map(Arc::clone);
 
 		Disposable::WithCallback(Box::new(move || {
 			Store.remove(Handle);
+
+			if let Ok(mut Terminals) = TerminalsForDispose.write() {
+				Terminals.retain(|Terminal| {
+					Terminal
+						.get("id")
+						.and_then(serde_json::Value::as_str)
+						.map(|ID| ID != TerminalIDForDispose.as_str())
+						.unwrap_or(true)
+				});
+			}
 
 			dev_log!(
 				"extensions",
@@ -207,20 +254,22 @@ impl TerminalNamespace {
 	) -> Result<Option<serde_json::Value>, String> {
 		match self
 			.Request("terminal:activeTerminal", serde_json::json!({}))
-			.await?
+			.await
 		{
-			serde_json::Value::Null => Ok(None),
+			Ok(serde_json::Value::Null) => Ok(None),
 
-			Value => Ok(Some(Value)),
+			Ok(Value) => Ok(Some(Value)),
+
+			Err(_) => Ok(self.LocalTerminals().into_iter().last()),
 		}
 	}
 
 	/// Get all terminals.
 	pub async fn Terminals(&self) -> Result<Vec<serde_json::Value>, String> {
-		match self.Request("terminal:terminals", serde_json::json!({})).await? {
-			serde_json::Value::Array(Items) => Ok(Items),
+		match self.Request("terminal:terminals", serde_json::json!({})).await {
+			Ok(serde_json::Value::Array(Items)) => Ok(Items),
 
-			serde_json::Value::Object(Object) => {
+			Ok(serde_json::Value::Object(Object)) => {
 				Ok(Object
 					.get("terminals")
 					.and_then(serde_json::Value::as_array)
@@ -228,8 +277,99 @@ impl TerminalNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			_ => Ok(self.LocalTerminals()),
 		}
+	}
+
+	/// Snapshot the locally tracked terminals.
+	pub fn LocalTerminals(&self) -> Vec<serde_json::Value> {
+		self.terminals
+			.read()
+			.map(|Terminals| Terminals.clone())
+			.unwrap_or_default()
+	}
+
+	/// Update one local terminal record by its provider handle.
+	fn UpdateLocalTerminal(
+		&self,
+		handle:u32,
+		update:impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
+	) {
+		let Ok(mut Terminals) = self.terminals.write() else {
+			return;
+		};
+
+		if let Some(Terminal) = Terminals.iter_mut().find(|Terminal| {
+			Terminal
+				.get("handle")
+				.and_then(serde_json::Value::as_u64)
+				.map(|Value| Value == u64::from(handle))
+				.unwrap_or(false)
+		}) {
+			if let Some(Object) = Terminal.as_object_mut() {
+				update(Object);
+			}
+		}
+	}
+
+	/// Send text to a terminal handle, updating local state and forwarding
+	/// `terminal:sendText` when a transport is wired.
+	pub async fn SendText(&self, handle:u32, text:&str) -> Result<(), String> {
+		let Text = text.to_string();
+
+		self.UpdateLocalTerminal(handle, |Object| {
+			let _ = Object.insert(
+				"lastText".to_string(),
+				serde_json::json!(Text),
+			);
+		});
+
+		if self.transport.is_some() {
+			self.Request(
+				"terminal:sendText",
+				serde_json::json!([handle, text]),
+			)
+			.await?;
+		}
+
+		Ok(())
+	}
+
+	/// Show a terminal handle, updating local state and forwarding
+	/// `terminal:show` when a transport is wired.
+	pub async fn Show(
+		&self,
+		handle:u32,
+		preserve_focus:bool,
+	) -> Result<(), String> {
+		self.UpdateLocalTerminal(handle, |Object| {
+			let _ = Object.insert("visible".to_string(), serde_json::json!(true));
+		});
+
+		if self.transport.is_some() {
+			self.Request(
+				"terminal:show",
+				serde_json::json!([handle, preserve_focus]),
+			)
+			.await?;
+		}
+
+		Ok(())
+	}
+
+	/// Hide a terminal handle, updating local state and forwarding
+	/// `terminal:hide` when a transport is wired.
+	pub async fn Hide(&self, handle:u32) -> Result<(), String> {
+		self.UpdateLocalTerminal(handle, |Object| {
+			let _ = Object.insert("visible".to_string(), serde_json::json!(false));
+		});
+
+		if self.transport.is_some() {
+			self.Request("terminal:hide", serde_json::json!([handle]))
+				.await?;
+		}
+
+		Ok(())
 	}
 
 	/// Register one `terminal.<event>` subscription.

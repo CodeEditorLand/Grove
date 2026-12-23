@@ -7,9 +7,9 @@
 //! - `AppendLine(<Line>)` and `append(<Value>)`: write the prefixed line to the
 //!   local dev log (`output` tag) and forward `output:append` with the channel
 //!   name and line over the transport when one is wired.
-//! - `show()`, `hide()` and `dispose()`: send `output:show`, `output:hide` and
-//!   `output:dispose` with the channel name over the transport when one is
-//!   wired; otherwise they are no-ops.
+//! - `show()`, `hide()`, `clear()` and `dispose()`: send `output:show`,
+//!   `output:hide`, `output:clear` and `output:dispose` with the channel name
+//!   over the transport when one is wired; otherwise they are no-ops.
 //! - `MUST NOT` block on the transport: each notification is spawned as a
 //!   background task.
 //!
@@ -98,6 +98,11 @@ impl OutputChannel {
 	/// Hide the output channel
 	pub fn hide(&self) {
 		self.Notify("output:hide", serde_json::json!({ "channel": self.name }));
+	}
+
+	/// Clear the output channel
+	pub fn clear(&self) {
+		self.Notify("output:clear", serde_json::json!({ "channel": self.name }));
 	}
 
 	/// Dispose the output channel

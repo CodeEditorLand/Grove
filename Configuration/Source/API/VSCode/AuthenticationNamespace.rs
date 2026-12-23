@@ -28,6 +28,8 @@
 //!   id and label strings; sign-in prompts and token storage are not forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track authentication state; it only forwards register/unregister.
+//! - `GetAccounts` treats `null` as an empty account list and returns an
+//!   explicit error for any other non-array/non-object reply.
 
 use std::sync::Arc;
 
@@ -169,7 +171,12 @@ impl AuthenticationNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"authentication:getAccounts: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 

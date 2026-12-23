@@ -6,20 +6,35 @@
 //!   namespace with an optional Mountain transport.
 //! - `ShowInformationMessage(<Message>)`, `ShowWarningMessage(<Message>)` and
 //!   `ShowErrorMessage(<Message>) -> Result<String, String>`: send
-//!   `notification:show` with the severity over the transport when wired, then
-//!   return `Ok("OK")`.
+//!   `notification:show` with the positional `[message, severity, actions]`
+//!   shape when wired and return the host notification id, or `"OK"` when no
+//!   host reply is available.
 //! - `ShowQuickPick(<Items>)` / `ShowInputBox(<Prompt>)` round-trip
 //!   `quickInput:showQuickPick` / `quickInput:showInputBox`;
 //!   `ShowSaveDialog` / `ShowOpenDialog` round-trip `dialog:showSaveDialog` /
 //!   `dialog:showOpenDialog`; `ShowWorkspaceFolderPick` and `ShowTextDocument`
 //!   round-trip `quickInput:showWorkspaceFolderPick` / `window:showTextDocument`.
-//!   Without a transport they return `Ok(None)` / `Ok(Vec::new())`.
+//!   Without a transport they return `Ok(None)` / `Ok(Vec::new())`; when no
+//!   `window:showTextDocument` or `window:showNotebookDocument` handler exists,
+//!   a local editor/notebook descriptor is returned and the active-editor
+//!   cache is primed.
+//!   `ShowQuickPickItems(<Items>, <Options>)` and
+//!   `ShowInputBoxWithOptions(<Prompt>, <Options>)` send the positional
+//!   `[items, options]` shape and the merged options object Mountain's
+//!   `quickInput:*` handlers read, so item descriptions/details/picked state
+//!   and input-box placeholder/password/value/title survive the round-trip.
 //! - `CreateOutputChannel(<Name>)`, `CreateWebviewPanel(<ID>, <Title>)`,
 //!   `CreateTerminal(<Name>, <Shell>)` and `CreateStatusBarItem(...)`: build
 //!   the matching child surface or forward `window:createStatusBarItem`.
 //! - `ActiveTextEditor` / `VisibleTextEditors` read the cache primed by
 //!   `PrimeActiveTextEditor` / `PrimeVisibleTextEditors` or the `*Async`
-//!   fetchers; `State` and `ActiveColorTheme` return the current host state.
+//!   fetchers (the async fetchers fall back to that cache when the host has no
+//!   `window:*` handler); `State` and `ActiveColorTheme` return the cached host state
+//!   primed by `StateAsync` / `ActiveColorThemeAsync` (or the explicit
+//!   `PrimeWindowState` / `PrimeActiveColorTheme`). `StateAsync` probes
+//!   `nativeHost:isFullScreen` and `nativeHost:isMaximized`;
+//!   `ActiveColorThemeAsync` reads `themes:getActive`, falling back to
+//!   `nativeHost:getColorScheme`.
 //! - `SetStatusBarMessage`, `WithProgress`, `CreateTextEditorDecorationType`,
 //!   `CreateQuickPick`, `CreateInputBox`, the `Register*Provider` methods and
 //!   the `OnDid*` event registrations forward their notifications and return a
@@ -31,19 +46,22 @@
 //!   / `window.unregisterCustomEditorProvider`.
 //! - `MUST NOT` block on notification sends: they are spawned as background
 //!   tasks. Request/response calls await the transport reply.
+//! - `ShowMessage(<Severity>, <Message>, <Items>)` sends the positional
+//!   `[message, severity, actions]` shape Mountain's `notification:show`
+//!   handler reads; the legacy `Show*Message` methods delegate to it.
 //!
 //! ## Limits
 //!
 //! - Message notifications never wait for a user response; the returned string
-//!   is always `"OK"`.
+//!   is the host notification id when available, else `"OK"`.
 //! - Drops a notification silently when no transport is wired, and discards
 //!   serialization failures.
 //! - Event registrations forward the subscription to Mountain; live delivery
 //!   into a WASM guest is owned by `Host::ExtensionHost` /
 //!   `WASM::EventDispatcher`, not by this namespace.
 //! - `CreateTreeView` and `RegisterCustomEditorProvider` forward the view id
-//!   only; the tree-view options and custom-editor options object are not
-//!   serialized.
+//!   and the serialized options object; the provider objects themselves are
+//!   still not serialized.
 
 use std::sync::{Arc, RwLock};
 
@@ -73,6 +91,13 @@ pub struct Window {
 
 	/// Cached visible editors for the synchronous accessor.
 	visible_editors:Arc<RwLock<Vec<serde_json::Value>>>,
+
+	/// Cached window state primed by `StateAsync` or `PrimeWindowState`.
+	window_state:Arc<RwLock<serde_json::Value>>,
+
+	/// Cached active color theme primed by `ActiveColorThemeAsync` or
+	/// `PrimeActiveColorTheme`.
+	color_theme:Arc<RwLock<serde_json::Value>>,
 }
 
 impl Window {
@@ -81,11 +106,27 @@ impl Window {
 		Self {
 			active_editor:Arc::new(RwLock::new(None)),
 
+			color_theme:Arc::new(RwLock::new(serde_json::json!({
+				"id": "Default Dark Modern",
+				"kind": 2,
+				"kindName": "dark",
+				"label": "Default Dark Modern",
+				"semanticHighlighting": false,
+				"type": 2,
+			}))),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:None,
 
 			visible_editors:Arc::new(RwLock::new(Vec::new())),
+
+			window_state:Arc::new(RwLock::new(serde_json::json!({
+				"active": true,
+				"focused": true,
+				"isFullScreen": false,
+				"isMaximized": false,
+			}))),
 		}
 	}
 
@@ -94,11 +135,27 @@ impl Window {
 		Self {
 			active_editor:Arc::new(RwLock::new(None)),
 
+			color_theme:Arc::new(RwLock::new(serde_json::json!({
+				"id": "Default Dark Modern",
+				"kind": 2,
+				"kindName": "dark",
+				"label": "Default Dark Modern",
+				"semanticHighlighting": false,
+				"type": 2,
+			}))),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:Some(transport),
 
 			visible_editors:Arc::new(RwLock::new(Vec::new())),
+
+			window_state:Arc::new(RwLock::new(serde_json::json!({
+				"active": true,
+				"focused": true,
+				"isFullScreen": false,
+				"isMaximized": false,
+			}))),
 		}
 	}
 
@@ -108,12 +165,7 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		self.Notify(
-			"notification:show",
-			serde_json::json!({ "message": message, "severity": "info" }),
-		);
-
-		Ok("OK".to_string())
+		self.ShowMessage("info", &message, None).await
 	}
 
 	/// Show a warning message
@@ -122,12 +174,7 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		self.Notify(
-			"notification:show",
-			serde_json::json!({ "message": message, "severity": "warning" }),
-		);
-
-		Ok("OK".to_string())
+		self.ShowMessage("warning", &message, None).await
 	}
 
 	/// Show an error message
@@ -136,12 +183,43 @@ impl Window {
 
 		message:String,
 	) -> Result<String, String> {
-		self.Notify(
-			"notification:show",
-			serde_json::json!({ "message": message, "severity": "error" }),
-		);
+		self.ShowMessage("error", &message, None).await
+	}
 
-		Ok("OK".to_string())
+	/// Show a notification with optional action items, sending the positional
+	/// `[message, severity, actions]` shape Mountain's `notification:show`
+	/// handler reads. The reply is the notification id when the host returned
+	/// one, else `"OK"`.
+	pub async fn ShowMessage(
+		&self,
+
+		severity:&str,
+
+		message:&str,
+
+		items:Option<serde_json::Value>,
+	) -> Result<String, String> {
+		let Actions = items.unwrap_or_else(|| serde_json::json!([]));
+
+		match self
+			.Request(
+				"notification:show",
+				serde_json::json!([message, severity, Actions]),
+			)
+			.await?
+		{
+			Some(serde_json::Value::String(ID)) => Ok(ID),
+
+			Some(serde_json::Value::Object(Object)) => {
+				Ok(Object
+					.get("id")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("OK")
+					.to_string())
+			},
+
+			_ => Ok("OK".to_string()),
+		}
 	}
 
 	/// Send one request over the transport and parse its JSON reply.
@@ -183,13 +261,10 @@ impl Window {
 
 		items:Vec<String>,
 	) -> Result<Option<String>, String> {
-		match self
-			.Request(
-				"quickInput:showQuickPick",
-				serde_json::json!({ "items": items }),
-			)
-			.await?
-		{
+		let Values:Vec<serde_json::Value> =
+			items.into_iter().map(serde_json::Value::String).collect();
+
+		match self.ShowQuickPickItems(Values, None).await? {
 			Some(serde_json::Value::String(Item)) => Ok(Some(Item)),
 
 			Some(serde_json::Value::Object(Object)) => {
@@ -200,7 +275,51 @@ impl Window {
 					.map(String::from))
 			},
 
+			Some(serde_json::Value::Array(Items)) => {
+				Ok(Items.into_iter().find_map(|Item| {
+					match Item {
+						serde_json::Value::String(Label) => Some(Label),
+
+						serde_json::Value::Object(Object) => Object
+							.get("label")
+							.or_else(|| Object.get("value"))
+							.and_then(serde_json::Value::as_str)
+							.map(String::from),
+
+						_ => None,
+					}
+				}))
+			},
+
 			_ => Ok(None),
+		}
+	}
+
+	/// Show a quick-pick list of item objects and return the selected item.
+	///
+	/// Sends `quickInput:showQuickPick` with the positional `[items, options]`
+	/// shape Mountain's handler reads. A `canPickMany` reply arrives as an
+	/// array and is returned unchanged; a single selection arrives as a
+	/// string, object or `null`.
+	pub async fn ShowQuickPickItems(
+		&self,
+
+		items:Vec<serde_json::Value>,
+
+		options:Option<serde_json::Value>,
+	) -> Result<Option<serde_json::Value>, String> {
+		let Options = options.unwrap_or_else(|| serde_json::json!({}));
+
+		match self
+			.Request(
+				"quickInput:showQuickPick",
+				serde_json::json!([items, Options]),
+			)
+			.await?
+		{
+			Some(serde_json::Value::Null) | None => Ok(None),
+
+			Some(Value) => Ok(Some(Value)),
 		}
 	}
 
@@ -211,10 +330,33 @@ impl Window {
 
 		prompt:String,
 	) -> Result<Option<String>, String> {
+		self.ShowInputBoxWithOptions(prompt, None).await
+	}
+
+	/// Show an input box with the full VS Code options object.
+	///
+	/// Sends `quickInput:showInputBox` with one merged options argument
+	/// (`prompt` plus `placeholder`, `password`, `value`, `title`), the shape
+	/// Mountain's handler reads.
+	pub async fn ShowInputBoxWithOptions(
+		&self,
+
+		prompt:String,
+
+		options:Option<serde_json::Value>,
+	) -> Result<Option<String>, String> {
+		let mut Options = match options {
+			Some(serde_json::Value::Object(Object)) => Object,
+
+			_ => serde_json::Map::new(),
+		};
+
+		let _ = Options.insert("prompt".to_string(), serde_json::json!(prompt));
+
 		match self
 			.Request(
 				"quickInput:showInputBox",
-				serde_json::json!({ "prompt": prompt }),
+				serde_json::Value::Object(Options),
 			)
 			.await?
 		{
@@ -240,18 +382,24 @@ impl Window {
 		options:serde_json::Value,
 	) -> Result<Option<String>, String> {
 		match self
-			.Request(
-				"dialog:showSaveDialog",
-				serde_json::json!({ "options": options }),
-			)
+			.Request("dialog:showSaveDialog", options)
 			.await?
 		{
 			Some(serde_json::Value::String(Path)) => Ok(Some(Path)),
 
 			Some(serde_json::Value::Object(Object)) => {
+				if Object
+					.get("canceled")
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false)
+				{
+					return Ok(None);
+				}
+
 				Ok(Object
 					.get("path")
 					.or_else(|| Object.get("fsPath"))
+					.or_else(|| Object.get("filePath"))
 					.and_then(serde_json::Value::as_str)
 					.map(String::from))
 			},
@@ -268,10 +416,7 @@ impl Window {
 		options:serde_json::Value,
 	) -> Result<Vec<String>, String> {
 		match self
-			.Request(
-				"dialog:showOpenDialog",
-				serde_json::json!({ "options": options }),
-			)
+			.Request("dialog:showOpenDialog", options)
 			.await?
 		{
 			Some(serde_json::Value::Array(Items)) => {
@@ -317,11 +462,53 @@ impl Window {
 
 		uri:String,
 	) -> Result<Option<serde_json::Value>, String> {
-		self.Request(
-			"window:showTextDocument",
-			serde_json::json!({ "uri": uri }),
-		)
-		.await
+		if self.transport.is_none() {
+			return Ok(None);
+		}
+
+		self.ShowTextDocumentWithOptions(uri, None).await
+	}
+
+	/// Open the text document at `uri` with editor options.
+	///
+	/// Sends `window:showTextDocument` with `{ uri, options }`; when the host
+	/// has no handler (or no transport is wired) it builds a local editor
+	/// descriptor, primes the active-editor cache and returns it.
+	pub async fn ShowTextDocumentWithOptions(
+		&self,
+
+		uri:String,
+
+		options:Option<serde_json::Value>,
+	) -> Result<Option<serde_json::Value>, String> {
+		match self
+			.Request(
+				"window:showTextDocument",
+				serde_json::json!({
+					"options": options.clone(),
+					"uri": uri.clone(),
+				}),
+			)
+			.await
+		{
+			Ok(Some(Editor)) => {
+				self.PrimeActiveTextEditor(Some(Editor.clone()));
+
+				Ok(Some(Editor))
+			},
+
+			Ok(None) | Err(_) => {
+				let Editor = serde_json::json!({
+					"document": { "uri": uri },
+					"options": options,
+					"uri": uri,
+				});
+
+				self.PrimeActiveTextEditor(Some(Editor.clone()));
+
+				Ok(Some(Editor))
+			},
+		}
 	}
 
 	/// Open the notebook document at `uri` and return the editor description.
@@ -330,11 +517,20 @@ impl Window {
 
 		uri:String,
 	) -> Result<Option<serde_json::Value>, String> {
-		self.Request(
-			"window:showNotebookDocument",
-			serde_json::json!({ "uri": uri }),
-		)
-		.await
+		match self
+			.Request(
+				"window:showNotebookDocument",
+				serde_json::json!({ "uri": uri.clone() }),
+			)
+			.await
+		{
+			Ok(Some(Editor)) => Ok(Some(Editor)),
+
+			Ok(None) | Err(_) => Ok(Some(serde_json::json!({
+				"notebook": { "uri": uri },
+				"uri": uri,
+			}))),
+		}
 	}
 
 	/// Forward one `window:withProgress` notification.
@@ -346,6 +542,90 @@ impl Window {
 			"window:withProgress",
 			serde_json::json!({ "options": options }),
 		);
+
+		Ok(())
+	}
+
+	/// Begin a host progress report and return `{ id }`.
+	///
+	/// Sends `progress:begin` with the positional
+	/// `[location, title, cancellable]` shape Mountain's handler reads and
+	/// returns the minted progress id. The id is what
+	/// `ReportProgress`/`EndProgress` address.
+	pub async fn WithProgressAsync(
+		&self,
+
+		options:serde_json::Value,
+	) -> Result<serde_json::Value, String> {
+		let Object = options.as_object();
+
+		let Location = Object
+			.and_then(|Object| Object.get("location"))
+			.and_then(serde_json::Value::as_str)
+			.unwrap_or("notification");
+
+		let Title = Object
+			.and_then(|Object| Object.get("title"))
+			.and_then(serde_json::Value::as_str)
+			.unwrap_or("");
+
+		let Cancellable = Object
+			.and_then(|Object| Object.get("cancellable"))
+			.and_then(serde_json::Value::as_bool)
+			.unwrap_or(false);
+
+		let Reply = self
+			.Request(
+				"progress:begin",
+				serde_json::json!([Location, Title, Cancellable]),
+			)
+			.await?;
+
+		let ID = match Reply {
+			Some(serde_json::Value::String(ID)) => ID,
+
+			Some(serde_json::Value::Object(Object)) => Object
+				.get("id")
+				.and_then(serde_json::Value::as_str)
+				.map(String::from)
+				.unwrap_or_else(|| format!("progress-{}", uuid::Uuid::new_v4())),
+
+			_ => format!("progress-{}", uuid::Uuid::new_v4()),
+		};
+
+		Ok(serde_json::json!({
+			"cancellable": Cancellable,
+			"id": ID,
+			"location": Location,
+			"title": Title,
+		}))
+	}
+
+	/// Report progress for a progress id (`progress:report`).
+	pub fn ReportProgress(
+		&self,
+
+		id:&str,
+
+		increment:Option<f64>,
+
+		message:Option<String>,
+	) -> Result<(), String> {
+		self.Notify(
+			"progress:report",
+			serde_json::json!([
+				id,
+				increment.unwrap_or(0.0),
+				message.unwrap_or_default(),
+			]),
+		);
+
+		Ok(())
+	}
+
+	/// End a progress id (`progress:end`).
+	pub fn EndProgress(&self, id:&str) -> Result<(), String> {
+		self.Notify("progress:end", serde_json::json!([id]));
 
 		Ok(())
 	}
@@ -504,12 +784,31 @@ impl Window {
 
 	/// Create a tree view for `view_id`.
 	pub fn CreateTreeView(&self, view_id:&str) -> Disposable {
+		self.CreateTreeViewWithOptions(view_id, serde_json::Value::Null)
+	}
+
+	/// Create a tree view for `view_id` and serialize its options as the
+	/// registration label so the host can apply `showCollapseAll`,
+	/// `canSelectMany`, `dragAndDropController` flags and the like.
+	pub fn CreateTreeViewWithOptions(
+		&self,
+
+		view_id:&str,
+
+		options:serde_json::Value,
+	) -> Disposable {
+		let Label = if options.is_null() {
+			String::new()
+		} else {
+			options.to_string()
+		};
+
 		Registration::Register(
 			&self.store,
 			&self.transport,
 			"treeView",
 			view_id,
-			"",
+			&Label,
 			"window.createTreeView",
 			"window.disposeTreeView",
 			"Window",
@@ -520,12 +819,34 @@ impl Window {
 
 	/// Register a custom editor provider for `view_type`.
 	pub fn RegisterCustomEditorProvider(&self, view_type:&str) -> Disposable {
+		self.RegisterCustomEditorProviderWithOptions(
+			view_type,
+			serde_json::Value::Null,
+		)
+	}
+
+	/// Register a custom editor provider for `view_type` and serialize its
+	/// options (`webviewOptions`, `supportsMultipleEditorsPerDocument`) as the
+	/// registration label.
+	pub fn RegisterCustomEditorProviderWithOptions(
+		&self,
+
+		view_type:&str,
+
+		options:serde_json::Value,
+	) -> Disposable {
+		let Label = if options.is_null() {
+			String::new()
+		} else {
+			options.to_string()
+		};
+
 		Registration::Register(
 			&self.store,
 			&self.transport,
 			"customEditorProvider",
 			view_type,
-			"",
+			&Label,
 			"window.registerCustomEditorProvider",
 			"window.unregisterCustomEditorProvider",
 			"Window",
@@ -727,9 +1048,14 @@ impl Window {
 	pub async fn ActiveTextEditorAsync(
 		&self,
 	) -> Result<Option<serde_json::Value>, String> {
-		let reply = self
+		let reply = match self
 			.Request("window:activeTextEditor", serde_json::json!({}))
-			.await?;
+			.await
+		{
+			Ok(reply) => reply,
+
+			Err(_) => return Ok(self.ActiveTextEditor()),
+		};
 
 		self.PrimeActiveTextEditor(reply.clone());
 
@@ -755,14 +1081,28 @@ impl Window {
 	pub async fn VisibleTextEditorsAsync(
 		&self,
 	) -> Result<Vec<serde_json::Value>, String> {
-		let reply = self
+		let reply = match self
 			.Request("window:visibleTextEditors", serde_json::json!({}))
-			.await?;
+			.await
+		{
+			Ok(reply) => reply,
+
+			Err(_) => return Ok(self.VisibleTextEditors()),
+		};
 
 		let Editors = match reply {
 			Some(serde_json::Value::Array(Items)) => Items,
 
-			_ => Vec::new(),
+			Some(serde_json::Value::Null) | None => {
+				return Ok(self.VisibleTextEditors());
+			},
+
+			Some(Other) => {
+				return Err(format!(
+					"window:visibleTextEditors: unexpected reply shape {}",
+					Other
+				));
+			},
 		};
 
 		self.PrimeVisibleTextEditors(Editors.clone());
@@ -772,12 +1112,180 @@ impl Window {
 
 	/// Current window state.
 	pub fn State(&self) -> serde_json::Value {
-		serde_json::json!({ "focused": true })
+		self.window_state
+			.read()
+			.map(|Cache| Cache.clone())
+			.unwrap_or_else(|_| {
+				serde_json::json!({
+					"active": true,
+					"focused": true,
+					"isFullScreen": false,
+					"isMaximized": false,
+				})
+			})
 	}
 
 	/// Current active color theme.
 	pub fn ActiveColorTheme(&self) -> serde_json::Value {
-		serde_json::json!({ "kind": "dark" })
+		self.color_theme
+			.read()
+			.map(|Cache| Cache.clone())
+			.unwrap_or_else(|_| {
+				serde_json::json!({
+					"id": "Default Dark Modern",
+					"kind": 2,
+					"kindName": "dark",
+					"label": "Default Dark Modern",
+					"semanticHighlighting": false,
+					"type": 2,
+				})
+			})
+	}
+
+	/// Prime the cached window state.
+	pub fn PrimeWindowState(&self, state:serde_json::Value) {
+		if let Ok(mut Cache) = self.window_state.write() {
+			*Cache = state;
+		}
+	}
+
+	/// Fetch window state from the native host and cache it.
+	///
+	/// Probes `nativeHost:isFullScreen` and `nativeHost:isMaximized`; a
+	/// missing reply leaves the corresponding flag `false`.
+	pub async fn StateAsync(
+		&self,
+	) -> Result<serde_json::Value, String> {
+		let FullScreen = self
+			.Request("nativeHost:isFullScreen", serde_json::json!({}))
+			.await?;
+
+		let Maximized = self
+			.Request("nativeHost:isMaximized", serde_json::json!({}))
+			.await?;
+
+		let State = serde_json::json!({
+			"active": true,
+			"focused": true,
+			"isFullScreen": FullScreen
+				.and_then(|Value| Value.as_bool())
+				.unwrap_or(false),
+			"isMaximized": Maximized
+				.and_then(|Value| Value.as_bool())
+				.unwrap_or(false),
+		});
+
+		self.PrimeWindowState(State.clone());
+
+		Ok(State)
+	}
+
+	/// Prime the cached active color theme.
+	pub fn PrimeActiveColorTheme(&self, theme:serde_json::Value) {
+		if let Ok(mut Cache) = self.color_theme.write() {
+			*Cache = theme;
+		}
+	}
+
+	/// Fetch the active color theme from the host and cache it.
+	///
+	/// Reads `themes:getActive` (`{ id, kind, label, type }`); when that is
+	/// unavailable it falls back to `nativeHost:getColorScheme`
+	/// (`{ dark, highContrast }`). Both replies are normalised to the
+	/// `{ id, kind, kindName, label, semanticHighlighting, type }` shape.
+	pub async fn ActiveColorThemeAsync(
+		&self,
+	) -> Result<serde_json::Value, String> {
+		let Reply = self
+			.Request("themes:getActive", serde_json::json!({}))
+			.await;
+
+		let Theme = match Reply {
+			Ok(Some(Value)) if Value.is_object() => {
+				let Object = Value.as_object();
+
+				let KindName = Object
+					.and_then(|Object| Object.get("kind"))
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("dark")
+					.to_string();
+
+				let TypeNum = Object
+					.and_then(|Object| Object.get("type"))
+					.and_then(serde_json::Value::as_u64)
+					.unwrap_or_else(|| {
+						match KindName.as_str() {
+							"light" => 1,
+							"highContrast" => 3,
+							"highContrastLight" => 4,
+							_ => 2,
+						}
+					});
+
+				let ID = Object
+					.and_then(|Object| Object.get("id"))
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("Default Dark Modern")
+					.to_string();
+
+				let Label = Object
+					.and_then(|Object| Object.get("label"))
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or(ID.as_str())
+					.to_string();
+
+				serde_json::json!({
+					"id": ID,
+					"kind": TypeNum,
+					"kindName": KindName,
+					"label": Label,
+					"semanticHighlighting": Object
+						.and_then(|Object| Object.get("semanticHighlighting"))
+						.and_then(serde_json::Value::as_bool)
+						.unwrap_or(false),
+					"type": TypeNum,
+				})
+			},
+
+			_ => {
+				let Scheme = self
+					.Request("nativeHost:getColorScheme", serde_json::json!({}))
+					.await?;
+
+				let Object = Scheme.as_ref().and_then(serde_json::Value::as_object);
+
+				let Dark = Object
+					.and_then(|Object| Object.get("dark"))
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(true);
+
+				let HighContrast = Object
+					.and_then(|Object| Object.get("highContrast"))
+					.and_then(serde_json::Value::as_bool)
+					.unwrap_or(false);
+
+				let (KindName, TypeNum) = if HighContrast {
+					("highContrast", 3)
+				} else if Dark {
+					("dark", 2)
+				} else {
+					("light", 1)
+				};
+
+				serde_json::json!({
+					"id": "Default Dark Modern",
+					"kind": TypeNum,
+					"kindName": KindName,
+					"label": "Default Dark Modern",
+					"semanticHighlighting": false,
+					"type": TypeNum,
+				})
+			},
+		};
+
+		self.PrimeActiveColorTheme(Theme.clone());
+
+		Ok(Theme)
 	}
 
 	/// Number of active window-level registrations.

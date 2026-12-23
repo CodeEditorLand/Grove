@@ -13,6 +13,11 @@
 //! - `activate(<ExtensionID>) -> Result<ActivationResult>`: returns the
 //!   engine's result; on success adds the id to `active_extensions` and sets
 //!   state to `Running`; an engine error returns `Err` with context.
+//! - `deactivate(<ExtensionID>) -> Result<()>`: deactivates through the
+//!   activation engine, removes the id from `active_extensions`, and purges
+//!   the API bridge's event subscriptions, provider registrations, command
+//!   registrations and retained handles for that extension (disposing the
+//!   handles).
 //! - `ActivateAll() -> Result<ActivationReport>`: attempts every loaded
 //!   extension, recording successes in `activated` and failures in `failed`.
 //! - `shutdown() -> Result<()>`: moves through `ShuttingDown` to `Terminated`,
@@ -21,7 +26,10 @@
 //! - `CallAPI(<APICallRequest>) -> Result<APICallResponse>`: dispatches one VS
 //!   Code API call through the host's `APIBridgeImpl`; `APIBridge()` exposes
 //!   the bridge. The bridge shares the host transport, so built-ins such as
-//!   `workspace.fs.*` and `env.clipboard.*` round-trip to Mountain.
+//!   `workspace.fs.*` and `env.clipboard.*` round-trip to Mountain. After a
+//!   successful `workspace.fs.createDirectory`/`writeFile`/`delete`/`rename`/
+//!   `copy`, the host emits the matching `workspace.onDidCreateFiles` /
+//!   `onDidDeleteFiles` / `onDidRenameFiles` event to subscribed extensions.
 //! - `DispatchEvent(<Event>, <Payload>) -> Vec<EventDispatchResult>`: delivers
 //!   a host event to every active WASM guest's `on_event` export through the
 //!   activation engine's live-guest dispatcher.
@@ -30,6 +38,10 @@
 //! - `InvokeProviderCallback(<Provider>, <Id>, <Callback>, <Args>) ->
 //!   Result<Option<Value>>`: routes a provider callback to the registering
 //!   extension's guest through the API bridge's registration table.
+//! - `DispatchMountainProviderRequest(<Method>, <Args>) ->
+//!   Result<Option<Value>>`: maps a Mountain `$provide*`/`$prepare*`/
+//!   `$resolve*`/`$release*` reverse request to the provider registration
+//!   built-in and forwards it through `InvokeProviderCallback`.
 //! - `MUST` never override the limits of a runtime passed to `WithRuntime`.
 //!
 //! ## Limits
@@ -42,11 +54,17 @@
 //!   `ActivationError`.
 //! - `shutdown` runs every cleanup step (deactivate, close transport, WASM
 //!   shutdown) and returns the first error after logging each.
+//! - Host events are emitted only for the five `workspace.fs.*` mutating
+//!   built-ins and only after the bridge answered `success: true`; their
+//!   payload is `{ files: [<uri>] }` (or `{ files: [{ oldUri, newUri }] }` for
+//!   rename), not the full workbench event object, and no `waitUntil` work is
+//!   supported. Other host events still have no caller.
 
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 use tokio::sync::RwLock;
 
 use crate::{
@@ -342,6 +360,18 @@ impl ExtensionHostImpl {
 
 		active.retain(|id| id != extension_id);
 
+		// Drop the extension's bridge state so a deactivated guest no longer
+		// receives events, its provider callbacks are no longer routed and its
+		// retained namespace handles are disposed.
+		let Removed = self.api_bridge.RemoveExtension(extension_id);
+
+		dev_log!(
+			"extensions",
+			"Removed {} API bridge records for deactivated extension {}",
+			Removed,
+			extension_id
+		);
+
 		dev_log!("extensions", "Extension deactivated: {}", extension_id);
 
 		Ok(())
@@ -468,7 +498,74 @@ impl ExtensionHostImpl {
 
 		request:APICallRequest,
 	) -> Result<APICallResponse> {
-		self.api_bridge.Call(request).await
+		let Method = request.api_method.clone();
+
+		let Arguments = request.arguments.clone();
+
+		let Response = self.api_bridge.Call(request).await?;
+
+		if Response.success {
+			self.Emit_Host_Events(&Method, &Arguments).await;
+		}
+
+		Ok(Response)
+	}
+
+	/// Emit the workbench events that follow a successful file-system call.
+	async fn Emit_Host_Events(
+		&self,
+
+		method:&str,
+
+		arguments:&[serde_json::Value],
+	) {
+		let mut Events:Vec<(&str, serde_json::Value)> = Vec::new();
+
+		match method {
+			"workspace.fs.createDirectory" | "workspace.fs.writeFile" => {
+				if let Some(Uri) = arguments.first() {
+					Events.push((
+						"workspace.onDidCreateFiles",
+						json!({ "files": [Uri] }),
+					));
+				}
+			},
+
+			"workspace.fs.delete" => {
+				if let Some(Uri) = arguments.first() {
+					Events.push((
+						"workspace.onDidDeleteFiles",
+						json!({ "files": [Uri] }),
+					));
+				}
+			},
+
+			"workspace.fs.rename" => {
+				if let (Some(Old), Some(New)) =
+					(arguments.first(), arguments.get(1))
+				{
+					Events.push((
+						"workspace.onDidRenameFiles",
+						json!({ "files": [{ "newUri": New, "oldUri": Old }] }),
+					));
+				}
+			},
+
+			"workspace.fs.copy" => {
+				if let Some(Target) = arguments.get(1) {
+					Events.push((
+						"workspace.onDidCreateFiles",
+						json!({ "files": [Target] }),
+					));
+				}
+			},
+
+			_ => {},
+		}
+
+		for (Event, Payload) in Events {
+			let _ = self.api_bridge.EmitEvent(Event, &Payload).await;
+		}
 	}
 
 	/// Get the API bridge
@@ -511,6 +608,24 @@ impl ExtensionHostImpl {
 	) -> Result<Option<serde_json::Value>> {
 		self.api_bridge
 			.InvokeProviderCallback(provider, id, callback, args)
+			.await
+	}
+
+	/// Dispatch one Mountain provider reverse request to the guest that
+	/// registered the matching provider.
+	///
+	/// The method name is mapped through `Provider_Registration_Of` and the
+	/// provider handle is read from the first argument; an unmapped method or
+	/// missing handle returns `Ok(None)`.
+	pub async fn DispatchMountainProviderRequest(
+		&self,
+
+		method:&str,
+
+		args:&serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.api_bridge
+			.DispatchMountainProviderRequest(method, args)
 			.await
 	}
 

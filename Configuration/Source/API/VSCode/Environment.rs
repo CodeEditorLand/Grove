@@ -6,19 +6,22 @@
 //!   value, or `None` when unset or not valid Unicode.
 //! - `IsWindows()`, `IsMac()`, `IsLinux() -> bool`: report the target the
 //!   binary was compiled for via `cfg!`.
-//! - `AppName() -> String`: returns the constant `"VS Code"`.
+//! - `AppName() -> String`: returns `VSCODE_APP_NAME`, else `"VS Code"`.
 //! - `AppRoot() -> Option<String>`: returns `VSCODE_APP_ROOT` when set.
 //! - `AppHost() -> String`: returns `VSCODE_APP_HOST`, else `"desktop"`.
 //! - `Language() -> String`: returns `VSCODE_LANGUAGE`, else `LANG`/`LC_ALL`
 //!   without its locale suffix, else `"en"`.
 //! - `MachineId() -> String` / `SessionId() -> String`: return
-//!   `VSCODE_MACHINE_ID` / `VSCODE_SESSION_ID` when set, else stable
-//!   placeholders (`"grove-machine"` / `"grove-session"`).
+//!   `VSCODE_MACHINE_ID` / `VSCODE_SESSION_ID` when set; otherwise the machine
+//!   id is a stable 16-hex-digit digest (`"grove-<16 hex>"`) of the lowercased
+//!   `COMPUTERNAME`/`HOSTNAME` (or of `"machine"` when neither is set) and the
+//!   session id is a fresh per-facade UUID (`"grove-<uuid>"`). The hostname is
+//!   never returned in clear text.
 //! - `RemoteName() -> Option<String>`: returns `VSCODE_REMOTE_NAME` when set.
 //! - `Shell() -> String`: returns `SHELL` (Unix) or `COMSPEC` (Windows), else
 //!   `"sh"`.
 //! - `UiKind() -> String`: returns `VSCODE_UI_KIND`, else `"desktop"`.
-//! - `UriScheme() -> String`: returns `"vscode"`.
+//! - `UriScheme() -> String`: returns `VSCODE_URI_SCHEME`, else `"vscode"`.
 //! - `LogLevel() -> String`: returns `VSCODE_LOG_LEVEL`, else `"info"`.
 //! - `IsNewAppInstall()`, `IsTelemetryEnabled()`, `IsPortable()`, `IsWeb()` and
 //!   `IsMobile() -> bool`: environment-derived capability flags (`true` only
@@ -40,8 +43,11 @@
 //! ## Limits
 //!
 //! - Reports the compile-time target, not the runtime platform.
-//! - Does not validate or normalise environment values; `AppName` is a
-//!   constant, not read from configuration.
+//! - The machine digest uses `DefaultHasher`, not a cryptographic hash, and is
+//!   stable only for one Rust release: it is a privacy-preserving stable id,
+//!   not a security token. `VSCODE_MACHINE_ID` overrides it verbatim.
+//! - Does not validate or normalise environment values; `AppName` reads
+//!   `VSCODE_APP_NAME` (else `"VS Code"`), not the configuration service.
 //! - Clipboard and external-URI calls depend entirely on the wired transport;
 //!   without one, read/open report absence rather than touching the local
 //!   system clipboard or shell.
@@ -59,15 +65,28 @@ use crate::{Transport::Strategy::Transport, dev_log};
 pub struct Environment {
 	/// Optional transport to Mountain for host UI round-trips.
 	transport:Option<Arc<Transport>>,
+
+	/// Session id generated for this facade when `VSCODE_SESSION_ID` is unset.
+	session_id:String,
 }
 
 impl Environment {
 	/// Create a new Environment instance
-	pub fn new() -> Self { Self { transport:None } }
+	pub fn new() -> Self {
+		Self {
+			session_id:format!("grove-{}", uuid::Uuid::new_v4()),
+
+			transport:None,
+		}
+	}
 
 	/// Create an Environment wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { transport:Some(transport) }
+		Self {
+			session_id:format!("grove-{}", uuid::Uuid::new_v4()),
+
+			transport:Some(transport),
+		}
 	}
 
 	/// Send one request over the transport and parse its JSON reply.
@@ -246,8 +265,10 @@ impl Environment {
 	/// Check if running on Linux (compile-time target).
 	pub fn IsLinux(&self) -> bool { cfg!(target_os = "linux") }
 
-	/// Get the app name; always `"VS Code"`.
-	pub fn AppName(&self) -> String { "VS Code".to_string() }
+	/// Get the app name from `VSCODE_APP_NAME`; defaults to `"VS Code"`.
+	pub fn AppName(&self) -> String {
+		std::env::var("VSCODE_APP_NAME").unwrap_or_else(|_| "VS Code".to_string())
+	}
 
 	/// Get the app root from `VSCODE_APP_ROOT`; `None` when unset.
 	pub fn AppRoot(&self) -> Option<String> {
@@ -291,16 +312,41 @@ impl Environment {
 		"en".to_string()
 	}
 
-	/// Get the machine identifier.
+	/// Get the machine identifier as a stable digest of the host name.
+	///
+	/// Mirrors Mountain's `Environment::GetMachineID`: the host name is
+	/// hashed with `DefaultHasher` so the identifier is stable across calls
+	/// and processes without exposing the machine name in clear text. An
+	/// explicit `VSCODE_MACHINE_ID` wins verbatim.
 	pub fn MachineId(&self) -> String {
-		std::env::var("VSCODE_MACHINE_ID")
-			.unwrap_or_else(|_| "grove-machine".to_string())
+		use std::{
+			collections::hash_map::DefaultHasher,
+			hash::{Hash, Hasher},
+		};
+
+		std::env::var("VSCODE_MACHINE_ID").unwrap_or_else(|_| {
+			let Host = std::env::var("COMPUTERNAME")
+				.or_else(|_| std::env::var("HOSTNAME"))
+				.unwrap_or_default();
+
+			let Seed = match Host.is_empty() {
+				true => "machine".to_string(),
+
+				false => Host.to_lowercase(),
+			};
+
+			let mut Hasher = DefaultHasher::new();
+
+			Seed.hash(&mut Hasher);
+
+			format!("grove-{:016x}", Hasher.finish())
+		})
 	}
 
 	/// Get the current session identifier.
 	pub fn SessionId(&self) -> String {
 		std::env::var("VSCODE_SESSION_ID")
-			.unwrap_or_else(|_| "grove-session".to_string())
+			.unwrap_or_else(|_| self.session_id.clone())
 	}
 
 	/// Get the remote authority name, if any.
@@ -322,7 +368,9 @@ impl Environment {
 	}
 
 	/// Get the URI scheme used for this host.
-	pub fn UriScheme(&self) -> String { "vscode".to_string() }
+	pub fn UriScheme(&self) -> String {
+		std::env::var("VSCODE_URI_SCHEME").unwrap_or_else(|_| "vscode".to_string())
+	}
 
 	/// Get the current log level.
 	pub fn LogLevel(&self) -> String {

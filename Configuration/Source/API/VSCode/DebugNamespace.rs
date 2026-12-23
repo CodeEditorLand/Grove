@@ -22,7 +22,12 @@
 //!   `Breakpoints` and `AsDebugSourceUri`: round-trip the matching `debug:*`
 //!   request and refuse when no transport is wired.
 //! - `AddBreakpoints(<Breakpoints>)` and `RemoveBreakpoints(<Breakpoints>)`:
-//!   forward `debug:addBreakpoints` / `debug:removeBreakpoints`.
+//!   update the local breakpoint registry and, when a transport is wired,
+//!   forward `debug:addBreakpoints` / `debug:removeBreakpoints`. Breakpoints
+//!   are keyed by `id` when present, otherwise by their JSON value.
+//! - `Breakpoints()` reads `debug:breakpoints` when the host answers, and
+//!   falls back to the local breakpoint registry when no transport is wired
+//!   or the host request fails.
 //! - `OnDidStartDebugSession`, `OnDidTerminateDebugSession`,
 //!   `OnDidChangeActiveDebugSession`, `OnDidChangeBreakpoints`,
 //!   `OnDidReceiveDebugSessionCustomEvent` and `OnDidChangeActiveStackItem`:
@@ -36,8 +41,12 @@
 //! - Does not send the provider object to Mountain, only the debug type string.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track debug sessions; it only forwards requests.
+//! - Breakpoint state is in-memory only and is not persisted across host
+//!   restarts; local additions are not reconciled with a host reply beyond
+//!   replacing the returned list.
 
 use std::sync::Arc;
+use std::sync::RwLock;
 
 use serde_json;
 
@@ -52,23 +61,41 @@ pub struct DebugNamespace {
 
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
+
+	/// Locally tracked breakpoints (the fallback for `Breakpoints()` and the
+	/// immediate state for add/remove before the host echoes).
+	breakpoints:Arc<RwLock<Vec<serde_json::Value>>>,
 }
 
 impl Clone for DebugNamespace {
 	fn clone(&self) -> Self {
-		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
+		Self {
+			breakpoints:Arc::clone(&self.breakpoints),
+
+			store:Arc::clone(&self.store),
+
+			transport:self.transport.clone(),
+		}
 	}
 }
 
 impl DebugNamespace {
 	/// Create a new DebugNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self {
+			breakpoints:Arc::new(RwLock::new(Vec::new())),
+
+			store:Arc::new(ProviderStore::default()),
+
+			transport:None,
+		}
 	}
 
 	/// Create a new DebugNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
+			breakpoints:Arc::new(RwLock::new(Vec::new())),
+
 			store:Arc::new(ProviderStore::default()),
 
 			transport:Some(transport),
@@ -183,10 +210,70 @@ impl DebugNamespace {
 
 	/// Get the current breakpoints.
 	pub async fn Breakpoints(&self) -> Result<Vec<serde_json::Value>, String> {
-		match self.Request("debug:breakpoints", serde_json::json!({})).await? {
-			Some(serde_json::Value::Array(Items)) => Ok(Items),
+		match self.Request("debug:breakpoints", serde_json::json!({})).await {
+			Ok(Some(serde_json::Value::Array(Items))) => Ok(Items),
 
-			_ => Ok(Vec::new()),
+			Ok(Some(serde_json::Value::Object(Object))) => {
+				Ok(Object
+					.get("breakpoints")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default())
+			},
+
+			_ => Ok(self.LocalBreakpoints()),
+		}
+	}
+
+	/// Snapshot the locally tracked breakpoints.
+	pub fn LocalBreakpoints(&self) -> Vec<serde_json::Value> {
+		self.breakpoints
+			.read()
+			.map(|Breakpoints| Breakpoints.clone())
+			.unwrap_or_default()
+	}
+
+	/// Key a breakpoint by `id` when present, else by its canonical JSON.
+	fn Breakpoint_Key(Breakpoint:&serde_json::Value) -> String {
+		Breakpoint
+			.get("id")
+			.and_then(serde_json::Value::as_str)
+			.map(|ID| format!("id:{}", ID))
+			.unwrap_or_else(|| format!("json:{}", Breakpoint))
+	}
+
+	/// Insert or replace breakpoints in the local registry.
+	fn StoreBreakpoints(&self, Breakpoints:&[serde_json::Value]) {
+		let Ok(mut Local) = self.breakpoints.write() else {
+			return;
+		};
+
+		for Breakpoint in Breakpoints {
+			let Key = Self::Breakpoint_Key(Breakpoint);
+
+			if let Some(Existing) = Local
+				.iter_mut()
+				.find(|Existing| Self::Breakpoint_Key(*Existing) == Key)
+			{
+				*Existing = Breakpoint.clone();
+			} else {
+				Local.push(Breakpoint.clone());
+			}
+		}
+	}
+
+	/// Remove breakpoints from the local registry by id or exact value.
+	fn RemoveLocalBreakpoints(&self, Breakpoints:&[serde_json::Value]) {
+		let Ok(mut Local) = self.breakpoints.write() else {
+			return;
+		};
+
+		for Breakpoint in Breakpoints {
+			let Key = Self::Breakpoint_Key(Breakpoint);
+
+			Local.retain(|Existing| {
+				Self::Breakpoint_Key(Existing) != Key && Existing != Breakpoint
+			});
 		}
 	}
 
@@ -223,11 +310,17 @@ impl DebugNamespace {
 
 		Breakpoints:Vec<serde_json::Value>,
 	) -> Result<(), String> {
-		self.Forward(
-			"debug:addBreakpoints",
-			"breakpoints",
-			serde_json::json!(Breakpoints),
-		)
+		self.StoreBreakpoints(&Breakpoints);
+
+		if self.transport.is_some() {
+			self.Forward(
+				"debug:addBreakpoints",
+				"breakpoints",
+				serde_json::json!(Breakpoints),
+			)?;
+		}
+
+		Ok(())
 	}
 
 	/// Remove breakpoints.
@@ -236,11 +329,17 @@ impl DebugNamespace {
 
 		Breakpoints:Vec<serde_json::Value>,
 	) -> Result<(), String> {
-		self.Forward(
-			"debug:removeBreakpoints",
-			"breakpoints",
-			serde_json::json!(Breakpoints),
-		)
+		self.RemoveLocalBreakpoints(&Breakpoints);
+
+		if self.transport.is_some() {
+			self.Forward(
+				"debug:removeBreakpoints",
+				"breakpoints",
+				serde_json::json!(Breakpoints),
+			)?;
+		}
+
+		Ok(())
 	}
 
 	/// Register one `debug.<event>` subscription.

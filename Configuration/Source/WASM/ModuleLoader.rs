@@ -4,9 +4,11 @@
 //!
 //! - `ModuleLoaderImpl::new(runtime, config) -> Self`: creates an empty loader
 //!   over the given runtime.
-//! - `LoadFromFile(path)`, `LoadFromMemory(wasm_bytes, source_type)` and
-//!   `LoadFromURL(url)` return `Result<CompiledModule>`; file read and
-//!   compilation run on blocking threads; `LoadFromURL` fetches with
+//! - `LoadFromFile(path)`, `LoadFromFileWithOptions(path, options)`,
+//!   `LoadFromMemory(wasm_bytes, source_type)` and `LoadFromURL(url)` return
+//!   `Result<CompiledModule>`; file read and compilation run on blocking
+//!   threads; `LoadFromFileWithOptions` applies the same engine/cache options
+//!   as `LoadFromMemoryWithOptions`; `LoadFromURL` fetches with
 //!   `reqwest::get` and refuses a non-success HTTP status (mechanism: `Result`,
 //!   `Guard`).
 //! - `LoadFromMemoryWithOptions(wasm_bytes, source_type, options)` honours
@@ -17,9 +19,6 @@
 //!   level; `custom_linker` marks the compiled module as requiring a
 //!   caller-supplied linker. `lazy_compilation` is advisory because wasmtime
 //!   52 compiles eagerly.
-//! - `CompileBytes(runtime, wasm_bytes) -> Result<Module>` validates when
-//!   `ModuleLoadOptions::default().validate` is true and refuses invalid or
-//!   uncompilable bytes (mechanism: `Result`).
 //! - `instantiate(module, store) -> Result<WASMInstance>`: creates a linker
 //!   with `async_support = true` and instantiates the module, propagating the
 //!   instantiation error unchanged.
@@ -48,7 +47,9 @@
 //!   `ModuleLoadOptions::default()` reuse the loader's runtime (so a caller
 //!   that creates its store from `loader.runtime()` keeps the same engine);
 //!   other options select or build a runtime whose engine matches them and
-//!   retain that runtime in the loader for reuse.
+//!   retain that runtime in the loader for reuse, up to eight distinct
+//!   option runtimes; beyond the cap a new runtime serves the load and its
+//!   compiled module but is not cached.
 //! - `ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`. `ComputeHash` uses
@@ -59,7 +60,6 @@
 
 use std::{
 	collections::HashMap,
-	fs,
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -76,6 +76,9 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// Maximum number of distinct per-option runtimes retained by one loader.
+const MaxOptionRuntimes:usize = 8;
 
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -290,38 +293,39 @@ impl ModuleLoaderImpl {
 	/// Returns an error when the file cannot be read, the blocking task does
 	/// not complete, or validation or compilation fails.
 	pub async fn LoadFromFile(&self, path:&Path) -> Result<CompiledModule> {
+		self.LoadFromFileWithOptions(path, &ModuleLoadOptions::default())
+			.await
+	}
+
+	/// Load a WASM module from a file with explicit load options.
+	///
+	/// The read runs on the async blocking pool and the compile on a blocking
+	/// thread. `options` selects the engine/cache runtime exactly as
+	/// [`Self::LoadFromMemoryWithOptions`] does.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the file cannot be read, the blocking task does
+	/// not complete, or validation or compilation fails.
+	pub async fn LoadFromFileWithOptions(
+		&self,
+
+		path:&Path,
+
+		options:&ModuleLoadOptions,
+	) -> Result<CompiledModule> {
 		dev_log!("wasm", "Loading WASM module from file: {:?}", path);
 
-		let source_path = path.to_path_buf();
+		let wasm_bytes = tokio::fs::read(path).await.context(format!(
+			"Failed to read WASM file: {:?}",
+			path
+		))?;
 
-		let read_path = source_path.clone();
-
-		let runtime = Arc::clone(&self.runtime);
-
-		let (wasm_bytes, module) = tokio::task::spawn_blocking(
-			move || -> Result<(Vec<u8>, Module)> {
-				let wasm_bytes = fs::read(&read_path).context(format!(
-					"Failed to read WASM file: {:?}",
-					read_path
-				))?;
-
-				let module = CompileBytes(&runtime, &wasm_bytes)?;
-
-				Ok((wasm_bytes, module))
-			},
-		)
-		.await
-		.map_err(|error| {
-			anyhow::anyhow!("WASM load task did not complete: {}", error)
-		})??;
-
-		self.FinishLoad(
+		self.Load_With_Options(
 			&wasm_bytes,
-			module,
-			Arc::clone(&self.runtime),
-			ModuleLoadOptions::default(),
 			ModuleSourceType::File,
-			Some(source_path),
+			Some(path.to_path_buf()),
+			options,
 		)
 		.await
 	}
@@ -363,6 +367,22 @@ impl ModuleLoaderImpl {
 		wasm_bytes:&[u8],
 
 		source_type:ModuleSourceType,
+
+		options:&ModuleLoadOptions,
+	) -> Result<CompiledModule> {
+		self.Load_With_Options(wasm_bytes, source_type, None, options)
+			.await
+	}
+
+	/// Shared load path for memory and file loads with explicit options.
+	async fn Load_With_Options(
+		&self,
+
+		wasm_bytes:&[u8],
+
+		source_type:ModuleSourceType,
+
+		path:Option<PathBuf>,
 
 		options:&ModuleLoadOptions,
 	) -> Result<CompiledModule> {
@@ -433,7 +453,7 @@ impl ModuleLoaderImpl {
 			runtime,
 			options,
 			source_type,
-			None,
+			path,
 		)
 		.await
 	}
@@ -872,7 +892,12 @@ impl ModuleLoaderImpl {
 		);
 
 		if let Ok(mut Runtimes) = self.option_runtimes.lock() {
-			let _ = Runtimes.insert(key, Arc::clone(&runtime));
+			// Bound retained option runtimes so a sequence of distinct
+			// engine-option loads cannot grow the map without limit; beyond
+			// the cap the new runtime still serves this compiled module.
+			if Runtimes.len() < MaxOptionRuntimes {
+				let _ = Runtimes.insert(key, Arc::clone(&runtime));
+			}
 		}
 
 		Ok(runtime)
@@ -907,17 +932,6 @@ struct Exports {
 
 	/// Exported global names.
 	Globals:Vec<String>,
-}
-
-/// Validate and compile WASM bytes
-///
-/// The one place bytes become a [`Module`]: validation and compilation stay
-/// together so a load can never compile a module it would have rejected, and
-/// there is no second compile path for a caller to drift onto. Both are
-/// synchronous and CPU-bound - the load entry points run this on a blocking
-/// thread.
-fn CompileBytes(runtime:&WASMRuntime, wasm_bytes:&[u8]) -> Result<Module> {
-	CompileBytesWithOptions(runtime, wasm_bytes, &ModuleLoadOptions::default())
 }
 
 /// Validate and compile WASM bytes with explicit load options.
@@ -1080,5 +1094,23 @@ mod Test {
 		assert!(id2.starts_with("module-"));
 
 		assert_ne!(id1, id2);
+	}
+
+	/// Asserts a missing file is refused even with explicit load options.
+	#[tokio::test]
+	async fn test_load_from_file_with_options_rejects_missing_path() {
+		let loader = ModuleLoaderImpl::new(
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+			WASMConfig::default(),
+		);
+
+		let result = loader
+			.LoadFromFileWithOptions(
+				std::path::Path::new("land-test-missing-module.wasm"),
+				&ModuleLoadOptions::default(),
+			)
+			.await;
+
+		assert!(result.is_err(), "a missing WASM file must be refused");
 	}
 }

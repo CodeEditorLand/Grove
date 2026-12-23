@@ -40,6 +40,9 @@
 //! - Does not track model state; it only forwards register/unregister.
 //! - Embedding values, MCP server definitions and tool definitions are
 //!   opaque JSON; this namespace does not validate their shapes.
+//! - A reply that is neither an array/object nor `null` is returned as an
+//!   explicit error naming the `lm:*` request, not as an empty list or
+//!   `false`.
 
 use std::sync::Arc;
 
@@ -151,7 +154,12 @@ impl LmNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"lm:selectChatModels: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 
@@ -168,7 +176,12 @@ impl LmNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"lm:tools: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 
@@ -217,7 +230,12 @@ impl LmNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"lm:embeddingModels: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 
@@ -269,7 +287,12 @@ impl LmNamespace {
 					.unwrap_or(false))
 			},
 
-			_ => Ok(false),
+			serde_json::Value::Null => Ok(false),
+
+			Other => Err(format!(
+				"lm:fileIsIgnored: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 
@@ -308,7 +331,12 @@ impl LmNamespace {
 					.unwrap_or_default())
 			},
 
-			_ => Ok(Vec::new()),
+			serde_json::Value::Null => Ok(Vec::new()),
+
+			Other => Err(format!(
+				"lm:mcpServerDefinitions: unexpected reply shape {}",
+				Other
+			)),
 		}
 	}
 

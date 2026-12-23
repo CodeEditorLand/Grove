@@ -11,6 +11,12 @@
 //! - `RegisterTextEditorCommand(<ID>, <Callback>) -> Result<Command, String>`:
 //!   the same for editor commands, forwarding
 //!   `commands.registerTextEditorCommand`.
+//! - `RegisterHostCommand(<ID>) -> Result<Command, String>` and
+//!   `RegisterHostTextEditorCommand(<ID>) -> Result<Command, String>`: insert
+//!   a host-routed command marker (whose local callback returns an explicit
+//!   error instead of `null`) and forward the matching registration
+//!   notification. `APIBridge` routes these commands to the owning extension's
+//!   guest before consulting this registry.
 //! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
 //!   sorted by id.
 //! - `UnregisterCommand(<ID>) -> bool`: removes a local command and forwards
@@ -32,6 +38,9 @@
 //!   wired.
 //! - When a command is registered both locally and in Mountain, the local
 //!   callback wins and Mountain is not called.
+//! - A host-routed command's marker callback is never meant to run; a direct
+//!   `ExecuteCommand` through this namespace for such a command fails with an
+//!   explicit error rather than silently returning `null`.
 
 use std::{
 	collections::HashMap,
@@ -117,6 +126,62 @@ impl CommandNamespace {
 
 		self.Notify(
 			"commands:registerTextEditorCommand",
+			serde_json::json!({
+				"extension_id": "grove-extension",
+				"id": command_id,
+			}),
+		);
+
+		Ok(Command)
+	}
+
+	/// Register a command whose implementation lives in the host bridge's
+	/// extension guest.
+	///
+	/// The local callback refuses execution so a direct call through this
+	/// namespace cannot silently return `null`; `APIBridge` routes registered
+	/// commands to the owning extension's guest before consulting this
+	/// registry. The registration notification still reaches Mountain.
+	pub fn RegisterHostCommand(
+		&self,
+
+		command_id:String,
+	) -> Result<Command, String> {
+		self.InsertHostCommand(command_id, "commands:registerCommand")
+	}
+
+	/// Register an editor command whose implementation lives in the host
+	/// bridge's extension guest.
+	pub fn RegisterHostTextEditorCommand(
+		&self,
+
+		command_id:String,
+	) -> Result<Command, String> {
+		self.InsertHostCommand(command_id, "commands:registerTextEditorCommand")
+	}
+
+	/// Insert a host-routed command marker and forward its registration.
+	fn InsertHostCommand(
+		&self,
+
+		command_id:String,
+
+		method:&str,
+	) -> Result<Command, String> {
+		let ID = command_id.clone();
+
+		let Command = self.Insert(
+			command_id.clone(),
+			Box::new(move |_| {
+				Err::<serde_json::Value, String>(format!(
+					"Command '{}' is routed through the host bridge",
+					ID
+				))
+			}),
+		)?;
+
+		self.Notify(
+			method,
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"id": command_id,

@@ -1339,6 +1339,57 @@ mod Test {
 
 		assert_eq!(Runtime.InstanceCount().await, 0);
 	}
+
+	/// WASI capability grants are deny-by-default and each builder method
+	/// records exactly its own grant.
+	#[test]
+	fn test_wasi_capabilities_are_denied_by_default_and_granted_explicitly() {
+		let Defaults = WASMConfig::default();
+
+		assert!(Defaults.enable_wasi);
+
+		assert_eq!(Defaults.wasi_capabilities, WasiCapabilities::default());
+
+		assert!(Defaults.wasi_capabilities.preopened_dirs.is_empty());
+		assert!(Defaults.wasi_capabilities.env.is_empty());
+		assert!(Defaults.wasi_capabilities.args.is_empty());
+		assert!(!Defaults.wasi_capabilities.inherit_env);
+		assert!(!Defaults.wasi_capabilities.inherit_args);
+		assert!(!Defaults.wasi_capabilities.inherit_stdio);
+		assert!(!Defaults.wasi_capabilities.allow_network);
+
+		let mut Config = WASMConfig::default();
+
+		Config
+			.GrantWasiDir("/host/data", "/guest/data", true)
+			.GrantWasiEnv("LAND", "1")
+			.GrantWasiArg("--flag")
+			.InheritWasiEnv()
+			.InheritWasiArgs()
+			.InheritWasiStdio()
+			.AllowWasiNetwork();
+
+		assert_eq!(
+			Config.wasi_capabilities.preopened_dirs,
+			vec![WasiPreopenDir {
+				guest_path:"/guest/data".to_string(),
+				host_path:PathBuf::from("/host/data"),
+				read_write:true,
+			}]
+		);
+
+		assert_eq!(
+			Config.wasi_capabilities.env,
+			vec![("LAND".to_string(), "1".to_string())]
+		);
+
+		assert_eq!(Config.wasi_capabilities.args, vec!["--flag".to_string()]);
+
+		assert!(Config.wasi_capabilities.inherit_env);
+		assert!(Config.wasi_capabilities.inherit_args);
+		assert!(Config.wasi_capabilities.inherit_stdio);
+		assert!(Config.wasi_capabilities.allow_network);
+	}
 }
 
 impl std::fmt::Debug for WASMRuntime {

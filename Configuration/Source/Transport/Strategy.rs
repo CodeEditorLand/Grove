@@ -4,6 +4,12 @@
 //!
 //! - `TransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`,
 //!   `IsConnected` and `TransportType`, with an associated `Error` type.
+//!   `send` and `SendNoResponse` perform real transport I/O; a strategy never
+//!   returns an empty success without a reply.
+//! - `TransportState`: the lifecycle states `Disconnected`, `Connecting`,
+//!   `Connected`, `SendPending`, `Reply`, `Error` and `Closed`; `Display`
+//!   prints their lower-case names and `IsUsable` accepts `Connected`,
+//!   `Reply` and `Error` as states from which a send may start.
 //! - `TransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown`
 //!   variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or
 //!   `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws`
@@ -12,10 +18,16 @@
 //!   `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
 //!   `IsConnected` delegate to the wrapped transport, and the `As*` accessors
 //!   return the matching variant or `None`. `Default` builds a gRPC transport
-//!   at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`).
+//!   at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`) when the `grpc`
+//!   feature is enabled; without that feature it builds the platform IPC
+//!   transport.
 //! - `TransportMessage`: `new` assigns a UUID and Unix timestamp, `ToBytes` and
 //!   `FromBytes` serialize through JSON; `TransportStats` records sent,
 //!   received and error counts and the running average latency.
+//! - `RequestCorrelationId(Request)` and `RequestMethod(Request)`: read the
+//!   JSON correlation id and `method` fields used by the gRPC and IPC
+//!   transports; the correlation id falls back to a fresh UUID and the method
+//!   to `transport:send`.
 //! - Refuses an unknown transport name in `TransportType::from_str` (mechanism:
 //!   `Result`), and every delegated call returns `anyhow::Result` with the
 //!   variant's error context (mechanism: `Try_Anyhow`).
@@ -25,6 +37,8 @@
 //! - `Transport` does not expose an accessor for the WebSocket variant.
 //! - `Transport::Default` panics if both gRPC constructors fail (mechanism:
 //!   `expect`), which the current constructor never does.
+//! - Without the `grpc` feature, `Transport::Default` panics if the platform
+//!   has no IPC transport (mechanism: `expect`).
 //! - `TransportStats::RecordSent` updates the average latency with an integer
 //!   running average; it does not track a histogram.
 
@@ -119,6 +133,76 @@ impl std::str::FromStr for TransportType {
 			"websocket" | "ws" => Ok(Self::WebSocket),
 
 			_ => Err(anyhow::anyhow!("Unknown transport type: {}", s)),
+		}
+	}
+}
+
+/// Lifecycle state of a transport.
+///
+/// The state machine is `Disconnected -> Connecting -> Connected ->
+/// SendPending -> Reply/Error -> Closed`. `Reply` and `Error` are post-send
+/// states; a transport whose connection is still usable may start another send
+/// from either one. `Closed` is reached by `close`; `connect` may start again
+/// from any non-connecting state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum TransportState {
+	/// No connection is open.
+	Disconnected,
+
+	/// A connection attempt is in progress.
+	Connecting,
+
+	/// A connection is open and ready for a send.
+	Connected,
+
+	/// A send is in progress and waiting for its reply.
+	SendPending,
+
+	/// The last send returned a reply.
+	Reply,
+
+	/// The last send failed, or a connection attempt failed.
+	Error,
+
+	/// The transport was closed.
+	Closed,
+}
+
+impl TransportState {
+	/// Encodes the state as the byte stored in an atomic.
+	pub(crate) fn Encode(self) -> u8 { self as u8 }
+
+	/// Decodes a state byte; an unknown value reads as `Disconnected`.
+	pub(crate) fn Decode(Value:u8) -> Self {
+		match Value {
+			0 => Self::Disconnected,
+			1 => Self::Connecting,
+			2 => Self::Connected,
+			3 => Self::SendPending,
+			4 => Self::Reply,
+			5 => Self::Error,
+			6 => Self::Closed,
+			_ => Self::Disconnected,
+		}
+	}
+
+	/// Returns `true` when a new send may start from this state.
+	pub(crate) fn IsUsable(self) -> bool {
+		matches!(self, Self::Connected | Self::Reply | Self::Error)
+	}
+}
+
+impl fmt::Display for TransportState {
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		match self {
+			Self::Disconnected => write!(f, "disconnected"),
+			Self::Connecting => write!(f, "connecting"),
+			Self::Connected => write!(f, "connected"),
+			Self::SendPending => write!(f, "send-pending"),
+			Self::Reply => write!(f, "reply"),
+			Self::Error => write!(f, "error"),
+			Self::Closed => write!(f, "closed"),
 		}
 	}
 }
@@ -392,6 +476,50 @@ impl TransportMessage {
 	pub fn FromBytes(bytes:&[u8]) -> anyhow::Result<Self> {
 		G!(serde_json::from_slice(bytes) |> Try_Anyhow("{}"))
 	}
+}
+
+/// Returns the caller-supplied correlation id from a JSON request, or a fresh
+/// UUID when the request carries none.
+///
+/// Reads `correlationId`, `CorrelationId`, `correlation_id` and
+/// `CorrelationIdentifier` in that order; a non-string or absent value is
+/// ignored. A generated UUID is used instead of a domain `id` field so two
+/// requests carrying the same handle cannot share a correlation id.
+pub(crate) fn RequestCorrelationId(Request:&[u8]) -> String {
+	let Parsed = serde_json::from_slice::<serde_json::Value>(Request).ok();
+
+	Parsed
+		.as_ref()
+		.and_then(|Value| {
+			[
+				"correlationId",
+				"CorrelationId",
+				"correlation_id",
+				"CorrelationIdentifier",
+			]
+			.iter()
+			.find_map(|Key| {
+				Value
+					.get(*Key)
+					.and_then(serde_json::Value::as_str)
+					.map(|Text| Text.to_string())
+			})
+		})
+		.unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
+}
+
+/// Returns the JSON `method` field of a request, or `transport:send` when the
+/// request is not a JSON object with a string `method`.
+pub(crate) fn RequestMethod(Request:&[u8]) -> String {
+	serde_json::from_slice::<serde_json::Value>(Request)
+		.ok()
+		.and_then(|Value| {
+			Value
+				.get("method")
+				.and_then(serde_json::Value::as_str)
+				.map(|Text| Text.to_string())
+		})
+		.unwrap_or_else(|| "transport:send".to_string())
 }
 
 /// Transport statistics

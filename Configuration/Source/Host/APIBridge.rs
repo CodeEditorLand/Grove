@@ -20,14 +20,59 @@
 //!   `window.registerCustomEditorProvider`, the newer `lm.*` embedding/tool/
 //!   ignored-file/MCP entries and the newer `notebooks.*` controller-detection/
 //!   kernel-source-action entries.
+//! - The built-in surface also includes `api.dispose` (bridge handle
+//!   disposal) and `window.progress.report` / `window.progress.end` (progress
+//!   ids minted by `window.withProgress`).
+//! - Per-object built-ins operate on a handle returned by the matching
+//!   create/register call: `window.outputChannel.*`, `window.terminal.*`,
+//!   `window.webviewPanel.*`, `window.treeView.*`, `window.quickPick.*`,
+//!   `window.inputBox.*`, `window.statusBarItem.*` and
+//!   `languages.diagnosticCollection.*`. They update the handle's local state
+//!   and forward to the matching namespace/transport where a handler exists.
+//! - `env.createTelemetryLogger` returns a handle with
+//!   `env.telemetryLogger.logUsage`, `logError`, `dispose`,
+//!   `onDidChangeLogLevel` and `entries`; entries are stored in the bridge's
+//!   telemetry log.
 //! - Event built-ins (`*.onDid*`/`*.onWill*`) record the calling extension in
-//!   `event_subscriptions`; provider-registration built-ins record
-//!   `(method, id) -> extension_id` in `provider_registrations`.
+//!   `event_subscriptions`, call the namespace's `OnDid*` registration and
+//!   return a handle object that retains its `Disposable`; disposing that
+//!   handle removes the subscription and disposes the namespace registration.
+//!   Provider-registration built-ins record
+//!   `(method, id) -> extension_id` in `provider_registrations`, deriving the
+//!   id from the first string argument, an `id`/`viewId`/`viewType` field, a
+//!   selector's `language`, or a deterministic key when none is present.
+//! - `commands.registerCommand` / `commands.registerTextEditorCommand` record
+//!   `command id -> extension_id` and register a host-routed command marker
+//!   locally (so `commands.getCommands` lists it and the registration is
+//!   forwarded). `commands.executeCommand` routes a registered command to its
+//!   extension's guest through `InvokeProviderCallback(method, id, "execute",
+//!   args)` before falling back to Mountain; the marker callback itself is
+//!   never executed, so a registered command can no longer shadow Mountain
+//!   with a silent `null`.
+//! - Create/register built-ins return a JSON handle object
+//!   (`{ id, handle, method, dispose: true, ... }`), retain the returned
+//!   `Disposable` in `handles` under the handle, and expose `api.dispose` to
+//!   dispose one handle (or a list of handles). `RemoveExtension` purges an
+//!   extension's subscriptions, provider registrations, commands and handles
+//!   and disposes the retained handles when the extension deactivates.
+//! - Every handle object also carries `methods`, mapping the guest-facing
+//!   method names of that handle type to the per-object built-in names (for
+//!   example `outputChannel` handle: `append` -> `window.outputChannel.append`)
+//!   so the guest glue can dispatch with the handle as the first argument.
+//!   Handle types without per-object built-ins carry an empty object.
 //! - `SetEventDispatcher(Some(dispatcher))` wires a live-guest dispatcher:
 //!   `EmitEvent(event, payload)` delivers the event to subscribed extensions
 //!   through the dispatcher, and `InvokeProviderCallback(provider, id,
 //!   callback, args)` routes a provider callback to the registering
 //!   extension's guest through `GuestEventDispatcher::CallProvider`.
+//! - `DispatchMountainProviderRequest(<Method>, <Args>)` is the transport
+//!   adapter for Mountain's `$provide*`/`$prepare*`/`$resolve*`/`$release*`
+//!   reverse requests: it maps the ext-host method name to the Grove provider
+//!   registration built-in, reads the provider handle from the first argument
+//!   (a string or an object with `handle`/`id`), and calls
+//!   `InvokeProviderCallback(provider, handle, method, args)` so the
+//!   registering guest's `on_request` receives the request. An unmapped
+//!   method or a missing handle returns `Ok(None)`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
 //!   <Handler>) -> Result<()>`: inserts or replaces a custom method, logging a
 //!   warning when the name exists; replacing a built-in removes its built-in
@@ -54,12 +99,43 @@
 //!   event occurs; the built-ins themselves only record the subscription and
 //!   forward the namespace registration. Without a wired dispatcher,
 //!   `EmitEvent` returns an empty result list.
-//! - Provider registrations are keyed by the method's first string argument;
-//!   registrations whose first argument is an object/selector (for example
-//!   `languages.registerCompletionItemProvider`) are not tracked for callback
-//!   routing.
-//! - Subscription and registration records are not removed when the returned
-//!   `Disposable` is disposed; the bridge observes calls, not disposal.
+//! - Provider registrations are keyed by the derived provider id (first string
+//!   argument, an `id`/`viewId`/`viewType` field, a selector's first
+//!   `language`, or a deterministic JSON key for an unnamed selector); two
+//!   providers that derive the same key overwrite the earlier routing entry.
+//! - `InvokeProviderCallback` is the host-side entry point for provider
+//!   callbacks (`languages.*` providers, `window.registerTreeDataProvider`,
+//!   webview view providers, task providers, ...): it resolves the registering
+//!   extension and sends a `provider` request through the guest dispatcher.
+//!   `DispatchMountainProviderRequest` maps the Mountain ext-host method names
+//!   (`$provideCompletionItems`, `$resolveCompletionItem`,
+//!   `$releaseCompletionItems`, `$provideTreeChildren`, ...) to that entry
+//!   point. The Grove transport here only carries guest -> Mountain calls, so
+//!   the inbound transport still has to call `DispatchMountainProviderRequest`
+//!   (or `ExtensionHost::DispatchMountainProviderRequest`) for a Mountain
+//!   reverse request to reach a guest; no inbound request listener in this
+//!   crate calls it yet. The adapter reads the provider handle from the first
+//!   argument, so the handle a guest forwards to Mountain must be the Grove
+//!   handle (or the derived registration id) recorded for that provider; a
+//!   request carrying only a URI or an unrelated id resolves to no
+//!   registration and returns `Ok(None)`. The mapping covers the ext-host
+//!   `$provide*`/`$prepare*`/`$resolve*`/`$release*` provider methods listed
+//!   in `Provider_Registration_Of`, not tree/webview/task/debug/notebook/
+//!   comment/test callbacks that Mountain sends without a provider handle.
+//! - The `VSCode` namespace facades (`API/VSCode/{Chat,Testing,SCM,Notebooks,`
+//!   `Webview,Authentication}Namespace.rs`) are id/label/handle-lifecycle
+//!   forwards only: they do not send provider objects, test items/runs/results,
+//!   SCM resource groups/quick-diff providers, notebook content/cells/renderers,
+//!   webview options/HTML/messages or auth sign-in/token storage to Mountain
+//!   (each namespace's Limits says so).
+//! - Per-object built-ins take the bridge handle as their first argument; the
+//!   guest glue must map a returned handle object's methods to those built-in
+//!   names. Quick-pick/input-box live-session events (`onDidAccept`,
+//!   `onDidChangeValue`, ...) are not forwarded; their visible/value state is
+//!   local to the bridge handle.
+//! - Event subscription handles are keyed by the event method's derived id;
+//!   disposing one handle removes the extension from that event's subscriber
+//!   list even if it registered the same event more than once.
 
 use std::sync::Arc;
 
@@ -81,6 +157,7 @@ use crate::{
 				CompletionContext::Struct as CompletionContext,
 				CompletionItemProvider::Trait as CompletionItemProviderTrait,
 			},
+			Disposable::Disposable,
 			DocumentSelector::Type as DocumentSelector,
 			VSCodeAPI::VSCodeAPI,
 			Workspace::WorkspaceFolder,
@@ -195,6 +272,27 @@ pub struct APIMethodInfo {
 	builtin:Option<String>,
 }
 
+/// One live handle returned to an extension by a create/register built-in.
+struct BridgeHandle {
+	/// Built-in method that created the handle.
+	method:String,
+
+	/// Extension that owns the handle.
+	extension_id:String,
+
+	/// The view/provider/command id the handle was created for.
+	id:String,
+
+	/// Namespace registration to dispose when the handle is disposed.
+	disposable:Disposable,
+
+	/// Creation data exposed to per-object built-ins (name, view id, options).
+	data:serde_json::Value,
+
+	/// Mutable local state for per-object built-ins (items, visibility, value).
+	state:Arc<std::sync::Mutex<serde_json::Value>>,
+}
+
 /// VS Code API bridge for Grove
 pub struct APIBridgeImpl {
 	/// Registered API methods
@@ -217,6 +315,18 @@ pub struct APIBridgeImpl {
 
 	/// Extensions that registered a provider, keyed by `method:id`.
 	provider_registrations:Arc<BBTreeMap<String, String>>,
+
+	/// Commands registered through the bridge, keyed by command id.
+	command_registrations:Arc<BBTreeMap<String, String>>,
+
+	/// Text-editor commands registered through the bridge, keyed by command id.
+	text_editor_command_registrations:Arc<BBTreeMap<String, String>>,
+
+	/// Live handles returned by create/register built-ins, keyed by handle.
+	handles:Arc<BBTreeMap<String, BridgeHandle>>,
+
+	/// Telemetry entries recorded through `env.createTelemetryLogger` handles.
+	telemetry_events:Arc<std::sync::Mutex<Vec<serde_json::Value>>>,
 }
 
 /// API statistics
@@ -386,6 +496,35 @@ fn Arg_Strings(Args:&[serde_json::Value], Index:usize) -> Vec<String> {
 	}
 }
 
+/// Extract an item argument as JSON values: a single string/object or an
+/// array of items. Keeps object fields (description, detail, picked) intact
+/// for `quickInput:showQuickPick`.
+fn Arg_Items(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
+	match Args.get(Index) {
+		Some(serde_json::Value::Array(Items)) => Items.clone(),
+
+		Some(serde_json::Value::String(_))
+		| Some(serde_json::Value::Object(_)) => vec![Args[Index].clone()],
+
+		_ => Vec::new(),
+	}
+}
+
+/// Unwrap a dialog options argument: either the options object itself or a
+/// `{ options: ... }` wrapper.
+fn Unwrap_Options(Args:&[serde_json::Value]) -> serde_json::Value {
+	match Args.first() {
+		Some(serde_json::Value::Object(Object)) => Object
+			.get("options")
+			.cloned()
+			.unwrap_or_else(|| serde_json::Value::Object(Object.clone())),
+
+		Some(Value) => Value.clone(),
+
+		None => serde_json::Value::Null,
+	}
+}
+
 /// Extract a URI and language id from a document argument.
 fn Arg_Document(Args:&[serde_json::Value], Index:usize) -> (String, String) {
 	match Args.get(Index) {
@@ -443,6 +582,417 @@ fn Arg_Array(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
 
 		_ => Vec::new(),
 	}
+}
+
+/// Derive the id a provider registration is keyed by.
+///
+/// VS Code provider registrations are not uniform: `window.createTreeView`
+/// and the namespace `register*` methods take a string id first, while
+/// `languages.register*Provider` takes a selector object or array first. The
+/// selector's first `language` is used as the key when present; otherwise a
+/// fresh handle is minted so the registration still has a unique key and the
+/// returned handle can route callbacks back to the guest.
+fn Arg_Provider_Id(Args:&[serde_json::Value], Method:&str) -> String {
+	if let Ok(ID) = Arg_Str(Args, 0, Method) {
+		return ID;
+	}
+
+	match Args.first() {
+		Some(serde_json::Value::Object(Object)) => {
+			if let Some(ID) = Object
+				.get("id")
+				.or_else(|| Object.get("viewId"))
+				.or_else(|| Object.get("viewType"))
+				.and_then(serde_json::Value::as_str)
+			{
+				return ID.to_string();
+			}
+
+			if let Some(Language) = Object
+				.get("language")
+				.or_else(|| Object.get("languageId"))
+				.and_then(serde_json::Value::as_str)
+			{
+				return Language.to_string();
+			}
+
+			return format!(
+				"{}-{}",
+				Method,
+				serde_json::to_string(&serde_json::Value::Object(Object.clone()))
+					.unwrap_or_default()
+			);
+		},
+
+		Some(serde_json::Value::Array(Items)) => {
+			for Item in Items {
+				if let Some(Object) = Item.as_object() {
+					if let Some(Language) = Object
+						.get("language")
+						.or_else(|| Object.get("languageId"))
+						.and_then(serde_json::Value::as_str)
+					{
+						return Language.to_string();
+					}
+				}
+			}
+
+			return format!(
+				"{}-{}",
+				Method,
+				serde_json::to_string(&serde_json::Value::Array(Items.clone()))
+					.unwrap_or_default()
+			);
+		},
+
+		_ => {},
+	}
+
+	format!("{}-default", Method)
+}
+
+/// Map a Mountain ext-host provider request method to the Grove
+/// provider-registration built-in that owns its callback routing.
+///
+/// The callback name passed to the guest is the original `$...` method name,
+/// so guest glue can dispatch it the same way it handles the ext-host
+/// protocol. Unknown methods return `None`.
+pub fn Provider_Registration_Of(Method:&str) -> Option<&'static str> {
+	Some(match Method {
+		"$provideCompletionItems"
+		| "$resolveCompletionItem"
+		| "$releaseCompletionItems" => "languages.registerCompletionItemProvider",
+
+		"$provideHover" | "$releaseHover" => "languages.registerHoverProvider",
+
+		"$provideSignatureHelp"
+		| "$releaseSignatureHelp" => "languages.registerSignatureHelpProvider",
+
+		"$provideDefinition" => "languages.registerDefinitionProvider",
+
+		"$provideTypeDefinition" => "languages.registerTypeDefinitionProvider",
+
+		"$provideImplementation" => "languages.registerImplementationProvider",
+
+		"$provideReferences" => "languages.registerReferenceProvider",
+
+		"$provideDocumentHighlights" => {
+			"languages.registerDocumentHighlightProvider"
+		},
+
+		"$provideDocumentSymbols" => "languages.registerDocumentSymbolProvider",
+
+		"$provideWorkspaceSymbols"
+		| "$resolveWorkspaceSymbol"
+		| "$releaseWorkspaceSymbols" => "languages.registerWorkspaceSymbolProvider",
+
+		"$provideCodeActions"
+		| "$resolveCodeAction"
+		| "$releaseCodeActions" => "languages.registerCodeActionsProvider",
+
+		"$provideCodeLenses"
+		| "$resolveCodeLens"
+		| "$releaseCodeLenses" => "languages.registerCodeLensProvider",
+
+		"$provideDocumentFormattingEdits" => {
+			"languages.registerDocumentFormattingEditProvider"
+		},
+
+		"$provideDocumentRangeFormattingEdits"
+		| "$provideDocumentRangesFormattingEdits" => {
+			"languages.registerDocumentRangeFormattingEditProvider"
+		},
+
+		"$provideOnTypeFormattingEdits" => {
+			"languages.registerOnTypeFormattingEditProvider"
+		},
+
+		"$provideRenameEdits"
+		| "$resolveRenameLocation" => "languages.registerRenameProvider",
+
+		"$provideDocumentLinks"
+		| "$resolveDocumentLink"
+		| "$releaseDocumentLinks" => "languages.registerDocumentLinkProvider",
+
+		"$provideDocumentColors"
+		| "$provideColorPresentations" => "languages.registerColorProvider",
+
+		"$provideFoldingRanges" => "languages.registerFoldingRangeProvider",
+
+		"$provideDeclaration" => "languages.registerDeclarationProvider",
+
+		"$provideSelectionRanges" => "languages.registerSelectionRangeProvider",
+
+		"$provideInlayHints"
+		| "$resolveInlayHint"
+		| "$releaseInlayHints" => "languages.registerInlayHintsProvider",
+
+		"$provideDocumentSemanticTokens"
+		| "$releaseDocumentSemanticTokens" => {
+			"languages.registerDocumentSemanticTokensProvider"
+		},
+
+		"$provideDocumentRangeSemanticTokens" => {
+			"languages.registerDocumentRangeSemanticTokensProvider"
+		},
+
+		"$provideLinkedEditingRanges" => {
+			"languages.registerLinkedEditingRangeProvider"
+		},
+
+		"$provideEvaluatableExpression" => {
+			"languages.registerEvaluatableExpressionProvider"
+		},
+
+		"$provideInlineValues" => "languages.registerInlineValuesProvider",
+
+		"$providePasteEdits"
+		| "$prepareDocumentPaste"
+		| "$resolvePasteEdit"
+		| "$releasePasteEdits" => "languages.registerDocumentPasteEditProvider",
+
+		"$provideDocumentOnDropEdits"
+		| "$resolveDropEdit"
+		| "$releaseDocumentOnDropEdits" => {
+			"languages.registerDocumentDropEditProvider"
+		},
+
+		"$provideInlineCompletions" => {
+			"languages.registerInlineCompletionItemProvider"
+		},
+
+		"$provideMultiDocumentHighlights" => {
+			"languages.registerMultiDocumentHighlightProvider"
+		},
+
+		"$provideNewSymbolNames" => "languages.registerNewSymbolNamesProvider",
+
+		"$provideStructuralDiff" => "languages.registerStructuralDiffProvider",
+
+		"$prepareCallHierarchy"
+		| "$provideCallHierarchyIncomingCalls"
+		| "$provideCallHierarchyOutgoingCalls"
+		| "$releaseCallHierarchy" => "languages.registerCallHierarchyProvider",
+
+		"$prepareTypeHierarchy"
+		| "$provideTypeHierarchySubtypes"
+		| "$provideTypeHierarchySupertypes"
+		| "$releaseTypeHierarchy" => "languages.registerTypeHierarchyProvider",
+
+		"$provideFileDecoration" => "window.registerFileDecorationProvider",
+
+		"$provideTreeChildren" => "window.registerTreeDataProvider",
+
+		"$provideTextDocumentContent" => {
+			"workspace.registerTextDocumentContentProvider"
+		},
+
+		_ => return None,
+	})
+}
+
+/// Read the provider handle from the first argument of a Mountain provider
+/// request: a non-empty string, or an object carrying `handle`,
+/// `providerHandle`, `viewId` or `id`.
+fn Provider_Request_Handle(Args:&serde_json::Value) -> Option<String> {
+	let First = match Args {
+		serde_json::Value::Array(Items) => Items.first()?,
+
+		serde_json::Value::Object(Object) => Object
+			.get("args")
+			.and_then(serde_json::Value::as_array)
+			.and_then(|Items| Items.first())
+			.unwrap_or(Args),
+
+		_ => Args,
+	};
+
+	match First {
+		serde_json::Value::String(Handle) if !Handle.is_empty() => {
+			Some(Handle.clone())
+		},
+
+		serde_json::Value::Object(Object) => Object
+			.get("handle")
+			.or_else(|| Object.get("providerHandle"))
+			.or_else(|| Object.get("viewId"))
+			.or_else(|| Object.get("id"))
+			.and_then(serde_json::Value::as_str)
+			.filter(|Handle| !Handle.is_empty())
+			.map(str::to_string),
+
+		_ => None,
+	}
+}
+
+/// Normalize a Mountain provider request's arguments into the positional
+/// array passed to the guest: an array is kept, an object with an `args`
+/// array uses it, and any other value is wrapped in a one-element array.
+fn Provider_Request_Arguments(Args:&serde_json::Value) -> serde_json::Value {
+	match Args {
+		serde_json::Value::Array(Items) => {
+			serde_json::Value::Array(Items.clone())
+		},
+
+		serde_json::Value::Object(Object) => match Object.get("args") {
+			Some(serde_json::Value::Array(Items)) => {
+				serde_json::Value::Array(Items.clone())
+			},
+
+			_ => serde_json::Value::Array(vec![Args.clone()]),
+		},
+
+		Other => serde_json::Value::Array(vec![Other.clone()]),
+	}
+}
+
+/// Extract one or many handle ids from a dispose argument.
+fn Arg_Handles(Args:&[serde_json::Value]) -> Vec<String> {
+	match Args.first() {
+		Some(serde_json::Value::String(Handle)) => vec![Handle.clone()],
+
+		Some(serde_json::Value::Array(Items)) => {
+			Items
+				.iter()
+				.filter_map(|Item| {
+					match Item {
+						serde_json::Value::String(Handle) => Some(Handle.clone()),
+
+						serde_json::Value::Object(Object) => {
+							Object
+								.get("handle")
+								.or_else(|| Object.get("id"))
+								.and_then(serde_json::Value::as_str)
+								.map(String::from)
+						},
+
+						_ => None,
+					}
+				})
+				.collect()
+		},
+
+		Some(serde_json::Value::Object(Object)) => {
+			Object
+				.get("handle")
+				.or_else(|| Object.get("id"))
+				.and_then(serde_json::Value::as_str)
+				.map(|Handle| vec![Handle.to_string()])
+				.unwrap_or_default()
+		},
+
+		_ => Vec::new(),
+	}
+}
+
+/// The guest-facing method names of one handle type mapped to the per-object
+/// built-in names that implement them (each built-in takes the bridge handle as
+/// its first argument). Empty for handle types without per-object built-ins.
+fn Handle_Methods(Method:&str) -> serde_json::Value {
+	let (Prefix, Methods):(&str, &[(&str, &str)]) = match Method {
+		"window.createOutputChannel" => (
+			"window.outputChannel",
+			&[
+				("append", "append"),
+				("appendLine", "appendLine"),
+				("show", "show"),
+				("hide", "hide"),
+				("clear", "clear"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"window.createTerminal" => (
+			"window.terminal",
+			&[
+				("sendText", "sendText"),
+				("show", "show"),
+				("hide", "hide"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"window.createWebviewPanel" => (
+			"window.webviewPanel",
+			&[
+				("postMessage", "postMessage"),
+				("reveal", "reveal"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"window.createTreeView" => (
+			"window.treeView",
+			&[("reveal", "reveal"), ("dispose", "dispose")],
+		),
+
+		"window.createQuickPick" => (
+			"window.quickPick",
+			&[
+				("setItems", "setItems"),
+				("setActiveItems", "setActiveItems"),
+				("show", "show"),
+				("hide", "hide"),
+				("accept", "accept"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"window.createInputBox" => (
+			"window.inputBox",
+			&[
+				("setValue", "setValue"),
+				("show", "show"),
+				("hide", "hide"),
+				("accept", "accept"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"window.createStatusBarItem" => (
+			"window.statusBarItem",
+			&[
+				("setText", "setText"),
+				("show", "show"),
+				("hide", "hide"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"languages.createDiagnosticCollection" => (
+			"languages.diagnosticCollection",
+			&[
+				("set", "set"),
+				("delete", "delete"),
+				("clear", "clear"),
+				("dispose", "dispose"),
+			],
+		),
+
+		"env.createTelemetryLogger" => (
+			"env.telemetryLogger",
+			&[
+				("logUsage", "logUsage"),
+				("logError", "logError"),
+				("dispose", "dispose"),
+				("onDidChangeLogLevel", "onDidChangeLogLevel"),
+				("entries", "entries"),
+			],
+		),
+
+		_ => return serde_json::json!({}),
+	};
+
+	let mut Map = serde_json::Map::new();
+
+	for (Guest, Builtin) in Methods {
+		let _ = Map.insert(
+			(*Guest).to_string(),
+			serde_json::json!(format!("{Prefix}.{Builtin}")),
+		);
+	}
+
+	serde_json::Value::Object(Map)
 }
 
 /// Extract a byte argument: an array of bytes, a base64 string or an object
@@ -509,6 +1059,8 @@ fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
 					})
 			} else if let Some(Inner) = Object.get("bytes") {
 				ParseBytes(Inner, Method)
+			} else if let Some(Inner) = Object.get("buffer") {
+				ParseBytes(Inner, Method)
 			} else if let Some(Inner) = Object.get("content") {
 				ParseBytes(Inner, Method)
 			} else if let Some(serde_json::Value::String(Text)) =
@@ -552,13 +1104,21 @@ impl APIBridgeImpl {
 
 			contexts:Arc::new(BBTreeMap::new()),
 
+			command_registrations:Arc::new(BBTreeMap::new()),
+
 			event_dispatcher:Arc::new(std::sync::RwLock::new(None)),
 
 			event_subscriptions:Arc::new(BBTreeMap::new()),
 
+			handles:Arc::new(BBTreeMap::new()),
+
 			provider_registrations:Arc::new(BBTreeMap::new()),
 
 			stats:Arc::new(RwLock::new(APIStats::default())),
+
+			telemetry_events:Arc::new(std::sync::Mutex::new(Vec::new())),
+
+			text_editor_command_registrations:Arc::new(BBTreeMap::new()),
 		};
 
 		bridge.RegisterBuiltinMethods();
@@ -569,6 +1129,7 @@ impl APIBridgeImpl {
 	/// Register every built-in method name with the shared dispatcher.
 	fn RegisterBuiltinMethods(&self) {
 		let Methods = [
+			("api.dispose", "Dispose one or more API handles"),
 			("env.appName", "Product name of the host"),
 			("env.appRoot", "Application root path"),
 			("env.appHost", "Application host kind"),
@@ -730,6 +1291,113 @@ impl APIBridgeImpl {
 			("window.createStatusBarItem", "Create a status-bar item"),
 			("window.setStatusBarMessage", "Show a status-bar message"),
 			("window.withProgress", "Show progress"),
+			(
+				"window.progress.report",
+				"Report progress for a progress handle",
+			),
+			("window.progress.end", "End a progress handle"),
+			(
+				"window.outputChannel.append",
+				"Append text to an output channel handle",
+			),
+			(
+				"window.outputChannel.appendLine",
+				"Append a line to an output channel handle",
+			),
+			("window.outputChannel.show", "Show an output channel handle"),
+			("window.outputChannel.hide", "Hide an output channel handle"),
+			("window.outputChannel.clear", "Clear an output channel handle"),
+			(
+				"window.outputChannel.dispose",
+				"Dispose an output channel handle",
+			),
+			(
+				"window.terminal.sendText",
+				"Send text to a terminal handle",
+			),
+			("window.terminal.show", "Show a terminal handle"),
+			("window.terminal.hide", "Hide a terminal handle"),
+			("window.terminal.dispose", "Dispose a terminal handle"),
+			(
+				"window.webviewPanel.postMessage",
+				"Post a message to a webview panel handle",
+			),
+			("window.webviewPanel.reveal", "Reveal a webview panel handle"),
+			(
+				"window.webviewPanel.dispose",
+				"Dispose a webview panel handle",
+			),
+			("window.treeView.reveal", "Reveal a tree view handle item"),
+			("window.treeView.dispose", "Dispose a tree view handle"),
+			(
+				"window.quickPick.setItems",
+				"Set items on a quick pick handle",
+			),
+			(
+				"window.quickPick.setActiveItems",
+				"Set active items on a quick pick handle",
+			),
+			("window.quickPick.show", "Show a quick pick handle"),
+			("window.quickPick.hide", "Hide a quick pick handle"),
+			("window.quickPick.accept", "Accept a quick pick handle"),
+			("window.quickPick.dispose", "Dispose a quick pick handle"),
+			("window.inputBox.setValue", "Set the value of an input box handle"),
+			("window.inputBox.show", "Show an input box handle"),
+			("window.inputBox.hide", "Hide an input box handle"),
+			("window.inputBox.accept", "Accept an input box handle"),
+			("window.inputBox.dispose", "Dispose an input box handle"),
+			(
+				"window.statusBarItem.setText",
+				"Set the text of a status-bar item handle",
+			),
+			(
+				"window.statusBarItem.show",
+				"Show a status-bar item handle",
+			),
+			(
+				"window.statusBarItem.hide",
+				"Hide a status-bar item handle",
+			),
+			(
+				"window.statusBarItem.dispose",
+				"Dispose a status-bar item handle",
+			),
+			(
+				"languages.diagnosticCollection.set",
+				"Set diagnostics on a diagnostic collection handle",
+			),
+			(
+				"languages.diagnosticCollection.delete",
+				"Delete diagnostics for a URI",
+			),
+			(
+				"languages.diagnosticCollection.clear",
+				"Clear a diagnostic collection handle",
+			),
+			(
+				"languages.diagnosticCollection.dispose",
+				"Dispose a diagnostic collection handle",
+			),
+			(
+				"env.telemetryLogger.logUsage",
+				"Log a usage telemetry event",
+			),
+			(
+				"env.telemetryLogger.logError",
+				"Log an error telemetry event",
+			),
+			(
+				"env.telemetryLogger.dispose",
+				"Dispose a telemetry logger handle",
+			),
+			(
+				"env.telemetryLogger.onDidChangeLogLevel",
+				"Subscribe to log-level changes",
+			),
+			(
+				"env.telemetryLogger.entries",
+				"Read recorded telemetry entries",
+			),
 			("window.activeTextEditor", "Active text editor"),
 			("window.visibleTextEditors", "Visible text editors"),
 			("window.state", "Window state"),
@@ -1096,6 +1764,482 @@ impl APIBridgeImpl {
 		);
 	}
 
+	/// Retain one namespace `Disposable` under a fresh handle id.
+	fn RetainHandle(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		id:&str,
+
+		disposable:Disposable,
+
+		data:serde_json::Value,
+	) -> String {
+		let Handle = format!("{}-{}", method, uuid::Uuid::new_v4());
+
+		let _ = self.handles.insert(
+			Handle.clone(),
+			BridgeHandle {
+				data:data.clone(),
+				disposable,
+				extension_id:extension_id.to_string(),
+				id:id.to_string(),
+				method:method.to_string(),
+				state:Arc::new(std::sync::Mutex::new(data)),
+			},
+		);
+
+		Handle
+	}
+
+	/// Retain a create/register result and build its JSON handle object.
+	///
+	/// The returned object carries the original `id`, a unique `handle`,
+	/// the creating `method`, `dispose: true` and any extra fields the
+	/// built-in exposes. Both `method:id` and `method:handle` are recorded for
+	/// provider callback routing.
+	fn Handle_Result(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		id:&str,
+
+		disposable:Disposable,
+
+		extra:serde_json::Value,
+	) -> serde_json::Value {
+		let Handle =
+			self.RetainHandle(extension_id, method, id, disposable, extra.clone());
+
+		self.RecordProviderRegistration(extension_id, method, id);
+
+		self.RecordProviderRegistration(extension_id, method, &Handle);
+
+		let mut Object = match extra {
+			serde_json::Value::Object(Object) => Object,
+
+			_ => serde_json::Map::new(),
+		};
+
+		let _ = Object.insert("dispose".to_string(), serde_json::json!(true));
+
+		let _ = Object.insert("handle".to_string(), serde_json::json!(Handle));
+
+		let _ = Object.insert("id".to_string(), serde_json::json!(id));
+
+		let _ = Object
+			.insert("method".to_string(), serde_json::json!(method));
+
+		let Methods = Handle_Methods(method);
+
+		if Methods.as_object().is_some_and(|Map| !Map.is_empty()) {
+			let _ = Object.insert("methods".to_string(), Methods);
+		}
+
+		serde_json::Value::Object(Object)
+	}
+
+	/// Retain a provider registration under its derived provider id and return
+	/// the JSON handle object.
+	fn Provider_Handle(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		args:&[serde_json::Value],
+
+		disposable:Disposable,
+	) -> serde_json::Value {
+		let ID = Arg_Provider_Id(args, method);
+
+		self.Handle_Result(
+			extension_id,
+			method,
+			&ID,
+			disposable,
+			serde_json::json!({}),
+		)
+	}
+
+	/// Retain an event subscription's namespace `Disposable` under its derived
+	/// event id and return the JSON handle object.
+	fn Event_Handle(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		args:&[serde_json::Value],
+
+		disposable:Disposable,
+	) -> serde_json::Value {
+		let ID = Arg_Provider_Id(args, method);
+
+		self.Handle_Result(
+			extension_id,
+			method,
+			&ID,
+			disposable,
+			serde_json::json!({}),
+		)
+	}
+
+	/// Remove one extension from an event's subscriber list.
+	fn RemoveSubscription(&self, extension_id:&str, event:&str) {
+		let Subscribers =
+			self.event_subscriptions.get_cloned(event).unwrap_or_default();
+
+		let Remaining:Vec<String> = Subscribers
+			.into_iter()
+			.filter(|Subscriber| Subscriber != extension_id)
+			.collect();
+
+		if Remaining.is_empty() {
+			let _ = self.event_subscriptions.remove(event);
+		} else {
+			let _ = self.event_subscriptions.insert(event.to_string(), Remaining);
+		}
+	}
+
+	/// Remove one provider registration key when it still belongs to
+	/// `extension_id`.
+	fn RemoveProviderRegistration(
+		&self,
+
+		method:&str,
+
+		id:&str,
+
+		extension_id:&str,
+	) {
+		let Key = format!("{}:{}", method, id);
+
+		if self.provider_registrations.get_cloned(&Key).as_deref()
+			== Some(extension_id)
+		{
+			let _ = self.provider_registrations.remove(&Key);
+		}
+	}
+
+	/// Dispose one live handle and undo the state it created.
+	///
+	/// Returns `false` for an unknown or already-disposed handle.
+	pub fn DisposeHandle(&self, handle:&str) -> bool {
+		let Some(Record) = self.handles.remove(handle) else {
+			return false;
+		};
+
+		match Record.method.as_str() {
+			"commands.registerCommand" => {
+				let _ = self.command_registrations.remove(&Record.id);
+
+				let _ = self.api.commands.UnregisterCommand(&Record.id);
+			},
+
+			"commands.registerTextEditorCommand" => {
+				let _ = self.text_editor_command_registrations.remove(&Record.id);
+
+				let _ = self.api.commands.UnregisterCommand(&Record.id);
+			},
+
+			_ => {},
+		}
+
+		if Self::IsEventMethod(&Record.method) {
+			self.RemoveSubscription(&Record.extension_id, &Record.method);
+		}
+
+		self.RemoveProviderRegistration(
+			&Record.method,
+			&Record.id,
+			&Record.extension_id,
+		);
+
+		self.RemoveProviderRegistration(
+			&Record.method,
+			handle,
+			&Record.extension_id,
+		);
+
+		Record.disposable.dispose();
+
+		true
+	}
+
+	/// Resolve a handle (or a bare id) to the id it was created for.
+	fn Resolve_Handle_Id(&self, handle_or_id:&str) -> String {
+		let mut Resolved = handle_or_id.to_string();
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Key.as_str() == handle_or_id {
+				Resolved = Record.id.clone();
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Resolved
+	}
+
+	/// Find the live handle created for `method` with target id `id`.
+	fn Find_Handle(&self, method:&str, id:&str) -> Option<String> {
+		let mut Found = None;
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Found.is_none()
+				&& Record.method.as_str() == method
+				&& Record.id.as_str() == id
+			{
+				Found = Some(Key.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Found
+	}
+
+	/// Read a handle's method, target id, owner and creation data.
+	fn Handle_Info(
+		&self,
+		handle:&str,
+	) -> Option<(String, String, String, serde_json::Value)> {
+		let mut Found = None;
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Key.as_str() == handle {
+				Found = Some((
+					Record.method.clone(),
+					Record.id.clone(),
+					Record.extension_id.clone(),
+					Record.data.clone(),
+				));
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Found
+	}
+
+	/// Read a handle's mutable local state.
+	fn Handle_State_Get(&self, handle:&str) -> Option<serde_json::Value> {
+		let mut Found = None;
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Key.as_str() == handle {
+				if let Ok(State) = Record.state.lock() {
+					Found = Some((*State).clone());
+				}
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Found
+	}
+
+	/// Update a handle's mutable local state.
+	fn Handle_State_Update(
+		&self,
+		handle:&str,
+		update:impl FnOnce(&mut serde_json::Value),
+	) -> bool {
+		let mut Updated = false;
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Key.as_str() == handle {
+				if let Ok(mut State) = Record.state.lock() {
+					update(&mut *State);
+
+					Updated = true;
+				}
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Updated
+	}
+
+	/// Call the extension guest's `on_request` directly with a request
+	/// envelope. Returns `Ok(None)` when no dispatcher or guest handler exists.
+	async fn Invoke_Guest(
+		&self,
+
+		extension_id:&str,
+
+		request:&serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		let Dispatcher = self
+			.event_dispatcher
+			.read()
+			.ok()
+			.and_then(|Slot| Slot.clone());
+
+		let Some(Dispatcher) = Dispatcher else {
+			return Ok(None);
+		};
+
+		Dispatcher.CallGuest(extension_id, request).await
+	}
+
+	/// Commands registered through the bridge, sorted by id.
+	pub fn GetBridgeCommands(&self) -> Vec<String> {
+		let mut IDs:Vec<String> = Vec::new();
+
+		let _ = self.command_registrations.scan::<String, ()>(
+			..,
+			|ID, _| {
+				IDs.push(ID.clone());
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		let _ = self.text_editor_command_registrations.scan::<String, ()>(
+			..,
+			|ID, _| {
+				IDs.push(ID.clone());
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		IDs.sort();
+
+		IDs.dedup();
+
+		IDs
+	}
+
+	/// Purge every subscription, provider registration, command and retained
+	/// handle owned by `extension_id`, disposing the handles.
+	///
+	/// Called by `ExtensionHost::deactivate` so a deactivated extension no
+	/// longer receives events and its provider callbacks are no longer routed.
+	/// Returns the number of records removed.
+	pub fn RemoveExtension(&self, extension_id:&str) -> usize {
+		let mut Removed = 0usize;
+
+		let mut EventKeys:Vec<String> = Vec::new();
+
+		let _ = self.event_subscriptions.scan::<String, ()>(.., |Event, _| {
+			EventKeys.push(Event.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Event in EventKeys {
+			let Subscribers =
+				self.event_subscriptions.get_cloned(&Event).unwrap_or_default();
+
+			if Subscribers.iter().any(|ID| ID == extension_id) {
+				let Remaining:Vec<String> = Subscribers
+					.into_iter()
+					.filter(|ID| ID != extension_id)
+					.collect();
+
+				if Remaining.is_empty() {
+					let _ = self.event_subscriptions.remove(&Event);
+				} else {
+					let _ =
+						self.event_subscriptions.insert(Event, Remaining);
+				}
+
+				Removed += 1;
+			}
+		}
+
+		let mut ProviderKeys:Vec<String> = Vec::new();
+
+		let _ = self.provider_registrations.scan::<String, ()>(
+			..,
+			|Key, Owner| {
+				if Owner.as_str() == extension_id {
+					ProviderKeys.push(Key.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		for Key in ProviderKeys {
+			let _ = self.provider_registrations.remove(&Key);
+
+			Removed += 1;
+		}
+
+		let mut CommandIDs:Vec<String> = Vec::new();
+
+		let _ = self.command_registrations.scan::<String, ()>(
+			..,
+			|ID, Owner| {
+				if Owner.as_str() == extension_id {
+					CommandIDs.push(ID.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		for ID in CommandIDs {
+			let _ = self.command_registrations.remove(&ID);
+
+			let _ = self.api.commands.UnregisterCommand(&ID);
+
+			Removed += 1;
+		}
+
+		let mut TextIDs:Vec<String> = Vec::new();
+
+		let _ = self.text_editor_command_registrations.scan::<String, ()>(
+			..,
+			|ID, Owner| {
+				if Owner.as_str() == extension_id {
+					TextIDs.push(ID.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		for ID in TextIDs {
+			let _ = self.text_editor_command_registrations.remove(&ID);
+
+			let _ = self.api.commands.UnregisterCommand(&ID);
+
+			Removed += 1;
+		}
+
+		let mut HandleKeys:Vec<String> = Vec::new();
+
+		let _ = self.handles.scan::<String, ()>(.., |Handle, Record| {
+			if Record.extension_id.as_str() == extension_id {
+				HandleKeys.push(Handle.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Handle in HandleKeys {
+			if self.DisposeHandle(&Handle) {
+				Removed += 1;
+			}
+		}
+
+		Removed
+	}
+
 	/// Wire or clear the live-guest event dispatcher.
 	pub fn SetEventDispatcher(
 		&self,
@@ -1168,6 +2312,43 @@ impl APIBridgeImpl {
 		Results
 	}
 
+	/// Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
+	/// reverse request to the guest that registered the matching provider.
+	///
+	/// `method` is the ext-host protocol method name and `args` its positional
+	/// argument array (or an object carrying `args` and/or `handle`). The
+	/// provider registration built-in is resolved through
+	/// `Provider_Registration_Of`, the provider handle is read from the first
+	/// argument, and the request is forwarded through `InvokeProviderCallback`
+	/// with the original method as the guest callback name.
+	///
+	/// Returns `Ok(None)` when the method is not a mapped provider request, the
+	/// handle is missing, no registration is known for the handle, or no guest
+	/// dispatcher is wired.
+	pub async fn DispatchMountainProviderRequest(
+		&self,
+
+		method:&str,
+
+		args:&serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		let Some(provider) = Provider_Registration_Of(method) else {
+			return Ok(None);
+		};
+
+		let Some(handle) = Provider_Request_Handle(args) else {
+			return Ok(None);
+		};
+
+		self.InvokeProviderCallback(
+			provider,
+			&handle,
+			method,
+			Provider_Request_Arguments(args),
+		)
+		.await
+	}
+
 	/// Route a provider callback to the extension that registered it.
 	///
 	/// `provider` is the registration built-in name (for example
@@ -1227,14 +2408,36 @@ impl APIBridgeImpl {
 		if Self::IsEventMethod(method) {
 			self.RecordSubscription(extension_id, method);
 		} else if Self::IsProviderRegistration(method) {
-			if let Ok(ID) = Arg_Str(args, 0, method) {
-				self.RecordProviderRegistration(extension_id, method, &ID);
-			}
+			let ID = Arg_Provider_Id(args, method);
+
+			self.RecordProviderRegistration(extension_id, method, &ID);
 		}
 
 		let API = &self.api;
 
 		match method {
+			"api.dispose" => {
+				let Handles = Arg_Handles(args);
+
+				if Handles.is_empty() {
+					return Err(anyhow::anyhow!(
+						"api.dispose needs a handle string, object or array"
+					));
+				}
+
+				let mut Disposed = Vec::new();
+
+				for Handle in Handles {
+					if self.DisposeHandle(&Handle) {
+						Disposed.push(Handle);
+					}
+				}
+
+				Ok(serde_json::json!({
+					"disposed": Disposed,
+				}))
+			},
+
 			"env.appName" => Ok(serde_json::json!(API.env.AppName())),
 
 			"env.appRoot" => Ok(serde_json::json!(API.env.AppRoot())),
@@ -1283,7 +2486,38 @@ impl APIBridgeImpl {
 				Ok(serde_json::json!(API.env.GetEnvVar(Name)))
 			},
 
-			"env.createTelemetryLogger" => Ok(serde_json::json!({})),
+			"env.createTelemetryLogger" => {
+				// A telemetry logger is a real object: a stable handle, the
+				// extension that owns it and the sender configuration. The
+				// logger's own `logUsage`/`logError`/`dispose` methods are
+				// host-routed through the returned handle.
+				let Options =
+					args.first().cloned().unwrap_or(serde_json::Value::Null);
+
+				let Target = format!(
+					"env.createTelemetryLogger-{}",
+					uuid::Uuid::new_v4()
+				);
+
+				let Disposable =
+					Disposable::WithCallback(Box::new(|| {}));
+
+				let Extra = serde_json::json!({
+					"logError": true,
+					"logUsage": true,
+					"onDidChangeLogLevel": true,
+					"options": Options,
+					"owner": extension_id,
+				});
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Target,
+					Disposable,
+					Extra,
+				))
+			},
 
 			"env.clipboard.readText" => {
 				let Text = API
@@ -1331,33 +2565,58 @@ impl APIBridgeImpl {
 			},
 
 			"commands.getCommands" => {
-				Ok(serde_json::json!(API.commands.GetCommands()))
+				let mut IDs = API.commands.GetCommands();
+
+				IDs.extend(self.GetBridgeCommands());
+
+				IDs.sort();
+
+				IDs.dedup();
+
+				Ok(serde_json::json!(IDs))
 			},
 
 			"commands.registerCommand" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				API.commands
-					.RegisterCommand(
-						ID.clone(),
-						Box::new(|_| Ok(serde_json::Value::Null)),
-					)
+				let _ = self
+					.command_registrations
+					.insert(ID.clone(), extension_id.to_string());
+
+				let _ = API
+					.commands
+					.RegisterHostCommand(ID.clone())
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable::new(),
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"commands.registerTextEditorCommand" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				API.commands
-					.RegisterTextEditorCommand(
-						ID.clone(),
-						Box::new(|_| Ok(serde_json::Value::Null)),
-					)
+				let _ = self.text_editor_command_registrations.insert(
+					ID.clone(),
+					extension_id.to_string(),
+				);
+
+				let _ = API
+					.commands
+					.RegisterHostTextEditorCommand(ID.clone())
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable::new(),
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"commands.executeCommand" => {
@@ -1368,6 +2627,31 @@ impl APIBridgeImpl {
 				} else {
 					Vec::new()
 				};
+
+				let Provider = if self.command_registrations.contains_key(&ID) {
+					Some("commands.registerCommand")
+				} else if self
+					.text_editor_command_registrations
+					.contains_key(&ID)
+				{
+					Some("commands.registerTextEditorCommand")
+				} else {
+					None
+				};
+
+				if let Some(Provider) = Provider {
+					if let Some(Value) = self
+						.InvokeProviderCallback(
+							Provider,
+							&ID,
+							"execute",
+							serde_json::json!(CommandArgs.clone()),
+						)
+						.await?
+					{
+						return Ok(Value);
+					}
+				}
 
 				let Result:serde_json::Value = API
 					.commands
@@ -1387,9 +2671,9 @@ impl APIBridgeImpl {
 			},
 
 			"extensions.onDidChange" => {
-				let _ = API.extensions.OnDidChange();
+				let Disposable = API.extensions.OnDidChange();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.workspaceFolders" => {
@@ -1703,213 +2987,279 @@ impl APIBridgeImpl {
 			"workspace.registerTextDocumentContentProvider" => {
 				let Scheme = Arg_Str(args, 0, method)?;
 
-				let _ =
+				let Disposable =
 					API.workspace.RegisterTextDocumentContentProvider(&Scheme);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Scheme,
+					Disposable,
+					serde_json::json!({ "scheme": Scheme.clone() }),
+				))
 			},
 
 			"workspace.registerFileSystemProvider" => {
 				let Scheme = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.RegisterFileSystemProvider(&Scheme);
+				let Disposable = API.workspace.RegisterFileSystemProvider(&Scheme);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Scheme,
+					Disposable,
+					serde_json::json!({ "scheme": Scheme.clone() }),
+				))
 			},
 
 			"workspace.registerNotebookSerializer" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.RegisterNotebookSerializer(&ID);
+				let Disposable = API.workspace.RegisterNotebookSerializer(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"workspace.registerTaskProvider" => {
 				let Type = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.RegisterTaskProvider(&Type);
+				let Disposable = API.workspace.RegisterTaskProvider(&Type);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Type,
+					Disposable,
+					serde_json::json!({ "type": Type.clone() }),
+				))
 			},
 
 			"workspace.registerTimelineProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.RegisterTimelineProvider(&ID);
+				let Disposable = API.workspace.RegisterTimelineProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"workspace.registerWorkspaceTimelineProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.RegisterWorkspaceTimelineProvider(&ID);
+				let Disposable =
+					API.workspace.RegisterWorkspaceTimelineProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"workspace.createFileSystemWatcher" => {
 				let Glob = Arg_Str(args, 0, method)?;
 
-				let _ = API.workspace.CreateFileSystemWatcher(&Glob);
+				let Disposable = API.workspace.CreateFileSystemWatcher(&Glob);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Glob,
+					Disposable,
+					serde_json::json!({ "glob": Glob.clone() }),
+				))
 			},
 
 			"workspace.onDidChangeTextDocument" => {
-				let _ = API.workspace.OnDidChangeTextDocument();
+				let Disposable = API.workspace.OnDidChangeTextDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidOpenTextDocument" => {
-				let _ = API.workspace.OnDidOpenTextDocument();
+				let Disposable = API.workspace.OnDidOpenTextDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidCloseTextDocument" => {
-				let _ = API.workspace.OnDidCloseTextDocument();
+				let Disposable = API.workspace.OnDidCloseTextDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidSaveTextDocument" => {
-				let _ = API.workspace.OnDidSaveTextDocument();
+				let Disposable = API.workspace.OnDidSaveTextDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onWillSaveTextDocument" => {
-				let _ = API.workspace.OnWillSaveTextDocument();
+				let Disposable = API.workspace.OnWillSaveTextDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidChangeConfiguration" => {
-				let _ = API.workspace.OnDidChangeConfiguration();
+				let Disposable = API.workspace.OnDidChangeConfiguration();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidChangeWorkspaceFolders" => {
-				let _ = API.workspace.OnDidChangeWorkspaceFolders();
+				let Disposable = API.workspace.OnDidChangeWorkspaceFolders();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidCreateFiles" => {
-				let _ = API.workspace.OnDidCreateFiles();
+				let Disposable = API.workspace.OnDidCreateFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidDeleteFiles" => {
-				let _ = API.workspace.OnDidDeleteFiles();
+				let Disposable = API.workspace.OnDidDeleteFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidRenameFiles" => {
-				let _ = API.workspace.OnDidRenameFiles();
+				let Disposable = API.workspace.OnDidRenameFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onWillCreateFiles" => {
-				let _ = API.workspace.OnWillCreateFiles();
+				let Disposable = API.workspace.OnWillCreateFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onWillDeleteFiles" => {
-				let _ = API.workspace.OnWillDeleteFiles();
+				let Disposable = API.workspace.OnWillDeleteFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onWillRenameFiles" => {
-				let _ = API.workspace.OnWillRenameFiles();
+				let Disposable = API.workspace.OnWillRenameFiles();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidGrantWorkspaceTrust" => {
-				let _ = API.workspace.OnDidGrantWorkspaceTrust();
+				let Disposable = API.workspace.OnDidGrantWorkspaceTrust();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidChangeNotebookDocument" => {
-				let _ = API.workspace.OnDidChangeNotebookDocument();
+				let Disposable = API.workspace.OnDidChangeNotebookDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidOpenNotebookDocument" => {
-				let _ = API.workspace.OnDidOpenNotebookDocument();
+				let Disposable = API.workspace.OnDidOpenNotebookDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidCloseNotebookDocument" => {
-				let _ = API.workspace.OnDidCloseNotebookDocument();
+				let Disposable = API.workspace.OnDidCloseNotebookDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onDidSaveNotebookDocument" => {
-				let _ = API.workspace.OnDidSaveNotebookDocument();
+				let Disposable = API.workspace.OnDidSaveNotebookDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"workspace.onWillSaveNotebookDocument" => {
-				let _ = API.workspace.OnWillSaveNotebookDocument();
+				let Disposable = API.workspace.OnWillSaveNotebookDocument();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.showInformationMessage" => {
 				let Message = Arg_Str_Or(args, 0, "");
 
-				API.window
-					.ShowInformationMessage(Message)
+				let Items = if args.len() > 1 {
+					Some(serde_json::json!(args[1..].to_vec()))
+				} else {
+					None
+				};
+
+				let ID = API
+					.window
+					.ShowMessage("info", &Message, Items)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!("OK"))
+				Ok(serde_json::json!(ID))
 			},
 
 			"window.showWarningMessage" => {
 				let Message = Arg_Str_Or(args, 0, "");
 
-				API.window
-					.ShowWarningMessage(Message)
+				let Items = if args.len() > 1 {
+					Some(serde_json::json!(args[1..].to_vec()))
+				} else {
+					None
+				};
+
+				let ID = API
+					.window
+					.ShowMessage("warning", &Message, Items)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!("OK"))
+				Ok(serde_json::json!(ID))
 			},
 
 			"window.showErrorMessage" => {
 				let Message = Arg_Str_Or(args, 0, "");
 
-				API.window
-					.ShowErrorMessage(Message)
+				let Items = if args.len() > 1 {
+					Some(serde_json::json!(args[1..].to_vec()))
+				} else {
+					None
+				};
+
+				let ID = API
+					.window
+					.ShowMessage("error", &Message, Items)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!("OK"))
+				Ok(serde_json::json!(ID))
 			},
 
 			"window.showQuickPick" => {
-				let Items = Arg_Strings(args, 0);
+				let Items = Arg_Items(args, 0);
+
+				let Options = args.get(1).cloned();
 
 				let Selection = API
 					.window
-					.ShowQuickPick(Items)
+					.ShowQuickPickItems(Items, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -1917,11 +3267,30 @@ impl APIBridgeImpl {
 			},
 
 			"window.showInputBox" => {
-				let Prompt = Arg_Str_Or(args, 0, "");
+				let (Prompt, Options) = match args.first() {
+					Some(serde_json::Value::Object(Object)) => {
+						let Prompt = Object
+							.get("prompt")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("")
+							.to_string();
+
+						let mut Options = Object.clone();
+
+						let _ = Options.remove("prompt");
+
+						(Prompt, Some(serde_json::Value::Object(Options)))
+					},
+
+					_ => (
+						Arg_Str_Or(args, 0, ""),
+						args.get(1).cloned(),
+					),
+				};
 
 				let Value = API
 					.window
-					.ShowInputBox(Prompt)
+					.ShowInputBoxWithOptions(Prompt, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -1929,8 +3298,7 @@ impl APIBridgeImpl {
 			},
 
 			"window.showOpenDialog" => {
-				let Options =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
+				let Options = Unwrap_Options(args);
 
 				let Paths = API
 					.window
@@ -1942,8 +3310,7 @@ impl APIBridgeImpl {
 			},
 
 			"window.showSaveDialog" => {
-				let Options =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
+				let Options = Unwrap_Options(args);
 
 				let Path = API
 					.window
@@ -1964,15 +3331,23 @@ impl APIBridgeImpl {
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!(Folder))
+				if Folder.is_some() {
+					Ok(serde_json::json!(Folder))
+				} else {
+					let Folder = API.workspace.WorkspaceFolders().into_iter().next();
+
+					Ok(serde_json::json!(Folder))
+				}
 			},
 
 			"window.showTextDocument" => {
 				let URI = Arg_Uri(args, 0, method)?;
 
+				let Options = args.get(1).cloned();
+
 				let Editor = API
 					.window
-					.ShowTextDocument(URI)
+					.ShowTextDocumentWithOptions(URI, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -1994,9 +3369,23 @@ impl APIBridgeImpl {
 			"window.createOutputChannel" => {
 				let Name = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.CreateOutputChannel(Name.clone());
+				let Channel = API.window.CreateOutputChannel(Name.clone());
 
-				Ok(serde_json::json!({ "name": Name }))
+				let ChannelForDispose = Channel.clone();
+
+				let Disposable = Disposable::WithCallback(Box::new(move || {
+					ChannelForDispose.dispose();
+				}));
+
+				let Extra = serde_json::json!({ "name": Name.clone() });
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Name,
+					Disposable,
+					Extra,
+				))
 			},
 
 			"window.createTerminal" => {
@@ -2004,9 +3393,31 @@ impl APIBridgeImpl {
 
 				let Shell = Arg_Str_Or(args, 1, "");
 
-				let _ = API.window.CreateTerminal(&Name, &Shell);
+				let Disposable = API.terminal.CreateTerminal(&Name, &Shell);
 
-				Ok(serde_json::json!({ "name": Name }))
+				let TerminalInfo = API
+					.terminal
+					.LocalTerminals()
+					.into_iter()
+					.last()
+					.unwrap_or_else(|| serde_json::json!({}));
+
+				let Extra = serde_json::json!({
+					"terminalHandle": TerminalInfo
+						.get("handle")
+						.cloned()
+						.unwrap_or(serde_json::Value::Null),
+					"name": Name.clone(),
+					"shell": Shell,
+				});
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Name,
+					Disposable,
+					Extra,
+				))
 			},
 
 			"window.createWebviewPanel" => {
@@ -2014,9 +3425,20 @@ impl APIBridgeImpl {
 
 				let Title = Arg_Str_Or(args, 1, "");
 
-				let _ = API.window.CreateWebviewPanel(&ID, &Title);
+				let Disposable = API.window.CreateWebviewPanel(&ID, &Title);
 
-				Ok(serde_json::json!({ "id": ID }))
+				let Extra = serde_json::json!({
+					"id": ID.clone(),
+					"title": Title,
+				});
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					Extra,
+				))
 			},
 
 			"window.createStatusBarItem" => {
@@ -2033,7 +3455,19 @@ impl APIBridgeImpl {
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(Item)
+				let ID = Item
+					.get("id")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("status-bar-item")
+					.to_string();
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable::new(),
+					Item,
+				))
 			},
 
 			"window.setStatusBarMessage" => {
@@ -2041,20 +3475,886 @@ impl APIBridgeImpl {
 
 				let Timeout = args.get(1).and_then(serde_json::Value::as_u64);
 
-				let _ = API.window.SetStatusBarMessage(&Text, Timeout);
+				let Disposable = API.window.SetStatusBarMessage(&Text, Timeout);
 
-				Ok(serde_json::json!(true))
+				let Target = format!("status-{}", uuid::Uuid::new_v4());
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Target,
+					Disposable,
+					serde_json::json!({ "text": Text }),
+				))
 			},
 
 			"window.withProgress" => {
 				let Options =
 					args.first().cloned().unwrap_or(serde_json::Value::Null);
 
-				API.window
-					.WithProgress(Options)
+				let OptionsForCallback = Options.clone();
+
+				let Reply = API
+					.window
+					.WithProgressAsync(Options)
+					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!(true))
+				let ID = Reply
+					.get("id")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("progress")
+					.to_string();
+
+				let Callback = args
+					.get(1)
+					.and_then(serde_json::Value::as_str)
+					.map(String::from)
+					.or_else(|| {
+						OptionsForCallback
+							.get("callbackId")
+							.and_then(serde_json::Value::as_str)
+							.map(String::from)
+					});
+
+				if let Some(Callback) = Callback {
+					let _ = self
+						.Invoke_Guest(
+							extension_id,
+							&serde_json::json!({
+								"args": {
+									"options": OptionsForCallback.clone(),
+									"progressId": ID.clone(),
+								},
+								"callback": Callback,
+								"id": ID.clone(),
+								"kind": "progress",
+								"options": OptionsForCallback,
+								"progressId": ID.clone(),
+							}),
+						)
+						.await;
+				}
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable::new(),
+					Reply,
+				))
+			},
+
+			"window.progress.report" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let Target = self.Resolve_Handle_Id(&ID);
+
+				let Increment = args.get(1).and_then(serde_json::Value::as_f64);
+
+				let Message = args
+					.get(2)
+					.and_then(serde_json::Value::as_str)
+					.map(String::from);
+
+				API.window
+					.ReportProgress(&Target, Increment, Message)
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(serde_json::json!({ "id": Target }))
+			},
+
+			"window.progress.end" => {
+				let ID = Arg_Str(args, 0, method)?;
+
+				let Target = self.Resolve_Handle_Id(&ID);
+
+				API.window
+					.EndProgress(&Target)
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				let Handle = if self.handles.contains_key(&ID) {
+					ID.clone()
+				} else {
+					self.Find_Handle("window.withProgress", &ID)
+						.unwrap_or_else(|| ID.clone())
+				};
+
+				let Disposed = self.DisposeHandle(&Handle);
+
+				Ok(serde_json::json!({
+					"disposed": Disposed,
+					"id": Target,
+				}))
+			},
+
+			"window.outputChannel.append" | "window.outputChannel.appendLine" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Text = Arg_Str(args, 1, method)?;
+
+				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown output channel handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createOutputChannel" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not an output channel",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Channel = API.window.CreateOutputChannel(Name);
+
+				if method == "window.outputChannel.appendLine" {
+					Channel.AppendLine(&Text);
+				} else {
+					Channel.append(&Text);
+				}
+
+				Ok(serde_json::json!({
+					"appended": true,
+					"handle": Handle,
+				}))
+			},
+
+			"window.outputChannel.show"
+			| "window.outputChannel.hide"
+			| "window.outputChannel.clear" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown output channel handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createOutputChannel" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not an output channel",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Channel = API.window.CreateOutputChannel(Name);
+
+				match method {
+					"window.outputChannel.show" => Channel.show(),
+
+					"window.outputChannel.hide" => Channel.hide(),
+
+					_ => Channel.clear(),
+				}
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"updated": true,
+				}))
+			},
+
+			"window.outputChannel.dispose"
+			| "window.terminal.dispose"
+			| "window.webviewPanel.dispose"
+			| "window.treeView.dispose"
+			| "window.quickPick.dispose"
+			| "window.inputBox.dispose"
+			| "window.statusBarItem.dispose"
+			| "languages.diagnosticCollection.dispose"
+			| "env.telemetryLogger.dispose" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Disposed = self.DisposeHandle(&Handle);
+
+				Ok(serde_json::json!({
+					"disposed": Disposed,
+					"handle": Handle,
+				}))
+			},
+
+			"window.terminal.sendText" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Text = Arg_Str(args, 1, method)?;
+
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown terminal handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createTerminal" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a terminal",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let TerminalID = Data
+					.get("terminalHandle")
+					.and_then(serde_json::Value::as_u64)
+					.unwrap_or(0) as u32;
+
+				API.terminal
+					.SendText(TerminalID, &Text)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				let TextForState = Text.clone();
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"lastText".to_string(),
+							serde_json::json!(TextForState),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"sent": true,
+				}))
+			},
+
+			"window.terminal.show" | "window.terminal.hide" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown terminal handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createTerminal" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a terminal",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let TerminalID = Data
+					.get("terminalHandle")
+					.and_then(serde_json::Value::as_u64)
+					.unwrap_or(0) as u32;
+
+				let Visible = method == "window.terminal.show";
+
+				if Visible {
+					let PreserveFocus = args
+						.get(1)
+						.and_then(serde_json::Value::as_bool)
+						.unwrap_or(false);
+
+					API.terminal
+						.Show(TerminalID, PreserveFocus)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?;
+				} else {
+					API.terminal
+						.Hide(TerminalID)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?;
+				}
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(Visible),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"visible": Visible,
+				}))
+			},
+
+			"window.webviewPanel.postMessage" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Message =
+					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
+
+				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown webview panel handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createWebviewPanel" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a webview panel",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let mut Messages = Object
+							.get("messages")
+							.and_then(serde_json::Value::as_array)
+							.cloned()
+							.unwrap_or_default();
+
+						Messages.push(Message);
+
+						let _ = Object.insert(
+							"messages".to_string(),
+							serde_json::json!(Messages),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"posted": true,
+					"viewType": ViewID,
+				}))
+			},
+
+			"window.webviewPanel.reveal" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown webview panel handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createWebviewPanel" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a webview panel",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"revealed".to_string(),
+							serde_json::json!(true),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"revealed": true,
+					"viewType": ViewID,
+				}))
+			},
+
+			"window.treeView.reveal" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Element =
+					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
+
+				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown tree view handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createTreeView" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a tree view",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"revealed".to_string(),
+							serde_json::json!(true),
+						);
+
+						let _ = Object.insert(
+							"selection".to_string(),
+							serde_json::json!([Element]),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"revealed": true,
+					"viewId": ViewID,
+				}))
+			},
+
+			"window.quickPick.setItems" | "window.quickPick.setActiveItems" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Items = Arg_Items(args, 1);
+
+				let Some((Kind, _, _, _)) = self.Handle_Info(&Handle) else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown quick pick handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createQuickPick" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a quick pick",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Key = if method == "window.quickPick.setItems" {
+					"items"
+				} else {
+					"activeItems"
+				};
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ =
+							Object.insert(Key.to_string(), serde_json::json!(Items));
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.quickPick.show" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown quick pick handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "window.createQuickPick" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a quick pick",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let State =
+					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+
+				let Items = State
+					.get("items")
+					.and_then(serde_json::Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let Options = Data.get("options").cloned();
+
+				let mut Selected = None;
+
+				if !Items.is_empty() {
+					Selected = API
+						.window
+						.ShowQuickPickItems(Items, Options)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?;
+				}
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(true),
+						);
+
+						if let Some(Selected) = Selected {
+							let _ = Object.insert(
+								"selectedItems".to_string(),
+								serde_json::json!([Selected]),
+							);
+						}
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.quickPick.hide" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(false),
+						);
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.quickPick.accept" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let State =
+					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+
+				let Accepted = State
+					.get("selectedItems")
+					.or_else(|| State.get("activeItems"))
+					.cloned()
+					.unwrap_or(serde_json::Value::Null);
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(false),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"accepted": Accepted,
+					"handle": Handle,
+				}))
+			},
+
+			"window.inputBox.setValue" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Value = Arg_Str(args, 1, method)?;
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"value".to_string(),
+							serde_json::json!(Value),
+						);
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.inputBox.show" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let State =
+					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+
+				let Prompt = State
+					.get("prompt")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Options = State.get("options").cloned();
+
+				let Value = API
+					.window
+					.ShowInputBoxWithOptions(Prompt, Options)
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(true),
+						);
+
+						if let Some(Value) = Value {
+							let _ = Object.insert(
+								"value".to_string(),
+								serde_json::json!(Value),
+							);
+						}
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.inputBox.hide" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(false),
+						);
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.inputBox.accept" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let State =
+					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+
+				let Value =
+					State.get("value").cloned().unwrap_or(serde_json::Value::Null);
+
+				let _ = self.Handle_State_Update(&Handle, |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(false),
+						);
+					}
+				});
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"value": Value,
+				}))
+			},
+
+			"window.statusBarItem.setText" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Text = Arg_Str(args, 1, method)?;
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"text".to_string(),
+							serde_json::json!(Text),
+						);
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"window.statusBarItem.show" | "window.statusBarItem.hide" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Visible = method == "window.statusBarItem.show";
+
+				let _ = self.Handle_State_Update(&Handle, move |State| {
+					if let Some(Object) = State.as_object_mut() {
+						let _ = Object.insert(
+							"visible".to_string(),
+							serde_json::json!(Visible),
+						);
+					}
+				});
+
+				Ok(self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({})))
+			},
+
+			"languages.diagnosticCollection.set" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let URI = Arg_Uri(args, 1, method)?;
+
+				let Diagnostics = Arg_Array(args, 2);
+
+				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown diagnostic collection handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "languages.createDiagnosticCollection" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a diagnostic collection",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Collection = API
+					.languages
+					.CreateDiagnosticCollection(Some(Name));
+
+				Collection.SetRaw(URI, Diagnostics);
+
+				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
+			},
+
+			"languages.diagnosticCollection.delete" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let URI = Arg_Uri(args, 1, method)?;
+
+				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown diagnostic collection handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "languages.createDiagnosticCollection" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a diagnostic collection",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Collection = API
+					.languages
+					.CreateDiagnosticCollection(Some(Name));
+
+				Collection.delete(URI);
+
+				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
+			},
+
+			"languages.diagnosticCollection.clear" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
+				else {
+					return Err(anyhow::anyhow!(
+						"{}: unknown diagnostic collection handle {}",
+						method,
+						Handle
+					));
+				};
+
+				if Kind != "languages.createDiagnosticCollection" {
+					return Err(anyhow::anyhow!(
+						"{}: handle {} is a {}, not a diagnostic collection",
+						method,
+						Handle,
+						Kind
+					));
+				}
+
+				let Collection = API
+					.languages
+					.CreateDiagnosticCollection(Some(Name));
+
+				Collection.clear();
+
+				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
+			},
+
+			"env.telemetryLogger.logUsage" | "env.telemetryLogger.logError" => {
+				let Handle = Arg_Str(args, 0, method)?;
+
+				let EventName = Arg_Str(args, 1, method)?;
+
+				let Data =
+					args.get(2).cloned().unwrap_or(serde_json::Value::Null);
+
+				let Kind = if method.ends_with("logError") {
+					"error"
+				} else {
+					"usage"
+				};
+
+				if let Ok(mut Events) = self.telemetry_events.lock() {
+					Events.push(serde_json::json!({
+						"data": Data,
+						"eventName": EventName,
+						"handle": Handle,
+						"kind": Kind,
+						"timestamp": std::time::SystemTime::now()
+							.duration_since(std::time::UNIX_EPOCH)
+							.map(|Duration| Duration.as_millis() as u64)
+							.unwrap_or(0),
+					}));
+				}
+
+				Ok(serde_json::json!({
+					"handle": Handle,
+					"recorded": true,
+				}))
+			},
+
+			"env.telemetryLogger.entries" => {
+				let Events = self
+					.telemetry_events
+					.lock()
+					.map(|Events| (*Events).clone())
+					.unwrap_or_default();
+
+				Ok(serde_json::json!(Events))
+			},
+
+			"env.telemetryLogger.onDidChangeLogLevel" => {
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					Disposable::new(),
+				))
 			},
 
 			"window.activeTextEditor" => {
@@ -2077,9 +4377,25 @@ impl APIBridgeImpl {
 				Ok(serde_json::json!(Editors))
 			},
 
-			"window.state" => Ok(API.window.State()),
+			"window.state" => {
+				let State = API
+					.window
+					.StateAsync()
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-			"window.activeColorTheme" => Ok(API.window.ActiveColorTheme()),
+				Ok(State)
+			},
+
+			"window.activeColorTheme" => {
+				let Theme = API
+					.window
+					.ActiveColorThemeAsync()
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
+
+				Ok(Theme)
+			},
 
 			"window.activeTerminal" => {
 				let Terminal = API
@@ -2104,207 +4420,306 @@ impl APIBridgeImpl {
 			"window.registerWebviewViewProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterWebviewViewProvider(&ID);
+				let Disposable = API.window.RegisterWebviewViewProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "viewId": ID.clone() }),
+				))
 			},
 
 			"window.registerWebviewPanelSerializer" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterWebviewPanelSerializer(&ID);
+				let Disposable = API.window.RegisterWebviewPanelSerializer(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "viewType": ID.clone() }),
+				))
 			},
 
 			"window.registerUriHandler" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterUriHandler(&ID);
+				let Disposable = API.window.RegisterUriHandler(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"window.registerTreeDataProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterTreeDataProvider(&ID);
+				let Disposable = API.window.RegisterTreeDataProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "viewId": ID.clone() }),
+				))
 			},
 
 			"window.createTreeView" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.CreateTreeView(&ID);
+				let Options =
+					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
 
-				Ok(serde_json::json!(true))
+				let Disposable = API
+					.window
+					.CreateTreeViewWithOptions(&ID, Options.clone());
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({
+						"options": Options,
+						"viewId": ID.clone(),
+					}),
+				))
 			},
 
 			"window.registerCustomEditorProvider" => {
 				let ViewType = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterCustomEditorProvider(&ViewType);
+				let Options = args
+					.get(2)
+					.or_else(|| args.get(1))
+					.cloned()
+					.unwrap_or(serde_json::Value::Null);
 
-				Ok(serde_json::json!(true))
+				let Disposable = API
+					.window
+					.RegisterCustomEditorProviderWithOptions(
+						&ViewType,
+						Options.clone(),
+					);
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ViewType,
+					Disposable,
+					serde_json::json!({
+						"options": Options,
+						"viewType": ViewType.clone(),
+					}),
+				))
 			},
 
 			"window.registerFileDecorationProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.RegisterFileDecorationProvider(&ID);
+				let Disposable = API.window.RegisterFileDecorationProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"window.createTextEditorDecorationType" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.window.CreateTextEditorDecorationType(&ID);
+				let Disposable = API.window.CreateTextEditorDecorationType(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"window.createQuickPick" => {
-				let _ = API.window.CreateQuickPick();
+				let Disposable = API.window.CreateQuickPick();
 
-				Ok(serde_json::json!(true))
+				let ID = format!("quickPick-{}", uuid::Uuid::new_v4());
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "kind": "quickPick" }),
+				))
 			},
 
 			"window.createInputBox" => {
-				let _ = API.window.CreateInputBox();
+				let Disposable = API.window.CreateInputBox();
 
-				Ok(serde_json::json!(true))
+				let ID = format!("inputBox-{}", uuid::Uuid::new_v4());
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "kind": "inputBox" }),
+				))
 			},
 
 			"window.registerTerminalProfileProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.terminal.RegisterTerminalProfileProvider(&ID);
+				let Disposable =
+					API.terminal.RegisterTerminalProfileProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"window.registerTerminalLinkProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.terminal.RegisterTerminalLinkProvider(&ID);
+				let Disposable = API.terminal.RegisterTerminalLinkProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"window.onDidChangeActiveTextEditor" => {
-				let _ = API.window.OnDidChangeActiveTextEditor();
+				let Disposable = API.window.OnDidChangeActiveTextEditor();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeVisibleTextEditors" => {
-				let _ = API.window.OnDidChangeVisibleTextEditors();
+				let Disposable = API.window.OnDidChangeVisibleTextEditors();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTextEditorSelection" => {
-				let _ = API.window.OnDidChangeTextEditorSelection();
+				let Disposable = API.window.OnDidChangeTextEditorSelection();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeActiveColorTheme" => {
-				let _ = API.window.OnDidChangeActiveColorTheme();
+				let Disposable = API.window.OnDidChangeActiveColorTheme();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidOpenTerminal" => {
-				let _ = API.window.OnDidOpenTerminal();
+				let Disposable = API.window.OnDidOpenTerminal();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidCloseTerminal" => {
-				let _ = API.window.OnDidCloseTerminal();
+				let Disposable = API.window.OnDidCloseTerminal();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeActiveTerminal" => {
-				let _ = API.window.OnDidChangeActiveTerminal();
+				let Disposable = API.window.OnDidChangeActiveTerminal();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTerminalState" => {
-				let _ = API.window.OnDidChangeTerminalState();
+				let Disposable = API.window.OnDidChangeTerminalState();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTerminalShellIntegration" => {
-				let _ = API.window.OnDidChangeTerminalShellIntegration();
+				let Disposable = API.window.OnDidChangeTerminalShellIntegration();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidStartTerminalShellExecution" => {
-				let _ = API.window.OnDidStartTerminalShellExecution();
+				let Disposable = API.window.OnDidStartTerminalShellExecution();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidEndTerminalShellExecution" => {
-				let _ = API.window.OnDidEndTerminalShellExecution();
+				let Disposable = API.window.OnDidEndTerminalShellExecution();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTextEditorVisibleRanges" => {
-				let _ = API.window.OnDidChangeTextEditorVisibleRanges();
+				let Disposable = API.window.OnDidChangeTextEditorVisibleRanges();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTextEditorOptions" => {
-				let _ = API.window.OnDidChangeTextEditorOptions();
+				let Disposable = API.window.OnDidChangeTextEditorOptions();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeTextEditorViewColumn" => {
-				let _ = API.window.OnDidChangeTextEditorViewColumn();
+				let Disposable = API.window.OnDidChangeTextEditorViewColumn();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeWindowState" => {
-				let _ = API.window.OnDidChangeWindowState();
+				let Disposable = API.window.OnDidChangeWindowState();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeActiveNotebookEditor" => {
-				let _ = API.window.OnDidChangeActiveNotebookEditor();
+				let Disposable = API.window.OnDidChangeActiveNotebookEditor();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeVisibleNotebookEditors" => {
-				let _ = API.window.OnDidChangeVisibleNotebookEditors();
+				let Disposable = API.window.OnDidChangeVisibleNotebookEditors();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeNotebookEditorSelection" => {
-				let _ = API.window.OnDidChangeNotebookEditorSelection();
+				let Disposable = API.window.OnDidChangeNotebookEditorSelection();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeNotebookEditorVisibleRanges" => {
-				let _ = API.window.OnDidChangeNotebookEditorVisibleRanges();
+				let Disposable = API.window.OnDidChangeNotebookEditorVisibleRanges();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.getLanguages" => {
@@ -2329,17 +4744,42 @@ impl APIBridgeImpl {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from);
 
-				let _ = API.languages.CreateDiagnosticCollection(Name);
+				let Collection =
+					API.languages.CreateDiagnosticCollection(Name.clone());
 
-				Ok(serde_json::json!(true))
+				let CollectionForDispose = Collection.clone();
+
+				let Disposable = Disposable::WithCallback(Box::new(move || {
+					CollectionForDispose.dispose();
+				}));
+
+				let Target = Name
+					.clone()
+					.unwrap_or_else(|| format!("diagnostics-{}", uuid::Uuid::new_v4()));
+
+				let Extra = serde_json::json!({ "name": Name });
+
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Target,
+					Disposable,
+					Extra,
+				))
 			},
 
 			"languages.setLanguageConfiguration" => {
 				let Language = Arg_Str(args, 0, method)?;
 
-				let _ = API.languages.SetLanguageConfiguration(Language);
+				let Disposable = API.languages.SetLanguageConfiguration(Language.clone());
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Language,
+					Disposable,
+					serde_json::json!({ "language": Language.clone() }),
+				))
 			},
 
 			"languages.setTextDocumentLanguage" => {
@@ -2359,15 +4799,22 @@ impl APIBridgeImpl {
 
 				let Selector = Arg_Selector(args, 1);
 
-				let _ = API.languages.CreateLanguageStatusItem(&ID, &Selector);
+				let Disposable =
+					API.languages.CreateLanguageStatusItem(&ID, &Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({}),
+				))
 			},
 
 			"languages.onDidChangeDiagnostics" => {
-				let _ = API.languages.OnDidChangeDiagnostics();
+				let Disposable = API.languages.OnDidChangeDiagnostics();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCompletionItemProvider" => {
@@ -2375,314 +4822,321 @@ impl APIBridgeImpl {
 
 				let Triggers = Arg_Strings(args, 2);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterCompletionItemProvider(
 						Selector,
 						EmptyCompletionProvider,
 						Some(Triggers),
 					)
-					.await;
+					.await
+					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerHoverProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterHoverProvider(Selector);
+				let Disposable = API.languages.RegisterHoverProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDefinitionProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterDefinitionProvider(Selector);
+				let Disposable = API.languages.RegisterDefinitionProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerReferenceProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterReferenceProvider(Selector);
+				let Disposable = API.languages.RegisterReferenceProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCodeActionsProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterCodeActionsProvider(Selector);
+				let Disposable = API.languages.RegisterCodeActionsProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentHighlightProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ =
+				let Disposable =
 					API.languages.RegisterDocumentHighlightProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentSymbolProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterDocumentSymbolProvider(Selector);
+				let Disposable = API.languages.RegisterDocumentSymbolProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerWorkspaceSymbolProvider" => {
-				let _ = API.languages.RegisterWorkspaceSymbolProvider();
+				let Disposable = API.languages.RegisterWorkspaceSymbolProvider();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerRenameProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterRenameProvider(Selector);
+				let Disposable = API.languages.RegisterRenameProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentFormattingEditProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterDocumentFormattingEditProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentRangeFormattingEditProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterDocumentRangeFormattingEditProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerOnTypeFormattingEditProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterOnTypeFormattingEditProvider(Selector, Vec::new());
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerSignatureHelpProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterSignatureHelpProvider(Selector);
+				let Disposable = API.languages.RegisterSignatureHelpProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCodeLensProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterCodeLensProvider(Selector);
+				let Disposable = API.languages.RegisterCodeLensProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerFoldingRangeProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterFoldingRangeProvider(Selector);
+				let Disposable = API.languages.RegisterFoldingRangeProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerSelectionRangeProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterSelectionRangeProvider(Selector);
+				let Disposable = API.languages.RegisterSelectionRangeProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentSemanticTokensProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterDocumentSemanticTokensProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentRangeSemanticTokensProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterDocumentRangeSemanticTokensProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlayHintsProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterInlayHintsProvider(Selector);
+				let Disposable = API.languages.RegisterInlayHintsProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerTypeHierarchyProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterTypeHierarchyProvider(Selector);
+				let Disposable = API.languages.RegisterTypeHierarchyProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCallHierarchyProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterCallHierarchyProvider(Selector);
+				let Disposable = API.languages.RegisterCallHierarchyProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerLinkedEditingRangeProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ =
+				let Disposable =
 					API.languages.RegisterLinkedEditingRangeProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDeclarationProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterDeclarationProvider(Selector);
+				let Disposable = API.languages.RegisterDeclarationProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerImplementationProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterImplementationProvider(Selector);
+				let Disposable = API.languages.RegisterImplementationProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerTypeDefinitionProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterTypeDefinitionProvider(Selector);
+				let Disposable = API.languages.RegisterTypeDefinitionProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentLinkProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterDocumentLinkProvider(Selector);
+				let Disposable = API.languages.RegisterDocumentLinkProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerColorProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterColorProvider(Selector);
+				let Disposable = API.languages.RegisterColorProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentDropEditProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ =
+				let Disposable =
 					API.languages.RegisterDocumentDropEditProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentPasteEditProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ =
+				let Disposable =
 					API.languages.RegisterDocumentPasteEditProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerEvaluatableExpressionProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterEvaluatableExpressionProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlineValuesProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterInlineValuesProvider(Selector);
+				let Disposable = API.languages.RegisterInlineValuesProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlineCompletionItemProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterInlineCompletionItemProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerMultiDocumentHighlightProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API
+				let Disposable = API
 					.languages
 					.RegisterMultiDocumentHighlightProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerNewSymbolNamesProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterNewSymbolNamesProvider(Selector);
+				let Disposable = API.languages.RegisterNewSymbolNamesProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerStructuralDiffProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let _ = API.languages.RegisterStructuralDiffProvider(Selector);
+				let Disposable = API.languages.RegisterStructuralDiffProvider(Selector);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"tasks.registerTaskProvider" => {
 				let Type = Arg_Str(args, 0, method)?;
 
-				let _ = API.tasks.RegisterTaskProvider(&Type);
+				let Disposable = API.tasks.RegisterTaskProvider(&Type);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Type,
+					Disposable,
+					serde_json::json!({ "type": Type.clone() }),
+				))
 			},
 
 			"tasks.executeTask" => {
@@ -2719,51 +5173,72 @@ impl APIBridgeImpl {
 			},
 
 			"tasks.onDidStartTask" => {
-				let _ = API.tasks.OnDidStartTask();
+				let Disposable = API.tasks.OnDidStartTask();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"tasks.onDidEndTask" => {
-				let _ = API.tasks.OnDidEndTask();
+				let Disposable = API.tasks.OnDidEndTask();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"tasks.onDidStartTaskProcess" => {
-				let _ = API.tasks.OnDidStartTaskProcess();
+				let Disposable = API.tasks.OnDidStartTaskProcess();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"tasks.onDidEndTaskProcess" => {
-				let _ = API.tasks.OnDidEndTaskProcess();
+				let Disposable = API.tasks.OnDidEndTaskProcess();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.registerDebugConfigurationProvider" => {
 				let Type = Arg_Str(args, 0, method)?;
 
-				let _ = API.debug.RegisterDebugConfigurationProvider(&Type);
+				let Disposable =
+					API.debug.RegisterDebugConfigurationProvider(&Type);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Type,
+					Disposable,
+					serde_json::json!({ "type": Type.clone() }),
+				))
 			},
 
 			"debug.registerDebugAdapterDescriptorFactory" => {
 				let Type = Arg_Str(args, 0, method)?;
 
-				let _ = API.debug.RegisterDebugAdapterDescriptorFactory(&Type);
+				let Disposable =
+					API.debug.RegisterDebugAdapterDescriptorFactory(&Type);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Type,
+					Disposable,
+					serde_json::json!({ "type": Type.clone() }),
+				))
 			},
 
 			"debug.registerDebugAdapterTrackerFactory" => {
 				let Type = Arg_Str(args, 0, method)?;
 
-				let _ = API.debug.RegisterDebugAdapterTrackerFactory(&Type);
+				let Disposable =
+					API.debug.RegisterDebugAdapterTrackerFactory(&Type);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Type,
+					Disposable,
+					serde_json::json!({ "type": Type.clone() }),
+				))
 			},
 
 			"debug.startDebugging" => {
@@ -2859,39 +5334,39 @@ impl APIBridgeImpl {
 			},
 
 			"debug.onDidStartDebugSession" => {
-				let _ = API.debug.OnDidStartDebugSession();
+				let Disposable = API.debug.OnDidStartDebugSession();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.onDidTerminateDebugSession" => {
-				let _ = API.debug.OnDidTerminateDebugSession();
+				let Disposable = API.debug.OnDidTerminateDebugSession();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.onDidChangeBreakpoints" => {
-				let _ = API.debug.OnDidChangeBreakpoints();
+				let Disposable = API.debug.OnDidChangeBreakpoints();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.onDidChangeActiveDebugSession" => {
-				let _ = API.debug.OnDidChangeActiveDebugSession();
+				let Disposable = API.debug.OnDidChangeActiveDebugSession();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.onDidChangeActiveStackItem" => {
-				let _ = API.debug.OnDidChangeActiveStackItem();
+				let Disposable = API.debug.OnDidChangeActiveStackItem();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"debug.onDidReceiveDebugSessionCustomEvent" => {
-				let _ = API.debug.OnDidReceiveDebugSessionCustomEvent();
+				let Disposable = API.debug.OnDidReceiveDebugSessionCustomEvent();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"scm.createSourceControl" => {
@@ -2899,17 +5374,29 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.scm.RegisterSourceControl(&ID, &Label);
+				let Disposable = API.scm.RegisterSourceControl(&ID, &Label);
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"scm.inputBox" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.scm.InputBox(&ID);
+				let Disposable = API.scm.InputBox(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"comments.createCommentController" => {
@@ -2917,9 +5404,16 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.comments.CreateCommentController(&ID, &Label);
+				let Disposable =
+					API.comments.CreateCommentController(&ID, &Label);
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"notebooks.registerNotebookSerializer" => {
@@ -2927,9 +5421,16 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.notebooks.RegisterNotebookSerializer(&ID, &Label);
+				let Disposable =
+					API.notebooks.RegisterNotebookSerializer(&ID, &Label);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"notebooks.createNotebookController" => {
@@ -2937,47 +5438,78 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.notebooks.CreateNotebookController(&ID, &Label);
+				let Disposable =
+					API.notebooks.CreateNotebookController(&ID, &Label);
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"notebooks.createRendererMessaging" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.notebooks.CreateRendererMessaging(&ID);
+				let Disposable = API.notebooks.CreateRendererMessaging(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"notebooks.registerNotebookCellStatusBarItemProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API
+				let Disposable = API
 					.notebooks
 					.RegisterNotebookCellStatusBarItemProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"notebooks.createNotebookControllerDetectionTask" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API
+				let Disposable = API
 					.notebooks
 					.CreateNotebookControllerDetectionTask(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"notebooks.registerKernelSourceActionProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API
+				let Disposable = API
 					.notebooks
 					.RegisterKernelSourceActionProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"lm.selectChatModels" => {
@@ -3019,25 +5551,38 @@ impl APIBridgeImpl {
 			},
 
 			"lm.onDidChangeChatModels" => {
-				let _ = API.lm.OnDidChangeChatModels();
+				let Disposable = API.lm.OnDidChangeChatModels();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"lm.registerTool" => {
 				let Name = Arg_Str(args, 0, method)?;
 
-				let _ = API.lm.RegisterTool(&Name);
+				let Disposable = API.lm.RegisterTool(&Name);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Name,
+					Disposable,
+					serde_json::json!({ "name": Name.clone() }),
+				))
 			},
 
 			"lm.registerMcpServerDefinitionProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.lm.RegisterMcpServerDefinitionProvider(&ID);
+				let Disposable =
+					API.lm.RegisterMcpServerDefinitionProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"lm.registerLanguageModelChatProvider" => {
@@ -3045,9 +5590,15 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.lm.RegisterChatModelProvider(&ID, &Label);
+				let Disposable = API.lm.RegisterChatModelProvider(&ID, &Label);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"lm.computeEmbeddings" => {
@@ -3076,17 +5627,29 @@ impl APIBridgeImpl {
 			"lm.registerEmbeddingsProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.lm.RegisterEmbeddingsProvider(&ID);
+				let Disposable = API.lm.RegisterEmbeddingsProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"lm.registerToolDefinition" => {
 				let Name = Arg_Str(args, 0, method)?;
 
-				let _ = API.lm.RegisterToolDefinition(&Name);
+				let Disposable = API.lm.RegisterToolDefinition(&Name);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&Name,
+					Disposable,
+					serde_json::json!({ "name": Name.clone() }),
+				))
 			},
 
 			"lm.fileIsIgnored" => {
@@ -3104,9 +5667,15 @@ impl APIBridgeImpl {
 			"lm.registerIgnoredFileProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = API.lm.RegisterIgnoredFileProvider(&ID);
+				let Disposable = API.lm.RegisterIgnoredFileProvider(&ID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone() }),
+				))
 			},
 
 			"lm.mcpServerDefinitions" => {
@@ -3120,21 +5689,21 @@ impl APIBridgeImpl {
 			},
 
 			"lm.onDidChangeMcpServerDefinitions" => {
-				let _ = API.lm.OnDidChangeMcpServerDefinitions();
+				let Disposable = API.lm.OnDidChangeMcpServerDefinitions();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"lm.onDidChangeEmbeddingModels" => {
-				let _ = API.lm.OnDidChangeEmbeddingModels();
+				let Disposable = API.lm.OnDidChangeEmbeddingModels();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"lm.onDidChangeChatRequestTools" => {
-				let _ = API.lm.OnDidChangeChatRequestTools();
+				let Disposable = API.lm.OnDidChangeChatRequestTools();
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"authentication.getSession" => {
@@ -3166,9 +5735,9 @@ impl APIBridgeImpl {
 			"authentication.onDidChangeSessions" => {
 				let ProviderID = Arg_Str(args, 0, method)?;
 
-				let _ = API.authentication.OnDidChangeSessions(&ProviderID);
+				let Disposable = API.authentication.OnDidChangeSessions(&ProviderID);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"authentication.registerAuthenticationProvider" => {
@@ -3176,11 +5745,17 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API
+				let Disposable = API
 					.authentication
 					.RegisterAuthenticationProvider(&ID, &Label);
 
-				Ok(serde_json::json!(true))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"tests.createTestController" => {
@@ -3188,9 +5763,15 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.tests.CreateTestController(&ID, &Label);
+				let Disposable = API.tests.CreateTestController(&ID, &Label);
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"chat.createChatParticipant" => {
@@ -3198,9 +5779,15 @@ impl APIBridgeImpl {
 
 				let Label = Arg_Str_Or(args, 1, "");
 
-				let _ = API.chat.CreateChatParticipant(&ID, &Label);
+				let Disposable = API.chat.CreateChatParticipant(&ID, &Label);
 
-				Ok(serde_json::json!({ "id": ID }))
+				Ok(self.Handle_Result(
+					extension_id,
+					method,
+					&ID,
+					Disposable,
+					serde_json::json!({ "id": ID.clone(), "label": Label }),
+				))
 			},
 
 			"l10n.t" => {

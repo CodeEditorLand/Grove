@@ -8,41 +8,83 @@
 //!   `Result`).
 //! - `IPCTransport::WithSocketPath(SocketPath: P) -> Result<Self>`: records a
 //!   custom Unix socket path; refuses non-Unix platforms (mechanism: `Result`).
-//! - `TransportStrategy` implementation: `connect` removes any existing socket
-//!   file on Unix and sets the connected flag; `close` clears the flag and
-//!   removes the socket file; `send` and `SendNoResponse` record statistics.
-//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
-//! - `send` and `SendNoResponse` refuse a disconnected transport (mechanism:
-//!   `G!(Guard(...))`, `NotConnected`); `connect` refuses a socket cleanup
-//!   failure (mechanism: `Result`, `ConnectionFailed`); `close` refuses a
-//!   socket removal failure (mechanism: `Result`, `CleanupFailed`).
+//! - Wire format: each frame is a 4-byte big-endian length followed by a JSON
+//!   `TransportMessage` envelope. A request uses `message_type = "request"`,
+//!   `message_id` as the correlation id, and the raw request bytes in
+//!   `payload`; the peer must reply with a `TransportMessage` carrying the same
+//!   `message_id` and the reply bytes in `payload`. A notification uses
+//!   `message_type = "notification"` and expects no reply.
+//! - `TransportStrategy` implementation: `connect` dials the existing Unix
+//!   socket or Windows named pipe and stores the stream; `close` drops the
+//!   stream without deleting the peer's socket file; `send` writes one request
+//!   frame and returns the payload of the correlated reply frame;
+//!   `SendNoResponse` writes one notification frame.
+//! - Lifecycle: `Disconnected -> Connecting -> Connected -> SendPending ->
+//!   Reply/Error -> Closed`. Any socket, framing, timeout or correlation error
+//!   drops the stream and moves to `Error`, so the next call refuses with
+//!   `NotConnected` until `connect` is called again.
+//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock;
+//!   `State() -> TransportState` reports the lifecycle state.
+//! - Refuses a disconnected transport (`NotConnected`), a dial failure
+//!   (`ConnectionFailed`), a connect or request timeout (`Timeout`), a write
+//!   failure (`SendFailed`), and a read, frame-size, envelope or correlation
+//!   failure (`ReceiveFailed`); a frame larger than 64 MiB is refused before
+//!   its body is read (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Performs no socket or named-pipe I/O: `connect` only cleans up and sets
-//!   the flag, and `send` returns an empty `Vec<u8>` after recording stats.
+//! - The peer must speak the length-prefixed `TransportMessage` envelope
+//!   described above; there is no negotiation or version handshake.
+//! - `send` serialises requests through one operation lock, so at most one
+//!   request is in flight on a transport at a time.
+//! - `MaximumRetries`, `RetryDelay` and `KeepaliveEnabled` are not used.
+//! - On platforms that are neither Unix nor Windows, `connect` refuses with
+//!   `NotSupported` and `send`/`SendNoResponse` do the same.
 
 use std::{
 	path::{Path, PathBuf},
 	sync::{
 		Arc,
-		atomic::{AtomicBool, Ordering},
+		atomic::{AtomicBool, AtomicU8, Ordering},
 	},
+	time::Duration,
 };
 
 use async_trait::async_trait;
-use tokio::sync::RwLock;
+use bytes::Bytes;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	sync::{Mutex, RwLock},
+};
 
 use crate::{
 	Transport::{
-		Strategy::{TransportStats, TransportStrategy, TransportType},
+		Strategy::{
+			RequestCorrelationId, TransportMessage, TransportState, TransportStats,
+			TransportStrategy, TransportType,
+		},
 		TransportConfig,
 	},
 	dev_log,
 };
 
+/// Platform connection type: a Unix domain socket or a Windows named pipe.
+#[cfg(unix)]
+type IPCConnection = tokio::net::UnixStream;
+
+/// Platform connection type: a Unix domain socket or a Windows named pipe.
+#[cfg(windows)]
+type IPCConnection = tokio::net::windows::named_pipe::NamedPipeClient;
+
+/// Placeholder connection type for unsupported platforms.
+#[cfg(not(any(unix, windows)))]
+type IPCConnection = ();
+
+/// Largest IPC frame body accepted, in bytes (64 MiB).
+const MaximumFrameBytes:usize = 64 * 1024 * 1024;
+
 /// IPC transport for local process communication.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct IPCTransport {
 	/// Unix domain socket path (macOS/Linux).
 	SocketPath:Option<PathBuf>,
@@ -63,8 +105,30 @@ pub struct IPCTransport {
 	/// report under contention.
 	Connected:Arc<AtomicBool>,
 
+	/// Lifecycle state, stored as a `TransportState` byte.
+	State:Arc<AtomicU8>,
+
+	/// Open stream, or `None` before `connect` and after `close` or a failure.
+	Connection:Arc<Mutex<Option<IPCConnection>>>,
+
+	/// Serialises connect, send and close so state transitions and stream
+	/// replacement cannot interleave.
+	Operation:Arc<Mutex<()>>,
+
 	/// Transport statistics.
 	Statistics:Arc<RwLock<TransportStats>>,
+}
+
+impl std::fmt::Debug for IPCTransport {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("IPCTransport")
+			.field("SocketPath", &self.SocketPath)
+			.field("PipeName", &self.PipeName)
+			.field("Connected", &self.IsConnected())
+			.field("State", &self.State())
+			.finish()
+	}
 }
 
 impl IPCTransport {
@@ -78,8 +142,11 @@ impl IPCTransport {
 			Ok(Self {
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				Connection:Arc::new(Mutex::new(None)),
+				Operation:Arc::new(Mutex::new(())),
 				PipeName:None,
 				SocketPath:Some(SocketPath),
+				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -89,8 +156,11 @@ impl IPCTransport {
 			Ok(Self {
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				Connection:Arc::new(Mutex::new(None)),
+				Operation:Arc::new(Mutex::new(())),
 				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
 				SocketPath:None,
+				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -108,8 +178,11 @@ impl IPCTransport {
 			Ok(Self {
 				Configuration:TransportConfig::default(),
 				Connected:Arc::new(AtomicBool::new(false)),
+				Connection:Arc::new(Mutex::new(None)),
+				Operation:Arc::new(Mutex::new(())),
 				PipeName:None,
 				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
+				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -139,29 +212,176 @@ impl IPCTransport {
 		self.Statistics.read().await.clone()
 	}
 
-	/// Removes the socket file if it exists.
-	#[cfg(unix)]
-	async fn CleanupSocket(&self) -> anyhow::Result<()> {
-		match &self.SocketPath {
-			Some(SocketPath) => {
-				if SocketPath.exists() {
-					tokio::fs::remove_file(SocketPath).await.map_err(|E| {
-						anyhow::anyhow!("Failed to remove socket: {}", E)
-					})?;
+	/// Returns the current transport lifecycle state.
+	pub fn State(&self) -> TransportState {
+		TransportState::Decode(self.State.load(Ordering::Acquire))
+	}
 
-					dev_log!(
-						"transport",
-						"Removed existing socket: {:?}",
-						SocketPath
-					);
-				}
-			},
+	/// Stores a lifecycle state.
+	fn SetState(&self, State:TransportState) {
+		self.State.store(State.Encode(), Ordering::Release);
+	}
 
-			None => {},
+	/// Refuses a send when the transport has no usable connection.
+	fn EnsureSendable(&self) -> Result<(), IPCTransportError> {
+		if !self.IsConnected() || !self.State().IsUsable() {
+			return Err(IPCTransportError::NotConnected);
 		}
 
 		Ok(())
 	}
+
+	/// Drops the stream and clears the connected flag after a socket, framing
+	/// or correlation failure.
+	async fn MarkConnectionLost(&self) {
+		*self.Connection.lock().await = None;
+
+		self.Connected.store(false, Ordering::Relaxed);
+	}
+
+	/// Writes one request frame and returns the payload of the correlated
+	/// reply frame.
+	#[cfg(any(unix, windows))]
+	async fn SendFrame(&self, Request:&[u8]) -> Result<Vec<u8>, IPCTransportError> {
+		let CorrelationId = RequestCorrelationId(Request);
+
+		let Envelope = BuildEnvelope("request", Request, &CorrelationId)?;
+
+		let Exchange = async {
+			let mut ConnectionGuard = self.Connection.lock().await;
+
+			let Connection = ConnectionGuard
+				.as_mut()
+				.ok_or(IPCTransportError::NotConnected)?;
+
+			WriteFrame(Connection, &Envelope).await?;
+
+			let Body = ReadFrame(Connection).await?;
+
+			Ok::<Vec<u8>, IPCTransportError>(Body)
+		};
+
+		let Body = match tokio::time::timeout(
+			self.Configuration.RequestTimeout,
+			Exchange,
+		)
+		.await
+		{
+			Ok(Result) => Result?,
+
+			Err(_) => return Err(IPCTransportError::Timeout),
+		};
+
+		let Response = TransportMessage::FromBytes(&Body).map_err(|Error| {
+			IPCTransportError::ReceiveFailed(format!(
+				"invalid IPC response envelope: {}",
+				Error
+			))
+		})?;
+
+		if Response.message_id != CorrelationId {
+			return Err(IPCTransportError::ReceiveFailed(format!(
+				"correlation id mismatch: expected {}, received {}",
+				CorrelationId, Response.message_id
+			)));
+		}
+
+		Ok(Response.payload.to_vec())
+	}
+}
+
+/// Builds a length-prefixed JSON `TransportMessage` envelope.
+#[cfg(any(unix, windows))]
+fn BuildEnvelope(
+	MessageType:&str,
+	Payload:&[u8],
+	CorrelationId:&str,
+) -> Result<Vec<u8>, IPCTransportError> {
+	let mut Message =
+		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
+
+	Message.message_id = CorrelationId.to_string();
+
+	Message
+		.ToBytes()
+		.map(|Encoded| Encoded.to_vec())
+		.map_err(|Error| IPCTransportError::SendFailed(Error.to_string()))
+}
+
+/// Writes a 4-byte big-endian length header followed by the frame body.
+#[cfg(any(unix, windows))]
+async fn WriteFrame(
+	Connection:&mut IPCConnection,
+	Payload:&[u8],
+) -> Result<(), IPCTransportError> {
+	if Payload.len() > MaximumFrameBytes {
+		return Err(IPCTransportError::SendFailed(format!(
+			"frame of {} bytes exceeds maximum {}",
+			Payload.len(),
+			MaximumFrameBytes
+		)));
+	}
+
+	let Length = u32::try_from(Payload.len()).map_err(|_| {
+		IPCTransportError::SendFailed("frame length exceeds u32".to_string())
+	})?;
+
+	let Header = Length.to_be_bytes();
+
+	Connection.write_all(&Header).await.map_err(|Error| {
+		IPCTransportError::SendFailed(format!(
+			"failed to write frame header: {}",
+			Error
+		))
+	})?;
+
+	Connection.write_all(Payload).await.map_err(|Error| {
+		IPCTransportError::SendFailed(format!(
+			"failed to write frame body: {}",
+			Error
+		))
+	})?;
+
+	Connection.flush().await.map_err(|Error| {
+		IPCTransportError::SendFailed(format!("failed to flush frame: {}", Error))
+	})?;
+
+	Ok(())
+}
+
+/// Reads one 4-byte big-endian length header and its frame body.
+#[cfg(any(unix, windows))]
+async fn ReadFrame(
+	Connection:&mut IPCConnection,
+) -> Result<Vec<u8>, IPCTransportError> {
+	let mut Header = [0u8; 4];
+
+	Connection.read_exact(&mut Header).await.map_err(|Error| {
+		IPCTransportError::ReceiveFailed(format!(
+			"failed to read frame header: {}",
+			Error
+		))
+	})?;
+
+	let Length = u32::from_be_bytes(Header) as usize;
+
+	if Length > MaximumFrameBytes {
+		return Err(IPCTransportError::ReceiveFailed(format!(
+			"frame of {} bytes exceeds maximum {}",
+			Length, MaximumFrameBytes
+		)));
+	}
+
+	let mut Body = vec![0u8; Length];
+
+	Connection.read_exact(&mut Body).await.map_err(|Error| {
+		IPCTransportError::ReceiveFailed(format!(
+			"failed to read frame body: {}",
+			Error
+		))
+	})?;
+
+	Ok(Body)
 }
 
 #[async_trait]
@@ -169,32 +389,133 @@ impl TransportStrategy for IPCTransport {
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
+		let _Operation = self.Operation.lock().await;
+
 		dev_log!("transport", "Connecting to IPC transport");
+
+		self.SetState(TransportState::Connecting);
+		self.Connected.store(false, Ordering::Relaxed);
+		*self.Connection.lock().await = None;
 
 		#[cfg(unix)]
 		{
-			self.CleanupSocket().await.map_err(|E| {
-				IPCTransportError::ConnectionFailed(E.to_string())
-			})?;
+			let SocketPath = match &self.SocketPath {
+				Some(SocketPath) => SocketPath.clone(),
 
+				None => {
+					self.SetState(TransportState::Error);
+
+					return Err(IPCTransportError::ConnectionFailed(
+						"no Unix socket path configured".to_string(),
+					));
+				},
+			};
+
+			let Stream = match tokio::time::timeout(
+				self.Configuration.ConnectionTimeout,
+				tokio::net::UnixStream::connect(&SocketPath),
+			)
+			.await
+			{
+				Ok(Ok(Stream)) => Stream,
+
+				Ok(Err(Error)) => {
+					self.SetState(TransportState::Error);
+
+					return Err(IPCTransportError::ConnectionFailed(format!(
+						"failed to connect to socket {:?}: {}",
+						SocketPath, Error
+					)));
+				},
+
+				Err(_) => {
+					self.SetState(TransportState::Error);
+
+					return Err(IPCTransportError::Timeout);
+				},
+			};
+
+			*self.Connection.lock().await = Some(Stream);
 			self.Connected.store(true, Ordering::Relaxed);
+			self.SetState(TransportState::Connected);
 
 			dev_log!(
 				"transport",
 				"IPC connection established: {:?}",
-				self.SocketPath
+				SocketPath
 			);
 		}
 
 		#[cfg(windows)]
 		{
-			self.Connected.store(true, Ordering::Relaxed);
+			let PipeName = match &self.PipeName {
+				Some(PipeName) => PipeName.clone(),
 
-			dev_log!("transport", "IPC connection established via named pipe");
+				None => {
+					self.SetState(TransportState::Error);
+
+					return Err(IPCTransportError::ConnectionFailed(
+						"no named pipe configured".to_string(),
+					));
+				},
+			};
+
+			let Deadline =
+				std::time::Instant::now() + self.Configuration.ConnectionTimeout;
+
+			loop {
+				match tokio::net::windows::named_pipe::ClientOptions::new()
+					.open(PipeName.as_str())
+				{
+					Ok(Client) => {
+						*self.Connection.lock().await = Some(Client);
+						self.Connected.store(true, Ordering::Relaxed);
+						self.SetState(TransportState::Connected);
+
+						dev_log!(
+							"transport",
+							"IPC connection established: {}",
+							PipeName
+						);
+
+						break;
+					},
+
+					Err(Error) => {
+						// ERROR_FILE_NOT_FOUND (2): the server has not created
+						// its pipe instance yet. ERROR_PIPE_BUSY (231): every
+						// instance is serving another client. Both are retried
+						// until the connection timeout.
+						let Retryable =
+							matches!(Error.raw_os_error(), Some(2) | Some(231));
+
+						if Retryable {
+							if std::time::Instant::now() < Deadline {
+								tokio::time::sleep(Duration::from_millis(50)).await;
+
+								continue;
+							}
+
+							self.SetState(TransportState::Error);
+
+							return Err(IPCTransportError::Timeout);
+						}
+
+						self.SetState(TransportState::Error);
+
+						return Err(IPCTransportError::ConnectionFailed(format!(
+							"failed to open named pipe {}: {}",
+							PipeName, Error
+						)));
+					},
+				}
+			}
 		}
 
 		#[cfg(not(any(unix, windows)))]
 		{
+			self.SetState(TransportState::Error);
+
 			return Err(IPCTransportError::NotSupported);
 		}
 
@@ -202,64 +523,158 @@ impl TransportStrategy for IPCTransport {
 	}
 
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-		G!(Guard(self.IsConnected(), IPCTransportError::NotConnected));
+		#[cfg(any(unix, windows))]
+		{
+			let Start = std::time::Instant::now();
 
-		dev_log!("transport", "Sending IPC request ({} bytes)", request.len());
+			let _Operation = self.Operation.lock().await;
 
-		let Response:Vec<u8> = vec![];
+			self.EnsureSendable()?;
 
-		let mut Stats = self.Statistics.write().await;
+			self.SetState(TransportState::SendPending);
 
-		Stats.RecordSent(request.len() as u64, 0);
+			dev_log!("transport", "Sending IPC request ({} bytes)", request.len());
 
-		Stats.RecordReceived(Response.len() as u64);
+			match self.SendFrame(request).await {
+				Ok(Response) => {
+					let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
 
-		Ok(Response)
+					let mut Stats = self.Statistics.write().await;
+
+					Stats.RecordSent(request.len() as u64, LatencyMicroseconds);
+
+					Stats.RecordReceived(Response.len() as u64);
+
+					drop(Stats);
+
+					self.SetState(TransportState::Reply);
+
+					Ok(Response)
+				},
+
+				Err(Error) => {
+					self.MarkConnectionLost().await;
+
+					let mut Stats = self.Statistics.write().await;
+
+					Stats.RecordError();
+
+					drop(Stats);
+
+					self.SetState(TransportState::Error);
+
+					dev_log!("transport", "IPC request failed: {}", Error);
+
+					Err(Error)
+				},
+			}
+		}
+
+		#[cfg(not(any(unix, windows)))]
+		{
+			let _ = request;
+
+			Err(IPCTransportError::NotSupported)
+		}
 	}
 
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
-		G!(Guard(self.IsConnected(), IPCTransportError::NotConnected));
+		#[cfg(any(unix, windows))]
+		{
+			let Start = std::time::Instant::now();
 
-		dev_log!(
-			"transport",
-			"Sending IPC notification ({} bytes)",
-			data.len()
-		);
+			let _Operation = self.Operation.lock().await;
 
-		let mut Stats = self.Statistics.write().await;
+			self.EnsureSendable()?;
 
-		Stats.RecordSent(data.len() as u64, 0);
+			self.SetState(TransportState::SendPending);
 
-		Ok(())
+			dev_log!(
+				"transport",
+				"Sending IPC notification ({} bytes)",
+				data.len()
+			);
+
+			let CorrelationId = RequestCorrelationId(data);
+
+			let Envelope = match BuildEnvelope("notification", data, &CorrelationId) {
+				Ok(Envelope) => Envelope,
+
+				Err(Error) => {
+					self.MarkConnectionLost().await;
+
+					self.Statistics.write().await.RecordError();
+
+					self.SetState(TransportState::Error);
+
+					return Err(Error);
+				},
+			};
+
+			let Write = async {
+				let mut ConnectionGuard = self.Connection.lock().await;
+
+				let Connection = ConnectionGuard
+					.as_mut()
+					.ok_or(IPCTransportError::NotConnected)?;
+
+				WriteFrame(Connection, &Envelope).await
+			};
+
+			match tokio::time::timeout(self.Configuration.RequestTimeout, Write)
+				.await
+			{
+				Ok(Ok(())) => {
+					let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
+
+					self.Statistics
+						.write()
+						.await
+						.RecordSent(data.len() as u64, LatencyMicroseconds);
+
+					self.SetState(TransportState::Reply);
+
+					Ok(())
+				},
+
+				Ok(Err(Error)) => {
+					self.MarkConnectionLost().await;
+
+					self.Statistics.write().await.RecordError();
+
+					self.SetState(TransportState::Error);
+
+					Err(Error)
+				},
+
+				Err(_) => {
+					self.MarkConnectionLost().await;
+
+					self.Statistics.write().await.RecordError();
+
+					self.SetState(TransportState::Error);
+
+					Err(IPCTransportError::Timeout)
+				},
+			}
+		}
+
+		#[cfg(not(any(unix, windows)))]
+		{
+			let _ = data;
+
+			Err(IPCTransportError::NotSupported)
+		}
 	}
 
 	async fn close(&self) -> Result<(), Self::Error> {
+		let _Operation = self.Operation.lock().await;
+
 		dev_log!("transport", "Closing IPC connection");
 
+		*self.Connection.lock().await = None;
 		self.Connected.store(false, Ordering::Relaxed);
-
-		#[cfg(unix)]
-		{
-			match &self.SocketPath {
-				Some(SocketPath) => {
-					if SocketPath.exists() {
-						tokio::fs::remove_file(SocketPath).await.map_err(
-							|E| {
-								dev_log!(
-									"transport",
-									"warn: failed to remove socket: {}",
-									E
-								);
-
-								IPCTransportError::CleanupFailed(E.to_string())
-							},
-						)?;
-					}
-				},
-
-				None => {},
-			}
-		}
+		self.SetState(TransportState::Closed);
 
 		dev_log!("transport", "IPC connection closed");
 

@@ -6,7 +6,8 @@
 //!   optional name and no transport.
 //! - `NewWithTransport(<Name>, <Transport>) -> Self`: builds a collection whose
 //!   mutations are forwarded to Mountain via `SendNoResponse`.
-//! - `set(<Uri>, <Diagnostics>)`, `delete(<Uri>)`, `clear()` and `dispose()`:
+//! - `set(<Uri>, <Diagnostics>)`, `SetRaw(<Uri>, <Diagnostics>)`,
+//!   `delete(<Uri>)`, `clear()` and `dispose()`:
 //!   send `diagnostics:set`, `diagnostics:delete`, `diagnostics:clear` and
 //!   `diagnostics:dispose` over the transport when one is wired; otherwise they
 //!   are no-ops.
@@ -84,6 +85,18 @@ impl DiagnosticCollection {
 
 	/// Set diagnostics for a resource
 	pub fn set(&self, uri:String, diagnostics:Vec<Diagnostic>) {
+		self.fire(
+			"diagnostics:set",
+			serde_json::json!({"diagnostics": diagnostics, "uri": uri}),
+		);
+	}
+
+	/// Set diagnostics for a resource from already-serialized JSON values.
+	///
+	/// Used by the API bridge, where the guest's diagnostic objects travel as
+	/// JSON and do not need to be deserialized into the Rust `Diagnostic` DTO
+	/// before being forwarded to Mountain.
+	pub fn SetRaw(&self, uri:String, diagnostics:Vec<serde_json::Value>) {
 		self.fire(
 			"diagnostics:set",
 			serde_json::json!({"diagnostics": diagnostics, "uri": uri}),

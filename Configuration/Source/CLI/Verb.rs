@@ -59,6 +59,32 @@ pub enum Enum {
 		/// Maximum execution time in milliseconds
 		#[arg(long = "MaxExecutionTimeMs", default_value_t = 30000)]
 		MaxExecutionTimeMs:u64,
+
+		/// Grant a read-only host directory to WASI guests (`HOST` or
+		/// `HOST=GUEST`)
+		#[arg(long = "PreopenedDir")]
+		PreopenedDir:Vec<String>,
+
+		/// Grant a read-write host directory to WASI guests (`HOST` or
+		/// `HOST=GUEST`)
+		#[arg(long = "PreopenedDirRw")]
+		PreopenedDirRw:Vec<String>,
+
+		/// Grant one environment variable to WASI guests (`KEY=VALUE`)
+		#[arg(long = "WasiEnv")]
+		WasiEnv:Vec<String>,
+
+		/// Allow WASI guests TCP/UDP/name-lookup access
+		#[arg(long = "AllowNetwork")]
+		AllowNetwork:bool,
+
+		/// Directory for wasmtime's compilation cache
+		#[arg(long = "CacheDir")]
+		CacheDir:Option<PathBuf>,
+
+		/// Enable wasmtime's compilation cache
+		#[arg(long = "EnableCache")]
+		EnableCache:bool,
 	},
 
 	/// Run Grove as a service connected to Mountain

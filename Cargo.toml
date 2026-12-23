@@ -30,7 +30,7 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 default = ["grpc", "wasm"]
-grpc = ["tonic"]
+grpc = ["tonic", "prost", "tonic-prost"]
 wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
 websocket = ["Mist/WebSocket"]
 
@@ -53,6 +53,7 @@ bytes = { workspace = true, features = ["serde"] }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 futures = { workspace = true }
+prost = { workspace = true, optional = true }
 reqwest = { workspace = true, features = ["json"], optional = true }
 semver = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -61,6 +62,7 @@ shellexpand = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true, optional = true }
+tonic-prost = { workspace = true, optional = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }

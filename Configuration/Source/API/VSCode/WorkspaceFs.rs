@@ -11,23 +11,40 @@
 //!   `CreateDirectory(<Uri>)`, `Delete(<Uri>, <Options>)`,
 //!   `Rename(<Source>, <Target>, <Options>)` and
 //!   `Copy(<Source>, <Target>, <Options>)`: round-trip the matching
-//!   `workspace:fs*` request and parse its reply.
+//!   Mountain `file:*` request (`file:read`, `file:write`, `file:stat`,
+//!   `file:readdir`, `file:mkdir`, `file:delete`, `file:rename`,
+//!   `file:copy`) and parse its reply. `file:*` is the real Wind/Mountain
+//!   filesystem family; the old `workspace:fs*` names had no handler.
 //! - `MUST` require a transport: without one every method returns
 //!   `Err("<method> requires a transport")` rather than falling back to an
 //!   unrestricted local filesystem (mechanism: `Result`).
 //! - `ReadFile` accepts a byte array, a base64 string or an object with
-//!   `base64`/`bytes`/`data`/`content`; `WriteFile` sends
-//!   `{uri, contentBase64, contentLength}`.
+//!   `base64`/`contentBase64`/`buffer`/`bytes`/`data`/`content`; the
+//!   `file:read` reply `{ buffer: <base64> }` is decoded directly.
+//!   `WriteFile` sends the URI argument and `{ buffer: <base64> }`, which
+//!   Mountain's `BufferBytes` decoder accepts.
 //! - `ReadDirectory` accepts entries as `[name, type]` arrays or
-//!   `{name, type}` objects and returns `(name, file_type)` pairs.
+//!   `{name, type}` objects and returns `(name, file_type)` pairs. A reply
+//!   that is not an array or an object carrying an `entries`/`items` array is
+//!   refused with an explicit error, as is an entry without a string `name`;
+//!   an explicit empty array still means an empty directory.
+//! - `ReadFile` and `ReadDirectory` return `Err` when the host replies JSON
+//!   `null` instead of treating it as empty content.
+//! - `file:` URIs are sent as `{ external: <uri> }` so Mountain's
+//!   `PathExtraction` strips the scheme and normalises Windows drive paths;
+//!   plain paths are sent as `{ fsPath: <path> }`; other URI schemes are
+//!   refused with an explicit error because no `file:*` handler can serve
+//!   them.
 //!
 //! ## Limits
 //!
-//! - Content travels as JSON, so binary payloads are base64-encoded on the
-//!   write path and may be base64-encoded by the host on the read path.
+//! - Content travels as JSON, so binary payloads are base64-encoded on both
+//!   paths.
 //! - `Stat` fills missing fields with zero; it does not synthesize a file type
 //!   from an unknown scheme.
-//! - `Delete`/`Rename`/`Copy` options are forwarded unchanged as JSON.
+//! - `Delete` options (`recursive`, `useTrash`) are forwarded to
+//!   `file:delete`; `Rename`/`Copy` ignore options because the host handlers
+//!   take only source and target.
 
 use std::sync::Arc;
 
@@ -101,15 +118,17 @@ impl WorkspaceFs {
 
 	/// Read the entire contents of the file at `uri`.
 	pub async fn ReadFile(&self, uri:&str) -> Result<Vec<u8>, String> {
+		let Argument = Self::Path_Argument(uri, "workspace:fsReadFile")?;
+
 		let Reply = self
-			.Request("workspace:fsReadFile", serde_json::json!({ "uri": uri }))
+			.Request("file:read", serde_json::json!([Argument]))
 			.await?;
 
 		let Some(Value) = Reply else {
-			return Ok(Vec::new());
+			return Err("file:read: host returned no reply".to_string());
 		};
 
-		ParseBytes(&Value, "workspace:fsReadFile")
+		ParseBytes(&Value, "file:read")
 	}
 
 	/// Write `content` to the file at `uri`, replacing its contents.
@@ -120,15 +139,13 @@ impl WorkspaceFs {
 
 		content:&[u8],
 	) -> Result<(), String> {
+		let Argument = Self::Path_Argument(uri, "workspace:fsWriteFile")?;
+
 		let Encoded = base64::engine::general_purpose::STANDARD.encode(content);
 
 		self.Request(
-			"workspace:fsWriteFile",
-			serde_json::json!({
-				"contentBase64": Encoded,
-				"contentLength": content.len(),
-				"uri": uri,
-			}),
+			"file:write",
+			serde_json::json!([Argument, { "buffer": Encoded }]),
 		)
 		.await?;
 
@@ -137,8 +154,10 @@ impl WorkspaceFs {
 
 	/// Retrieve metadata about the file at `uri`.
 	pub async fn Stat(&self, uri:&str) -> Result<Option<FileStat>, String> {
+		let Argument = Self::Path_Argument(uri, "workspace:fsStat")?;
+
 		let Reply = self
-			.Request("workspace:fsStat", serde_json::json!({ "uri": uri }))
+			.Request("file:stat", serde_json::json!([Argument]))
 			.await?;
 
 		let Some(Value) = Reply else {
@@ -153,15 +172,14 @@ impl WorkspaceFs {
 		&self,
 		uri:&str,
 	) -> Result<Vec<(String, u32)>, String> {
+		let Argument = Self::Path_Argument(uri, "workspace:fsReadDirectory")?;
+
 		let Reply = self
-			.Request(
-				"workspace:fsReadDirectory",
-				serde_json::json!({ "uri": uri }),
-			)
+			.Request("file:readdir", serde_json::json!([Argument]))
 			.await?;
 
 		let Some(Value) = Reply else {
-			return Ok(Vec::new());
+			return Err("file:readdir: host returned no reply".to_string());
 		};
 
 		let Items = match Value {
@@ -173,58 +191,78 @@ impl WorkspaceFs {
 					.or_else(|| Object.get("items"))
 					.and_then(serde_json::Value::as_array)
 					.cloned()
-					.unwrap_or_default()
+					.ok_or_else(|| {
+						"file:readdir: reply object has no entries/items array"
+							.to_string()
+					})?
 			},
 
-			_ => Vec::new(),
+			_ => {
+				return Err(
+					"file:readdir: reply is not an array or { entries | items }"
+						.to_string(),
+				)
+			},
 		};
 
-		Ok(Items
-			.into_iter()
-			.filter_map(|Item| {
-				match Item {
-					serde_json::Value::Array(Parts) => {
-						let Name = Parts
-							.first()
-							.and_then(serde_json::Value::as_str)
-							.map(String::from)?;
+		let mut Entries = Vec::with_capacity(Items.len());
 
-						let FileType = Parts
-							.get(1)
-							.and_then(serde_json::Value::as_u64)
-							.unwrap_or(0) as u32;
+		for Item in Items {
+			match Item {
+				serde_json::Value::Array(Parts) => {
+					let Name = Parts
+						.first()
+						.and_then(serde_json::Value::as_str)
+						.map(String::from)
+						.ok_or_else(|| {
+							"file:readdir: entry array has no string name"
+								.to_string()
+						})?;
 
-						Some((Name, FileType))
-					},
+					let FileType = Parts
+						.get(1)
+						.and_then(serde_json::Value::as_u64)
+						.unwrap_or(0) as u32;
 
-					serde_json::Value::Object(Object) => {
-						let Name = Object
-							.get("name")
-							.and_then(serde_json::Value::as_str)
-							.map(String::from)?;
+					Entries.push((Name, FileType));
+				},
 
-						let FileType = Object
-							.get("type")
-							.or_else(|| Object.get("fileType"))
-							.and_then(serde_json::Value::as_u64)
-							.unwrap_or(0) as u32;
+				serde_json::Value::Object(Object) => {
+					let Name = Object
+						.get("name")
+						.and_then(serde_json::Value::as_str)
+						.map(String::from)
+						.ok_or_else(|| {
+							"file:readdir: entry object has no string name"
+								.to_string()
+						})?;
 
-						Some((Name, FileType))
-					},
+					let FileType = Object
+						.get("type")
+						.or_else(|| Object.get("fileType"))
+						.and_then(serde_json::Value::as_u64)
+						.unwrap_or(0) as u32;
 
-					_ => None,
-				}
-			})
-			.collect())
+					Entries.push((Name, FileType));
+				},
+
+				_ => {
+					return Err(
+						"file:readdir: entry is not an array or object"
+							.to_string(),
+					)
+				},
+			}
+		}
+
+		Ok(Entries)
 	}
 
 	/// Create the directory at `uri` (and any missing parents).
 	pub async fn CreateDirectory(&self, uri:&str) -> Result<(), String> {
-		self.Request(
-			"workspace:fsCreateDirectory",
-			serde_json::json!({ "uri": uri }),
-		)
-		.await?;
+		let Argument = Self::Path_Argument(uri, "workspace:fsCreateDirectory")?;
+
+		self.Request("file:mkdir", serde_json::json!([Argument])).await?;
 
 		Ok(())
 	}
@@ -237,11 +275,12 @@ impl WorkspaceFs {
 
 		options:Option<serde_json::Value>,
 	) -> Result<(), String> {
-		self.Request(
-			"workspace:fsDelete",
-			serde_json::json!({ "options": options, "uri": uri }),
-		)
-		.await?;
+		let Argument = Self::Path_Argument(uri, "workspace:fsDelete")?;
+
+		let Options = options.unwrap_or_else(|| serde_json::json!({}));
+
+		self.Request("file:delete", serde_json::json!([Argument, Options]))
+			.await?;
 
 		Ok(())
 	}
@@ -256,13 +295,17 @@ impl WorkspaceFs {
 
 		options:Option<serde_json::Value>,
 	) -> Result<(), String> {
+		let _ = options;
+
+		let Source_Argument =
+			Self::Path_Argument(source, "workspace:fsRename")?;
+
+		let Target_Argument =
+			Self::Path_Argument(target, "workspace:fsRename")?;
+
 		self.Request(
-			"workspace:fsRename",
-			serde_json::json!({
-				"options": options,
-				"source": source,
-				"target": target,
-			}),
+			"file:rename",
+			serde_json::json!([Source_Argument, Target_Argument]),
 		)
 		.await?;
 
@@ -279,17 +322,59 @@ impl WorkspaceFs {
 
 		options:Option<serde_json::Value>,
 	) -> Result<(), String> {
+		let _ = options;
+
+		let Source_Argument =
+			Self::Path_Argument(source, "workspace:fsCopy")?;
+
+		let Target_Argument =
+			Self::Path_Argument(target, "workspace:fsCopy")?;
+
 		self.Request(
-			"workspace:fsCopy",
-			serde_json::json!({
-				"options": options,
-				"source": source,
-				"target": target,
-			}),
+			"file:copy",
+			serde_json::json!([Source_Argument, Target_Argument]),
 		)
 		.await?;
 
 		Ok(())
+	}
+
+	/// Build the positional argument Mountain's `PathExtraction` accepts.
+	///
+	/// `file://` URIs travel as `{ external }` so the host strips the scheme
+	/// and normalises Windows drive paths; plain paths travel as `{ fsPath }`
+	/// and are used verbatim. Other schemes have no `file:*` backend, so they
+	/// are refused explicitly instead of being treated as a relative path.
+	fn Path_Argument(uri:&str, method:&str) -> Result<serde_json::Value, String> {
+		if uri.starts_with("file:") {
+			let Rest = uri.strip_prefix("file:").unwrap_or("");
+
+			let Normalized = if Rest.starts_with("//") {
+				uri.to_string()
+			} else if Rest.starts_with('/') {
+				format!("file://{}", Rest)
+			} else {
+				format!("file:///{}", Rest)
+			};
+
+			return Ok(serde_json::json!({ "external": Normalized }));
+		}
+
+		if let Some((Prefix, _Rest)) = uri.split_once(':') {
+			let IsDrive = Prefix.len() == 1
+				&& Prefix.as_bytes()[0].is_ascii_alphabetic();
+
+			let IsPathLike = Prefix.contains('/') || Prefix.contains('\\');
+
+			if !Prefix.is_empty() && !IsDrive && !IsPathLike {
+				return Err(format!(
+					"{}: URI scheme '{}' has no host file handler",
+					method, Prefix
+				));
+			}
+		}
+
+		Ok(serde_json::json!({ "fsPath": uri }))
 	}
 }
 
@@ -333,6 +418,8 @@ fn ParseBytes(Value:&serde_json::Value, method:&str) -> Result<Vec<u8>, String> 
 				base64::engine::general_purpose::STANDARD
 					.decode(Text)
 					.map_err(|e| format!("{}: invalid base64: {}", method, e))
+			} else if let Some(Inner) = Object.get("buffer") {
+				ParseBytes(Inner, method)
 			} else if let Some(Inner) = Object.get("bytes") {
 				ParseBytes(Inner, method)
 			} else if let Some(serde_json::Value::String(Text)) =
@@ -349,7 +436,7 @@ fn ParseBytes(Value:&serde_json::Value, method:&str) -> Result<Vec<u8>, String> 
 					.map_err(|e| format!("{}: invalid base64: {}", method, e))
 			} else {
 				Err(format!(
-					"{}: object reply has no base64/bytes/data/content field",
+					"{}: object reply has no base64/contentBase64/buffer/bytes/data/content field",
 					method
 				))
 			}

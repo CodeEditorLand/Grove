@@ -60,7 +60,7 @@ capability-based, not a policy."_
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-blue.svg)](https://webassembly.org/)
-[![WASMtime Version](https://img.shields.io/badge/WASMtime-v51-blue.svg)](https://wasmtime.dev/)
+[![WASMtime Version](https://img.shields.io/badge/WASMtime-v52-blue.svg)](https://wasmtime.dev/)
 
 **[Rust API Documentation](https://rust.documentation.grove.editor.land/)** 📖
 
@@ -136,7 +136,22 @@ runtime: an extension can only touch what you explicitly grant.
     lm, notebooks, SCM, tasks, terminal, testing, webview, window and workspace
     namespaces. `l10n` exposes `t` with positional `{n}` substitution, a
     synthesized `bundle` (`contents` empty, `uri` from `VSCODE_L10N_URI`) and
-    `uri`; it does not load `.l10n.json` from disk.
+    `uri`; it does not load `.l10n.json` from disk. `workspace.fs` maps to the
+    real Mountain `file:*` handlers (`file:read`, `file:write`, `file:stat`,
+    `file:readdir`, `file:mkdir`, `file:delete`, `file:rename`, `file:copy`),
+    `workspace.encode`/`decode` fall back to local codecs for UTF-8, UTF-16,
+    base64 and hex, and create/register built-ins return handle objects whose
+    `Disposable` is retained and released through `api.dispose` or extension
+    deactivation. `window.state`/`activeColorTheme` read `nativeHost:*` and
+    `themes:getActive`, quick input forwards item/options objects, command
+    registrations route to the owning guest, and event subscriptions fan out
+    through `EventDispatcher` with deactivate cleanup. Per-object handles
+    expose `window.outputChannel.*`, `window.terminal.*`,
+    `window.webviewPanel.*`, `window.treeView.*`, `window.quickPick.*`,
+    `window.inputBox.*`, `window.statusBarItem.*` and
+    `languages.diagnosticCollection.*`; telemetry logger handles expose
+    `logUsage`/`logError`/`entries`, and `l10n` loads a JSON bundle from
+    `VSCODE_L10N_BUNDLE` (or a `file://` `VSCODE_L10N_URI`) when available.
 
 - **Secure by Default.**
 
@@ -487,7 +502,13 @@ cargo run -p Grove -- Standalone \
   --Extension /path/to/extension \
   --Transport wasm \
   --MemoryLimitMb 512 \
-  --MaxExecutionTimeMs 30000
+  --MaxExecutionTimeMs 30000 \
+  --Wasi \
+  --PreopenedDir /host/data=/guest/data \
+  --WasiEnv MODE=production \
+  --AllowNetwork \
+  --CacheDir ~/.cache/grove \
+  --EnableCache
 
 # Service mode connected to Mountain
 cargo run -p Grove -- Service --MountainAddress 127.0.0.1:50050
