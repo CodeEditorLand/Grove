@@ -10,14 +10,14 @@
 //!   shape when wired and return the host notification id, or `"OK"` when no
 //!   host reply is available.
 //! - `ShowQuickPick(<Items>)` / `ShowInputBox(<Prompt>)` round-trip
-//!   `quickInput:showQuickPick` / `quickInput:showInputBox`;
-//!   `ShowSaveDialog` / `ShowOpenDialog` round-trip `dialog:showSaveDialog` /
+//!   `quickInput:showQuickPick` / `quickInput:showInputBox`; `ShowSaveDialog` /
+//!   `ShowOpenDialog` round-trip `dialog:showSaveDialog` /
 //!   `dialog:showOpenDialog`; `ShowWorkspaceFolderPick` and `ShowTextDocument`
-//!   round-trip `quickInput:showWorkspaceFolderPick` / `window:showTextDocument`.
-//!   Without a transport they return `Ok(None)` / `Ok(Vec::new())`; when no
-//!   `window:showTextDocument` or `window:showNotebookDocument` handler exists,
-//!   a local editor/notebook descriptor is returned and the active-editor
-//!   cache is primed.
+//!   round-trip `quickInput:showWorkspaceFolderPick` /
+//!   `window:showTextDocument`. Without a transport they return `Ok(None)` /
+//!   `Ok(Vec::new())`; when no `window:showTextDocument` or
+//!   `window:showNotebookDocument` handler exists, a local editor/notebook
+//!   descriptor is returned and the active-editor cache is primed.
 //!   `ShowQuickPickItems(<Items>, <Options>)` and
 //!   `ShowInputBoxWithOptions(<Prompt>, <Options>)` send the positional
 //!   `[items, options]` shape and the merged options object Mountain's
@@ -29,8 +29,8 @@
 //! - `ActiveTextEditor` / `VisibleTextEditors` read the cache primed by
 //!   `PrimeActiveTextEditor` / `PrimeVisibleTextEditors` or the `*Async`
 //!   fetchers (the async fetchers fall back to that cache when the host has no
-//!   `window:*` handler); `State` and `ActiveColorTheme` return the cached host state
-//!   primed by `StateAsync` / `ActiveColorThemeAsync` (or the explicit
+//!   `window:*` handler); `State` and `ActiveColorTheme` return the cached host
+//!   state primed by `StateAsync` / `ActiveColorThemeAsync` (or the explicit
 //!   `PrimeWindowState` / `PrimeActiveColorTheme`). `StateAsync` probes
 //!   `nativeHost:isFullScreen` and `nativeHost:isMaximized`;
 //!   `ActiveColorThemeAsync` reads `themes:getActive`, falling back to
@@ -280,11 +280,13 @@ impl Window {
 					match Item {
 						serde_json::Value::String(Label) => Some(Label),
 
-						serde_json::Value::Object(Object) => Object
-							.get("label")
-							.or_else(|| Object.get("value"))
-							.and_then(serde_json::Value::as_str)
-							.map(String::from),
+						serde_json::Value::Object(Object) => {
+							Object
+								.get("label")
+								.or_else(|| Object.get("value"))
+								.and_then(serde_json::Value::as_str)
+								.map(String::from)
+						},
 
 						_ => None,
 					}
@@ -381,10 +383,7 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Result<Option<String>, String> {
-		match self
-			.Request("dialog:showSaveDialog", options)
-			.await?
-		{
+		match self.Request("dialog:showSaveDialog", options).await? {
 			Some(serde_json::Value::String(Path)) => Ok(Some(Path)),
 
 			Some(serde_json::Value::Object(Object)) => {
@@ -415,10 +414,7 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Result<Vec<String>, String> {
-		match self
-			.Request("dialog:showOpenDialog", options)
-			.await?
-		{
+		match self.Request("dialog:showOpenDialog", options).await? {
 			Some(serde_json::Value::Array(Items)) => {
 				Ok(Items
 					.into_iter()
@@ -526,16 +522,19 @@ impl Window {
 		{
 			Ok(Some(Editor)) => Ok(Some(Editor)),
 
-			Ok(None) | Err(_) => Ok(Some(serde_json::json!({
-				"notebook": { "uri": uri },
-				"uri": uri,
-			}))),
+			Ok(None) | Err(_) => {
+				Ok(Some(serde_json::json!({
+					"notebook": { "uri": uri },
+					"uri": uri,
+				})))
+			},
 		}
 	}
 
 	/// Forward one `window:withProgress` notification.
 	pub fn WithProgress(
 		&self,
+
 		options:serde_json::Value,
 	) -> Result<(), String> {
 		self.Notify(
@@ -584,11 +583,15 @@ impl Window {
 		let ID = match Reply {
 			Some(serde_json::Value::String(ID)) => ID,
 
-			Some(serde_json::Value::Object(Object)) => Object
-				.get("id")
-				.and_then(serde_json::Value::as_str)
-				.map(String::from)
-				.unwrap_or_else(|| format!("progress-{}", uuid::Uuid::new_v4())),
+			Some(serde_json::Value::Object(Object)) => {
+				Object
+					.get("id")
+					.and_then(serde_json::Value::as_str)
+					.map(String::from)
+					.unwrap_or_else(|| {
+						format!("progress-{}", uuid::Uuid::new_v4())
+					})
+			},
 
 			_ => format!("progress-{}", uuid::Uuid::new_v4()),
 		};
@@ -797,11 +800,8 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Disposable {
-		let Label = if options.is_null() {
-			String::new()
-		} else {
-			options.to_string()
-		};
+		let Label =
+			if options.is_null() { String::new() } else { options.to_string() };
 
 		Registration::Register(
 			&self.store,
@@ -835,11 +835,8 @@ impl Window {
 
 		options:serde_json::Value,
 	) -> Disposable {
-		let Label = if options.is_null() {
-			String::new()
-		} else {
-			options.to_string()
-		};
+		let Label =
+			if options.is_null() { String::new() } else { options.to_string() };
 
 		Registration::Register(
 			&self.store,
@@ -1112,25 +1109,22 @@ impl Window {
 
 	/// Current window state.
 	pub fn State(&self) -> serde_json::Value {
-		self.window_state
-			.read()
-			.map(|Cache| Cache.clone())
-			.unwrap_or_else(|_| {
+		self.window_state.read().map(|Cache| Cache.clone()).unwrap_or_else(
+			|_| {
 				serde_json::json!({
 					"active": true,
 					"focused": true,
 					"isFullScreen": false,
 					"isMaximized": false,
 				})
-			})
+			},
+		)
 	}
 
 	/// Current active color theme.
 	pub fn ActiveColorTheme(&self) -> serde_json::Value {
-		self.color_theme
-			.read()
-			.map(|Cache| Cache.clone())
-			.unwrap_or_else(|_| {
+		self.color_theme.read().map(|Cache| Cache.clone()).unwrap_or_else(
+			|_| {
 				serde_json::json!({
 					"id": "Default Dark Modern",
 					"kind": 2,
@@ -1139,7 +1133,8 @@ impl Window {
 					"semanticHighlighting": false,
 					"type": 2,
 				})
-			})
+			},
+		)
 	}
 
 	/// Prime the cached window state.
@@ -1153,9 +1148,7 @@ impl Window {
 	///
 	/// Probes `nativeHost:isFullScreen` and `nativeHost:isMaximized`; a
 	/// missing reply leaves the corresponding flag `false`.
-	pub async fn StateAsync(
-		&self,
-	) -> Result<serde_json::Value, String> {
+	pub async fn StateAsync(&self) -> Result<serde_json::Value, String> {
 		let FullScreen = self
 			.Request("nativeHost:isFullScreen", serde_json::json!({}))
 			.await?;
@@ -1196,9 +1189,8 @@ impl Window {
 	pub async fn ActiveColorThemeAsync(
 		&self,
 	) -> Result<serde_json::Value, String> {
-		let Reply = self
-			.Request("themes:getActive", serde_json::json!({}))
-			.await;
+		let Reply =
+			self.Request("themes:getActive", serde_json::json!({})).await;
 
 		let Theme = match Reply {
 			Ok(Some(Value)) if Value.is_object() => {
@@ -1252,7 +1244,8 @@ impl Window {
 					.Request("nativeHost:getColorScheme", serde_json::json!({}))
 					.await?;
 
-				let Object = Scheme.as_ref().and_then(serde_json::Value::as_object);
+				let Object =
+					Scheme.as_ref().and_then(serde_json::Value::as_object);
 
 				let Dark = Object
 					.and_then(|Object| Object.get("dark"))

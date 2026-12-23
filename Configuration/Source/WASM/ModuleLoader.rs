@@ -8,25 +8,25 @@
 //!   `LoadFromMemory(wasm_bytes, source_type)` and `LoadFromURL(url)` return
 //!   `Result<CompiledModule>`; file read and compilation run on blocking
 //!   threads; `LoadFromFileWithOptions` applies the same engine/cache options
-//!   as `LoadFromMemoryWithOptions`; `LoadFromURL` fetches with
-//!   `reqwest::get` and refuses a non-success HTTP status (mechanism: `Result`,
-//!   `Guard`).
+//!   as `LoadFromMemoryWithOptions`; `LoadFromURL` fetches with `reqwest::get`
+//!   and refuses a non-success HTTP status (mechanism: `Result`, `Guard`).
 //! - `LoadFromMemoryWithOptions(wasm_bytes, source_type, options)` honours
 //!   `validate`, `enable_cache`, `cache_dir`, `optimized` and `custom_linker`:
 //!   `enable_cache` keeps compiled modules in a loader-local cache keyed by
 //!   content hash and option set; `cache_dir`/`optimized` select a runtime
-//!   whose engine installs wasmtime's compilation cache or Cranelift opt
-//!   level; `custom_linker` marks the compiled module as requiring a
-//!   caller-supplied linker. `lazy_compilation` is advisory because wasmtime
-//!   52 compiles eagerly.
+//!   whose engine installs wasmtime's compilation cache or Cranelift opt level;
+//!   `custom_linker` marks the compiled module as requiring a caller-supplied
+//!   linker. `lazy_compilation` is advisory because wasmtime 52 compiles
+//!   eagerly.
 //! - `instantiate(module, store) -> Result<WASMInstance>`: creates a linker
 //!   with `async_support = true` and instantiates the module, propagating the
 //!   instantiation error unchanged.
-//! - `InstantiateCompiled(compiled)` / `InstantiateCompiledWithExports(compiled,
-//!   exports)` create the store and linker from `compiled.runtime`, so a
-//!   module compiled under per-load options instantiates against the engine
-//!   that compiled it; both refuse `custom_linker` modules and direct the
-//!   caller to `CreateStoreFor` + `InstantiateWithLinker`.
+//! - `InstantiateCompiled(compiled)` /
+//!   `InstantiateCompiledWithExports(compiled, exports)` create the store and
+//!   linker from `compiled.runtime`, so a module compiled under per-load
+//!   options instantiates against the engine that compiled it; both refuse
+//!   `custom_linker` modules and direct the caller to `CreateStoreFor` +
+//!   `InstantiateWithLinker`.
 //! - `InstantiateWithLinker(module, store, linker)` instantiates with a
 //!   caller-supplied linker; `InstantiateWithExports(module, store, exports)`
 //!   creates a runtime linker, exports the host functions from
@@ -47,9 +47,9 @@
 //!   `ModuleLoadOptions::default()` reuse the loader's runtime (so a caller
 //!   that creates its store from `loader.runtime()` keeps the same engine);
 //!   other options select or build a runtime whose engine matches them and
-//!   retain that runtime in the loader for reuse, up to eight distinct
-//!   option runtimes; beyond the cap a new runtime serves the load and its
-//!   compiled module but is not cached.
+//!   retain that runtime in the loader for reuse, up to eight distinct option
+//!   runtimes; beyond the cap a new runtime serves the load and its compiled
+//!   module but is not cached.
 //! - `ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`. `ComputeHash` uses
@@ -293,8 +293,7 @@ impl ModuleLoaderImpl {
 	/// Returns an error when the file cannot be read, the blocking task does
 	/// not complete, or validation or compilation fails.
 	pub async fn LoadFromFile(&self, path:&Path) -> Result<CompiledModule> {
-		self.LoadFromFileWithOptions(path, &ModuleLoadOptions::default())
-			.await
+		self.LoadFromFileWithOptions(path, &ModuleLoadOptions::default()).await
 	}
 
 	/// Load a WASM module from a file with explicit load options.
@@ -316,10 +315,9 @@ impl ModuleLoaderImpl {
 	) -> Result<CompiledModule> {
 		dev_log!("wasm", "Loading WASM module from file: {:?}", path);
 
-		let wasm_bytes = tokio::fs::read(path).await.context(format!(
-			"Failed to read WASM file: {:?}",
-			path
-		))?;
+		let wasm_bytes = tokio::fs::read(path)
+			.await
+			.context(format!("Failed to read WASM file: {:?}", path))?;
 
 		self.Load_With_Options(
 			&wasm_bytes,
@@ -370,8 +368,7 @@ impl ModuleLoaderImpl {
 
 		options:&ModuleLoadOptions,
 	) -> Result<CompiledModule> {
-		self.Load_With_Options(wasm_bytes, source_type, None, options)
-			.await
+		self.Load_With_Options(wasm_bytes, source_type, None, options).await
 	}
 
 	/// Shared load path for memory and file loads with explicit options.
@@ -405,11 +402,12 @@ impl ModuleLoaderImpl {
 		);
 
 		let Cached = match options.enable_cache {
-			true => self
-				.module_cache
-				.lock()
-				.ok()
-				.and_then(|Cache| Cache.get(&CacheKey).cloned()),
+			true => {
+				self.module_cache
+					.lock()
+					.ok()
+					.and_then(|Cache| Cache.get(&CacheKey).cloned())
+			},
 
 			false => None,
 		};
@@ -447,15 +445,8 @@ impl ModuleLoaderImpl {
 			},
 		};
 
-		self.FinishLoad(
-			wasm_bytes,
-			module,
-			runtime,
-			options,
-			source_type,
-			path,
-		)
-		.await
+		self.FinishLoad(wasm_bytes, module, runtime, options, source_type, path)
+			.await
 	}
 
 	/// Load a WASM module from a URL

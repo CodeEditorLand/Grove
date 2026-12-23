@@ -18,11 +18,11 @@
 //!   contract.
 //! - `Encode(<Content>, <Options>) -> Result<Vec<u8>, String>` and
 //!   `Decode(<Content>, <Options>) -> Result<String, String>`: round-trip
-//!   `workspace:encode` / `workspace:decode` when a transport is wired and
-//!   fall back to a full local codec when no transport or no usable reply
-//!   exists. The local codec honours `utf8`, `utf16le`, `utf16be`, `base64`,
-//!   `hex`, `ascii`, `latin1` and `binary` (read from an `encoding` string in
-//!   the options object or a bare string option); an unknown encoding is an
+//!   `workspace:encode` / `workspace:decode` when a transport is wired and fall
+//!   back to a full local codec when no transport or no usable reply exists.
+//!   The local codec honours `utf8`, `utf16le`, `utf16be`, `base64`, `hex`,
+//!   `ascii`, `latin1` and `binary` (read from an `encoding` string in the
+//!   options object or a bare string option); an unknown encoding is an
 //!   explicit error, never a silent UTF-8 fallback.
 //! - `FindFiles(<Include>, <Exclude>) -> Result<Vec<String>, String>`: sends
 //!   `workspace:findFiles` and parses the file list; an empty list when no
@@ -38,10 +38,9 @@
 //!   Mountain; `Save`/`SaveAll` are notifications that also mark matching
 //!   cached documents clean, `ApplyEdit` reports an explicit `error` field when
 //!   the host has no handler, `SaveAs` falls back to saving the cached document
-//!   under the same URI, `OpenNotebookDocument` falls back to a local
-//!   `{ uri }` descriptor and `UpdateWorkspaceFolders` applies the
-//!   start/delete/added delta to the local folder cache when the host has no
-//!   handler.
+//!   under the same URI, `OpenNotebookDocument` falls back to a local `{ uri }`
+//!   descriptor and `UpdateWorkspaceFolders` applies the start/delete/added
+//!   delta to the local folder cache when the host has no handler.
 //! - `TextDocuments` / `ActiveRegistrationCount` read the cache / provider
 //!   store; `PrimeTextDocuments` fills the document cache.
 //! - `GetWorkspaceFolder`, `Name`, `RootPath`, `WorkspaceFile` and `IsTrusted`
@@ -328,13 +327,14 @@ impl Workspace {
 		};
 
 		let Some(Value) = reply else {
-			if let Some(Document) = self.TextDocuments().into_iter().find(|Document| {
-				Document
-					.get("uri")
-					.and_then(serde_json::Value::as_str)
-					.map(|Existing| Existing == uri.as_str())
-					.unwrap_or(false)
-			}) {
+			if let Some(Document) =
+				self.TextDocuments().into_iter().find(|Document| {
+					Document
+						.get("uri")
+						.and_then(serde_json::Value::as_str)
+						.map(|Existing| Existing == uri.as_str())
+						.unwrap_or(false)
+				}) {
 				return Ok(Document
 					.get("uri")
 					.and_then(serde_json::Value::as_str)
@@ -395,23 +395,29 @@ impl Workspace {
 		{
 			Ok(Some(Value)) => Ok(Value),
 
-			Ok(None) => Ok(serde_json::json!({
-				"applied": false,
-				"error": "workspace:applyEdit returned no result",
-			})),
+			Ok(None) => {
+				Ok(serde_json::json!({
+					"applied": false,
+					"error": "workspace:applyEdit returned no result",
+				}))
+			},
 
-			Err(e) => Ok(serde_json::json!({
-				"applied": false,
-				"error": e,
-			})),
+			Err(e) => {
+				Ok(serde_json::json!({
+					"applied": false,
+					"error": e,
+				}))
+			},
 		}
 	}
 
 	/// Ask Mountain to save one document (or all when `uri` is `None`).
 	pub async fn Save(&self, uri:Option<String>) -> Result<(), String> {
 		if self.transport.is_some() {
-			let _ =
-				self.Notify("workspace:save", serde_json::json!({ "uri": uri.clone() }));
+			let _ = self.Notify(
+				"workspace:save",
+				serde_json::json!({ "uri": uri.clone() }),
+			);
 		}
 
 		self.MarkDocumentsSaved(uri.as_deref(), true);
@@ -436,7 +442,10 @@ impl Workspace {
 	/// Ask Mountain to save the document at `uri` under a new path.
 	pub async fn SaveAs(&self, uri:String) -> Result<Option<String>, String> {
 		let reply = match self
-			.Request("workspace:saveAs", serde_json::json!({ "uri": uri.clone() }))
+			.Request(
+				"workspace:saveAs",
+				serde_json::json!({ "uri": uri.clone() }),
+			)
 			.await
 		{
 			Ok(reply) => reply,
@@ -474,7 +483,8 @@ impl Workspace {
 		};
 
 		for Document in Documents.iter_mut() {
-			let ExistingURI = Document.get("uri").and_then(serde_json::Value::as_str);
+			let ExistingURI =
+				Document.get("uri").and_then(serde_json::Value::as_str);
 
 			let Matches = match uri {
 				Some(URI) => ExistingURI == Some(URI),
@@ -586,7 +596,8 @@ impl Workspace {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from)
 					.ok_or_else(|| {
-						"workspace:decode reply object has no content".to_string()
+						"workspace:decode reply object has no content"
+							.to_string()
 					})
 			},
 
@@ -804,6 +815,7 @@ impl Workspace {
 	/// Register a text-document content provider for `scheme`.
 	pub fn RegisterTextDocumentContentProvider(
 		&self,
+
 		scheme:&str,
 	) -> Disposable {
 		Registration::Register(
@@ -1080,7 +1092,8 @@ fn ParseEncodedBytes(Value:&serde_json::Value) -> Option<Vec<u8>> {
 		},
 
 		serde_json::Value::Object(Object) => {
-			if let Some(serde_json::Value::String(Text)) = Object.get("base64") {
+			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
+			{
 				base64::engine::general_purpose::STANDARD.decode(Text).ok()
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
@@ -1108,10 +1121,12 @@ fn Encoding_Name(options:&Option<serde_json::Value>) -> String {
 	let Raw = match options {
 		Some(serde_json::Value::String(Text)) => Some(Text.as_str()),
 
-		Some(serde_json::Value::Object(Object)) => Object
-			.get("encoding")
-			.or_else(|| Object.get("Encoding"))
-			.and_then(serde_json::Value::as_str),
+		Some(serde_json::Value::Object(Object)) => {
+			Object
+				.get("encoding")
+				.or_else(|| Object.get("Encoding"))
+				.and_then(serde_json::Value::as_str)
+		},
 
 		_ => None,
 	};
@@ -1122,6 +1137,7 @@ fn Encoding_Name(options:&Option<serde_json::Value>) -> String {
 /// Encode text with the requested local codec.
 fn EncodeLocally(
 	content:&str,
+
 	options:&Option<serde_json::Value>,
 ) -> Result<Vec<u8>, String> {
 	match Encoding_Name(options).as_str() {
@@ -1143,16 +1159,16 @@ fn EncodeLocally(
 			Ok(content.chars().map(|Character| Character as u8).collect())
 		},
 
-		Other => Err(format!(
-			"workspace.encode: unsupported encoding '{}'",
-			Other
-		)),
+		Other => {
+			Err(format!("workspace.encode: unsupported encoding '{}'", Other))
+		},
 	}
 }
 
 /// Decode bytes with the requested local codec.
 fn DecodeLocally(
 	content:&[u8],
+
 	options:&Option<serde_json::Value>,
 ) -> Result<String, String> {
 	match Encoding_Name(options).as_str() {
@@ -1176,10 +1192,9 @@ fn DecodeLocally(
 			Ok(content.iter().map(|Byte| *Byte as char).collect())
 		},
 
-		Other => Err(format!(
-			"workspace.decode: unsupported encoding '{}'",
-			Other
-		)),
+		Other => {
+			Err(format!("workspace.decode: unsupported encoding '{}'", Other))
+		},
 	}
 }
 
@@ -1188,11 +1203,8 @@ fn Utf16Bytes(content:&str, BigEndian:bool) -> Vec<u8> {
 	let mut Out = Vec::with_capacity(content.len() * 2);
 
 	for Unit in content.encode_utf16() {
-		let Bytes = if BigEndian {
-			Unit.to_be_bytes()
-		} else {
-			Unit.to_le_bytes()
-		};
+		let Bytes =
+			if BigEndian { Unit.to_be_bytes() } else { Unit.to_le_bytes() };
 
 		Out.extend_from_slice(&Bytes);
 	}
@@ -1216,12 +1228,15 @@ fn Utf16Units(content:&[u8], BigEndian:bool) -> Vec<u16> {
 
 /// Decode a hexadecimal string into bytes.
 fn HexDecode(content:&str) -> Result<Vec<u8>, String> {
-	let Digits:Vec<char> =
-		content.chars().filter(|Character| !Character.is_whitespace()).collect();
+	let Digits:Vec<char> = content
+		.chars()
+		.filter(|Character| !Character.is_whitespace())
+		.collect();
 
 	if Digits.len() % 2 != 0 {
 		return Err(
-			"workspace.encode: hex content has an odd number of digits".to_string()
+			"workspace.encode: hex content has an odd number of digits"
+				.to_string(),
 		);
 	}
 

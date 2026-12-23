@@ -6,8 +6,8 @@
 //!   namespace with an optional transport.
 //! - `T(<Message>, <Args>) -> String`: substitutes `{0}`, `{1}`, ... in
 //!   `<Message>` with the string form of each argument; when the loaded
-//!   bundle's `contents` maps `<Message>` to a translation, that translation
-//!   is substituted instead.
+//!   bundle's `contents` maps `<Message>` to a translation, that translation is
+//!   substituted instead.
 //! - `Bundle() -> serde_json::Value`: returns the extension's localization
 //!   bundle object. It loads a JSON bundle from `VSCODE_L10N_BUNDLE` (or a
 //!   `file://` `VSCODE_L10N_URI`) when readable and well-formed; otherwise it
@@ -44,11 +44,7 @@ impl L10nNamespace {
 
 	/// Create a new L10nNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self {
-			bundle:Arc::new(RwLock::new(None)),
-
-			transport:Some(transport),
-		}
+		Self { bundle:Arc::new(RwLock::new(None)), transport:Some(transport) }
 	}
 
 	/// Translate `message`, substituting positional `{n}` placeholders.
@@ -129,14 +125,13 @@ impl L10nNamespace {
 			.map(serde_json::Value::is_object)
 			.unwrap_or(false)
 		{
-			let _ = Object.insert(
-				"contents".to_string(),
-				serde_json::json!({}),
-			);
+			let _ =
+				Object.insert("contents".to_string(), serde_json::json!({}));
 		}
 
 		if !Object.contains_key("uri") {
-			let _ = Object.insert("uri".to_string(), serde_json::json!(self.Uri()));
+			let _ =
+				Object.insert("uri".to_string(), serde_json::json!(self.Uri()));
 		}
 
 		Some(serde_json::Value::Object(Object))

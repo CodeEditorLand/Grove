@@ -855,7 +855,9 @@ mod Test {
 
 		let Selector:DocumentSelector = vec![DocumentFilter {
 			language:Some("rust".to_string()),
+
 			scheme:Some("file".to_string()),
+
 			pattern:None,
 		}];
 

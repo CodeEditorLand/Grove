@@ -14,8 +14,8 @@
 //!   `RegisterTerminalLinkProvider(<ID>) -> Disposable`: register and forward
 //!   their lifecycle notifications.
 //! - `ActiveTerminal()` and `Terminals()`: round-trip `terminal:activeTerminal`
-//!   / `terminal:terminals`; fall back to the local terminal registry when
-//!   the host has no handler or no transport is wired.
+//!   / `terminal:terminals`; fall back to the local terminal registry when the
+//!   host has no handler or no transport is wired.
 //! - `OnDidOpenTerminal`, `OnDidCloseTerminal`, `OnDidChangeActiveTerminal`,
 //!   `OnDidChangeTerminalState` and `OnDidChangeTerminalShellIntegration`:
 //!   register event subscriptions and forward their lifecycle notifications.
@@ -32,8 +32,7 @@
 //! - Local terminal records are in-memory only and are not reconciled with a
 //!   host reply; process/PTY state is owned by Mountain.
 
-use std::sync::Arc;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
 use serde_json;
 
@@ -292,7 +291,9 @@ impl TerminalNamespace {
 	/// Update one local terminal record by its provider handle.
 	fn UpdateLocalTerminal(
 		&self,
+
 		handle:u32,
+
 		update:impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
 	) {
 		let Ok(mut Terminals) = self.terminals.write() else {
@@ -318,10 +319,8 @@ impl TerminalNamespace {
 		let Text = text.to_string();
 
 		self.UpdateLocalTerminal(handle, |Object| {
-			let _ = Object.insert(
-				"lastText".to_string(),
-				serde_json::json!(Text),
-			);
+			let _ =
+				Object.insert("lastText".to_string(), serde_json::json!(Text));
 		});
 
 		if self.transport.is_some() {
@@ -339,11 +338,14 @@ impl TerminalNamespace {
 	/// `terminal:show` when a transport is wired.
 	pub async fn Show(
 		&self,
+
 		handle:u32,
+
 		preserve_focus:bool,
 	) -> Result<(), String> {
 		self.UpdateLocalTerminal(handle, |Object| {
-			let _ = Object.insert("visible".to_string(), serde_json::json!(true));
+			let _ =
+				Object.insert("visible".to_string(), serde_json::json!(true));
 		});
 
 		if self.transport.is_some() {
@@ -361,12 +363,12 @@ impl TerminalNamespace {
 	/// `terminal:hide` when a transport is wired.
 	pub async fn Hide(&self, handle:u32) -> Result<(), String> {
 		self.UpdateLocalTerminal(handle, |Object| {
-			let _ = Object.insert("visible".to_string(), serde_json::json!(false));
+			let _ =
+				Object.insert("visible".to_string(), serde_json::json!(false));
 		});
 
 		if self.transport.is_some() {
-			self.Request("terminal:hide", serde_json::json!([handle]))
-				.await?;
+			self.Request("terminal:hide", serde_json::json!([handle])).await?;
 		}
 
 		Ok(())

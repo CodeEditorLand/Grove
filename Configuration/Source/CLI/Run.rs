@@ -63,6 +63,7 @@ fn Parse_PreopenedDir(Spec:&str) -> anyhow::Result<(String, String)> {
 	match Spec.split_once('=') {
 		Some((Host, Guest)) => {
 			let Host = Host.trim();
+
 			let Guest = Guest.trim();
 
 			if Host.is_empty() || Guest.is_empty() {
@@ -204,10 +205,7 @@ async fn RunStandalone(
 
 	for Spec in &WasiEnv {
 		let (Key, Value) = Spec.split_once('=').ok_or_else(|| {
-			anyhow::anyhow!(
-				"invalid --WasiEnv '{}': expected KEY=VALUE",
-				Spec
-			)
+			anyhow::anyhow!("invalid --WasiEnv '{}': expected KEY=VALUE", Spec)
 		})?;
 
 		if Key.trim().is_empty() {

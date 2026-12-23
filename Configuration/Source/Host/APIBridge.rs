@@ -20,9 +20,9 @@
 //!   `window.registerCustomEditorProvider`, the newer `lm.*` embedding/tool/
 //!   ignored-file/MCP entries and the newer `notebooks.*` controller-detection/
 //!   kernel-source-action entries.
-//! - The built-in surface also includes `api.dispose` (bridge handle
-//!   disposal) and `window.progress.report` / `window.progress.end` (progress
-//!   ids minted by `window.withProgress`).
+//! - The built-in surface also includes `api.dispose` (bridge handle disposal)
+//!   and `window.progress.report` / `window.progress.end` (progress ids minted
+//!   by `window.withProgress`).
 //! - Per-object built-ins operate on a handle returned by the matching
 //!   create/register call: `window.outputChannel.*`, `window.terminal.*`,
 //!   `window.webviewPanel.*`, `window.treeView.*`, `window.quickPick.*`,
@@ -37,24 +37,24 @@
 //!   `event_subscriptions`, call the namespace's `OnDid*` registration and
 //!   return a handle object that retains its `Disposable`; disposing that
 //!   handle removes the subscription and disposes the namespace registration.
-//!   Provider-registration built-ins record
-//!   `(method, id) -> extension_id` in `provider_registrations`, deriving the
-//!   id from the first string argument, an `id`/`viewId`/`viewType` field, a
-//!   selector's `language`, or a deterministic key when none is present.
+//!   Provider-registration built-ins record `(method, id) -> extension_id` in
+//!   `provider_registrations`, deriving the id from the first string argument,
+//!   an `id`/`viewId`/`viewType` field, a selector's `language`, or a
+//!   deterministic key when none is present.
 //! - `commands.registerCommand` / `commands.registerTextEditorCommand` record
 //!   `command id -> extension_id` and register a host-routed command marker
 //!   locally (so `commands.getCommands` lists it and the registration is
 //!   forwarded). `commands.executeCommand` routes a registered command to its
 //!   extension's guest through `InvokeProviderCallback(method, id, "execute",
 //!   args)` before falling back to Mountain; the marker callback itself is
-//!   never executed, so a registered command can no longer shadow Mountain
-//!   with a silent `null`.
-//! - Create/register built-ins return a JSON handle object
-//!   (`{ id, handle, method, dispose: true, ... }`), retain the returned
-//!   `Disposable` in `handles` under the handle, and expose `api.dispose` to
-//!   dispose one handle (or a list of handles). `RemoveExtension` purges an
-//!   extension's subscriptions, provider registrations, commands and handles
-//!   and disposes the retained handles when the extension deactivates.
+//!   never executed, so a registered command can no longer shadow Mountain with
+//!   a silent `null`.
+//! - Create/register built-ins return a JSON handle object (`{ id, handle,
+//!   method, dispose: true, ... }`), retain the returned `Disposable` in
+//!   `handles` under the handle, and expose `api.dispose` to dispose one handle
+//!   (or a list of handles). `RemoveExtension` purges an extension's
+//!   subscriptions, provider registrations, commands and handles and disposes
+//!   the retained handles when the extension deactivates.
 //! - Every handle object also carries `methods`, mapping the guest-facing
 //!   method names of that handle type to the per-object built-in names (for
 //!   example `outputChannel` handle: `append` -> `window.outputChannel.append`)
@@ -63,16 +63,16 @@
 //! - `SetEventDispatcher(Some(dispatcher))` wires a live-guest dispatcher:
 //!   `EmitEvent(event, payload)` delivers the event to subscribed extensions
 //!   through the dispatcher, and `InvokeProviderCallback(provider, id,
-//!   callback, args)` routes a provider callback to the registering
-//!   extension's guest through `GuestEventDispatcher::CallProvider`.
+//!   callback, args)` routes a provider callback to the registering extension's
+//!   guest through `GuestEventDispatcher::CallProvider`.
 //! - `DispatchMountainProviderRequest(<Method>, <Args>)` is the transport
 //!   adapter for Mountain's `$provide*`/`$prepare*`/`$resolve*`/`$release*`
 //!   reverse requests: it maps the ext-host method name to the Grove provider
 //!   registration built-in, reads the provider handle from the first argument
 //!   (a string or an object with `handle`/`id`), and calls
 //!   `InvokeProviderCallback(provider, handle, method, args)` so the
-//!   registering guest's `on_request` receives the request. An unmapped
-//!   method or a missing handle returns `Ok(None)`.
+//!   registering guest's `on_request` receives the request. An unmapped method
+//!   or a missing handle returns `Ok(None)`.
 //! - `RegisterMethod(<Name>, <Description>, <Parameters>, <Returns>, <IsAsync>,
 //!   <Handler>) -> Result<()>`: inserts or replaces a custom method, logging a
 //!   warning when the name exists; replacing a built-in removes its built-in
@@ -117,17 +117,17 @@
 //!   crate calls it yet. The adapter reads the provider handle from the first
 //!   argument, so the handle a guest forwards to Mountain must be the Grove
 //!   handle (or the derived registration id) recorded for that provider; a
-//!   request carrying only a URI or an unrelated id resolves to no
-//!   registration and returns `Ok(None)`. The mapping covers the ext-host
-//!   `$provide*`/`$prepare*`/`$resolve*`/`$release*` provider methods listed
-//!   in `Provider_Registration_Of`, not tree/webview/task/debug/notebook/
+//!   request carrying only a URI or an unrelated id resolves to no registration
+//!   and returns `Ok(None)`. The mapping covers the ext-host
+//!   `$provide*`/`$prepare*`/`$resolve*`/`$release*` provider methods listed in
+//!   `Provider_Registration_Of`, not tree/webview/task/debug/notebook/
 //!   comment/test callbacks that Mountain sends without a provider handle.
 //! - The `VSCode` namespace facades (`API/VSCode/{Chat,Testing,SCM,Notebooks,`
 //!   `Webview,Authentication}Namespace.rs`) are id/label/handle-lifecycle
 //!   forwards only: they do not send provider objects, test items/runs/results,
-//!   SCM resource groups/quick-diff providers, notebook content/cells/renderers,
-//!   webview options/HTML/messages or auth sign-in/token storage to Mountain
-//!   (each namespace's Limits says so).
+//!   SCM resource groups/quick-diff providers, notebook
+//!   content/cells/renderers, webview options/HTML/messages or auth
+//!   sign-in/token storage to Mountain (each namespace's Limits says so).
 //! - Per-object built-ins take the bridge handle as their first argument; the
 //!   guest glue must map a returned handle object's methods to those built-in
 //!   names. Quick-pick/input-box live-session events (`onDidAccept`,
@@ -175,8 +175,9 @@ pub type APIHandler = Arc<
 		+ Sync,
 >;
 
-/// Placeholder completion provider used by the `languages.registerCompletionItemProvider`
-/// bridge built-in; the provider object itself is not transported.
+/// Placeholder completion provider used by the
+/// `languages.registerCompletionItemProvider` bridge built-in; the provider
+/// object itself is not transported.
 struct EmptyCompletionProvider;
 
 impl CompletionItemProviderTrait for EmptyCompletionProvider {
@@ -289,7 +290,8 @@ struct BridgeHandle {
 	/// Creation data exposed to per-object built-ins (name, view id, options).
 	data:serde_json::Value,
 
-	/// Mutable local state for per-object built-ins (items, visibility, value).
+	/// Mutable local state for per-object built-ins (items, visibility,
+	/// value).
 	state:Arc<std::sync::Mutex<serde_json::Value>>,
 }
 
@@ -319,7 +321,8 @@ pub struct APIBridgeImpl {
 	/// Commands registered through the bridge, keyed by command id.
 	command_registrations:Arc<BBTreeMap<String, String>>,
 
-	/// Text-editor commands registered through the bridge, keyed by command id.
+	/// Text-editor commands registered through the bridge, keyed by command
+	/// id.
 	text_editor_command_registrations:Arc<BBTreeMap<String, String>>,
 
 	/// Live handles returned by create/register built-ins, keyed by handle.
@@ -419,7 +422,9 @@ fn Arg_Str_Or(Args:&[serde_json::Value], Index:usize, Default:&str) -> String {
 /// Extract a URI argument: a string or an object with `uri`/`fsPath`/`path`.
 fn Arg_Uri(
 	Args:&[serde_json::Value],
+
 	Index:usize,
+
 	Method:&str,
 ) -> Result<String> {
 	match Args.get(Index) {
@@ -514,10 +519,12 @@ fn Arg_Items(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
 /// `{ options: ... }` wrapper.
 fn Unwrap_Options(Args:&[serde_json::Value]) -> serde_json::Value {
 	match Args.first() {
-		Some(serde_json::Value::Object(Object)) => Object
-			.get("options")
-			.cloned()
-			.unwrap_or_else(|| serde_json::Value::Object(Object.clone())),
+		Some(serde_json::Value::Object(Object)) => {
+			Object
+				.get("options")
+				.cloned()
+				.unwrap_or_else(|| serde_json::Value::Object(Object.clone()))
+		},
 
 		Some(Value) => Value.clone(),
 
@@ -619,8 +626,10 @@ fn Arg_Provider_Id(Args:&[serde_json::Value], Method:&str) -> String {
 			return format!(
 				"{}-{}",
 				Method,
-				serde_json::to_string(&serde_json::Value::Object(Object.clone()))
-					.unwrap_or_default()
+				serde_json::to_string(&serde_json::Value::Object(
+					Object.clone()
+				))
+				.unwrap_or_default()
 			);
 		},
 
@@ -665,8 +674,9 @@ pub fn Provider_Registration_Of(Method:&str) -> Option<&'static str> {
 
 		"$provideHover" | "$releaseHover" => "languages.registerHoverProvider",
 
-		"$provideSignatureHelp"
-		| "$releaseSignatureHelp" => "languages.registerSignatureHelpProvider",
+		"$provideSignatureHelp" | "$releaseSignatureHelp" => {
+			"languages.registerSignatureHelpProvider"
+		},
 
 		"$provideDefinition" => "languages.registerDefinitionProvider",
 
@@ -690,9 +700,9 @@ pub fn Provider_Registration_Of(Method:&str) -> Option<&'static str> {
 		| "$resolveCodeAction"
 		| "$releaseCodeActions" => "languages.registerCodeActionsProvider",
 
-		"$provideCodeLenses"
-		| "$resolveCodeLens"
-		| "$releaseCodeLenses" => "languages.registerCodeLensProvider",
+		"$provideCodeLenses" | "$resolveCodeLens" | "$releaseCodeLenses" => {
+			"languages.registerCodeLensProvider"
+		},
 
 		"$provideDocumentFormattingEdits" => {
 			"languages.registerDocumentFormattingEditProvider"
@@ -707,15 +717,17 @@ pub fn Provider_Registration_Of(Method:&str) -> Option<&'static str> {
 			"languages.registerOnTypeFormattingEditProvider"
 		},
 
-		"$provideRenameEdits"
-		| "$resolveRenameLocation" => "languages.registerRenameProvider",
+		"$provideRenameEdits" | "$resolveRenameLocation" => {
+			"languages.registerRenameProvider"
+		},
 
 		"$provideDocumentLinks"
 		| "$resolveDocumentLink"
 		| "$releaseDocumentLinks" => "languages.registerDocumentLinkProvider",
 
-		"$provideDocumentColors"
-		| "$provideColorPresentations" => "languages.registerColorProvider",
+		"$provideDocumentColors" | "$provideColorPresentations" => {
+			"languages.registerColorProvider"
+		},
 
 		"$provideFoldingRanges" => "languages.registerFoldingRangeProvider",
 
@@ -723,12 +735,11 @@ pub fn Provider_Registration_Of(Method:&str) -> Option<&'static str> {
 
 		"$provideSelectionRanges" => "languages.registerSelectionRangeProvider",
 
-		"$provideInlayHints"
-		| "$resolveInlayHint"
-		| "$releaseInlayHints" => "languages.registerInlayHintsProvider",
+		"$provideInlayHints" | "$resolveInlayHint" | "$releaseInlayHints" => {
+			"languages.registerInlayHintsProvider"
+		},
 
-		"$provideDocumentSemanticTokens"
-		| "$releaseDocumentSemanticTokens" => {
+		"$provideDocumentSemanticTokens" | "$releaseDocumentSemanticTokens" => {
 			"languages.registerDocumentSemanticTokensProvider"
 		},
 
@@ -798,11 +809,13 @@ fn Provider_Request_Handle(Args:&serde_json::Value) -> Option<String> {
 	let First = match Args {
 		serde_json::Value::Array(Items) => Items.first()?,
 
-		serde_json::Value::Object(Object) => Object
-			.get("args")
-			.and_then(serde_json::Value::as_array)
-			.and_then(|Items| Items.first())
-			.unwrap_or(Args),
+		serde_json::Value::Object(Object) => {
+			Object
+				.get("args")
+				.and_then(serde_json::Value::as_array)
+				.and_then(|Items| Items.first())
+				.unwrap_or(Args)
+		},
 
 		_ => Args,
 	};
@@ -812,14 +825,16 @@ fn Provider_Request_Handle(Args:&serde_json::Value) -> Option<String> {
 			Some(Handle.clone())
 		},
 
-		serde_json::Value::Object(Object) => Object
-			.get("handle")
-			.or_else(|| Object.get("providerHandle"))
-			.or_else(|| Object.get("viewId"))
-			.or_else(|| Object.get("id"))
-			.and_then(serde_json::Value::as_str)
-			.filter(|Handle| !Handle.is_empty())
-			.map(str::to_string),
+		serde_json::Value::Object(Object) => {
+			Object
+				.get("handle")
+				.or_else(|| Object.get("providerHandle"))
+				.or_else(|| Object.get("viewId"))
+				.or_else(|| Object.get("id"))
+				.and_then(serde_json::Value::as_str)
+				.filter(|Handle| !Handle.is_empty())
+				.map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -834,12 +849,14 @@ fn Provider_Request_Arguments(Args:&serde_json::Value) -> serde_json::Value {
 			serde_json::Value::Array(Items.clone())
 		},
 
-		serde_json::Value::Object(Object) => match Object.get("args") {
-			Some(serde_json::Value::Array(Items)) => {
-				serde_json::Value::Array(Items.clone())
-			},
+		serde_json::Value::Object(Object) => {
+			match Object.get("args") {
+				Some(serde_json::Value::Array(Items)) => {
+					serde_json::Value::Array(Items.clone())
+				},
 
-			_ => serde_json::Value::Array(vec![Args.clone()]),
+				_ => serde_json::Value::Array(vec![Args.clone()]),
+			}
 		},
 
 		Other => serde_json::Value::Array(vec![Other.clone()]),
@@ -856,7 +873,9 @@ fn Arg_Handles(Args:&[serde_json::Value]) -> Vec<String> {
 				.iter()
 				.filter_map(|Item| {
 					match Item {
-						serde_json::Value::String(Handle) => Some(Handle.clone()),
+						serde_json::Value::String(Handle) => {
+							Some(Handle.clone())
+						},
 
 						serde_json::Value::Object(Object) => {
 							Object
@@ -890,95 +909,110 @@ fn Arg_Handles(Args:&[serde_json::Value]) -> Vec<String> {
 /// its first argument). Empty for handle types without per-object built-ins.
 fn Handle_Methods(Method:&str) -> serde_json::Value {
 	let (Prefix, Methods):(&str, &[(&str, &str)]) = match Method {
-		"window.createOutputChannel" => (
-			"window.outputChannel",
-			&[
-				("append", "append"),
-				("appendLine", "appendLine"),
-				("show", "show"),
-				("hide", "hide"),
-				("clear", "clear"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createOutputChannel" => {
+			(
+				"window.outputChannel",
+				&[
+					("append", "append"),
+					("appendLine", "appendLine"),
+					("show", "show"),
+					("hide", "hide"),
+					("clear", "clear"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"window.createTerminal" => (
-			"window.terminal",
-			&[
-				("sendText", "sendText"),
-				("show", "show"),
-				("hide", "hide"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createTerminal" => {
+			(
+				"window.terminal",
+				&[
+					("sendText", "sendText"),
+					("show", "show"),
+					("hide", "hide"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"window.createWebviewPanel" => (
-			"window.webviewPanel",
-			&[
-				("postMessage", "postMessage"),
-				("reveal", "reveal"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createWebviewPanel" => {
+			(
+				"window.webviewPanel",
+				&[
+					("postMessage", "postMessage"),
+					("reveal", "reveal"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"window.createTreeView" => (
-			"window.treeView",
-			&[("reveal", "reveal"), ("dispose", "dispose")],
-		),
+		"window.createTreeView" => {
+			("window.treeView", &[("reveal", "reveal"), ("dispose", "dispose")])
+		},
 
-		"window.createQuickPick" => (
-			"window.quickPick",
-			&[
-				("setItems", "setItems"),
-				("setActiveItems", "setActiveItems"),
-				("show", "show"),
-				("hide", "hide"),
-				("accept", "accept"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createQuickPick" => {
+			(
+				"window.quickPick",
+				&[
+					("setItems", "setItems"),
+					("setActiveItems", "setActiveItems"),
+					("show", "show"),
+					("hide", "hide"),
+					("accept", "accept"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"window.createInputBox" => (
-			"window.inputBox",
-			&[
-				("setValue", "setValue"),
-				("show", "show"),
-				("hide", "hide"),
-				("accept", "accept"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createInputBox" => {
+			(
+				"window.inputBox",
+				&[
+					("setValue", "setValue"),
+					("show", "show"),
+					("hide", "hide"),
+					("accept", "accept"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"window.createStatusBarItem" => (
-			"window.statusBarItem",
-			&[
-				("setText", "setText"),
-				("show", "show"),
-				("hide", "hide"),
-				("dispose", "dispose"),
-			],
-		),
+		"window.createStatusBarItem" => {
+			(
+				"window.statusBarItem",
+				&[
+					("setText", "setText"),
+					("show", "show"),
+					("hide", "hide"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"languages.createDiagnosticCollection" => (
-			"languages.diagnosticCollection",
-			&[
-				("set", "set"),
-				("delete", "delete"),
-				("clear", "clear"),
-				("dispose", "dispose"),
-			],
-		),
+		"languages.createDiagnosticCollection" => {
+			(
+				"languages.diagnosticCollection",
+				&[
+					("set", "set"),
+					("delete", "delete"),
+					("clear", "clear"),
+					("dispose", "dispose"),
+				],
+			)
+		},
 
-		"env.createTelemetryLogger" => (
-			"env.telemetryLogger",
-			&[
-				("logUsage", "logUsage"),
-				("logError", "logError"),
-				("dispose", "dispose"),
-				("onDidChangeLogLevel", "onDidChangeLogLevel"),
-				("entries", "entries"),
-			],
-		),
+		"env.createTelemetryLogger" => {
+			(
+				"env.telemetryLogger",
+				&[
+					("logUsage", "logUsage"),
+					("logError", "logError"),
+					("dispose", "dispose"),
+					("onDidChangeLogLevel", "onDidChangeLogLevel"),
+					("entries", "entries"),
+				],
+			)
+		},
 
 		_ => return serde_json::json!({}),
 	};
@@ -1035,28 +1069,23 @@ fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
 		},
 
 		serde_json::Value::String(Text) => {
-			base64::engine::general_purpose::STANDARD
-				.decode(Text)
-				.map_err(|e| {
-					anyhow::anyhow!("{}: invalid base64: {}", Method, e)
-				})
+			base64::engine::general_purpose::STANDARD.decode(Text).map_err(
+				|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
+			)
 		},
 
 		serde_json::Value::Object(Object) => {
-			if let Some(serde_json::Value::String(Text)) = Object.get("base64") {
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| {
-						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
-					})
+			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
+			{
+				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
+					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
+				)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| {
-						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
-					})
+				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
+					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
+				)
 			} else if let Some(Inner) = Object.get("bytes") {
 				ParseBytes(Inner, Method)
 			} else if let Some(Inner) = Object.get("buffer") {
@@ -1066,11 +1095,9 @@ fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| {
-						anyhow::anyhow!("{}: invalid base64: {}", Method, e)
-					})
+				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
+					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
+				)
 			} else {
 				Err(anyhow::anyhow!(
 					"{}: object has no base64/bytes/data/content field",
@@ -1079,10 +1106,12 @@ fn ParseBytes(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
 			}
 		},
 
-		_ => Err(anyhow::anyhow!(
-			"{} needs a byte array, base64 string or object",
-			Method
-		)),
+		_ => {
+			Err(anyhow::anyhow!(
+				"{} needs a byte array, base64 string or object",
+				Method
+			))
+		},
 	}
 }
 
@@ -1291,10 +1320,7 @@ impl APIBridgeImpl {
 			("window.createStatusBarItem", "Create a status-bar item"),
 			("window.setStatusBarMessage", "Show a status-bar message"),
 			("window.withProgress", "Show progress"),
-			(
-				"window.progress.report",
-				"Report progress for a progress handle",
-			),
+			("window.progress.report", "Report progress for a progress handle"),
 			("window.progress.end", "End a progress handle"),
 			(
 				"window.outputChannel.append",
@@ -1311,10 +1337,7 @@ impl APIBridgeImpl {
 				"window.outputChannel.dispose",
 				"Dispose an output channel handle",
 			),
-			(
-				"window.terminal.sendText",
-				"Send text to a terminal handle",
-			),
+			("window.terminal.sendText", "Send text to a terminal handle"),
 			("window.terminal.show", "Show a terminal handle"),
 			("window.terminal.hide", "Hide a terminal handle"),
 			("window.terminal.dispose", "Dispose a terminal handle"),
@@ -1323,16 +1346,10 @@ impl APIBridgeImpl {
 				"Post a message to a webview panel handle",
 			),
 			("window.webviewPanel.reveal", "Reveal a webview panel handle"),
-			(
-				"window.webviewPanel.dispose",
-				"Dispose a webview panel handle",
-			),
+			("window.webviewPanel.dispose", "Dispose a webview panel handle"),
 			("window.treeView.reveal", "Reveal a tree view handle item"),
 			("window.treeView.dispose", "Dispose a tree view handle"),
-			(
-				"window.quickPick.setItems",
-				"Set items on a quick pick handle",
-			),
+			("window.quickPick.setItems", "Set items on a quick pick handle"),
 			(
 				"window.quickPick.setActiveItems",
 				"Set active items on a quick pick handle",
@@ -1341,7 +1358,10 @@ impl APIBridgeImpl {
 			("window.quickPick.hide", "Hide a quick pick handle"),
 			("window.quickPick.accept", "Accept a quick pick handle"),
 			("window.quickPick.dispose", "Dispose a quick pick handle"),
-			("window.inputBox.setValue", "Set the value of an input box handle"),
+			(
+				"window.inputBox.setValue",
+				"Set the value of an input box handle",
+			),
 			("window.inputBox.show", "Show an input box handle"),
 			("window.inputBox.hide", "Hide an input box handle"),
 			("window.inputBox.accept", "Accept an input box handle"),
@@ -1350,14 +1370,8 @@ impl APIBridgeImpl {
 				"window.statusBarItem.setText",
 				"Set the text of a status-bar item handle",
 			),
-			(
-				"window.statusBarItem.show",
-				"Show a status-bar item handle",
-			),
-			(
-				"window.statusBarItem.hide",
-				"Hide a status-bar item handle",
-			),
+			("window.statusBarItem.show", "Show a status-bar item handle"),
+			("window.statusBarItem.hide", "Hide a status-bar item handle"),
 			(
 				"window.statusBarItem.dispose",
 				"Dispose a status-bar item handle",
@@ -1378,14 +1392,8 @@ impl APIBridgeImpl {
 				"languages.diagnosticCollection.dispose",
 				"Dispose a diagnostic collection handle",
 			),
-			(
-				"env.telemetryLogger.logUsage",
-				"Log a usage telemetry event",
-			),
-			(
-				"env.telemetryLogger.logError",
-				"Log an error telemetry event",
-			),
+			("env.telemetryLogger.logUsage", "Log a usage telemetry event"),
+			("env.telemetryLogger.logError", "Log an error telemetry event"),
 			(
 				"env.telemetryLogger.dispose",
 				"Dispose a telemetry logger handle",
@@ -1394,10 +1402,7 @@ impl APIBridgeImpl {
 				"env.telemetryLogger.onDidChangeLogLevel",
 				"Subscribe to log-level changes",
 			),
-			(
-				"env.telemetryLogger.entries",
-				"Read recorded telemetry entries",
-			),
+			("env.telemetryLogger.entries", "Read recorded telemetry entries"),
 			("window.activeTextEditor", "Active text editor"),
 			("window.visibleTextEditors", "Visible text editors"),
 			("window.state", "Window state"),
@@ -1529,41 +1534,137 @@ impl APIBridgeImpl {
 				"languages.onDidChangeDiagnostics",
 				"Subscribe to diagnostics changes",
 			),
-			("languages.registerCompletionItemProvider", "Register a completion provider"),
+			(
+				"languages.registerCompletionItemProvider",
+				"Register a completion provider",
+			),
 			("languages.registerHoverProvider", "Register a hover provider"),
-			("languages.registerDefinitionProvider", "Register a definition provider"),
-			("languages.registerReferenceProvider", "Register a reference provider"),
-			("languages.registerCodeActionsProvider", "Register a code-action provider"),
-			("languages.registerDocumentHighlightProvider", "Register a highlight provider"),
-			("languages.registerDocumentSymbolProvider", "Register a symbol provider"),
-			("languages.registerWorkspaceSymbolProvider", "Register a workspace symbol provider"),
+			(
+				"languages.registerDefinitionProvider",
+				"Register a definition provider",
+			),
+			(
+				"languages.registerReferenceProvider",
+				"Register a reference provider",
+			),
+			(
+				"languages.registerCodeActionsProvider",
+				"Register a code-action provider",
+			),
+			(
+				"languages.registerDocumentHighlightProvider",
+				"Register a highlight provider",
+			),
+			(
+				"languages.registerDocumentSymbolProvider",
+				"Register a symbol provider",
+			),
+			(
+				"languages.registerWorkspaceSymbolProvider",
+				"Register a workspace symbol provider",
+			),
 			("languages.registerRenameProvider", "Register a rename provider"),
-			("languages.registerDocumentFormattingEditProvider", "Register a formatting provider"),
-			("languages.registerDocumentRangeFormattingEditProvider", "Register a range formatting provider"),
-			("languages.registerOnTypeFormattingEditProvider", "Register an on-type formatting provider"),
-			("languages.registerSignatureHelpProvider", "Register a signature-help provider"),
-			("languages.registerCodeLensProvider", "Register a code-lens provider"),
-			("languages.registerFoldingRangeProvider", "Register a folding-range provider"),
-			("languages.registerSelectionRangeProvider", "Register a selection-range provider"),
-			("languages.registerDocumentSemanticTokensProvider", "Register a semantic-tokens provider"),
-			("languages.registerDocumentRangeSemanticTokensProvider", "Register a range semantic-tokens provider"),
-			("languages.registerInlayHintsProvider", "Register an inlay-hints provider"),
-			("languages.registerTypeHierarchyProvider", "Register a type-hierarchy provider"),
-			("languages.registerCallHierarchyProvider", "Register a call-hierarchy provider"),
-			("languages.registerLinkedEditingRangeProvider", "Register a linked-editing provider"),
-			("languages.registerDeclarationProvider", "Register a declaration provider"),
-			("languages.registerImplementationProvider", "Register an implementation provider"),
-			("languages.registerTypeDefinitionProvider", "Register a type-definition provider"),
-			("languages.registerDocumentLinkProvider", "Register a document-link provider"),
+			(
+				"languages.registerDocumentFormattingEditProvider",
+				"Register a formatting provider",
+			),
+			(
+				"languages.registerDocumentRangeFormattingEditProvider",
+				"Register a range formatting provider",
+			),
+			(
+				"languages.registerOnTypeFormattingEditProvider",
+				"Register an on-type formatting provider",
+			),
+			(
+				"languages.registerSignatureHelpProvider",
+				"Register a signature-help provider",
+			),
+			(
+				"languages.registerCodeLensProvider",
+				"Register a code-lens provider",
+			),
+			(
+				"languages.registerFoldingRangeProvider",
+				"Register a folding-range provider",
+			),
+			(
+				"languages.registerSelectionRangeProvider",
+				"Register a selection-range provider",
+			),
+			(
+				"languages.registerDocumentSemanticTokensProvider",
+				"Register a semantic-tokens provider",
+			),
+			(
+				"languages.registerDocumentRangeSemanticTokensProvider",
+				"Register a range semantic-tokens provider",
+			),
+			(
+				"languages.registerInlayHintsProvider",
+				"Register an inlay-hints provider",
+			),
+			(
+				"languages.registerTypeHierarchyProvider",
+				"Register a type-hierarchy provider",
+			),
+			(
+				"languages.registerCallHierarchyProvider",
+				"Register a call-hierarchy provider",
+			),
+			(
+				"languages.registerLinkedEditingRangeProvider",
+				"Register a linked-editing provider",
+			),
+			(
+				"languages.registerDeclarationProvider",
+				"Register a declaration provider",
+			),
+			(
+				"languages.registerImplementationProvider",
+				"Register an implementation provider",
+			),
+			(
+				"languages.registerTypeDefinitionProvider",
+				"Register a type-definition provider",
+			),
+			(
+				"languages.registerDocumentLinkProvider",
+				"Register a document-link provider",
+			),
 			("languages.registerColorProvider", "Register a color provider"),
-			("languages.registerDocumentDropEditProvider", "Register a drop-edit provider"),
-			("languages.registerDocumentPasteEditProvider", "Register a paste-edit provider"),
-			("languages.registerEvaluatableExpressionProvider", "Register an evaluatable-expression provider"),
-			("languages.registerInlineValuesProvider", "Register an inline-values provider"),
-			("languages.registerInlineCompletionItemProvider", "Register an inline-completion provider"),
-			("languages.registerMultiDocumentHighlightProvider", "Register a multi-document highlight provider"),
-			("languages.registerNewSymbolNamesProvider", "Register a new-symbol-names provider"),
-			("languages.registerStructuralDiffProvider", "Register a structural-diff provider"),
+			(
+				"languages.registerDocumentDropEditProvider",
+				"Register a drop-edit provider",
+			),
+			(
+				"languages.registerDocumentPasteEditProvider",
+				"Register a paste-edit provider",
+			),
+			(
+				"languages.registerEvaluatableExpressionProvider",
+				"Register an evaluatable-expression provider",
+			),
+			(
+				"languages.registerInlineValuesProvider",
+				"Register an inline-values provider",
+			),
+			(
+				"languages.registerInlineCompletionItemProvider",
+				"Register an inline-completion provider",
+			),
+			(
+				"languages.registerMultiDocumentHighlightProvider",
+				"Register a multi-document highlight provider",
+			),
+			(
+				"languages.registerNewSymbolNamesProvider",
+				"Register a new-symbol-names provider",
+			),
+			(
+				"languages.registerStructuralDiffProvider",
+				"Register a structural-diff provider",
+			),
 			("tasks.registerTaskProvider", "Register a task provider"),
 			("tasks.executeTask", "Execute a task"),
 			("tasks.fetchTasks", "Fetch tasks"),
@@ -1758,10 +1859,9 @@ impl APIBridgeImpl {
 
 		id:&str,
 	) {
-		let _ = self.provider_registrations.insert(
-			format!("{}:{}", method, id),
-			extension_id.to_string(),
-		);
+		let _ = self
+			.provider_registrations
+			.insert(format!("{}:{}", method, id), extension_id.to_string());
 	}
 
 	/// Retain one namespace `Disposable` under a fresh handle id.
@@ -1814,8 +1914,13 @@ impl APIBridgeImpl {
 
 		extra:serde_json::Value,
 	) -> serde_json::Value {
-		let Handle =
-			self.RetainHandle(extension_id, method, id, disposable, extra.clone());
+		let Handle = self.RetainHandle(
+			extension_id,
+			method,
+			id,
+			disposable,
+			extra.clone(),
+		);
 
 		self.RecordProviderRegistration(extension_id, method, id);
 
@@ -1833,8 +1938,7 @@ impl APIBridgeImpl {
 
 		let _ = Object.insert("id".to_string(), serde_json::json!(id));
 
-		let _ = Object
-			.insert("method".to_string(), serde_json::json!(method));
+		let _ = Object.insert("method".to_string(), serde_json::json!(method));
 
 		let Methods = Handle_Methods(method);
 
@@ -1906,7 +2010,8 @@ impl APIBridgeImpl {
 		if Remaining.is_empty() {
 			let _ = self.event_subscriptions.remove(event);
 		} else {
-			let _ = self.event_subscriptions.insert(event.to_string(), Remaining);
+			let _ =
+				self.event_subscriptions.insert(event.to_string(), Remaining);
 		}
 	}
 
@@ -1946,7 +2051,8 @@ impl APIBridgeImpl {
 			},
 
 			"commands.registerTextEditorCommand" => {
-				let _ = self.text_editor_command_registrations.remove(&Record.id);
+				let _ =
+					self.text_editor_command_registrations.remove(&Record.id);
 
 				let _ = self.api.commands.UnregisterCommand(&Record.id);
 			},
@@ -2011,6 +2117,7 @@ impl APIBridgeImpl {
 	/// Read a handle's method, target id, owner and creation data.
 	fn Handle_Info(
 		&self,
+
 		handle:&str,
 	) -> Option<(String, String, String, serde_json::Value)> {
 		let mut Found = None;
@@ -2051,7 +2158,9 @@ impl APIBridgeImpl {
 	/// Update a handle's mutable local state.
 	fn Handle_State_Update(
 		&self,
+
 		handle:&str,
+
 		update:impl FnOnce(&mut serde_json::Value),
 	) -> bool {
 		let mut Updated = false;
@@ -2084,11 +2193,8 @@ impl APIBridgeImpl {
 
 		request:&serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
-		let Dispatcher = self
-			.event_dispatcher
-			.read()
-			.ok()
-			.and_then(|Slot| Slot.clone());
+		let Dispatcher =
+			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone());
 
 		let Some(Dispatcher) = Dispatcher else {
 			return Ok(None);
@@ -2101,14 +2207,11 @@ impl APIBridgeImpl {
 	pub fn GetBridgeCommands(&self) -> Vec<String> {
 		let mut IDs:Vec<String> = Vec::new();
 
-		let _ = self.command_registrations.scan::<String, ()>(
-			..,
-			|ID, _| {
-				IDs.push(ID.clone());
+		let _ = self.command_registrations.scan::<String, ()>(.., |ID, _| {
+			IDs.push(ID.clone());
 
-				std::ops::ControlFlow::Continue(())
-			},
-		);
+			std::ops::ControlFlow::Continue(())
+		});
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
@@ -2156,8 +2259,7 @@ impl APIBridgeImpl {
 				if Remaining.is_empty() {
 					let _ = self.event_subscriptions.remove(&Event);
 				} else {
-					let _ =
-						self.event_subscriptions.insert(Event, Remaining);
+					let _ = self.event_subscriptions.insert(Event, Remaining);
 				}
 
 				Removed += 1;
@@ -2166,16 +2268,14 @@ impl APIBridgeImpl {
 
 		let mut ProviderKeys:Vec<String> = Vec::new();
 
-		let _ = self.provider_registrations.scan::<String, ()>(
-			..,
-			|Key, Owner| {
+		let _ =
+			self.provider_registrations.scan::<String, ()>(.., |Key, Owner| {
 				if Owner.as_str() == extension_id {
 					ProviderKeys.push(Key.clone());
 				}
 
 				std::ops::ControlFlow::Continue(())
-			},
-		);
+			});
 
 		for Key in ProviderKeys {
 			let _ = self.provider_registrations.remove(&Key);
@@ -2185,16 +2285,14 @@ impl APIBridgeImpl {
 
 		let mut CommandIDs:Vec<String> = Vec::new();
 
-		let _ = self.command_registrations.scan::<String, ()>(
-			..,
-			|ID, Owner| {
+		let _ =
+			self.command_registrations.scan::<String, ()>(.., |ID, Owner| {
 				if Owner.as_str() == extension_id {
 					CommandIDs.push(ID.clone());
 				}
 
 				std::ops::ControlFlow::Continue(())
-			},
-		);
+			});
 
 		for ID in CommandIDs {
 			let _ = self.command_registrations.remove(&ID);
@@ -2270,18 +2368,14 @@ impl APIBridgeImpl {
 
 		payload:&serde_json::Value,
 	) -> Vec<EventDispatchResult> {
-		let Subscribers =
-			self.GetEventSubscriptions(event).await;
+		let Subscribers = self.GetEventSubscriptions(event).await;
 
 		if Subscribers.is_empty() {
 			return Vec::new();
 		}
 
-		let Dispatcher = self
-			.event_dispatcher
-			.read()
-			.ok()
-			.and_then(|Slot| Slot.clone());
+		let Dispatcher =
+			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone());
 
 		let Some(Dispatcher) = Dispatcher else {
 			dev_log!(
@@ -2296,7 +2390,8 @@ impl APIBridgeImpl {
 		let mut Results = Vec::new();
 
 		for extension_id in Subscribers {
-			match Dispatcher.DispatchEvent(&extension_id, event, payload).await {
+			match Dispatcher.DispatchEvent(&extension_id, event, payload).await
+			{
 				Ok(result) => Results.push(result),
 
 				Err(error) => {
@@ -2376,11 +2471,8 @@ impl APIBridgeImpl {
 			return Ok(None);
 		};
 
-		let Dispatcher = self
-			.event_dispatcher
-			.read()
-			.ok()
-			.and_then(|Slot| Slot.clone());
+		let Dispatcher =
+			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone());
 
 		let Some(Dispatcher) = Dispatcher else {
 			dev_log!(
@@ -2503,8 +2595,7 @@ impl APIBridgeImpl {
 					uuid::Uuid::new_v4()
 				);
 
-				let Disposable =
-					Disposable::WithCallback(Box::new(|| {}));
+				let Disposable = Disposable::WithCallback(Box::new(|| {}));
 
 				let Extra = serde_json::json!({
 					"logError": true,
@@ -2604,10 +2695,9 @@ impl APIBridgeImpl {
 			"commands.registerTextEditorCommand" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = self.text_editor_command_registrations.insert(
-					ID.clone(),
-					extension_id.to_string(),
-				);
+				let _ = self
+					.text_editor_command_registrations
+					.insert(ID.clone(), extension_id.to_string());
 
 				let _ = API
 					.commands
@@ -3006,7 +3096,8 @@ impl APIBridgeImpl {
 			"workspace.registerFileSystemProvider" => {
 				let Scheme = Arg_Str(args, 0, method)?;
 
-				let Disposable = API.workspace.RegisterFileSystemProvider(&Scheme);
+				let Disposable =
+					API.workspace.RegisterFileSystemProvider(&Scheme);
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -3286,10 +3377,7 @@ impl APIBridgeImpl {
 						(Prompt, Some(serde_json::Value::Object(Options)))
 					},
 
-					_ => (
-						Arg_Str_Or(args, 0, ""),
-						args.get(1).cloned(),
-					),
+					_ => (Arg_Str_Or(args, 0, ""), args.get(1).cloned()),
 				};
 
 				let Value = API
@@ -3338,7 +3426,8 @@ impl APIBridgeImpl {
 				if Folder.is_some() {
 					Ok(serde_json::json!(Folder))
 				} else {
-					let Folder = API.workspace.WorkspaceFolders().into_iter().next();
+					let Folder =
+						API.workspace.WorkspaceFolders().into_iter().next();
 
 					Ok(serde_json::json!(Folder))
 				}
@@ -3377,9 +3466,10 @@ impl APIBridgeImpl {
 
 				let ChannelForDispose = Channel.clone();
 
-				let Disposable = Disposable::WithCallback(Box::new(move || {
-					ChannelForDispose.dispose();
-				}));
+				let Disposable =
+					Disposable::WithCallback(Box::new(move || {
+						ChannelForDispose.dispose();
+					}));
 
 				let Extra = serde_json::json!({ "name": Name.clone() });
 
@@ -3407,12 +3497,12 @@ impl APIBridgeImpl {
 					.unwrap_or_else(|| serde_json::json!({}));
 
 				let Extra = serde_json::json!({
+					"name": Name.clone(),
+					"shell": Shell,
 					"terminalHandle": TerminalInfo
 						.get("handle")
 						.cloned()
 						.unwrap_or(serde_json::Value::Null),
-					"name": Name.clone(),
-					"shell": Shell,
 				});
 
 				Ok(self.Handle_Result(
@@ -3592,13 +3682,13 @@ impl APIBridgeImpl {
 				}))
 			},
 
-			"window.outputChannel.append" | "window.outputChannel.appendLine" => {
+			"window.outputChannel.append"
+			| "window.outputChannel.appendLine" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
 				let Text = Arg_Str(args, 1, method)?;
 
-				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown output channel handle {}",
 						method,
@@ -3634,8 +3724,7 @@ impl APIBridgeImpl {
 			| "window.outputChannel.clear" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown output channel handle {}",
 						method,
@@ -3692,8 +3781,7 @@ impl APIBridgeImpl {
 
 				let Text = Arg_Str(args, 1, method)?;
 
-				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown terminal handle {}",
 						method,
@@ -3740,8 +3828,7 @@ impl APIBridgeImpl {
 			"window.terminal.show" | "window.terminal.hide" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown terminal handle {}",
 						method,
@@ -3803,8 +3890,7 @@ impl APIBridgeImpl {
 				let Message =
 					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
 
-				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown webview panel handle {}",
 						method,
@@ -3848,8 +3934,7 @@ impl APIBridgeImpl {
 			"window.webviewPanel.reveal" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown webview panel handle {}",
 						method,
@@ -3888,8 +3973,7 @@ impl APIBridgeImpl {
 				let Element =
 					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
 
-				let Some((Kind, ViewID, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown tree view handle {}",
 						method,
@@ -3932,7 +4016,7 @@ impl APIBridgeImpl {
 
 				let Items = Arg_Items(args, 1);
 
-				let Some((Kind, _, _, _)) = self.Handle_Info(&Handle) else {
+				let Some((Kind, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown quick pick handle {}",
 						method,
@@ -3957,8 +4041,8 @@ impl APIBridgeImpl {
 
 				let _ = self.Handle_State_Update(&Handle, move |State| {
 					if let Some(Object) = State.as_object_mut() {
-						let _ =
-							Object.insert(Key.to_string(), serde_json::json!(Items));
+						let _ = Object
+							.insert(Key.to_string(), serde_json::json!(Items));
 					}
 				});
 
@@ -3970,8 +4054,7 @@ impl APIBridgeImpl {
 			"window.quickPick.show" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown quick pick handle {}",
 						method,
@@ -3988,8 +4071,9 @@ impl APIBridgeImpl {
 					));
 				}
 
-				let State =
-					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+				let State = self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({}));
 
 				let Items = State
 					.get("items")
@@ -4050,8 +4134,9 @@ impl APIBridgeImpl {
 			"window.quickPick.accept" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let State =
-					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+				let State = self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({}));
 
 				let Accepted = State
 					.get("selectedItems")
@@ -4096,8 +4181,9 @@ impl APIBridgeImpl {
 			"window.inputBox.show" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let State =
-					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+				let State = self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({}));
 
 				let Prompt = State
 					.get("prompt")
@@ -4154,11 +4240,14 @@ impl APIBridgeImpl {
 			"window.inputBox.accept" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let State =
-					self.Handle_State_Get(&Handle).unwrap_or_else(|| serde_json::json!({}));
+				let State = self
+					.Handle_State_Get(&Handle)
+					.unwrap_or_else(|| serde_json::json!({}));
 
-				let Value =
-					State.get("value").cloned().unwrap_or(serde_json::Value::Null);
+				let Value = State
+					.get("value")
+					.cloned()
+					.unwrap_or(serde_json::Value::Null);
 
 				let _ = self.Handle_State_Update(&Handle, |State| {
 					if let Some(Object) = State.as_object_mut() {
@@ -4220,8 +4309,7 @@ impl APIBridgeImpl {
 
 				let Diagnostics = Arg_Array(args, 2);
 
-				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
 						method,
@@ -4238,9 +4326,8 @@ impl APIBridgeImpl {
 					));
 				}
 
-				let Collection = API
-					.languages
-					.CreateDiagnosticCollection(Some(Name));
+				let Collection =
+					API.languages.CreateDiagnosticCollection(Some(Name));
 
 				Collection.SetRaw(URI, Diagnostics);
 
@@ -4252,8 +4339,7 @@ impl APIBridgeImpl {
 
 				let URI = Arg_Uri(args, 1, method)?;
 
-				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
 						method,
@@ -4270,9 +4356,8 @@ impl APIBridgeImpl {
 					));
 				}
 
-				let Collection = API
-					.languages
-					.CreateDiagnosticCollection(Some(Name));
+				let Collection =
+					API.languages.CreateDiagnosticCollection(Some(Name));
 
 				Collection.delete(URI);
 
@@ -4282,8 +4367,7 @@ impl APIBridgeImpl {
 			"languages.diagnosticCollection.clear" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Some((Kind, Name, _, _)) = self.Handle_Info(&Handle)
-				else {
+				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
 						method,
@@ -4300,9 +4384,8 @@ impl APIBridgeImpl {
 					));
 				}
 
-				let Collection = API
-					.languages
-					.CreateDiagnosticCollection(Some(Name));
+				let Collection =
+					API.languages.CreateDiagnosticCollection(Some(Name));
 
 				Collection.clear();
 
@@ -4483,9 +4566,8 @@ impl APIBridgeImpl {
 				let Options =
 					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
 
-				let Disposable = API
-					.window
-					.CreateTreeViewWithOptions(&ID, Options.clone());
+				let Disposable =
+					API.window.CreateTreeViewWithOptions(&ID, Options.clone());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -4508,9 +4590,8 @@ impl APIBridgeImpl {
 					.cloned()
 					.unwrap_or(serde_json::Value::Null);
 
-				let Disposable = API
-					.window
-					.RegisterCustomEditorProviderWithOptions(
+				let Disposable =
+					API.window.RegisterCustomEditorProviderWithOptions(
 						&ViewType,
 						Options.clone(),
 					);
@@ -4661,7 +4742,8 @@ impl APIBridgeImpl {
 			},
 
 			"window.onDidChangeTerminalShellIntegration" => {
-				let Disposable = API.window.OnDidChangeTerminalShellIntegration();
+				let Disposable =
+					API.window.OnDidChangeTerminalShellIntegration();
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
@@ -4679,7 +4761,8 @@ impl APIBridgeImpl {
 			},
 
 			"window.onDidChangeTextEditorVisibleRanges" => {
-				let Disposable = API.window.OnDidChangeTextEditorVisibleRanges();
+				let Disposable =
+					API.window.OnDidChangeTextEditorVisibleRanges();
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
@@ -4715,13 +4798,15 @@ impl APIBridgeImpl {
 			},
 
 			"window.onDidChangeNotebookEditorSelection" => {
-				let Disposable = API.window.OnDidChangeNotebookEditorSelection();
+				let Disposable =
+					API.window.OnDidChangeNotebookEditorSelection();
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
 
 			"window.onDidChangeNotebookEditorVisibleRanges" => {
-				let Disposable = API.window.OnDidChangeNotebookEditorVisibleRanges();
+				let Disposable =
+					API.window.OnDidChangeNotebookEditorVisibleRanges();
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
@@ -4753,13 +4838,14 @@ impl APIBridgeImpl {
 
 				let CollectionForDispose = Collection.clone();
 
-				let Disposable = Disposable::WithCallback(Box::new(move || {
-					CollectionForDispose.dispose();
-				}));
+				let Disposable =
+					Disposable::WithCallback(Box::new(move || {
+						CollectionForDispose.dispose();
+					}));
 
-				let Target = Name
-					.clone()
-					.unwrap_or_else(|| format!("diagnostics-{}", uuid::Uuid::new_v4()));
+				let Target = Name.clone().unwrap_or_else(|| {
+					format!("diagnostics-{}", uuid::Uuid::new_v4())
+				});
 
 				let Extra = serde_json::json!({ "name": Name });
 
@@ -4775,7 +4861,8 @@ impl APIBridgeImpl {
 			"languages.setLanguageConfiguration" => {
 				let Language = Arg_Str(args, 0, method)?;
 
-				let Disposable = API.languages.SetLanguageConfiguration(Language.clone());
+				let Disposable =
+					API.languages.SetLanguageConfiguration(Language.clone());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -4850,7 +4937,8 @@ impl APIBridgeImpl {
 			"languages.registerDefinitionProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterDefinitionProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDefinitionProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4858,7 +4946,8 @@ impl APIBridgeImpl {
 			"languages.registerReferenceProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterReferenceProvider(Selector);
+				let Disposable =
+					API.languages.RegisterReferenceProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4866,7 +4955,8 @@ impl APIBridgeImpl {
 			"languages.registerCodeActionsProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterCodeActionsProvider(Selector);
+				let Disposable =
+					API.languages.RegisterCodeActionsProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4883,13 +4973,15 @@ impl APIBridgeImpl {
 			"languages.registerDocumentSymbolProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterDocumentSymbolProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentSymbolProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerWorkspaceSymbolProvider" => {
-				let Disposable = API.languages.RegisterWorkspaceSymbolProvider();
+				let Disposable =
+					API.languages.RegisterWorkspaceSymbolProvider();
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4935,7 +5027,8 @@ impl APIBridgeImpl {
 			"languages.registerSignatureHelpProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterSignatureHelpProvider(Selector);
+				let Disposable =
+					API.languages.RegisterSignatureHelpProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4943,7 +5036,8 @@ impl APIBridgeImpl {
 			"languages.registerCodeLensProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterCodeLensProvider(Selector);
+				let Disposable =
+					API.languages.RegisterCodeLensProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4951,7 +5045,8 @@ impl APIBridgeImpl {
 			"languages.registerFoldingRangeProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterFoldingRangeProvider(Selector);
+				let Disposable =
+					API.languages.RegisterFoldingRangeProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4959,7 +5054,8 @@ impl APIBridgeImpl {
 			"languages.registerSelectionRangeProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterSelectionRangeProvider(Selector);
+				let Disposable =
+					API.languages.RegisterSelectionRangeProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4987,7 +5083,8 @@ impl APIBridgeImpl {
 			"languages.registerInlayHintsProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterInlayHintsProvider(Selector);
+				let Disposable =
+					API.languages.RegisterInlayHintsProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -4995,7 +5092,8 @@ impl APIBridgeImpl {
 			"languages.registerTypeHierarchyProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterTypeHierarchyProvider(Selector);
+				let Disposable =
+					API.languages.RegisterTypeHierarchyProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5003,7 +5101,8 @@ impl APIBridgeImpl {
 			"languages.registerCallHierarchyProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterCallHierarchyProvider(Selector);
+				let Disposable =
+					API.languages.RegisterCallHierarchyProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5020,7 +5119,8 @@ impl APIBridgeImpl {
 			"languages.registerDeclarationProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterDeclarationProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDeclarationProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5028,7 +5128,8 @@ impl APIBridgeImpl {
 			"languages.registerImplementationProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterImplementationProvider(Selector);
+				let Disposable =
+					API.languages.RegisterImplementationProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5036,7 +5137,8 @@ impl APIBridgeImpl {
 			"languages.registerTypeDefinitionProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterTypeDefinitionProvider(Selector);
+				let Disposable =
+					API.languages.RegisterTypeDefinitionProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5044,7 +5146,8 @@ impl APIBridgeImpl {
 			"languages.registerDocumentLinkProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterDocumentLinkProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentLinkProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5088,7 +5191,8 @@ impl APIBridgeImpl {
 			"languages.registerInlineValuesProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterInlineValuesProvider(Selector);
+				let Disposable =
+					API.languages.RegisterInlineValuesProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5116,7 +5220,8 @@ impl APIBridgeImpl {
 			"languages.registerNewSymbolNamesProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterNewSymbolNamesProvider(Selector);
+				let Disposable =
+					API.languages.RegisterNewSymbolNamesProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5124,7 +5229,8 @@ impl APIBridgeImpl {
 			"languages.registerStructuralDiffProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let Disposable = API.languages.RegisterStructuralDiffProvider(Selector);
+				let Disposable =
+					API.languages.RegisterStructuralDiffProvider(Selector);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -5368,7 +5474,8 @@ impl APIBridgeImpl {
 			},
 
 			"debug.onDidReceiveDebugSessionCustomEvent" => {
-				let Disposable = API.debug.OnDidReceiveDebugSessionCustomEvent();
+				let Disposable =
+					API.debug.OnDidReceiveDebugSessionCustomEvent();
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},
@@ -5487,9 +5594,8 @@ impl APIBridgeImpl {
 			"notebooks.createNotebookControllerDetectionTask" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let Disposable = API
-					.notebooks
-					.CreateNotebookControllerDetectionTask(&ID);
+				let Disposable =
+					API.notebooks.CreateNotebookControllerDetectionTask(&ID);
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -5503,9 +5609,8 @@ impl APIBridgeImpl {
 			"notebooks.registerKernelSourceActionProvider" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let Disposable = API
-					.notebooks
-					.RegisterKernelSourceActionProvider(&ID);
+				let Disposable =
+					API.notebooks.RegisterKernelSourceActionProvider(&ID);
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -5739,7 +5844,8 @@ impl APIBridgeImpl {
 			"authentication.onDidChangeSessions" => {
 				let ProviderID = Arg_Str(args, 0, method)?;
 
-				let Disposable = API.authentication.OnDidChangeSessions(&ProviderID);
+				let Disposable =
+					API.authentication.OnDidChangeSessions(&ProviderID);
 
 				Ok(self.Event_Handle(extension_id, method, args, Disposable))
 			},

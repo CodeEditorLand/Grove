@@ -25,9 +25,9 @@
 //!   update the local breakpoint registry and, when a transport is wired,
 //!   forward `debug:addBreakpoints` / `debug:removeBreakpoints`. Breakpoints
 //!   are keyed by `id` when present, otherwise by their JSON value.
-//! - `Breakpoints()` reads `debug:breakpoints` when the host answers, and
-//!   falls back to the local breakpoint registry when no transport is wired
-//!   or the host request fails.
+//! - `Breakpoints()` reads `debug:breakpoints` when the host answers, and falls
+//!   back to the local breakpoint registry when no transport is wired or the
+//!   host request fails.
 //! - `OnDidStartDebugSession`, `OnDidTerminateDebugSession`,
 //!   `OnDidChangeActiveDebugSession`, `OnDidChangeBreakpoints`,
 //!   `OnDidReceiveDebugSessionCustomEvent` and `OnDidChangeActiveStackItem`:
@@ -45,8 +45,7 @@
 //!   restarts; local additions are not reconciled with a host reply beyond
 //!   replacing the returned list.
 
-use std::sync::Arc;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
 use serde_json;
 
@@ -126,6 +125,7 @@ impl DebugNamespace {
 	/// Register a debug adapter descriptor factory for `Type`.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
+
 		Type:&str,
 	) -> Disposable {
 		super::Registration::Register_Type(

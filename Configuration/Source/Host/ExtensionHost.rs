@@ -14,8 +14,8 @@
 //!   engine's result; on success adds the id to `active_extensions` and sets
 //!   state to `Running`; an engine error returns `Err` with context.
 //! - `deactivate(<ExtensionID>) -> Result<()>`: deactivates through the
-//!   activation engine, removes the id from `active_extensions`, and purges
-//!   the API bridge's event subscriptions, provider registrations, command
+//!   activation engine, removes the id from `active_extensions`, and purges the
+//!   API bridge's event subscriptions, provider registrations, command
 //!   registrations and retained handles for that extension (disposing the
 //!   handles).
 //! - `ActivateAll() -> Result<ActivationReport>`: attempts every loaded
@@ -624,9 +624,7 @@ impl ExtensionHostImpl {
 
 		args:&serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
-		self.api_bridge
-			.DispatchMountainProviderRequest(method, args)
-			.await
+		self.api_bridge.DispatchMountainProviderRequest(method, args).await
 	}
 
 	/// Get host state

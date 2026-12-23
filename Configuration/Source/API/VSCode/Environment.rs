@@ -27,18 +27,18 @@
 //!   `IsMobile() -> bool`: environment-derived capability flags (`true` only
 //!   for telemetry by default).
 //! - `NewWithTransport(<Transport>) -> Self`: builds the namespace with a
-//!   Mountain transport so the host round-trips below are live; `new()`
-//!   leaves it unwired.
+//!   Mountain transport so the host round-trips below are live; `new()` leaves
+//!   it unwired.
 //! - `ClipboardReadText() -> Result<Option<String>, String>`: round-trips
 //!   `nativeHost:readClipboardText`; `None` without a transport.
 //! - `ClipboardWriteText(<Text>) -> Result<(), String>`: round-trips
 //!   `nativeHost:writeClipboardText`; refuses without a transport.
 //! - `OpenExternal(<Uri>) -> Result<bool, String>`: round-trips
-//!   `nativeHost:openExternal` and reports whether the host accepted the
-//!   open; `false` without a transport.
+//!   `nativeHost:openExternal` and reports whether the host accepted the open;
+//!   `false` without a transport.
 //! - `AsExternalUri(<Uri>) -> Result<String, String>`: round-trips
-//!   `env:asExternalUri` and returns the resolved URI; without a transport
-//!   the URI is returned unchanged (the local no-op VS Code specifies).
+//!   `env:asExternalUri` and returns the resolved URI; without a transport the
+//!   URI is returned unchanged (the local no-op VS Code specifies).
 //!
 //! ## Limits
 //!
@@ -146,9 +146,8 @@ impl Environment {
 	/// Write text to the system clipboard.
 	pub async fn ClipboardWriteText(&self, text:String) -> Result<(), String> {
 		if self.transport.is_none() {
-			return Err(
-				"nativeHost:writeClipboardText requires a transport".to_string()
-			);
+			return Err("nativeHost:writeClipboardText requires a transport"
+				.to_string());
 		}
 
 		self.Request(
@@ -170,7 +169,10 @@ impl Environment {
 	/// Open a URI with the host's default application.
 	pub async fn OpenExternal(&self, uri:String) -> Result<bool, String> {
 		match self
-			.Request("nativeHost:openExternal", serde_json::json!({ "url": uri }))
+			.Request(
+				"nativeHost:openExternal",
+				serde_json::json!({ "url": uri }),
+			)
 			.await?
 		{
 			Some(serde_json::Value::Bool(Opened)) => Ok(Opened),
@@ -231,15 +233,18 @@ impl Environment {
 							.and_then(serde_json::Value::as_str)
 							.unwrap_or("");
 
-						let mut Resolved = format!("{}://{}{}", Scheme, Authority, Path);
+						let mut Resolved =
+							format!("{}://{}{}", Scheme, Authority, Path);
 
 						if !Query.is_empty() {
 							Resolved.push('?');
+
 							Resolved.push_str(Query);
 						}
 
 						if !Fragment.is_empty() {
 							Resolved.push('#');
+
 							Resolved.push_str(Fragment);
 						}
 
@@ -267,7 +272,8 @@ impl Environment {
 
 	/// Get the app name from `VSCODE_APP_NAME`; defaults to `"VS Code"`.
 	pub fn AppName(&self) -> String {
-		std::env::var("VSCODE_APP_NAME").unwrap_or_else(|_| "VS Code".to_string())
+		std::env::var("VSCODE_APP_NAME")
+			.unwrap_or_else(|_| "VS Code".to_string())
 	}
 
 	/// Get the app root from `VSCODE_APP_ROOT`; `None` when unset.
@@ -369,7 +375,8 @@ impl Environment {
 
 	/// Get the URI scheme used for this host.
 	pub fn UriScheme(&self) -> String {
-		std::env::var("VSCODE_URI_SCHEME").unwrap_or_else(|_| "vscode".to_string())
+		std::env::var("VSCODE_URI_SCHEME")
+			.unwrap_or_else(|_| "vscode".to_string())
 	}
 
 	/// Get the current log level.

@@ -27,8 +27,8 @@
 //!   strings; notebook document content, cells and renderers are not forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track notebook state; it only forwards register/dispose.
-//! - Controller detection tasks and kernel source action providers forward
-//!   only their id; the provider objects are not serialized.
+//! - Controller detection tasks and kernel source action providers forward only
+//!   their id; the provider objects are not serialized.
 
 use std::sync::Arc;
 

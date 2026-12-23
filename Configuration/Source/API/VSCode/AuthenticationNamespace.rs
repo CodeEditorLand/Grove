@@ -173,10 +173,12 @@ impl AuthenticationNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"authentication:getAccounts: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"authentication:getAccounts: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 

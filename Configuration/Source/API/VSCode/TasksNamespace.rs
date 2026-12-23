@@ -34,8 +34,7 @@
 //!   `tasks:taskExecutions` replies and do not transition to a finished state
 //!   without a host event.
 
-use std::sync::Arc;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
 use serde_json;
 
@@ -163,10 +162,12 @@ impl TasksNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"tasks:fetchTasks: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"tasks:fetchTasks: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 
@@ -174,9 +175,7 @@ impl TasksNamespace {
 	pub async fn TaskExecutions(
 		&self,
 	) -> Result<Vec<serde_json::Value>, String> {
-		match self
-			.Request("tasks:taskExecutions", serde_json::json!({}))
-			.await
+		match self.Request("tasks:taskExecutions", serde_json::json!({})).await
 		{
 			Ok(serde_json::Value::Array(Items)) => Ok(Items),
 

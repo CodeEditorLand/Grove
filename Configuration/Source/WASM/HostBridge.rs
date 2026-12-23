@@ -39,8 +39,8 @@
 //! - `MarshalArgsWithGuest` maps one JSON argument to one `Val`; a string,
 //!   array or object becomes an `I32` pointer to `[u32 LE length][bytes]` in
 //!   guest memory, allocated through `__grove_alloc` and written through
-//!   `memory`. Null still maps to `I32(0)`. The guest owns the returned
-//!   buffer and may reclaim it with its own free routine.
+//!   `memory`. Null still maps to `I32(0)`. The guest owns the returned buffer
+//!   and may reclaim it with its own free routine.
 //! - `ReceiveFromWASM` returns `None` once every `wasm_to_host_tx` clone is
 //!   dropped; `SendFromWASM` pushes into that queue for the host side.
 
@@ -725,8 +725,8 @@ pub fn MarshalArgs(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 ///   bits, matching [`MarshalArgs`].
 /// - JSON strings, arrays and objects are serialized to UTF-8 and written to
 ///   guest memory as `[u32 little-endian length][bytes]` through the guest's
-///   `__grove_alloc` allocator export; the argument becomes an `I32` pointer
-///   to that buffer.
+///   `__grove_alloc` allocator export; the argument becomes an `I32` pointer to
+///   that buffer.
 ///
 /// # Errors
 ///
@@ -804,13 +804,13 @@ pub fn UnmarshalStringFromGuest<C:GuestMemoryContext>(
 ) -> Result<String> {
 	match value {
 		wasmtime::Val::I32(pointer) if pointer >= 0 => {
-			context.ReadLengthPrefixedString(DefaultMemoryExport, pointer as u32)
+			context
+				.ReadLengthPrefixedString(DefaultMemoryExport, pointer as u32)
 		},
 
-		other => Err(anyhow::anyhow!(
-			"Unsupported string return value {:?}",
-			other
-		)),
+		other => {
+			Err(anyhow::anyhow!("Unsupported string return value {:?}", other))
+		},
 	}
 }
 

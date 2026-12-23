@@ -614,7 +614,8 @@ impl MemoryManagerImpl {
 			.ValidateRequest(additional_bytes, current_usage)
 			.context("Memory growth validation failed")?;
 
-		allocation.size_bytes = allocation.size_bytes.saturating_add(additional_bytes);
+		allocation.size_bytes =
+			allocation.size_bytes.saturating_add(additional_bytes);
 
 		let NewSize = allocation.size_bytes;
 

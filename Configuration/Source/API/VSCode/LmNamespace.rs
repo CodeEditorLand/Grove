@@ -15,19 +15,17 @@
 //!   Result<Vec<Value>, String>` and `InvokeTool(<Name>, <Input>) ->
 //!   Result<Value, String>`: round-trip the matching `lm:*` request; refuse
 //!   without a transport.
-//! - `ComputeEmbeddings(<Input>) -> Result<Value, String>`,
-//!   `EmbeddingModels() -> Result<Vec<Value>, String>`,
-//!   `FileIsIgnored(<Uri>) -> Result<bool, String>` and
-//!   `McpServerDefinitions() -> Result<Vec<Value>, String>`: round-trip the
-//!   matching newer `lm:*` requests.
+//! - `ComputeEmbeddings(<Input>) -> Result<Value, String>`, `EmbeddingModels()
+//!   -> Result<Vec<Value>, String>`, `FileIsIgnored(<Uri>) -> Result<bool,
+//!   String>` and `McpServerDefinitions() -> Result<Vec<Value>, String>`:
+//!   round-trip the matching newer `lm:*` requests.
 //! - `OnDidChangeChatModels() -> Disposable`, `RegisterTool(<Name>) ->
 //!   Disposable` and `RegisterMcpServerDefinitionProvider(<ID>) -> Disposable`:
 //!   register and forward their lifecycle notifications.
 //! - `RegisterEmbeddingsProvider(<ID>)`, `RegisterToolDefinition(<Name>)`,
-//!   `RegisterIgnoredFileProvider(<ID>)`,
-//!   `OnDidChangeMcpServerDefinitions()`, `OnDidChangeEmbeddingModels()` and
-//!   `OnDidChangeChatRequestTools()`: the same register/dispose lifecycle for
-//!   the newer language-model surfaces.
+//!   `RegisterIgnoredFileProvider(<ID>)`, `OnDidChangeMcpServerDefinitions()`,
+//!   `OnDidChangeEmbeddingModels()` and `OnDidChangeChatRequestTools()`: the
+//!   same register/dispose lifecycle for the newer language-model surfaces.
 //! - `MUST NOT` block the caller on the transport: notification sends are
 //!   spawned and never awaited (mechanism: `tokio::spawn`).
 //!
@@ -38,11 +36,10 @@
 //!   forwarded.
 //! - Serialization failures for forwarded notifications are discarded.
 //! - Does not track model state; it only forwards register/unregister.
-//! - Embedding values, MCP server definitions and tool definitions are
-//!   opaque JSON; this namespace does not validate their shapes.
+//! - Embedding values, MCP server definitions and tool definitions are opaque
+//!   JSON; this namespace does not validate their shapes.
 //! - A reply that is neither an array/object nor `null` is returned as an
-//!   explicit error naming the `lm:*` request, not as an empty list or
-//!   `false`.
+//!   explicit error naming the `lm:*` request, not as an empty list or `false`.
 
 use std::sync::Arc;
 
@@ -156,10 +153,12 @@ impl LmNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"lm:selectChatModels: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"lm:selectChatModels: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 
@@ -178,10 +177,7 @@ impl LmNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"lm:tools: unexpected reply shape {}",
-				Other
-			)),
+			Other => Err(format!("lm:tools: unexpected reply shape {}", Other)),
 		}
 	}
 
@@ -207,7 +203,10 @@ impl LmNamespace {
 		Input:serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		match self
-			.Request("lm:computeEmbeddings", serde_json::json!({ "input": Input }))
+			.Request(
+				"lm:computeEmbeddings",
+				serde_json::json!({ "input": Input }),
+			)
 			.await?
 		{
 			serde_json::Value::Null => Ok(serde_json::Value::Null),
@@ -217,7 +216,9 @@ impl LmNamespace {
 	}
 
 	/// List the embedding models available to the host.
-	pub async fn EmbeddingModels(&self) -> Result<Vec<serde_json::Value>, String> {
+	pub async fn EmbeddingModels(
+		&self,
+	) -> Result<Vec<serde_json::Value>, String> {
 		match self.Request("lm:embeddingModels", serde_json::json!({})).await? {
 			serde_json::Value::Array(Items) => Ok(Items),
 
@@ -232,10 +233,12 @@ impl LmNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"lm:embeddingModels: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"lm:embeddingModels: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 
@@ -289,10 +292,12 @@ impl LmNamespace {
 
 			serde_json::Value::Null => Ok(false),
 
-			Other => Err(format!(
-				"lm:fileIsIgnored: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"lm:fileIsIgnored: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 
@@ -333,10 +338,12 @@ impl LmNamespace {
 
 			serde_json::Value::Null => Ok(Vec::new()),
 
-			Other => Err(format!(
-				"lm:mcpServerDefinitions: unexpected reply shape {}",
-				Other
-			)),
+			Other => {
+				Err(format!(
+					"lm:mcpServerDefinitions: unexpected reply shape {}",
+					Other
+				))
+			},
 		}
 	}
 

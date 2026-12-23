@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `TransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`,
-//!   `IsConnected` and `TransportType`, with an associated `Error` type.
-//!   `send` and `SendNoResponse` perform real transport I/O; a strategy never
-//!   returns an empty success without a reply.
+//!   `IsConnected` and `TransportType`, with an associated `Error` type. `send`
+//!   and `SendNoResponse` perform real transport I/O; a strategy never returns
+//!   an empty success without a reply.
 //! - `TransportState`: the lifecycle states `Disconnected`, `Connecting`,
 //!   `Connected`, `SendPending`, `Reply`, `Error` and `Closed`; `Display`
-//!   prints their lower-case names and `IsUsable` accepts `Connected`,
-//!   `Reply` and `Error` as states from which a send may start.
+//!   prints their lower-case names and `IsUsable` accepts `Connected`, `Reply`
+//!   and `Error` as states from which a send may start.
 //! - `TransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown`
 //!   variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or
 //!   `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws`
@@ -177,12 +177,19 @@ impl TransportState {
 	pub(crate) fn Decode(Value:u8) -> Self {
 		match Value {
 			0 => Self::Disconnected,
+
 			1 => Self::Connecting,
+
 			2 => Self::Connected,
+
 			3 => Self::SendPending,
+
 			4 => Self::Reply,
+
 			5 => Self::Error,
+
 			6 => Self::Closed,
+
 			_ => Self::Disconnected,
 		}
 	}
@@ -197,11 +204,17 @@ impl fmt::Display for TransportState {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Disconnected => write!(f, "disconnected"),
+
 			Self::Connecting => write!(f, "connecting"),
+
 			Self::Connected => write!(f, "connected"),
+
 			Self::SendPending => write!(f, "send-pending"),
+
 			Self::Reply => write!(f, "reply"),
+
 			Self::Error => write!(f, "error"),
+
 			Self::Closed => write!(f, "closed"),
 		}
 	}

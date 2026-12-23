@@ -19,8 +19,8 @@
 //!   `CorrelationIdentifier`) or a fresh UUID. It returns
 //!   `ApiCallResponse.response_data` only when the RPC completed, the response
 //!   echoes the same correlation id, and `success` is true; otherwise it moves
-//!   to `Error` and returns an explicit
-//!   `GRPCTransportError`. It never reports an empty success without a reply.
+//!   to `Error` and returns an explicit `GRPCTransportError`. It never reports
+//!   an empty success without a reply.
 //! - `SendNoResponse` performs the same RPC, awaits its acknowledgement and
 //!   discards the reply: `Proto/Grove.proto` has no one-way RPC.
 //! - `close` drops the channel and moves to `Closed`.
@@ -65,14 +65,19 @@ use tonic::transport::{Channel, Endpoint};
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::GRPCTransport::Generated::{
-	ApiCallRequest, ApiCallResponse, grove_service_client::GroveServiceClient,
+	ApiCallRequest,
+	ApiCallResponse,
+	grove_service_client::GroveServiceClient,
 };
-
 use crate::{
 	Transport::{
 		Strategy::{
-			RequestCorrelationId, RequestMethod, TransportState, TransportStats,
-			TransportStrategy, TransportType,
+			RequestCorrelationId,
+			RequestMethod,
+			TransportState,
+			TransportStats,
+			TransportStrategy,
+			TransportType,
 		},
 		TransportConfig,
 	},
@@ -128,7 +133,9 @@ impl Struct {
 			Connected:Arc::new(AtomicBool::new(false)),
 			Endpoint:Address.to_string(),
 			Operation:Arc::new(Mutex::new(())),
-			State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
+			State:Arc::new(AtomicU8::new(
+				TransportState::Disconnected.Encode(),
+			)),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -145,7 +152,9 @@ impl Struct {
 			Connected:Arc::new(AtomicBool::new(false)),
 			Endpoint:Address.to_string(),
 			Operation:Arc::new(Mutex::new(())),
-			State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
+			State:Arc::new(AtomicU8::new(
+				TransportState::Disconnected.Encode(),
+			)),
 			Statistics:Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
@@ -229,6 +238,7 @@ impl Struct {
 	/// bytes.
 	async fn SendRequest(
 		&self,
+
 		request:&[u8],
 	) -> Result<Vec<u8>, GRPCTransportError> {
 		#[cfg(not(target_arch = "wasm32"))]
@@ -246,8 +256,11 @@ impl Struct {
 
 			let ApiRequest = ApiCallRequest {
 				arguments:request.to_vec(),
+
 				api_method:ApiMethod,
+
 				correlation_id:CorrelationId.clone(),
+
 				extension_id:None,
 			};
 
@@ -259,9 +272,13 @@ impl Struct {
 						if Status.code() == tonic::Code::DeadlineExceeded {
 							GRPCTransportError::Timeout
 						} else if Status.code() == tonic::Code::Unavailable {
-							GRPCTransportError::ConnectionFailed(Status.to_string())
+							GRPCTransportError::ConnectionFailed(
+								Status.to_string(),
+							)
 						} else {
-							GRPCTransportError::ReceiveFailed(Status.to_string())
+							GRPCTransportError::ReceiveFailed(
+								Status.to_string(),
+							)
 						}
 					})?;
 
@@ -320,7 +337,9 @@ impl TransportStrategy for Struct {
 		dev_log!("grpc", "Connecting to gRPC endpoint: {}", self.Endpoint);
 
 		self.SetState(TransportState::Connecting);
+
 		self.Connected.store(false, Ordering::Relaxed);
+
 		*self.Channel.write().await = None;
 
 		let EndpointValue = match self.BuildEndpoint() {
@@ -329,7 +348,9 @@ impl TransportStrategy for Struct {
 			Err(Error) => {
 				self.SetState(TransportState::Error);
 
-				return Err(GRPCTransportError::ConnectionFailed(Error.to_string()));
+				return Err(GRPCTransportError::ConnectionFailed(
+					Error.to_string(),
+				));
 			},
 		};
 
@@ -339,12 +360,15 @@ impl TransportStrategy for Struct {
 			Err(Error) => {
 				self.SetState(TransportState::Error);
 
-				return Err(GRPCTransportError::ConnectionFailed(Error.to_string()));
+				return Err(GRPCTransportError::ConnectionFailed(
+					Error.to_string(),
+				));
 			},
 		};
 
 		*self.Channel.write().await = Some(ChannelValue);
 		self.Connected.store(true, Ordering::Relaxed);
+
 		self.SetState(TransportState::Connected);
 
 		dev_log!("grpc", "gRPC connection established: {}", self.Endpoint);
@@ -377,7 +401,11 @@ impl TransportStrategy for Struct {
 
 				self.SetState(TransportState::Reply);
 
-				dev_log!("grpc", "gRPC request completed in {}µs", LatencyMicroseconds);
+				dev_log!(
+					"grpc",
+					"gRPC request completed in {}µs",
+					LatencyMicroseconds
+				);
 
 				Ok(Response)
 			},
@@ -455,6 +483,7 @@ impl TransportStrategy for Struct {
 
 		*self.Channel.write().await = None;
 		self.Connected.store(false, Ordering::Relaxed);
+
 		self.SetState(TransportState::Closed);
 
 		dev_log!("grpc", "gRPC connection closed: {}", self.Endpoint);

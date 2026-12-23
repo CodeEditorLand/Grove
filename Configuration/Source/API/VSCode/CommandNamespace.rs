@@ -12,11 +12,11 @@
 //!   the same for editor commands, forwarding
 //!   `commands.registerTextEditorCommand`.
 //! - `RegisterHostCommand(<ID>) -> Result<Command, String>` and
-//!   `RegisterHostTextEditorCommand(<ID>) -> Result<Command, String>`: insert
-//!   a host-routed command marker (whose local callback returns an explicit
-//!   error instead of `null`) and forward the matching registration
-//!   notification. `APIBridge` routes these commands to the owning extension's
-//!   guest before consulting this registry.
+//!   `RegisterHostTextEditorCommand(<ID>) -> Result<Command, String>`: insert a
+//!   host-routed command marker (whose local callback returns an explicit error
+//!   instead of `null`) and forward the matching registration notification.
+//!   `APIBridge` routes these commands to the owning extension's guest before
+//!   consulting this registry.
 //! - `GetCommands() -> Vec<String>`: returns the locally registered command ids
 //!   sorted by id.
 //! - `UnregisterCommand(<ID>) -> bool`: removes a local command and forwards

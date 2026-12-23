@@ -7,10 +7,9 @@
 //! - `NewWithTransport(<Name>, <Transport>) -> Self`: builds a collection whose
 //!   mutations are forwarded to Mountain via `SendNoResponse`.
 //! - `set(<Uri>, <Diagnostics>)`, `SetRaw(<Uri>, <Diagnostics>)`,
-//!   `delete(<Uri>)`, `clear()` and `dispose()`:
-//!   send `diagnostics:set`, `diagnostics:delete`, `diagnostics:clear` and
-//!   `diagnostics:dispose` over the transport when one is wired; otherwise they
-//!   are no-ops.
+//!   `delete(<Uri>)`, `clear()` and `dispose()`: send `diagnostics:set`,
+//!   `diagnostics:delete`, `diagnostics:clear` and `diagnostics:dispose` over
+//!   the transport when one is wired; otherwise they are no-ops.
 //! - `MUST NOT` block the caller on the transport: each notification is spawned
 //!   as a background task.
 //!

@@ -102,7 +102,10 @@ impl OutputChannel {
 
 	/// Clear the output channel
 	pub fn clear(&self) {
-		self.Notify("output:clear", serde_json::json!({ "channel": self.name }));
+		self.Notify(
+			"output:clear",
+			serde_json::json!({ "channel": self.name }),
+		);
 	}
 
 	/// Dispose the output channel

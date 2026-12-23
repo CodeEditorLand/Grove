@@ -64,10 +64,7 @@ use crate::{
 		},
 	},
 	WASM::{
-		EventDispatcher::{
-			EventDispatchResult,
-			GuestEventDispatcher,
-		},
+		EventDispatcher::{EventDispatchResult, GuestEventDispatcher},
 		ModuleLoader::ModuleLoaderImpl,
 	},
 	dev_log,
@@ -594,9 +591,10 @@ impl ActivationEngine {
 					move || -> Result<bool, ActivationError> {
 						let _permit = permit;
 
-						let mut guest = loader
-							.InstantiateCompiled(&compiled)
-							.map_err(ActivationError::FromInstantiation)?;
+						let mut guest =
+							loader
+								.InstantiateCompiled(&compiled)
+								.map_err(ActivationError::FromInstantiation)?;
 
 						if !has_activate {
 							events.RegisterGuest(&extension_id_owned, guest);

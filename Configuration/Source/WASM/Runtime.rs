@@ -29,8 +29,8 @@
 //!   `u64::MAX` ticks, otherwise ceiling-divided ticks) and sets fuel when
 //!   enabled (`0` ms means `u64::MAX`, otherwise `ms * 1000` saturating).
 //!   Builds the WASI preview1 context from `config.wasi_capabilities`; a
-//!   preopened directory that cannot be opened refuses the store
-//!   (mechanism: `Result`).
+//!   preopened directory that cannot be opened refuses the store (mechanism:
+//!   `Result`).
 //! - `CreateLinker(async_support) -> Result<Linker<StoreData>>`: adds WASI
 //!   preview1 sync imports when `enable_wasi`, enables shadowing when
 //!   `async_support` is true.
@@ -383,15 +383,17 @@ impl WASMConfig {
 				let absolute = match directory.is_absolute() {
 					true => directory.clone(),
 
-					false => std::env::current_dir()
-						.map(|cwd| cwd.join(directory))
-						.map_err(|error| {
+					false => {
+						std::env::current_dir()
+							.map(|cwd| cwd.join(directory))
+							.map_err(|error| {
 							anyhow::anyhow!(
 								"Cannot resolve cache directory {:?}: {}",
 								directory,
 								error
 							)
-						})?,
+						})?
+					},
 				};
 
 				cache_config.with_directory(absolute);
@@ -1351,11 +1353,17 @@ mod Test {
 		assert_eq!(Defaults.wasi_capabilities, WasiCapabilities::default());
 
 		assert!(Defaults.wasi_capabilities.preopened_dirs.is_empty());
+
 		assert!(Defaults.wasi_capabilities.env.is_empty());
+
 		assert!(Defaults.wasi_capabilities.args.is_empty());
+
 		assert!(!Defaults.wasi_capabilities.inherit_env);
+
 		assert!(!Defaults.wasi_capabilities.inherit_args);
+
 		assert!(!Defaults.wasi_capabilities.inherit_stdio);
+
 		assert!(!Defaults.wasi_capabilities.allow_network);
 
 		let mut Config = WASMConfig::default();
@@ -1386,8 +1394,11 @@ mod Test {
 		assert_eq!(Config.wasi_capabilities.args, vec!["--flag".to_string()]);
 
 		assert!(Config.wasi_capabilities.inherit_env);
+
 		assert!(Config.wasi_capabilities.inherit_args);
+
 		assert!(Config.wasi_capabilities.inherit_stdio);
+
 		assert!(Config.wasi_capabilities.allow_network);
 	}
 }

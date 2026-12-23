@@ -110,8 +110,8 @@ runtime: an extension can only touch what you explicitly grant.
     `WASMConfig` exposes memory limit, max execution time, WASI, debug, threads,
     host-memory and fuel flags; `MemoryLimits` defaults to 512 MB max / 64 MB
     initial, table size 1024, 10 memories, 10 tables and 100 instances, and the
-    runtime ticks epochs every 100 ms (falling back to fuel-only without a
-    tokio runtime).
+    runtime ticks epochs every 100 ms (falling back to fuel-only without a tokio
+    runtime).
 
 - **Multiple Transport Strategies.**
 
@@ -145,13 +145,13 @@ runtime: an extension can only touch what you explicitly grant.
     deactivation. `window.state`/`activeColorTheme` read `nativeHost:*` and
     `themes:getActive`, quick input forwards item/options objects, command
     registrations route to the owning guest, and event subscriptions fan out
-    through `EventDispatcher` with deactivate cleanup. Per-object handles
-    expose `window.outputChannel.*`, `window.terminal.*`,
-    `window.webviewPanel.*`, `window.treeView.*`, `window.quickPick.*`,
-    `window.inputBox.*`, `window.statusBarItem.*` and
-    `languages.diagnosticCollection.*`; telemetry logger handles expose
-    `logUsage`/`logError`/`entries`, and `l10n` loads a JSON bundle from
-    `VSCODE_L10N_BUNDLE` (or a `file://` `VSCODE_L10N_URI`) when available.
+    through `EventDispatcher` with deactivate cleanup. Per-object handles expose
+    `window.outputChannel.*`, `window.terminal.*`, `window.webviewPanel.*`,
+    `window.treeView.*`, `window.quickPick.*`, `window.inputBox.*`,
+    `window.statusBarItem.*` and `languages.diagnosticCollection.*`; telemetry
+    logger handles expose `logUsage`/`logError`/`entries`, and `l10n` loads a
+    JSON bundle from `VSCODE_L10N_BUNDLE` (or a `file://` `VSCODE_L10N_URI`)
+    when available.
 
 - **Secure by Default.**
 
@@ -185,7 +185,7 @@ runtime: an extension can only touch what you explicitly grant.
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Security First**        | Isolate extensions in `WASMtime` with configurable memory and execution limits; unsafe code is denied at the crate level.               | `WASM::Runtime`, `WASM::MemoryManager`, `WASM::HostBridge`, `WASM::FunctionExport`                                                                      |
 | **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::GRPCTransport`, `Transport::IPCTransport`, `Transport::WASMTransport`, `Transport::MistTransport` |
-| **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between `Cocoon` 🦋 and `Grove` 🌳.                              | `API::VSCode`, `API::Types`, `Host::APIBridge`, `Host::Activation`                                                                                      |
+| **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between `Cocoon` 🦋 and `Grove` 🌳.                            | `API::VSCode`, `API::Types`, `Host::APIBridge`, `Host::Activation`                                                                                      |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer and protocol handling; each module compiles and tests independently.   | `Host::*`, `WASM::*`, `Transport::*`, `Protocol::*`, `API::*`                                                                                           |
 | **Feature-Gated Edges**   | `gRPC`, `WASM` and `Mist` are Cargo features so a standalone or minimal build does not pull unused runtimes.                            | `Cargo.toml`, `Transport::MistTransport`, `WASM::*`, `DevLog`                                                                                           |
 
@@ -279,16 +279,16 @@ graph LR
 
 **Connection paths:**
 
-| Path                             | Protocol / Mechanism                                               | Use Case                                                 |
-| -------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
+| Path                              | Protocol / Mechanism                                               | Use Case                                                 |
+| --------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
 | Grove 🌳 → Mountain ⛰️ via `gRPC` | `tonic` HTTP/2; CLI `--grpc-address` defaults to `127.0.0.1:50051` | Distributed deployment, remote extensions                |
-| Grove → Mountain via `IPC`       | Unix domain socket `grove-ipc.sock` or `Windows` named pipe        | Local single-machine communication                       |
-| Grove → Mountain via `Mist` 🌫️   | JSON-RPC over `Mist` WebSocket (`websocket` feature)               | Event-driven, decoupled workflows                        |
+| Grove → Mountain via `IPC`        | Unix domain socket `grove-ipc.sock` or `Windows` named pipe        | Local single-machine communication                       |
+| Grove → Mountain via `Mist` 🌫️    | JSON-RPC over `Mist` WebSocket (`websocket` feature)               | Event-driven, decoupled workflows                        |
 | Grove → Cocoon 🦋                 | Shared `VS Code` API surface                                       | Extension portability between native and `Node.js` hosts |
-| Extension → `WASMtime`           | `WASM` host functions via `HostBridge` / `FunctionExport`          | Sandboxed extension execution                            |
-| `APIBridge` → `API/VSCode`       | Direct call                                                        | Typed `VS Code` API wrappers                             |
-| `DevLog` → `Console::Telemetry`  | Debug-only `OTLP` span export                                      | Local trace visibility (`127.0.0.1:4318`)                |
-| `Binary` → `RuntimeBuild`        | Library call with `WASMConfig` limits                              | Host construction for standalone and service modes       |
+| Extension → `WASMtime`            | `WASM` host functions via `HostBridge` / `FunctionExport`          | Sandboxed extension execution                            |
+| `APIBridge` → `API/VSCode`        | Direct call                                                        | Typed `VS Code` API wrappers                             |
+| `DevLog` → `Console::Telemetry`   | Debug-only `OTLP` span export                                      | Local trace visibility (`127.0.0.1:4318`)                |
+| `Binary` → `RuntimeBuild`         | Library call with `WASMConfig` limits                              | Host construction for standalone and service modes       |
 
 ---
 
@@ -333,7 +333,7 @@ graph LR
 | Service Register      | `Configuration/Source/Binary/Build/ServiceRegister.rs`  | Registers Grove with `Mountain` in service mode.                                                                                                                                   |
 | CLI Args              | `Configuration/Source/Binary/Main/CLIArgs.rs`           | Standalone mode, extension path, transport, gRPC/Mountain addresses, WASI, memory and execution limits.                                                                            |
 | Entry                 | `Configuration/Source/Binary/Main/Entry.rs`             | Standalone, service and validate mode dispatch, extension validation and host lifecycle.                                                                                           |
-| Element Card          | `Source/Template.rs`                                    | Index-card renderer for the Element (`🌳`).                                                                                                                                         |
+| Element Card          | `Source/Template.rs`                                    | Index-card renderer for the Element (`🌳`).                                                                                                                                        |
 
 ---
 
@@ -410,8 +410,8 @@ Grove serves as the native `Rust`/`WASM` extension host alongside `Cocoon` �
 (the `Node.js` host). Together they provide the two execution environments for
 the Land 🏞️ editor's extension system:
 
-| Host         | Language                   | Runtime         | Sandboxing                |
-| ------------ | -------------------------- | --------------- | ------------------------- |
+| Host          | Language                   | Runtime         | Sandboxing                |
+| ------------- | -------------------------- | --------------- | ------------------------- |
 | **Grove** 🌳  | `Rust`, `WASM`             | `WASMtime`      | Capability-based sandbox  |
 | **Cocoon** 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision |
 
@@ -431,8 +431,8 @@ distributed via `gRPC`, or integrated with `Mountain`'s `Spine` protocol.
 | Consumer            | How Grove is Used                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️     | Connects via the `GroveService` gRPC protocol (`Proto/Grove.proto`), `IPC`, or `Mist`; default service address `127.0.0.1:50050`.     |
-| **Common** 🧩        | Supplies shared telemetry (`Common::Telemetry`), DTO/error conventions and workspace vocabulary; Grove initializes telemetry at boot. |
-| **Cocoon** 🦋        | Complementary `Node.js` host sharing the `VS Code` API surface and activation semantics.                                              |
+| **Common** 🧩       | Supplies shared telemetry (`Common::Telemetry`), DTO/error conventions and workspace vocabulary; Grove initializes telemetry at boot. |
+| **Cocoon** 🦋       | Complementary `Node.js` host sharing the `VS Code` API surface and activation semantics.                                              |
 | **Mist** 🌫️         | WebSocket JSON-RPC transport behind the `websocket` feature with shared-secret auth and reconnect backoff.                            |
 | **WASM extensions** | Compiled extensions run in the `WASMtime` runtime through `ModuleLoader`, `MemoryManager` and `HostBridge`.                           |
 
@@ -584,10 +584,10 @@ Grove is designed to be compatible with:
 
 | Target          | Integration                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
-| **Cocoon** 🦋    | Shares the `VS Code` API surface, activation semantics and manifest parsing                            |
+| **Cocoon** 🦋   | Shares the `VS Code` API surface, activation semantics and manifest parsing                            |
 | **VS Code**     | Implements `vscode.d.ts` type definitions; supported API versions `1.80.0`-`1.90.0` (current `1.85.0`) |
 | **Mountain** ⛰️ | Integrates via the `GroveService` gRPC protocol defined in `Proto/Grove.proto`, `IPC`, or `Mist`       |
-| **Common** 🧩    | Uses shared telemetry, DTO and error contracts                                                         |
+| **Common** 🧩   | Uses shared telemetry, DTO and error contracts                                                         |
 | **Mist** 🌫️     | Connects via `MistTransport` for event-driven pub/sub workflows (`websocket` feature)                  |
 | **Platforms**   | `macOS`, `Linux` and `Windows` (Unix socket vs named pipe IPC)                                         |
 

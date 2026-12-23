@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GuestMemoryContext`: the host-side view of a guest instance's exports.
-//!   It exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the composite
+//! - `GuestMemoryContext`: the host-side view of a guest instance's exports. It
+//!   exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the composite
 //!   helpers `AllocateAndWrite`, `AllocateLengthPrefixedString` and
 //!   `ReadLengthPrefixedString`.
 //! - `Caller<T>` and `StoreInstance<T>` implement the trait: the former looks
@@ -24,8 +24,8 @@
 //! - The host does not free an allocation it made; a guest that exports
 //!   `__grove_free(ptr, size)` can be called by the owner of the transfer to
 //!   reclaim it.
-//! - `MaxTransferBytes` is a fixed 64 MiB ceiling, independent of the
-//!   runtime's configured memory limit.
+//! - `MaxTransferBytes` is a fixed 64 MiB ceiling, independent of the runtime's
+//!   configured memory limit.
 //! - Strings are UTF-8 only; binary payloads use the byte helpers.
 
 use anyhow::Result;
@@ -162,9 +162,8 @@ pub trait GuestMemoryContext {
 	) -> Result<String> {
 		let header = self.ReadBytes(memory_export, ptr, 4)?;
 
-		let length = u32::from_le_bytes([
-			header[0], header[1], header[2], header[3],
-		]);
+		let length =
+			u32::from_le_bytes([header[0], header[1], header[2], header[3]]);
 
 		if length > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
@@ -174,18 +173,19 @@ pub trait GuestMemoryContext {
 			));
 		}
 
-		let start = ptr.checked_add(4).ok_or_else(|| {
-			anyhow::anyhow!("guest string pointer overflows")
-		})?;
+		let start = ptr
+			.checked_add(4)
+			.ok_or_else(|| anyhow::anyhow!("guest string pointer overflows"))?;
 
 		let bytes = self.ReadBytes(memory_export, start, length)?;
 
-		String::from_utf8(bytes)
-			.map_err(|error| anyhow::anyhow!("guest string is not UTF-8: {}", error))
+		String::from_utf8(bytes).map_err(|error| {
+			anyhow::anyhow!("guest string is not UTF-8: {}", error)
+		})
 	}
 }
 
-impl<'a, T: 'static> GuestMemoryContext for Caller<'a, T> {
+impl<'a, T:'static> GuestMemoryContext for Caller<'a, T> {
 	fn ReadBytes(
 		&mut self,
 
@@ -202,7 +202,7 @@ impl<'a, T: 'static> GuestMemoryContext for Caller<'a, T> {
 				return Err(anyhow::anyhow!(
 					"guest has no exported memory '{}'",
 					memory_export
-				))
+				));
 			},
 		};
 
@@ -225,7 +225,7 @@ impl<'a, T: 'static> GuestMemoryContext for Caller<'a, T> {
 				return Err(anyhow::anyhow!(
 					"guest has no exported memory '{}'",
 					memory_export
-				))
+				));
 			},
 		};
 
@@ -240,7 +240,7 @@ impl<'a, T: 'static> GuestMemoryContext for Caller<'a, T> {
 				return Err(anyhow::anyhow!(
 					"guest has no exported allocator '{}'",
 					allocator_export
-				))
+				));
 			},
 		};
 
@@ -249,7 +249,7 @@ impl<'a, T: 'static> GuestMemoryContext for Caller<'a, T> {
 }
 
 /// A `Store` paired with the `Instance` whose exports the host is accessing.
-pub struct StoreInstance<'a, T: 'static> {
+pub struct StoreInstance<'a, T:'static> {
 	/// Store owning the guest memory.
 	store:&'a mut Store<T>,
 
@@ -257,14 +257,14 @@ pub struct StoreInstance<'a, T: 'static> {
 	instance:&'a Instance,
 }
 
-impl<'a, T: 'static> StoreInstance<'a, T> {
+impl<'a, T:'static> StoreInstance<'a, T> {
 	/// Borrow a store and an instance together for guest-memory access.
 	pub fn new(store:&'a mut Store<T>, instance:&'a Instance) -> Self {
 		Self { instance, store }
 	}
 }
 
-impl<'a, T: 'static> GuestMemoryContext for StoreInstance<'a, T> {
+impl<'a, T:'static> GuestMemoryContext for StoreInstance<'a, T> {
 	fn ReadBytes(
 		&mut self,
 
@@ -325,7 +325,7 @@ impl<'a, T: 'static> GuestMemoryContext for StoreInstance<'a, T> {
 }
 
 /// Read `len` bytes from `memory` at guest offset `ptr`.
-fn ReadMemory<T: 'static>(
+fn ReadMemory<T:'static>(
 	store:&impl AsContext<Data = T>,
 
 	memory:&Memory,
@@ -342,11 +342,13 @@ fn ReadMemory<T: 'static>(
 		));
 	}
 
-	let offset = usize::try_from(ptr)
-		.map_err(|_| anyhow::anyhow!("guest pointer {} is not addressable", ptr))?;
+	let offset = usize::try_from(ptr).map_err(|_| {
+		anyhow::anyhow!("guest pointer {} is not addressable", ptr)
+	})?;
 
-	let length = usize::try_from(len)
-		.map_err(|_| anyhow::anyhow!("guest length {} is not addressable", len))?;
+	let length = usize::try_from(len).map_err(|_| {
+		anyhow::anyhow!("guest length {} is not addressable", len)
+	})?;
 
 	let mut buffer = vec![0u8; length];
 
@@ -363,7 +365,7 @@ fn ReadMemory<T: 'static>(
 }
 
 /// Write `bytes` into `memory` at guest offset `ptr`.
-fn WriteMemory<T: 'static>(
+fn WriteMemory<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
 
 	memory:&Memory,
@@ -387,8 +389,9 @@ fn WriteMemory<T: 'static>(
 		));
 	}
 
-	let offset = usize::try_from(ptr)
-		.map_err(|_| anyhow::anyhow!("guest pointer {} is not addressable", ptr))?;
+	let offset = usize::try_from(ptr).map_err(|_| {
+		anyhow::anyhow!("guest pointer {} is not addressable", ptr)
+	})?;
 
 	memory.write(store, offset, bytes).map_err(|error| {
 		anyhow::anyhow!(
@@ -401,7 +404,7 @@ fn WriteMemory<T: 'static>(
 }
 
 /// Call a guest allocator with `size` and return its non-negative pointer.
-fn CallAllocator<T: 'static>(
+fn CallAllocator<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
 
 	allocator:&Func,
@@ -422,23 +425,25 @@ fn CallAllocator<T: 'static>(
 
 	let mut results = [Val::I32(0)];
 
-	allocator
-		.call(store, &[Val::I32(argument)], &mut results)
-		.map_err(|error| {
-			anyhow::anyhow!("guest allocator call failed: {}", error)
-		})?;
+	allocator.call(store, &[Val::I32(argument)], &mut results).map_err(
+		|error| anyhow::anyhow!("guest allocator call failed: {}", error),
+	)?;
 
 	match results[0] {
 		Val::I32(pointer) if pointer >= 0 => Ok(pointer as u32),
 
-		Val::I32(pointer) => Err(anyhow::anyhow!(
-			"guest allocator returned negative pointer {}",
-			pointer
-		)),
+		Val::I32(pointer) => {
+			Err(anyhow::anyhow!(
+				"guest allocator returned negative pointer {}",
+				pointer
+			))
+		},
 
-		other => Err(anyhow::anyhow!(
-			"guest allocator returned unsupported value {:?}",
-			other
-		)),
+		other => {
+			Err(anyhow::anyhow!(
+				"guest allocator returned unsupported value {:?}",
+				other
+			))
+		},
 	}
 }

@@ -178,9 +178,7 @@ impl VSCodeAPI {
 				&transport,
 			))),
 
-			env:Arc::new(Environment::NewWithTransport(Arc::clone(
-				&transport,
-			))),
+			env:Arc::new(Environment::NewWithTransport(Arc::clone(&transport))),
 
 			extensions:Arc::new(ExtensionNamespace::NewWithTransport(
 				Arc::clone(&transport),

@@ -15,19 +15,19 @@
 //!   many were copied.
 //! - `ExportToLinker(linker: &mut Linker<T>) -> Result<()>`: registers every
 //!   function on the wasmtime linker under module `_host` with the configured
-//!   `name_prefix`; refuses a function with no callback and `func_new`
-//!   failures (mechanism: `Result`).
+//!   `name_prefix`; refuses a function with no callback and `func_new` failures
+//!   (mechanism: `Result`).
 //! - `GetFunctionNames`, `GetFunctionStats`, `UnregisterFunction` and `clear`
 //!   read or mutate the registry.
 //!
 //! ## ABI
 //!
 //! - `ExportSingleFunction` builds a dynamic `wasmtime::FuncType` from the
-//!   registered `FunctionSignature` and registers a `Linker::func_new`
-//!   wrapper: `I32`/`Ptr`/`Length` map to `i32`, `I64` to `i64`, `F32` to
-//!   `f32`, `F64` to `f64`; `ReturnType::I32`/`I64`/`F32`/`F64` map to the
-//!   matching result, `ReturnType::Void`/`None` to no result, and
-//!   `ReturnType::String` to an `i32` pointer.
+//!   registered `FunctionSignature` and registers a `Linker::func_new` wrapper:
+//!   `I32`/`Ptr`/`Length` map to `i32`, `I64` to `i64`, `F32` to `f32`, `F64`
+//!   to `f64`; `ReturnType::I32`/`I64`/`F32`/`F64` map to the matching result,
+//!   `ReturnType::Void`/`None` to no result, and `ReturnType::String` to an
+//!   `i32` pointer.
 //! - A consecutive `Ptr` + `Length` parameter pair is read from the caller's
 //!   exported `memory` as UTF-8 and passed to the callback as one JSON string
 //!   argument; a lone `Ptr`/`Length` is passed as a JSON integer. Other
@@ -48,8 +48,8 @@
 //!   result for `Void`) and records an error stat. A malformed callback reply
 //!   or a guest-memory failure traps with a descriptive error.
 //! - The `HostFunctionRegistry::bridge` handle is stored but never used.
-//! - String parameters are UTF-8 only and are copied out of guest memory
-//!   before the callback runs; the guest owns the buffer.
+//! - String parameters are UTF-8 only and are copied out of guest memory before
+//!   the callback runs; the guest owns the buffer.
 
 use std::sync::Arc;
 
@@ -60,10 +60,7 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::{
-		GuestMemory::{
-			DefaultMemoryExport,
-			GuestMemoryContext,
-		},
+		GuestMemory::{DefaultMemoryExport, GuestMemoryContext},
 		HostBridge::{
 			FunctionSignature,
 			HostBridgeImpl,
@@ -382,7 +379,9 @@ impl FunctionExportImpl {
 				&func_name,
 				WasmType,
 				move |mut caller:Caller<'_, T>,
+
 				      args:&[Val],
+
 				      results:&mut [Val]|
 				      -> wasmtime::Result<()> {
 					let start = std::time::Instant::now();
@@ -447,9 +446,8 @@ impl FunctionExportImpl {
 						},
 					};
 
-					let return_type = Signature
-						.return_type
-						.unwrap_or(ReturnType::Void);
+					let return_type =
+						Signature.return_type.unwrap_or(ReturnType::Void);
 
 					if matches!(return_type, ReturnType::Void) {
 						let duration = start.elapsed();
@@ -473,34 +471,33 @@ impl FunctionExportImpl {
 						return Ok(());
 					}
 
-					let response:serde_json::Value = match serde_json::from_slice(
-						&response_bytes,
-					) {
-						Ok(value) => value,
+					let response:serde_json::Value =
+						match serde_json::from_slice(&response_bytes) {
+							Ok(value) => value,
 
-						Err(error) => {
-							dev_log!(
-								"wasm",
-								"warn: error deserializing response for \
+							Err(error) => {
+								dev_log!(
+									"wasm",
+									"warn: error deserializing response for \
 								 function '{}': {}",
-								func_name_for_logging,
-								error
-							);
+									func_name_for_logging,
+									error
+								);
 
-							Self::RecordStats(
-								&Stats,
-								&StatsKey,
-								StatsEnabled,
-								start.elapsed().as_micros() as u64,
-								true,
-							);
+								Self::RecordStats(
+									&Stats,
+									&StatsKey,
+									StatsEnabled,
+									start.elapsed().as_micros() as u64,
+									true,
+								);
 
-							return Err(wasmtime::Error::msg(format!(
-								"host function '{}' returned invalid JSON: {}",
-								func_name_for_logging, error
-							)));
-						},
-					};
+								return Err(wasmtime::Error::msg(format!(
+									"host function '{}' returned invalid JSON: {}",
+									func_name_for_logging, error
+								)));
+							},
+						};
 
 					let converted = match Self::ConvertReturnForGuest(
 						&return_type,
@@ -590,9 +587,9 @@ impl FunctionExportImpl {
 			.iter()
 			.map(|Each| {
 				match Each {
-					ParamType::I32
-					| ParamType::Ptr
-					| ParamType::Length => wasmtime::ValType::I32,
+					ParamType::I32 | ParamType::Ptr | ParamType::Length => {
+						wasmtime::ValType::I32
+					},
 
 					ParamType::I64 => wasmtime::ValType::I64,
 
@@ -621,7 +618,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Convert guest arguments into the callback's JSON byte arguments.
-	fn ConvertArgsFromGuest<T: 'static>(
+	fn ConvertArgsFromGuest<T:'static>(
 		signature:&FunctionSignature,
 
 		caller:&mut Caller<'_, T>,
@@ -651,7 +648,7 @@ impl FunctionExportImpl {
 							return Err(anyhow::anyhow!(
 								"parameter {} (ptr) is not a non-negative i32",
 								Index
-							))
+							));
 						},
 					};
 
@@ -663,7 +660,7 @@ impl FunctionExportImpl {
 								"parameter {} (length) is not a non-negative \
 								 i32",
 								Index + 1
-							))
+							));
 						},
 					};
 
@@ -696,7 +693,7 @@ impl FunctionExportImpl {
 							return Err(anyhow::anyhow!(
 								"parameter {} is not i32",
 								Index
-							))
+							));
 						},
 					};
 
@@ -715,7 +712,7 @@ impl FunctionExportImpl {
 							return Err(anyhow::anyhow!(
 								"parameter {} is not i64",
 								Index
-							))
+							));
 						},
 					};
 
@@ -734,7 +731,7 @@ impl FunctionExportImpl {
 							return Err(anyhow::anyhow!(
 								"parameter {} is not f32",
 								Index
-							))
+							));
 						},
 					};
 
@@ -753,7 +750,7 @@ impl FunctionExportImpl {
 							return Err(anyhow::anyhow!(
 								"parameter {} is not f64",
 								Index
-							))
+							));
 						},
 					};
 
@@ -770,7 +767,7 @@ impl FunctionExportImpl {
 	}
 
 	/// Convert a callback's JSON reply to the guest result value.
-	fn ConvertReturnForGuest<T: 'static>(
+	fn ConvertReturnForGuest<T:'static>(
 		return_type:&ReturnType,
 
 		value:&serde_json::Value,
@@ -939,10 +936,12 @@ fn JsonToI32(value:&serde_json::Value) -> Result<i32> {
 
 		serde_json::Value::Bool(b) => Ok(if *b { 1 } else { 0 }),
 
-		_ => Err(anyhow::anyhow!(
-			"expected a JSON number or boolean for i32, got {}",
-			value
-		)),
+		_ => {
+			Err(anyhow::anyhow!(
+				"expected a JSON number or boolean for i32, got {}",
+				value
+			))
+		},
 	}
 }
 
@@ -965,10 +964,12 @@ fn JsonToI64(value:&serde_json::Value) -> Result<i64> {
 
 		serde_json::Value::Bool(b) => Ok(if *b { 1 } else { 0 }),
 
-		_ => Err(anyhow::anyhow!(
-			"expected a JSON number or boolean for i64, got {}",
-			value
-		)),
+		_ => {
+			Err(anyhow::anyhow!(
+				"expected a JSON number or boolean for i64, got {}",
+				value
+			))
+		},
 	}
 }
 
@@ -981,10 +982,12 @@ fn JsonToF64(value:&serde_json::Value) -> Result<f64> {
 
 		serde_json::Value::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
 
-		_ => Err(anyhow::anyhow!(
-			"expected a JSON number or boolean for f64, got {}",
-			value
-		)),
+		_ => {
+			Err(anyhow::anyhow!(
+				"expected a JSON number or boolean for f64, got {}",
+				value
+			))
+		},
 	}
 }
 
@@ -1083,6 +1086,10 @@ mod Test {
 
 	/// The FunctionExport ABI maps every `ParamType`/`ReturnType` variant to
 	/// its wasmtime value type, with `Void`/`None` producing no result.
+	fn ValTypeNames(Types:&[wasmtime::ValType]) -> Vec<String> {
+		Types.iter().map(|Each| format!("{Each:?}")).collect()
+	}
+
 	#[test]
 	fn test_wasmtime_types_from_signature() {
 		let Signature = FunctionSignature {
@@ -1106,25 +1113,18 @@ mod Test {
 			FunctionExportImpl::WasmtimeTypesFromSignature(&Signature);
 
 		assert_eq!(
-			Params,
-			vec![
-				wasmtime::ValType::I32,
-				wasmtime::ValType::I32,
-				wasmtime::ValType::I32,
-				wasmtime::ValType::I64,
-				wasmtime::ValType::F32,
-				wasmtime::ValType::F64,
-			]
+			ValTypeNames(&Params),
+			vec!["I32", "I32", "I32", "I64", "F32", "F64",]
 		);
 
-		assert_eq!(Results, vec![wasmtime::ValType::I64]);
+		assert_eq!(ValTypeNames(&Results), vec!["I64"]);
 
 		for (Return, Expected) in [
-			(Some(ReturnType::I32), vec![wasmtime::ValType::I32]),
-			(Some(ReturnType::I64), vec![wasmtime::ValType::I64]),
-			(Some(ReturnType::F32), vec![wasmtime::ValType::F32]),
-			(Some(ReturnType::F64), vec![wasmtime::ValType::F64]),
-			(Some(ReturnType::String), vec![wasmtime::ValType::I32]),
+			(Some(ReturnType::I32), vec!["I32"]),
+			(Some(ReturnType::I64), vec!["I64"]),
+			(Some(ReturnType::F32), vec!["F32"]),
+			(Some(ReturnType::F64), vec!["F64"]),
+			(Some(ReturnType::String), vec!["I32"]),
 			(Some(ReturnType::Void), Vec::new()),
 			(None, Vec::new()),
 		] {
@@ -1141,7 +1141,7 @@ mod Test {
 			let (_, Results) =
 				FunctionExportImpl::WasmtimeTypesFromSignature(&Signature);
 
-			assert_eq!(Results, Expected, "{Return:?}");
+			assert_eq!(ValTypeNames(&Results), Expected, "{Return:?}");
 		}
 	}
 
@@ -1150,17 +1150,28 @@ mod Test {
 	#[test]
 	fn test_json_abi_conversions() {
 		assert_eq!(JsonToI32(&serde_json::json!(7)).unwrap(), 7);
+
 		assert_eq!(JsonToI32(&serde_json::json!(true)).unwrap(), 1);
+
 		assert_eq!(JsonToI32(&serde_json::json!(false)).unwrap(), 0);
+
 		assert_eq!(JsonToI32(&serde_json::json!(2.9)).unwrap(), 2);
+
 		assert!(JsonToI32(&serde_json::json!("7")).is_err());
 
-		assert_eq!(JsonToI64(&serde_json::json!(9_000_000_000i64)).unwrap(), 9_000_000_000);
+		assert_eq!(
+			JsonToI64(&serde_json::json!(9_000_000_000i64)).unwrap(),
+			9_000_000_000
+		);
+
 		assert_eq!(JsonToI64(&serde_json::json!(true)).unwrap(), 1);
+
 		assert!(JsonToI64(&serde_json::json!("7")).is_err());
 
 		assert_eq!(JsonToF64(&serde_json::json!(1.5)).unwrap(), 1.5);
+
 		assert_eq!(JsonToF64(&serde_json::json!(true)).unwrap(), 1.0);
+
 		assert!(JsonToF64(&serde_json::json!("1.5")).is_err());
 	}
 }

@@ -23,8 +23,8 @@
 //!   Reply/Error -> Closed`. Any socket, framing, timeout or correlation error
 //!   drops the stream and moves to `Error`, so the next call refuses with
 //!   `NotConnected` until `connect` is called again.
-//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock;
-//!   `State() -> TransportState` reports the lifecycle state.
+//! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock; `State() ->
+//!   TransportState` reports the lifecycle state.
 //! - Refuses a disconnected transport (`NotConnected`), a dial failure
 //!   (`ConnectionFailed`), a connect or request timeout (`Timeout`), a write
 //!   failure (`SendFailed`), and a read, frame-size, envelope or correlation
@@ -60,8 +60,12 @@ use tokio::{
 use crate::{
 	Transport::{
 		Strategy::{
-			RequestCorrelationId, TransportMessage, TransportState, TransportStats,
-			TransportStrategy, TransportType,
+			RequestCorrelationId,
+			TransportMessage,
+			TransportState,
+			TransportStats,
+			TransportStrategy,
+			TransportType,
 		},
 		TransportConfig,
 	},
@@ -146,7 +150,9 @@ impl IPCTransport {
 				Operation:Arc::new(Mutex::new(())),
 				PipeName:None,
 				SocketPath:Some(SocketPath),
-				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
+				State:Arc::new(AtomicU8::new(
+					TransportState::Disconnected.Encode(),
+				)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -160,7 +166,9 @@ impl IPCTransport {
 				Operation:Arc::new(Mutex::new(())),
 				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
 				SocketPath:None,
-				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
+				State:Arc::new(AtomicU8::new(
+					TransportState::Disconnected.Encode(),
+				)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -182,7 +190,9 @@ impl IPCTransport {
 				Operation:Arc::new(Mutex::new(())),
 				PipeName:None,
 				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
-				State:Arc::new(AtomicU8::new(TransportState::Disconnected.Encode())),
+				State:Arc::new(AtomicU8::new(
+					TransportState::Disconnected.Encode(),
+				)),
 				Statistics:Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
@@ -242,7 +252,11 @@ impl IPCTransport {
 	/// Writes one request frame and returns the payload of the correlated
 	/// reply frame.
 	#[cfg(any(unix, windows))]
-	async fn SendFrame(&self, Request:&[u8]) -> Result<Vec<u8>, IPCTransportError> {
+	async fn SendFrame(
+		&self,
+
+		Request:&[u8],
+	) -> Result<Vec<u8>, IPCTransportError> {
 		let CorrelationId = RequestCorrelationId(Request);
 
 		let Envelope = BuildEnvelope("request", Request, &CorrelationId)?;
@@ -294,7 +308,9 @@ impl IPCTransport {
 #[cfg(any(unix, windows))]
 fn BuildEnvelope(
 	MessageType:&str,
+
 	Payload:&[u8],
+
 	CorrelationId:&str,
 ) -> Result<Vec<u8>, IPCTransportError> {
 	let mut Message =
@@ -312,6 +328,7 @@ fn BuildEnvelope(
 #[cfg(any(unix, windows))]
 async fn WriteFrame(
 	Connection:&mut IPCConnection,
+
 	Payload:&[u8],
 ) -> Result<(), IPCTransportError> {
 	if Payload.len() > MaximumFrameBytes {
@@ -343,7 +360,10 @@ async fn WriteFrame(
 	})?;
 
 	Connection.flush().await.map_err(|Error| {
-		IPCTransportError::SendFailed(format!("failed to flush frame: {}", Error))
+		IPCTransportError::SendFailed(format!(
+			"failed to flush frame: {}",
+			Error
+		))
 	})?;
 
 	Ok(())
@@ -394,7 +414,9 @@ impl TransportStrategy for IPCTransport {
 		dev_log!("transport", "Connecting to IPC transport");
 
 		self.SetState(TransportState::Connecting);
+
 		self.Connected.store(false, Ordering::Relaxed);
+
 		*self.Connection.lock().await = None;
 
 		#[cfg(unix)]
@@ -437,6 +459,7 @@ impl TransportStrategy for IPCTransport {
 
 			*self.Connection.lock().await = Some(Stream);
 			self.Connected.store(true, Ordering::Relaxed);
+
 			self.SetState(TransportState::Connected);
 
 			dev_log!(
@@ -460,8 +483,8 @@ impl TransportStrategy for IPCTransport {
 				},
 			};
 
-			let Deadline =
-				std::time::Instant::now() + self.Configuration.ConnectionTimeout;
+			let Deadline = std::time::Instant::now()
+				+ self.Configuration.ConnectionTimeout;
 
 			loop {
 				match tokio::net::windows::named_pipe::ClientOptions::new()
@@ -470,6 +493,7 @@ impl TransportStrategy for IPCTransport {
 					Ok(Client) => {
 						*self.Connection.lock().await = Some(Client);
 						self.Connected.store(true, Ordering::Relaxed);
+
 						self.SetState(TransportState::Connected);
 
 						dev_log!(
@@ -491,7 +515,8 @@ impl TransportStrategy for IPCTransport {
 
 						if Retryable {
 							if std::time::Instant::now() < Deadline {
-								tokio::time::sleep(Duration::from_millis(50)).await;
+								tokio::time::sleep(Duration::from_millis(50))
+									.await;
 
 								continue;
 							}
@@ -503,10 +528,12 @@ impl TransportStrategy for IPCTransport {
 
 						self.SetState(TransportState::Error);
 
-						return Err(IPCTransportError::ConnectionFailed(format!(
-							"failed to open named pipe {}: {}",
-							PipeName, Error
-						)));
+						return Err(IPCTransportError::ConnectionFailed(
+							format!(
+								"failed to open named pipe {}: {}",
+								PipeName, Error
+							),
+						));
 					},
 				}
 			}
@@ -533,11 +560,16 @@ impl TransportStrategy for IPCTransport {
 
 			self.SetState(TransportState::SendPending);
 
-			dev_log!("transport", "Sending IPC request ({} bytes)", request.len());
+			dev_log!(
+				"transport",
+				"Sending IPC request ({} bytes)",
+				request.len()
+			);
 
 			match self.SendFrame(request).await {
 				Ok(Response) => {
-					let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
+					let LatencyMicroseconds =
+						Start.elapsed().as_micros() as u64;
 
 					let mut Stats = self.Statistics.write().await;
 
@@ -597,19 +629,20 @@ impl TransportStrategy for IPCTransport {
 
 			let CorrelationId = RequestCorrelationId(data);
 
-			let Envelope = match BuildEnvelope("notification", data, &CorrelationId) {
-				Ok(Envelope) => Envelope,
+			let Envelope =
+				match BuildEnvelope("notification", data, &CorrelationId) {
+					Ok(Envelope) => Envelope,
 
-				Err(Error) => {
-					self.MarkConnectionLost().await;
+					Err(Error) => {
+						self.MarkConnectionLost().await;
 
-					self.Statistics.write().await.RecordError();
+						self.Statistics.write().await.RecordError();
 
-					self.SetState(TransportState::Error);
+						self.SetState(TransportState::Error);
 
-					return Err(Error);
-				},
-			};
+						return Err(Error);
+					},
+				};
 
 			let Write = async {
 				let mut ConnectionGuard = self.Connection.lock().await;
@@ -625,7 +658,8 @@ impl TransportStrategy for IPCTransport {
 				.await
 			{
 				Ok(Ok(())) => {
-					let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
+					let LatencyMicroseconds =
+						Start.elapsed().as_micros() as u64;
 
 					self.Statistics
 						.write()
@@ -674,6 +708,7 @@ impl TransportStrategy for IPCTransport {
 
 		*self.Connection.lock().await = None;
 		self.Connected.store(false, Ordering::Relaxed);
+
 		self.SetState(TransportState::Closed);
 
 		dev_log!("transport", "IPC connection closed");
