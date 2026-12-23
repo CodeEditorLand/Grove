@@ -2056,12 +2056,16 @@ impl APIBridgeImpl {
 	) -> bool {
 		let mut Updated = false;
 
+		let mut update = Some(update);
+
 		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
 			if Key.as_str() == handle {
 				if let Ok(mut State) = Record.state.lock() {
-					update(&mut *State);
+					if let Some(Update) = update.take() {
+						Update(&mut *State);
 
-					Updated = true;
+						Updated = true;
+					}
 				}
 			}
 
