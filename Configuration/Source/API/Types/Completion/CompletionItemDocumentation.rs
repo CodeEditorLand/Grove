@@ -1,0 +1,27 @@
+//! # Types::Completion::CompletionItemDocumentation: completion item documentation
+//!
+//! ## Contract
+//!
+//! - `Enum`: untagged documentation value, either a markdown `String` or a
+//!   `Value` object.
+//! - `MUST` serialize and deserialize as an untagged union of string and value
+//!   object.
+//!
+//! ## Limits
+//!
+//! - Does not validate the markdown content or the value object's fields.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Completion::CompletionItemDocumentationValue::Struct as CompletionItemDocumentationValue;
+
+/// Completion item documentation
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Enum {
+	/// Markdown string
+	String(String),
+
+	/// Value object
+	Value(CompletionItemDocumentationValue),
+}
