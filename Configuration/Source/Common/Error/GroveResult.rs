@@ -1,0 +1,14 @@
+//! # Common::Error::GroveResult: Grove result alias
+//!
+//! ## Contract
+//!
+//! - `Type<<T>>`: alias for `Result<T, GroveError>`.
+//!
+//! ## Limits
+//!
+//! - Alias only; `GroveError::Enum` owns the error variants.
+
+use super::GroveError::Enum as GroveError;
+
+/// Grove result type alias
+pub type Type<T> = Result<T, GroveError>;
