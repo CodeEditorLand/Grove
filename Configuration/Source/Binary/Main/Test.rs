@@ -11,7 +11,7 @@
 //! - Covers only `CLIArgs::default`; parsing and other defaults are untested
 //!   here.
 
-use crate::Binary::Main::CLIArgs::CLIArgs;
+use crate::Binary::Main::CLIArgs::Struct as CLIArgs;
 
 /// Asserts the default `CLIArgs` values.
 #[test]
