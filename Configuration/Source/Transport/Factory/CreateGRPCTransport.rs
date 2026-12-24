@@ -1,0 +1,38 @@
+//! # Transport::Factory::CreateGRPCTransport: build a gRPC transport
+//!
+//! ## Contract
+//!
+//! - `Fn(Address: &str) -> Result<Strategy::Transport>`: builds a gRPC
+//!   transport for `Address`.
+//! - Refuses a gRPC construction the child constructor rejects (mechanism:
+//!   `Result`).
+//!
+//! ## Limits
+//!
+//! - Without the `grpc` feature the call returns an error.
+
+use anyhow::Result;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+/// Creates a gRPC transport connecting to the given address.
+///
+/// # Errors
+///
+/// Propagates any error from `GRPCTransport::Struct::New`; that constructor
+/// currently never fails.
+pub fn Fn(Address:&str) -> Result<Transport> {
+	#[cfg(feature = "grpc")]
+	{
+		use crate::Transport::Channel::GRPCTransport;
+
+		return Ok(Transport::gRPC(GRPCTransport::Struct::New(Address)?));
+	}
+
+	#[cfg(not(feature = "grpc"))]
+	{
+		let _ = Address;
+
+		Err(anyhow::anyhow!("gRPC feature disabled"))
+	}
+}
