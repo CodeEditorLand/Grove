@@ -1,0 +1,35 @@
+//! # WASM::Engine::ModuleLoader::Support::GenerateModuleID: Build a module id from the module name, or from a UUID when the name is
+//!
+//! ## Contract
+//!
+//! - Build a module id from the module name, or from a UUID when the name is.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{Instance, Linker, Module, Store};
+
+use crate::{
+	WASM::{
+		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+	},
+	dev_log,
+
+/// Build a module id from the module name, or from a UUID when the name is
+/// absent.
+pub(in crate::WASM::Engine::ModuleLoader) fn Fn(name:&Option<String>) -> String {
+	match name {
+		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
+
+		None => format!("module-{}", uuid::Uuid::new_v4()),
+	}
+}
