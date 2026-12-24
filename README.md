@@ -183,11 +183,11 @@ runtime: an extension can only touch what you explicitly grant.
 
 | Principle                 | Description                                                                                                                             | Key Components                                                                                                                                          |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Security First**        | Isolate extensions in `WASMtime` with configurable memory and execution limits; unsafe code is denied at the crate level.               | `WASM::Runtime`, `WASM::MemoryManager`, `WASM::HostBridge`, `WASM::FunctionExport`                                                                      |
-| **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::GRPCTransport`, `Transport::IPCTransport`, `Transport::WASMTransport`, `Transport::MistTransport` |
-| **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between `Cocoon` 🦋 and `Grove` 🌳.                            | `API::VSCode`, `API::Types`, `Host::APIBridge`, `Host::Activation`                                                                                      |
+| **Security First**        | Isolate extensions in `WASMtime` with configurable memory and execution limits; unsafe code is denied at the crate level.               | `WASM::Engine::Runtime`, `WASM::Engine::MemoryManager`, `WASM::Bridge::HostBridge`, `WASM::Bridge::FunctionExport`                                       |
+| **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::Channel::GRPCTransport`, `Transport::Channel::IPCTransport`, `Transport::Channel::WASMTransport`, `Transport::Channel::MistTransport` |
+| **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between `Cocoon` 🦋 and `Grove` 🌳.                            | `API::VSCode`, `API::Types`, `Host::Runtime::APIBridge`, `Host::Runtime::Activation`                                                                     |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer and protocol handling; each module compiles and tests independently.   | `Host::*`, `WASM::*`, `Transport::*`, `Protocol::*`, `API::*`                                                                                           |
-| **Feature-Gated Edges**   | `gRPC`, `WASM` and `Mist` are Cargo features so a standalone or minimal build does not pull unused runtimes.                            | `Cargo.toml`, `Transport::MistTransport`, `WASM::*`, `DevLog`                                                                                           |
+| **Feature-Gated Edges**   | `gRPC`, `WASM` and `Mist` are Cargo features so a standalone or minimal build does not pull unused runtimes.                            | `Cargo.toml`, `Transport::Channel::MistTransport`, `WASM::*`, `DevLog`                                                                                  |
 
 ---
 
@@ -531,7 +531,7 @@ Every verb also accepts `--Verbose` (`-v`, repeatable) and
 ```rust
 use std::path::PathBuf;
 
-use Grove::Host::ExtensionHost::ExtensionHostImpl;
+use Grove::Host::Extension::ExtensionHost::ExtensionHostImpl;
 use Grove::Transport::Strategy::Transport;
 
 #[tokio::main]
@@ -570,9 +570,9 @@ Grove enforces security at multiple layers:
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Crate level**    | `#![deny(unsafe_code)]`, `#![warn(missing_docs)]` and `#![warn(clippy::all)]` - no unsafe code permitted                              |
 | **Runtime**        | `WASMtime` capability-based isolation - each extension runs in an independent sandbox                                                 |
-| **Memory**         | Configurable per-extension memory limits via `WASM::MemoryManager` (default 512 MB)                                                   |
+| **Memory**         | Configurable per-extension memory limits via `WASM::Engine::MemoryManager` (default 512 MB)                                           |
 | **Resources**      | `enable_fuel_metering` (default true) plus the epoch ticker enforcing `max_execution_time_ms` (default 30 s)                          |
-| **Host functions** | Explicit registration through `WASM::FunctionExport::HostFunctionRegistry` and typed `HostBridge` signatures                          |
+| **Host functions** | Explicit registration through `WASM::Bridge::FunctionExport::HostFunctionRegistry` and typed `HostBridge` signatures                   |
 | **Protocol auth**  | `MistTransport` reads `MountainWebSocketSecret` for shared-secret WebSocket auth; `ProtocolConfig` supports TLS and compression flags |
 | **Type safety**    | Full `Rust` type system across the host-WASM boundary                                                                                 |
 
