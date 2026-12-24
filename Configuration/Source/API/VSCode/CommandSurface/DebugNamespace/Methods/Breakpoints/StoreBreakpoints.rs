@@ -1,0 +1,40 @@
+//! # VSCode::CommandSurface::DebugNamespace::Methods::Breakpoints::StoreBreakpoints: Insert or replace breakpoints in the local registry
+//!
+//! ## Contract
+//!
+//! - Insert or replace breakpoints in the local registry.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::CommandSurface::DebugNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+
+impl Struct {
+	/// Insert or replace breakpoints in the local registry.
+	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn StoreBreakpoints(&self, Breakpoints:&[serde_json::Value]) {
+		let Ok(mut Local) = self.breakpoints.write() else {
+			return;
+		};
+
+		for Breakpoint in Breakpoints {
+			let Key = Self::Breakpoint_Key(Breakpoint);
+
+			if let Some(Existing) = Local
+				.iter_mut()
+				.find(|Existing| Self::Breakpoint_Key(*Existing) == Key)
+			{
+				*Existing = Breakpoint.clone();
+			} else {
+				Local.push(Breakpoint.clone());
+			}
+		}
+	}
+}
