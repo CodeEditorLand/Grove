@@ -1,0 +1,109 @@
+//! # Transport::Channel::IPCTransport::Methods::Framing::SendFrame: Writes one request frame and returns the payload of the correlated
+//!
+//! ## Contract
+//!
+//! - Writes one request frame and returns the payload of the correlated.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Transport::Channel::IPCTransport::Struct;
+
+use crate::Transport::Channel::IPCTransport::Contract::{
+	IPCConnection::Type as IPCConnection,
+	IPCTransportError::Enum as IPCTransportError,
+};
+
+use crate::Transport::Channel::IPCTransport::Methods::Framing::{
+	BuildEnvelope::Fn as BuildEnvelope,
+	ReadFrame::Fn as ReadFrame,
+	WriteFrame::Fn as WriteFrame,
+};
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, AtomicU8, Ordering},
+	},
+	time::Duration,
+};
+
+use async_trait::async_trait;
+use bytes::Bytes;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	sync::{Mutex, RwLock},
+};
+
+use crate::{
+	Transport::{
+		Strategy::{
+			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			TransportMessage::Struct as TransportMessage,
+			TransportState::Enum as TransportState,
+			TransportStats::Struct as TransportStats,
+			TransportStrategy::Trait as TransportStrategy,
+			TransportType::Enum as TransportType,
+		},
+		TransportConfig::Struct as TransportConfig,
+	},
+	dev_log,
+};
+
+impl Struct {
+	/// Writes one request frame and returns the payload of the correlated
+	/// reply frame.
+	#[cfg(any(unix, windows))]
+	pub(in crate::Transport::Channel::IPCTransport) async fn SendFrame(
+		&self,
+
+		Request:&[u8],
+	) -> Result<Vec<u8>, IPCTransportError> {
+		let CorrelationId = RequestCorrelationId(Request);
+
+		let Envelope = BuildEnvelope("request", Request, &CorrelationId)?;
+
+		let Exchange = async {
+			let mut ConnectionGuard = self.Connection.lock().await;
+
+			let Connection = ConnectionGuard
+				.as_mut()
+				.ok_or(IPCTransportError::NotConnected)?;
+
+			WriteFrame(Connection, &Envelope).await?;
+
+			let Body = ReadFrame(Connection).await?;
+
+			Ok::<Vec<u8>, IPCTransportError>(Body)
+		};
+
+		let Body = match tokio::time::timeout(
+			self.Configuration.RequestTimeout,
+			Exchange,
+		)
+		.await
+		{
+			Ok(Result) => Result?,
+
+			Err(_) => return Err(IPCTransportError::Timeout),
+		};
+
+		let Response = TransportMessage::FromBytes(&Body).map_err(|Error| {
+			IPCTransportError::ReceiveFailed(format!(
+				"invalid IPC response envelope: {}",
+				Error
+			))
+		})?;
+
+		if Response.message_id != CorrelationId {
+			return Err(IPCTransportError::ReceiveFailed(format!(
+				"correlation id mismatch: expected {}, received {}",
+				CorrelationId, Response.message_id
+			)));
+		}
+
+		Ok(Response.payload.to_vec())
+	}
+}
