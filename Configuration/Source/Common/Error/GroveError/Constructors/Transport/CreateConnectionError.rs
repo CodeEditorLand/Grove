@@ -1,0 +1,22 @@
+//! # Common::Error::GroveError::Constructors::Transport::CreateConnectionError: transport error constructor
+//!
+//! ## Contract
+//!
+//! - Enum::CreateConnectionError builds the corresponding Enum variant.
+//!
+//! ## Limits
+//!
+//! - Leaves optional fields unset; callers own recovery.
+
+use crate::Common::Error::GroveError::Enum;
+
+impl Enum {
+	/// Create connection error
+	pub fn CreateConnectionError(
+		endpoint:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::ConnectionError { endpoint:endpoint.into(), reason:reason.into() }
+	}
+}
