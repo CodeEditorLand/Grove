@@ -1,0 +1,19 @@
+//! # WASM::Bridge::HostBridge::Contract::Callback::AsyncHostFunctionCallback: async callback type
+//!
+//! ## Contract
+//!
+//! - `Type`: `fn(Vec<Bytes>) -> Box<dyn Future<Output = Result<Bytes>> + Send + Unpin>`.
+//!
+//! ## Limits
+//!
+//! - Function pointer only; no captured state.
+
+use anyhow::Result;
+use bytes::Bytes;
+
+/// Async host function callback type
+pub type Type = fn(
+	Vec<Bytes>,
+) -> Box<
+	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,
+>;
