@@ -1,0 +1,32 @@
+//! # WASM::Bridge::HostBridge::Contract::Function: host function definition
+//!
+//! ## Contract
+//!
+//! - `Struct`: name, signature, optional sync callback and optional async
+//!   callback.
+//!
+//! ## Limits
+//!
+//! - At most one of the callbacks is set by the bridge's registration methods.
+
+use super::Callback::{
+	AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
+	HostFunctionCallback::Type as HostFunctionCallback,
+};
+use super::Signature::FunctionSignature::Struct as FunctionSignature;
+
+/// Host function definition
+#[derive(Debug)]
+pub struct Struct {
+	/// Function name
+	pub name:String,
+
+	/// Function signature
+	pub signature:FunctionSignature,
+
+	/// Synchronous callback - not serializable (skip serde derive)
+	pub callback:Option<HostFunctionCallback>,
+
+	/// Async callback - not serializable (skip serde derive)
+	pub async_callback:Option<AsyncHostFunctionCallback>,
+}
