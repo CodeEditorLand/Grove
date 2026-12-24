@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Carries no behaviour; `CLI::Run::Fn` passes the values to `InitLogging`,
+//! - Carries no behaviour; `CLI::Run::Fn::Fn` passes the values to `InitLogging`,
 //!   which applies `Verbose` as the log level filter and `LogFormat` as plain
 //!   or JSON output.
 //!
