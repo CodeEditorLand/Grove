@@ -1,0 +1,18 @@
+//! # Common::Traits::Operation::Serializable::Blanket: blanket serialization impl
+//!
+//! ## Contract
+//!
+//! - Implements `Serializable::Trait` for every `Serialize + Deserialize`
+//!   type.
+//!
+//! ## Limits
+//!
+//! - Blanket impl only; no behaviour of its own.
+
+use serde::{Deserialize, Serialize};
+
+use super::Trait;
+
+/// Blanket implementation of `Serializable` for all `Serialize + Deserialize`
+/// types.
+impl<T> Trait for T where T: Serialize + for<'de> Deserialize<'de> {}
