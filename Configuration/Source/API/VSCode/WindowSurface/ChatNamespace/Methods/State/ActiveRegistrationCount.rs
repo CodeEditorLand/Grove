@@ -1,0 +1,23 @@
+//! # API::VSCode::WindowSurface::ChatNamespace::Methods::State::ActiveRegistrationCount: Returns the number of active chat-participant registrations
+//!
+//! ## Contract
+//!
+//! - Returns the number of active chat-participant registrations.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::WindowSurface::ChatNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+
+impl Struct {
+	/// Returns the number of active chat-participant registrations.
+	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
+}
