@@ -13,6 +13,8 @@
 
 use std::path::PathBuf;
 
+use serde::{Deserialize, Serialize};
+
 pub mod Default;
 
 /// Module loading options

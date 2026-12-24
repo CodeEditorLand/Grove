@@ -35,5 +35,3 @@ pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
 	/// Call statistics
 	pub(in crate::WASM::Bridge::FunctionExport) stats:FunctionStats,
 }
-
-/// Function statistics

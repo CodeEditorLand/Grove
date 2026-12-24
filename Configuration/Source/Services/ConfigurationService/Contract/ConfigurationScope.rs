@@ -20,5 +20,3 @@ pub enum Enum {
 	/// Extension-specific configuration
 	Extension,
 }
-
-/// Configuration value

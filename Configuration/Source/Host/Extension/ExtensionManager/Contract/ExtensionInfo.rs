@@ -66,5 +66,3 @@ pub struct Struct {
 	/// Activation timestamp
 	pub activated_at:Option<u64>,
 }
-
-/// Extension type

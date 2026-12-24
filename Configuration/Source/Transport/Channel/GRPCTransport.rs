@@ -87,15 +87,12 @@ use crate::{
 			},
 			TransportState::Enum as TransportState,
 			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
 			TransportType::Enum as TransportType,
 		},
 		TransportConfig::Struct as TransportConfig,
 	},
 	dev_log,
 };
-
-use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod Generated;

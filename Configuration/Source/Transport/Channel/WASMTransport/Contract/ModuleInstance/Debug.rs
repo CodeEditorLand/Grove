@@ -15,5 +15,3 @@ impl std::fmt::Debug for Struct {
 		f.debug_struct("ModuleInstance").finish_non_exhaustive()
 	}
 }
-
-/// WASM transport for direct module communication

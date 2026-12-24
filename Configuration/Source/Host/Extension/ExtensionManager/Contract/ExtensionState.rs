@@ -26,5 +26,3 @@ pub enum Enum {
 	/// Extension encountered an error
 	Error,
 }
-
-/// Extension statistics

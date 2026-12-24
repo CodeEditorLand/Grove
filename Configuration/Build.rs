@@ -52,8 +52,10 @@ use Compositional::Build::Build::Struct as Build;
 #[path = "Source/Template.rs"]
 mod Template;
 
+#[path = "Build/CompileProtos.rs"]
 mod CompileProtos;
 
+#[path = "Build/ConfigureWASMBuild.rs"]
 mod ConfigureWASMBuild;
 
 fn main() -> anyhow::Result<()> {

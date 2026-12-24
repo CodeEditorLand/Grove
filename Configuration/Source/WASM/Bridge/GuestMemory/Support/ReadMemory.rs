@@ -16,7 +16,7 @@ use wasmtime::{AsContext, Memory};
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
 
 /// Read `len` bytes from `memory` at guest offset `ptr`.
-fn Fn<T:'static>(
+pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&impl AsContext<Data = T>,
 
 	memory:&Memory,

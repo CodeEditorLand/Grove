@@ -17,7 +17,7 @@ use wasmtime::{AsContextMut, Func, Val};
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
 
 /// Call a guest allocator with `size` and return its non-negative pointer.
-fn Fn<T:'static>(
+pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
 
 	allocator:&Func,

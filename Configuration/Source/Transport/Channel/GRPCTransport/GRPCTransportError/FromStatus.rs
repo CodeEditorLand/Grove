@@ -10,7 +10,7 @@
 
 use super::Enum as GRPCTransportError;
 
-impl From<tonic::Status> for Enum {
+impl From<tonic::Status> for GRPCTransportError {
 	fn from(Status:tonic::Status) -> Self {
 		GRPCTransportError::Error(Status.to_string())
 	}

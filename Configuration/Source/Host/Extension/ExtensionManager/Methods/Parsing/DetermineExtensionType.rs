@@ -30,7 +30,7 @@ use crate::{
 
 impl Struct {
 	/// Determine extension type
-	fn DetermineExtensionType(
+	pub(in crate::Host::Extension::ExtensionManager) fn DetermineExtensionType(
 		&self,
 
 		path:&Path,

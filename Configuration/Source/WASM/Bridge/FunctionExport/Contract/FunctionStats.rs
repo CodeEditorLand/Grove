@@ -24,5 +24,3 @@ pub struct Struct {
 	/// Number of errors
 	pub error_count:u64,
 }
-
-/// Export configuration for WASM functions

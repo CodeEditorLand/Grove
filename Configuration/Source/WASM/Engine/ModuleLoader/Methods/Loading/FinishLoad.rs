@@ -17,6 +17,7 @@ use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Str
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
 use crate::WASM::Engine::ModuleLoader::Support::GenerateModuleID::Fn as GenerateModuleID;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -32,6 +33,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Extract the metadata for a compiled module and record it as loaded

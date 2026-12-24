@@ -31,7 +31,6 @@ use crate::{
 			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
 			LanguageSurface::CompletionItemProvider::{
 				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
 			},
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},

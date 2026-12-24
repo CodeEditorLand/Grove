@@ -67,6 +67,20 @@ use crate::Transport::Channel::WASMTransport::Contract::{
 	WASMModuleInfo::Struct as WASMModuleInfo,
 };
 
+use crate::{
+	Transport::{
+		Strategy::TransportStats::Struct as TransportStats,
+		TransportConfig::Struct as TransportConfig,
+	},
+	WASM::{
+		Bridge::HostBridge::Struct as HostBridgeImpl,
+		Engine::{
+			MemoryManager::Struct as MemoryManagerImpl,
+			Runtime::Struct as WASMRuntime,
+		},
+	},
+};
+
 pub mod Contract;
 
 pub mod Methods;
@@ -110,5 +124,3 @@ pub struct Struct {
 	/// Transport statistics
 	pub(in crate::Transport::Channel::WASMTransport) stats:Arc<RwLock<TransportStats>>,
 }
-
-/// Information about a loaded WASM module

@@ -25,5 +25,3 @@ pub enum Enum {
 	/// Unknown type
 	Unknown,
 }
-
-/// Extension state

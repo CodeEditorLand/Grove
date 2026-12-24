@@ -8,6 +8,7 @@
 //!
 //! - See the item contract below for details.
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -23,6 +24,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 /// Build a unique instance id from a UUID.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn() -> String {

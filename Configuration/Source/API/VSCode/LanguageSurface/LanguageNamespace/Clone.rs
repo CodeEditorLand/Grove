@@ -8,6 +8,8 @@
 //!
 //! - See the item contract below for details.
 
+use std::sync::Arc;
+
 use super::Struct;
 
 impl Clone for Struct {

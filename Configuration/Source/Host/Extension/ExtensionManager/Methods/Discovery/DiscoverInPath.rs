@@ -28,7 +28,7 @@ use crate::{
 
 impl Struct {
 	/// Discover extensions in a specific path
-	async fn DiscoverInPath(&self, path:&str) -> Result<Vec<PathBuf>> {
+	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(&self, path:&str) -> Result<Vec<PathBuf>> {
 		let path = PathBuf::from(shellexpand::tilde(path).as_ref());
 
 		if !path.exists() {

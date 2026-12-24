@@ -16,7 +16,7 @@ use wasmtime::{AsContextMut, Memory};
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
 
 /// Write `bytes` into `memory` at guest offset `ptr`.
-fn Fn<T:'static>(
+pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
 
 	memory:&Memory,

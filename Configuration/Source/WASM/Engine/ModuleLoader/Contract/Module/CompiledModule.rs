@@ -11,6 +11,7 @@
 use crate::WASM::Engine::ModuleLoader::Contract::Module::WASMModule::Struct as WASMModule;
 use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -26,6 +27,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 /// A compiled module together with the metadata describing it
 ///

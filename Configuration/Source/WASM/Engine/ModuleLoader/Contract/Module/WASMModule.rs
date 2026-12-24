@@ -11,6 +11,7 @@
 use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
 use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -26,6 +27,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]

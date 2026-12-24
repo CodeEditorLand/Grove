@@ -17,6 +17,7 @@ use crate::WASM::Engine::ModuleLoader::Support::CompileBytesWithOptions::Fn as C
 use crate::WASM::Engine::ModuleLoader::Support::OptionsKey::Fn as OptionsKey;
 use crate::WASM::Engine::ModuleLoader::Support::ComputeHashValue::Fn as ComputeHashValue;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -32,6 +33,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Shared load path for memory and file loads with explicit options.

@@ -11,6 +11,7 @@
 use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -26,6 +27,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 /// Name, exports and imports extracted from a compiled module.
 pub(in crate::WASM::Engine::ModuleLoader) struct Struct {

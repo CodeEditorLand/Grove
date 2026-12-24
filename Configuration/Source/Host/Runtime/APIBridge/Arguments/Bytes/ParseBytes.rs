@@ -79,11 +79,11 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(Value:&serde_json::Value, Method:&
 					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
 				)
 			} else if let Some(Inner) = Object.get("bytes") {
-				ParseBytes(Inner, Method)
+				Fn(Inner, Method)
 			} else if let Some(Inner) = Object.get("buffer") {
-				ParseBytes(Inner, Method)
+				Fn(Inner, Method)
 			} else if let Some(Inner) = Object.get("content") {
-				ParseBytes(Inner, Method)
+				Fn(Inner, Method)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
 			{

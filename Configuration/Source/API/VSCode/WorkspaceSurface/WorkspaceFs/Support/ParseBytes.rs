@@ -54,9 +54,9 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) fn Fn(
 					.decode(Text)
 					.map_err(|e| format!("{}: invalid base64: {}", method, e))
 			} else if let Some(Inner) = Object.get("buffer") {
-				ParseBytes(Inner, method)
+				Fn(Inner, method)
 			} else if let Some(Inner) = Object.get("bytes") {
-				ParseBytes(Inner, method)
+				Fn(Inner, method)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
 			{

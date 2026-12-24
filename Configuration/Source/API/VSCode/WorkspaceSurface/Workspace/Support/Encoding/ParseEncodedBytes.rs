@@ -50,13 +50,13 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(Value:&serde_json:
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).ok()
 			} else if let Some(Inner) = Object.get("bytes") {
-				ParseEncodedBytes(Inner)
+				Fn(Inner)
 			} else if let Some(Inner) = Object.get("buffer") {
-				ParseEncodedBytes(Inner)
+				Fn(Inner)
 			} else if let Some(serde_json::Value::Array(Items)) =
 				Object.get("content")
 			{
-				ParseEncodedBytes(&serde_json::Value::Array(Items.clone()))
+				Fn(&serde_json::Value::Array(Items.clone()))
 			} else {
 				None
 			}

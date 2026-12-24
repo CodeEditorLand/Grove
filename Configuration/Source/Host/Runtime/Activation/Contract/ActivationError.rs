@@ -19,9 +19,6 @@
 //! - A trap stored behind `anyhow::Context` is classified as `Other`; the chain
 //!   is not walked.
 
-#[cfg(feature = "wasm")]
-use wasmtime::Trap;
-
 pub mod Display;
 
 pub mod Error;
@@ -39,12 +36,12 @@ pub mod Trap;
 pub enum Enum {
 	/// The guest trapped while its `activate` export was running
 	#[cfg(feature = "wasm")]
-	Trap(Trap),
+	Trap(wasmtime::Trap),
 
 	/// The guest trapped while it was being instantiated, before `activate`
 	/// was entered
 	#[cfg(feature = "wasm")]
-	InstantiationTrap(Trap),
+	InstantiationTrap(wasmtime::Trap),
 
 	/// The `activate` export could not be fetched or called: it is missing, or
 	/// its signature cannot be called as `fn()`

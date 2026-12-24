@@ -10,6 +10,7 @@
 //! - Every delegated call returns `anyhow::Result` (mechanism: `Try_Anyhow`).
 
 use crate::Transport::Strategy::Transport::Enum;
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
 
 use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
 #[cfg(feature = "grpc")]

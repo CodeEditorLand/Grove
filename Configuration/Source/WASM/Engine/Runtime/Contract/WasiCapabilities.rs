@@ -44,6 +44,3 @@ pub struct Struct {
 	/// Allow WASI sockets (TCP, UDP and IP name lookup).
 	pub allow_network:bool,
 }
-
-/// Configuration for the WASM runtime
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

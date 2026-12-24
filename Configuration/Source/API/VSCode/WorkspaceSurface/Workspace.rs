@@ -94,8 +94,6 @@ use crate::API::VSCode::{
 	},
 };
 
-use crate::API::VSCode::WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder;
-
 pub mod Methods;
 
 pub mod Support;
@@ -112,7 +110,7 @@ pub struct Struct {
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) transport:Option<Arc<Transport>>,
 
 	/// Cached workspace folders for the synchronous accessor.
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) folders:Arc<RwLock<Vec<WorkspaceFolder>>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) folders:Arc<RwLock<Vec<WorkspaceFolder::Struct>>>,
 
 	/// Active workspace-level registrations (providers and event listeners).
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) store:Arc<ProviderStore>,

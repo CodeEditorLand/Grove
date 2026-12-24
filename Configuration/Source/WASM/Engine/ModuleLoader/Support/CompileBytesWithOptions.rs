@@ -10,6 +10,7 @@
 
 use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -25,6 +26,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 /// Validate and compile WASM bytes with explicit load options.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn(

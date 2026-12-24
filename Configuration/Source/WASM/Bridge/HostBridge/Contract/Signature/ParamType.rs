@@ -8,6 +8,10 @@
 //!
 //! - A `Ptr` immediately followed by `Length` forms one UTF-8 string argument.
 
+/// Parameter types for WASM functions
+#[derive(
+	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
+)]
 pub enum Enum {
 	/// 32-bit signed integer parameter
 	I32,

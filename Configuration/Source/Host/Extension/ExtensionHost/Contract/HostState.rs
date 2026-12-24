@@ -29,5 +29,3 @@ pub enum Enum {
 	/// Host has been terminated
 	Terminated,
 }
-
-/// Host statistics

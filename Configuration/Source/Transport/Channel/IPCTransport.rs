@@ -72,6 +72,11 @@ use crate::Transport::Channel::IPCTransport::Contract::{
 	IPCTransportError::Enum as IPCTransportError,
 };
 
+use crate::Transport::{
+	Strategy::TransportStats::Struct as TransportStats,
+	TransportConfig::Struct as TransportConfig,
+};
+
 pub mod Contract;
 
 pub mod Debug;

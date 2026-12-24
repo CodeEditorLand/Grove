@@ -13,7 +13,7 @@ use super::Enum;
 
 impl Enum {
 	/// Returns `true` when the error means the channel can no longer be used.
-	fn IsConnectionLost(&self) -> bool {
+	pub(in crate::Transport::Channel::GRPCTransport) fn IsConnectionLost(&self) -> bool {
 		matches!(self, Self::NotConnected | Self::ConnectionFailed(_))
 	}
 }

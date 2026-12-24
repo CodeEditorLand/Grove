@@ -155,5 +155,3 @@ pub struct Struct {
 	/// Host state
 	pub(in crate::Host::Extension::ExtensionHost) state:Arc<RwLock<HostState>>,
 }
-
-/// Host state

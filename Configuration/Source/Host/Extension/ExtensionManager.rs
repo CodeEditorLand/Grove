@@ -84,5 +84,3 @@ pub struct Struct {
 	/// Extension statistics
 	pub(in crate::Host::Extension::ExtensionManager) stats:Arc<RwLock<ExtensionStats>>,
 }
-
-/// Extension information

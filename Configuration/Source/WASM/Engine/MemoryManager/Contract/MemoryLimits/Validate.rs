@@ -10,6 +10,8 @@
 
 use super::Struct;
 
+use anyhow::Result;
+
 impl Struct {
 	/// Reject a limit set that cannot be honoured as configured.
 	///
@@ -32,9 +34,4 @@ impl Struct {
 
 		Ok(())
 	}
-
-	/// Validate memory request
-	///
-	/// # Errors
-	///
 }

@@ -25,9 +25,3 @@ pub struct Struct {
 	/// Whether the guest may write under the preopened directory.
 	pub read_write:bool,
 }
-
-/// WASI preview1 capability grants for one runtime.
-///
-/// Every field is denied or empty by default: a guest gets no directories, no
-/// environment, no arguments, no inherited stdio and no network unless the
-/// host grants it here.

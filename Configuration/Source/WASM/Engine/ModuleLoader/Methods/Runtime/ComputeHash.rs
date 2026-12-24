@@ -12,6 +12,7 @@ use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Support::ComputeHashValue::Fn as ComputeHashValue;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -27,6 +28,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Compute a hash of the WASM bytes for caching

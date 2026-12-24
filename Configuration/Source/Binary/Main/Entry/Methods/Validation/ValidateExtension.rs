@@ -79,6 +79,4 @@ impl Struct {
 
 		Ok(ValidationResult { errors, is_valid })
 	}
-
-	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
 }

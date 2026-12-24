@@ -87,8 +87,4 @@ impl Struct {
 
 		Ok(Out)
 	}
-
-	/// Create transport based on arguments
-	///
-	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
 }

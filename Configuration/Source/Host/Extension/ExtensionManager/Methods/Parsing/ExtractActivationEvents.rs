@@ -28,7 +28,7 @@ use crate::{
 
 impl Struct {
 	/// Extract activation events from manifest
-	fn ExtractActivationEvents(
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractActivationEvents(
 		&self,
 
 		manifest:&serde_json::Value,

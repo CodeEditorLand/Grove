@@ -15,6 +15,7 @@ use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportKind::Enum a
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::ModuleInfo::Struct as ModuleInfo;
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -30,6 +31,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Extract module information from a compiled module

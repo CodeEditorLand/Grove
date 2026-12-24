@@ -34,6 +34,3 @@ pub struct Struct {
 	/// reach it.
 	pub wasi:WasiP1Ctx,
 }
-
-/// WASM Runtime - manages WASMtime engine and stores
-#[derive(Clone)]

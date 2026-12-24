@@ -28,7 +28,7 @@ use crate::{
 
 impl Struct {
 	/// Extract extension ID from manifest
-	fn ExtractExtensionID(
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractExtensionID(
 		&self,
 
 		manifest:&serde_json::Value,

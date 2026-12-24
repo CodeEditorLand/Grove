@@ -62,8 +62,6 @@ use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::FileStat::Struct as FileStat;
-
 pub mod Default;
 
 pub mod FileStat;

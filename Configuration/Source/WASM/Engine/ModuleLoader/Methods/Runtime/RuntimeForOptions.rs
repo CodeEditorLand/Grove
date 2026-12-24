@@ -14,6 +14,7 @@ use crate::WASM::Engine::ModuleLoader::Contract::Options::MaxOptionRuntimes::Con
 use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
 use crate::WASM::Engine::ModuleLoader::Support::OptionsKey::Fn as OptionsKey;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -29,6 +30,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Select or build the runtime whose engine matches `options`.

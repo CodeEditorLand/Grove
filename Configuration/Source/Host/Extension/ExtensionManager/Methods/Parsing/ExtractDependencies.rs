@@ -28,7 +28,7 @@ use crate::{
 
 impl Struct {
 	/// Extract dependencies from manifest
-	fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
 		G!(manifest
 			|> Key("extensionDependencies")
 			|> Listed

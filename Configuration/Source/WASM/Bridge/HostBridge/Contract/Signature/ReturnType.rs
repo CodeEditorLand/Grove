@@ -11,6 +11,10 @@
 //!
 //! - No structured return values.
 
+/// Return types for WASM functions
+#[derive(
+	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
+)]
 pub enum Enum {
 	/// 32-bit signed integer return type
 	I32,

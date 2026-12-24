@@ -28,7 +28,7 @@ use crate::{
 
 impl Struct {
 	/// Extract capabilities from manifest
-	fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
 		G!(manifest
 			|> Key("capabilities")
 			|> Objected

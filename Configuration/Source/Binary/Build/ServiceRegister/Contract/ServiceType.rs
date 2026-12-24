@@ -26,5 +26,3 @@ pub enum Enum {
 	/// Custom service
 	Custom = 99,
 }
-
-/// Service registration result

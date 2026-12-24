@@ -35,5 +35,3 @@ pub struct Struct {
 	/// Whether this memory is shared
 	pub is_shared:bool,
 }
-
-/// Memory statistics

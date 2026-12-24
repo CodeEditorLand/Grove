@@ -10,6 +10,8 @@
 
 use super::Struct;
 
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
+
 impl std::fmt::Debug for Struct {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter

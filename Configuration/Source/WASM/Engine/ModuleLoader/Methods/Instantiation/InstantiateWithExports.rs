@@ -14,6 +14,7 @@ use crate::WASM::Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct 
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
 use crate::WASM::Engine::ModuleLoader::Support::GenerateInstanceID::Fn as GenerateInstanceID;
 
+use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 };
@@ -29,6 +30,7 @@ use crate::{
 		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
 	},
 	dev_log,
+};
 
 impl Struct {
 	/// Instantiate a module after exporting `exports` onto a runtime linker.

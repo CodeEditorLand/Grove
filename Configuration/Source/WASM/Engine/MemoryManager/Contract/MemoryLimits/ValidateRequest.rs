@@ -10,6 +10,8 @@
 
 use super::Struct;
 
+use anyhow::Result;
+
 impl Struct {
 	/// Validate memory request
 	///

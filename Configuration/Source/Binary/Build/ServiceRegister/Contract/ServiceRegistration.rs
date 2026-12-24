@@ -34,5 +34,3 @@ pub struct Struct {
 	/// Metadata
 	pub metadata:serde_json::Value,
 }
-
-/// Service type

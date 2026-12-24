@@ -102,6 +102,11 @@ use crate::WASM::Engine::Runtime::Contract::{
 	WASMConfig::Struct as WASMConfig,
 };
 
+use crate::WASM::Engine::MemoryManager::{
+	Contract::MemoryLimits::Struct as MemoryLimits,
+	Struct as MemoryManagerImpl,
+};
+
 pub mod Contract;
 
 pub mod Debug;

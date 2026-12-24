@@ -42,6 +42,4 @@ impl Struct {
 
 		Ok(())
 	}
-
-	/// Update service information: connect, send `grove:updateService` with the
 }
