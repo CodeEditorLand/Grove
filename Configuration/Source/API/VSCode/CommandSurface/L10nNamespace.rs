@@ -1,0 +1,35 @@
+//! # API::VSCode::CommandSurface::L10nNamespace: the L10nNamespace API surface
+//!
+//! ## Contract
+//!
+//! - `Struct`: the namespace state; each method has its own leaf under
+//!   `Methods`.
+//! - `Methods`: the namespace methods grouped by category.
+//! - `Clone`/`Debug`/`Default`: the trait impls when present.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; each category owns its items'
+//!   contracts.
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+pub mod Default;
+
+pub mod Methods;
+
+
+#[cfg(test)]
+mod Test;
+
+/// Localization namespace - the `vscode.l10n` surface.
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// Optional transport to Mountain for forwarding requests.
+	transport:Option<Arc<Transport>>,
+
+	/// Cached localization bundle loaded from the environment.
+	bundle:Arc<RwLock<Option<serde_json::Value>>>,
+}
