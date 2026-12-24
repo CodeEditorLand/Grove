@@ -20,8 +20,8 @@ mod Test {
 	#[test]
 	fn test_module_exists() {
 		// Test that module can be imported
-		let _ = RuntimeBuild::RuntimeBuild;
+		let _ = RuntimeBuild::Struct;
 
-		let _ = ServiceRegister::ServiceRegister;
+		let _ = ServiceRegister::Struct;
 	}
 }
