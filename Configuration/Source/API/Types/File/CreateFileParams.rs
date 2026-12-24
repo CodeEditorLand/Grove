@@ -1,0 +1,23 @@
+//! # Types::File::CreateFileParams: parameters for user-initiated file creation
+//!
+//! ## Contract
+//!
+//! - `Struct`: the `files` list of created files/folders.
+//! - `MUST` serialize `files` as an array of `FileCreate` values.
+//!
+//! ## Limits
+//!
+//! - Describes the result of a create operation; it does not perform the
+//!   creation.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::File::FileCreate::Struct as FileCreate;
+
+/// The parameters sent in notifications/requests for user-initiated creation of
+/// files
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// An array of all files/folders created in this operation
+	pub files:Vec<FileCreate>,
+}

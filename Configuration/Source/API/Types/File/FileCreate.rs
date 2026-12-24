@@ -1,0 +1,25 @@
+//! # Types::File::FileCreate: information to create a file
+//!
+//! ## Contract
+//!
+//! - `Struct`: a `uri` and optional `CreateFileOptions`.
+//! - `MUST` serialize the options field under `options`.
+//!
+//! ## Limits
+//!
+//! - Holds no file content or edit operations.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::File::CreateFileOptions::Struct as CreateFileOptions;
+
+/// Information to create a file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// A file or folder uri
+	pub uri:String,
+
+	/// Additional options
+	#[serde(rename = "options")]
+	pub options:Option<CreateFileOptions>,
+}
