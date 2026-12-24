@@ -1,0 +1,20 @@
+//! # Host::Runtime::Activation::Event::ActivationEvent::ImplFromStr: the `FromStr` trait
+//!
+//! ## Contract
+//!
+//! - `std::str::FromStr::from_str` delegates to `Enum::FromStr`; it never fails
+//!   on an unrecognised string.
+//!
+//! ## Limits
+//!
+//! - Keeps the `anyhow::Error` error type of the inherent parser.
+
+use anyhow::Result;
+
+use super::Enum;
+
+impl std::str::FromStr for Enum {
+	type Err = anyhow::Error;
+
+	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }
+}
