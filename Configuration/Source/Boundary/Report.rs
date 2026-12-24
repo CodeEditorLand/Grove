@@ -1,0 +1,21 @@
+//! # LibraryGrove::Boundary::Report: product-plane boundary report
+//!
+//! ## Contract
+//!
+//! - `Fn(GroveRoot) -> Result<Summary::Type, String>`: scans the Grove tree
+//!   through `Common::Boundary::Report_With(GroveRoot, false)` (no silent-null
+//!   scan).
+//!
+//! ## Limits
+//!
+//! - Scans text, not a Rust AST; `//` comments outside string and char
+//!   literals are stripped.
+
+use std::path::Path;
+
+use super::Summary::Type as Summary;
+
+/// Builds the boundary report for `GroveRoot`.
+pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {
+	Common::Boundary::Report_With(GroveRoot, false)
+}
