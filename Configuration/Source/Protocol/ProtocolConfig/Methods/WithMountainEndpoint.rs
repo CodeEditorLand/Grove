@@ -1,0 +1,20 @@
+//! # Protocol::ProtocolConfig::Methods::WithMountainEndpoint: Set mountain endpoint
+//!
+//! ## Contract
+//!
+//! - Set mountain endpoint.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Protocol::ProtocolConfig::Struct;
+
+impl Struct {
+	/// Set mountain endpoint
+	pub fn WithMountainEndpoint(mut self, endpoint:String) -> Self {
+		self.mountain_endpoint = endpoint;
+
+		self
+	}
+}

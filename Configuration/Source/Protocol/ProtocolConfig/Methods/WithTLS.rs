@@ -1,0 +1,20 @@
+//! # Protocol::ProtocolConfig::Methods::WithTLS: Enable or disable TLS
+//!
+//! ## Contract
+//!
+//! - Enable or disable TLS.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Protocol::ProtocolConfig::Struct;
+
+impl Struct {
+	/// Enable or disable TLS
+	pub fn WithTLS(mut self, enable:bool) -> Self {
+		self.enable_tls = enable;
+
+		self
+	}
+}
