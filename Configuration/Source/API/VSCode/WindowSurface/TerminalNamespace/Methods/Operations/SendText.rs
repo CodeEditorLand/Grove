@@ -1,0 +1,41 @@
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::SendText: Send text to a terminal handle, updating local state and forwarding
+//!
+//! ## Contract
+//!
+//! - Send text to a terminal handle, updating local state and forwarding.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+
+impl Struct {
+	/// Send text to a terminal handle, updating local state and forwarding
+	/// `terminal:sendText` when a transport is wired.
+	pub async fn SendText(&self, handle:u32, text:&str) -> Result<(), String> {
+		let Text = text.to_string();
+
+		self.UpdateLocalTerminal(handle, |Object| {
+			let _ =
+				Object.insert("lastText".to_string(), serde_json::json!(Text));
+		});
+
+		if self.transport.is_some() {
+			self.Request(
+				"terminal:sendText",
+				serde_json::json!([handle, text]),
+			)
+			.await?;
+		}
+
+		Ok(())
+	}
+}

@@ -1,0 +1,35 @@
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::Hide: Hide a terminal handle, updating local state and forwarding
+//!
+//! ## Contract
+//!
+//! - Hide a terminal handle, updating local state and forwarding.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+
+impl Struct {
+	/// Hide a terminal handle, updating local state and forwarding
+	/// `terminal:hide` when a transport is wired.
+	pub async fn Hide(&self, handle:u32) -> Result<(), String> {
+		self.UpdateLocalTerminal(handle, |Object| {
+			let _ =
+				Object.insert("visible".to_string(), serde_json::json!(false));
+		});
+
+		if self.transport.is_some() {
+			self.Request("terminal:hide", serde_json::json!([handle])).await?;
+		}
+
+		Ok(())
+	}
+}
