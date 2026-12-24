@@ -1,0 +1,39 @@
+//! # WASM::Bridge::FunctionExport::Contract::RegisteredHostFunction: registry entry
+//!
+//! ## Contract
+//!
+//! - `Struct`: name, signature, optional callback, registration timestamp and
+//!   call statistics.
+//!
+//! ## Limits
+//!
+//! - Internal to the function-export module.
+
+use crate::WASM::Bridge::{
+	FunctionExport::Contract::FunctionStats::Struct as FunctionStats,
+	HostBridge::Contract::{
+		Callback::HostFunctionCallback::Type as HostFunctionCallback,
+		Signature::FunctionSignature::Struct as FunctionSignature,
+	},
+};
+
+/// Registered host function with metadata
+#[derive(Debug, Clone)]
+pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
+	/// Function name
+	pub(in crate::WASM::Bridge::FunctionExport) name:String,
+
+	/// Function signature
+	pub(in crate::WASM::Bridge::FunctionExport) signature:FunctionSignature,
+
+	/// Synchronous callback
+	pub(in crate::WASM::Bridge::FunctionExport) callback:Option<HostFunctionCallback>,
+
+	/// Registration timestamp
+	pub(in crate::WASM::Bridge::FunctionExport) registered_at:u64,
+
+	/// Call statistics
+	pub(in crate::WASM::Bridge::FunctionExport) stats:FunctionStats,
+}
+
+/// Function statistics
