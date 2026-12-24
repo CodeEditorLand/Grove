@@ -14,11 +14,11 @@
 #[cfg(test)]
 mod Test {
 	use crate::API::{
-		Types::Position,
+		Types::Geometry::Position::Struct as Position,
 		VSCode::{
-			Disposable::Disposable,
-			OutputChannel::OutputChannel,
-			VSCodeAPI::VSCodeAPI,
+			Contract::Disposable::Struct as Disposable,
+			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			WindowSurface::OutputChannel::Struct as OutputChannel,
 		},
 	};
 
@@ -33,7 +33,7 @@ mod Test {
 	/// `Position::new` stores the given line and character.
 	#[test]
 	fn test_position_operations() {
-		let pos = Position::Position::new(5, 10);
+		let pos = Position::new(5, 10);
 
 		assert_eq!(pos.line, 5);
 
