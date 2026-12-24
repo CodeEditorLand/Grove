@@ -1,0 +1,30 @@
+//! # Transport::Channel::WASMTransport::Contract::WASMModuleInfo: loaded module metadata
+//!
+//! ## Contract
+//!
+//! - `Struct`: module id, name, size, function count and load timestamp.
+//!
+//! ## Limits
+//!
+//! - Metadata only; carries no store or instance.
+
+/// Information about a loaded WASM module
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// Module ID
+	pub id:String,
+
+	/// Module name (if available)
+	pub name:Option<String>,
+
+	/// Path to module file
+	pub path:Option<PathBuf>,
+
+	/// Module loaded timestamp
+	pub loaded_at:u64,
+
+	/// Function statistics
+	pub function_stats:HashMap<String, FunctionCallStats>,
+}
+
+/// Statistics for function calls
