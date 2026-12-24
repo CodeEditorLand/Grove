@@ -1,0 +1,22 @@
+//! # Common::Error::GroveError::Constructors::Extension::CreateExtensionNotFound: extension error constructor
+//!
+//! ## Contract
+//!
+//! - Enum::CreateExtensionNotFound builds the corresponding Enum variant.
+//!
+//! ## Limits
+//!
+//! - Leaves optional fields unset; callers own recovery.
+
+use crate::Common::Error::GroveError::Enum;
+
+impl Enum {
+	/// Create extension not found error
+	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
+		Self::ExtensionNotFound {
+			extension_id:extension_id.into(),
+
+			message:None,
+		}
+	}
+}
