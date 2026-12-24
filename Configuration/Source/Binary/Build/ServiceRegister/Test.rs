@@ -1,0 +1,60 @@
+//! # Binary::Build::ServiceRegister::Test: registration tests
+//!
+//! ## Contract
+//!
+//! - Covers register default, service type discriminants and registration
+//!   record creation.
+//! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
+//!
+//! ## Limits
+//!
+//! - No test here connects to Mountain.
+
+#[cfg(test)]
+mod Test {
+	use crate::Binary::Build::ServiceRegister::{
+		Contract::{
+			ServiceRegistration::Struct as ServiceRegistration,
+			ServiceType::Enum as ServiceType,
+		},
+		Struct as ServiceRegister,
+	};
+
+	#[test]
+	fn test_service_register_default() {
+		// Just test that it can be created
+		let _ = ServiceRegister::default();
+	}
+
+	#[test]
+	fn test_service_type() {
+		assert_eq!(ServiceType::ExtensionHost as i32, 0);
+
+		assert_eq!(ServiceType::Configuration as i32, 1);
+
+		assert_eq!(ServiceType::Logging as i32, 2);
+
+		assert_eq!(ServiceType::Custom as i32, 99);
+	}
+
+	#[tokio::test]
+	async fn test_service_registration_creation() {
+		let registration = ServiceRegistration {
+			capabilities:vec!["test-capability".to_string()],
+
+			endpoint:"127.0.0.1:50050".to_string(),
+
+			metadata:serde_json::Value::Null,
+
+			name:"test-service".to_string(),
+
+			service_type:ServiceType::ExtensionHost,
+
+			version:"1.0.0".to_string(),
+		};
+
+		assert_eq!(registration.name, "test-service");
+
+		assert_eq!(registration.service_type, ServiceType::ExtensionHost);
+	}
+}
