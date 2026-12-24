@@ -1,0 +1,27 @@
+//! # Types::Document::TextDocumentItem::New: build a text document item
+//!
+//! ## Contract
+//!
+//! - `Struct::new(<Uri>, <LanguageId>, <Version>, <Text>) -> Self`: builds the
+//!   item.
+//!
+//! ## Limits
+//!
+//! - Stores the fields as given.
+
+use super::Struct;
+
+impl Struct {
+	/// Create a new text document item
+	pub fn new(
+		uri:String,
+
+		language_id:String,
+
+		version:i32,
+
+		text:String,
+	) -> Self {
+		Self { language_id, text, uri, version }
+	}
+}
