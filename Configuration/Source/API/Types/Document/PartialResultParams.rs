@@ -1,0 +1,20 @@
+//! # Types::Document::PartialResultParams: partial result token
+//!
+//! ## Contract
+//!
+//! - `Struct`: an optional `partial_result_token`.
+//! - `MUST` serialize the token under `partialResultToken`.
+//!
+//! ## Limits
+//!
+//! - Does not interpret or verify the token.
+
+use serde::{Deserialize, Serialize};
+
+/// Partial result token
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// An optional token that a server can use to report partial results
+	#[serde(rename = "partialResultToken")]
+	pub partial_result_token:Option<String>,
+}
