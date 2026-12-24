@@ -1,0 +1,118 @@
+//! # VSCode::LanguageSurface::LanguageNamespace: the `vscode.languages` surface
+//!
+//! ## Contract
+//!
+//! - `Methods::Construction::New::new() -> Self` /
+//!   `Methods::Construction::NewWithTransport::NewWithTransport(<Transport>) ->
+//!   Self`: build a namespace with a private `ProviderStore`, optionally
+//!   forwarding registrations to Mountain.
+//! - `Methods::Providers::<Category>::Register*Provider(<Selector>, ...) ->
+//!   Disposable` and
+//!   `Methods::Providers::Intelligence::RegisterCompletionItemProvider(...) ->
+//!   Result<Disposable, String>`: insert a registration under a fresh handle
+//!   and return a `Disposable` that removes it.
+//! - The full provider family from the VS Code surface is present, grouped
+//!   under `Methods::Providers::{Editing, Intelligence, Navigation,
+//!   Refactoring, Semantic, Symbols}`, including
+//!   `RegisterDocumentLinkProvider`, `RegisterColorProvider`,
+//!   `RegisterDocumentDropEditProvider`, `RegisterDocumentPasteEditProvider`,
+//!   `RegisterDocumentRangeSemanticTokensProvider`,
+//!   `RegisterEvaluatableExpressionProvider`, `RegisterInlineValuesProvider`,
+//!   `RegisterInlineCompletionItemProvider`,
+//!   `RegisterMultiDocumentHighlightProvider`, `RegisterNewSymbolNamesProvider`
+//!   and `RegisterStructuralDiffProvider`.
+//! - `Methods::Registration::SetLanguageConfiguration(<Language>) ->
+//!   Disposable`: registers a `languageConfiguration` provider filtered to
+//!   `<Language>`.
+//! - `Methods::Languages::SetTextDocumentLanguage(<Uri>, <Language>) ->
+//!   Result<(), String>`: forwards `languages:setTextDocumentLanguage` and
+//!   refuses when no transport is wired.
+//! - `Methods::Languages::{GetLanguages, GetLanguagesAsync} -> Vec<String>` /
+//!   `PrimeLanguages`: read the language cache / fetch `languages:getLanguages`.
+//! - `Methods::Languages::Match(<Selector>, <Uri>, <Language>) -> u32`: scores
+//!   a selector against a language id and URI (0 = no match, 10 = language,
+//!   5 = scheme, 1 = pattern).
+//! - `Methods::Registration::CreateLanguageStatusItem(<ID>, <Selector>) ->
+//!   Disposable` and `Methods::Diagnostics::OnDidChangeDiagnostics() ->
+//!   Disposable`: register and forward lifecycle notifications.
+//! - `Methods::Diagnostics::CreateDiagnosticCollection(<Name>) ->
+//!   DiagnosticCollection`: returns a collection wired to the namespace's
+//!   transport when present.
+//! - `Methods::State::ActiveRegistrationCount() -> usize`: returns the number
+//!   of stored registrations.
+//! - `MUST` forward a registration to Mountain as a `SendNoResponse`
+//!   notification only when a transport is wired.
+//! - `MUST NOT` wait for a Mountain reply; notification sends are spawned as
+//!   background tasks.
+//!
+//! ## Limits
+//!
+//! - Does not send the provider object to Mountain; the comma-joined `language`
+//!   values of the selector and the comma-joined trigger characters are
+//!   forwarded.
+//! - `RegisterCompletionItemProvider` stores and forwards its trigger
+//!   characters; the provider object itself is still dropped, and it is `async`
+//!   but awaits nothing.
+//! - On disposal the Mountain-side provider is unregistered with a spawned
+//!   `unregister_<provider>` notification when a transport is wired;
+//!   serialization failures for forwarded notifications are discarded.
+//! - Nothing at this level: declaration file; each category owns its items'
+//!   contracts.
+//!
+//! ## Hierarchy
+//!
+//! - `Methods`: `Construction`, `Diagnostics`, `Languages`, `Providers`
+//!   (`Editing`, `Intelligence`, `Navigation`, `Refactoring`, `Semantic`,
+//!   `Symbols`), `Registration`, `State`.
+//! - `Clone`: the `Clone` impl.
+//! - `Test`: the language tests.
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{
+	API::VSCode::{
+		Contract::DocumentFilter::Struct as DocumentFilter,
+		LanguageSurface::CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};
+use crate::API::VSCode::{
+	CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+	Contract::{
+		Disposable::Struct as Disposable,
+		DocumentSelector::Type as DocumentSelector,
+		ProviderStore::Struct as ProviderStore,
+		Registration,
+	},
+};
+
+pub mod Clone;
+
+pub mod Methods;
+
+#[cfg(test)]
+mod Test;
+
+/// Languages namespace - mirrors the full vscode.languages API surface.
+///
+/// Each `register_*_provider` method:
+/// 1. Assigns a unique handle from the atomic counter
+/// 2. Stores the registration in `ProviderStore` for lifecycle tracking
+/// 3. If a Mountain `Transport` is wired, forwards a `SendNoResponse` JSON
+///    notification with `method` and `parameters` so that Mountain can store
+///    the provider in its `ProviderRegistry`
+/// 4. Returns a `Disposable` that removes the registration on dispose
+#[derive(Debug)]
+pub struct Struct {
+	/// Active provider registration store.
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) store:Arc<ProviderStore>,
+
+	/// Optional transport to Mountain for forwarding registrations.
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) transport:Option<Arc<Transport>>,
+
+	/// Cached language identifiers for the synchronous accessor.
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) languages:Arc<RwLock<Vec<String>>>,
+}
