@@ -4,14 +4,14 @@
 //!
 //! - `Struct`: the clap root parser named `Grove` with one optional
 //!   `CLI::Verb::Enum` subcommand.
-//! - `MUST` an absent verb yield `None`; `CLI::Run::Fn` refuses it because
+//! - `MUST` an absent verb yield `None`; `CLI::Run::Fn::Fn` refuses it because
 //!   every mode needs a verb (mechanism: `Option` field).
 //! - Refuses a global flag table: the parser has no flag fields; flags belong
 //!   to the verb that reads them (mechanism: struct shape).
 //!
 //! ## Limits
 //!
-//! - Does not validate or dispatch the verb; `CLI::Run::Fn` owns dispatch.
+//! - Does not validate or dispatch the verb; `CLI::Run::Fn::Fn` owns dispatch.
 //! - Does not define the verb set; `CLI::Verb::Enum` owns it.
 //! - Nothing at this level: declaration file.
 //!
