@@ -1,0 +1,28 @@
+//! # Types::Geometry::WorkspaceEdit: workspace edit
+//!
+//! ## Contract
+//!
+//! - `Struct`: optional `changes` mapping each resource URI to its
+//!   `TextEdit` list.
+//! - `Struct::new() -> Self`: starts with an empty `changes` map;
+//!   `Default` uses it.
+//!
+//! ## Limits
+//!
+//! - Supports only whole-document `changes`; it has no rename, create or delete
+//!   file operations.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::TextEdit::Struct as TextEdit;
+
+pub mod Default;
+
+pub mod New;
+
+/// Workspace edit
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Holds changes to existing resources
+	pub changes:Option<std::collections::HashMap<String, Vec<TextEdit>>>,
+}

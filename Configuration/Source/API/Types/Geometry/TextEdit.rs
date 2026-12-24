@@ -1,0 +1,40 @@
+//! # Types::Geometry::TextEdit: a text change for a document range
+//!
+//! ## Contract
+//!
+//! - `Struct`: a `range` and its replacement `new_text`.
+//! - `Struct::new(<Range>, <NewText>) -> Self` and
+//!   `Struct::replace(<Range>, <NewText>) -> Self`: replace the range's text.
+//! - `Struct::delete(<Range>) -> Self`: replaces the range with an empty
+//!   string.
+//! - `Struct::insert(<Position>, <NewText>) -> Self`: inserts at the position
+//!   via an empty range.
+//!
+//! ## Limits
+//!
+//! - Does not apply the edit or check that the range matches the document.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::{
+	Position::Struct as Position,
+	Range::Struct as Range,
+};
+
+pub mod Delete;
+
+pub mod Insert;
+
+pub mod New;
+
+pub mod Replace;
+
+/// A text change for a document range.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// The range of the text document to be manipulated
+	pub range:Range,
+
+	/// The new text for the provided range
+	pub new_text:String,
+}
