@@ -6,15 +6,17 @@
 //!   watches `Proto/Grove.proto` and `Proto/`, compiles protos when the target
 //!   is not WASM and the `grpc` feature is enabled, and applies WASM linker
 //!   flags.
-//! - `CompileProtos() -> Result<(), anyhow::Error>`: generates the server and
-//!   client into `OUT_DIR` from `Proto/Grove.proto`.
-//! - `ConfigureWASMBuild(<Directives>, <IsWASM>)`: adds `wasm32` and
+//! - `Build/CompileProtos.rs`
+//!   (`CompileProtos::Fn() -> Result<(), anyhow::Error>`): generates the server
+//!   and client into `OUT_DIR` from `Proto/Grove.proto`.
+//! - `Build/ConfigureWASMBuild.rs`
+//!   (`ConfigureWASMBuild::Fn(<Directives>, <IsWASM>)`): adds `wasm32` and
 //!   `web_sys_unstable_apis` cfg flags when the target is WASM.
 //! - `MUST` skip proto compilation for WASM or without the `grpc` feature,
 //!   emitting a warning directive instead.
 //! - Refuses a proto or toolchain failure, or an unreadable manifest or
 //!   environment variable, when the call returns an error (mechanism:
-//!   `anyhow::Result` from `main` and `CompileProtos`).
+//!   `anyhow::Result` from `main` and `CompileProtos::Fn`).
 //!
 //! ## Limits
 //!
@@ -44,11 +46,15 @@
 
 use std::{env, path::PathBuf};
 
-use Compositional::Build::Build;
+use Compositional::Build::Build::Struct as Build;
 
 #[macro_use]
 #[path = "Source/Template.rs"]
 mod Template;
+
+mod CompileProtos;
+
+mod ConfigureWASMBuild;
 
 fn main() -> anyhow::Result<()> {
 	// vergen 9 replaced the 8.x `EmitBuilder` facade with per-domain builders
@@ -93,7 +99,7 @@ fn main() -> anyhow::Result<()> {
 
 	if !is_wasm && grpc_enabled {
 		// Only compile protos for native builds with grpc feature
-		CompileProtos()?;
+		CompileProtos::Fn()?;
 	} else {
 		if is_wasm {
 			Directives.Warn(
@@ -109,49 +115,9 @@ fn main() -> anyhow::Result<()> {
 	}
 
 	// WASM-specific configuration
-	ConfigureWASMBuild(&mut Directives, is_wasm);
+	ConfigureWASMBuild::Fn(&mut Directives, is_wasm);
 
 	Directives.Emit().map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
 	Ok(())
-}
-
-fn CompileProtos() -> anyhow::Result<()> {
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
-
-	let proto_dir = manifest_dir.join("Proto");
-
-	let proto_file = proto_dir.join("Grove.proto");
-
-	// `OUT_DIR`, not `Source/Protocol/Generated`. Generating into the source
-	// tree put derived output where source is expected: the path had to be
-	// gitignored to stay out of commits, and the file it produced was reached
-	// by no `mod` at all, so every build ran tonic/prost codegen whose output
-	// nothing compiles. `OUT_DIR` is per-crate build state, and a consumer
-	// reaches it with `include!` - which is how `Vine` and `Air` do it.
-	let out_dir = PathBuf::from(env::var("OUT_DIR")?);
-
-	// tonic-build 0.14 split the `configure()` → `Builder` → `compile_protos`
-	// flow into `tonic-prost-build`. Same fluent surface (`build_server`,
-	// `build_client`, `out_dir`, `compile_protos`) - just a different crate.
-	tonic_prost_build::configure()
-		.build_server(true)
-		.build_client(true)
-		.out_dir(&out_dir)
-		.compile_protos(&[proto_file.as_path()], &[proto_dir.as_path()])?;
-
-	// The trigger names the input, not the output directory: an output that
-	// moves (OUT_DIR is per-build) cannot be a fingerprint, and the proto
-	// already is one. `main` already declares the watch on `Grove.proto`.
-
-	Ok(())
-}
-
-fn ConfigureWASMBuild(Directives:&mut Build, is_wasm:bool) {
-	// Set linker flags for WASM
-	if is_wasm {
-		// Optimize for smaller WASM binaries
-		Directives.Flag("wasm32");
-		Directives.Flag("web_sys_unstable_apis");
-	}
 }
