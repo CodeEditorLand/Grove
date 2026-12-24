@@ -12,4 +12,4 @@
 pub mod Retryable;
 
 /// Helper struct for testing `Retryable`.
-struct Struct;
+pub(crate) struct Struct;

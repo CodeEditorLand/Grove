@@ -13,6 +13,10 @@
 
 #[cfg(test)]
 mod Test {
+	use std::path::PathBuf;
+
+	use wasmtime::{Instance, Module};
+
 	use crate::WASM::Engine::{
 		MemoryManager::Contract::MemoryLimits::Struct as MemoryLimits,
 		Runtime::{

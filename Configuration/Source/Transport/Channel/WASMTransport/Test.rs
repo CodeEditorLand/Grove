@@ -36,6 +36,8 @@ use crate::{
 mod Test {
 	use super::*;
 
+	use bytes::Bytes;
+
 	/// Asserts a new transport starts connected.
 	#[tokio::test]
 	async fn test_wasm_transport_creation() {
@@ -109,7 +111,10 @@ mod Test {
 			.CallWASMFunction(
 				"m",
 				"add",
-				vec![serde_json::json!(1), serde_json::json!(2)],
+				vec![
+					Bytes::from(serde_json::json!(1).to_string()),
+					Bytes::from(serde_json::json!(2).to_string()),
+				],
 			)
 			.await
 			.unwrap();

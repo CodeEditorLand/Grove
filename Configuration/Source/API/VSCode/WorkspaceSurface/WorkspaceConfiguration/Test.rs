@@ -20,10 +20,6 @@ mod Test {
 	};
 
 	use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration;
-	use crate::Transport::{
-		Channel::IPCTransport::Struct as IPCTransport,
-		Strategy::Transport::Enum as Transport,
-	};
 
 	/// Build a configuration with a wired but disconnected IPC transport.
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
