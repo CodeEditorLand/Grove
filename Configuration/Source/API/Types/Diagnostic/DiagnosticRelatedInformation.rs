@@ -1,0 +1,23 @@
+//! # Types::Diagnostic::DiagnosticRelatedInformation: related diagnostic information
+//!
+//! ## Contract
+//!
+//! - `Struct`: a related `location` paired with its `message`.
+//!
+//! ## Limits
+//!
+//! - Carries no severity or code of its own.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::Location::Struct as Location;
+
+/// Related diagnostic information
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// The location of this related diagnostic information
+	pub location:Location,
+
+	/// The message of this related diagnostic information
+	pub message:String,
+}

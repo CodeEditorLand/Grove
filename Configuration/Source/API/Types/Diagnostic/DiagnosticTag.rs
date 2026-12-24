@@ -1,0 +1,24 @@
+//! # Types::Diagnostic::DiagnosticTag: diagnostic tags
+//!
+//! ## Contract
+//!
+//! - `Enum`: the tag codes, `Unnecessary = 1` and `Deprecated = 2`.
+//! - `MUST` serialize and deserialize as variant name strings.
+//!
+//! ## Limits
+//!
+//! - The integer discriminants are Rust values, not the wire form.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
+
+/// Diagnostic tags
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Enum {
+	/// Unused or unnecessary code
+	Unnecessary = 1,
+
+	/// Deprecated code
+	Deprecated = 2,
+}

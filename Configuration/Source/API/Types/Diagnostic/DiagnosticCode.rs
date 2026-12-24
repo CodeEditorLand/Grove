@@ -1,0 +1,26 @@
+//! # Types::Diagnostic::DiagnosticCode: diagnostic code
+//!
+//! ## Contract
+//!
+//! - `Enum`: untagged diagnostic code, either a numeric `Number(i64)` or a
+//!   `String`.
+//! - `MUST` serialize and deserialize as an untagged number-or-string value.
+//!
+//! ## Limits
+//!
+//! - Does not constrain the numeric range or the string vocabulary.
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
+
+/// Diagnostic code
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Enum {
+	/// Numeric code
+	Number(i64),
+
+	/// String code
+	String(String),
+}
