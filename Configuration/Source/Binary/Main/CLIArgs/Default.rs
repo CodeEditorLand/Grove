@@ -1,0 +1,38 @@
+//! # Binary::Main::CLIArgs::Default: the default arguments
+//!
+//! ## Contract
+//!
+//! - `Default::default() -> Struct`: sets `mode` to `standalone`, `transport`
+//!   to `wasm`, addresses to `127.0.0.1:50051` and `127.0.0.1:50050`, `wasi`
+//!   true, memory 512 MB, execution 30000 ms, `verbose` false and `extension`
+//!   `None`.
+//!
+//! ## Limits
+//!
+//! - Does not read the process arguments.
+
+use super::Struct;
+
+impl Default for Struct {
+	fn default() -> Self {
+		Self {
+			Extension:None,
+
+			grpc_address:"127.0.0.1:50051".to_string(),
+
+			max_execution_time_ms:30000,
+
+			memory_limit_mb:512,
+
+			mode:"standalone".to_string(),
+
+			mountain_address:"127.0.0.1:50050".to_string(),
+
+			transport:"wasm".to_string(),
+
+			verbose:false,
+
+			wasi:true,
+		}
+	}
+}
