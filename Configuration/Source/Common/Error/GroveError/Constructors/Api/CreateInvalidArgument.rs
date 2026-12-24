@@ -1,0 +1,26 @@
+//! # Common::Error::GroveError::Constructors::Api::CreateInvalidArgument: API error constructor
+//!
+//! ## Contract
+//!
+//! - Enum::CreateInvalidArgument builds the corresponding Enum variant.
+//!
+//! ## Limits
+//!
+//! - Leaves optional fields unset; callers own recovery.
+
+use crate::Common::Error::GroveError::Enum;
+
+impl Enum {
+	/// Create invalid argument error
+	pub fn CreateInvalidArgument(
+		argument_name:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::InvalidArgument {
+			argument_name:argument_name.into(),
+
+			reason:reason.into(),
+		}
+	}
+}

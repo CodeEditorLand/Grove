@@ -1,0 +1,28 @@
+//! # Common::Error::GroveError::Constructors::Api::CreateAPIError: API error constructor
+//!
+//! ## Contract
+//!
+//! - Enum::CreateAPIError builds the corresponding Enum variant.
+//!
+//! ## Limits
+//!
+//! - Leaves optional fields unset; callers own recovery.
+
+use crate::Common::Error::GroveError::Enum;
+
+impl Enum {
+	/// Create API error
+	pub fn CreateAPIError(
+		api_method:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
+		Self::APIError {
+			api_method:api_method.into(),
+
+			error_code:None,
+
+			reason:reason.into(),
+		}
+	}
+}
