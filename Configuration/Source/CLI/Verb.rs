@@ -37,53 +37,53 @@ pub enum Enum {
 		Common:Common::Struct,
 
 		/// Path to extension directory or manifest
-		#[arg(long = "Extension", short = 'e')]
+		#[arg(long = "Extension", short = 'e', alias = "extension")]
 		Extension:Option<PathBuf>,
 
 		/// Transport type (grpc, ipc, wasm); any other value uses the default
-		#[arg(long = "Transport", short = 't', default_value = "wcs")]
+		#[arg(long = "Transport", short = 't', default_value = "wcs", alias = "transport")]
 		Transport:String,
 
 		/// Listen address for the gRPC server
-		#[arg(long = "GrpcAddress", default_value = "127.0.0.1:50051")]
+		#[arg(long = "GrpcAddress", default_value = "127.0.0.1:50051", aliases = ["grpcaddress", "grpc-address"])]
 		gRPCAddress:String,
 
 		/// Enable WASM WASI support
-		#[arg(long = "Wasi")]
+		#[arg(long = "Wasi", alias = "wasi")]
 		Wasi:bool,
 
 		/// Memory limit in MB for WASM modules
-		#[arg(long = "MemoryLimitMb", default_value_t = 512)]
+		#[arg(long = "MemoryLimitMb", default_value_t = 512, aliases = ["memorylimitmb", "memory-limit-mb"])]
 		MemoryLimitMb:u64,
 
 		/// Maximum execution time in milliseconds
-		#[arg(long = "MaxExecutionTimeMs", default_value_t = 30000)]
+		#[arg(long = "MaxExecutionTimeMs", default_value_t = 30000, aliases = ["maxexecutiontimems", "max-execution-time-ms"])]
 		MaxExecutionTimeMs:u64,
 
 		/// Grant a read-only host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
-		#[arg(long = "PreopenedDir")]
+		#[arg(long = "PreopenedDir", aliases = ["preopeneddir", "preopened-dir"])]
 		PreopenedDir:Vec<String>,
 
 		/// Grant a read-write host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
-		#[arg(long = "PreopenedDirRw")]
+		#[arg(long = "PreopenedDirRw", aliases = ["preopeneddirrw", "preopened-dir-rw"])]
 		PreopenedDirRw:Vec<String>,
 
 		/// Grant one environment variable to WASI guests (`KEY=VALUE`)
-		#[arg(long = "WasiEnv")]
+		#[arg(long = "WasiEnv", aliases = ["wasienv", "wasi-env"])]
 		WasiEnv:Vec<String>,
 
 		/// Allow WASI guests TCP/UDP/name-lookup access
-		#[arg(long = "AllowNetwork")]
+		#[arg(long = "AllowNetwork", aliases = ["allownetwork", "allow-network"])]
 		AllowNetwork:bool,
 
 		/// Directory for wasmtime's compilation cache
-		#[arg(long = "CacheDir")]
+		#[arg(long = "CacheDir", aliases = ["cachedir", "cache-dir"])]
 		CacheDir:Option<PathBuf>,
 
 		/// Enable wasmtime's compilation cache
-		#[arg(long = "EnableCache")]
+		#[arg(long = "EnableCache", aliases = ["enablecache", "enable-cache"])]
 		EnableCache:bool,
 	},
 
@@ -98,16 +98,17 @@ pub enum Enum {
 		#[arg(
 			long = "MountainAddress",
 			short = 'm',
-			default_value = "127.0.0.1:50050"
+			default_value = "127.0.0.1:50050",
+			aliases = ["mountainaddress", "mountain-address"]
 		)]
 		MountainAddress:String,
 
 		/// Service name identification
-		#[arg(long = "ServiceName")]
+		#[arg(long = "ServiceName", aliases = ["servicename", "service-name"])]
 		ServiceName:Option<String>,
 
 		/// Enable auto-reconnect
-		#[arg(long = "AutoReconnect")]
+		#[arg(long = "AutoReconnect", aliases = ["autoreconnect", "auto-reconnect"])]
 		AutoReconnect:bool,
 	},
 
@@ -119,11 +120,11 @@ pub enum Enum {
 		Common:Common::Struct,
 
 		/// Path to the extension manifest
-		#[arg(long = "ManifestPath")]
+		#[arg(long = "ManifestPath", aliases = ["manifestpath", "manifest-path"])]
 		ManifestPath:PathBuf,
 
 		/// Detailed validation output
-		#[arg(long = "Detailed", short = 'd')]
+		#[arg(long = "Detailed", short = 'd', alias = "detailed")]
 		Detailed:bool,
 	},
 
@@ -135,19 +136,19 @@ pub enum Enum {
 		Common:Common::Struct,
 
 		/// Source directory
-		#[arg(long = "Source", short = 's')]
+		#[arg(long = "Source", short = 's', alias = "source")]
 		Source:PathBuf,
 
 		/// Output path for the WASM module
-		#[arg(long = "Output", short = 'o')]
+		#[arg(long = "Output", short = 'o', alias = "output")]
 		Output:PathBuf,
 
 		/// Optimization level (0-3, s, z)
-		#[arg(long = "OptLevel", default_value = "3")]
+		#[arg(long = "OptLevel", default_value = "3", aliases = ["optlevel", "opt-level"])]
 		OptLevel:String,
 
 		/// Target triple (e.g., wasm32-wasi)
-		#[arg(long = "Target")]
+		#[arg(long = "Target", alias = "target")]
 		Target:Option<String>,
 	},
 
@@ -159,7 +160,7 @@ pub enum Enum {
 		Common:Common::Struct,
 
 		/// Show detailed information
-		#[arg(long = "Detailed", short = 'd')]
+		#[arg(long = "Detailed", short = 'd', alias = "detailed")]
 		Detailed:bool,
 	},
 }

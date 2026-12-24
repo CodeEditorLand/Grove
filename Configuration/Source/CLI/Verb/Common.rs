@@ -22,10 +22,10 @@ use clap::Args;
 #[derive(Args, Debug, Clone)]
 pub struct Struct {
 	/// Verbosity level (-v, -vv, -vvv)
-	#[arg(long = "Verbose", short = 'v', action = clap::ArgAction::Count)]
+	#[arg(long = "Verbose", short = 'v', action = clap::ArgAction::Count, alias = "verbose")]
 	pub Verbose:u8,
 
 	/// Log format (plain, json)
-	#[arg(long = "LogFormat", default_value = "plain")]
+	#[arg(long = "LogFormat", default_value = "plain", aliases = ["logformat", "log-format"])]
 	pub LogFormat:String,
 }
