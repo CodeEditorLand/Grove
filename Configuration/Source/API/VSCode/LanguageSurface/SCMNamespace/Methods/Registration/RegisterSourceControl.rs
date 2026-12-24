@@ -1,0 +1,37 @@
+//! # API::VSCode::LanguageSurface::SCMNamespace::Methods::Registration::RegisterSourceControl: Register a source control with `ID` and `Label`; returns a `Disposable`
+//!
+//! ## Contract
+//!
+//! - Register a source control with `ID` and `Label`; returns a `Disposable`.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::LanguageSurface::SCMNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+
+impl Struct {
+	/// Register a source control with `ID` and `Label`; returns a `Disposable`
+	/// that removes the registration and forwards the disposal.
+	pub fn RegisterSourceControl(&self, ID:&str, Label:&str) -> Disposable {
+		crate::API::VSCode::Contract::Registration::Register::Fn(
+			&self.store,
+			&self.transport,
+			"scm",
+			ID,
+			Label,
+			"scm.createSourceControl",
+			"scm.disposeSourceControl",
+			"ScmNamespace",
+			"registered source control",
+			"disposed source control",
+		)
+	}
+}
