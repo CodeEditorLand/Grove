@@ -8,6 +8,28 @@
 //!
 //! - See the item contract below for details.
 
+/// API context representing an extension's API session
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// Extension ID
+	pub extension_id:String,
+
+	/// Context ID
+	pub context_id:String,
+
+	/// Workspace folder
+	pub workspace_folder:Option<String>,
+
+	/// Active editor
+	pub active_editor:Option<String>,
+
+	/// Selection ranges
+	pub selections:Vec<Selection>,
+
+	/// Context creation timestamp
+	pub created_at:u64,
+}
+
 use crate::Host::Runtime::APIBridge::Session::Selection::Struct as Selection;
 
 use std::sync::Arc;
@@ -42,25 +64,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// API context representing an extension's API session
-#[derive(Debug, Clone)]
-pub struct Struct {
-	/// Extension ID
-	pub extension_id:String,
-
-	/// Context ID
-	pub context_id:String,
-
-	/// Workspace folder
-	pub workspace_folder:Option<String>,
-
-	/// Active editor
-	pub active_editor:Option<String>,
-
-	/// Selection ranges
-	pub selections:Vec<Selection>,
-
-	/// Context creation timestamp
-	pub created_at:u64,
-}

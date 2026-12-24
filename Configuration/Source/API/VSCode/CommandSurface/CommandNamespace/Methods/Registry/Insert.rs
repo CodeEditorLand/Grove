@@ -8,21 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::CommandCallback::Type as CommandCallback;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Insert a command into the local registry without notifying Mountain.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Insert(
@@ -42,3 +27,18 @@ impl Struct {
 		Ok(Command { id:command_id })
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::CommandCallback::Type as CommandCallback;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

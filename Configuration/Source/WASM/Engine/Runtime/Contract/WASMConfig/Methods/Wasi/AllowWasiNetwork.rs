@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Allow WASI guests TCP, UDP and IP name lookup.
+	pub fn AllowWasiNetwork(&mut self) -> &mut Self {
+		self.wasi_capabilities.allow_network = true;
+
+		self
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
@@ -54,12 +63,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Allow WASI guests TCP, UDP and IP name lookup.
-	pub fn AllowWasiNetwork(&mut self) -> &mut Self {
-		self.wasi_capabilities.allow_network = true;
-
-		self
-	}
-}

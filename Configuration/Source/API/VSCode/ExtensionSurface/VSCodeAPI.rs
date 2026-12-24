@@ -18,39 +18,6 @@
 //!
 //! - Does not install or validate extensions or commands.
 
-use std::sync::Arc;
-
-use crate::API::VSCode::{
-	CommandSurface::{
-		CommandNamespace::Struct as CommandNamespace,
-		DebugNamespace::Struct as DebugNamespace,
-		L10nNamespace::Struct as L10nNamespace,
-		TestingNamespace::Struct as TestingNamespace,
-	},
-	ExtensionSurface::{
-		AuthenticationNamespace::Struct as AuthenticationNamespace,
-		Environment::Struct as Environment,
-		ExtensionNamespace::Struct as ExtensionNamespace,
-	},
-	LanguageSurface::{
-		CommentsNamespace::Struct as CommentsNamespace,
-		LanguageNamespace::Struct as LanguageNamespace,
-		LmNamespace::Struct as LmNamespace,
-		SCMNamespace::Struct as SCMNamespace,
-	},
-	WindowSurface::{
-		ChatNamespace::Struct as ChatNamespace,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
-		Window::Struct as Window,
-	},
-	WorkspaceSurface::{
-		NotebooksNamespace::Struct as NotebooksNamespace,
-		TasksNamespace::Struct as TasksNamespace,
-		Workspace::Struct as Workspace,
-	},
-};
-
 pub mod Default;
 
 pub mod New;
@@ -114,3 +81,36 @@ pub struct Struct {
 	/// Localization namespace
 	pub l10n:Arc<L10nNamespace>,
 }
+
+use std::sync::Arc;
+
+use crate::API::VSCode::{
+	CommandSurface::{
+		CommandNamespace::Struct as CommandNamespace,
+		DebugNamespace::Struct as DebugNamespace,
+		L10nNamespace::Struct as L10nNamespace,
+		TestingNamespace::Struct as TestingNamespace,
+	},
+	ExtensionSurface::{
+		AuthenticationNamespace::Struct as AuthenticationNamespace,
+		Environment::Struct as Environment,
+		ExtensionNamespace::Struct as ExtensionNamespace,
+	},
+	LanguageSurface::{
+		CommentsNamespace::Struct as CommentsNamespace,
+		LanguageNamespace::Struct as LanguageNamespace,
+		LmNamespace::Struct as LmNamespace,
+		SCMNamespace::Struct as SCMNamespace,
+	},
+	WindowSurface::{
+		ChatNamespace::Struct as ChatNamespace,
+		TerminalNamespace::Struct as TerminalNamespace,
+		WebviewNamespace::Struct as WebviewNamespace,
+		Window::Struct as Window,
+	},
+	WorkspaceSurface::{
+		NotebooksNamespace::Struct as NotebooksNamespace,
+		TasksNamespace::Struct as TasksNamespace,
+		Workspace::Struct as Workspace,
+	},
+};

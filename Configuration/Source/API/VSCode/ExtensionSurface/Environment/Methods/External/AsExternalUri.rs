@@ -8,14 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::ExtensionSurface::Environment::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Resolve a URI to a form that is accessible externally.
 	pub async fn AsExternalUri(&self, uri:String) -> Result<String, String> {
@@ -84,3 +76,11 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::ExtensionSurface::Environment::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

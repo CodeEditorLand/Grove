@@ -9,8 +9,6 @@
 //!
 //! - Case-insensitive matching; no other aliases.
 
-use super::Enum;
-
 impl std::str::FromStr for Enum {
 	type Err = anyhow::Error;
 
@@ -28,3 +26,5 @@ impl std::str::FromStr for Enum {
 		}
 	}
 }
+
+use super::Enum;

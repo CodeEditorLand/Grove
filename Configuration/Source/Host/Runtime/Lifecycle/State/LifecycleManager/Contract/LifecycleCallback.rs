@@ -9,15 +9,6 @@
 //!
 //! - Shared callback; returning `Err` rolls the transition back.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-
-use crate::Host::Runtime::Lifecycle::{
-	Event::LifecycleEvent::Enum as LifecycleEvent,
-	State::LifecycleState::Enum as LifecycleState,
-};
-
 /// Callback invoked after a successful transition with
 /// `(event, previous_state, next_state)`; returning `Err` rolls the
 /// transition back.
@@ -26,3 +17,12 @@ pub type Type = Arc<
 		+ Send
 		+ Sync,
 >;
+
+use std::sync::Arc;
+
+use anyhow::Result;
+
+use crate::Host::Runtime::Lifecycle::{
+	Event::LifecycleEvent::Enum as LifecycleEvent,
+	State::LifecycleState::Enum as LifecycleState,
+};

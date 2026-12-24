@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get API statistics
+	pub async fn stats(&self) -> APIStats { self.stats.read().await.clone() }
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Contract::APIStats::Struct as APIStats;
@@ -44,8 +49,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Get API statistics
-	pub async fn stats(&self) -> APIStats { self.stats.read().await.clone() }
-}

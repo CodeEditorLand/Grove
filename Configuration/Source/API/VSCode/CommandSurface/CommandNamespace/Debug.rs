@@ -8,10 +8,6 @@
 //!
 //! - Does not print callbacks.
 
-use std::fmt;
-
-use super::Struct;
-
 impl fmt::Debug for Struct {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		f.debug_struct("CommandNamespace")
@@ -27,3 +23,7 @@ impl fmt::Debug for Struct {
 			.finish()
 	}
 }
+
+use std::fmt;
+
+use super::Struct;

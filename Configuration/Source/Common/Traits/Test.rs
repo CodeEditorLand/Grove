@@ -12,16 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use serde::{Deserialize, Serialize};
-
-	use crate::Common::Traits::{
-		Error::GroveError::Enum as GroveError,
-		Operation::{
-			Retryable::Trait as Retryable,
-			RetryableTrait::Struct as RetryableTrait,
-			Serializable::Trait as Serializable,
-		},
-	};
 
 	#[test]
 	fn test_grove_error_display() {
@@ -69,4 +59,15 @@ mod Test {
 
 		assert_eq!(attempt_count, 3);
 	}
+
+	use serde::{Deserialize, Serialize};
+
+	use crate::Common::Traits::{
+		Error::GroveError::Enum as GroveError,
+		Operation::{
+			Retryable::Trait as Retryable,
+			RetryableTrait::Struct as RetryableTrait,
+			Serializable::Trait as Serializable,
+		},
+	};
 }

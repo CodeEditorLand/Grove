@@ -52,21 +52,6 @@
 //! - `Methods`: `Construction`, `Execution`, `Registration`, `Registry`.
 //! - `Test`: the command tests.
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::{
-	Command::Struct as Command,
-	CommandCallback::Type as CommandCallback,
-};
-
 pub mod Contract;
 
 pub mod Debug;
@@ -85,3 +70,18 @@ pub struct Struct {
 	/// Locally registered command callbacks shared by clones.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) commands:Arc<RwLock<HashMap<String, Arc<CommandCallback>>>>,
 }
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::{
+	Command::Struct as Command,
+	CommandCallback::Type as CommandCallback,
+};

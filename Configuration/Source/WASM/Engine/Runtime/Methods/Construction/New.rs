@@ -8,6 +8,32 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new WASM runtime with the given configuration.
+	///
+	/// The sandbox limits are derived from `config`: the per-instance memory
+	/// ceiling comes from `memory_limit_mb`, the initial grant is 75% of it,
+	/// and every other limit takes its value from [`MemoryLimits::default`].
+	/// Use [`Self::NewWithLimits`] to set them explicitly.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the derived limits are invalid or the engine
+	/// cannot be created.
+	pub async fn new(config:WASMConfig) -> Result<Self> {
+		let limits = MemoryLimits {
+			// Set 75% of max for initial allocation
+			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
+
+			max_memory_mb:config.memory_limit_mb,
+
+			..MemoryLimits::default()
+		};
+
+		Self::NewWithLimits(config, limits).await
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct as WASMConfig;
@@ -56,29 +82,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new WASM runtime with the given configuration.
-	///
-	/// The sandbox limits are derived from `config`: the per-instance memory
-	/// ceiling comes from `memory_limit_mb`, the initial grant is 75% of it,
-	/// and every other limit takes its value from [`MemoryLimits::default`].
-	/// Use [`Self::NewWithLimits`] to set them explicitly.
-	///
-	/// # Errors
-	///
-	/// Returns an error when the derived limits are invalid or the engine
-	/// cannot be created.
-	pub async fn new(config:WASMConfig) -> Result<Self> {
-		let limits = MemoryLimits {
-			// Set 75% of max for initial allocation
-			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
-
-			max_memory_mb:config.memory_limit_mb,
-
-			..MemoryLimits::default()
-		};
-
-		Self::NewWithLimits(config, limits).await
-	}
-}

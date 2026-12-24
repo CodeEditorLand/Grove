@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Return the filesystem root of a folder (its URI without the scheme).
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn FolderRoot(Folder:&WorkspaceFolder) -> String {
+		Self::StripURI(&Folder.uri)
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use crate::API::VSCode::WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder;
@@ -26,10 +33,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Return the filesystem root of a folder (its URI without the scheme).
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn FolderRoot(Folder:&WorkspaceFolder) -> String {
-		Self::StripURI(&Folder.uri)
-	}
-}

@@ -9,8 +9,6 @@
 //!
 //! - Delegates to `InsertWithTrigger::Struct::insert_with_trigger`.
 
-use super::Struct;
-
 impl Struct {
 	/// Allocates the next handle and inserts a registration record with no
 	/// trigger characters.
@@ -18,3 +16,5 @@ impl Struct {
 		self.insert_with_trigger(provider_type, selector, "")
 	}
 }
+
+use super::Struct;

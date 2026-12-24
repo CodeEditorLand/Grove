@@ -8,10 +8,6 @@
 //!
 //! - Serialization failures are discarded.
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
-use crate::dev_log;
-
 impl Struct {
 	/// Append a line to the channel: logs locally and forwards `output:append`.
 	pub fn AppendLine(&self, line:&str) {
@@ -23,3 +19,7 @@ impl Struct {
 		);
 	}
 }
+
+use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
+
+use crate::dev_log;

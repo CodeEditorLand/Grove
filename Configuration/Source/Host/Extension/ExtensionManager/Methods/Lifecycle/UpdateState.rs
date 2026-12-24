@@ -8,26 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
-use crate::Host::Extension::ExtensionManager::Contract::ExtensionState::Enum as ExtensionState;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use bbtree::BBTreeMap;
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
-	WASM::Engine::Runtime::Struct as WASMRuntime,
-	dev_log,
-};
-
 impl Struct {
 	/// Update the state of a loaded extension: refuses an unknown id and
 	/// increments the activation or deactivation counter for the new state.
@@ -77,3 +57,23 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::Host::Extension::ExtensionManager::Struct;
+
+use crate::Host::Extension::ExtensionManager::Contract::ExtensionState::Enum as ExtensionState;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use bbtree::BBTreeMap;
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Configuration::Config::Struct as HostConfig,
+	WASM::Engine::Runtime::Struct as WASMRuntime,
+	dev_log,
+};

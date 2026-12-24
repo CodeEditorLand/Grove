@@ -9,13 +9,6 @@
 //!
 //! - Maps every error to `InternalError` with a captured backtrace.
 
-use super::Trait;
-
-use crate::Common::Error::{
-	GroveError::Enum as GroveError,
-	GroveResult::Type as GroveResult,
-};
-
 impl<T, E> Trait<T> for Result<T, E>
 where
 	E: std::error::Error + Send + Sync + 'static,
@@ -31,3 +24,10 @@ where
 		})
 	}
 }
+
+use super::Trait;
+
+use crate::Common::Error::{
+	GroveError::Enum as GroveError,
+	GroveResult::Type as GroveResult,
+};

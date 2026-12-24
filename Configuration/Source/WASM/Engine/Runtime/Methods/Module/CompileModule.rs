@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Compile a WASM module from bytes
+	///
+	/// # Errors
+	///
+	/// Returns an error when Wasmtime cannot compile the bytes.
+	pub fn CompileModule(&self, wasm_bytes:&[u8]) -> Result<Module> {
+		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
+
+		dev_log!("wasm", "WASM module compiled successfully");
+
+		Ok(Module::from_binary(&self.engine, wasm_bytes).map_err(|e| {
+			anyhow::anyhow!("Failed to compile WASM module: {}", e)
+		})?)
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,20 +71,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Compile a WASM module from bytes
-	///
-	/// # Errors
-	///
-	/// Returns an error when Wasmtime cannot compile the bytes.
-	pub fn CompileModule(&self, wasm_bytes:&[u8]) -> Result<Module> {
-		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
-
-		dev_log!("wasm", "WASM module compiled successfully");
-
-		Ok(Module::from_binary(&self.engine, wasm_bytes).map_err(|e| {
-			anyhow::anyhow!("Failed to compile WASM module: {}", e)
-		})?)
-	}
-}

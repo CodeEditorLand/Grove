@@ -13,49 +13,6 @@
 //! - Any socket, framing, timeout or correlation error drops the stream and
 //!   moves to `Error`.
 
-use super::Struct;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, AtomicU8, Ordering},
-	},
-	time::Duration,
-};
-
-use async_trait::async_trait;
-use bytes::Bytes;
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	sync::{Mutex, RwLock},
-};
-
-use crate::{
-	Transport::{
-		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
-		},
-		TransportConfig::Struct as TransportConfig,
-	},
-	dev_log,
-};
-
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
-use crate::Transport::Channel::IPCTransport::Methods::Framing::{
-	BuildEnvelope::Fn as BuildEnvelope,
-	WriteFrame::Fn as WriteFrame,
-};
-
 #[async_trait]
 impl TransportStrategy for Struct {
 	type Error = IPCTransportError;
@@ -372,3 +329,46 @@ impl TransportStrategy for Struct {
 
 	fn TransportType(&self) -> TransportType { TransportType::IPC }
 }
+
+use super::Struct;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, AtomicU8, Ordering},
+	},
+	time::Duration,
+};
+
+use async_trait::async_trait;
+use bytes::Bytes;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	sync::{Mutex, RwLock},
+};
+
+use crate::{
+	Transport::{
+		Strategy::{
+			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			TransportMessage::Struct as TransportMessage,
+			TransportState::Enum as TransportState,
+			TransportStats::Struct as TransportStats,
+			TransportStrategy::Trait as TransportStrategy,
+			TransportType::Enum as TransportType,
+		},
+		TransportConfig::Struct as TransportConfig,
+	},
+	dev_log,
+};
+
+use crate::Transport::Channel::IPCTransport::Contract::{
+	IPCConnection::Type as IPCConnection,
+	IPCTransportError::Enum as IPCTransportError,
+};
+
+use crate::Transport::Channel::IPCTransport::Methods::Framing::{
+	BuildEnvelope::Fn as BuildEnvelope,
+	WriteFrame::Fn as WriteFrame,
+};

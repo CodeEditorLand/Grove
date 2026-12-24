@@ -1,7 +1,5 @@
 //! # Common::Test::TestGenerateID: the ID generator returns distinct hyphenated IDs
 
-use super::super::*;
-
 /// The ID generator returns distinct hyphenated IDs.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert!(id1.contains('-'));
 }
+
+use super::super::*;

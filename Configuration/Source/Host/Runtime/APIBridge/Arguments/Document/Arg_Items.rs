@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract an item argument as JSON values: a single string/object or an
+/// array of items. Keeps object fields (description, detail, picked) intact
+/// for `quickInput:showQuickPick`.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
+	match Args.get(Index) {
+		Some(serde_json::Value::Array(Items)) => Items.clone(),
+
+		Some(serde_json::Value::String(_))
+		| Some(serde_json::Value::Object(_)) => vec![Args[Index].clone()],
+
+		_ => Vec::new(),
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,17 +54,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract an item argument as JSON values: a single string/object or an
-/// array of items. Keeps object fields (description, detail, picked) intact
-/// for `quickInput:showQuickPick`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
-	match Args.get(Index) {
-		Some(serde_json::Value::Array(Items)) => Items.clone(),
-
-		Some(serde_json::Value::String(_))
-		| Some(serde_json::Value::Object(_)) => vec![Args[Index].clone()],
-
-		_ => Vec::new(),
-	}
-}

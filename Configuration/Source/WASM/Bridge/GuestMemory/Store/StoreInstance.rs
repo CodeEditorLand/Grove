@@ -10,8 +10,6 @@
 //!
 //! - Borrows both for `'a`; no ownership.
 
-use wasmtime::{Instance, Store};
-
 pub mod New;
 
 /// A `Store` paired with the `Instance` whose exports the host is accessing.
@@ -22,3 +20,5 @@ pub struct Struct<'a, T:'static> {
 	/// Instance whose exports are resolved.
 	pub(in crate::WASM::Bridge::GuestMemory) instance:&'a Instance,
 }
+
+use wasmtime::{Instance, Store};

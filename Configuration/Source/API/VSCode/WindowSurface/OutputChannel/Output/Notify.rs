@@ -10,10 +10,6 @@
 //!
 //! - Never blocks the caller and does not track delivery.
 
-use std::sync::Arc;
-
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
 impl Struct {
 	/// Send one `SendNoResponse` JSON notification for this channel when a
 	/// transport is wired; serialization failures are discarded.
@@ -36,3 +32,7 @@ impl Struct {
 		});
 	}
 }
+
+use std::sync::Arc;
+
+use crate::API::VSCode::WindowSurface::OutputChannel::Struct;

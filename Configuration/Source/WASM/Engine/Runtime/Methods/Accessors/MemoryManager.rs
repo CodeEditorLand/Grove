@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the memory manager
+	pub fn MemoryManager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
+		Arc::clone(&self.memory_manager)
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,10 +61,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get the memory manager
-	pub fn MemoryManager(&self) -> Arc<RwLock<MemoryManagerImpl>> {
-		Arc::clone(&self.memory_manager)
-	}
-}

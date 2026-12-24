@@ -11,8 +11,6 @@
 //! - `RecordSent` updates the average latency with an integer running average;
 //!   it does not track a histogram.
 
-use serde::{Deserialize, Serialize};
-
 pub mod RecordError;
 
 pub mod RecordReceived;
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// Connection uptime in seconds
 	pub uptime_seconds:u64,
 }
+
+use serde::{Deserialize, Serialize};

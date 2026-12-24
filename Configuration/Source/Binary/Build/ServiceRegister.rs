@@ -44,17 +44,6 @@
 //!   `StartHeartbeatLoop`.
 //! - `Test`: the registration tests.
 
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 pub mod Contract;
 
 pub mod Default;
@@ -66,3 +55,14 @@ mod Test;
 
 /// Service register for managing Grove's registration with Mountain
 pub struct Struct;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

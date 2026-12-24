@@ -9,10 +9,6 @@
 //!
 //! - Panics only if the system clock is before the Unix epoch.
 
-use super::Struct;
-
-use bytes::Bytes;
-
 impl Struct {
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
@@ -29,3 +25,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use bytes::Bytes;

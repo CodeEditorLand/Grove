@@ -8,42 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::WASM::Bridge::FunctionExport::Struct;
-
-use crate::WASM::Bridge::FunctionExport::Contract::ExportConfig::Struct as ExportConfig;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToI32::Fn as JsonToI32;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToI64::Fn as JsonToI64;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToF64::Fn as JsonToF64;
-
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use serde::{Deserialize, Serialize};
-use wasmtime::{Caller, Linker, Val};
-
-use crate::{
-	WASM::Bridge::{
-		GuestMemory::{
-			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-		},
-		HostBridge::{
-			Contract::{
-				Callback::HostFunctionCallback::Type as HostFunctionCallback,
-				Signature::{
-					FunctionSignature::Struct as FunctionSignature,
-					ParamType::Enum as ParamType,
-					ReturnType::Enum as ReturnType,
-				},
-			},
-			Struct as HostBridgeImpl,
-			Struct as HostBridge,
-		},
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Convert a callback's JSON reply to the guest result value.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertReturnForGuest<T:'static>(
@@ -93,3 +57,39 @@ impl Struct {
 		}
 	}
 }
+
+use crate::WASM::Bridge::FunctionExport::Struct;
+
+use crate::WASM::Bridge::FunctionExport::Contract::ExportConfig::Struct as ExportConfig;
+use crate::WASM::Bridge::FunctionExport::Support::JsonToI32::Fn as JsonToI32;
+use crate::WASM::Bridge::FunctionExport::Support::JsonToI64::Fn as JsonToI64;
+use crate::WASM::Bridge::FunctionExport::Support::JsonToF64::Fn as JsonToF64;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use wasmtime::{Caller, Linker, Val};
+
+use crate::{
+	WASM::Bridge::{
+		GuestMemory::{
+			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+		},
+		HostBridge::{
+			Contract::{
+				Callback::HostFunctionCallback::Type as HostFunctionCallback,
+				Signature::{
+					FunctionSignature::Struct as FunctionSignature,
+					ParamType::Enum as ParamType,
+					ReturnType::Enum as ReturnType,
+				},
+			},
+			Struct as HostBridgeImpl,
+			Struct as HostBridge,
+		},
+	},
+	dev_log,
+};

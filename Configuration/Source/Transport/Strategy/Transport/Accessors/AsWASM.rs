@@ -9,16 +9,6 @@
 //!
 //! - Gated on the `wasm` feature.
 
-use crate::Transport::Strategy::Transport::Enum;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-#[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-#[cfg(feature = "websocket")]
-use crate::Transport::Channel::MistTransport::websocket::MistTransport;
-
 impl Enum {
 	/// Get WASM transport reference (if applicable)
 	#[cfg(feature = "wasm")]
@@ -30,3 +20,13 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Transport::Strategy::Transport::Enum;
+
+use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::Channel::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+#[cfg(feature = "websocket")]
+use crate::Transport::Channel::MistTransport::websocket::MistTransport;

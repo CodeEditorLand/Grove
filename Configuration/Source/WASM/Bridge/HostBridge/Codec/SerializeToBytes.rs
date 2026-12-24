@@ -9,11 +9,6 @@
 //!
 //! - Returns an error when JSON serialization fails.
 
-use anyhow::Result;
-
-use bytes::Bytes;
-use serde::Serialize;
-
 /// Utility function to serialize data to Bytes
 ///
 /// # Errors
@@ -24,3 +19,8 @@ pub fn Fn<T:Serialize>(data:&T) -> Result<Bytes> {
 		.map(Bytes::from)
 		.map_err(|e| anyhow::anyhow!("Serialization error: {}", e))
 }
+
+use anyhow::Result;
+
+use bytes::Bytes;
+use serde::Serialize;

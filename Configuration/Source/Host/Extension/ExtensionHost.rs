@@ -75,6 +75,45 @@
 //! - `Methods`: `Accessors`, `Api`, `Construction`, `Events`, `Lifecycle`.
 //! - `Test`: the host tests.
 
+pub mod Contract;
+
+pub mod Drop;
+
+pub mod Methods;
+
+#[cfg(test)]
+mod Test;
+
+/// Main extension host controller
+pub struct Struct {
+	/// Host configuration
+	pub(in crate::Host::Extension::ExtensionHost) config:HostConfig,
+
+	/// Transport for communication
+	pub(in crate::Host::Extension::ExtensionHost) transport:Arc<Transport>,
+
+	/// Extension manager
+	pub(in crate::Host::Extension::ExtensionHost) extension_manager:Arc<ExtensionManagerImpl>,
+
+	/// Activation engine
+	pub(in crate::Host::Extension::ExtensionHost) activation_engine:Arc<Activation::Engine::ActivationEngine::Struct>,
+
+	/// WASM runtime
+	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:Arc<WASMRuntime>,
+
+	/// VS Code API bridge the host dispatches API calls through
+	pub(in crate::Host::Extension::ExtensionHost) api_bridge:Arc<APIBridgeImpl>,
+
+	/// When the host was constructed (for `HostStats::uptime_seconds`)
+	pub(in crate::Host::Extension::ExtensionHost) started_at:std::time::Instant,
+
+	/// Active extensions
+	pub(in crate::Host::Extension::ExtensionHost) active_extensions:Arc<RwLock<Vec<String>>>,
+
+	/// Host state
+	pub(in crate::Host::Extension::ExtensionHost) state:Arc<RwLock<HostState>>,
+}
+
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -116,42 +155,3 @@ use crate::Host::Extension::ExtensionHost::Contract::{
 	HostState::Enum as HostState,
 	HostStats::Struct as HostStats,
 };
-
-pub mod Contract;
-
-pub mod Drop;
-
-pub mod Methods;
-
-#[cfg(test)]
-mod Test;
-
-/// Main extension host controller
-pub struct Struct {
-	/// Host configuration
-	pub(in crate::Host::Extension::ExtensionHost) config:HostConfig,
-
-	/// Transport for communication
-	pub(in crate::Host::Extension::ExtensionHost) transport:Arc<Transport>,
-
-	/// Extension manager
-	pub(in crate::Host::Extension::ExtensionHost) extension_manager:Arc<ExtensionManagerImpl>,
-
-	/// Activation engine
-	pub(in crate::Host::Extension::ExtensionHost) activation_engine:Arc<Activation::Engine::ActivationEngine::Struct>,
-
-	/// WASM runtime
-	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:Arc<WASMRuntime>,
-
-	/// VS Code API bridge the host dispatches API calls through
-	pub(in crate::Host::Extension::ExtensionHost) api_bridge:Arc<APIBridgeImpl>,
-
-	/// When the host was constructed (for `HostStats::uptime_seconds`)
-	pub(in crate::Host::Extension::ExtensionHost) started_at:std::time::Instant,
-
-	/// Active extensions
-	pub(in crate::Host::Extension::ExtensionHost) active_extensions:Arc<RwLock<Vec<String>>>,
-
-	/// Host state
-	pub(in crate::Host::Extension::ExtensionHost) state:Arc<RwLock<HostState>>,
-}

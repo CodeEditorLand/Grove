@@ -11,8 +11,6 @@
 //! - Nothing at this level: serializable data struct; `ActivationEngine` owns
 //!   recording outcomes.
 
-use serde::{Deserialize, Serialize};
-
 /// Activation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// Error message (if failed)
 	pub error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

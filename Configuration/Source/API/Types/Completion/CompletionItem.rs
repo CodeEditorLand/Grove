@@ -13,13 +13,6 @@
 //! - Carries no command, insert text or text-edit payload; those are not part
 //!   of this surface.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Completion::{
-	CompletionItemDocumentation::Enum as CompletionItemDocumentation,
-	CompletionItemKind::Enum as CompletionItemKind,
-};
-
 pub mod New;
 
 /// Completion item
@@ -47,3 +40,10 @@ pub struct Struct {
 	/// A string that should be used when filtering items
 	pub filter_text:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Completion::{
+	CompletionItemDocumentation::Enum as CompletionItemDocumentation,
+	CompletionItemKind::Enum as CompletionItemKind,
+};

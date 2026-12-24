@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+/// Source type of a WASM module
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub enum Enum {
+	/// Module loaded from a file
+	File,
+
+	/// Module loaded from in-memory bytes
+	Memory,
+
+	/// Module loaded from a network URL
+	URL,
+
+	/// Module generated dynamically
+	Generated,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,19 +41,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Source type of a WASM module
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-pub enum Enum {
-	/// Module loaded from a file
-	File,
-
-	/// Module loaded from in-memory bytes
-	Memory,
-
-	/// Module loaded from a network URL
-	URL,
-
-	/// Module generated dynamically
-	Generated,
-}

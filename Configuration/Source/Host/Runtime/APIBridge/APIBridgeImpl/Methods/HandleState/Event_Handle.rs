@@ -8,6 +8,32 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Retain an event subscription's namespace `Disposable` under its derived
+	/// event id and return the JSON handle object.
+	pub(in crate::Host::Runtime::APIBridge) fn Event_Handle(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		args:&[serde_json::Value],
+
+		disposable:Disposable,
+	) -> serde_json::Value {
+		let ID = Arg_Provider_Id(args, method);
+
+		self.Handle_Result(
+			extension_id,
+			method,
+			&ID,
+			disposable,
+			serde_json::json!({}),
+		)
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Arguments::Provider::Arg_Provider_Id::Fn as Arg_Provider_Id;
@@ -44,29 +70,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Retain an event subscription's namespace `Disposable` under its derived
-	/// event id and return the JSON handle object.
-	pub(in crate::Host::Runtime::APIBridge) fn Event_Handle(
-		&self,
-
-		extension_id:&str,
-
-		method:&str,
-
-		args:&[serde_json::Value],
-
-		disposable:Disposable,
-	) -> serde_json::Value {
-		let ID = Arg_Provider_Id(args, method);
-
-		self.Handle_Result(
-			extension_id,
-			method,
-			&ID,
-			disposable,
-			serde_json::json!({}),
-		)
-	}
-}

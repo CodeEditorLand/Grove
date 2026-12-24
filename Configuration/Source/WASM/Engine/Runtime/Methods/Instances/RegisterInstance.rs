@@ -8,6 +8,38 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register an instance
+	///
+	/// # Errors
+	///
+	/// Returns an error when the registered instance count has reached
+	/// `max_instances`.
+	pub async fn RegisterInstance(&self, instance_id:String) -> Result<()> {
+		let mut instances = self.instances.write().await;
+
+		// Check the configured instance ceiling.
+		if instances.len() >= self.limits.max_instances {
+			return Err(anyhow::anyhow!(
+				"Maximum number of instances exceeded: {} (limit {})",
+				instances.len(),
+				self.limits.max_instances
+			));
+		}
+
+		instances.push(instance_id.clone());
+
+		// Release the registry lock before taking the memory-manager lock.
+		drop(instances);
+
+		// Apply `initial_memory_mb`: the configured grant becomes this
+		// instance's opening allocation.
+		self.memory_manager.write().await.ReserveInitialMemory(&instance_id);
+
+		Ok(())
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,35 +86,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Register an instance
-	///
-	/// # Errors
-	///
-	/// Returns an error when the registered instance count has reached
-	/// `max_instances`.
-	pub async fn RegisterInstance(&self, instance_id:String) -> Result<()> {
-		let mut instances = self.instances.write().await;
-
-		// Check the configured instance ceiling.
-		if instances.len() >= self.limits.max_instances {
-			return Err(anyhow::anyhow!(
-				"Maximum number of instances exceeded: {} (limit {})",
-				instances.len(),
-				self.limits.max_instances
-			));
-		}
-
-		instances.push(instance_id.clone());
-
-		// Release the registry lock before taking the memory-manager lock.
-		drop(instances);
-
-		// Apply `initial_memory_mb`: the configured grant becomes this
-		// instance's opening allocation.
-		self.memory_manager.write().await.ReserveInitialMemory(&instance_id);
-
-		Ok(())
-	}
-}

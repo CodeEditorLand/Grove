@@ -10,13 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::LanguageSurface::SCMNamespace::Struct as SCMNamespace;
-	use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
 
 	#[test]
 	fn RegisterSourceControlStoresAndDisposes() {
@@ -32,4 +25,12 @@ use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderSto
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
+
+	use crate::API::VSCode::LanguageSurface::SCMNamespace::Struct as SCMNamespace;
+	use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
 }

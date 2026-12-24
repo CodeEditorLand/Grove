@@ -8,14 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::ExtensionSurface::Environment::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) async fn Request(
@@ -46,3 +38,11 @@ impl Struct {
 		if Value.is_null() { Ok(None) } else { Ok(Some(Value)) }
 	}
 }
+
+use crate::API::VSCode::ExtensionSurface::Environment::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

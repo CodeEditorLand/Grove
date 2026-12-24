@@ -10,11 +10,6 @@
 //! - Inspects only the outermost error; the `anyhow` context chain is not
 //!   walked.
 
-use super::Enum;
-
-#[cfg(feature = "wasm")]
-use wasmtime::Trap;
-
 impl Enum {
 	/// Classify the error a guest call returned
 	///
@@ -39,3 +34,8 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;
+
+#[cfg(feature = "wasm")]
+use wasmtime::Trap;

@@ -11,8 +11,6 @@
 //! - The integer discriminants are Rust values, not the wire form; the type
 //!   does not reject unknown kind strings beyond serde's variant check.
 
-use serde::{Deserialize, Serialize};
-
 /// Completion item kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
@@ -91,3 +89,5 @@ pub enum Enum {
 	/// Type parameter completion
 	TypeParameter = 25,
 }
+
+use serde::{Deserialize, Serialize};

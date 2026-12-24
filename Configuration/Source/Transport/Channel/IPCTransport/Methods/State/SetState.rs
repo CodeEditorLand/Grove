@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Stores a lifecycle state.
+	pub(in crate::Transport::Channel::IPCTransport) fn SetState(&self, State:TransportState) {
+		self.State.store(State.Encode(), Ordering::Release);
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,10 +47,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Stores a lifecycle state.
-	pub(in crate::Transport::Channel::IPCTransport) fn SetState(&self, State:TransportState) {
-		self.State.store(State.Encode(), Ordering::Release);
-	}
-}

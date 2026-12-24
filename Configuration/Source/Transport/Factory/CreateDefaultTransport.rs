@@ -8,7 +8,7 @@
 //!
 //! - Does not connect the transport.
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 /// Creates the default transport (gRPC to localhost).
 pub fn Fn() -> Transport { Transport::default() }
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

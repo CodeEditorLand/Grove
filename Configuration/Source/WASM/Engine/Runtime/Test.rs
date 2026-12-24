@@ -13,21 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::path::PathBuf;
-
-	use wasmtime::{Instance, Module};
-
-	use crate::WASM::Engine::{
-		MemoryManager::Contract::MemoryLimits::Struct as MemoryLimits,
-		Runtime::{
-			Contract::{
-				WASMConfig::Struct as WASMConfig,
-				WasiCapabilities::Struct as WasiCapabilities,
-				WasiPreopenDir::Struct as WasiPreopenDir,
-			},
-			Struct as WASMRuntime,
-		},
-	};
 
 	/// Asserts a runtime can be created with the default configuration.
 	#[tokio::test]
@@ -380,4 +365,20 @@ mod Test {
 
 		assert!(Config.wasi_capabilities.allow_network);
 	}
+
+	use std::path::PathBuf;
+
+	use wasmtime::{Instance, Module};
+
+	use crate::WASM::Engine::{
+		MemoryManager::Contract::MemoryLimits::Struct as MemoryLimits,
+		Runtime::{
+			Contract::{
+				WASMConfig::Struct as WASMConfig,
+				WasiCapabilities::Struct as WasiCapabilities,
+				WasiPreopenDir::Struct as WasiPreopenDir,
+			},
+			Struct as WASMRuntime,
+		},
+	};
 }

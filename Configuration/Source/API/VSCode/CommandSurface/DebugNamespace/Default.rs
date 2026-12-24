@@ -8,8 +8,8 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self { Self::new() }
 }
+
+use super::Struct;

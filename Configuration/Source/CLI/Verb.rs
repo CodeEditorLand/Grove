@@ -20,10 +20,6 @@
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
 
-use std::path::PathBuf;
-
-use clap::Subcommand;
-
 pub mod Common;
 
 /// The Grove verbs, one command seam at a time.
@@ -164,3 +160,7 @@ pub enum Enum {
 		Detailed:bool,
 	},
 }
+
+use std::path::PathBuf;
+
+use clap::Subcommand;

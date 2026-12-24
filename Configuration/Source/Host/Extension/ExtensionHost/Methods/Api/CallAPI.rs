@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Dispatch one VS Code API call through the host's API bridge.
+	pub async fn CallAPI(
+		&self,
+
+		request:APICallRequest,
+	) -> Result<APICallResponse> {
+		let Method = request.api_method.clone();
+
+		let Arguments = request.arguments.clone();
+
+		let Response = self.api_bridge.Call(request).await?;
+
+		if Response.success {
+			self.Emit_Host_Events(&Method, &Arguments).await;
+		}
+
+		Ok(Response)
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,24 +67,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Dispatch one VS Code API call through the host's API bridge.
-	pub async fn CallAPI(
-		&self,
-
-		request:APICallRequest,
-	) -> Result<APICallResponse> {
-		let Method = request.api_method.clone();
-
-		let Arguments = request.arguments.clone();
-
-		let Response = self.api_bridge.Call(request).await?;
-
-		if Response.success {
-			self.Emit_Host_Events(&Method, &Arguments).await;
-		}
-
-		Ok(Response)
-	}
-}

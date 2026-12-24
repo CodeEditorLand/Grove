@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register (or replace) the live guest for `extension_id`.
+	pub fn RegisterGuest(&self, extension_id:&str, guest:WASMInstance) {
+		let Ok(mut Guests) = self.guests.lock() else {
+			dev_log!("wasm", "warn: guest registry lock poisoned");
+
+			return;
+		};
+
+		let _ = Guests
+			.insert(extension_id.to_string(), Arc::new(Mutex::new(guest)));
+
+		dev_log!(
+			"wasm",
+			"Registered live WASM guest for extension {}",
+			extension_id
+		);
+	}
+}
+
 use crate::WASM::Bridge::EventDispatcher::Struct;
 
 use std::{
@@ -36,23 +56,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Register (or replace) the live guest for `extension_id`.
-	pub fn RegisterGuest(&self, extension_id:&str, guest:WASMInstance) {
-		let Ok(mut Guests) = self.guests.lock() else {
-			dev_log!("wasm", "warn: guest registry lock poisoned");
-
-			return;
-		};
-
-		let _ = Guests
-			.insert(extension_id.to_string(), Arc::new(Mutex::new(guest)));
-
-		dev_log!(
-			"wasm",
-			"Registered live WASM guest for extension {}",
-			extension_id
-		);
-	}
-}

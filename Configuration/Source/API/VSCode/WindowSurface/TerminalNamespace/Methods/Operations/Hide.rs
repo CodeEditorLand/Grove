@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Hide a terminal handle, updating local state and forwarding
 	/// `terminal:hide` when a transport is wired.
@@ -33,3 +24,12 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

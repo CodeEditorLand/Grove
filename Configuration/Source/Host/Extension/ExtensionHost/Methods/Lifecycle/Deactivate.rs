@@ -8,6 +8,39 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Deactivate an extension
+	pub async fn deactivate(&self, extension_id:&str) -> Result<()> {
+		dev_log!("extensions", "Deactivating extension: {}", extension_id);
+
+		self.activation_engine
+			.deactivate(extension_id)
+			.await
+			.context("Failed to deactivate extension")?;
+
+		// Remove from active extensions
+		let mut active = self.active_extensions.write().await;
+
+		active.retain(|id| id != extension_id);
+
+		// Drop the extension's bridge state so a deactivated guest no longer
+		// receives events, its provider callbacks are no longer routed and its
+		// retained namespace handles are disposed.
+		let Removed = self.api_bridge.RemoveExtension(extension_id);
+
+		dev_log!(
+			"extensions",
+			"Removed {} API bridge records for deactivated extension {}",
+			Removed,
+			extension_id
+		);
+
+		dev_log!("extensions", "Extension deactivated: {}", extension_id);
+
+		Ok(())
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,36 +79,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Deactivate an extension
-	pub async fn deactivate(&self, extension_id:&str) -> Result<()> {
-		dev_log!("extensions", "Deactivating extension: {}", extension_id);
-
-		self.activation_engine
-			.deactivate(extension_id)
-			.await
-			.context("Failed to deactivate extension")?;
-
-		// Remove from active extensions
-		let mut active = self.active_extensions.write().await;
-
-		active.retain(|id| id != extension_id);
-
-		// Drop the extension's bridge state so a deactivated guest no longer
-		// receives events, its provider callbacks are no longer routed and its
-		// retained namespace handles are disposed.
-		let Removed = self.api_bridge.RemoveExtension(extension_id);
-
-		dev_log!(
-			"extensions",
-			"Removed {} API bridge records for deactivated extension {}",
-			Removed,
-			extension_id
-		);
-
-		dev_log!("extensions", "Extension deactivated: {}", extension_id);
-
-		Ok(())
-	}
-}

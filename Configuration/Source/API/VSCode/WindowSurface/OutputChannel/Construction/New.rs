@@ -8,8 +8,6 @@
 //!
 //! - Does not forward notifications.
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
 impl Struct {
 	/// Create a new output channel
 	///
@@ -18,3 +16,5 @@ impl Struct {
 	/// * `name` - The name of the output channel
 	pub fn new(name:String) -> Self { Self { name, transport:None } }
 }
+
+use crate::API::VSCode::WindowSurface::OutputChannel::Struct;

@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Compute a hash of the WASM bytes for caching
+	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(&self, wasm_bytes:&[u8]) -> Option<String> {
+		Some(ComputeHashValue(wasm_bytes))
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Support::ComputeHashValue::Fn as ComputeHashValue;
@@ -29,10 +36,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Compute a hash of the WASM bytes for caching
-	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(&self, wasm_bytes:&[u8]) -> Option<String> {
-		Some(ComputeHashValue(wasm_bytes))
-	}
-}

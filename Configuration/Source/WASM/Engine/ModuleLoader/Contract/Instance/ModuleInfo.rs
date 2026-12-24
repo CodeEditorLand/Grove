@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+/// Name, exports and imports extracted from a compiled module.
+pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
+	/// Module name from the name section (`wasmtime::Module::name()`), `None`
+	/// when the module carries no name section.
+	pub(in crate::WASM::Engine::ModuleLoader) name:Option<String>,
+
+	/// Export names grouped by kind.
+	pub(in crate::WASM::Engine::ModuleLoader) exports:Exports,
+
+	/// Import declarations.
+	pub(in crate::WASM::Engine::ModuleLoader) imports:Vec<ImportDeclaration>,
+}
+
 use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
 use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
 
@@ -28,16 +41,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Name, exports and imports extracted from a compiled module.
-pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
-	/// Module name from the name section (`wasmtime::Module::name()`), `None`
-	/// when the module carries no name section.
-	pub(in crate::WASM::Engine::ModuleLoader) name:Option<String>,
-
-	/// Export names grouped by kind.
-	pub(in crate::WASM::Engine::ModuleLoader) exports:Exports,
-
-	/// Import declarations.
-	pub(in crate::WASM::Engine::ModuleLoader) imports:Vec<ImportDeclaration>,
-}

@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unregister an API method
+	pub async fn UnregisterMethod(&self, name:&str) -> Result<bool> {
+		let removed = self.api_methods.remove(name).is_some();
+
+		if removed {
+			dev_log!("extensions", "Unregistered API method: {}", name);
+		}
+
+		Ok(removed)
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,16 +55,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Unregister an API method
-	pub async fn UnregisterMethod(&self, name:&str) -> Result<bool> {
-		let removed = self.api_methods.remove(name).is_some();
-
-		if removed {
-			dev_log!("extensions", "Unregistered API method: {}", name);
-		}
-
-		Ok(removed)
-	}
-}

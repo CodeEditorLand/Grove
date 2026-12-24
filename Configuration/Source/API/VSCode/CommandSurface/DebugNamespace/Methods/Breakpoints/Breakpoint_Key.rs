@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::DebugNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-
 impl Struct {
 	/// Key a breakpoint by `id` when present, else by its canonical JSON.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Breakpoint_Key(Breakpoint:&serde_json::Value) -> String {
@@ -27,3 +18,12 @@ impl Struct {
 			.unwrap_or_else(|| format!("json:{}", Breakpoint))
 	}
 }
+
+use crate::API::VSCode::CommandSurface::DebugNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};

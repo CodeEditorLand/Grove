@@ -9,10 +9,6 @@
 //!
 //! - Returns an empty list when the registry lock is poisoned.
 
-use super::Struct;
-
-use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;
-
 impl Struct {
 	/// Get all registered extensions, in id order.
 	pub fn all(&self) -> Vec<Extension> {
@@ -22,3 +18,7 @@ impl Struct {
 			.unwrap_or_default()
 	}
 }
+
+use super::Struct;
+
+use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;

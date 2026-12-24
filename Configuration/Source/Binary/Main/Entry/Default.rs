@@ -8,8 +8,8 @@
 //!
 //! - Stateless.
 
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self { Self }
 }
+
+use super::Struct;

@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register on-type formatting provider
+	pub fn RegisterOnTypeFormattingEditProvider(
+		&self,
+
+		selector:DocumentSelector,
+
+		_trigger_characters:Vec<String>,
+	) -> Disposable {
+		self.register("onTypeFormatting", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,16 +44,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register on-type formatting provider
-	pub fn RegisterOnTypeFormattingEditProvider(
-		&self,
-
-		selector:DocumentSelector,
-
-		_trigger_characters:Vec<String>,
-	) -> Disposable {
-		self.register("onTypeFormatting", &selector)
-	}
-}

@@ -9,11 +9,6 @@
 //!
 //! - Private to the manager module; read only by the manager.
 
-use crate::Host::Runtime::Lifecycle::{
-	Event::LifecycleEvent::Enum as LifecycleEvent,
-	State::LifecycleState::Enum as LifecycleState,
-};
-
 /// Information about a lifecycle handler
 #[derive(Debug, Clone)]
 pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
@@ -29,3 +24,8 @@ pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
 	/// Last state change timestamp
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) last_state_change:Option<u64>,
 }
+
+use crate::Host::Runtime::Lifecycle::{
+	Event::LifecycleEvent::Enum as LifecycleEvent,
+	State::LifecycleState::Enum as LifecycleState,
+};

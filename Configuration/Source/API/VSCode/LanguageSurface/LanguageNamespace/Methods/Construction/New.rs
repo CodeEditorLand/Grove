@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new LanguageNamespace instance (local storage only).
+	pub fn new() -> Self {
+		Self {
+			languages:Arc::new(RwLock::new(Vec::new())),
+
+			store:Arc::new(ProviderStore::default()),
+
+			transport:None,
+		}
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,16 +44,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Create a new LanguageNamespace instance (local storage only).
-	pub fn new() -> Self {
-		Self {
-			languages:Arc::new(RwLock::new(Vec::new())),
-
-			store:Arc::new(ProviderStore::default()),
-
-			transport:None,
-		}
-	}
-}

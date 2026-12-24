@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Select chat models matching `Selector`.
 	pub async fn SelectChatModels(
@@ -52,3 +43,12 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

@@ -8,6 +8,18 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Show an input box and return the entered value, or `None` when no UI
+	/// round-trip is available.
+	pub async fn ShowInputBox(
+		&self,
+
+		prompt:String,
+	) -> Result<Option<String>, String> {
+		self.ShowInputBoxWithOptions(prompt, None).await
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,15 +35,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Show an input box and return the entered value, or `None` when no UI
-	/// round-trip is available.
-	pub async fn ShowInputBox(
-		&self,
-
-		prompt:String,
-	) -> Result<Option<String>, String> {
-		self.ShowInputBoxWithOptions(prompt, None).await
-	}
-}

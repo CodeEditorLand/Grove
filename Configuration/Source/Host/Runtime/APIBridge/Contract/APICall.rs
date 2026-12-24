@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+/// VS Code API call representation
+pub struct Struct {
+	/// Extension ID
+	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
+
+	/// API method
+	pub(in crate::Host::Runtime::APIBridge) api_method:String,
+
+	/// Arguments
+	pub(in crate::Host::Runtime::APIBridge) arguments:Vec<serde_json::Value>,
+
+	/// Timestamp
+	pub(in crate::Host::Runtime::APIBridge) timestamp:u64,
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,18 +55,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// VS Code API call representation
-pub struct Struct {
-	/// Extension ID
-	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
-
-	/// API method
-	pub(in crate::Host::Runtime::APIBridge) api_method:String,
-
-	/// Arguments
-	pub(in crate::Host::Runtime::APIBridge) arguments:Vec<serde_json::Value>,
-
-	/// Timestamp
-	pub(in crate::Host::Runtime::APIBridge) timestamp:u64,
-}

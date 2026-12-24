@@ -44,10 +44,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{env, path::PathBuf};
-
-use Compositional::Build::Build::Struct as Build;
-
 #[macro_use]
 #[path = "Source/Template.rs"]
 mod Template;
@@ -123,3 +119,7 @@ fn main() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::{env, path::PathBuf};
+
+use Compositional::Build::Build::Struct as Build;

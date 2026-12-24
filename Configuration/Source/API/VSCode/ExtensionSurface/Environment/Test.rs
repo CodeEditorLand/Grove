@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::ExtensionSurface::Environment::Struct as Environment;
 
 	#[test]
 	fn EnvironmentReportsDesktopDefaults() {
@@ -23,4 +22,6 @@ mod Test {
 
 		assert!(!Env.Language().is_empty());
 	}
+
+	use crate::API::VSCode::ExtensionSurface::Environment::Struct as Environment;
 }

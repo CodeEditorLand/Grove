@@ -8,12 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Translate `message`, substituting positional `{n}` placeholders.
 	pub fn T(&self, message:&str, args:&[serde_json::Value]) -> String {
@@ -38,3 +32,9 @@ impl Struct {
 		Out
 	}
 }
+
+use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

@@ -8,8 +8,6 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Create API error
 	pub fn CreateAPIError(
@@ -26,3 +24,5 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

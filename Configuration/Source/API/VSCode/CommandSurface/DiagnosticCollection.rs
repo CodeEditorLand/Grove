@@ -20,13 +20,6 @@
 //! - Does not require a name; an absent name is sent as `null` in `clear` and
 //!   `dispose`.
 
-use std::sync::Arc;
-
-use crate::{
-	API::Types::Diagnostic::Diagnostic::Struct as Diagnostic,
-	Transport::Strategy::Transport::Enum as Transport,
-};
-
 pub mod Clear;
 
 pub mod Delete;
@@ -53,3 +46,10 @@ pub struct Struct {
 	/// Optional transport to Mountain for forwarding diagnostic notifications.
 	pub(super) transport:Option<Arc<Transport>>,
 }
+
+use std::sync::Arc;
+
+use crate::{
+	API::Types::Diagnostic::Diagnostic::Struct as Diagnostic,
+	Transport::Strategy::Transport::Enum as Transport,
+};

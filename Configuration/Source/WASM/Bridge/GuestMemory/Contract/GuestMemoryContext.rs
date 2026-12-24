@@ -16,10 +16,6 @@
 //!
 //! - The host does not free an allocation it made.
 
-use anyhow::Result;
-
-use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
-
 pub mod Caller;
 
 pub mod StoreInstance;
@@ -155,3 +151,7 @@ pub trait Trait {
 		})
 	}
 }
+
+use anyhow::Result;
+
+use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

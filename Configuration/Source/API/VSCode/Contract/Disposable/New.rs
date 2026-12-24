@@ -8,9 +8,9 @@
 //!
 //! - Does nothing when disposed.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a no-op disposable.
 	pub fn new() -> Self { Self { callback:None } }
 }
+
+use super::Struct;

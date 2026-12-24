@@ -8,14 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::ExtensionSurface::Environment::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Get the machine identifier as a stable digest of the host name.
 	///
@@ -48,3 +40,11 @@ impl Struct {
 		})
 	}
 }
+
+use crate::API::VSCode::ExtensionSurface::Environment::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

@@ -9,11 +9,11 @@
 //!
 //! - Does not reclaim the handle.
 
-use super::Struct;
-
 impl Struct {
 	/// Removes a registration by handle; a missing handle is a no-op.
 	pub fn remove(&self, handle:u32) {
 		self.entries.remove(&u64::from(handle));
 	}
 }
+
+use super::Struct;

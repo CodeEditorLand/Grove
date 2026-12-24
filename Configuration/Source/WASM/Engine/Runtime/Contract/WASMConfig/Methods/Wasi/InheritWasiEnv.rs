@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Let WASI guests inherit the host process environment.
+	pub fn InheritWasiEnv(&mut self) -> &mut Self {
+		self.wasi_capabilities.inherit_env = true;
+
+		self
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
@@ -54,12 +63,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Let WASI guests inherit the host process environment.
-	pub fn InheritWasiEnv(&mut self) -> &mut Self {
-		self.wasi_capabilities.inherit_env = true;
-
-		self
-	}
-}

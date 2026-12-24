@@ -8,6 +8,37 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract an argument as `Vec<String>`, accepting a string or an array of
+/// strings/objects with a `label` field.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<String> {
+	match Args.get(Index) {
+		Some(serde_json::Value::String(Text)) => vec![Text.clone()],
+
+		Some(serde_json::Value::Array(Items)) => {
+			Items
+				.iter()
+				.filter_map(|Item| {
+					match Item {
+						serde_json::Value::String(Text) => Some(Text.clone()),
+
+						serde_json::Value::Object(Object) => {
+							Object
+								.get("label")
+								.or_else(|| Object.get("value"))
+								.and_then(serde_json::Value::as_str)
+								.map(String::from)
+						},
+
+						_ => None,
+					}
+				})
+				.collect()
+		},
+
+		_ => Vec::new(),
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,34 +71,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract an argument as `Vec<String>`, accepting a string or an array of
-/// strings/objects with a `label` field.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<String> {
-	match Args.get(Index) {
-		Some(serde_json::Value::String(Text)) => vec![Text.clone()],
-
-		Some(serde_json::Value::Array(Items)) => {
-			Items
-				.iter()
-				.filter_map(|Item| {
-					match Item {
-						serde_json::Value::String(Text) => Some(Text.clone()),
-
-						serde_json::Value::Object(Object) => {
-							Object
-								.get("label")
-								.or_else(|| Object.get("value"))
-								.and_then(serde_json::Value::as_str)
-								.map(String::from)
-						},
-
-						_ => None,
-					}
-				})
-				.collect()
-		},
-
-		_ => Vec::new(),
-	}
-}

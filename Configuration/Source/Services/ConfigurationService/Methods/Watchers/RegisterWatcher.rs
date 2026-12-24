@@ -8,28 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Services::ConfigurationService::Struct;
-
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
-use anyhow::{Context, Result};
-use serde_json::Value;
-use tokio::sync::RwLock;
-
-use crate::{
-	Services::Service::Trait as Service,
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Struct {
 	/// Register a configuration watcher
 	pub async fn RegisterWatcher<F>(&self, key:String, callback:F)
@@ -51,3 +29,25 @@ impl Struct {
 		);
 	}
 }
+
+use crate::Services::ConfigurationService::Struct;
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use bbtree::unsync::BBTreeMap;
+use anyhow::{Context, Result};
+use serde_json::Value;
+use tokio::sync::RwLock;
+
+use crate::{
+	Services::Service::Trait as Service,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

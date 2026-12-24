@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract an array argument.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
+	match Args.get(Index) {
+		Some(serde_json::Value::Array(Items)) => Items.clone(),
+
+		_ => Vec::new(),
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,12 +49,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract an array argument.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<serde_json::Value> {
-	match Args.get(Index) {
-		Some(serde_json::Value::Array(Items)) => Items.clone(),
-
-		_ => Vec::new(),
-	}
-}

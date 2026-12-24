@@ -10,13 +10,6 @@
 //!
 //! - Carries no document position or provider state.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::VSCode::LanguageSurface::CompletionItemProvider::{
-	CompletionItemProvider::Trait as CompletionItemProvider,
-	CompletionTriggerKind::Enum as CompletionTriggerKind,
-};
-
 /// Completion context
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +21,10 @@ pub struct Struct {
 	#[serde(rename = "triggerCharacter")]
 	pub trigger_character:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::VSCode::LanguageSurface::CompletionItemProvider::{
+	CompletionItemProvider::Trait as CompletionItemProvider,
+	CompletionTriggerKind::Enum as CompletionTriggerKind,
+};

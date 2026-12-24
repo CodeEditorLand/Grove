@@ -49,6 +49,18 @@
 //! - `Methods`: `Dispatch`, `Modes`, `Transport`, `Validation`.
 //! - `Test`: the entry tests.
 
+pub mod Contract;
+
+pub mod Default;
+
+pub mod Methods;
+
+#[cfg(test)]
+mod Test;
+
+/// Grove entry point manager
+pub struct Struct;
+
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -67,15 +79,3 @@ use crate::Binary::Main::Entry::Contract::{
 	ExtensionInfo::Struct as ExtensionInfo,
 	ValidationResult::Struct as ValidationResult,
 };
-
-pub mod Contract;
-
-pub mod Default;
-
-pub mod Methods;
-
-#[cfg(test)]
-mod Test;
-
-/// Grove entry point manager
-pub struct Struct;

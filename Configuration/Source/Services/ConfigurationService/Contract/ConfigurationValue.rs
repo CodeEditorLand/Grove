@@ -8,10 +8,6 @@
 //!
 //! - Data record only.
 
-use serde_json::Value;
-
-use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
-
 /// Configuration value
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -24,3 +20,7 @@ pub struct Struct {
 	/// Timestamp of last modification
 	pub modified_at:u64,
 }
+
+use serde_json::Value;
+
+use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;

@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Compute embeddings through the host.
 	pub async fn ComputeEmbeddings(
@@ -37,3 +28,12 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

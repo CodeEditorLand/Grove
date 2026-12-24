@@ -11,8 +11,6 @@
 //!
 //! - Counters only; no per-function breakdown.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 pub mod RecordCall;
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// Number of errors
 	pub error_count:u64,
 }
+
+use serde::{Deserialize, Serialize};

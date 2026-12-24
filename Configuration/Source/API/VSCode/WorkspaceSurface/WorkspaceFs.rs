@@ -54,14 +54,6 @@
 //! - `Methods`: `Construction`, `Operations`, `Support`.
 //! - `Support`: `ParseBytes`, `ParseFileStat`.
 
-use std::sync::Arc;
-
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 pub mod Default;
 
 pub mod FileStat;
@@ -76,3 +68,11 @@ pub struct Struct {
 	/// Optional transport to Mountain.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) transport:Option<Arc<Transport>>,
 }
+
+use std::sync::Arc;
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

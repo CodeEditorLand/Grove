@@ -9,12 +9,6 @@
 //!
 //! - Read errors are wrapped as `anyhow::Error`.
 
-use anyhow::Result;
-
-use wasmtime::{AsContext, Memory};
-
-use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
-
 /// Read `len` bytes from `memory` at guest offset `ptr`.
 pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&impl AsContext<Data = T>,
@@ -54,3 +48,9 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 
 	Ok(buffer)
 }
+
+use anyhow::Result;
+
+use wasmtime::{AsContext, Memory};
+
+use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

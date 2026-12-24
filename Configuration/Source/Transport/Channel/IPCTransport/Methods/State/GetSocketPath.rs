@@ -8,6 +8,12 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the socket path (Unix only).
+	#[cfg(unix)]
+	pub fn GetSocketPath(&self) -> Option<&Path> { self.SocketPath.as_deref() }
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,9 +46,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns the socket path (Unix only).
-	#[cfg(unix)]
-	pub fn GetSocketPath(&self) -> Option<&Path> { self.SocketPath.as_deref() }
-}

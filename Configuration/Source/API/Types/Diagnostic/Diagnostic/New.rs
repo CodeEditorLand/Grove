@@ -9,10 +9,6 @@
 //!
 //! - Does not validate the range or message.
 
-use super::Struct;
-
-use crate::API::Types::Geometry::Range::Struct as Range;
-
 impl Struct {
 	/// Create a new diagnostic
 	pub fn new(range:Range, message:String) -> Self {
@@ -33,3 +29,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use crate::API::Types::Geometry::Range::Struct as Range;

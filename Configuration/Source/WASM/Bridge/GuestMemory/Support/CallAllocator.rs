@@ -10,12 +10,6 @@
 //! - Refuses sizes over `MaxTransferBytes` and negative or unsupported
 //!   results.
 
-use anyhow::Result;
-
-use wasmtime::{AsContextMut, Func, Val};
-
-use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
-
 /// Call a guest allocator with `size` and return its non-negative pointer.
 pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
@@ -60,3 +54,9 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 		},
 	}
 }
+
+use anyhow::Result;
+
+use wasmtime::{AsContextMut, Func, Val};
+
+use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

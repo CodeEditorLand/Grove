@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// List all loaded extensions
+	pub async fn ListExtensions(&self) -> Vec<String> {
+		self.extensions
+			.range_cloned::<String, _>(..)
+			.map(|(ID, _)| ID)
+			.collect()
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use std::{
@@ -25,13 +35,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// List all loaded extensions
-	pub async fn ListExtensions(&self) -> Vec<String> {
-		self.extensions
-			.range_cloned::<String, _>(..)
-			.map(|(ID, _)| ID)
-			.collect()
-	}
-}

@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Prime the cached active editor.
+	pub fn PrimeActiveTextEditor(&self, editor:Option<serde_json::Value>) {
+		if let Ok(mut Cache) = self.active_editor.write() {
+			*Cache = editor;
+		}
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,12 +32,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Prime the cached active editor.
-	pub fn PrimeActiveTextEditor(&self, editor:Option<serde_json::Value>) {
-		if let Ok(mut Cache) = self.active_editor.write() {
-			*Cache = editor;
-		}
-	}
-}

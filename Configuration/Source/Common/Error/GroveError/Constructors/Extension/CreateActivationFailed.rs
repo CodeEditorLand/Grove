@@ -8,8 +8,6 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Create activation failed error
 	pub fn CreateActivationFailed(
@@ -24,3 +22,5 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

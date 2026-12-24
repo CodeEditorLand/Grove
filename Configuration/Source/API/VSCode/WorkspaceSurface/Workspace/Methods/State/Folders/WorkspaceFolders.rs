@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get workspace folders (sync) from the cache.
+	///
+	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
+	/// `Prime`; empty until then.
+	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
+		self.folders.read().map(|Cache| Cache.clone()).unwrap_or_default()
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use crate::API::VSCode::WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder;
@@ -26,13 +36,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Get workspace folders (sync) from the cache.
-	///
-	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
-	/// `Prime`; empty until then.
-	pub fn WorkspaceFolders(&self) -> Vec<WorkspaceFolder> {
-		self.folders.read().map(|Cache| Cache.clone()).unwrap_or_default()
-	}
-}

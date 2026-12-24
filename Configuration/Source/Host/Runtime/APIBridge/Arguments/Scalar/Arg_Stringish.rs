@@ -8,6 +8,24 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract a string or array-of-strings argument as `Option<String>`.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Option<String> {
+	match Args.get(Index) {
+		Some(serde_json::Value::String(Text)) => Some(Text.clone()),
+
+		Some(serde_json::Value::Array(Items)) => {
+			let Parts:Vec<String> = Items
+				.iter()
+				.filter_map(|Item| Item.as_str().map(String::from))
+				.collect();
+
+			if Parts.is_empty() { None } else { Some(Parts.join(",")) }
+		},
+
+		_ => None,
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,21 +58,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract a string or array-of-strings argument as `Option<String>`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Option<String> {
-	match Args.get(Index) {
-		Some(serde_json::Value::String(Text)) => Some(Text.clone()),
-
-		Some(serde_json::Value::Array(Items)) => {
-			let Parts:Vec<String> = Items
-				.iter()
-				.filter_map(|Item| Item.as_str().map(String::from))
-				.collect();
-
-			if Parts.is_empty() { None } else { Some(Parts.join(",")) }
-		},
-
-		_ => None,
-	}
-}

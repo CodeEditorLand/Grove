@@ -10,13 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::WindowSurface::ChatNamespace::Struct as ChatNamespace;
-	use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 
 	#[test]
 	fn RegisterChatParticipantStoresAndDisposes() {
@@ -32,4 +25,12 @@ use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
+
+	use crate::API::VSCode::WindowSurface::ChatNamespace::Struct as ChatNamespace;
+	use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 }

@@ -16,9 +16,6 @@
 //!
 //! - Bookkeeping only; does not allocate or constrain Wasmtime linear memory.
 
-use anyhow::Result;
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 pub mod InitialMemoryBytes;
@@ -52,3 +49,6 @@ pub struct Struct {
 	/// Maximum number of instances that can be created
 	pub max_instances:usize,
 }
+
+use anyhow::Result;
+use serde::{Deserialize, Serialize};

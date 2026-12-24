@@ -9,12 +9,6 @@
 //!
 //! - Write errors are wrapped as `anyhow::Error`.
 
-use anyhow::Result;
-
-use wasmtime::{AsContextMut, Memory};
-
-use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;
-
 /// Write `bytes` into `memory` at guest offset `ptr`.
 pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	store:&mut impl AsContextMut<Data = T>,
@@ -53,3 +47,9 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 		)
 	})
 }
+
+use anyhow::Result;
+
+use wasmtime::{AsContextMut, Memory};
+
+use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

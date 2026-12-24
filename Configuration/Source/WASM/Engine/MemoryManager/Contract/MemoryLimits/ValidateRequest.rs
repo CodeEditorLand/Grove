@@ -8,10 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
-use anyhow::Result;
-
 impl Struct {
 	/// Validate memory request
 	///
@@ -53,3 +49,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::Struct;
+
+use anyhow::Result;

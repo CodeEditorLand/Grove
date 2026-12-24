@@ -12,14 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::{
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
-			SpineConnectionImpl::Struct as SpineConnectionImpl,
-		},
-	};
 
 	#[test]
 	fn test_connection_state() {
@@ -47,4 +39,13 @@ mod Test {
 			ConnectionState::Disconnected
 		);
 	}
+
+	use crate::Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::{
+			ConnectionState::Enum as ConnectionState,
+			HeartbeatConfig::Struct as HeartbeatConfig,
+			SpineConnectionImpl::Struct as SpineConnectionImpl,
+		},
+	};
 }

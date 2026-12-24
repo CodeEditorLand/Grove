@@ -8,6 +8,18 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a configuration value
+	pub async fn get(&self, key:&str) -> Option<Value> {
+		dev_log!("config", "Getting configuration value: {}", key);
+
+		self.config
+			.read()
+			.ok()
+			.and_then(|Config| Config.get(key).map(|v| v.value.clone()))
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,15 +41,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Get a configuration value
-	pub async fn get(&self, key:&str) -> Option<Value> {
-		dev_log!("config", "Getting configuration value: {}", key);
-
-		self.config
-			.read()
-			.ok()
-			.and_then(|Config| Config.get(key).map(|v| v.value.clone()))
-	}
-}

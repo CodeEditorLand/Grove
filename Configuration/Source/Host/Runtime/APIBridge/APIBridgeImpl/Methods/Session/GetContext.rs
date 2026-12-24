@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get an API context
+	pub async fn GetContext(&self, context_id:&str) -> Option<APIContext> {
+		self.contexts.get_cloned(context_id)
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
@@ -44,10 +51,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Get an API context
-	pub async fn GetContext(&self, context_id:&str) -> Option<APIContext> {
-		self.contexts.get_cloned(context_id)
-	}
-}

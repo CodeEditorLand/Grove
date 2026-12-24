@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register a document drop edit provider.
+	pub fn RegisterDocumentDropEditProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentDropEdit", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,14 +42,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register a document drop edit provider.
-	pub fn RegisterDocumentDropEditProvider(
-		&self,
-
-		selector:DocumentSelector,
-	) -> Disposable {
-		self.register("documentDropEdit", &selector)
-	}
-}

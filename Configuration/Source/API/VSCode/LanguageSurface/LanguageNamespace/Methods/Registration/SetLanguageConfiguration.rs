@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Set language configuration
+	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
+		self.register(
+			"languageConfiguration",
+			&vec![DocumentFilter {
+				language:Some(language),
+				scheme:None,
+				pattern:None,
+			}],
+		)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,17 +45,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Set language configuration
-	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
-		self.register(
-			"languageConfiguration",
-			&vec![DocumentFilter {
-				language:Some(language),
-				scheme:None,
-				pattern:None,
-			}],
-		)
-	}
-}

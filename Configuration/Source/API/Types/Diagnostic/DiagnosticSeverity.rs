@@ -10,8 +10,6 @@
 //!
 //! - The integer discriminants are Rust values, not the wire form.
 
-use serde::{Deserialize, Serialize};
-
 /// The severity of a diagnostic
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
@@ -27,3 +25,5 @@ pub enum Enum {
 	/// An error
 	Error = 0,
 }
+
+use serde::{Deserialize, Serialize};

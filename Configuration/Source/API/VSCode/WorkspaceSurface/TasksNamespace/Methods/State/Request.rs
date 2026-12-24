@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-
 impl Struct {
 	/// Send one `tasks:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) async fn Request(
@@ -47,3 +38,12 @@ impl Struct {
 			.map_err(|e| format!("{} parse: {}", Method, e))
 	}
 }
+
+use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};

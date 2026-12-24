@@ -14,13 +14,6 @@
 //!   epoch ticker outlives the constructor.
 //! - Without the `wasm` feature the function does not exist.
 
-use anyhow::Result;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport;
-
 /// Creates a WASM transport with the given configuration.
 ///
 /// Async because the WASM runtime is built on the ambient reactor, so the
@@ -46,3 +39,10 @@ pub async fn Fn(
 		.await?,
 	))
 }
+
+use anyhow::Result;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport;

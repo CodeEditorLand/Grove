@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+/// Unwrap a dialog options argument: either the options object itself or a
+/// `{ options: ... }` wrapper.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value]) -> serde_json::Value {
+	match Args.first() {
+		Some(serde_json::Value::Object(Object)) => {
+			Object
+				.get("options")
+				.cloned()
+				.unwrap_or_else(|| serde_json::Value::Object(Object.clone()))
+		},
+
+		Some(Value) => Value.clone(),
+
+		None => serde_json::Value::Null,
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,20 +57,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Unwrap a dialog options argument: either the options object itself or a
-/// `{ options: ... }` wrapper.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value]) -> serde_json::Value {
-	match Args.first() {
-		Some(serde_json::Value::Object(Object)) => {
-			Object
-				.get("options")
-				.cloned()
-				.unwrap_or_else(|| serde_json::Value::Object(Object.clone()))
-		},
-
-		Some(Value) => Value.clone(),
-
-		None => serde_json::Value::Null,
-	}
-}

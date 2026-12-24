@@ -8,9 +8,6 @@
 //!
 //! - Describes the ABI only; carries no callback.
 
-use super::ParamType::Enum as ParamType;
-use super::ReturnType::Enum as ReturnType;
-
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -26,3 +23,6 @@ pub struct Struct {
 	/// Whether this is an async function
 	pub is_async:bool,
 }
+
+use super::ParamType::Enum as ParamType;
+use super::ReturnType::Enum as ReturnType;

@@ -13,8 +13,6 @@
 //! - Compares semantic versions only; it does not inspect the installed VS Code
 //!   build.
 
-use super::{MaxVSCodeAPIVersion, MinVSCodeAPIVersion};
-
 /// Check if an API version is supported
 pub fn Fn(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
@@ -26,3 +24,5 @@ pub fn Fn(version:&str) -> bool {
 		Err(_) => false,
 	}
 }
+
+use super::{MaxVSCodeAPIVersion, MinVSCodeAPIVersion};

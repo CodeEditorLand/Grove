@@ -12,12 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use serde_json::json;
-
-	use crate::API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::CommandCallback::Type as CommandCallback,
-		Struct as CommandNamespace,
-	};
 
 	/// A locally registered command executes its callback and deserializes
 	/// the result, with no transport wired.
@@ -112,4 +106,11 @@ mod Test {
 			Error.contains("No transport - cannot execute command: missing")
 		);
 	}
+
+	use serde_json::json;
+
+	use crate::API::VSCode::CommandSurface::CommandNamespace::{
+		Contract::CommandCallback::Type as CommandCallback,
+		Struct as CommandNamespace,
+	};
 }

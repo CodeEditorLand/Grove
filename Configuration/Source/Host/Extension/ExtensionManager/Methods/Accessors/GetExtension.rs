@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get an extension by ID
+	pub async fn GetExtension(
+		&self,
+
+		extension_id:&str,
+	) -> Option<ExtensionInfo> {
+		self.extensions.get_cloned(extension_id)
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use crate::Host::Extension::ExtensionManager::Contract::ExtensionInfo::Struct as ExtensionInfo;
@@ -27,14 +38,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Get an extension by ID
-	pub async fn GetExtension(
-		&self,
-
-		extension_id:&str,
-	) -> Option<ExtensionInfo> {
-		self.extensions.get_cloned(extension_id)
-	}
-}

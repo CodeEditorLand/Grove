@@ -8,10 +8,6 @@
 //!
 //! - Carries no severity or code of its own.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Geometry::Location::Struct as Location;
-
 /// Related diagnostic information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -21,3 +17,7 @@ pub struct Struct {
 	/// The message of this related diagnostic information
 	pub message:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::Location::Struct as Location;

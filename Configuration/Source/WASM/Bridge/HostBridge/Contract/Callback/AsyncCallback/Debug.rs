@@ -8,8 +8,6 @@
 //!
 //! - Does not print the sender.
 
-use super::Struct;
-
 impl std::fmt::Debug for Struct {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("AsyncCallback")
@@ -17,3 +15,5 @@ impl std::fmt::Debug for Struct {
 			.finish()
 	}
 }
+
+use super::Struct;

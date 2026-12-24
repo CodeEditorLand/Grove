@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Whether this host runs in a browser.
+	pub fn IsWeb(&self) -> bool { self.UiKind() == "web" }
+}
+
 use crate::API::VSCode::ExtensionSurface::Environment::Struct;
 
 use std::sync::Arc;
@@ -15,8 +20,3 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Whether this host runs in a browser.
-	pub fn IsWeb(&self) -> bool { self.UiKind() == "web" }
-}

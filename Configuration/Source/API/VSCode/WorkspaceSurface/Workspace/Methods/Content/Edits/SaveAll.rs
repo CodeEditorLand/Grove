@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Ask Mountain to save every dirty document.
+	pub async fn SaveAll(&self, include_untitled:bool) -> Result<(), String> {
+		if self.transport.is_some() {
+			let _ = self.Notify(
+				"workspace:saveAll",
+				serde_json::json!({ "includeUntitled": include_untitled }),
+			);
+		}
+
+		self.MarkDocumentsSaved(None, include_untitled);
+
+		Ok(())
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,19 +40,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Ask Mountain to save every dirty document.
-	pub async fn SaveAll(&self, include_untitled:bool) -> Result<(), String> {
-		if self.transport.is_some() {
-			let _ = self.Notify(
-				"workspace:saveAll",
-				serde_json::json!({ "includeUntitled": include_untitled }),
-			);
-		}
-
-		self.MarkDocumentsSaved(None, include_untitled);
-
-		Ok(())
-	}
-}

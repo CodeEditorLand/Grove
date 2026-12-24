@@ -11,13 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Host::{
-		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionHost::Contract::{
-			HostState::Enum as HostState,
-			HostStats::Struct as HostStats,
-		},
-	};
 
 	#[tokio::test]
 	async fn test_host_state() {
@@ -45,4 +38,12 @@ mod Test {
 
 		assert_eq!(config.lazy_activation, true);
 	}
+
+	use crate::Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionHost::Contract::{
+			HostState::Enum as HostState,
+			HostStats::Struct as HostStats,
+		},
+	};
 }

@@ -10,8 +10,6 @@
 //!
 //! - Refuses anything else with an error naming the method.
 
-use base64::Engine;
-
 /// Parse a byte payload returned by the host.
 pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) fn Fn(
 	Value:&serde_json::Value,
@@ -85,3 +83,5 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) fn Fn(
 		},
 	}
 }
+
+use base64::Engine;

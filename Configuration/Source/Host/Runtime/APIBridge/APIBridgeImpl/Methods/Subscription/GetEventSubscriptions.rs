@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Extensions subscribed to one event method.
+	pub async fn GetEventSubscriptions(&self, event:&str) -> Vec<String> {
+		self.event_subscriptions
+			.read(event, |_, Subscribers| Subscribers.clone())
+			.unwrap_or_default()
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,12 +51,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Extensions subscribed to one event method.
-	pub async fn GetEventSubscriptions(&self, event:&str) -> Vec<String> {
-		self.event_subscriptions
-			.read(event, |_, Subscribers| Subscribers.clone())
-			.unwrap_or_default()
-	}
-}

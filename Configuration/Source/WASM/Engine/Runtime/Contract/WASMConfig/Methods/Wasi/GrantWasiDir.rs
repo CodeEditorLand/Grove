@@ -8,6 +8,29 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Grant one host directory to WASI guests.
+	pub fn GrantWasiDir(
+		&mut self,
+
+		host_path:impl Into<PathBuf>,
+
+		guest_path:impl Into<String>,
+
+		read_write:bool,
+	) -> &mut Self {
+		self.wasi_capabilities.preopened_dirs.push(WasiPreopenDir {
+			guest_path:guest_path.into(),
+
+			host_path:host_path.into(),
+
+			read_write,
+		});
+
+		self
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use crate::WASM::Engine::Runtime::Contract::WasiPreopenDir::Struct as WasiPreopenDir;
@@ -56,26 +79,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Grant one host directory to WASI guests.
-	pub fn GrantWasiDir(
-		&mut self,
-
-		host_path:impl Into<PathBuf>,
-
-		guest_path:impl Into<String>,
-
-		read_write:bool,
-	) -> &mut Self {
-		self.wasi_capabilities.preopened_dirs.push(WasiPreopenDir {
-			guest_path:guest_path.into(),
-
-			host_path:host_path.into(),
-
-			read_write,
-		});
-
-		self
-	}
-}

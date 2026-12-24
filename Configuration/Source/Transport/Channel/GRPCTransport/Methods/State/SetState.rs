@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Stores a lifecycle state.
+	pub(in crate::Transport::Channel::GRPCTransport) fn SetState(&self, State:TransportState) {
+		self.State.store(State.Encode(), Ordering::Release);
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,10 +50,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Stores a lifecycle state.
-	pub(in crate::Transport::Channel::GRPCTransport) fn SetState(&self, State:TransportState) {
-		self.State.store(State.Encode(), Ordering::Release);
-	}
-}

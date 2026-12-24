@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// The first workspace folder root path.
+	pub fn RootPath(&self) -> Option<String> {
+		self.WorkspaceFolders()
+			.into_iter()
+			.next()
+			.map(|Folder| Self::FolderRoot(&Folder))
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,13 +34,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// The first workspace folder root path.
-	pub fn RootPath(&self) -> Option<String> {
-		self.WorkspaceFolders()
-			.into_iter()
-			.next()
-			.map(|Folder| Self::FolderRoot(&Folder))
-	}
-}

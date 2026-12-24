@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Whether `method` is a provider-registration built-in.
+	pub(in crate::Host::Runtime::APIBridge) fn IsProviderRegistration(method:&str) -> bool {
+		method.contains(".register")
+			|| method.starts_with("window.create")
+			|| method.starts_with("scm.create")
+			|| method.starts_with("comments.create")
+			|| method.starts_with("notebooks.create")
+			|| method.starts_with("tests.create")
+			|| method.starts_with("chat.create")
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,16 +55,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Whether `method` is a provider-registration built-in.
-	pub(in crate::Host::Runtime::APIBridge) fn IsProviderRegistration(method:&str) -> bool {
-		method.contains(".register")
-			|| method.starts_with("window.create")
-			|| method.starts_with("scm.create")
-			|| method.starts_with("comments.create")
-			|| method.starts_with("notebooks.create")
-			|| method.starts_with("tests.create")
-			|| method.starts_with("chat.create")
-	}
-}

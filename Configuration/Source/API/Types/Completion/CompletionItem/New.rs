@@ -9,8 +9,6 @@
 //!
 //! - Carries no command, insert text or text-edit payload.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
@@ -31,3 +29,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

@@ -17,8 +17,6 @@
 //! - Does not run the callback on drop; a handle dropped without `dispose`
 //!   leaves its registration in place.
 
-use std::sync::{Arc, Mutex};
-
 pub mod Clone;
 
 pub mod Debug;
@@ -41,3 +39,5 @@ pub struct Struct {
 	pub(super) callback:
 		Option<Arc<Mutex<Option<Box<dyn FnOnce() + Send + Sync>>>>>,
 }
+
+use std::sync::{Arc, Mutex};

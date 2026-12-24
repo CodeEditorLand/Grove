@@ -9,8 +9,6 @@
 //!
 //! - Does not forward notifications.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new diagnostic collection.
 	///
@@ -19,3 +17,5 @@ impl Struct {
 	/// * `name` - Optional name for the collection
 	pub fn new(name:Option<String>) -> Self { Self { name, transport:None } }
 }
+
+use super::Struct;

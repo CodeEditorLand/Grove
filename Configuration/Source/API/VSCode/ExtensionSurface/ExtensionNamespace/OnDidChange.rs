@@ -10,10 +10,6 @@
 //!
 //! - Forwards the subscription only; it does not deliver change events.
 
-use super::Struct;
-
-use crate::API::VSCode::Contract::Disposable::Struct as Disposable;
-
 impl Struct {
 	/// Subscribe to extension changes; the returned `Disposable` unregisters
 	/// the listener and forwards the unregistration when wired.
@@ -32,3 +28,7 @@ impl Struct {
 		)
 	}
 }
+
+use super::Struct;
+
+use crate::API::VSCode::Contract::Disposable::Struct as Disposable;

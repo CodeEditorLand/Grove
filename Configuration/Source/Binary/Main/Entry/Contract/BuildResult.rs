@@ -9,8 +9,6 @@
 //!
 //! - Result only; `BuildWASMModule` owns the build.
 
-use std::path::PathBuf;
-
 pub mod Success;
 
 /// Build result
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Compile time in ms
 	pub compile_time_ms:u64,
 }
+
+use std::path::PathBuf;

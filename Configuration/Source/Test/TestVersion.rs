@@ -1,7 +1,5 @@
 //! # Library::Test::TestVersion: the crate version constant is a dotted version string
 
-use super::super::*;
-
 /// The crate version constant is a dotted version string.
 #[test]
 fn Fn() {
@@ -9,3 +7,5 @@ fn Fn() {
 
 	assert!(Version::Const.contains('.'));
 }
+
+use super::super::*;

@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get activation history for a specific extension
+	pub async fn GetActivationHistoryForExtension(
+		&self,
+
+		extension_id:&str,
+	) -> Vec<ActivationRecord::Struct> {
+		self.activation_history
+			.read()
+			.await
+			.iter()
+			.filter(|r| r.extension_id == extension_id)
+			.cloned()
+			.collect()
+	}
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,20 +58,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get activation history for a specific extension
-	pub async fn GetActivationHistoryForExtension(
-		&self,
-
-		extension_id:&str,
-	) -> Vec<ActivationRecord::Struct> {
-		self.activation_history
-			.read()
-			.await
-			.iter()
-			.filter(|r| r.extension_id == extension_id)
-			.cloned()
-			.collect()
-	}
-}

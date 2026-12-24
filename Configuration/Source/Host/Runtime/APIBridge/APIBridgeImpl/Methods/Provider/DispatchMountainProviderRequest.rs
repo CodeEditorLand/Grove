@@ -8,45 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
-
-use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Registration_Of::Fn as Provider_Registration_Of;
-use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Handle::Fn as Provider_Request_Handle;
-use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Arguments::Fn as Provider_Request_Arguments;
-
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	API::{
-		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
-		},
-		VSCode::{
-			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
-			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
-			},
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
-		},
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
-	dev_log,
-};
-
 impl Struct {
 	/// Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
 	/// reverse request to the guest that registered the matching provider.
@@ -85,3 +46,42 @@ impl Struct {
 		.await
 	}
 }
+
+use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
+
+use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Registration_Of::Fn as Provider_Registration_Of;
+use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Handle::Fn as Provider_Request_Handle;
+use crate::Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Arguments::Fn as Provider_Request_Arguments;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	API::{
+		Types::{
+			Completion::CompletionItem::Struct as CompletionItem,
+			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
+			Geometry::Position::Struct as Position,
+		},
+		VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				DocumentSelector::Type as DocumentSelector,
+			},
+			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			LanguageSurface::CompletionItemProvider::{
+				CompletionContext::Struct as CompletionContext,
+				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+			},
+			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+		},
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	dev_log,
+};

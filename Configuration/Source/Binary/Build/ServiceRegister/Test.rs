@@ -12,13 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Binary::Build::ServiceRegister::{
-		Contract::{
-			ServiceRegistration::Struct as ServiceRegistration,
-			ServiceType::Enum as ServiceType,
-		},
-		Struct as ServiceRegister,
-	};
 
 	#[test]
 	fn test_service_register_default() {
@@ -57,4 +50,12 @@ mod Test {
 
 		assert_eq!(registration.service_type, ServiceType::ExtensionHost);
 	}
+
+	use crate::Binary::Build::ServiceRegister::{
+		Contract::{
+			ServiceRegistration::Struct as ServiceRegistration,
+			ServiceType::Enum as ServiceType,
+		},
+		Struct as ServiceRegister,
+	};
 }

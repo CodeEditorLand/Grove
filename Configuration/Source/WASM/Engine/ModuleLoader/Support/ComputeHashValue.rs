@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+/// Content hash of WASM bytes used as the loader-cache key.
+pub(in crate::WASM::Engine::ModuleLoader) fn Fn(wasm_bytes:&[u8]) -> String {
+	let mut hasher = DefaultHasher::new();
+
+	wasm_bytes.hash(&mut hasher);
+
+	use std::{
+		collections::hash_map::DefaultHasher,
+		hash::{Hash, Hasher},
+	};
+
+	format!("{:x}", hasher.finish())
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,17 +39,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Content hash of WASM bytes used as the loader-cache key.
-pub(in crate::WASM::Engine::ModuleLoader) fn Fn(wasm_bytes:&[u8]) -> String {
-	use std::{
-		collections::hash_map::DefaultHasher,
-		hash::{Hash, Hasher},
-	};
-
-	let mut hasher = DefaultHasher::new();
-
-	wasm_bytes.hash(&mut hasher);
-
-	format!("{:x}", hasher.finish())
-}

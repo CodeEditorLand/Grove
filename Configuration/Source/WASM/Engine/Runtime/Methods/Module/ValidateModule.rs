@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Validate a WASM module without compiling
+	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
+		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
+
+		match Module::validate(&self.engine, wasm_bytes) {
+			Ok(()) => {
+				dev_log!("wasm", "WASM module validation passed");
+
+				Ok(true)
+			},
+
+			Err(e) => {
+				dev_log!("wasm", "WASM module validation failed: {}", e);
+
+				Ok(false)
+			},
+		}
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,24 +75,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Validate a WASM module without compiling
-	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
-		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
-
-		match Module::validate(&self.engine, wasm_bytes) {
-			Ok(()) => {
-				dev_log!("wasm", "WASM module validation passed");
-
-				Ok(true)
-			},
-
-			Err(e) => {
-				dev_log!("wasm", "WASM module validation failed: {}", e);
-
-				Ok(false)
-			},
-		}
-	}
-}

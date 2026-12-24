@@ -10,10 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::CommandSurface::L10nNamespace::Struct as L10nNamespace;
-	use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
 
 	#[test]
 	fn TSubstitutesPositionalArguments() {
@@ -36,4 +32,9 @@ use crate::Transport::Strategy::Transport::Enum as Transport;
 
 		assert!(Bundle.get("contents").map(|V| V.is_object()).unwrap_or(false));
 	}
+
+	use crate::API::VSCode::CommandSurface::L10nNamespace::Struct as L10nNamespace;
+	use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
 }

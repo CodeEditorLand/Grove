@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the number of active instances
+	pub async fn InstanceCount(&self) -> usize {
+		self.instances.read().await.len()
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,10 +61,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get the number of active instances
-	pub async fn InstanceCount(&self) -> usize {
-		self.instances.read().await.len()
-	}
-}

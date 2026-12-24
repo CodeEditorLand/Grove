@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
@@ -55,3 +46,12 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use bbtree::unsync::BBTreeMap;
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

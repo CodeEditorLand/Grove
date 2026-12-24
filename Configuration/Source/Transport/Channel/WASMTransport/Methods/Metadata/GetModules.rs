@@ -8,6 +8,18 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all loaded modules
+	pub async fn GetModules(&self) -> HashMap<String, WASMModuleInfo> {
+		self.modules
+			.lock()
+			.map(|Modules| {
+				Modules.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+			})
+			.unwrap_or_default()
+	}
+}
+
 use crate::Transport::Channel::WASMTransport::Struct;
 
 use crate::Transport::Channel::WASMTransport::Contract::WASMModuleInfo::Struct as WASMModuleInfo;
@@ -65,15 +77,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get all loaded modules
-	pub async fn GetModules(&self) -> HashMap<String, WASMModuleInfo> {
-		self.modules
-			.lock()
-			.map(|Modules| {
-				Modules.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
-			})
-			.unwrap_or_default()
-	}
-}

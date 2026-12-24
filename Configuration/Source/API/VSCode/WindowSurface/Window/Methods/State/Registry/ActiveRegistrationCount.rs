@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Number of active window-level registrations.
+	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,8 +28,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Number of active window-level registrations.
-	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
-}

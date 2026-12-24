@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register diagnostic collection
+	pub fn CreateDiagnosticCollection(
+		&self,
+
+		name:Option<String>,
+	) -> DiagnosticCollection {
+		match &self.transport {
+			Some(t) => {
+				DiagnosticCollection::NewWithTransport(name, Arc::clone(t))
+			},
+
+			None => DiagnosticCollection::new(name),
+		}
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,20 +48,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register diagnostic collection
-	pub fn CreateDiagnosticCollection(
-		&self,
-
-		name:Option<String>,
-	) -> DiagnosticCollection {
-		match &self.transport {
-			Some(t) => {
-				DiagnosticCollection::NewWithTransport(name, Arc::clone(t))
-			},
-
-			None => DiagnosticCollection::new(name),
-		}
-	}
-}

@@ -73,12 +73,6 @@
 //! - `Default`: the `Default` impl.
 //! - `Test`: the environment tests.
 
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 pub mod Default;
 
 pub mod Methods;
@@ -95,3 +89,9 @@ pub struct Struct {
 	/// Session id generated for this facade when `VSCODE_SESSION_ID` is unset.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) session_id:String,
 }
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

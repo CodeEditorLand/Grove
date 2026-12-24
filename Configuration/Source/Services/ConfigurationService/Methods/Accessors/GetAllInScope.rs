@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all configuration values in a scope
+	pub async fn GetAllInScope(
+		&self,
+
+		scope:ConfigurationScope,
+	) -> HashMap<String, Value> {
+		self.config
+			.read()
+			.map(|Config| {
+				Config
+					.iter()
+					.filter(|(_, v)| v.scope == scope)
+					.map(|(k, v)| (k.clone(), v.value.clone()))
+					.collect()
+			})
+			.unwrap_or_default()
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
@@ -31,23 +51,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Get all configuration values in a scope
-	pub async fn GetAllInScope(
-		&self,
-
-		scope:ConfigurationScope,
-	) -> HashMap<String, Value> {
-		self.config
-			.read()
-			.map(|Config| {
-				Config
-					.iter()
-					.filter(|(_, v)| v.scope == scope)
-					.map(|(k, v)| (k.clone(), v.value.clone()))
-					.collect()
-			})
-			.unwrap_or_default()
-	}
-}

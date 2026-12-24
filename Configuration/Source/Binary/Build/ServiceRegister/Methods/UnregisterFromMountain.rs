@@ -8,19 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Unregister Grove from Mountain
 	pub async fn UnregisterFromMountain(service_id:&str) -> Result<()> {
@@ -51,3 +38,16 @@ impl Struct {
 	}
 
 }
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

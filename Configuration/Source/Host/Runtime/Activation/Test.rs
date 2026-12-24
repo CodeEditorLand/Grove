@@ -12,10 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Host::Runtime::Activation::{
-		Engine::{ActivationContext, WildMatch},
-		Event::ActivationEvent,
-	};
 
 	#[test]
 	fn test_activation_event_parsing() {
@@ -83,4 +79,9 @@ mod Test {
 
 		assert!(!matcher.matches("prefix_suffix_not"));
 	}
+
+	use crate::Host::Runtime::Activation::{
+		Engine::{ActivationContext, WildMatch},
+		Event::ActivationEvent,
+	};
 }

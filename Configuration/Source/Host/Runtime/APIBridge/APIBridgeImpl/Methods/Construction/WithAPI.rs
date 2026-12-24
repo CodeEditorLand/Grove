@@ -8,6 +8,39 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Shared constructor over one facade.
+	pub(in crate::Host::Runtime::APIBridge) fn WithAPI(api:Arc<VSCodeAPI>) -> Self {
+		let bridge = Self {
+			api,
+
+			api_methods:Arc::new(BBTreeMap::new()),
+
+			contexts:Arc::new(BBTreeMap::new()),
+
+			command_registrations:Arc::new(BBTreeMap::new()),
+
+			event_dispatcher:Arc::new(std::sync::RwLock::new(None)),
+
+			event_subscriptions:Arc::new(BBTreeMap::new()),
+
+			handles:Arc::new(BBTreeMap::new()),
+
+			provider_registrations:Arc::new(BBTreeMap::new()),
+
+			stats:Arc::new(RwLock::new(APIStats::default())),
+
+			telemetry_events:Arc::new(std::sync::Mutex::new(Vec::new())),
+
+			text_editor_command_registrations:Arc::new(BBTreeMap::new()),
+		};
+
+		bridge.RegisterBuiltinMethods();
+
+		bridge
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Contract::APIStats::Struct as APIStats;
@@ -44,36 +77,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Shared constructor over one facade.
-	pub(in crate::Host::Runtime::APIBridge) fn WithAPI(api:Arc<VSCodeAPI>) -> Self {
-		let bridge = Self {
-			api,
-
-			api_methods:Arc::new(BBTreeMap::new()),
-
-			contexts:Arc::new(BBTreeMap::new()),
-
-			command_registrations:Arc::new(BBTreeMap::new()),
-
-			event_dispatcher:Arc::new(std::sync::RwLock::new(None)),
-
-			event_subscriptions:Arc::new(BBTreeMap::new()),
-
-			handles:Arc::new(BBTreeMap::new()),
-
-			provider_registrations:Arc::new(BBTreeMap::new()),
-
-			stats:Arc::new(RwLock::new(APIStats::default())),
-
-			telemetry_events:Arc::new(std::sync::Mutex::new(Vec::new())),
-
-			text_editor_command_registrations:Arc::new(BBTreeMap::new()),
-		};
-
-		bridge.RegisterBuiltinMethods();
-
-		bridge
-	}
-}

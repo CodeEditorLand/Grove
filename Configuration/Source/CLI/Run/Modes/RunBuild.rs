@@ -8,36 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use std::{path::PathBuf, sync::Arc};
-
-use crate::{
-	Binary::{
-		Build::{RuntimeBuild, ServiceRegister},
-		Main::Entry::{
-			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
-			},
-			Struct as Entry,
-		},
-	},
-	CLI::Verb::Enum,
-	Host::Configuration::Config::Struct as HostConfig,
-	Transport::{
-		Channel::{
-			GRPCTransport,
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
-		},
-		Strategy::Transport::Enum as TransportEnum,
-	},
-	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
-	},
-};
-
 /// Build a WASM module from Rust source.
 pub(in crate::CLI::Run) async fn Fn(
 	source:PathBuf,
@@ -71,3 +41,33 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	Ok(())
 }
+
+use std::{path::PathBuf, sync::Arc};
+
+use crate::{
+	Binary::{
+		Build::{RuntimeBuild, ServiceRegister},
+		Main::Entry::{
+			Contract::{
+				BuildResult::Struct as BuildResult,
+				ExtensionInfo::Struct as ExtensionInfo,
+				ValidationResult::Struct as ValidationResult,
+			},
+			Struct as Entry,
+		},
+	},
+	CLI::Verb::Enum,
+	Host::Configuration::Config::Struct as HostConfig,
+	Transport::{
+		Channel::{
+			GRPCTransport,
+			IPCTransport::Struct as IPCTransport,
+			WASMTransport::Struct as WASMTransportImpl,
+		},
+		Strategy::Transport::Enum as TransportEnum,
+	},
+	WASM::Engine::Runtime::{
+		Contract::WASMConfig::Struct as WASMConfig,
+		Struct as WASMRuntime,
+	},
+};

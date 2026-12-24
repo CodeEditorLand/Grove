@@ -11,8 +11,6 @@
 //! - Downcasting succeeds only when the producer stored an `ActivationError`; a
 //!   string-formatted reason does not downcast.
 
-use anyhow::Error;
-
 /// One extension that failed to activate, with the typed reason it failed.
 #[derive(Debug)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The typed reason, downcastable to `ActivationError`
 	pub error:Error,
 }
+
+use anyhow::Error;

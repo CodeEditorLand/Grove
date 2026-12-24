@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Common::Error::GroveError::Enum as GroveError;
 
 	#[test]
 	fn test_error_creation() {
@@ -57,4 +56,6 @@ mod Test {
 			"IO_ERROR"
 		);
 	}
+
+	use crate::Common::Error::GroveError::Enum as GroveError;
 }

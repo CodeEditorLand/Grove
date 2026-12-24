@@ -9,8 +9,6 @@
 //!
 //! - Reads compile-time values only.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new binary configuration
 	pub fn new() -> Self {
@@ -25,3 +23,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

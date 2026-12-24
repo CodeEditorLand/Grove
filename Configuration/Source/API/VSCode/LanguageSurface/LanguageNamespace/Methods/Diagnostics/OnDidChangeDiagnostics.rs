@@ -8,6 +8,24 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Subscribe to diagnostics changes.
+	pub fn OnDidChangeDiagnostics(&self) -> Disposable {
+		Registration::Register::Fn(
+			&self.store,
+			&self.transport,
+			"languageEvent",
+			"onDidChangeDiagnostics",
+			"",
+			"languages.onDidChangeDiagnostics",
+			"languages.unregisterEvent",
+			"LanguageNamespace",
+			"subscribed to diagnostics changes",
+			"unsubscribed from diagnostics changes",
+		)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,21 +49,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Subscribe to diagnostics changes.
-	pub fn OnDidChangeDiagnostics(&self) -> Disposable {
-		Registration::Register::Fn(
-			&self.store,
-			&self.transport,
-			"languageEvent",
-			"onDidChangeDiagnostics",
-			"",
-			"languages.onDidChangeDiagnostics",
-			"languages.unregisterEvent",
-			"LanguageNamespace",
-			"subscribed to diagnostics changes",
-			"unsubscribed from diagnostics changes",
-		)
-	}
-}

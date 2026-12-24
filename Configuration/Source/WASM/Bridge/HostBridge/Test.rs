@@ -12,28 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use bytes::Bytes;
-
-	use crate::WASM::Bridge::HostBridge::{
-		Codec::{
-			DeserializeFromBytes::Fn as DeserializeFromBytes,
-			MarshalArgs::Fn as MarshalArgs,
-			SerializeToBytes::Fn as SerializeToBytes,
-			UnmarshalReturn::Fn as UnmarshalReturn,
-		},
-		Contract::{
-			Message::{
-				HostResponse::Struct as HostResponse,
-				WASMMessage::Struct as WASMMessage,
-			},
-			Signature::{
-				FunctionSignature::Struct as FunctionSignature,
-				ParamType::Enum as ParamType,
-				ReturnType::Enum as ReturnType,
-			},
-		},
-		Struct as HostBridgeImpl,
-	};
 
 	/// Asserts a `FunctionSignature` keeps its name and parameter list.
 	#[test]
@@ -205,4 +183,27 @@ mod Test {
 
 		assert_eq!(response.data.unwrap(), Bytes::from_static(b"ok"));
 	}
+
+	use bytes::Bytes;
+
+	use crate::WASM::Bridge::HostBridge::{
+		Codec::{
+			DeserializeFromBytes::Fn as DeserializeFromBytes,
+			MarshalArgs::Fn as MarshalArgs,
+			SerializeToBytes::Fn as SerializeToBytes,
+			UnmarshalReturn::Fn as UnmarshalReturn,
+		},
+		Contract::{
+			Message::{
+				HostResponse::Struct as HostResponse,
+				WASMMessage::Struct as WASMMessage,
+			},
+			Signature::{
+				FunctionSignature::Struct as FunctionSignature,
+				ParamType::Enum as ParamType,
+				ReturnType::Enum as ReturnType,
+			},
+		},
+		Struct as HostBridgeImpl,
+	};
 }

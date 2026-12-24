@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Default`.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new host configuration
 	pub fn new() -> Self { Self::default() }
 }
+
+use super::Struct;

@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Subscribe to terminal state changes.
+	pub fn OnDidChangeTerminalState(&self) -> Disposable {
+		self.Subscribe("onDidChangeTerminalState")
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,10 +30,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Subscribe to terminal state changes.
-	pub fn OnDidChangeTerminalState(&self) -> Disposable {
-		self.Subscribe("onDidChangeTerminalState")
-	}
-}

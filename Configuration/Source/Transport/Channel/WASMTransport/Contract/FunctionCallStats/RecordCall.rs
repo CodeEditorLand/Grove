@@ -9,8 +9,6 @@
 //!
 //! - A clock before the Unix epoch records `0`.
 
-use super::Struct;
-
 impl Struct {
 	/// Record a successful function call
 	pub fn RecordCall(&mut self, time_us:u64) {
@@ -27,3 +25,5 @@ impl Struct {
 	}
 
 }
+
+use super::Struct;

@@ -9,8 +9,6 @@
 //!
 //! - Predicate only; does not retry.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Check if error is recoverable
 	pub fn IsRecoverable(&self) -> bool {
@@ -23,3 +21,5 @@ impl Enum {
 		)
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

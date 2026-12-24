@@ -9,11 +9,11 @@
 //!
 //! - `pub(crate)` only; predicate only.
 
-use super::Enum;
-
 impl Enum {
 	/// Returns `true` when a new send may start from this state.
 	pub(crate) fn IsUsable(self) -> bool {
 		matches!(self, Self::Connected | Self::Reply | Self::Error)
 	}
 }
+
+use super::Enum;

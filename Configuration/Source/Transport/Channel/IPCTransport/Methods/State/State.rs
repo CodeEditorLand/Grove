@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the current transport lifecycle state.
+	pub fn State(&self) -> TransportState {
+		TransportState::Decode(self.State.load(Ordering::Acquire))
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,10 +47,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns the current transport lifecycle state.
-	pub fn State(&self) -> TransportState {
-		TransportState::Decode(self.State.load(Ordering::Acquire))
-	}
-}

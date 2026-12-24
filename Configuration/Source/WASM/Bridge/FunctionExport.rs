@@ -61,18 +61,6 @@
 //! - `Support`: `JsonToI32`, `JsonToI64`, `JsonToF64`.
 //! - `Test`: the function-export tests.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use serde::{Deserialize, Serialize};
-use wasmtime::{Caller, Linker, Val};
-
-use crate::WASM::Bridge::FunctionExport::Contract::{
-	ExportConfig::Struct as ExportConfig,
-	HostFunctionRegistry::Struct as HostFunctionRegistry,
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -90,3 +78,15 @@ pub struct Struct {
 	/// Export policy: function limit and name prefix.
 	pub(in crate::WASM::Bridge::FunctionExport) config:ExportConfig,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use wasmtime::{Caller, Linker, Val};
+
+use crate::WASM::Bridge::FunctionExport::Contract::{
+	ExportConfig::Struct as ExportConfig,
+	HostFunctionRegistry::Struct as HostFunctionRegistry,
+};

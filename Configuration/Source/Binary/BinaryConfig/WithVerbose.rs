@@ -9,8 +9,6 @@
 //!
 //! - Does not enable any logging itself.
 
-use super::Struct;
-
 impl Struct {
 	/// Set verbose mode
 	pub fn WithVerbose(mut self, verbose:bool) -> Self {
@@ -19,3 +17,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

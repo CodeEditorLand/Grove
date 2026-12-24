@@ -10,11 +10,6 @@
 //!
 //! - Inspects only the outermost error.
 
-use super::Enum;
-
-#[cfg(feature = "wasm")]
-use wasmtime::Trap;
-
 impl Enum {
 	/// Classify the error an instantiation returned
 	pub fn FromInstantiation(error:impl Into<anyhow::Error>) -> Self {
@@ -39,3 +34,8 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;
+
+#[cfg(feature = "wasm")]
+use wasmtime::Trap;

@@ -8,12 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
 	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
@@ -53,3 +47,9 @@ impl Struct {
 		Some(serde_json::Value::Object(Object))
 	}
 }
+
+use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

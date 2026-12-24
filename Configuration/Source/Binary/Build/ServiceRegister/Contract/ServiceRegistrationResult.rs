@@ -8,8 +8,6 @@
 //!
 //! - Data record only.
 
-use serde::{Deserialize, Serialize};
-
 /// Service registration result
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Timestamp
 	pub timestamp:u64,
 }
+
+use serde::{Deserialize, Serialize};

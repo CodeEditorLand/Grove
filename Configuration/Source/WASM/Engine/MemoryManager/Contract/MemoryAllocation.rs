@@ -9,8 +9,6 @@
 //!
 //! - Bookkeeping only; carries no Wasmtime memory handle.
 
-use serde::{Deserialize, Serialize};
-
 /// Memory allocation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// Whether this memory is shared
 	pub is_shared:bool,
 }
+
+use serde::{Deserialize, Serialize};

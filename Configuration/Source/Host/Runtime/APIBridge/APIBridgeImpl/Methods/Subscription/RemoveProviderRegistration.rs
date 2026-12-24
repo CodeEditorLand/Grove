@@ -8,6 +8,28 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Remove one provider registration key when it still belongs to
+	/// `extension_id`.
+	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
+		&self,
+
+		method:&str,
+
+		id:&str,
+
+		extension_id:&str,
+	) {
+		let Key = format!("{}:{}", method, id);
+
+		if self.provider_registrations.get_cloned(&Key).as_deref()
+			== Some(extension_id)
+		{
+			let _ = self.provider_registrations.remove(&Key);
+		}
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,25 +64,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Remove one provider registration key when it still belongs to
-	/// `extension_id`.
-	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
-		&self,
-
-		method:&str,
-
-		id:&str,
-
-		extension_id:&str,
-	) {
-		let Key = format!("{}:{}", method, id);
-
-		if self.provider_registrations.get_cloned(&Key).as_deref()
-			== Some(extension_id)
-		{
-			let _ = self.provider_registrations.remove(&Key);
-		}
-	}
-}

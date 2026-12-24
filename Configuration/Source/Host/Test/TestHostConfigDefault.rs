@@ -1,7 +1,5 @@
 //! # Host::Test::TestHostConfigDefault: the default host configuration values
 
-use crate::Host::Configuration::Config::Struct as HostConfig;
-
 /// The default host configuration enables 100 extensions and lazy activation.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert_eq!(config.lazy_activation, true);
 }
+
+use crate::Host::Configuration::Config::Struct as HostConfig;

@@ -10,8 +10,6 @@
 //!
 //! - Carries no content or mode; only the two boolean options.
 
-use serde::{Deserialize, Serialize};
-
 /// Options when creating a file
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	#[serde(rename = "ignoreIfExists")]
 	pub ignore_if_exists:Option<bool>,
 }
+
+use serde::{Deserialize, Serialize};

@@ -8,6 +8,9 @@
 //!
 //! - See the item contract below for details.
 
+/// Maximum number of distinct per-option runtimes retained by one loader.
+pub(in crate::WASM::Engine::ModuleLoader) const Const:usize = 8;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,6 +28,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Maximum number of distinct per-option runtimes retained by one loader.
-pub(in crate::WASM::Engine::ModuleLoader) const Const:usize = 8;

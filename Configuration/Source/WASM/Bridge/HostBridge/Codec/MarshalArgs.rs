@@ -10,10 +10,6 @@
 //! - No guest memory: strings and structured values must use
 //!   `MarshalArgsWithGuest`.
 
-use anyhow::Result;
-
-use bytes::Bytes;
-
 /// Marshal arguments for WASM function call
 ///
 /// This variant has no guest memory to allocate into: it accepts numbers,
@@ -74,3 +70,7 @@ pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 		})
 		.collect()
 }
+
+use anyhow::Result;
+
+use bytes::Bytes;

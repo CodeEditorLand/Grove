@@ -8,8 +8,6 @@
 //!
 //! - Does not change the compiled-in debug assertions.
 
-use super::Struct;
-
 impl Struct {
 	/// Set debug mode
 	pub fn WithDebug(mut self, debug:bool) -> Self {
@@ -18,3 +16,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

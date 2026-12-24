@@ -44,31 +44,6 @@
 //! - `Service`: the `Service` trait impl.
 //! - `Test`: the service tests.
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
-use anyhow::{Context, Result};
-use serde_json::Value;
-use tokio::sync::RwLock;
-
-use crate::{
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
-use crate::Services::ConfigurationService::Contract::{
-	ConfigurationScope::Enum as ConfigurationScope,
-	ConfigurationValue::Struct as ConfigurationValue,
-	ConfigurationWatcherCallback::Type as ConfigurationWatcherCallback,
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -100,3 +75,28 @@ pub struct Struct {
 	/// Optional Mountain transport for `GetAsync`/`SetAsync`
 	pub(in crate::Services::ConfigurationService) transport:Option<Arc<Transport>>,
 }
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use bbtree::unsync::BBTreeMap;
+use anyhow::{Context, Result};
+use serde_json::Value;
+use tokio::sync::RwLock;
+
+use crate::{
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};
+
+use crate::Services::ConfigurationService::Contract::{
+	ConfigurationScope::Enum as ConfigurationScope,
+	ConfigurationValue::Struct as ConfigurationValue,
+	ConfigurationWatcherCallback::Type as ConfigurationWatcherCallback,
+};

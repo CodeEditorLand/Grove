@@ -8,17 +8,6 @@
 //!
 //! - Predicate only.
 
-use crate::Transport::Strategy::Transport::Enum;
-use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-#[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-#[cfg(feature = "websocket")]
-use crate::Transport::Channel::MistTransport::websocket::MistTransport;
-
 impl Enum {
 	/// Check if the transport is connected
 	pub fn IsConnected(&self) -> bool {
@@ -36,3 +25,14 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Transport::Strategy::Transport::Enum;
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
+
+use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::Channel::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+#[cfg(feature = "websocket")]
+use crate::Transport::Channel::MistTransport::websocket::MistTransport;

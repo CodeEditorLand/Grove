@@ -12,15 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::path::PathBuf;
-
-	use crate::Binary::Main::{
-		CLIArgs::Struct as CLIArgs,
-		Entry::{
-			Contract::BuildResult::Struct as BuildResult,
-			Struct as Entry,
-		},
-	};
 
 	#[tokio::test]
 	async fn test_entry_default() {
@@ -65,4 +56,14 @@ mod Test {
 
 		assert_eq!(result.compile_time_ms, 1000);
 	}
+
+	use std::path::PathBuf;
+
+	use crate::Binary::Main::{
+		CLIArgs::Struct as CLIArgs,
+		Entry::{
+			Contract::BuildResult::Struct as BuildResult,
+			Struct as Entry,
+		},
+	};
 }

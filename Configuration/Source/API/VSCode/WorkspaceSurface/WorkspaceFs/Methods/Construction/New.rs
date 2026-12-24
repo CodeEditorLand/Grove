@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new filesystem namespace with no transport.
+	pub fn new() -> Self { Self { transport:None } }
+}
+
 use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
 
 use std::sync::Arc;
@@ -17,8 +22,3 @@ use serde::{Deserialize, Serialize};
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Create a new filesystem namespace with no transport.
-	pub fn new() -> Self { Self { transport:None } }
-}

@@ -8,19 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Heartbeat to keep service alive
 	pub async fn SendHeartbeat(service_id:&str) -> Result<()> {
@@ -43,3 +30,16 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

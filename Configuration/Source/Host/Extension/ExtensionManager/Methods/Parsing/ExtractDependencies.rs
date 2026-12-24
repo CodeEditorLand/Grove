@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Extract dependencies from manifest
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
+		G!(manifest
+			|> Key("extensionDependencies")
+			|> Listed
+			|> Map(|arr| {
+				arr.iter()
+					.filter_map(|v| v.as_str().map(|s| s.to_string()))
+					.collect()
+			})
+			|> Default)
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use std::{
@@ -25,18 +40,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Extract dependencies from manifest
-	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
-		G!(manifest
-			|> Key("extensionDependencies")
-			|> Listed
-			|> Map(|arr| {
-				arr.iter()
-					.filter_map(|v| v.as_str().map(|s| s.to_string()))
-					.collect()
-			})
-			|> Default)
-	}
-}

@@ -9,13 +9,13 @@
 //!
 //! - Keeps the position as given.
 
-use super::Struct;
-
-use crate::API::Types::Geometry::Position::Struct as Position;
-
 impl Struct {
 	/// Create a range covering a single position
 	pub fn empty(position:Position) -> Self {
 		Self { end:position, start:position }
 	}
 }
+
+use super::Struct;
+
+use crate::API::Types::Geometry::Position::Struct as Position;

@@ -8,18 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Forward one fire-and-forget `commands.*` notification.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Notify(&self, method:&str, parameters:serde_json::Value) {
@@ -45,3 +33,15 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

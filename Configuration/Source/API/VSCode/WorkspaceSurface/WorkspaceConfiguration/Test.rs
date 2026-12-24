@@ -12,14 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::sync::Arc;
-
-	use crate::Transport::{
-		Channel::IPCTransport::Struct as IPCTransport,
-		Strategy::Transport::Enum as Transport,
-	};
-
-	use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration;
 
 	/// Build a configuration with a wired but disconnected IPC transport.
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
@@ -90,4 +82,13 @@ mod Test {
 
 		assert_eq!(Config.get::<u32>("fontSize".to_string()).unwrap(), 14);
 	}
+
+	use std::sync::Arc;
+
+	use crate::Transport::{
+		Channel::IPCTransport::Struct as IPCTransport,
+		Strategy::Transport::Enum as Transport,
+	};
+
+	use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration;
 }

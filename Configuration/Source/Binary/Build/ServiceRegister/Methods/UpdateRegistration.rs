@@ -8,22 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistrationResult::Struct as ServiceRegistrationResult;
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Update service information: connect, send `grove:updateService` with the
 	/// service id and registration, and deserialize the reply.
@@ -64,3 +48,19 @@ impl Struct {
 	}
 
 }
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
+use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistrationResult::Struct as ServiceRegistrationResult;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

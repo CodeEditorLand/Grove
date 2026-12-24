@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all configuration values
+	pub async fn GetAll(&self) -> HashMap<String, Value> {
+		self.config
+			.read()
+			.map(|Config| {
+				Config
+					.iter()
+					.map(|(k, v)| (k.clone(), v.value.clone()))
+					.collect()
+			})
+			.unwrap_or_default()
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,18 +44,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Get all configuration values
-	pub async fn GetAll(&self) -> HashMap<String, Value> {
-		self.config
-			.read()
-			.map(|Config| {
-				Config
-					.iter()
-					.map(|(k, v)| (k.clone(), v.value.clone()))
-					.collect()
-			})
-			.unwrap_or_default()
-	}
-}

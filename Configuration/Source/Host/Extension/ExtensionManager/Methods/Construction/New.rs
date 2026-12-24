@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new extension manager
+	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
+		Self {
+			config,
+
+			extensions:Arc::new(BBTreeMap::new()),
+
+			stats:Arc::new(RwLock::new(ExtensionStats::default())),
+
+			wasm_runtime,
+		}
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use crate::Host::Extension::ExtensionManager::Contract::ExtensionStats::Struct as ExtensionStats;
@@ -27,18 +42,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new extension manager
-	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
-		Self {
-			config,
-
-			extensions:Arc::new(BBTreeMap::new()),
-
-			stats:Arc::new(RwLock::new(ExtensionStats::default())),
-
-			wasm_runtime,
-		}
-	}
-}

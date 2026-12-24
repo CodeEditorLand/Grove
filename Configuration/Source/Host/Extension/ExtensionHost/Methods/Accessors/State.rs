@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get host state
+	pub async fn state(&self) -> HostState { self.state.read().await.clone() }
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use crate::Host::Extension::ExtensionHost::Contract::HostState::Enum as HostState;
@@ -48,8 +53,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get host state
-	pub async fn state(&self) -> HostState { self.state.read().await.clone() }
-}

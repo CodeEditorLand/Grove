@@ -8,6 +8,34 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Commands registered through the bridge, sorted by id.
+	pub fn GetBridgeCommands(&self) -> Vec<String> {
+		let mut IDs:Vec<String> = Vec::new();
+
+		let _ = self.command_registrations.scan::<String, ()>(.., |ID, _| {
+			IDs.push(ID.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		let _ = self.text_editor_command_registrations.scan::<String, ()>(
+			..,
+			|ID, _| {
+				IDs.push(ID.clone());
+
+				std::ops::ControlFlow::Continue(())
+			},
+		);
+
+		IDs.sort();
+
+		IDs.dedup();
+
+		IDs
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,31 +70,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Commands registered through the bridge, sorted by id.
-	pub fn GetBridgeCommands(&self) -> Vec<String> {
-		let mut IDs:Vec<String> = Vec::new();
-
-		let _ = self.command_registrations.scan::<String, ()>(.., |ID, _| {
-			IDs.push(ID.clone());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		let _ = self.text_editor_command_registrations.scan::<String, ()>(
-			..,
-			|ID, _| {
-				IDs.push(ID.clone());
-
-				std::ops::ControlFlow::Continue(())
-			},
-		);
-
-		IDs.sort();
-
-		IDs.dedup();
-
-		IDs
-	}
-}

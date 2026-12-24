@@ -10,8 +10,6 @@
 //!
 //! - Display strings come from the `thiserror` attributes only.
 
-use std::fmt;
-
 /// Grove error type.
 #[derive(Debug, thiserror::Error)]
 pub enum Enum {
@@ -71,3 +69,5 @@ pub enum Enum {
 	#[error("{0}")]
 	Other(String),
 }
+
+use std::fmt;

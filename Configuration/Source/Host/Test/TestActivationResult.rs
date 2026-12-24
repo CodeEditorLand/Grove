@@ -1,7 +1,5 @@
 //! # Host::Test::TestActivationResult: the shape of the activation result
 
-use crate::Host::Runtime::Activation::Contract::Result::ActivationResult;
-
 /// The activation result carries its identity, contributes and success flag.
 #[test]
 fn Fn() {
@@ -23,3 +21,5 @@ fn Fn() {
 
 	assert_eq!(result.contributes.len(), 1);
 }
+
+use crate::Host::Runtime::Activation::Contract::Result::ActivationResult;

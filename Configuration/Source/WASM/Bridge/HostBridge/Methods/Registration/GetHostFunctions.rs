@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all registered host functions
+	pub async fn GetHostFunctions(&self) -> Vec<String> {
+		let mut Names = Vec::new();
+
+		let _ = self.host_functions.scan::<String, ()>(.., |Name, _| {
+			Names.push(Name.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Names
+	}
+}
+
 use crate::WASM::Bridge::HostBridge::Struct;
 
 use std::sync::Arc;
@@ -23,18 +38,3 @@ use crate::{
 	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
 	dev_log,
 };
-
-impl Struct {
-	/// Get all registered host functions
-	pub async fn GetHostFunctions(&self) -> Vec<String> {
-		let mut Names = Vec::new();
-
-		let _ = self.host_functions.scan::<String, ()>(.., |Name, _| {
-			Names.push(Name.clone());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Names
-	}
-}

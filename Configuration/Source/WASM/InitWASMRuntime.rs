@@ -11,13 +11,6 @@
 //!
 //! - Does not load or execute modules.
 
-use anyhow::Result;
-
-use crate::WASM::Engine::Runtime::{
-	Contract::WASMConfig::Struct as WASMConfig,
-	Struct as WASMRuntime,
-};
-
 /// Initialize WASM runtime with default configuration.
 ///
 /// # Examples
@@ -37,3 +30,10 @@ use crate::WASM::Engine::Runtime::{
 pub async fn Fn() -> Result<WASMRuntime> {
 	WASMRuntime::new(WASMConfig::default()).await
 }
+
+use anyhow::Result;
+
+use crate::WASM::Engine::Runtime::{
+	Contract::WASMConfig::Struct as WASMConfig,
+	Struct as WASMRuntime,
+};

@@ -10,11 +10,6 @@
 //! - Without the `wasm` feature there is no typed trap; the method answers
 //!   `None`.
 
-use super::Enum;
-
-#[cfg(feature = "wasm")]
-use wasmtime::Trap;
-
 impl Enum {
 	/// The trap, when this failure was one
 	#[cfg(feature = "wasm")]
@@ -30,3 +25,8 @@ impl Enum {
 	#[cfg(not(feature = "wasm"))]
 	pub fn trap(&self) -> Option<&()> { None }
 }
+
+use super::Enum;
+
+#[cfg(feature = "wasm")]
+use wasmtime::Trap;

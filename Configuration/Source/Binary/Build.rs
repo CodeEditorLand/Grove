@@ -15,7 +15,6 @@ pub mod ServiceRegister;
 
 #[cfg(test)]
 mod Test {
-	use super::*;
 
 	#[test]
 	fn test_module_exists() {
@@ -24,4 +23,6 @@ mod Test {
 
 		let _ = ServiceRegister::Struct;
 	}
+
+	use super::*;
 }

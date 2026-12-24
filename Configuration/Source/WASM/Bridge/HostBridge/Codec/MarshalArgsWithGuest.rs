@@ -12,18 +12,6 @@
 //! - The guest owns the returned buffer; it may reclaim it with its own free
 //!   routine.
 
-use anyhow::Result;
-
-use bytes::Bytes;
-
-use crate::WASM::Bridge::GuestMemory::{
-	Constants::{
-		DefaultAllocatorExport::Const as DefaultAllocatorExport,
-		DefaultMemoryExport::Const as DefaultMemoryExport,
-	},
-	Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-};
-
 /// Marshal arguments for a WASM call, allocating strings and structured
 /// values in guest memory.
 ///
@@ -100,3 +88,15 @@ pub fn Fn<C:GuestMemoryContext>(
 		})
 		.collect()
 }
+
+use anyhow::Result;
+
+use bytes::Bytes;
+
+use crate::WASM::Bridge::GuestMemory::{
+	Constants::{
+		DefaultAllocatorExport::Const as DefaultAllocatorExport,
+		DefaultMemoryExport::Const as DefaultMemoryExport,
+	},
+	Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+};

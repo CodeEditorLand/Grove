@@ -8,12 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Return the localization bundle for the extension.
 	pub fn Bundle(&self) -> serde_json::Value {
@@ -37,3 +31,9 @@ impl Struct {
 		Bundle
 	}
 }
+
+use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

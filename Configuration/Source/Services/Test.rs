@@ -11,8 +11,6 @@
 //!
 //! - Does not test validation or defaults; `ServiceConfig` has neither.
 
-use crate::Services::ServiceConfig::Struct as ServiceConfig;
-
 /// Asserts a constructed `ServiceConfig` preserves `enabled` and `name`.
 #[test]
 fn test_service_config() {
@@ -23,3 +21,5 @@ fn test_service_config() {
 
 	assert!(config.enabled);
 }
+
+use crate::Services::ServiceConfig::Struct as ServiceConfig;

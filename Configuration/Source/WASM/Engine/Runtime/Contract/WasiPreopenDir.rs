@@ -9,10 +9,6 @@
 //! - Describes the grant only; opening the directory happens when a store is
 //!   built.
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
 /// One host directory granted to WASI guests.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
@@ -25,3 +21,7 @@ pub struct Struct {
 	/// Whether the guest may write under the preopened directory.
 	pub read_write:bool,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};

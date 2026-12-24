@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Resolve a handle (or a bare id) to the id it was created for.
+	pub(in crate::Host::Runtime::APIBridge) fn Resolve_Handle_Id(&self, handle_or_id:&str) -> String {
+		let mut Resolved = handle_or_id.to_string();
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Key.as_str() == handle_or_id {
+				Resolved = Record.id.clone();
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Resolved
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,20 +59,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Resolve a handle (or a bare id) to the id it was created for.
-	pub(in crate::Host::Runtime::APIBridge) fn Resolve_Handle_Id(&self, handle_or_id:&str) -> String {
-		let mut Resolved = handle_or_id.to_string();
-
-		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
-			if Key.as_str() == handle_or_id {
-				Resolved = Record.id.clone();
-			}
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Resolved
-	}
-}

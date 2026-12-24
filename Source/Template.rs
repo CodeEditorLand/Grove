@@ -15,13 +15,6 @@
 //! - Renders only the card line; `Maintain Template` collects this file, feeds
 //!   it the model and writes `Land/Element/README.md`.
 
-use topcoat::{
-	context::Cx,
-	view::{View, view},
-};
-
-use crate::Template::Model::Struct as Model;
-
 /// The emoji this Element's index card leads with.
 pub const Emoji:&str = "🌳";
 
@@ -33,3 +26,10 @@ pub fn Template(Model:&Model) -> impl View + use<'_> {
 		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
 	}
 }
+
+use topcoat::{
+	context::Cx,
+	view::{View, view},
+};
+
+use crate::Template::Model::Struct as Model;

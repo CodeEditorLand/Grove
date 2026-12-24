@@ -8,8 +8,6 @@
 //!
 //! - Leaves the path unset.
 
-use super::Enum;
-
 /// Convert from std::io::Error
 impl From<std::io::Error> for Enum {
 	fn from(err:std::io::Error) -> Self {
@@ -22,3 +20,5 @@ impl From<std::io::Error> for Enum {
 		}
 	}
 }
+
+use super::Enum;

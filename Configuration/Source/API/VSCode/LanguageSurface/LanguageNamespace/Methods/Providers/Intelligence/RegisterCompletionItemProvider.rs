@@ -8,6 +8,29 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register completion item provider.
+	/// Always returns `Ok`; `_provider` and `_trigger_characters` are ignored.
+	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
+		&self,
+
+		selector:DocumentSelector,
+
+		_provider:T,
+
+		trigger_characters:Option<Vec<String>>,
+	) -> Result<Disposable, String> {
+		let TriggerStr =
+			trigger_characters.map(|Characters| Characters.join(","));
+
+		Ok(self.register_with_trigger(
+			"completion",
+			&selector,
+			TriggerStr.as_deref(),
+		))
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,26 +54,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register completion item provider.
-	/// Always returns `Ok`; `_provider` and `_trigger_characters` are ignored.
-	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
-		&self,
-
-		selector:DocumentSelector,
-
-		_provider:T,
-
-		trigger_characters:Option<Vec<String>>,
-	) -> Result<Disposable, String> {
-		let TriggerStr =
-			trigger_characters.map(|Characters| Characters.join(","));
-
-		Ok(self.register_with_trigger(
-			"completion",
-			&selector,
-			TriggerStr.as_deref(),
-		))
-	}
-}

@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WindowSurface::WebviewNamespace::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Create a webview panel with `ID` and `Title`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
@@ -87,3 +78,12 @@ impl Struct {
 		}))
 	}
 }
+
+use crate::API::VSCode::WindowSurface::WebviewNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

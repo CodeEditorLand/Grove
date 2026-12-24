@@ -9,10 +9,6 @@
 //!
 //! - Holds no file content or edit operations.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::File::CreateFileOptions::Struct as CreateFileOptions;
-
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -23,3 +19,7 @@ pub struct Struct {
 	#[serde(rename = "options")]
 	pub options:Option<CreateFileOptions>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::File::CreateFileOptions::Struct as CreateFileOptions;

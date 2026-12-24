@@ -9,8 +9,6 @@
 //!
 //! - Running average only; no histogram.
 
-use super::Struct;
-
 impl Struct {
 	/// Update statistics with a sent message
 	pub fn RecordSent(&mut self, bytes:u64, latency_us:u64) {
@@ -26,3 +24,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

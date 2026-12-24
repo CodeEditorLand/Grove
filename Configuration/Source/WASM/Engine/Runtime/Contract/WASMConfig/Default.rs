@@ -10,16 +10,6 @@
 //!
 //! - Same defaults for every runtime.
 
-use super::Struct;
-
-use crate::WASM::{
-	Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities,
-	Limit::{
-		DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,
-		DefaultMemoryLimitMB::Const as DefaultMemoryLimitMB,
-	},
-};
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -49,3 +39,13 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use crate::WASM::{
+	Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities,
+	Limit::{
+		DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,
+		DefaultMemoryLimitMB::Const as DefaultMemoryLimitMB,
+	},
+};

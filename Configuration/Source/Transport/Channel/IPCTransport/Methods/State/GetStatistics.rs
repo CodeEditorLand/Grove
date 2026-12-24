@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns a snapshot of transport statistics.
+	pub async fn GetStatistics(&self) -> TransportStats {
+		self.Statistics.read().await.clone()
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,10 +47,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns a snapshot of transport statistics.
-	pub async fn GetStatistics(&self) -> TransportStats {
-		self.Statistics.read().await.clone()
-	}
-}

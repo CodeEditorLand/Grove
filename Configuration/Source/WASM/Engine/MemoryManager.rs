@@ -41,23 +41,6 @@
 //! - `Methods`: `Accounting`, `Accessors`, `Construction`.
 //! - `Test`: the memory manager tests.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicU64, Ordering},
-};
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use wasmtime::{Memory, MemoryType};
-
-use crate::dev_log;
-
-use crate::WASM::Engine::MemoryManager::Contract::{
-	MemoryAllocation::Struct as MemoryAllocation,
-	MemoryLimits::Struct as MemoryLimits,
-	MemoryStats::Struct as MemoryStats,
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -80,3 +63,20 @@ pub struct Struct {
 	/// Peak tracked usage in bytes.
 	pub(in crate::WASM::Engine::MemoryManager) peak_usage:Arc<AtomicU64>,
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use wasmtime::{Memory, MemoryType};
+
+use crate::dev_log;
+
+use crate::WASM::Engine::MemoryManager::Contract::{
+	MemoryAllocation::Struct as MemoryAllocation,
+	MemoryLimits::Struct as MemoryLimits,
+	MemoryStats::Struct as MemoryStats,
+};

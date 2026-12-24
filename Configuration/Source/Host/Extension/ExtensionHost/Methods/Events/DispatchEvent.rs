@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Deliver one host event to every active WASM guest.
+	pub async fn DispatchEvent(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		self.activation_engine.DispatchEventToActive(event, payload).await
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,16 +59,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Deliver one host event to every active WASM guest.
-	pub async fn DispatchEvent(
-		&self,
-
-		event:&str,
-
-		payload:&serde_json::Value,
-	) -> Vec<EventDispatchResult> {
-		self.activation_engine.DispatchEventToActive(event, payload).await
-	}
-}

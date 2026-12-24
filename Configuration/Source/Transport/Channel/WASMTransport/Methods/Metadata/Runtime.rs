@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a reference to the WASM runtime
+	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
+}
+
 use crate::Transport::Channel::WASMTransport::Struct;
 
 use std::{
@@ -63,8 +68,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get a reference to the WASM runtime
-	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
-}

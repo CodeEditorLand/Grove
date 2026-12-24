@@ -9,10 +9,6 @@
 //!
 //! - The integer discriminants are Rust values, not the wire form.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
-
 /// Diagnostic tags
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
@@ -22,3 +18,7 @@ pub enum Enum {
 	/// Deprecated code
 	Deprecated = 2,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;

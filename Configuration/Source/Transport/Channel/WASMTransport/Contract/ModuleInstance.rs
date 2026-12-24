@@ -9,10 +9,6 @@
 //!
 //! - No accessors; callers use the public fields directly.
 
-use wasmtime::Store;
-
-use crate::WASM::Engine::Runtime::Contract::StoreData::Struct as StoreData;
-
 pub mod Debug;
 
 /// One instantiated WASM module: the store that owns it and the instance.
@@ -23,3 +19,7 @@ pub struct Struct {
 	/// The instantiated module.
 	pub instance:wasmtime::Instance,
 }
+
+use wasmtime::Store;
+
+use crate::WASM::Engine::Runtime::Contract::StoreData::Struct as StoreData;

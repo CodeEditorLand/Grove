@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the number of active provider registrations.
+	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,8 +36,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Returns the number of active provider registrations.
-	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
-}

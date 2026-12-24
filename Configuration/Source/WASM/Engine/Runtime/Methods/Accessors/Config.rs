@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the runtime configuration
+	pub fn config(&self) -> &WASMConfig { &self.config }
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct as WASMConfig;
@@ -56,8 +61,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get the runtime configuration
-	pub fn config(&self) -> &WASMConfig { &self.config }
-}

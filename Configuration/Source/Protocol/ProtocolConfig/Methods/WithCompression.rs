@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Protocol::ProtocolConfig::Struct;
-
 impl Struct {
 	/// Enable or disable compression
 	pub fn WithCompression(mut self, enable:bool) -> Self {
@@ -18,3 +16,5 @@ impl Struct {
 		self
 	}
 }
+
+use crate::Protocol::ProtocolConfig::Struct;

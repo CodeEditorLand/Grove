@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Show an information message
+	pub async fn ShowInformationMessage(
+		&self,
+
+		message:String,
+	) -> Result<String, String> {
+		self.ShowMessage("info", &message, None).await
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,14 +34,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Show an information message
-	pub async fn ShowInformationMessage(
-		&self,
-
-		message:String,
-	) -> Result<String, String> {
-		self.ShowMessage("info", &message, None).await
-	}
-}

@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new lifecycle manager
+	pub fn new() -> Self {
+		Self {
+			callbacks:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
+
+			event_history:Arc::new(RwLock::new(Vec::new())),
+
+			handlers:Arc::new(BBTreeMap::new()),
+
+			states:Arc::new(BBTreeMap::new()),
+		}
+	}
+}
+
 use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
 
 use std::sync::Arc;
@@ -26,18 +41,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new lifecycle manager
-	pub fn new() -> Self {
-		Self {
-			callbacks:Arc::new(std::sync::RwLock::new(BBTreeMap::new())),
-
-			event_history:Arc::new(RwLock::new(Vec::new())),
-
-			handlers:Arc::new(BBTreeMap::new()),
-
-			states:Arc::new(BBTreeMap::new()),
-		}
-	}
-}

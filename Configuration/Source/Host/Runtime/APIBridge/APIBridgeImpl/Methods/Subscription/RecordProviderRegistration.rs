@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Record one extension's provider registration for callback routing.
+	pub(in crate::Host::Runtime::APIBridge) fn RecordProviderRegistration(
+		&self,
+
+		extension_id:&str,
+
+		method:&str,
+
+		id:&str,
+	) {
+		let _ = self
+			.provider_registrations
+			.insert(format!("{}:{}", method, id), extension_id.to_string());
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,20 +59,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Record one extension's provider registration for callback routing.
-	pub(in crate::Host::Runtime::APIBridge) fn RecordProviderRegistration(
-		&self,
-
-		extension_id:&str,
-
-		method:&str,
-
-		id:&str,
-	) {
-		let _ = self
-			.provider_registrations
-			.insert(format!("{}:{}", method, id), extension_id.to_string());
-	}
-}

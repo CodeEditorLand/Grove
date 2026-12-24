@@ -9,12 +9,6 @@
 //!
 //! - At most one of the callbacks is set by the bridge's registration methods.
 
-use super::Callback::{
-	AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
-	HostFunctionCallback::Type as HostFunctionCallback,
-};
-use super::Signature::FunctionSignature::Struct as FunctionSignature;
-
 /// Host function definition
 #[derive(Debug)]
 pub struct Struct {
@@ -30,3 +24,9 @@ pub struct Struct {
 	/// Async callback - not serializable (skip serde derive)
 	pub async_callback:Option<AsyncHostFunctionCallback>,
 }
+
+use super::Callback::{
+	AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
+	HostFunctionCallback::Type as HostFunctionCallback,
+};
+use super::Signature::FunctionSignature::Struct as FunctionSignature;

@@ -11,11 +11,11 @@
 //! - Scans text, not a Rust AST; `//` comments outside string and char
 //!   literals are stripped.
 
-use std::path::Path;
-
-use super::Summary::Type as Summary;
-
 /// Builds the boundary report for `GroveRoot`.
 pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {
 	Common::Boundary::Report_With(GroveRoot, false)
 }
+
+use std::path::Path;
+
+use super::Summary::Type as Summary;

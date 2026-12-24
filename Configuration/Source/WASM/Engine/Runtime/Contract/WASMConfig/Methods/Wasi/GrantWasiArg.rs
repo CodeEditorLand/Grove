@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Grant one argument to WASI guests.
+	pub fn GrantWasiArg(&mut self, arg:impl Into<String>) -> &mut Self {
+		self.wasi_capabilities.args.push(arg.into());
+
+		self
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
@@ -54,12 +63,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Grant one argument to WASI guests.
-	pub fn GrantWasiArg(&mut self, arg:impl Into<String>) -> &mut Self {
-		self.wasi_capabilities.args.push(arg.into());
-
-		self
-	}
-}

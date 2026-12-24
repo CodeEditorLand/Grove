@@ -9,8 +9,6 @@
 //!
 //! - Counters only.
 
-use serde::{Deserialize, Serialize};
-
 /// Extension statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// Number of errors encountered
 	pub errors:u64,
 }
+
+use serde::{Deserialize, Serialize};

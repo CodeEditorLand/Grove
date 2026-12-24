@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a loaded module by ID
+	pub async fn GetModuleByID(&self, id:&str) -> Option<WASMModule> {
+		let loaded = self.loaded_modules.read().await;
+
+		loaded.iter().find(|m| m.id == id).cloned()
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Contract::Module::WASMModule::Struct as WASMModule;
@@ -29,12 +38,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get a loaded module by ID
-	pub async fn GetModuleByID(&self, id:&str) -> Option<WASMModule> {
-		let loaded = self.loaded_modules.read().await;
-
-		loaded.iter().find(|m| m.id == id).cloned()
-	}
-}

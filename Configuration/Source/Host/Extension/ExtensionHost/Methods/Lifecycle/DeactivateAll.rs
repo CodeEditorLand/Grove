@@ -8,6 +8,34 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Deactivate all active extensions
+	pub async fn DeactivateAll(&self) -> Result<()> {
+		dev_log!("extensions", "Deactivating all extensions");
+
+		let active = self.active_extensions.read().await.clone();
+
+		for extension_id in active {
+			match self.deactivate(&extension_id).await {
+				Err(e) => {
+					dev_log!(
+						"extensions",
+						"error: failed to deactivate {}: {}",
+						extension_id,
+						e
+					);
+				},
+
+				Ok(_) => {},
+			}
+		}
+
+		*self.state.write().await = HostState::Ready;
+
+		Ok(())
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use crate::Host::Extension::ExtensionHost::Contract::HostState::Enum as HostState;
@@ -48,31 +76,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Deactivate all active extensions
-	pub async fn DeactivateAll(&self) -> Result<()> {
-		dev_log!("extensions", "Deactivating all extensions");
-
-		let active = self.active_extensions.read().await.clone();
-
-		for extension_id in active {
-			match self.deactivate(&extension_id).await {
-				Err(e) => {
-					dev_log!(
-						"extensions",
-						"error: failed to deactivate {}: {}",
-						extension_id,
-						e
-					);
-				},
-
-				Ok(_) => {},
-			}
-		}
-
-		*self.state.write().await = HostState::Ready;
-
-		Ok(())
-	}
-}

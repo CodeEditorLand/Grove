@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a terminal through the terminal namespace.
+	pub fn CreateTerminal(&self, name:&str, shell:&str) -> Disposable {
+		match &self.transport {
+			Some(t) => {
+				TerminalNamespace::NewWithTransport(Arc::clone(t))
+					.CreateTerminal(name, shell)
+			},
+
+			None => TerminalNamespace::new().CreateTerminal(name, shell),
+		}
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,17 +37,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Create a terminal through the terminal namespace.
-	pub fn CreateTerminal(&self, name:&str, shell:&str) -> Disposable {
-		match &self.transport {
-			Some(t) => {
-				TerminalNamespace::NewWithTransport(Arc::clone(t))
-					.CreateTerminal(name, shell)
-			},
-
-			None => TerminalNamespace::new().CreateTerminal(name, shell),
-		}
-	}
-}

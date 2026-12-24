@@ -8,21 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Main::Entry::Struct;
-
-use std::{path::PathBuf, sync::Arc};
-
-use anyhow::{Context, Result};
-
-use crate::{
-	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Struct {
 	/// Create transport based on arguments
 	///
@@ -67,3 +52,18 @@ impl Struct {
 	}
 
 }
+
+use crate::Binary::Main::Entry::Struct;
+
+use std::{path::PathBuf, sync::Arc};
+
+use anyhow::{Context, Result};
+
+use crate::{
+	Binary::{
+		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Main::CLIArgs::Struct as CLIArgs,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

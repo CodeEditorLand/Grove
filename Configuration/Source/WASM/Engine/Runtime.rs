@@ -67,46 +67,6 @@
 //! - `Methods`: `Accessors`, `Construction`, `Instances`, `Module`, `Store`.
 //! - `Test`: the runtime tests.
 
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-
-use anyhow::Result;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use wasmtime::{
-	Cache,
-	CacheConfig,
-	Engine,
-	Instance,
-	Linker,
-	Module,
-	OptLevel,
-	Store,
-	StoreLimits,
-	StoreLimitsBuilder,
-	WasmBacktraceDetails,
-};
-use wasmtime_wasi::{
-	FsPerms,
-	WasiCtxBuilder,
-	p1::{self, WasiP1Ctx},
-};
-
-use crate::WASM::Engine::Runtime::Contract::{
-	WASMConfig::Struct as WASMConfig,
-};
-
-use crate::WASM::Engine::MemoryManager::{
-	Contract::MemoryLimits::Struct as MemoryLimits,
-	Struct as MemoryManagerImpl,
-};
-
 pub mod Contract;
 
 pub mod Debug;
@@ -148,3 +108,43 @@ pub struct Struct {
 	/// runtime (and therefore with the engine it drives).
 	pub(in crate::WASM::Engine::Runtime) ticker_keepalive:Arc<()>,
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{
+	Cache,
+	CacheConfig,
+	Engine,
+	Instance,
+	Linker,
+	Module,
+	OptLevel,
+	Store,
+	StoreLimits,
+	StoreLimitsBuilder,
+	WasmBacktraceDetails,
+};
+use wasmtime_wasi::{
+	FsPerms,
+	WasiCtxBuilder,
+	p1::{self, WasiP1Ctx},
+};
+
+use crate::WASM::Engine::Runtime::Contract::{
+	WASMConfig::Struct as WASMConfig,
+};
+
+use crate::WASM::Engine::MemoryManager::{
+	Contract::MemoryLimits::Struct as MemoryLimits,
+	Struct as MemoryManagerImpl,
+};

@@ -9,15 +9,6 @@
 //!
 //! - Does not validate the values against any transport.
 
-use std::time::Duration;
-
-use super::Struct;
-
-use crate::Transport::Limit::{
-	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-	DefaultRequestTimeoutMilliseconds::Const as DefaultRequestTimeoutMilliseconds,
-};
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -39,3 +30,12 @@ impl Default for Struct {
 		}
 	}
 }
+
+use std::time::Duration;
+
+use super::Struct;
+
+use crate::Transport::Limit::{
+	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
+	DefaultRequestTimeoutMilliseconds::Const as DefaultRequestTimeoutMilliseconds,
+};

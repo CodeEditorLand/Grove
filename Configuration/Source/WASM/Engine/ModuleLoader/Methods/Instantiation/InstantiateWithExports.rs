@@ -8,30 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::WASM::Engine::ModuleLoader::Struct;
-
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance;
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
-use crate::WASM::Engine::ModuleLoader::Support::GenerateInstanceID::Fn as GenerateInstanceID;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use wasmtime::{Instance, Linker, Module, Store};
-
-use crate::{
-	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Instantiate a module after exporting `exports` onto a runtime linker.
 	///
@@ -69,3 +45,27 @@ impl Struct {
 		})
 	}
 }
+
+use crate::WASM::Engine::ModuleLoader::Struct;
+
+use crate::WASM::Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance;
+use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
+use crate::WASM::Engine::ModuleLoader::Support::GenerateInstanceID::Fn as GenerateInstanceID;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{Instance, Linker, Module, Store};
+
+use crate::{
+	WASM::{
+		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+	},
+	dev_log,
+};

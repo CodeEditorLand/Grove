@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all registered function names
+	pub async fn GetFunctionNames(&self) -> Vec<String> {
+		self.registry
+			.functions
+			.range_cloned::<String, _>(..)
+			.map(|(Name, _)| Name)
+			.collect()
+	}
+}
+
 use crate::WASM::Bridge::FunctionExport::Struct;
 
 use std::sync::Arc;
@@ -38,14 +49,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get all registered function names
-	pub async fn GetFunctionNames(&self) -> Vec<String> {
-		self.registry
-			.functions
-			.range_cloned::<String, _>(..)
-			.map(|(Name, _)| Name)
-			.collect()
-	}
-}

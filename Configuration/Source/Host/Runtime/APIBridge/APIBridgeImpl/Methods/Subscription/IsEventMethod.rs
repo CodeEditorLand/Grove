@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Whether `method` is an event subscription built-in.
+	pub(in crate::Host::Runtime::APIBridge) fn IsEventMethod(method:&str) -> bool {
+		method.contains(".onDid") || method.contains(".onWill")
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,10 +49,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Whether `method` is an event subscription built-in.
-	pub(in crate::Host::Runtime::APIBridge) fn IsEventMethod(method:&str) -> bool {
-		method.contains(".onDid") || method.contains(".onWill")
-	}
-}

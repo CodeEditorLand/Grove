@@ -10,13 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::ExtensionSurface::AuthenticationNamespace::Struct as AuthenticationNamespace;
-	use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 
 	#[test]
 	fn RegisterAuthenticationProviderStoresAndDisposes() {
@@ -32,4 +25,12 @@ use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
+
+	use crate::API::VSCode::ExtensionSurface::AuthenticationNamespace::Struct as AuthenticationNamespace;
+	use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
 }

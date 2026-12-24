@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Read the cached open text documents.
+	pub fn TextDocuments(&self) -> Vec<serde_json::Value> {
+		self.documents.read().map(|Cache| Cache.clone()).unwrap_or_default()
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,10 +31,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Read the cached open text documents.
-	pub fn TextDocuments(&self) -> Vec<serde_json::Value> {
-		self.documents.read().map(|Cache| Cache.clone()).unwrap_or_default()
-	}
-}

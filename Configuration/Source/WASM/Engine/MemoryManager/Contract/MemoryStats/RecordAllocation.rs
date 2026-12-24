@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
 impl Struct {
 	/// Update stats with new allocation
 	pub fn RecordAllocation(&mut self, size_bytes:u64) {
@@ -28,3 +26,5 @@ impl Struct {
 	}
 
 }
+
+use super::Struct;

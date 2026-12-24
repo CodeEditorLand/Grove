@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a filesystem namespace wired to a Mountain transport.
+	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+		Self { transport:Some(transport) }
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
 
 use std::sync::Arc;
@@ -17,10 +24,3 @@ use serde::{Deserialize, Serialize};
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Create a filesystem namespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { transport:Some(transport) }
-	}
-}

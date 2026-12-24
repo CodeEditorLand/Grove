@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register workspace symbol provider
+	pub fn RegisterWorkspaceSymbolProvider(&self) -> Disposable {
+		self.register("workspaceSymbol", &Vec::new())
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,10 +38,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register workspace symbol provider
-	pub fn RegisterWorkspaceSymbolProvider(&self) -> Disposable {
-		self.register("workspaceSymbol", &Vec::new())
-	}
-}

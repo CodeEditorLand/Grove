@@ -9,16 +9,6 @@
 //!
 //! - Returns `None` for every other variant.
 
-use crate::Transport::Strategy::Transport::Enum;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-#[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-#[cfg(feature = "websocket")]
-use crate::Transport::Channel::MistTransport::websocket::MistTransport;
-
 impl Enum {
 	/// Returns the IPC transport reference if this is an IPC transport.
 	pub fn AsIPC(&self) -> Option<&IPCTransport> {
@@ -29,3 +19,13 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Transport::Strategy::Transport::Enum;
+
+use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::Channel::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+#[cfg(feature = "websocket")]
+use crate::Transport::Channel::MistTransport::websocket::MistTransport;

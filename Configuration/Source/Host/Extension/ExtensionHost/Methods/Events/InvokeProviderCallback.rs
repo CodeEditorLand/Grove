@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Route one provider callback to the extension that registered it.
+	pub async fn InvokeProviderCallback(
+		&self,
+
+		provider:&str,
+
+		id:&str,
+
+		callback:&str,
+
+		args:serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.api_bridge
+			.InvokeProviderCallback(provider, id, callback, args)
+			.await
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,22 +65,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Route one provider callback to the extension that registered it.
-	pub async fn InvokeProviderCallback(
-		&self,
-
-		provider:&str,
-
-		id:&str,
-
-		callback:&str,
-
-		args:serde_json::Value,
-	) -> Result<Option<serde_json::Value>> {
-		self.api_bridge
-			.InvokeProviderCallback(provider, id, callback, args)
-			.await
-	}
-}

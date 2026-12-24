@@ -11,8 +11,6 @@
 //! - The enum carries no transition logic; `LifecycleManager` decides which
 //!   events are legal from each state.
 
-use serde::{Deserialize, Serialize};
-
 /// Lifecycle event types
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -40,3 +38,5 @@ pub enum Enum {
 	/// Custom lifecycle event
 	Custom(String),
 }
+
+use serde::{Deserialize, Serialize};

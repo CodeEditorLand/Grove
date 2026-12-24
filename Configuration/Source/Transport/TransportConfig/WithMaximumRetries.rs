@@ -9,8 +9,6 @@
 //!
 //! - Does not validate the retry count.
 
-use super::Struct;
-
 impl Struct {
 	/// Sets the maximum number of retries.
 	pub fn WithMaximumRetries(mut self, MaximumRetries:u32) -> Self {
@@ -19,3 +17,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

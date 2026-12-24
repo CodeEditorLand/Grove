@@ -9,8 +9,6 @@
 //! - Treats `kind` as an unconstrained string; it does not validate known kind
 //!   names.
 
-use serde::{Deserialize, Serialize};
-
 /// Completion item documentation value object
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// The documentation content
 	pub value:String,
 }
+
+use serde::{Deserialize, Serialize};

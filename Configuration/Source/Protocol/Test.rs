@@ -11,14 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Protocol::{
-		Constants::{
-			DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-			DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
-		},
-		MessageType::Enum as MessageType,
-		ProtocolConfig::Struct as ProtocolConfig,
-	};
 
 	#[test]
 	fn test_protocol_config_default() {
@@ -54,4 +46,13 @@ mod Test {
 
 		assert_eq!(MessageType::FromU32(999), None);
 	}
+
+	use crate::Protocol::{
+		Constants::{
+			DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
+			DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
+		},
+		MessageType::Enum as MessageType,
+		ProtocolConfig::Struct as ProtocolConfig,
+	};
 }

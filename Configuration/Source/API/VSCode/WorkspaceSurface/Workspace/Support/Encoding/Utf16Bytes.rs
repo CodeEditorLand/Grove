@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+/// UTF-16 encode `content` in little- or big-endian order without a BOM.
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&str, BigEndian:bool) -> Vec<u8> {
+	let mut Out = Vec::with_capacity(content.len() * 2);
+
+	for Unit in content.encode_utf16() {
+		let Bytes =
+			if BigEndian { Unit.to_be_bytes() } else { Unit.to_le_bytes() };
+
+		Out.extend_from_slice(&Bytes);
+	}
+
+	Out
+}
+
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
@@ -22,17 +36,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-/// UTF-16 encode `content` in little- or big-endian order without a BOM.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&str, BigEndian:bool) -> Vec<u8> {
-	let mut Out = Vec::with_capacity(content.len() * 2);
-
-	for Unit in content.encode_utf16() {
-		let Bytes =
-			if BigEndian { Unit.to_be_bytes() } else { Unit.to_le_bytes() };
-
-		Out.extend_from_slice(&Bytes);
-	}
-
-	Out
-}

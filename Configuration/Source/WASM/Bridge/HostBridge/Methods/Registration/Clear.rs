@@ -8,22 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::WASM::Bridge::HostBridge::Struct;
-
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use bytes::Bytes;
-use serde::{Serialize, de::DeserializeOwned};
-use tokio::sync::{mpsc, oneshot};
-use wasmtime::{Caller, Extern, Func, Linker, Store};
-
-use crate::{
-	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
-	dev_log,
-};
-
 impl Struct {
 	/// Clear all registered functions
 	pub async fn clear(&self) {
@@ -56,3 +40,19 @@ impl Struct {
 		self.async_receivers.lock().await.clear();
 	}
 }
+
+use crate::WASM::Bridge::HostBridge::Struct;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use bytes::Bytes;
+use serde::{Serialize, de::DeserializeOwned};
+use tokio::sync::{mpsc, oneshot};
+use wasmtime::{Caller, Extern, Func, Linker, Store};
+
+use crate::{
+	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
+	dev_log,
+};

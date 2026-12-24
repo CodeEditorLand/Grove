@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a reference to the WASMtime engine
+	pub fn engine(&self) -> &Engine { &self.engine }
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,8 +59,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get a reference to the WASMtime engine
-	pub fn engine(&self) -> &Engine { &self.engine }
-}

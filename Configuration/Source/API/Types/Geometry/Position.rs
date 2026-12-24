@@ -15,8 +15,6 @@
 //! - Stores raw coordinates only; it does not resolve them against a document
 //!   or a line ending convention.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 pub mod FromLineColumn;
@@ -45,3 +43,5 @@ pub struct Struct {
 	/// Character offset on a line in a document (0-based)
 	pub character:u32,
 }
+
+use serde::{Deserialize, Serialize};

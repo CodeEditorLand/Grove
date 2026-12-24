@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Whether the workspace is trusted.
+	pub fn IsTrusted(&self) -> bool {
+		self.trusted.read().map(|Cache| *Cache).unwrap_or(true)
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,10 +31,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Whether the workspace is trusted.
-	pub fn IsTrusted(&self) -> bool {
-		self.trusted.read().map(|Cache| *Cache).unwrap_or(true)
-	}
-}

@@ -12,14 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use bytes::Bytes;
-
-	use crate::Transport::Strategy::{
-		Transport::Enum as Transport,
-		TransportMessage::Struct as TransportMessage,
-		TransportStats::Struct as TransportStats,
-		TransportType::Enum as TransportType,
-	};
 
 	/// Asserts `Display` renders the `grpc`, `ipc` and `wasm` names.
 	#[test]
@@ -107,4 +99,13 @@ mod Test {
 
 		assert_eq!(stats.avg_latency_us, 1000);
 	}
+
+	use bytes::Bytes;
+
+	use crate::Transport::Strategy::{
+		Transport::Enum as Transport,
+		TransportMessage::Struct as TransportMessage,
+		TransportStats::Struct as TransportStats,
+		TransportType::Enum as TransportType,
+	};
 }

@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Creates a new gRPC transport with custom configuration.
+	pub fn WithConfiguration(
+		Address:&str,
+
+		Configuration:TransportConfig,
+	) -> anyhow::Result<Self> {
+		Ok(Self {
+			Channel:Arc::new(RwLock::new(None)),
+			Configuration,
+			Connected:Arc::new(AtomicBool::new(false)),
+			Endpoint:Address.to_string(),
+			Operation:Arc::new(Mutex::new(())),
+			State:Arc::new(AtomicU8::new(
+				TransportState::Disconnected.Encode(),
+			)),
+			Statistics:Arc::new(RwLock::new(TransportStats::default())),
+		})
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,24 +64,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Creates a new gRPC transport with custom configuration.
-	pub fn WithConfiguration(
-		Address:&str,
-
-		Configuration:TransportConfig,
-	) -> anyhow::Result<Self> {
-		Ok(Self {
-			Channel:Arc::new(RwLock::new(None)),
-			Configuration,
-			Connected:Arc::new(AtomicBool::new(false)),
-			Endpoint:Address.to_string(),
-			Operation:Arc::new(Mutex::new(())),
-			State:Arc::new(AtomicU8::new(
-				TransportState::Disconnected.Encode(),
-			)),
-			Statistics:Arc::new(RwLock::new(TransportStats::default())),
-		})
-	}
-}

@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Deliver one event notification to one activated extension's guest.
+	pub async fn DispatchEvent(
+		&self,
+
+		extension_id:&str,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Result<EventDispatchResult> {
+		self.events.DispatchEvent(extension_id, event, payload).await
+	}
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,18 +56,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Deliver one event notification to one activated extension's guest.
-	pub async fn DispatchEvent(
-		&self,
-
-		extension_id:&str,
-
-		event:&str,
-
-		payload:&serde_json::Value,
-	) -> Result<EventDispatchResult> {
-		self.events.DispatchEvent(extension_id, event, payload).await
-	}
-}

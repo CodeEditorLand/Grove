@@ -9,8 +9,6 @@
 //!
 //! - State labels only; transitions are owned by the host.
 
-use serde::{Deserialize, Serialize};
-
 /// Host state
 #[derive(Debug, Clone, PartialEq)]
 pub enum Enum {
@@ -29,3 +27,5 @@ pub enum Enum {
 	/// Host has been terminated
 	Terminated,
 }
+
+use serde::{Deserialize, Serialize};

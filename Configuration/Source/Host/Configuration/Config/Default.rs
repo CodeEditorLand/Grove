@@ -10,10 +10,6 @@
 //!
 //! - Does not read the user's settings or discover extensions.
 
-use super::Struct;
-
-use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -32,3 +28,7 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

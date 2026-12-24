@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a reference to the underlying WASM runtime
+	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use std::{
@@ -25,8 +30,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Get a reference to the underlying WASM runtime
-	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
-}

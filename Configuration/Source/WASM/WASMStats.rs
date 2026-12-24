@@ -10,8 +10,6 @@
 //!
 //! - A plain snapshot; it does not sample the runtime itself.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 /// WASM runtime statistics
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Number of function calls
 	pub function_calls:u64,
 }
+
+use serde::{Deserialize, Serialize};

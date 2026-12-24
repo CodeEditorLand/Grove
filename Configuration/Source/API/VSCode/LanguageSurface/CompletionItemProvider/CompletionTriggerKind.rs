@@ -10,10 +10,6 @@
 //! - Defines only the three trigger kinds; it does not decide which kind a
 //!   request carries.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::VSCode::LanguageSurface::CompletionItemProvider::CompletionItemProvider;
-
 /// How completion was triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
@@ -29,3 +25,7 @@ pub enum Enum {
 	#[serde(rename = "TriggerForIncompleteCompletions")]
 	TriggerForIncompleteCompletions = 2,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::VSCode::LanguageSurface::CompletionItemProvider::CompletionItemProvider;

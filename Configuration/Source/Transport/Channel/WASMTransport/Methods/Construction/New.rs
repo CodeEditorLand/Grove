@@ -8,6 +8,32 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Creates a WASM transport with the given WASI flag, memory limit and
+	/// execution-time budget, using the default transport configuration.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the WASM runtime cannot be created.
+	pub async fn new(
+		enable_wasi:bool,
+
+		memory_limit_mb:u64,
+
+		max_execution_time_ms:u64,
+	) -> anyhow::Result<Self> {
+		Self::WithConfig(
+			WASMConfig::new(
+				memory_limit_mb,
+				max_execution_time_ms,
+				enable_wasi,
+			),
+			TransportConfig::default(),
+		)
+		.await
+	}
+}
+
 use crate::Transport::Channel::WASMTransport::Struct;
 
 use std::{
@@ -63,29 +89,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Creates a WASM transport with the given WASI flag, memory limit and
-	/// execution-time budget, using the default transport configuration.
-	///
-	/// # Errors
-	///
-	/// Returns an error when the WASM runtime cannot be created.
-	pub async fn new(
-		enable_wasi:bool,
-
-		memory_limit_mb:u64,
-
-		max_execution_time_ms:u64,
-	) -> anyhow::Result<Self> {
-		Self::WithConfig(
-			WASMConfig::new(
-				memory_limit_mb,
-				max_execution_time_ms,
-				enable_wasi,
-			),
-			TransportConfig::default(),
-		)
-		.await
-	}
-}

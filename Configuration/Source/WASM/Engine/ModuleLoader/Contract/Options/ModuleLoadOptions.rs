@@ -11,10 +11,6 @@
 //!
 //! - `lazy_compilation` is advisory: wasmtime 52 compiles eagerly.
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 /// Module loading options
@@ -38,3 +34,7 @@ pub struct Struct {
 	/// Optimized compilation (selects the runtime's Cranelift opt level)
 	pub optimized:bool,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};

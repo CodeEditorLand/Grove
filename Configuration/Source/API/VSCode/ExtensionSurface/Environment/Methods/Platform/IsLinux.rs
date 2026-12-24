@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Check if running on Linux (compile-time target).
+	pub fn IsLinux(&self) -> bool { cfg!(target_os = "linux") }
+}
+
 use crate::API::VSCode::ExtensionSurface::Environment::Struct;
 
 use std::sync::Arc;
@@ -15,8 +20,3 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Check if running on Linux (compile-time target).
-	pub fn IsLinux(&self) -> bool { cfg!(target_os = "linux") }
-}

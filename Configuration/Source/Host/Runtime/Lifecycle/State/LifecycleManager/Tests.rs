@@ -12,18 +12,6 @@
 
 #[cfg(test)]
 mod Tests {
-	use std::sync::Arc;
-
-	use crate::Host::Runtime::Lifecycle::{
-		Event::LifecycleEvent::Enum as LifecycleEvent,
-		State::{
-			LifecycleManager::{
-				Contract::LifecycleCallback::Type as LifecycleCallback,
-				Struct as LifecycleManager,
-			},
-			LifecycleState::Enum as LifecycleState,
-		},
-	};
 
 	fn Manager() -> LifecycleManager { LifecycleManager::new() }
 
@@ -163,4 +151,17 @@ mod Tests {
 
 		assert!(Manager.GetEventHistoryForExtension("ext").await.is_empty());
 	}
+
+	use std::sync::Arc;
+
+	use crate::Host::Runtime::Lifecycle::{
+		Event::LifecycleEvent::Enum as LifecycleEvent,
+		State::{
+			LifecycleManager::{
+				Contract::LifecycleCallback::Type as LifecycleCallback,
+				Struct as LifecycleManager,
+			},
+			LifecycleState::Enum as LifecycleState,
+		},
+	};
 }

@@ -10,9 +10,6 @@
 //! - The WASI context exists even when `enable_wasi` is off; the flag only
 //!   decides whether the linker exposes the imports that would reach it.
 
-use wasmtime::StoreLimits;
-use wasmtime_wasi::p1::WasiP1Ctx;
-
 /// Store-local state for a single guest instance.
 ///
 /// A `Store<T>` carries exactly one `T`, and two pieces of state have to reach
@@ -34,3 +31,6 @@ pub struct Struct {
 	/// reach it.
 	pub wasi:WasiP1Ctx,
 }
+
+use wasmtime::StoreLimits;
+use wasmtime_wasi::p1::WasiP1Ctx;

@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract a string argument or fail naming the method.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+
+	Method:&str,
+) -> Result<String> {
+	Args.get(Index)
+		.and_then(serde_json::Value::as_str)
+		.map(String::from)
+		.ok_or_else(|| {
+			anyhow::anyhow!("{} needs a string argument {}", Method, Index)
+		})
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,19 +56,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract a string argument or fail naming the method.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Args:&[serde_json::Value],
-
-	Index:usize,
-
-	Method:&str,
-) -> Result<String> {
-	Args.get(Index)
-		.and_then(serde_json::Value::as_str)
-		.map(String::from)
-		.ok_or_else(|| {
-			anyhow::anyhow!("{} needs a string argument {}", Method, Index)
-		})
-}

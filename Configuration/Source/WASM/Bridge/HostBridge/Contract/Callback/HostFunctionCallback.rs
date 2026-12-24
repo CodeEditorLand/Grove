@@ -8,8 +8,8 @@
 //!
 //! - Function pointer only; no captured state.
 
-use anyhow::Result;
-use bytes::Bytes;
-
 /// Host function callback type
 pub type Type = fn(Vec<Bytes>) -> Result<Bytes>;
+
+use anyhow::Result;
+use bytes::Bytes;

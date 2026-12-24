@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a store from the runtime that compiled `compiled`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the runtime cannot create a store.
+	pub fn CreateStoreFor(
+		&self,
+
+		compiled:&CompiledModule,
+	) -> Result<Store<StoreData>> {
+		compiled.runtime.CreateStore()
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Contract::Module::CompiledModule::Struct as CompiledModule;
@@ -29,18 +44,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a store from the runtime that compiled `compiled`.
-	///
-	/// # Errors
-	///
-	/// Returns an error when the runtime cannot create a store.
-	pub fn CreateStoreFor(
-		&self,
-
-		compiled:&CompiledModule,
-	) -> Result<Store<StoreData>> {
-		compiled.runtime.CreateStore()
-	}
-}

@@ -8,6 +8,18 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the default socket path for the current platform.
+	#[cfg(unix)]
+	pub(in crate::Transport::Channel::IPCTransport) fn DefaultSocketPath() -> PathBuf {
+		let mut Path = std::env::temp_dir();
+
+		Path.push("grove-ipc.sock");
+
+		Path
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,15 +52,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns the default socket path for the current platform.
-	#[cfg(unix)]
-	pub(in crate::Transport::Channel::IPCTransport) fn DefaultSocketPath() -> PathBuf {
-		let mut Path = std::env::temp_dir();
-
-		Path.push("grove-ipc.sock");
-
-		Path
-	}
-}

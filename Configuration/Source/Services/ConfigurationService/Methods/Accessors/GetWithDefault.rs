@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a configuration value with a default
+	pub async fn GetWithDefault(&self, key:&str, default:Value) -> Value {
+		self.get(key).await.unwrap_or(default)
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,10 +36,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Get a configuration value with a default
-	pub async fn GetWithDefault(&self, key:&str, default:Value) -> Value {
-		self.get(key).await.unwrap_or(default)
-	}
-}

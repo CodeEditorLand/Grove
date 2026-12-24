@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+/// Builds a length-prefixed JSON `TransportMessage` envelope.
+#[cfg(any(unix, windows))]
+pub(in crate::Transport::Channel::IPCTransport) fn Fn(
+	MessageType:&str,
+
+	Payload:&[u8],
+
+	CorrelationId:&str,
+) -> Result<Vec<u8>, IPCTransportError> {
+	let mut Message =
+		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
+
+	Message.message_id = CorrelationId.to_string();
+
+	Message
+		.ToBytes()
+		.map(|Encoded| Encoded.to_vec())
+		.map_err(|Error| IPCTransportError::SendFailed(Error.to_string()))
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
@@ -42,23 +62,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Builds a length-prefixed JSON `TransportMessage` envelope.
-#[cfg(any(unix, windows))]
-pub(in crate::Transport::Channel::IPCTransport) fn Fn(
-	MessageType:&str,
-
-	Payload:&[u8],
-
-	CorrelationId:&str,
-) -> Result<Vec<u8>, IPCTransportError> {
-	let mut Message =
-		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
-
-	Message.message_id = CorrelationId.to_string();
-
-	Message
-		.ToBytes()
-		.map(|Encoded| Encoded.to_vec())
-		.map_err(|Error| IPCTransportError::SendFailed(Error.to_string()))
-}

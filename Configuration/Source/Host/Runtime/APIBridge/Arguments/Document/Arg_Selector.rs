@@ -8,6 +8,18 @@
 //!
 //! - See the item contract below for details.
 
+/// Parse a selector argument, defaulting to an empty selector.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> DocumentSelector {
+	match Args.get(Index) {
+		Some(Value) => {
+			serde_json::from_value::<DocumentSelector>(Value.clone())
+				.unwrap_or_default()
+		},
+
+		None => Vec::new(),
+	}
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,15 +52,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Parse a selector argument, defaulting to an empty selector.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> DocumentSelector {
-	match Args.get(Index) {
-		Some(Value) => {
-			serde_json::from_value::<DocumentSelector>(Value.clone())
-				.unwrap_or_default()
-		},
-
-		None => Vec::new(),
-	}
-}

@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Look up the live guest handle for `extension_id`.
+	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(&self, extension_id:&str) -> Option<Arc<Mutex<WASMInstance>>> {
+		self.guests
+			.lock()
+			.ok()
+			.and_then(|Guests| Guests.get_cloned(extension_id))
+	}
+}
+
 use crate::WASM::Bridge::EventDispatcher::Struct;
 
 use std::{
@@ -36,13 +46,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Look up the live guest handle for `extension_id`.
-	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(&self, extension_id:&str) -> Option<Arc<Mutex<WASMInstance>>> {
-		self.guests
-			.lock()
-			.ok()
-			.and_then(|Guests| Guests.get_cloned(extension_id))
-	}
-}

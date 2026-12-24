@@ -10,10 +10,6 @@
 //!
 //! - Never blocks the caller and does not track delivery.
 
-use std::sync::Arc;
-
-use super::Struct;
-
 impl Struct {
 	/// Forward a notification to Mountain if a transport is wired.
 	pub(super) fn fire(&self, method:&str, params:serde_json::Value) {
@@ -39,3 +35,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use super::Struct;

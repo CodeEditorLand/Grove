@@ -9,8 +9,6 @@
 //!
 //! - Arguments are opaque serialized bytes.
 
-use bytes::Bytes;
-
 /// Message sent from WASM to host
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// Callback token for async responses
 	pub callback_token:Option<u64>,
 }
+
+use bytes::Bytes;

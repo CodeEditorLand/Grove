@@ -9,8 +9,6 @@
 //!
 //! - Predicate only; does not retry.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Check if error is transient (can be retried)
 	pub fn IsTransient(&self) -> bool {
@@ -22,3 +20,5 @@ impl Enum {
 		)
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+/// Encode bytes as lowercase hexadecimal.
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&[u8]) -> String {
+	let mut Out = String::with_capacity(content.len() * 2);
+
+	for Byte in content {
+		let _ = write!(&mut Out, "{:02x}", *Byte);
+	}
+
+	use std::fmt::Write as _;
+
+	Out
+}
+
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
@@ -22,16 +35,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-/// Encode bytes as lowercase hexadecimal.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&[u8]) -> String {
-	use std::fmt::Write as _;
-
-	let mut Out = String::with_capacity(content.len() * 2);
-
-	for Byte in content {
-		let _ = write!(&mut Out, "{:02x}", *Byte);
-	}
-
-	Out
-}

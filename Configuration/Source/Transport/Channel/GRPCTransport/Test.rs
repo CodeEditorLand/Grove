@@ -12,10 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::Transport::{
-		Channel::GRPCTransport::Struct,
-		Strategy::TransportStrategy::Trait as TransportStrategy,
-	};
 
 	/// Asserts a new transport keeps the address it was constructed with.
 	#[test]
@@ -32,4 +28,9 @@ mod Test {
 	async fn TestgRPCTransportNotConnected() {
 		assert!(!Struct::New("127.0.0.1:50050").unwrap().IsConnected());
 	}
+
+	use crate::Transport::{
+		Channel::GRPCTransport::Struct,
+		Strategy::TransportStrategy::Trait as TransportStrategy,
+	};
 }

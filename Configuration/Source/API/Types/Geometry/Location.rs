@@ -10,10 +10,6 @@
 //!
 //! - Treats `uri` as an opaque string; it does not parse or validate it.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Geometry::Range::Struct as Range;
-
 pub mod New;
 
 /// A location inside a resource.
@@ -25,3 +21,7 @@ pub struct Struct {
 	/// The document range
 	pub range:Range,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::Range::Struct as Range;

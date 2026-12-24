@@ -43,13 +43,6 @@
 //! - `Methods`: `Accessors`, `Construction`, `Transport`.
 //! - `Test`: the configuration tests.
 
-use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 pub mod Methods;
 
 #[cfg(test)]
@@ -67,3 +60,10 @@ pub struct Struct {
 	/// Cached values keyed by section-qualified name.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) cache:Arc<RwLock<BBTreeMap<String, serde_json::Value>>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use bbtree::unsync::BBTreeMap;
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

@@ -1,7 +1,5 @@
 //! # API::Test::TestApiVersionConstants: the API version constants are non-empty
 
-use super::super::*;
-
 /// The API version constants are non-empty.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert!(!MaxVSCodeAPIVersion::Const.is_empty());
 }
+
+use super::super::*;

@@ -8,27 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
-use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use wasmtime::{Instance, Linker, Module, Store};
-
-use crate::{
-	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
-	},
-	dev_log,
-};
-
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -65,3 +44,24 @@ pub struct Struct {
 	/// Module hash (for caching)
 	pub hash:Option<String>,
 }
+
+use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
+use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{Instance, Linker, Module, Store};
+
+use crate::{
+	WASM::{
+		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+	},
+	dev_log,
+};

@@ -14,25 +14,6 @@
 //!   fewer than three fields or invalid base64 (`InvalidRequest`), and a call
 //!   failure (`FunctionCallFailed`).
 
-use std::sync::atomic::Ordering;
-
-use async_trait::async_trait;
-use base64::Engine;
-use bytes::Bytes;
-
-use crate::{
-	Transport::{
-		Channel::WASMTransport::Contract::WASMTransportError::Enum as WASMTransportError,
-		Strategy::{
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
-		},
-	},
-	dev_log,
-};
-
-use super::Struct;
-
 #[async_trait]
 impl TransportStrategy for Struct {
 	type Error = WASMTransportError;
@@ -73,9 +54,6 @@ impl TransportStrategy for Struct {
 			));
 		}
 
-		// Decode arguments from base64
-		use base64::engine::general_purpose::STANDARD;
-
 		let args =
 			vec![Bytes::from(STANDARD.decode(parts[2]).map_err(|e| {
 				WASMTransportError::InvalidRequest(e.to_string())
@@ -95,6 +73,9 @@ impl TransportStrategy for Struct {
 			"WASM transport request completed in {}µs",
 			(start.elapsed().as_micros() as u64)
 		);
+
+		// Decode arguments from base64
+		use base64::engine::general_purpose::STANDARD;
 
 		Ok(response_vec)
 	}
@@ -133,3 +114,22 @@ impl TransportStrategy for Struct {
 
 	fn TransportType(&self) -> TransportType { TransportType::WASM }
 }
+
+use std::sync::atomic::Ordering;
+
+use async_trait::async_trait;
+use base64::Engine;
+use bytes::Bytes;
+
+use crate::{
+	Transport::{
+		Channel::WASMTransport::Contract::WASMTransportError::Enum as WASMTransportError,
+		Strategy::{
+			TransportStrategy::Trait as TransportStrategy,
+			TransportType::Enum as TransportType,
+		},
+	},
+	dev_log,
+};
+
+use super::Struct;

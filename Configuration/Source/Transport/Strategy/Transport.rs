@@ -15,14 +15,6 @@
 //!
 //! - Does not expose an accessor for the WebSocket variant.
 
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-#[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-#[cfg(feature = "websocket")]
-use crate::Transport::Channel::MistTransport::websocket::MistTransport;
-
 pub mod Accessors;
 
 pub mod Default;
@@ -55,3 +47,11 @@ pub enum Enum {
 	#[cfg(feature = "websocket")]
 	WebSocket(MistTransport),
 }
+
+use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::Channel::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+#[cfg(feature = "websocket")]
+use crate::Transport::Channel::MistTransport::websocket::MistTransport;

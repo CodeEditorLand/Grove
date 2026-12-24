@@ -10,12 +10,6 @@
 //!
 //! - Grants only; enforcement lives in the store and linker.
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
-use crate::WASM::Engine::Runtime::Contract::WasiPreopenDir::Struct as WasiPreopenDir;
-
 /// WASI preview1 capability grants for one runtime.
 ///
 /// Every field is denied or empty by default: a guest gets no directories, no
@@ -44,3 +38,9 @@ pub struct Struct {
 	/// Allow WASI sockets (TCP, UDP and IP name lookup).
 	pub allow_network:bool,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use crate::WASM::Engine::Runtime::Contract::WasiPreopenDir::Struct as WasiPreopenDir;

@@ -8,6 +8,36 @@
 //!
 //! - See the item contract below for details.
 
+/// API method registration
+pub struct Struct {
+	/// Method name
+	pub(in crate::Host::Runtime::APIBridge) name:String,
+
+	/// Description
+	pub(in crate::Host::Runtime::APIBridge) description:String,
+
+	/// Parameters schema (JSON Schema)
+	pub(in crate::Host::Runtime::APIBridge) parameters:Option<serde_json::Value>,
+
+	/// Return type schema (JSON Schema)
+	pub(in crate::Host::Runtime::APIBridge) returns:Option<serde_json::Value>,
+
+	/// Whether this method is async
+	pub(in crate::Host::Runtime::APIBridge) is_async:bool,
+
+	/// Call count
+	pub(in crate::Host::Runtime::APIBridge) call_count:u64,
+
+	/// Total execution time in microseconds
+	pub(in crate::Host::Runtime::APIBridge) total_time_us:u64,
+
+	/// Registered handler function
+	pub(in crate::Host::Runtime::APIBridge) handler:Option<APIHandler>,
+
+	/// Built-in dispatch name, if this method is backed by `DispatchBuiltin`.
+	pub(in crate::Host::Runtime::APIBridge) builtin:Option<String>,
+}
+
 use crate::Host::Runtime::APIBridge::Contract::APIHandler::Type as APIHandler;
 
 use std::sync::Arc;
@@ -42,33 +72,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// API method registration
-pub struct Struct {
-	/// Method name
-	pub(in crate::Host::Runtime::APIBridge) name:String,
-
-	/// Description
-	pub(in crate::Host::Runtime::APIBridge) description:String,
-
-	/// Parameters schema (JSON Schema)
-	pub(in crate::Host::Runtime::APIBridge) parameters:Option<serde_json::Value>,
-
-	/// Return type schema (JSON Schema)
-	pub(in crate::Host::Runtime::APIBridge) returns:Option<serde_json::Value>,
-
-	/// Whether this method is async
-	pub(in crate::Host::Runtime::APIBridge) is_async:bool,
-
-	/// Call count
-	pub(in crate::Host::Runtime::APIBridge) call_count:u64,
-
-	/// Total execution time in microseconds
-	pub(in crate::Host::Runtime::APIBridge) total_time_us:u64,
-
-	/// Registered handler function
-	pub(in crate::Host::Runtime::APIBridge) handler:Option<APIHandler>,
-
-	/// Built-in dispatch name, if this method is backed by `DispatchBuiltin`.
-	pub(in crate::Host::Runtime::APIBridge) builtin:Option<String>,
-}

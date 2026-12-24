@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// The workspace name, derived from the first folder or the environment.
+	pub fn Name(&self) -> Option<String> {
+		if let Some(Folder) = self.WorkspaceFolders().into_iter().next() {
+			return Some(Folder.name);
+		}
+
+		std::env::var("VSCODE_WORKSPACE_NAME").ok()
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,14 +35,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// The workspace name, derived from the first folder or the environment.
-	pub fn Name(&self) -> Option<String> {
-		if let Some(Folder) = self.WorkspaceFolders().into_iter().next() {
-			return Some(Folder.name);
-		}
-
-		std::env::var("VSCODE_WORKSPACE_NAME").ok()
-	}
-}

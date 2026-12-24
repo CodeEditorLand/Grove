@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use anyhow::Result;
-
 /// Convert a JSON number or boolean to an `f64`.
 pub(in crate::WASM::Bridge::FunctionExport) fn Fn(value:&serde_json::Value) -> Result<f64> {
 	match value {
@@ -27,3 +25,5 @@ pub(in crate::WASM::Bridge::FunctionExport) fn Fn(value:&serde_json::Value) -> R
 		},
 	}
 }
+
+use anyhow::Result;

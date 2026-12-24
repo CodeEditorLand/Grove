@@ -11,8 +11,6 @@
 //!
 //! - Delegates to `serde_json`; no custom codec.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Blanket;
 
 /// Trait for objects that can be serialized to/from JSON.
@@ -34,3 +32,5 @@ pub trait Trait: Serialize + for<'de> Deserialize<'de> {
 		G!(serde_json::from_str(json) |> Try_Anyhow("Deserialization failed: {}"))
 	}
 }
+
+use serde::{Deserialize, Serialize};

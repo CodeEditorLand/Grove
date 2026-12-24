@@ -13,14 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::{
-		Types::Geometry::Position::Struct as Position,
-		VSCode::{
-			Contract::Disposable::Struct as Disposable,
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			WindowSurface::OutputChannel::Struct as OutputChannel,
-		},
-	};
 
 	/// Constructing the facade succeeds with default namespaces.
 	#[test]
@@ -202,4 +194,13 @@ mod Test {
 			vec!["water.first".to_string(), "water.second".to_string()]
 		);
 	}
+
+	use crate::API::{
+		Types::Geometry::Position::Struct as Position,
+		VSCode::{
+			Contract::Disposable::Struct as Disposable,
+			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			WindowSurface::OutputChannel::Struct as OutputChannel,
+		},
+	};
 }

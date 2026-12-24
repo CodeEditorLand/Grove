@@ -9,8 +9,6 @@
 //!
 //! - Waits only for Ctrl+C; no other shutdown signal is observed.
 
-use crate::dev_log;
-
 /// Keep the process running until Ctrl+C.
 pub(in crate::CLI::Run) async fn Fn() {
 	if let Err(error) = tokio::signal::ctrl_c().await {
@@ -21,3 +19,5 @@ pub(in crate::CLI::Run) async fn Fn() {
 		);
 	}
 }
+
+use crate::dev_log;

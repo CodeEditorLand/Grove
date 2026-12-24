@@ -9,14 +9,6 @@
 //!
 //! - Internal to the function-export module.
 
-use crate::WASM::Bridge::{
-	FunctionExport::Contract::FunctionStats::Struct as FunctionStats,
-	HostBridge::Contract::{
-		Callback::HostFunctionCallback::Type as HostFunctionCallback,
-		Signature::FunctionSignature::Struct as FunctionSignature,
-	},
-};
-
 /// Registered host function with metadata
 #[derive(Debug, Clone)]
 pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
@@ -35,3 +27,11 @@ pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
 	/// Call statistics
 	pub(in crate::WASM::Bridge::FunctionExport) stats:FunctionStats,
 }
+
+use crate::WASM::Bridge::{
+	FunctionExport::Contract::FunctionStats::Struct as FunctionStats,
+	HostBridge::Contract::{
+		Callback::HostFunctionCallback::Type as HostFunctionCallback,
+		Signature::FunctionSignature::Struct as FunctionSignature,
+	},
+};

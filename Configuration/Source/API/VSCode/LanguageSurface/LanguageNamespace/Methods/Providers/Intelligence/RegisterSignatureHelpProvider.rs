@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register signature help provider
+	pub fn RegisterSignatureHelpProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("signatureHelp", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,14 +42,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register signature help provider
-	pub fn RegisterSignatureHelpProvider(
-		&self,
-
-		selector:DocumentSelector,
-	) -> Disposable {
-		self.register("signatureHelp", &selector)
-	}
-}

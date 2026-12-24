@@ -9,8 +9,6 @@
 //!
 //! - Reports `false` when the registry lock is poisoned.
 
-use super::Struct;
-
 impl Struct {
 	/// Remove an extension by id; reports whether it was present.
 	pub fn Unregister(&self, extension_id:&str) -> bool {
@@ -20,3 +18,5 @@ impl Struct {
 			.unwrap_or(false)
 	}
 }
+
+use super::Struct;

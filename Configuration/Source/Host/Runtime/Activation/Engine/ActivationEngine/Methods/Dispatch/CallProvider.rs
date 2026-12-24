@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Call a provider callback on one activated extension's guest.
+	pub async fn CallProvider(
+		&self,
+
+		extension_id:&str,
+
+		provider:&str,
+
+		id:&str,
+
+		callback:&str,
+
+		args:serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.events
+			.CallProvider(extension_id, provider, id, callback, args)
+			.await
+	}
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,24 +62,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Call a provider callback on one activated extension's guest.
-	pub async fn CallProvider(
-		&self,
-
-		extension_id:&str,
-
-		provider:&str,
-
-		id:&str,
-
-		callback:&str,
-
-		args:serde_json::Value,
-	) -> Result<Option<serde_json::Value>> {
-		self.events
-			.CallProvider(extension_id, provider, id, callback, args)
-			.await
-	}
-}

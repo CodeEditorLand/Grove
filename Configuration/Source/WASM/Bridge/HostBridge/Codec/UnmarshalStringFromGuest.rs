@@ -10,16 +10,6 @@
 //! - Returns an error when the value is not `I32`, the read fails, or the
 //!   bytes are not UTF-8.
 
-use anyhow::Result;
-
-use crate::WASM::Bridge::GuestMemory::{
-	Constants::{
-		DefaultAllocatorExport::Const as DefaultAllocatorExport,
-		DefaultMemoryExport::Const as DefaultMemoryExport,
-	},
-	Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-};
-
 /// Read a length-prefixed guest string from an `I32` return value.
 ///
 /// # Errors
@@ -42,3 +32,13 @@ pub fn Fn<C:GuestMemoryContext>(
 		},
 	}
 }
+
+use anyhow::Result;
+
+use crate::WASM::Bridge::GuestMemory::{
+	Constants::{
+		DefaultAllocatorExport::Const as DefaultAllocatorExport,
+		DefaultMemoryExport::Const as DefaultMemoryExport,
+	},
+	Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+};

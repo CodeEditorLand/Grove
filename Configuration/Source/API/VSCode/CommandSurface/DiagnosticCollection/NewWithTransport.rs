@@ -9,12 +9,6 @@
 //!
 //! - Does not connect the transport.
 
-use std::sync::Arc;
-
-use super::Struct;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Create a new diagnostic collection wired to a Mountain transport.
 	/// set/delete/clear/dispose calls are forwarded via `SendNoResponse`.
@@ -26,3 +20,9 @@ impl Struct {
 		Self { name, transport:Some(transport) }
 	}
 }
+
+use std::sync::Arc;
+
+use super::Struct;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

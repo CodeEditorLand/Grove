@@ -11,8 +11,6 @@
 //! - Nothing at this level: plain data struct; `ActivationEngine` owns
 //!   transitions.
 
-use crate::Host::Runtime::Activation::Event::ActivationEvent;
-
 /// Activation handler for an extension
 #[derive(Debug, Clone)]
 pub(crate) struct ActivationHandler {
@@ -31,3 +29,5 @@ pub(crate) struct ActivationHandler {
 	/// Last activation time
 	pub last_activation:Option<u64>,
 }
+
+use crate::Host::Runtime::Activation::Event::ActivationEvent;

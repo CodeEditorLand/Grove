@@ -14,13 +14,6 @@
 //!   successful records with `success: true` and `error: None`, and failed
 //!   callback records with `success: false` and `error: Some(message)`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Host::Runtime::Lifecycle::{
-	Event::LifecycleEvent::Enum as LifecycleEvent,
-	State::LifecycleState::Enum as LifecycleState,
-};
-
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -48,3 +41,10 @@ pub struct Struct {
 	/// Error message (if failed)
 	pub error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Host::Runtime::Lifecycle::{
+	Event::LifecycleEvent::Enum as LifecycleEvent,
+	State::LifecycleState::Enum as LifecycleState,
+};

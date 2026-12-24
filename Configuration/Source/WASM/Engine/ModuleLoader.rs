@@ -73,36 +73,6 @@
 //!   `GenerateInstanceID`, `GenerateModuleID`, `OptionsKey`.
 //! - `Test`: the loader tests.
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use wasmtime::{Instance, Linker, Module, Store};
-
-use crate::{
-	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{
-			Contract::{
-				StoreData::Struct as StoreData,
-				WASMConfig::Struct as WASMConfig,
-			},
-			Struct as WASMRuntime,
-		},
-	},
-	dev_log,
-};
-
-use crate::WASM::Engine::ModuleLoader::Contract::{
-	Module::WASMModule::Struct as WASMModule,
-	Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -132,3 +102,33 @@ pub struct Struct {
 	/// Extra runtimes built for non-default per-load engine options.
 	pub(in crate::WASM::Engine::ModuleLoader) option_runtimes:Arc<std::sync::Mutex<HashMap<String, Arc<WASMRuntime>>>>,
 }
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{Instance, Linker, Module, Store};
+
+use crate::{
+	WASM::{
+		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Engine::Runtime::{
+			Contract::{
+				StoreData::Struct as StoreData,
+				WASMConfig::Struct as WASMConfig,
+			},
+			Struct as WASMRuntime,
+		},
+	},
+	dev_log,
+};
+
+use crate::WASM::Engine::ModuleLoader::Contract::{
+	Module::WASMModule::Struct as WASMModule,
+	Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+};

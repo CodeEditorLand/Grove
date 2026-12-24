@@ -8,14 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::ExtensionSurface::Environment::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Whether telemetry is enabled.
 	pub fn IsTelemetryEnabled(&self) -> bool {
@@ -24,3 +16,11 @@ impl Struct {
 			.unwrap_or(true)
 	}
 }
+
+use crate::API::VSCode::ExtensionSurface::Environment::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

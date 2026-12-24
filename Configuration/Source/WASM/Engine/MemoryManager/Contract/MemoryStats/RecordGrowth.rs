@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
 impl Struct {
 	/// Update stats with growth of an existing allocation.
 	pub fn RecordGrowth(&mut self, size_bytes:u64) {
@@ -25,3 +23,5 @@ impl Struct {
 		self.peak_memory_mb = self.peak_memory_bytes as f64 / (1024.0 * 1024.0);
 	}
 }
+
+use super::Struct;

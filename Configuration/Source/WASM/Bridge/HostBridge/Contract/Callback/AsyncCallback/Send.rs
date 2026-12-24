@@ -10,15 +10,6 @@
 //!
 //! - Single use: the sender is taken on the first `send`.
 
-use anyhow::Result;
-
-use super::Struct;
-
-use crate::WASM::Bridge::HostBridge::Contract::{
-	Error::BridgeError::Enum as BridgeError,
-	Message::HostResponse::Struct as HostResponse,
-};
-
 impl Struct {
 	/// Send response through the callback
 	///
@@ -40,3 +31,12 @@ impl Struct {
 		}
 	}
 }
+
+use anyhow::Result;
+
+use super::Struct;
+
+use crate::WASM::Bridge::HostBridge::Contract::{
+	Error::BridgeError::Enum as BridgeError,
+	Message::HostResponse::Struct as HostResponse,
+};

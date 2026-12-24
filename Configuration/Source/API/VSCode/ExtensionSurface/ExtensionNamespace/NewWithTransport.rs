@@ -9,17 +9,6 @@
 //!
 //! - Does not connect the transport.
 
-use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
-
-use super::Struct;
-
-use crate::{
-	API::VSCode::Contract::ProviderStore::Struct as ProviderStore,
-	Transport::Strategy::Transport::Enum as Transport,
-};
-
 impl Struct {
 	/// Create an ExtensionNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
@@ -32,3 +21,14 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::{Arc, RwLock};
+
+use bbtree::unsync::BBTreeMap;
+
+use super::Struct;
+
+use crate::{
+	API::VSCode::Contract::ProviderStore::Struct as ProviderStore,
+	Transport::Strategy::Transport::Enum as Transport,
+};

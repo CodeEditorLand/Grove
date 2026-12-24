@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unregister a function
+	pub async fn UnregisterFunction(&self, name:&str) -> Result<bool> {
+		let removed = self.registry.functions.remove(name).is_some();
+
+		if removed {
+			dev_log!("wasm", "Unregistered host function: {}", name);
+		} else {
+			dev_log!(
+				"wasm",
+				"warn: attempted to unregister non-existent function: {}",
+				name
+			);
+		}
+
+		Ok(removed)
+	}
+}
+
 use crate::WASM::Bridge::FunctionExport::Struct;
 
 use std::sync::Arc;
@@ -38,22 +57,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Unregister a function
-	pub async fn UnregisterFunction(&self, name:&str) -> Result<bool> {
-		let removed = self.registry.functions.remove(name).is_some();
-
-		if removed {
-			dev_log!("wasm", "Unregistered host function: {}", name);
-		} else {
-			dev_log!(
-				"wasm",
-				"warn: attempted to unregister non-existent function: {}",
-				name
-			);
-		}
-
-		Ok(removed)
-	}
-}

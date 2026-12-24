@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Remove a configuration value
+	pub async fn remove(&self, key:String) -> Result<bool> {
+		dev_log!("config", "Removing configuration value: {}", key);
+
+		let removed = self
+			.config
+			.write()
+			.map(|mut Config| Config.remove(&key).is_some())
+			.unwrap_or(false);
+
+		if removed {
+			self.NotifyWatchers(key, Value::Null).await;
+		}
+
+		Ok(removed)
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,22 +48,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Remove a configuration value
-	pub async fn remove(&self, key:String) -> Result<bool> {
-		dev_log!("config", "Removing configuration value: {}", key);
-
-		let removed = self
-			.config
-			.write()
-			.map(|mut Config| Config.remove(&key).is_some())
-			.unwrap_or(false);
-
-		if removed {
-			self.NotifyWatchers(key, Value::Null).await;
-		}
-
-		Ok(removed)
-	}
-}

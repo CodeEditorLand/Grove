@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get function statistics
+	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
+		self.registry.functions.read(name, |_, f| f.stats.clone())
+	}
+}
+
 use crate::WASM::Bridge::FunctionExport::Struct;
 
 use crate::WASM::Bridge::FunctionExport::Contract::FunctionStats::Struct as FunctionStats;
@@ -40,10 +47,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get function statistics
-	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
-		self.registry.functions.read(name, |_, f| f.stats.clone())
-	}
-}

@@ -8,6 +8,28 @@
 //!
 //! - See the item contract below for details.
 
+/// One live handle returned to an extension by a create/register built-in.
+pub(in crate::Host::Runtime::APIBridge) struct Struct {
+	/// Built-in method that created the handle.
+	pub(in crate::Host::Runtime::APIBridge) method:String,
+
+	/// Extension that owns the handle.
+	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
+
+	/// The view/provider/command id the handle was created for.
+	pub(in crate::Host::Runtime::APIBridge) id:String,
+
+	/// Namespace registration to dispose when the handle is disposed.
+	pub(in crate::Host::Runtime::APIBridge) disposable:Disposable,
+
+	/// Creation data exposed to per-object built-ins (name, view id, options).
+	pub(in crate::Host::Runtime::APIBridge) data:serde_json::Value,
+
+	/// Mutable local state for per-object built-ins (items, visibility,
+	/// value).
+	pub(in crate::Host::Runtime::APIBridge) state:Arc<std::sync::Mutex<serde_json::Value>>,
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,25 +62,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// One live handle returned to an extension by a create/register built-in.
-pub(in crate::Host::Runtime::APIBridge) struct Struct {
-	/// Built-in method that created the handle.
-	pub(in crate::Host::Runtime::APIBridge) method:String,
-
-	/// Extension that owns the handle.
-	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
-
-	/// The view/provider/command id the handle was created for.
-	pub(in crate::Host::Runtime::APIBridge) id:String,
-
-	/// Namespace registration to dispose when the handle is disposed.
-	pub(in crate::Host::Runtime::APIBridge) disposable:Disposable,
-
-	/// Creation data exposed to per-object built-ins (name, view id, options).
-	pub(in crate::Host::Runtime::APIBridge) data:serde_json::Value,
-
-	/// Mutable local state for per-object built-ins (items, visibility,
-	/// value).
-	pub(in crate::Host::Runtime::APIBridge) state:Arc<std::sync::Mutex<serde_json::Value>>,
-}

@@ -8,6 +8,30 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get WASM runtime statistics
+	pub async fn GetWASMStats(&self) -> WASMStats {
+		let memory_manager = self.memory_manager.read().await;
+
+		let ModuleCount =
+			self.modules.lock().map(|Modules| Modules.len()).unwrap_or(0);
+
+		WASMStats {
+			active_instances:ModuleCount,
+
+			function_calls:self.stats.read().await.messages_sent, /* approximation:
+			                                                       * sent messages stand in
+			                                                       * for calls */
+
+			modules_loaded:ModuleCount,
+
+			total_execution_time_ms:0, // not tracked; always 0
+
+			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
+		}
+	}
+}
+
 use crate::Transport::Channel::WASMTransport::Struct;
 
 use std::{
@@ -63,27 +87,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get WASM runtime statistics
-	pub async fn GetWASMStats(&self) -> WASMStats {
-		let memory_manager = self.memory_manager.read().await;
-
-		let ModuleCount =
-			self.modules.lock().map(|Modules| Modules.len()).unwrap_or(0);
-
-		WASMStats {
-			active_instances:ModuleCount,
-
-			function_calls:self.stats.read().await.messages_sent, /* approximation:
-			                                                       * sent messages stand in
-			                                                       * for calls */
-
-			modules_loaded:ModuleCount,
-
-			total_execution_time_ms:0, // not tracked; always 0
-
-			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
-		}
-	}
-}

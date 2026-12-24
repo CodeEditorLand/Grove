@@ -8,44 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Runtime::APIBridge::Contract::APIMethodInfo::Struct as APIMethodInfo;
-use crate::Host::Runtime::APIBridge::Session::BridgeHandle::Struct as BridgeHandle;
-use crate::Host::Runtime::APIBridge::Contract::APIStats::Struct as APIStats;
-use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
-
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	API::{
-		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
-		},
-		VSCode::{
-			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
-			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
-			},
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
-		},
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
-	dev_log,
-};
-
 pub mod Default;
 
 pub mod Methods;
@@ -86,3 +48,41 @@ pub struct Struct {
 	/// Telemetry entries recorded through `env.createTelemetryLogger` handles.
 	pub(in crate::Host::Runtime::APIBridge) telemetry_events:Arc<std::sync::Mutex<Vec<serde_json::Value>>>,
 }
+
+use crate::Host::Runtime::APIBridge::Contract::APIMethodInfo::Struct as APIMethodInfo;
+use crate::Host::Runtime::APIBridge::Session::BridgeHandle::Struct as BridgeHandle;
+use crate::Host::Runtime::APIBridge::Contract::APIStats::Struct as APIStats;
+use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	API::{
+		Types::{
+			Completion::CompletionItem::Struct as CompletionItem,
+			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
+			Geometry::Position::Struct as Position,
+		},
+		VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				DocumentSelector::Type as DocumentSelector,
+			},
+			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			LanguageSurface::CompletionItemProvider::{
+				CompletionContext::Struct as CompletionContext,
+				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+			},
+			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+		},
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	dev_log,
+};

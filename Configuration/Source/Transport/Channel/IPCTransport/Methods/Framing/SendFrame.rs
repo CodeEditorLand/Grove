@@ -8,50 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
-use crate::Transport::Channel::IPCTransport::Methods::Framing::{
-	BuildEnvelope::Fn as BuildEnvelope,
-	ReadFrame::Fn as ReadFrame,
-	WriteFrame::Fn as WriteFrame,
-};
-
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, AtomicU8, Ordering},
-	},
-	time::Duration,
-};
-
-use async_trait::async_trait;
-use bytes::Bytes;
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	sync::{Mutex, RwLock},
-};
-
-use crate::{
-	Transport::{
-		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
-		},
-		TransportConfig::Struct as TransportConfig,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Writes one request frame and returns the payload of the correlated
 	/// reply frame.
@@ -107,3 +63,47 @@ impl Struct {
 		Ok(Response.payload.to_vec())
 	}
 }
+
+use crate::Transport::Channel::IPCTransport::Struct;
+
+use crate::Transport::Channel::IPCTransport::Contract::{
+	IPCConnection::Type as IPCConnection,
+	IPCTransportError::Enum as IPCTransportError,
+};
+
+use crate::Transport::Channel::IPCTransport::Methods::Framing::{
+	BuildEnvelope::Fn as BuildEnvelope,
+	ReadFrame::Fn as ReadFrame,
+	WriteFrame::Fn as WriteFrame,
+};
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, AtomicU8, Ordering},
+	},
+	time::Duration,
+};
+
+use async_trait::async_trait;
+use bytes::Bytes;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	sync::{Mutex, RwLock},
+};
+
+use crate::{
+	Transport::{
+		Strategy::{
+			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			TransportMessage::Struct as TransportMessage,
+			TransportState::Enum as TransportState,
+			TransportStats::Struct as TransportStats,
+			TransportStrategy::Trait as TransportStrategy,
+			TransportType::Enum as TransportType,
+		},
+		TransportConfig::Struct as TransportConfig,
+	},
+	dev_log,
+};

@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+/// Export names grouped by kind.
+pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
+	/// Exported function names.
+	pub(in crate::WASM::Engine::ModuleLoader) functions:Vec<String>,
+
+	/// Exported memory names.
+	pub(in crate::WASM::Engine::ModuleLoader) memories:Vec<String>,
+
+	/// Exported table names.
+	pub(in crate::WASM::Engine::ModuleLoader) tables:Vec<String>,
+
+	/// Exported global names.
+	pub(in crate::WASM::Engine::ModuleLoader) Globals:Vec<String>,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,18 +40,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Export names grouped by kind.
-pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
-	/// Exported function names.
-	pub(in crate::WASM::Engine::ModuleLoader) functions:Vec<String>,
-
-	/// Exported memory names.
-	pub(in crate::WASM::Engine::ModuleLoader) memories:Vec<String>,
-
-	/// Exported table names.
-	pub(in crate::WASM::Engine::ModuleLoader) tables:Vec<String>,
-
-	/// Exported global names.
-	pub(in crate::WASM::Engine::ModuleLoader) Globals:Vec<String>,
-}

@@ -8,20 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Execute a command: runs a locally registered callback when one exists,
 	/// otherwise forwards `commands:execute` to Mountain.
@@ -67,3 +53,17 @@ impl Struct {
 			|> Context("deserialise"))
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

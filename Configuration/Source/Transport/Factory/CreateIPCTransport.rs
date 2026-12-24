@@ -11,11 +11,6 @@
 //!
 //! - Does not connect the transport.
 
-use anyhow::Result;
-
-use crate::Transport::Channel::IPCTransport;
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 /// Creates an IPC transport using the default socket/pipe path.
 ///
 /// # Errors
@@ -25,3 +20,8 @@ use crate::Transport::Strategy::Transport::Enum as Transport;
 pub fn Fn() -> Result<Transport> {
 	Ok(Transport::IPC(IPCTransport::Struct::New()?))
 }
+
+use anyhow::Result;
+
+use crate::Transport::Channel::IPCTransport;
+use crate::Transport::Strategy::Transport::Enum as Transport;

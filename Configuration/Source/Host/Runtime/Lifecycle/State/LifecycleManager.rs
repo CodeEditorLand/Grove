@@ -40,28 +40,6 @@
 //! - `Methods`: `Construction`, `Queries`, `Registration`, `Transition`.
 //! - `Tests`: the lifecycle tests.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use tokio::sync::RwLock;
-
-use crate::{
-	Host::Runtime::Lifecycle::{
-		Event::{
-			LifecycleEvent::Enum as LifecycleEvent,
-			LifecycleEventRecord::Struct as LifecycleEventRecord,
-		},
-		State::LifecycleState::Enum as LifecycleState,
-	},
-	dev_log,
-};
-
-use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Contract::{
-	LifecycleCallback::Type as LifecycleCallback,
-	LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
-};
-
 pub mod Contract;
 
 pub mod Default;
@@ -85,3 +63,25 @@ pub struct Struct {
 	/// Transition callbacks keyed by extension id
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) callbacks:Arc<std::sync::RwLock<BBTreeMap<String, Vec<LifecycleCallback>>>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Runtime::Lifecycle::{
+		Event::{
+			LifecycleEvent::Enum as LifecycleEvent,
+			LifecycleEventRecord::Struct as LifecycleEventRecord,
+		},
+		State::LifecycleState::Enum as LifecycleState,
+	},
+	dev_log,
+};
+
+use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Contract::{
+	LifecycleCallback::Type as LifecycleCallback,
+	LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
+};

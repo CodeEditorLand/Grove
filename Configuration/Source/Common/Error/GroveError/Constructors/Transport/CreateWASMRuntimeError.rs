@@ -8,11 +8,11 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Create WASM runtime error
 	pub fn CreateWASMRuntimeError(reason:impl Into<String>) -> Self {
 		Self::WASMRuntimeError { module_id:None, reason:reason.into() }
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

@@ -8,6 +8,39 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get registered API methods
+	pub async fn GetMethods(&self) -> Vec<APIMethodInfo> {
+		let mut Methods = Vec::new();
+
+		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
+			Methods.push(APIMethodInfo {
+				builtin:m.builtin.clone(),
+
+				call_count:m.call_count,
+
+				description:m.description.clone(),
+
+				handler:m.handler.clone(),
+
+				is_async:m.is_async,
+
+				name:m.name.clone(),
+
+				parameters:m.parameters.clone(),
+
+				returns:m.returns.clone(),
+
+				total_time_us:m.total_time_us,
+			});
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Methods
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Contract::APIMethodInfo::Struct as APIMethodInfo;
@@ -44,36 +77,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Get registered API methods
-	pub async fn GetMethods(&self) -> Vec<APIMethodInfo> {
-		let mut Methods = Vec::new();
-
-		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
-			Methods.push(APIMethodInfo {
-				builtin:m.builtin.clone(),
-
-				call_count:m.call_count,
-
-				description:m.description.clone(),
-
-				handler:m.handler.clone(),
-
-				is_async:m.is_async,
-
-				name:m.name.clone(),
-
-				parameters:m.parameters.clone(),
-
-				returns:m.returns.clone(),
-
-				total_time_us:m.total_time_us,
-			});
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Methods
-	}
-}

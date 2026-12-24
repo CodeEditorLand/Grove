@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WindowSurface::ChatNamespace::Struct;
-
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Register a chat participant with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
@@ -35,3 +26,12 @@ impl Struct {
 		)
 	}
 }
+
+use crate::API::VSCode::WindowSurface::ChatNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

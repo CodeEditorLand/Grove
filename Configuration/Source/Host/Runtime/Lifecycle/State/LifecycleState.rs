@@ -11,8 +11,6 @@
 //! - `Error` is produced when a transition callback fails; an extension in
 //!   `Error` can still be disposed (`Error + Dispose -> Disposing`).
 
-use serde::{Deserialize, Serialize};
-
 /// Lifecycle state for extensions
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -46,3 +44,5 @@ pub enum Enum {
 	/// Extension is in an error state
 	Error,
 }
+
+use serde::{Deserialize, Serialize};

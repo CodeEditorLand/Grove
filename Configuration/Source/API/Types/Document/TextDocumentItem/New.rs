@@ -9,8 +9,6 @@
 //!
 //! - Stores the fields as given.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new text document item
 	pub fn new(
@@ -25,3 +23,5 @@ impl Struct {
 		Self { language_id, text, uri, version }
 	}
 }
+
+use super::Struct;

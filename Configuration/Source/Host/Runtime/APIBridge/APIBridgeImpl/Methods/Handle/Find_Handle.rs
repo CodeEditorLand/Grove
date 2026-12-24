@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Find the live handle created for `method` with target id `id`.
+	pub(in crate::Host::Runtime::APIBridge) fn Find_Handle(&self, method:&str, id:&str) -> Option<String> {
+		let mut Found = None;
+
+		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
+			if Found.is_none()
+				&& Record.method.as_str() == method
+				&& Record.id.as_str() == id
+			{
+				Found = Some(Key.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Found
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,23 +62,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Find the live handle created for `method` with target id `id`.
-	pub(in crate::Host::Runtime::APIBridge) fn Find_Handle(&self, method:&str, id:&str) -> Option<String> {
-		let mut Found = None;
-
-		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
-			if Found.is_none()
-				&& Record.method.as_str() == method
-				&& Record.id.as_str() == id
-			{
-				Found = Some(Key.clone());
-			}
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Found
-	}
-}

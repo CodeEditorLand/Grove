@@ -13,14 +13,6 @@
 //!
 //! - Sends only the selector strings, never the registered object.
 
-use std::sync::Arc;
-
-use crate::API::VSCode::Contract::{
-	Disposable::Struct as Disposable,
-	ProviderStore::Struct as ProviderStore,
-};
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 /// Insert a registration, forward its creation and return its disposer.
 pub fn Fn(
 	Store:&Arc<ProviderStore>,
@@ -65,3 +57,11 @@ pub fn Fn(
 		},
 	)
 }
+
+use std::sync::Arc;
+
+use crate::API::VSCode::Contract::{
+	Disposable::Struct as Disposable,
+	ProviderStore::Struct as ProviderStore,
+};
+use crate::Transport::Strategy::Transport::Enum as Transport;

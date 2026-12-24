@@ -1,7 +1,5 @@
 //! # Transport::Test::TestTransportDefault: the default transport constructs a non-Mist strategy
 
-use super::super::*;
-
 /// Asserts the default transport constructs one of the three non-Mist
 /// strategies.
 #[test]
@@ -16,3 +14,5 @@ fn Fn() {
 		Strategy::Transport::Enum::WASM(_) => {},
 	}
 }
+
+use super::super::*;

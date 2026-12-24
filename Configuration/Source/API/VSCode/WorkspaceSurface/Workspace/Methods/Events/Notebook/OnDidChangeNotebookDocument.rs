@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Subscribe to notebook-document changes.
+	pub fn OnDidChangeNotebookDocument(&self) -> Disposable {
+		self.Subscribe("onDidChangeNotebookDocument")
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,10 +31,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Subscribe to notebook-document changes.
-	pub fn OnDidChangeNotebookDocument(&self) -> Disposable {
-		self.Subscribe("onDidChangeNotebookDocument")
-	}
-}

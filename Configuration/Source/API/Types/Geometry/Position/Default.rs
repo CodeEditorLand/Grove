@@ -8,8 +8,8 @@
 //!
 //! - Delegates to `Zero::Struct::zero`.
 
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self { Self::zero() }
 }
+
+use super::Struct;

@@ -1,12 +1,8 @@
 //! # API::Test::TestJsonUtils: the JSON conversion helpers round-trip a typed value
 
-use super::super::*;
-
 /// `ToJSONValue` and `FromJSONValue` round-trip a typed value.
 #[test]
 fn Fn() {
-	use serde::{Deserialize, Serialize};
-
 	#[derive(Debug, Serialize, Deserialize, PartialEq)]
 	struct TestValue {
 		value:i32,
@@ -21,4 +17,8 @@ fn Fn() {
 	let recovered:TestValue = Utils::FromJSONValue::Fn(&json).unwrap();
 
 	assert_eq!(recovered, value);
+
+	use serde::{Deserialize, Serialize};
 }
+
+use super::super::*;

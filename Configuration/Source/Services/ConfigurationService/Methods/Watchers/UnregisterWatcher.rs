@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unregister a configuration watcher
+	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
+		Ok(self
+			.watchers
+			.write()
+			.map(|mut Watchers| Watchers.remove(&key).is_some())
+			.unwrap_or(false))
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,14 +40,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Unregister a configuration watcher
-	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
-		Ok(self
-			.watchers
-			.write()
-			.map(|mut Watchers| Watchers.remove(&key).is_some())
-			.unwrap_or(false))
-	}
-}

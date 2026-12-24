@@ -8,6 +8,33 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Builds an endpoint from the address string.
+	///
+	/// An address without a URI scheme is treated as plain HTTP so the default
+	/// `127.0.0.1:50050` form dials like `http://127.0.0.1:50050`.
+	pub(in crate::Transport::Channel::GRPCTransport) fn BuildEndpoint(&self) -> anyhow::Result<Endpoint> {
+		let Address = if self.Endpoint.contains("://")
+			|| self.Endpoint.starts_with("unix:")
+		{
+			self.Endpoint.clone()
+		} else {
+			format!("http://{}", self.Endpoint)
+		};
+
+		let mut EndpointValue = Endpoint::from_shared(Address)?
+			.timeout(self.Configuration.RequestTimeout)
+			.connect_timeout(self.Configuration.ConnectionTimeout);
+
+		if self.Configuration.KeepaliveEnabled {
+			EndpointValue = EndpointValue
+				.tcp_keepalive(Some(self.Configuration.KeepaliveInterval));
+		}
+
+		Ok(EndpointValue)
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,30 +70,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Builds an endpoint from the address string.
-	///
-	/// An address without a URI scheme is treated as plain HTTP so the default
-	/// `127.0.0.1:50050` form dials like `http://127.0.0.1:50050`.
-	pub(in crate::Transport::Channel::GRPCTransport) fn BuildEndpoint(&self) -> anyhow::Result<Endpoint> {
-		let Address = if self.Endpoint.contains("://")
-			|| self.Endpoint.starts_with("unix:")
-		{
-			self.Endpoint.clone()
-		} else {
-			format!("http://{}", self.Endpoint)
-		};
-
-		let mut EndpointValue = Endpoint::from_shared(Address)?
-			.timeout(self.Configuration.RequestTimeout)
-			.connect_timeout(self.Configuration.ConnectionTimeout);
-
-		if self.Configuration.KeepaliveEnabled {
-			EndpointValue = EndpointValue
-				.tcp_keepalive(Some(self.Configuration.KeepaliveInterval));
-		}
-
-		Ok(EndpointValue)
-	}
-}

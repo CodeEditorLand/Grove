@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register a custom editor provider for `view_type`.
+	pub fn RegisterCustomEditorProvider(&self, view_type:&str) -> Disposable {
+		self.RegisterCustomEditorProviderWithOptions(
+			view_type,
+			serde_json::Value::Null,
+		)
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,13 +33,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Register a custom editor provider for `view_type`.
-	pub fn RegisterCustomEditorProvider(&self, view_type:&str) -> Disposable {
-		self.RegisterCustomEditorProviderWithOptions(
-			view_type,
-			serde_json::Value::Null,
-		)
-	}
-}

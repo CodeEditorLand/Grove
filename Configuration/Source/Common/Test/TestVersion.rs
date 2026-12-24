@@ -1,7 +1,5 @@
 //! # Common::Test::TestVersion: the version constant is a dotted version string
 
-use super::super::*;
-
 /// The version constant is a dotted version string.
 #[test]
 fn Fn() {
@@ -9,3 +7,5 @@ fn Fn() {
 
 	assert!(Version::Const.contains('.'));
 }
+
+use super::super::*;

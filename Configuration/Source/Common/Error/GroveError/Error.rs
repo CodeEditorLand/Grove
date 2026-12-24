@@ -8,6 +8,6 @@
 //!
 //! - Empty impl; `Display` and `From` own the behaviour.
 
-use super::Enum;
-
 impl std::error::Error for Enum {}
+
+use super::Enum;

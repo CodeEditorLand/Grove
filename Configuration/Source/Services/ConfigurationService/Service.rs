@@ -10,28 +10,6 @@
 //!
 //! - Start and stop do no I/O beyond logging and the flag.
 
-use super::Struct;
-
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
-use anyhow::{Context, Result};
-use serde_json::Value;
-use tokio::sync::RwLock;
-
-use crate::{
-	Services::Service::Trait as Service,
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Service for Struct {
 	fn name(&self) -> &str { &self.name }
 
@@ -57,3 +35,25 @@ impl Service for Struct {
 
 	async fn IsRunning(&self) -> bool { self.running.load(Ordering::Acquire) }
 }
+
+use super::Struct;
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use bbtree::unsync::BBTreeMap;
+use anyhow::{Context, Result};
+use serde_json::Value;
+use tokio::sync::RwLock;
+
+use crate::{
+	Services::Service::Trait as Service,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

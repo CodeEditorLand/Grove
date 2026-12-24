@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Refuses a send when the transport has no usable connection.
+	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(&self) -> Result<(), IPCTransportError> {
+		if !self.IsConnected() || !self.State().IsUsable() {
+			return Err(IPCTransportError::NotConnected);
+		}
+
+		Ok(())
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
@@ -42,14 +53,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Refuses a send when the transport has no usable connection.
-	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(&self) -> Result<(), IPCTransportError> {
-		if !self.IsConnected() || !self.State().IsUsable() {
-			return Err(IPCTransportError::NotConnected);
-		}
-
-		Ok(())
-	}
-}

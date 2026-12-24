@@ -11,16 +11,6 @@
 //!
 //! - Does not validate the range or render the message.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Diagnostic::{
-	DiagnosticCode::Enum as DiagnosticCode,
-	DiagnosticRelatedInformation::Struct as DiagnosticRelatedInformation,
-	DiagnosticSeverity::Enum as DiagnosticSeverity,
-	DiagnosticTag::Enum as DiagnosticTag,
-};
-use crate::API::Types::Geometry::Range::Struct as Range;
-
 pub mod New;
 
 /// A diagnostic message.
@@ -47,3 +37,13 @@ pub struct Struct {
 	/// Related diagnostic information
 	pub related_information:Option<Vec<DiagnosticRelatedInformation>>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Diagnostic::{
+	DiagnosticCode::Enum as DiagnosticCode,
+	DiagnosticRelatedInformation::Struct as DiagnosticRelatedInformation,
+	DiagnosticSeverity::Enum as DiagnosticSeverity,
+	DiagnosticTag::Enum as DiagnosticTag,
+};
+use crate::API::Types::Geometry::Range::Struct as Range;

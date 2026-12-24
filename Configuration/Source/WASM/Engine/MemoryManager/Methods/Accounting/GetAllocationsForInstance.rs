@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all allocations for an instance
+	pub fn GetAllocationsForInstance(
+		&self,
+
+		instance_id:&str,
+	) -> Vec<&MemoryAllocation> {
+		self.allocations
+			.iter()
+			.filter(|a| a.instance_id == instance_id)
+			.collect()
+	}
+}
+
 use crate::WASM::Engine::MemoryManager::Struct;
 
 use crate::WASM::Engine::MemoryManager::Contract::{MemoryAllocation::Struct as MemoryAllocation, MemoryLimits::Struct as MemoryLimits, MemoryStats::Struct as MemoryStats};
@@ -22,17 +36,3 @@ use serde::{Deserialize, Serialize};
 use wasmtime::{Memory, MemoryType};
 
 use crate::dev_log;
-
-impl Struct {
-	/// Get all allocations for an instance
-	pub fn GetAllocationsForInstance(
-		&self,
-
-		instance_id:&str,
-	) -> Vec<&MemoryAllocation> {
-		self.allocations
-			.iter()
-			.filter(|a| a.instance_id == instance_id)
-			.collect()
-	}
-}

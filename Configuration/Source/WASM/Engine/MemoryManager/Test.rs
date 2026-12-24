@@ -13,13 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::WASM::Engine::MemoryManager::{
-		Contract::{
-			MemoryLimits::Struct as MemoryLimits,
-			MemoryStats::Struct as MemoryStats,
-		},
-		Struct as MemoryManagerImpl,
-	};
 
 	/// Asserts the default limits use a 512 MB ceiling and 64 MB initial
 	/// grant.
@@ -221,4 +214,12 @@ mod Test {
 
 		assert_eq!(manager.allocations.len(), 1);
 	}
+
+	use crate::WASM::Engine::MemoryManager::{
+		Contract::{
+			MemoryLimits::Struct as MemoryLimits,
+			MemoryStats::Struct as MemoryStats,
+		},
+		Struct as MemoryManagerImpl,
+	};
 }

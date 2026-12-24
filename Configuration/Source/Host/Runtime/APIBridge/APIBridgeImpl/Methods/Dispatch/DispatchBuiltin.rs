@@ -8,57 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
-
-use crate::Host::Runtime::APIBridge::Session::EmptyCompletionProvider::Struct as EmptyCompletionProvider;
-use crate::Host::Runtime::APIBridge::Session::Selection::Struct as Selection;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str_Or::Fn as Arg_Str_Or;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Uri::Fn as Arg_Uri;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Stringish::Fn as Arg_Stringish;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Strings::Fn as Arg_Strings;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Items::Fn as Arg_Items;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Unwrap_Options::Fn as Unwrap_Options;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Document::Fn as Arg_Document;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Selector::Fn as Arg_Selector;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Array::Fn as Arg_Array;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Handles::Fn as Arg_Handles;
-use crate::Host::Runtime::APIBridge::Arguments::Provider::Arg_Provider_Id::Fn as Arg_Provider_Id;
-use crate::Host::Runtime::APIBridge::Arguments::Bytes::Arg_Bytes::Fn as Arg_Bytes;
-
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	API::{
-		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
-		},
-		VSCode::{
-			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
-			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
-			},
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
-		},
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
-	dev_log,
-};
-
 impl Struct {
 	/// Dispatch one built-in method through the shared facade.
 	pub(in crate::Host::Runtime::APIBridge) async fn DispatchBuiltin(
@@ -3494,3 +3443,54 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
+
+use crate::Host::Runtime::APIBridge::Session::EmptyCompletionProvider::Struct as EmptyCompletionProvider;
+use crate::Host::Runtime::APIBridge::Session::Selection::Struct as Selection;
+use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str;
+use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str_Or::Fn as Arg_Str_Or;
+use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Uri::Fn as Arg_Uri;
+use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Stringish::Fn as Arg_Stringish;
+use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Strings::Fn as Arg_Strings;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Items::Fn as Arg_Items;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Unwrap_Options::Fn as Unwrap_Options;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Document::Fn as Arg_Document;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Selector::Fn as Arg_Selector;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Array::Fn as Arg_Array;
+use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Handles::Fn as Arg_Handles;
+use crate::Host::Runtime::APIBridge::Arguments::Provider::Arg_Provider_Id::Fn as Arg_Provider_Id;
+use crate::Host::Runtime::APIBridge::Arguments::Bytes::Arg_Bytes::Fn as Arg_Bytes;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	API::{
+		Types::{
+			Completion::CompletionItem::Struct as CompletionItem,
+			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
+			Geometry::Position::Struct as Position,
+		},
+		VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				DocumentSelector::Type as DocumentSelector,
+			},
+			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			LanguageSurface::CompletionItemProvider::{
+				CompletionContext::Struct as CompletionContext,
+				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+			},
+			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+		},
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	dev_log,
+};

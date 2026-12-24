@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unregister a host function
+	pub async fn UnregisterHostFunction(&self, name:&str) -> bool {
+		let removed = self.host_functions.remove(name).is_some();
+
+		if removed {
+			dev_log!("wasm", "Host function unregistered: {}", name);
+		}
+
+		removed
+	}
+}
+
 use crate::WASM::Bridge::HostBridge::Struct;
 
 use std::sync::Arc;
@@ -23,16 +36,3 @@ use crate::{
 	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
 	dev_log,
 };
-
-impl Struct {
-	/// Unregister a host function
-	pub async fn UnregisterHostFunction(&self, name:&str) -> bool {
-		let removed = self.host_functions.remove(name).is_some();
-
-		if removed {
-			dev_log!("wasm", "Host function unregistered: {}", name);
-		}
-
-		removed
-	}
-}

@@ -9,10 +9,10 @@
 //!
 //! - Not a deep copy of the callback.
 
-use super::Struct;
-
 impl Clone for Struct {
 	/// Cloning shares the callback, so disposing any clone disposes the
 	/// registration once.
 	fn clone(&self) -> Self { Self { callback:self.callback.clone() } }
 }
+
+use super::Struct;

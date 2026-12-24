@@ -11,8 +11,6 @@
 //!
 //! - `guest_allocator: None` disables string returns (they trap when called).
 
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 /// Export configuration for WASM functions
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// returns (they trap when called).
 	pub guest_allocator:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

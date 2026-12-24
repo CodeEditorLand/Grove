@@ -12,12 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::path::Path;
-
-	use crate::Transport::{
-		Channel::IPCTransport::Struct as IPCTransport,
-		Strategy::TransportStrategy::Trait as TransportStrategy,
-	};
 
 	/// Asserts a new IPC transport can be created on Unix and Windows.
 	#[test]
@@ -50,4 +44,11 @@ mod Test {
 			assert!(!IPCTransport::New().unwrap().IsConnected());
 		}
 	}
+
+	use std::path::Path;
+
+	use crate::Transport::{
+		Channel::IPCTransport::Struct as IPCTransport,
+		Strategy::TransportStrategy::Trait as TransportStrategy,
+	};
 }

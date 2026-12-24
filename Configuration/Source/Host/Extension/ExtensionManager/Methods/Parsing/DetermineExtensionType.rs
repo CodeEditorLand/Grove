@@ -8,26 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
-use crate::Host::Extension::ExtensionManager::Contract::ExtensionType::Enum as ExtensionType;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use bbtree::BBTreeMap;
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
-	WASM::Engine::Runtime::Struct as WASMRuntime,
-	dev_log,
-};
-
 impl Struct {
 	/// Determine extension type
 	pub(in crate::Host::Extension::ExtensionManager) fn DetermineExtensionType(
@@ -69,3 +49,23 @@ impl Struct {
 		Ok(ExtensionType::Unknown)
 	}
 }
+
+use crate::Host::Extension::ExtensionManager::Struct;
+
+use crate::Host::Extension::ExtensionManager::Contract::ExtensionType::Enum as ExtensionType;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use bbtree::BBTreeMap;
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Configuration::Config::Struct as HostConfig,
+	WASM::Engine::Runtime::Struct as WASMRuntime,
+	dev_log,
+};

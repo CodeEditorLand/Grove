@@ -51,32 +51,6 @@
 //! - `TransportStrategy`: the trait impl.
 //! - `Test`: the transport tests.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, AtomicU8, Ordering},
-	},
-	time::Duration,
-};
-
-use async_trait::async_trait;
-use bytes::Bytes;
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	sync::{Mutex, RwLock},
-};
-
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
-use crate::Transport::{
-	Strategy::TransportStats::Struct as TransportStats,
-	TransportConfig::Struct as TransportConfig,
-};
-
 pub mod Contract;
 
 pub mod Debug;
@@ -123,3 +97,29 @@ pub struct Struct {
 	/// Transport statistics.
 	pub(in crate::Transport::Channel::IPCTransport) Statistics:Arc<RwLock<TransportStats>>,
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, AtomicU8, Ordering},
+	},
+	time::Duration,
+};
+
+use async_trait::async_trait;
+use bytes::Bytes;
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	sync::{Mutex, RwLock},
+};
+
+use crate::Transport::Channel::IPCTransport::Contract::{
+	IPCConnection::Type as IPCConnection,
+	IPCTransportError::Enum as IPCTransportError,
+};
+
+use crate::Transport::{
+	Strategy::TransportStats::Struct as TransportStats,
+	TransportConfig::Struct as TransportConfig,
+};

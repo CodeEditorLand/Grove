@@ -9,10 +9,6 @@
 //!
 //! - Does not validate the delay.
 
-use std::time::Duration;
-
-use super::Struct;
-
 impl Struct {
 	/// Sets the retry delay.
 	pub fn WithRetryDelay(mut self, Delay:Duration) -> Self {
@@ -21,3 +17,7 @@ impl Struct {
 		self
 	}
 }
+
+use std::time::Duration;
+
+use super::Struct;

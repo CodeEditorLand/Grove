@@ -13,16 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-	use anyhow::Result;
-
-	use crate::Host::Runtime::APIBridge::{
-		APIBridgeImpl::Struct as APIBridgeImpl,
-		Contract::{
-			APICallRequest::Struct as APICallRequest,
-			APIMethodInfo::Struct as APIMethodInfo,
-		},
-		Session::Selection::Struct as Selection,
-	};
 
 	/// Built-in methods are registered and answer through `Call`; an unknown
 	/// method is refused with `success: false`.
@@ -194,4 +184,15 @@ mod Test {
 
 		assert_eq!(selection.end_line, 0);
 	}
+
+	use anyhow::Result;
+
+	use crate::Host::Runtime::APIBridge::{
+		APIBridgeImpl::Struct as APIBridgeImpl,
+		Contract::{
+			APICallRequest::Struct as APICallRequest,
+			APIMethodInfo::Struct as APIMethodInfo,
+		},
+		Session::Selection::Struct as Selection,
+	};
 }

@@ -13,10 +13,6 @@
 //!
 //! - Does not reject a range whose `start` is after its `end`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Geometry::Position::Struct as Position;
-
 pub mod Contains;
 
 pub mod Default;
@@ -34,3 +30,7 @@ pub struct Struct {
 	/// The range's end position
 	pub end:Position,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::Position::Struct as Position;

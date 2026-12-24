@@ -12,10 +12,6 @@
 //!
 //! - Single use: the sender is taken on the first `send`.
 
-use std::sync::Arc;
-
-use crate::WASM::Bridge::HostBridge::Contract::Message::HostResponse::Struct as HostResponse;
-
 pub mod Debug;
 
 pub mod Send;
@@ -31,3 +27,7 @@ pub struct Struct {
 	/// Message ID for correlation
 	pub(in crate::WASM::Bridge::HostBridge) message_id:String,
 }
+
+use std::sync::Arc;
+
+use crate::WASM::Bridge::HostBridge::Contract::Message::HostResponse::Struct as HostResponse;

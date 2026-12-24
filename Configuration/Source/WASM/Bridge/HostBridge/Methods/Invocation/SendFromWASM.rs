@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Push a message from WASM into the host receiver queue
+	pub fn SendFromWASM(&self, message:WASMMessage) -> BridgeResult<()> {
+		self.wasm_to_host_tx
+			.send(message)
+			.map_err(|_| BridgeError::BridgeClosed)?;
+
+		Ok(())
+	}
+}
+
 use crate::WASM::Bridge::HostBridge::Struct;
 
 use crate::WASM::Bridge::HostBridge::Contract::Error::BridgeError::Enum as BridgeError;
@@ -27,14 +38,3 @@ use crate::{
 	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
 	dev_log,
 };
-
-impl Struct {
-	/// Push a message from WASM into the host receiver queue
-	pub fn SendFromWASM(&self, message:WASMMessage) -> BridgeResult<()> {
-		self.wasm_to_host_tx
-			.send(message)
-			.map_err(|_| BridgeError::BridgeClosed)?;
-
-		Ok(())
-	}
-}

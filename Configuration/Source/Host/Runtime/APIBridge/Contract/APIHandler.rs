@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+/// Handler registered for one API method: `(extension_id, args) -> value`.
+pub type Type = Arc<
+	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
+		+ Send
+		+ Sync,
+>;
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,10 +47,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Handler registered for one API method: `(extension_id, args) -> value`.
-pub type Type = Arc<
-	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
-		+ Send
-		+ Sync,
->;

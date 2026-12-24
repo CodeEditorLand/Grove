@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Load a WASM module from memory with explicit load options.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the blocking task does not complete or validation
+	/// or compilation fails.
+	pub async fn LoadFromMemoryWithOptions(
+		&self,
+
+		wasm_bytes:&[u8],
+
+		source_type:ModuleSourceType,
+
+		options:&ModuleLoadOptions,
+	) -> Result<CompiledModule> {
+		self.Load_With_Options(wasm_bytes, source_type, None, options).await
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
@@ -31,23 +51,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Load a WASM module from memory with explicit load options.
-	///
-	/// # Errors
-	///
-	/// Returns an error when the blocking task does not complete or validation
-	/// or compilation fails.
-	pub async fn LoadFromMemoryWithOptions(
-		&self,
-
-		wasm_bytes:&[u8],
-
-		source_type:ModuleSourceType,
-
-		options:&ModuleLoadOptions,
-	) -> Result<CompiledModule> {
-		self.Load_With_Options(wasm_bytes, source_type, None, options).await
-	}
-}

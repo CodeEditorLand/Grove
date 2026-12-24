@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// The dispatcher that owns live WASM guests for event delivery.
+	pub fn Events(&self) -> &Arc<GuestEventDispatcher> { &self.events }
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,8 +46,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// The dispatcher that owns live WASM guests for event delivery.
-	pub fn Events(&self) -> &Arc<GuestEventDispatcher> { &self.events }
-}

@@ -37,9 +37,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
-use LibraryGrove::CLI;
-
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry. No-op
@@ -59,3 +56,6 @@ async fn main() -> anyhow::Result<()> {
 		},
 	}
 }
+
+use clap::Parser;
+use LibraryGrove::CLI;

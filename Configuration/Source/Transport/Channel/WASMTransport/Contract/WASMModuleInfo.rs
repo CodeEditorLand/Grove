@@ -8,10 +8,6 @@
 //!
 //! - Metadata only; carries no store or instance.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::Struct as FunctionCallStats;
-
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -30,3 +26,7 @@ pub struct Struct {
 	/// Function statistics
 	pub function_stats:HashMap<String, FunctionCallStats>,
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::Struct as FunctionCallStats;

@@ -8,27 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use std::sync::{Arc, RwLock};
-
-use crate::API::VSCode::WorkspaceSurface::Workspace::Support::Encoding::{
-	Encoding_Name::Fn as Encoding_Name,
-	HexEncode::Fn as HexEncode,
-	Utf16Units::Fn as Utf16Units,
-};
-
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
-	},
-};
-
 /// Decode bytes with the requested local codec.
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	content:&[u8],
@@ -61,3 +40,24 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 		},
 	}
 }
+
+use std::sync::{Arc, RwLock};
+
+use crate::API::VSCode::WorkspaceSurface::Workspace::Support::Encoding::{
+	Encoding_Name::Fn as Encoding_Name,
+	HexEncode::Fn as HexEncode,
+	Utf16Units::Fn as Utf16Units,
+};
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::{
+	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
+	WorkspaceSurface::{
+		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+		WorkspaceFs::Struct as WorkspaceFs,
+	},
+};

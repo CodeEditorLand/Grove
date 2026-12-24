@@ -9,8 +9,6 @@
 //!
 //! - Data and error are both optional; no invariant ties them together.
 
-use bytes::Bytes;
-
 /// Response sent from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// Error message if failed
 	pub error:Option<String>,
 }
+
+use bytes::Bytes;

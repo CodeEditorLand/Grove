@@ -8,6 +8,41 @@
 //!
 //! - See the item contract below for details.
 
+/// Reads one 4-byte big-endian length header and its frame body.
+#[cfg(any(unix, windows))]
+pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
+	Connection:&mut IPCConnection,
+) -> Result<Vec<u8>, IPCTransportError> {
+	let mut Header = [0u8; 4];
+
+	Connection.read_exact(&mut Header).await.map_err(|Error| {
+		IPCTransportError::ReceiveFailed(format!(
+			"failed to read frame header: {}",
+			Error
+		))
+	})?;
+
+	let Length = u32::from_be_bytes(Header) as usize;
+
+	if Length > MaximumFrameBytes {
+		return Err(IPCTransportError::ReceiveFailed(format!(
+			"frame of {} bytes exceeds maximum {}",
+			Length, MaximumFrameBytes
+		)));
+	}
+
+	let mut Body = vec![0u8; Length];
+
+	Connection.read_exact(&mut Body).await.map_err(|Error| {
+		IPCTransportError::ReceiveFailed(format!(
+			"failed to read frame body: {}",
+			Error
+		))
+	})?;
+
+	Ok(Body)
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
@@ -44,38 +79,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Reads one 4-byte big-endian length header and its frame body.
-#[cfg(any(unix, windows))]
-pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
-	Connection:&mut IPCConnection,
-) -> Result<Vec<u8>, IPCTransportError> {
-	let mut Header = [0u8; 4];
-
-	Connection.read_exact(&mut Header).await.map_err(|Error| {
-		IPCTransportError::ReceiveFailed(format!(
-			"failed to read frame header: {}",
-			Error
-		))
-	})?;
-
-	let Length = u32::from_be_bytes(Header) as usize;
-
-	if Length > MaximumFrameBytes {
-		return Err(IPCTransportError::ReceiveFailed(format!(
-			"frame of {} bytes exceeds maximum {}",
-			Length, MaximumFrameBytes
-		)));
-	}
-
-	let mut Body = vec![0u8; Length];
-
-	Connection.read_exact(&mut Body).await.map_err(|Error| {
-		IPCTransportError::ReceiveFailed(format!(
-			"failed to read frame body: {}",
-			Error
-		))
-	})?;
-
-	Ok(Body)
-}

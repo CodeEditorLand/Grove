@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register a document range semantic tokens provider.
+	pub fn RegisterDocumentRangeSemanticTokensProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("documentRangeSemanticTokens", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,14 +42,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register a document range semantic tokens provider.
-	pub fn RegisterDocumentRangeSemanticTokensProvider(
-		&self,
-
-		selector:DocumentSelector,
-	) -> Disposable {
-		self.register("documentRangeSemanticTokens", &selector)
-	}
-}

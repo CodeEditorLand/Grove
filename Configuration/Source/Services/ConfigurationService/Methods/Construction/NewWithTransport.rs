@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a configuration service wired to a Mountain transport;
+	/// `GetAsync` and `SetAsync` then forward to Mountain.
+	pub fn NewWithTransport(
+		config_path:Option<PathBuf>,
+
+		transport:Arc<Transport>,
+	) -> Self {
+		let mut Service = Self::new(config_path);
+
+		Service.transport = Some(transport);
+
+		Service
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use std::{
@@ -29,19 +45,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Create a configuration service wired to a Mountain transport;
-	/// `GetAsync` and `SetAsync` then forward to Mountain.
-	pub fn NewWithTransport(
-		config_path:Option<PathBuf>,
-
-		transport:Arc<Transport>,
-	) -> Self {
-		let mut Service = Self::new(config_path);
-
-		Service.transport = Some(transport);
-
-		Service
-	}
-}

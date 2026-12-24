@@ -9,10 +9,6 @@
 //!
 //! - Returns an error if JSON serialization fails.
 
-use super::Struct;
-
-use bytes::Bytes;
-
 impl Struct {
 	/// Serialize the message to bytes.
 	///
@@ -23,3 +19,7 @@ impl Struct {
 		G!(serde_json::to_vec(self).map(Bytes::from) |> Try_Anyhow("{}"))
 	}
 }
+
+use super::Struct;
+
+use bytes::Bytes;

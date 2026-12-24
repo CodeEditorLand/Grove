@@ -32,6 +32,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryGrove as Grove;
-
 Compositional::Element_Assembly_Test!(Grove, "Grove");
+
+use LibraryGrove as Grove;

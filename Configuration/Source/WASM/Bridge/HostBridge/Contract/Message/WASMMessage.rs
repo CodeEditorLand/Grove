@@ -8,8 +8,6 @@
 //!
 //! - Arguments are opaque serialized bytes.
 
-use bytes::Bytes;
-
 /// Message from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// Arguments
 	pub args:Vec<Bytes>,
 }
+
+use bytes::Bytes;

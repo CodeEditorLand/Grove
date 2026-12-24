@@ -9,8 +9,6 @@
 //!
 //! - A no-op without a transport.
 
-use super::Struct;
-
 impl Struct {
 	/// Dispose the collection and release Mountain-side resources
 	pub fn dispose(&self) {
@@ -20,3 +18,5 @@ impl Struct {
 		);
 	}
 }
+
+use super::Struct;

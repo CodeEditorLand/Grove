@@ -8,21 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// List all registered services from Mountain via SpineConnection.
 	pub async fn ListServices() -> Result<Vec<ServiceRegistration>> {
@@ -53,3 +38,18 @@ impl Struct {
 	}
 
 }
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

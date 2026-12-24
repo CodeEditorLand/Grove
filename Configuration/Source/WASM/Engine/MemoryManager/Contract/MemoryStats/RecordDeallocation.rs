@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
 impl Struct {
 	/// Update stats with deallocation
 	pub fn RecordDeallocation(&mut self, size_bytes:u64) {
@@ -22,3 +20,5 @@ impl Struct {
 	}
 
 }
+
+use super::Struct;

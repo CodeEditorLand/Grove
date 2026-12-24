@@ -1,7 +1,5 @@
 //! # Build::ConfigureWASMBuild: add the WASM build cfg flags
 
-use Compositional::Build::Build::Struct as Build;
-
 /// Add `wasm32` and `web_sys_unstable_apis` cfg flags when the target is WASM.
 pub(super) fn Fn(Directives:&mut Build, is_wasm:bool) {
 	// Set linker flags for WASM
@@ -11,3 +9,5 @@ pub(super) fn Fn(Directives:&mut Build, is_wasm:bool) {
 		Directives.Flag("web_sys_unstable_apis");
 	}
 }
+
+use Compositional::Build::Build::Struct as Build;

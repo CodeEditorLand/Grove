@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all loaded modules
+	pub async fn GetLoadedModules(&self) -> Vec<WASMModule> {
+		self.loaded_modules.read().await.clone()
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use crate::WASM::Engine::ModuleLoader::Contract::Module::WASMModule::Struct as WASMModule;
@@ -29,10 +36,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get all loaded modules
-	pub async fn GetLoadedModules(&self) -> Vec<WASMModule> {
-		self.loaded_modules.read().await.clone()
-	}
-}

@@ -9,17 +9,6 @@
 //!
 //! - Every delegated call returns `anyhow::Result` (mechanism: `Try_Anyhow`).
 
-use crate::Transport::Strategy::Transport::Enum;
-use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-#[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
-#[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-#[cfg(feature = "websocket")]
-use crate::Transport::Channel::MistTransport::websocket::MistTransport;
-
 impl Enum {
 	/// Connect to the transport
 	pub async fn connect(&self) -> anyhow::Result<()> {
@@ -45,3 +34,14 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Transport::Strategy::Transport::Enum;
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
+
+use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+#[cfg(feature = "grpc")]
+use crate::Transport::Channel::GRPCTransport;
+#[cfg(feature = "wasm")]
+use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+#[cfg(feature = "websocket")]
+use crate::Transport::Channel::MistTransport::websocket::MistTransport;

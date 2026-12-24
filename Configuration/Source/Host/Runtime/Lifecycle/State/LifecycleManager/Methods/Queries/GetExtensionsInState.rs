@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get extensions in a specific state
+	pub async fn GetExtensionsInState(
+		&self,
+
+		state:LifecycleState,
+	) -> Vec<String> {
+		self.states
+			.range_cloned::<String, _>(..)
+			.filter(|(_, s)| *s == state)
+			.map(|(ID, _)| ID)
+			.collect()
+	}
+}
+
 use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
 
 use std::sync::Arc;
@@ -26,18 +41,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get extensions in a specific state
-	pub async fn GetExtensionsInState(
-		&self,
-
-		state:LifecycleState,
-	) -> Vec<String> {
-		self.states
-			.range_cloned::<String, _>(..)
-			.filter(|(_, s)| *s == state)
-			.map(|(ID, _)| ID)
-			.collect()
-	}
-}

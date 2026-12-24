@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get activation history
+	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::Struct> {
+		self.activation_history.read().await.clone()
+	}
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,10 +48,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get activation history
-	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::Struct> {
-		self.activation_history.read().await.clone()
-	}
-}

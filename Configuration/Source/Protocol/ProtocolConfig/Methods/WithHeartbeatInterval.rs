@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Protocol::ProtocolConfig::Struct;
-
 impl Struct {
 	/// Set heartbeat interval
 	pub fn WithHeartbeatInterval(mut self, interval_sec:u64) -> Self {
@@ -18,3 +16,5 @@ impl Struct {
 		self
 	}
 }
+
+use crate::Protocol::ProtocolConfig::Struct;

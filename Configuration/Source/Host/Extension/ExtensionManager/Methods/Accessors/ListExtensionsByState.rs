@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// List extensions in a specific state
+	pub async fn ListExtensionsByState(
+		&self,
+
+		state:ExtensionState,
+	) -> Vec<ExtensionInfo> {
+		self.extensions
+			.range_cloned::<String, _>(..)
+			.map(|(_, ext)| ext)
+			.filter(|ext| ext.state == state)
+			.collect()
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use crate::Host::Extension::ExtensionManager::Contract::ExtensionInfo::Struct as ExtensionInfo;
@@ -28,18 +43,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// List extensions in a specific state
-	pub async fn ListExtensionsByState(
-		&self,
-
-		state:ExtensionState,
-	) -> Vec<ExtensionInfo> {
-		self.extensions
-			.range_cloned::<String, _>(..)
-			.map(|(_, ext)| ext)
-			.filter(|ext| ext.state == state)
-			.collect()
-	}
-}

@@ -13,15 +13,6 @@
 //!   `Option<String>`.
 //! - Has no error channel; failures are not representable in the return type.
 
-use crate::API::{
-	Types::{
-		Completion::CompletionItem::Struct as CompletionItem,
-		Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-		Geometry::Position::Struct as Position,
-	},
-	VSCode::LanguageSurface::CompletionItemProvider::CompletionContext::Struct as CompletionContext,
-};
-
 /// Completion item provider
 pub trait Trait: Send + Sync {
 	/// Provide completion items at the given position
@@ -48,3 +39,12 @@ pub trait Trait: Send + Sync {
 		token:Option<String>,
 	) -> Vec<CompletionItem>;
 }
+
+use crate::API::{
+	Types::{
+		Completion::CompletionItem::Struct as CompletionItem,
+		Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
+		Geometry::Position::Struct as Position,
+	},
+	VSCode::LanguageSurface::CompletionItemProvider::CompletionContext::Struct as CompletionContext,
+};

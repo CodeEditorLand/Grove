@@ -1,9 +1,5 @@
 //! # Transport::Test::TestTransportConfigBuilder: the builders set the timeout and retry count
 
-use std::time::Duration;
-
-use super::super::*;
-
 /// Asserts the builder methods set the connection timeout and retry count.
 #[test]
 fn Fn() {
@@ -15,3 +11,7 @@ fn Fn() {
 
 	assert_eq!(Configuration.MaximumRetries, 5);
 }
+
+use std::time::Duration;
+
+use super::super::*;

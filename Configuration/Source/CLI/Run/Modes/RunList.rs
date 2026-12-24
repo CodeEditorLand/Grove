@@ -8,6 +8,29 @@
 //!
 //! - See the item contract below for details.
 
+/// List all loaded extensions.
+pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
+	crate::dev_log!("extensions", "Listing extensions...");
+
+	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
+
+	if extensions.is_empty() {
+		crate::dev_log!("extensions", "No extensions loaded");
+	} else {
+		println!("Loaded extensions:");
+
+		for ext in extensions {
+			if detailed {
+				println!("  {:#?}", ext);
+			} else {
+				println!("  {} ({})", ext.name, ext.version);
+			}
+		}
+	}
+
+	Ok(())
+}
+
 use std::{path::PathBuf, sync::Arc};
 
 use crate::{
@@ -37,26 +60,3 @@ use crate::{
 		Struct as WASMRuntime,
 	},
 };
-
-/// List all loaded extensions.
-pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
-	crate::dev_log!("extensions", "Listing extensions...");
-
-	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
-
-	if extensions.is_empty() {
-		crate::dev_log!("extensions", "No extensions loaded");
-	} else {
-		println!("Loaded extensions:");
-
-		for ext in extensions {
-			if detailed {
-				println!("  {:#?}", ext);
-			} else {
-				println!("  {} ({})", ext.name, ext.version);
-			}
-		}
-	}
-
-	Ok(())
-}

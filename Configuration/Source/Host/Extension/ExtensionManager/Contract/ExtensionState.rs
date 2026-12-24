@@ -9,8 +9,6 @@
 //!
 //! - State labels only; transitions are owned by the manager.
 
-use serde::{Deserialize, Serialize};
-
 /// Extension state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -26,3 +24,5 @@ pub enum Enum {
 	/// Extension encountered an error
 	Error,
 }
+
+use serde::{Deserialize, Serialize};

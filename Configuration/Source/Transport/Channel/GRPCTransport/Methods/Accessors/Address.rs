@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the connection endpoint address.
+	pub fn Address(&self) -> &str { &self.Endpoint }
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,8 +48,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns the connection endpoint address.
-	pub fn Address(&self) -> &str { &self.Endpoint }
-}

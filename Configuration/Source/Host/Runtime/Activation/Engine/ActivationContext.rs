@@ -11,10 +11,6 @@
 //! - Nothing at this level: plain data struct; `ActivationEngine` owns
 //!   constructing it.
 
-use std::{collections::HashMap, path::PathBuf};
-
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 /// Activation context passed to extensions
@@ -39,3 +35,7 @@ pub struct Struct {
 	/// Additional context data
 	pub additional_data:serde_json::Value,
 }
+
+use std::{collections::HashMap, path::PathBuf};
+
+use serde::{Deserialize, Serialize};

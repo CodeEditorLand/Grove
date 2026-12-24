@@ -1,7 +1,5 @@
 //! # Host::Test::TestHostConfigBuilder: the host configuration builders
 
-use crate::Host::Configuration::Config::Struct as HostConfig;
-
 /// The builders set the extension limit and lazy activation flag.
 #[test]
 fn Fn() {
@@ -12,3 +10,5 @@ fn Fn() {
 
 	assert_eq!(config.lazy_activation, false);
 }
+
+use crate::Host::Configuration::Config::Struct as HostConfig;

@@ -1,7 +1,5 @@
 //! # Build::CompileProtos: generate Grove protos into OUT_DIR
 
-use std::{env, path::PathBuf};
-
 /// Generate the server and client into `OUT_DIR` from `Proto/Grove.proto`.
 pub(super) fn Fn() -> anyhow::Result<()> {
 	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
@@ -33,3 +31,5 @@ pub(super) fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::{env, path::PathBuf};

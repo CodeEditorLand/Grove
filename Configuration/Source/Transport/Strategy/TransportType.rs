@@ -11,8 +11,6 @@
 //!
 //! - Wire names are lowercase only.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Display;
 
 pub mod FromStr;
@@ -35,3 +33,5 @@ pub enum Enum {
 	/// Unknown/unspecified transport
 	Unknown,
 }
+
+use serde::{Deserialize, Serialize};

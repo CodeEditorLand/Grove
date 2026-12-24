@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Deliver one host event to the extensions subscribed through the API
+	/// bridge.
+	pub async fn EmitEvent(
+		&self,
+
+		event:&str,
+
+		payload:&serde_json::Value,
+	) -> Vec<EventDispatchResult> {
+		self.api_bridge.EmitEvent(event, payload).await
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,17 +60,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Deliver one host event to the extensions subscribed through the API
-	/// bridge.
-	pub async fn EmitEvent(
-		&self,
-
-		event:&str,
-
-		payload:&serde_json::Value,
-	) -> Vec<EventDispatchResult> {
-		self.api_bridge.EmitEvent(event, payload).await
-	}
-}

@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Set the heartbeat configuration
+	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
+		self.heartbeat_config = config;
+	}
+}
+
 use crate::Protocol::SpineConnection::SpineConnectionImpl::Struct;
 
 use std::sync::Arc;
@@ -22,10 +29,3 @@ use crate::Protocol::SpineConnection::{
 	ConnectionState::Enum as ConnectionState,
 	HeartbeatConfig::Struct as HeartbeatConfig,
 };
-
-impl Struct {
-	/// Set the heartbeat configuration
-	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
-		self.heartbeat_config = config;
-	}
-}

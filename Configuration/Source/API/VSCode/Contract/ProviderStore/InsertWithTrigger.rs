@@ -10,10 +10,6 @@
 //!
 //! - Does not detect counter wrap; an insert error is ignored.
 
-use std::sync::atomic::Ordering;
-
-use super::Struct;
-
 impl Struct {
 	/// Allocates the next handle and inserts a registration record with a
 	/// comma-joined trigger-character list.
@@ -40,3 +36,7 @@ impl Struct {
 		Handle
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use super::Struct;

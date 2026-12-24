@@ -81,20 +81,6 @@
 //! - `Default`: the `Default` impl.
 //! - `Test`: the window tests.
 
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WindowSurface::{
-		OutputChannel::Struct as OutputChannel,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
-	},
-};
-
 pub mod Default;
 
 pub mod Methods;
@@ -124,3 +110,17 @@ pub struct Struct {
 	/// `PrimeActiveColorTheme`.
 	pub(in crate::API::VSCode::WindowSurface::Window) color_theme:Arc<RwLock<serde_json::Value>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::API::VSCode::{
+	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
+	WindowSurface::{
+		OutputChannel::Struct as OutputChannel,
+		TerminalNamespace::Struct as TerminalNamespace,
+		WebviewNamespace::Struct as WebviewNamespace,
+	},
+};

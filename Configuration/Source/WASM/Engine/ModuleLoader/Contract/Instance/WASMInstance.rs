@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+/// Module instance with store
+pub struct Struct {
+	/// The WASM instance
+	pub instance:Instance,
+
+	/// The associated store
+	pub store:Store<StoreData>,
+
+	/// Instance ID
+	pub id:String,
+
+	/// Module reference
+	pub module:Arc<Module>,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,18 +40,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Module instance with store
-pub struct Struct {
-	/// The WASM instance
-	pub instance:Instance,
-
-	/// The associated store
-	pub store:Store<StoreData>,
-
-	/// Instance ID
-	pub id:String,
-
-	/// Module reference
-	pub module:Arc<Module>,
-}

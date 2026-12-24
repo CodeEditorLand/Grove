@@ -9,8 +9,6 @@
 //!
 //! - Refuses an unknown numeric message type (mechanism: `Option`).
 
-use super::Enum;
-
 impl Enum {
 	/// Convert from u32
 	pub fn FromU32(value:u32) -> Option<Self> {
@@ -33,3 +31,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

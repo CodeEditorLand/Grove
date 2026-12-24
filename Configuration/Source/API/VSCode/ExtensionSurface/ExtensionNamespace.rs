@@ -28,18 +28,6 @@
 //! - `OnDidChange` forwards the subscription only; it does not deliver change
 //!   events back into the extension.
 
-use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::{
-	API::VSCode::{
-		Contract::ProviderStore::Struct as ProviderStore,
-		ExtensionSurface::Extension::Struct as Extension,
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-};
-
 pub mod ActiveRegistrationCount;
 
 pub mod All;
@@ -68,3 +56,15 @@ pub struct Struct {
 	/// Optional transport to Mountain for forwarding subscriptions.
 	pub(super) transport:Option<Arc<Transport>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::{
+	API::VSCode::{
+		Contract::ProviderStore::Struct as ProviderStore,
+		ExtensionSurface::Extension::Struct as Extension,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+};

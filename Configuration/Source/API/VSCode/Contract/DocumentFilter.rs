@@ -12,8 +12,6 @@
 //!   the consumer.
 //! - Does not validate the glob pattern or scheme.
 
-use serde::{Deserialize, Serialize};
-
 /// A document filter: optional language id, URI scheme and glob pattern.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	/// A glob pattern, like `*.{ts,js}`
 	pub pattern:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

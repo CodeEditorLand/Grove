@@ -10,10 +10,6 @@
 //! - Returns an error for any other value type or when JSON serialization
 //!   fails.
 
-use anyhow::Result;
-
-use bytes::Bytes;
-
 /// Unmarshal return values from WASM function call
 ///
 /// # Errors
@@ -37,3 +33,7 @@ pub fn Fn(val:wasmtime::Val) -> Result<Bytes> {
 		_ => Err(anyhow::anyhow!("Unsupported return type")),
 	}
 }
+
+use anyhow::Result;
+
+use bytes::Bytes;

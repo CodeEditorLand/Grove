@@ -8,6 +8,14 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract a string argument or return `Default`.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize, Default:&str) -> String {
+	Args.get(Index)
+		.and_then(serde_json::Value::as_str)
+		.map(String::from)
+		.unwrap_or_else(|| Default.to_string())
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,11 +48,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract a string argument or return `Default`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize, Default:&str) -> String {
-	Args.get(Index)
-		.and_then(serde_json::Value::as_str)
-		.map(String::from)
-		.unwrap_or_else(|| Default.to_string())
-}

@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Wire or clear the live-guest event dispatcher.
+	pub fn SetEventDispatcher(
+		&self,
+
+		dispatcher:Option<Arc<GuestEventDispatcher>>,
+	) {
+		if let Ok(mut Slot) = self.event_dispatcher.write() {
+			*Slot = dispatcher;
+		}
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,16 +55,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Wire or clear the live-guest event dispatcher.
-	pub fn SetEventDispatcher(
-		&self,
-
-		dispatcher:Option<Arc<GuestEventDispatcher>>,
-	) {
-		if let Ok(mut Slot) = self.event_dispatcher.write() {
-			*Slot = dispatcher;
-		}
-	}
-}

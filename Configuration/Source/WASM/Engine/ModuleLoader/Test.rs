@@ -12,22 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::sync::Arc;
-
-	use crate::WASM::Engine::{
-		ModuleLoader::{
-			Contract::{
-				Module::ModuleSourceType::Enum as ModuleSourceType,
-				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
-			},
-			Struct as ModuleLoaderImpl,
-			Support::GenerateModuleID::Fn as GenerateModuleID,
-		},
-		Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
-		},
-	};
 
 	/// Asserts a fresh loader has no loaded modules.
 	#[tokio::test]
@@ -124,4 +108,21 @@ mod Test {
 
 		assert!(result.is_err(), "a missing WASM file must be refused");
 	}
+
+	use std::sync::Arc;
+
+	use crate::WASM::Engine::{
+		ModuleLoader::{
+			Contract::{
+				Module::ModuleSourceType::Enum as ModuleSourceType,
+				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+			},
+			Struct as ModuleLoaderImpl,
+			Support::GenerateModuleID::Fn as GenerateModuleID,
+		},
+		Runtime::{
+			Contract::WASMConfig::Struct as WASMConfig,
+			Struct as WASMRuntime,
+		},
+	};
 }

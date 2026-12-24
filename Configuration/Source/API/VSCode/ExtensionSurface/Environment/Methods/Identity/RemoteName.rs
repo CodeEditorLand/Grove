@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the remote authority name, if any.
+	pub fn RemoteName(&self) -> Option<String> {
+		std::env::var("VSCODE_REMOTE_NAME").ok()
+	}
+}
+
 use crate::API::VSCode::ExtensionSurface::Environment::Struct;
 
 use std::sync::Arc;
@@ -15,10 +22,3 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Get the remote authority name, if any.
-	pub fn RemoteName(&self) -> Option<String> {
-		std::env::var("VSCODE_REMOTE_NAME").ok()
-	}
-}

@@ -11,9 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;
-	use crate::API::VSCode::Contract::DocumentSelector::Type as DocumentSelector;
-	use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct as LanguageNamespace;
 
 	/// A language + scheme filter scores 10 for a matching document and 0 for
 	/// a mismatched language or scheme.
@@ -57,4 +54,8 @@ mod Test {
 			vec!["rust".to_string(), "water".to_string()]
 		);
 	}
+
+	use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;
+	use crate::API::VSCode::Contract::DocumentSelector::Type as DocumentSelector;
+	use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct as LanguageNamespace;
 }

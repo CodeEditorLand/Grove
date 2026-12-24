@@ -8,6 +8,24 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Dispatch one Mountain provider reverse request to the guest that
+	/// registered the matching provider.
+	///
+	/// The method name is mapped through `Provider_Registration_Of` and the
+	/// provider handle is read from the first argument; an unmapped method or
+	/// missing handle returns `Ok(None)`.
+	pub async fn DispatchMountainProviderRequest(
+		&self,
+
+		method:&str,
+
+		args:&serde_json::Value,
+	) -> Result<Option<serde_json::Value>> {
+		self.api_bridge.DispatchMountainProviderRequest(method, args).await
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,21 +64,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Dispatch one Mountain provider reverse request to the guest that
-	/// registered the matching provider.
-	///
-	/// The method name is mapped through `Provider_Registration_Of` and the
-	/// provider handle is read from the first argument; an unmapped method or
-	/// missing handle returns `Ok(None)`.
-	pub async fn DispatchMountainProviderRequest(
-		&self,
-
-		method:&str,
-
-		args:&serde_json::Value,
-	) -> Result<Option<serde_json::Value>> {
-		self.api_bridge.DispatchMountainProviderRequest(method, args).await
-	}
-}

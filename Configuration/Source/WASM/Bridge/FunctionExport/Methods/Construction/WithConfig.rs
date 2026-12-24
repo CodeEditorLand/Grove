@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create with custom configuration
+	pub fn WithConfig(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
+		Self {
+			config,
+
+			registry:Arc::new(HostFunctionRegistry {
+				bridge,
+				functions:Arc::new(BBTreeMap::new()),
+			}),
+		}
+	}
+}
+
 use crate::WASM::Bridge::FunctionExport::Struct;
 
 use crate::WASM::Bridge::FunctionExport::Contract::HostFunctionRegistry::Struct as HostFunctionRegistry;
@@ -41,17 +55,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create with custom configuration
-	pub fn WithConfig(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
-		Self {
-			config,
-
-			registry:Arc::new(HostFunctionRegistry {
-				bridge,
-				functions:Arc::new(BBTreeMap::new()),
-			}),
-		}
-	}
-}

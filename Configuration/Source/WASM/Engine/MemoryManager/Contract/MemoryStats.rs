@@ -11,8 +11,6 @@
 //!
 //! - Bookkeeping only; no histogram.
 
-use serde::{Deserialize, Serialize};
-
 pub mod Default;
 
 pub mod RecordAllocation;
@@ -42,3 +40,5 @@ pub struct Struct {
 	/// Peak memory usage in MB
 	pub peak_memory_mb:f64,
 }
+
+use serde::{Deserialize, Serialize};

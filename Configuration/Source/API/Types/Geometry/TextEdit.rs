@@ -14,13 +14,6 @@
 //!
 //! - Does not apply the edit or check that the range matches the document.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Geometry::{
-	Position::Struct as Position,
-	Range::Struct as Range,
-};
-
 pub mod Delete;
 
 pub mod Insert;
@@ -38,3 +31,10 @@ pub struct Struct {
 	/// The new text for the provided range
 	pub new_text:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::{
+	Position::Struct as Position,
+	Range::Struct as Range,
+};

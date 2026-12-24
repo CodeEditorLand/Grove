@@ -18,8 +18,6 @@
 //! - Failure reasons stay `anyhow::Error` values; downcasting to
 //!   `ActivationError` succeeds only when the producer stored one.
 
-use crate::Host::Runtime::Activation::Contract::Result::ActivationResult;
-
 pub mod Attempted;
 
 pub mod Failure;
@@ -37,3 +35,5 @@ pub struct Struct {
 	/// Extensions that did not activate, in the order they were attempted
 	pub failed:Vec<Failure::Struct>,
 }
+
+use crate::Host::Runtime::Activation::Contract::Result::ActivationResult;

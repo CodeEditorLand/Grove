@@ -9,10 +9,6 @@
 //!
 //! - Does not inspect the workspace or active editor.
 
-use std::collections::HashMap;
-
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -30,3 +26,7 @@ impl Default for Struct {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use super::Struct;

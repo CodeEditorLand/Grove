@@ -8,8 +8,6 @@
 //!
 //! - Does not sample any runtime.
 
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -25,3 +23,5 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::Struct;

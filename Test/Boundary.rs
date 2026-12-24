@@ -25,6 +25,6 @@
 	unused_mut
 )]
 
-use LibraryGrove as Grove;
-
 Common::Boundary_Tests!(Grove);
+
+use LibraryGrove as Grove;

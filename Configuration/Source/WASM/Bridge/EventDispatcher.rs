@@ -49,33 +49,6 @@
 //! - `EventDispatchResult`: the delivery outcome struct.
 //! - `Methods`: `Construction`, `Dispatch`, `Provider`, `Registry`.
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Instant,
-};
-
-use anyhow::Result;
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use wasmtime::{Instance, Val};
-
-use crate::{
-	WASM::{
-		Bridge::GuestMemory::{
-			Constants::{
-				DefaultAllocatorExport::Const as DefaultAllocatorExport,
-				DefaultFreeExport::Const as DefaultFreeExport,
-				DefaultMemoryExport::Const as DefaultMemoryExport,
-				MaxTransferBytes::Const as MaxTransferBytes,
-			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-			Store::StoreInstance::Struct as StoreInstance,
-		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
-	},
-	dev_log,
-};
-
 pub mod Constants;
 
 pub mod Default;
@@ -103,3 +76,30 @@ pub struct Struct {
 	/// Guest memory export.
 	pub(in crate::WASM::Bridge::EventDispatcher) memory_export:String,
 }
+
+use std::{
+	sync::{Arc, Mutex},
+	time::Instant,
+};
+
+use anyhow::Result;
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use wasmtime::{Instance, Val};
+
+use crate::{
+	WASM::{
+		Bridge::GuestMemory::{
+			Constants::{
+				DefaultAllocatorExport::Const as DefaultAllocatorExport,
+				DefaultFreeExport::Const as DefaultFreeExport,
+				DefaultMemoryExport::Const as DefaultMemoryExport,
+				MaxTransferBytes::Const as MaxTransferBytes,
+			},
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Store::StoreInstance::Struct as StoreInstance,
+		},
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+	},
+	dev_log,
+};

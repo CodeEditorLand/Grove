@@ -19,10 +19,6 @@
 //! - Does not track channel state or delivery; serialization failures are
 //!   discarded.
 
-use std::sync::Arc;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 pub mod Construction;
 
 pub mod Control;
@@ -39,3 +35,7 @@ pub struct Struct {
 	/// Transport for forwarding notifications to Mountain
 	pub(super) transport:Option<Arc<Transport>>,
 }
+
+use std::sync::Arc;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

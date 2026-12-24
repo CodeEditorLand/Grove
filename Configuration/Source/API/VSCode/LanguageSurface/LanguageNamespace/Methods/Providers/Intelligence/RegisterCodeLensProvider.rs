@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register code lens provider
+	pub fn RegisterCodeLensProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("codeLens", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,14 +42,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register code lens provider
-	pub fn RegisterCodeLensProvider(
-		&self,
-
-		selector:DocumentSelector,
-	) -> Disposable {
-		self.register("codeLens", &selector)
-	}
-}

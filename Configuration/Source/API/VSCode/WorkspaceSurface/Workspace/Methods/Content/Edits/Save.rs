@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Ask Mountain to save one document (or all when `uri` is `None`).
+	pub async fn Save(&self, uri:Option<String>) -> Result<(), String> {
+		if self.transport.is_some() {
+			let _ = self.Notify(
+				"workspace:save",
+				serde_json::json!({ "uri": uri.clone() }),
+			);
+		}
+
+		self.MarkDocumentsSaved(uri.as_deref(), true);
+
+		Ok(())
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,19 +40,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Ask Mountain to save one document (or all when `uri` is `None`).
-	pub async fn Save(&self, uri:Option<String>) -> Result<(), String> {
-		if self.transport.is_some() {
-			let _ = self.Notify(
-				"workspace:save",
-				serde_json::json!({ "uri": uri.clone() }),
-			);
-		}
-
-		self.MarkDocumentsSaved(uri.as_deref(), true);
-
-		Ok(())
-	}
-}

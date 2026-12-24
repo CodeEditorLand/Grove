@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new CommandNamespace instance
+	pub fn new() -> Self {
+		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
+	}
+}
+
 use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
 
 use std::{
@@ -19,10 +26,3 @@ use std::{
 use serde_json;
 
 use crate::Transport::Strategy::Transport::Enum as Transport;
-
-impl Struct {
-	/// Create a new CommandNamespace instance
-	pub fn new() -> Self {
-		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
-	}
-}

@@ -8,20 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Remove a locally registered command and forward the unregistration.
 	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
@@ -44,3 +30,17 @@ impl Struct {
 		removed
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

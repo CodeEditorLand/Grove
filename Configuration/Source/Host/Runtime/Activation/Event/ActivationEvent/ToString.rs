@@ -9,8 +9,6 @@
 //!
 //! - Does not validate the payload.
 
-use super::Enum;
-
 impl Enum {
 	/// Convert to string representation
 	pub fn ToString(&self) -> String {
@@ -37,3 +35,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

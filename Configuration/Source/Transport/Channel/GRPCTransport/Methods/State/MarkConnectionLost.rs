@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Drops the channel and clears the connected flag after a
+	/// connection-level failure.
+	pub(in crate::Transport::Channel::GRPCTransport) async fn MarkConnectionLost(&self) {
+		*self.Channel.write().await = None;
+
+		self.Connected.store(false, Ordering::Relaxed);
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,13 +53,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Drops the channel and clears the connected flag after a
-	/// connection-level failure.
-	pub(in crate::Transport::Channel::GRPCTransport) async fn MarkConnectionLost(&self) {
-		*self.Channel.write().await = None;
-
-		self.Connected.store(false, Ordering::Relaxed);
-	}
-}

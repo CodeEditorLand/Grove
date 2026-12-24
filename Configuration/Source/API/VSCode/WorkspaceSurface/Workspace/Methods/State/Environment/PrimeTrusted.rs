@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Prime the workspace-trust flag.
+	pub fn PrimeTrusted(&self, trusted:bool) {
+		if let Ok(mut Cache) = self.trusted.write() {
+			*Cache = trusted;
+		}
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,12 +33,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Prime the workspace-trust flag.
-	pub fn PrimeTrusted(&self, trusted:bool) {
-		if let Ok(mut Cache) = self.trusted.write() {
-			*Cache = trusted;
-		}
-	}
-}

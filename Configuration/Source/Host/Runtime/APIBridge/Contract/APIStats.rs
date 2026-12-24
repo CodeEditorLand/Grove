@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+/// API statistics
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Struct {
+	/// Total number of API calls
+	pub total_calls:u64,
+
+	/// Number of successful calls
+	pub successful_calls:u64,
+
+	/// Number of failed calls
+	pub failed_calls:u64,
+
+	/// Average latency in microseconds
+	pub avg_latency_us:u64,
+
+	/// Number of active contexts
+	pub active_contexts:usize,
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,22 +59,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// API statistics
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Struct {
-	/// Total number of API calls
-	pub total_calls:u64,
-
-	/// Number of successful calls
-	pub successful_calls:u64,
-
-	/// Number of failed calls
-	pub failed_calls:u64,
-
-	/// Average latency in microseconds
-	pub avg_latency_us:u64,
-
-	/// Number of active contexts
-	pub active_contexts:usize,
-}

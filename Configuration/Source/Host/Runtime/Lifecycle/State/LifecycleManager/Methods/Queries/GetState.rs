@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the current state of an extension
+	pub async fn GetState(&self, extension_id:&str) -> Option<LifecycleState> {
+		self.states.read(extension_id, |_, state| *state)
+	}
+}
+
 use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
 
 use std::sync::Arc;
@@ -26,10 +33,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get the current state of an extension
-	pub async fn GetState(&self, extension_id:&str) -> Option<LifecycleState> {
-		self.states.read(extension_id, |_, state| *state)
-	}
-}

@@ -8,8 +8,6 @@
 //!
 //! - Classification only; `DetermineExtensionType` owns the rule.
 
-use serde::{Deserialize, Serialize};
-
 /// Extension type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -25,3 +23,5 @@ pub enum Enum {
 	/// Unknown type
 	Unknown,
 }
+
+use serde::{Deserialize, Serialize};

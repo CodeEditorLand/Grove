@@ -8,23 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Main::Entry::Struct;
-
-use crate::Binary::Main::Entry::Contract::BuildResult::Struct as BuildResult;
-
-use std::{path::PathBuf, sync::Arc};
-
-use anyhow::{Context, Result};
-
-use crate::{
-	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Struct {
 	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
 	/// and copy them to the output path.
@@ -82,3 +65,20 @@ impl Struct {
 	}
 
 }
+
+use crate::Binary::Main::Entry::Struct;
+
+use crate::Binary::Main::Entry::Contract::BuildResult::Struct as BuildResult;
+
+use std::{path::PathBuf, sync::Arc};
+
+use anyhow::{Context, Result};
+
+use crate::{
+	Binary::{
+		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Main::CLIArgs::Struct as CLIArgs,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

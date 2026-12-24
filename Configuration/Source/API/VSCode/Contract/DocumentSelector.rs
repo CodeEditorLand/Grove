@@ -10,7 +10,7 @@
 //! - Does not match documents itself and does not reject an empty list; an
 //!   empty list is a valid selector.
 
-use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;
-
 /// A list of document filters, any of which may match.
 pub type Type = Vec<DocumentFilter>;
+
+use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;

@@ -16,8 +16,6 @@
 //! - `FromStr` uses `trim_start_matches`, so a repeated prefix is stripped more
 //!   than once rather than kept in the payload.
 
-use serde::{Deserialize, Serialize};
-
 pub mod FromStr;
 
 pub mod ImplFromStr;
@@ -54,3 +52,5 @@ pub enum Enum {
 	/// Activate on any event (always active)
 	Star,
 }
+
+use serde::{Deserialize, Serialize};

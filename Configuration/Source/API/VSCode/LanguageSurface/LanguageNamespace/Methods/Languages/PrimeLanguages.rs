@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Prime the cached language identifiers.
+	pub fn PrimeLanguages(&self, languages:Vec<String>) {
+		if let Ok(mut Cache) = self.languages.write() {
+			*Cache = languages;
+		}
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,12 +40,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Prime the cached language identifiers.
-	pub fn PrimeLanguages(&self, languages:Vec<String>) {
-		if let Ok(mut Cache) = self.languages.write() {
-			*Cache = languages;
-		}
-	}
-}

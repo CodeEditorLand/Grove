@@ -11,8 +11,6 @@
 //!
 //! - Does not validate the language identifier or the text encoding.
 
-use serde::{Deserialize, Serialize};
-
 pub mod New;
 
 /// Text document item
@@ -31,3 +29,5 @@ pub struct Struct {
 	/// The content of the opened text document
 	pub text:String,
 }
+
+use serde::{Deserialize, Serialize};

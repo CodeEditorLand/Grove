@@ -45,42 +45,6 @@
 //! - `TransportStrategy`: the trait impl.
 //! - `Test`: the transport tests.
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use async_trait::async_trait;
-use base64::Engine;
-use bbtree::unsync::BBTreeMap;
-use bytes::Bytes;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::Transport::Channel::WASMTransport::Contract::{
-	FunctionCallStats::Struct as FunctionCallStats,
-	ModuleInstance::Struct as ModuleInstance,
-	WASMModuleInfo::Struct as WASMModuleInfo,
-};
-
-use crate::{
-	Transport::{
-		Strategy::TransportStats::Struct as TransportStats,
-		TransportConfig::Struct as TransportConfig,
-	},
-	WASM::{
-		Bridge::HostBridge::Struct as HostBridgeImpl,
-		Engine::{
-			MemoryManager::Struct as MemoryManagerImpl,
-			Runtime::Struct as WASMRuntime,
-		},
-	},
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -124,3 +88,39 @@ pub struct Struct {
 	/// Transport statistics
 	pub(in crate::Transport::Channel::WASMTransport) stats:Arc<RwLock<TransportStats>>,
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use async_trait::async_trait;
+use base64::Engine;
+use bbtree::unsync::BBTreeMap;
+use bytes::Bytes;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::Transport::Channel::WASMTransport::Contract::{
+	FunctionCallStats::Struct as FunctionCallStats,
+	ModuleInstance::Struct as ModuleInstance,
+	WASMModuleInfo::Struct as WASMModuleInfo,
+};
+
+use crate::{
+	Transport::{
+		Strategy::TransportStats::Struct as TransportStats,
+		TransportConfig::Struct as TransportConfig,
+	},
+	WASM::{
+		Bridge::HostBridge::Struct as HostBridgeImpl,
+		Engine::{
+			MemoryManager::Struct as MemoryManagerImpl,
+			Runtime::Struct as WASMRuntime,
+		},
+	},
+};

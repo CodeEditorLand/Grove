@@ -8,8 +8,6 @@
 //!
 //! - Discovery snapshot only; every entry is reported inactive.
 
-use std::path::PathBuf;
-
 /// Extension info for listing
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Is active
 	pub is_active:bool,
 }
+
+use std::path::PathBuf;

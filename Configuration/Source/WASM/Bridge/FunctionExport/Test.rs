@@ -12,30 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::sync::Arc;
-
-	use crate::WASM::Bridge::{
-		FunctionExport::{
-			Contract::{
-				ExportConfig::Struct as ExportConfig,
-				FunctionStats::Struct as FunctionStats,
-			},
-			Struct as FunctionExportImpl,
-			Support::{
-				JsonToF64::Fn as JsonToF64,
-				JsonToI32::Fn as JsonToI32,
-				JsonToI64::Fn as JsonToI64,
-			},
-		},
-		HostBridge::{
-			Contract::Signature::{
-				FunctionSignature::Struct as FunctionSignature,
-				ParamType::Enum as ParamType,
-				ReturnType::Enum as ReturnType,
-			},
-			Struct as HostBridgeImpl,
-		},
-	};
 
 	/// Asserts a fresh export manager has no registered functions.
 	#[tokio::test]
@@ -216,4 +192,29 @@ mod Test {
 
 		assert!(JsonToF64(&serde_json::json!("1.5")).is_err());
 	}
+
+	use std::sync::Arc;
+
+	use crate::WASM::Bridge::{
+		FunctionExport::{
+			Contract::{
+				ExportConfig::Struct as ExportConfig,
+				FunctionStats::Struct as FunctionStats,
+			},
+			Struct as FunctionExportImpl,
+			Support::{
+				JsonToF64::Fn as JsonToF64,
+				JsonToI32::Fn as JsonToI32,
+				JsonToI64::Fn as JsonToI64,
+			},
+		},
+		HostBridge::{
+			Contract::Signature::{
+				FunctionSignature::Struct as FunctionSignature,
+				ParamType::Enum as ParamType,
+				ReturnType::Enum as ReturnType,
+			},
+			Struct as HostBridgeImpl,
+		},
+	};
 }

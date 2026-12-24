@@ -8,8 +8,6 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Create invalid argument error
 	pub fn CreateInvalidArgument(
@@ -24,3 +22,5 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

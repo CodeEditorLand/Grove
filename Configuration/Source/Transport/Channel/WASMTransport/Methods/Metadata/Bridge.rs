@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get a reference to the host bridge
+	pub fn bridge(&self) -> &Arc<HostBridgeImpl> { &self.bridge }
+}
+
 use crate::Transport::Channel::WASMTransport::Struct;
 
 use std::{
@@ -63,8 +68,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get a reference to the host bridge
-	pub fn bridge(&self) -> &Arc<HostBridgeImpl> { &self.bridge }
-}

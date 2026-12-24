@@ -8,9 +8,9 @@
 //!
 //! - Predicate only.
 
-use super::Struct;
-
 impl Struct {
 	/// Check if build succeeded
 	pub fn success(&self) -> bool { self.success }
 }
+
+use super::Struct;

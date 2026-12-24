@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get configuration paths
+	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
+		self.config_paths
+			.read()
+			.map(|Paths| Paths.iter().map(|(k, v)| (*k, v.clone())).collect())
+			.unwrap_or_default()
+	}
+}
+
 use crate::Services::ConfigurationService::Struct;
 
 use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
@@ -31,13 +41,3 @@ use crate::{
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };
-
-impl Struct {
-	/// Get configuration paths
-	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
-		self.config_paths
-			.read()
-			.map(|Paths| Paths.iter().map(|(k, v)| (*k, v.clone())).collect())
-			.unwrap_or_default()
-	}
-}

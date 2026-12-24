@@ -8,8 +8,6 @@
 //!
 //! - Counters only.
 
-use super::Struct;
-
 impl Struct {
 	/// Update statistics with a received message
 	pub fn RecordReceived(&mut self, bytes:u64) {
@@ -18,3 +16,5 @@ impl Struct {
 		self.bytes_received += bytes;
 	}
 }
+
+use super::Struct;

@@ -12,10 +12,6 @@
 //! - Supports only whole-document `changes`; it has no rename, create or delete
 //!   file operations.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Geometry::TextEdit::Struct as TextEdit;
-
 pub mod Default;
 
 pub mod New;
@@ -26,3 +22,7 @@ pub struct Struct {
 	/// Holds changes to existing resources
 	pub changes:Option<std::collections::HashMap<String, Vec<TextEdit>>>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Geometry::TextEdit::Struct as TextEdit;

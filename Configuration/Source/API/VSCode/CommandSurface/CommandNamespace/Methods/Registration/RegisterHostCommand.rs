@@ -8,20 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Register a command whose implementation lives in the host bridge's
 	/// extension guest.
@@ -38,3 +24,17 @@ impl Struct {
 		self.InsertHostCommand(command_id, "commands:registerCommand")
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

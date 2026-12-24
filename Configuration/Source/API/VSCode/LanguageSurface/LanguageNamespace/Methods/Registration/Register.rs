@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Internal helper: insert a registration with no trigger characters and
+	/// return a disposable handle. Only the selector's `language` values are
+	/// forwarded to Mountain.
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register(
+		&self,
+
+		provider_type:&str,
+
+		selector:&DocumentSelector,
+	) -> Disposable {
+		self.register_with_trigger(provider_type, selector, None)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,18 +46,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Internal helper: insert a registration with no trigger characters and
-	/// return a disposable handle. Only the selector's `language` values are
-	/// forwarded to Mountain.
-	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register(
-		&self,
-
-		provider_type:&str,
-
-		selector:&DocumentSelector,
-	) -> Disposable {
-		self.register_with_trigger(provider_type, selector, None)
-	}
-}

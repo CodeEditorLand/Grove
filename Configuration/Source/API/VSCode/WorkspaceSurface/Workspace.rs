@@ -79,21 +79,6 @@
 //! - `Test`: the workspace tests.
 //! - `WorkspaceFolder`: the folder entry struct.
 
-use std::sync::{Arc, RwLock};
-
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
-	},
-};
-
 pub mod Methods;
 
 pub mod Support;
@@ -124,3 +109,18 @@ pub struct Struct {
 	/// Cached workspace-trust flag.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) trusted:Arc<RwLock<bool>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::{
+	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
+	WorkspaceSurface::{
+		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+		WorkspaceFs::Struct as WorkspaceFs,
+	},
+};

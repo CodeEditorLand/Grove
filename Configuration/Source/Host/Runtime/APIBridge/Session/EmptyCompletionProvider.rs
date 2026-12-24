@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+pub mod CompletionItemProviderTrait;
+
+/// Placeholder completion provider used by the
+/// `languages.registerCompletionItemProvider` bridge built-in; the provider
+/// object itself is not transported.
+pub(in crate::Host::Runtime::APIBridge) struct Struct;
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -39,10 +46,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-pub mod CompletionItemProviderTrait;
-
-/// Placeholder completion provider used by the
-/// `languages.registerCompletionItemProvider` bridge built-in; the provider
-/// object itself is not transported.
-pub(in crate::Host::Runtime::APIBridge) struct Struct;

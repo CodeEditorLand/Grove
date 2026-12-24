@@ -9,10 +9,6 @@
 //!
 //! - Serialization failures and a missing Tokio runtime are ignored.
 
-use std::sync::Arc;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 /// Send one notification without blocking the caller.
 pub(super) fn Fn(Transport:&Arc<Transport>, Method:&str, Parameters:serde_json::Value) {
 	let Notification =
@@ -28,3 +24,7 @@ pub(super) fn Fn(Transport:&Arc<Transport>, Method:&str, Parameters:serde_json::
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

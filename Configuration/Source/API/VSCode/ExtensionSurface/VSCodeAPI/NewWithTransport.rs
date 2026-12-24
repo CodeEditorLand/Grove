@@ -11,42 +11,6 @@
 //!
 //! - Does not connect the transport.
 
-use std::sync::Arc;
-
-use super::Struct;
-
-use crate::API::VSCode::{
-	CommandSurface::{
-		CommandNamespace::Struct as CommandNamespace,
-		DebugNamespace::Struct as DebugNamespace,
-		L10nNamespace::Struct as L10nNamespace,
-		TestingNamespace::Struct as TestingNamespace,
-	},
-	ExtensionSurface::{
-		AuthenticationNamespace::Struct as AuthenticationNamespace,
-		Environment::Struct as Environment,
-		ExtensionNamespace::Struct as ExtensionNamespace,
-	},
-	LanguageSurface::{
-		CommentsNamespace::Struct as CommentsNamespace,
-		LanguageNamespace::Struct as LanguageNamespace,
-		LmNamespace::Struct as LmNamespace,
-		SCMNamespace::Struct as SCMNamespace,
-	},
-	WindowSurface::{
-		ChatNamespace::Struct as ChatNamespace,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
-		Window::Struct as Window,
-	},
-	WorkspaceSurface::{
-		NotebooksNamespace::Struct as NotebooksNamespace,
-		TasksNamespace::Struct as TasksNamespace,
-		Workspace::Struct as Workspace,
-	},
-};
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Create a VS Code API facade wired to a Mountain transport.
 	/// Provider registrations will be forwarded to Mountain via
@@ -121,3 +85,39 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use super::Struct;
+
+use crate::API::VSCode::{
+	CommandSurface::{
+		CommandNamespace::Struct as CommandNamespace,
+		DebugNamespace::Struct as DebugNamespace,
+		L10nNamespace::Struct as L10nNamespace,
+		TestingNamespace::Struct as TestingNamespace,
+	},
+	ExtensionSurface::{
+		AuthenticationNamespace::Struct as AuthenticationNamespace,
+		Environment::Struct as Environment,
+		ExtensionNamespace::Struct as ExtensionNamespace,
+	},
+	LanguageSurface::{
+		CommentsNamespace::Struct as CommentsNamespace,
+		LanguageNamespace::Struct as LanguageNamespace,
+		LmNamespace::Struct as LmNamespace,
+		SCMNamespace::Struct as SCMNamespace,
+	},
+	WindowSurface::{
+		ChatNamespace::Struct as ChatNamespace,
+		TerminalNamespace::Struct as TerminalNamespace,
+		WebviewNamespace::Struct as WebviewNamespace,
+		Window::Struct as Window,
+	},
+	WorkspaceSurface::{
+		NotebooksNamespace::Struct as NotebooksNamespace,
+		TasksNamespace::Struct as TasksNamespace,
+		Workspace::Struct as Workspace,
+	},
+};
+use crate::Transport::Strategy::Transport::Enum as Transport;

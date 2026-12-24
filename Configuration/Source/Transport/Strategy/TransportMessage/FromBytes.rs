@@ -9,8 +9,6 @@
 //!
 //! - Returns an error if the bytes are not a valid JSON `TransportMessage`.
 
-use super::Struct;
-
 impl Struct {
 	/// Deserialize message from bytes.
 	///
@@ -21,3 +19,5 @@ impl Struct {
 		G!(serde_json::from_slice(bytes) |> Try_Anyhow("{}"))
 	}
 }
+
+use super::Struct;

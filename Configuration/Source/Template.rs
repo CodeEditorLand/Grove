@@ -15,8 +15,8 @@
 //! Because: one local declaration keeps `G!` stable at Grove call sites while
 //! the shared lexicon owns the shapes.
 
-use Lexeme::L;
-
 L! {
 	local G
 }
+
+use Lexeme::L;

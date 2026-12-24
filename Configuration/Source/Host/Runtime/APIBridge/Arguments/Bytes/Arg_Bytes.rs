@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+/// Extract a byte argument: an array of bytes, a base64 string or an object
+/// with `base64`/`bytes`/`data`/`content`.
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+
+	Method:&str,
+) -> Result<Vec<u8>> {
+	let Some(Value) = Args.get(Index) else {
+		return Err(anyhow::anyhow!(
+			"{} needs a byte argument {}",
+			Method,
+			Index
+		));
+	};
+
+	ParseBytes(Value, Method)
+}
+
 use crate::Host::Runtime::APIBridge::Arguments::Bytes::ParseBytes::Fn as ParseBytes;
 
 use std::sync::Arc;
@@ -42,23 +62,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// Extract a byte argument: an array of bytes, a base64 string or an object
-/// with `base64`/`bytes`/`data`/`content`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Args:&[serde_json::Value],
-
-	Index:usize,
-
-	Method:&str,
-) -> Result<Vec<u8>> {
-	let Some(Value) = Args.get(Index) else {
-		return Err(anyhow::anyhow!(
-			"{} needs a byte argument {}",
-			Method,
-			Index
-		));
-	};
-
-	ParseBytes(Value, Method)
-}

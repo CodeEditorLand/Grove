@@ -8,27 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
-use crate::Host::Extension::ExtensionManager::Contract::ExtensionInfo::Struct as ExtensionInfo;
-use crate::Host::Extension::ExtensionManager::Contract::ExtensionState::Enum as ExtensionState;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use bbtree::BBTreeMap;
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
-	WASM::Engine::Runtime::Struct as WASMRuntime,
-	dev_log,
-};
-
 impl Struct {
 	/// Load an extension from a path
 	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
@@ -120,3 +99,24 @@ impl Struct {
 		Ok(extension_id)
 	}
 }
+
+use crate::Host::Extension::ExtensionManager::Struct;
+
+use crate::Host::Extension::ExtensionManager::Contract::ExtensionInfo::Struct as ExtensionInfo;
+use crate::Host::Extension::ExtensionManager::Contract::ExtensionState::Enum as ExtensionState;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use bbtree::BBTreeMap;
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Configuration::Config::Struct as HostConfig,
+	WASM::Engine::Runtime::Struct as WASMRuntime,
+	dev_log,
+};

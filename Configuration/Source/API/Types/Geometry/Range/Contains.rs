@@ -9,13 +9,13 @@
 //!
 //! - Assumes `start <= end`; an inverted range contains nothing.
 
-use super::Struct;
-
-use crate::API::Types::Geometry::Position::Struct as Position;
-
 impl Struct {
 	/// Check if the position is in this range
 	pub fn contains(&self, position:Position) -> bool {
 		position >= self.start && position <= self.end
 	}
 }
+
+use super::Struct;
+
+use crate::API::Types::Geometry::Position::Struct as Position;

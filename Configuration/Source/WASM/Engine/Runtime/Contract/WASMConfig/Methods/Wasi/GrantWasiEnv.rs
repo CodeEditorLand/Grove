@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Grant one environment variable to WASI guests.
+	pub fn GrantWasiEnv(
+		&mut self,
+
+		key:impl Into<String>,
+
+		value:impl Into<String>,
+	) -> &mut Self {
+		self.wasi_capabilities.env.push((key.into(), value.into()));
+
+		self
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
@@ -54,18 +69,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Grant one environment variable to WASI guests.
-	pub fn GrantWasiEnv(
-		&mut self,
-
-		key:impl Into<String>,
-
-		value:impl Into<String>,
-	) -> &mut Self {
-		self.wasi_capabilities.env.push((key.into(), value.into()));
-
-		self
-	}
-}

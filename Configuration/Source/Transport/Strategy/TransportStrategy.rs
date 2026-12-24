@@ -11,10 +11,6 @@
 //!
 //! - Provides no implementation; each channel owns its strategy.
 
-use async_trait::async_trait;
-
-use super::TransportType::Enum as TransportType;
-
 /// Transport strategy trait
 ///
 /// All transport implementations must implement this trait to provide
@@ -42,3 +38,7 @@ pub trait Trait: Send + Sync {
 	/// Get the transport type identifier
 	fn TransportType(&self) -> TransportType;
 }
+
+use async_trait::async_trait;
+
+use super::TransportType::Enum as TransportType;

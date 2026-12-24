@@ -8,10 +8,6 @@
 //!
 //! - Text only; no structured fields.
 
-use std::fmt;
-
-use super::Enum;
-
 impl fmt::Display for Enum {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
@@ -169,3 +165,7 @@ impl fmt::Display for Enum {
 		}
 	}
 }
+
+use std::fmt;
+
+use super::Enum;

@@ -8,10 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use std::sync::Arc;
-
-use super::Struct;
-
 impl Clone for Struct {
 	fn clone(&self) -> Self {
 		Self {
@@ -23,3 +19,7 @@ impl Clone for Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use super::Struct;

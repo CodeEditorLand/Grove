@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a tree view for `view_id`.
+	pub fn CreateTreeView(&self, view_id:&str) -> Disposable {
+		self.CreateTreeViewWithOptions(view_id, serde_json::Value::Null)
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,10 +30,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Create a tree view for `view_id`.
-	pub fn CreateTreeView(&self, view_id:&str) -> Disposable {
-		self.CreateTreeViewWithOptions(view_id, serde_json::Value::Null)
-	}
-}

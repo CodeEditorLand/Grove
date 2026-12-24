@@ -8,6 +8,26 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new WASM configuration with custom settings
+	pub fn new(
+		memory_limit_mb:u64,
+
+		max_execution_time_ms:u64,
+
+		enable_wasi:bool,
+	) -> Self {
+		Self {
+			enable_wasi,
+
+			max_execution_time_ms,
+
+			memory_limit_mb,
+			..Default::default()
+		}
+	}
+}
+
 use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
@@ -54,23 +74,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new WASM configuration with custom settings
-	pub fn new(
-		memory_limit_mb:u64,
-
-		max_execution_time_ms:u64,
-
-		enable_wasi:bool,
-	) -> Self {
-		Self {
-			enable_wasi,
-
-			max_execution_time_ms,
-
-			memory_limit_mb,
-			..Default::default()
-		}
-	}
-}

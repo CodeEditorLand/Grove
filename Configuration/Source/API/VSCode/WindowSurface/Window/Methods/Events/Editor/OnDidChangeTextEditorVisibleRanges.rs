@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Subscribe to text-editor visible-range changes.
+	pub fn OnDidChangeTextEditorVisibleRanges(&self) -> Disposable {
+		self.Subscribe("onDidChangeTextEditorVisibleRanges")
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,10 +30,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Subscribe to text-editor visible-range changes.
-	pub fn OnDidChangeTextEditorVisibleRanges(&self) -> Disposable {
-		self.Subscribe("onDidChangeTextEditorVisibleRanges")
-	}
-}

@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-
 impl Clone for Struct {
 	fn clone(&self) -> Self {
 		Self {
@@ -28,3 +19,12 @@ impl Clone for Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};

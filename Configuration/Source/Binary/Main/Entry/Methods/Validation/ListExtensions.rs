@@ -8,23 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Main::Entry::Struct;
-
-use crate::Binary::Main::Entry::Contract::ExtensionInfo::Struct as ExtensionInfo;
-
-use std::{path::PathBuf, sync::Arc};
-
-use anyhow::{Context, Result};
-
-use crate::{
-	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
-	},
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Struct {
 	/// List discovered extensions with name, version and path.
 	pub async fn ListExtensions(detailed:bool) -> Result<Vec<ExtensionInfo>> {
@@ -88,3 +71,20 @@ impl Struct {
 		Ok(Out)
 	}
 }
+
+use crate::Binary::Main::Entry::Struct;
+
+use crate::Binary::Main::Entry::Contract::ExtensionInfo::Struct as ExtensionInfo;
+
+use std::{path::PathBuf, sync::Arc};
+
+use anyhow::{Context, Result};
+
+use crate::{
+	Binary::{
+		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Main::CLIArgs::Struct as CLIArgs,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

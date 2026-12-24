@@ -8,16 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
-use std::sync::Arc;
-
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// List the entries of the directory at `uri`.
 	pub async fn ReadDirectory(
@@ -108,3 +98,13 @@ impl Struct {
 		Ok(Entries)
 	}
 }
+
+use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
+
+use std::sync::Arc;
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

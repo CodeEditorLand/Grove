@@ -8,43 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::CLI::Run::Setup::InitLogging::Fn as InitLogging;
-use crate::CLI::Run::Modes::RunStandalone::Fn as RunStandalone;
-use crate::CLI::Run::Modes::RunService::Fn as RunService;
-use crate::CLI::Run::Modes::RunValidation::Fn as RunValidation;
-use crate::CLI::Run::Modes::RunBuild::Fn as RunBuild;
-use crate::CLI::Run::Modes::RunList::Fn as RunList;
-
-use std::{path::PathBuf, sync::Arc};
-
-use crate::{
-	Binary::{
-		Build::{RuntimeBuild, ServiceRegister},
-		Main::Entry::{
-			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
-			},
-			Struct as Entry,
-		},
-	},
-	CLI::Verb::Enum,
-	Host::Configuration::Config::Struct as HostConfig,
-	Transport::{
-		Channel::{
-			GRPCTransport,
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
-		},
-		Strategy::Transport::Enum as TransportEnum,
-	},
-	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
-	},
-};
-
 /// Dispatch one parsed verb to the mode it names.
 ///
 /// # Errors
@@ -123,3 +86,40 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		},
 	}
 }
+
+use crate::CLI::Run::Setup::InitLogging::Fn as InitLogging;
+use crate::CLI::Run::Modes::RunStandalone::Fn as RunStandalone;
+use crate::CLI::Run::Modes::RunService::Fn as RunService;
+use crate::CLI::Run::Modes::RunValidation::Fn as RunValidation;
+use crate::CLI::Run::Modes::RunBuild::Fn as RunBuild;
+use crate::CLI::Run::Modes::RunList::Fn as RunList;
+
+use std::{path::PathBuf, sync::Arc};
+
+use crate::{
+	Binary::{
+		Build::{RuntimeBuild, ServiceRegister},
+		Main::Entry::{
+			Contract::{
+				BuildResult::Struct as BuildResult,
+				ExtensionInfo::Struct as ExtensionInfo,
+				ValidationResult::Struct as ValidationResult,
+			},
+			Struct as Entry,
+		},
+	},
+	CLI::Verb::Enum,
+	Host::Configuration::Config::Struct as HostConfig,
+	Transport::{
+		Channel::{
+			GRPCTransport,
+			IPCTransport::Struct as IPCTransport,
+			WASMTransport::Struct as WASMTransportImpl,
+		},
+		Strategy::Transport::Enum as TransportEnum,
+	},
+	WASM::Engine::Runtime::{
+		Contract::WASMConfig::Struct as WASMConfig,
+		Struct as WASMRuntime,
+	},
+};

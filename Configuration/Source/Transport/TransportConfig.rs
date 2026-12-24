@@ -14,8 +14,6 @@
 //!
 //! - A plain configuration value; it does not open or validate a transport.
 
-use std::time::Duration;
-
 pub mod Default;
 
 pub mod New;
@@ -51,3 +49,5 @@ pub struct Struct {
 	/// Keepalive interval.
 	pub KeepaliveInterval:Duration,
 }
+
+use std::time::Duration;

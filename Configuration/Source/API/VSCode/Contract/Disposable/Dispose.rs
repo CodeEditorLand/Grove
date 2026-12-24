@@ -9,8 +9,6 @@
 //!
 //! - A handle without a callback is a no-op.
 
-use super::Struct;
-
 impl Struct {
 	/// Dispose the resource, invoking the registered callback at most once
 	/// across every clone.
@@ -26,3 +24,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

@@ -8,33 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::WASM::Engine::ModuleLoader::Struct;
-
-use crate::WASM::Engine::ModuleLoader::Contract::Module::WASMModule::Struct as WASMModule;
-use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
-use crate::WASM::Engine::ModuleLoader::Contract::Module::CompiledModule::Struct as CompiledModule;
-use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
-use crate::WASM::Engine::ModuleLoader::Support::GenerateModuleID::Fn as GenerateModuleID;
-
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use wasmtime::{Instance, Linker, Module, Store};
-
-use crate::{
-	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Extract the metadata for a compiled module and record it as loaded
 	///
@@ -96,3 +69,30 @@ impl Struct {
 		Ok(CompiledModule { metadata:wasm_module, module, options, runtime })
 	}
 }
+
+use crate::WASM::Engine::ModuleLoader::Struct;
+
+use crate::WASM::Engine::ModuleLoader::Contract::Module::WASMModule::Struct as WASMModule;
+use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
+use crate::WASM::Engine::ModuleLoader::Contract::Module::CompiledModule::Struct as CompiledModule;
+use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
+use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
+use crate::WASM::Engine::ModuleLoader::Support::GenerateModuleID::Fn as GenerateModuleID;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use wasmtime::{Instance, Linker, Module, Store};
+
+use crate::{
+	WASM::{
+		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+	},
+	dev_log,
+};

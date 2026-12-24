@@ -9,15 +9,6 @@
 //!
 //! - Discovery snapshot only; not the live activation state.
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Host::Extension::ExtensionManager::Contract::{
-	ExtensionState::Enum as ExtensionState,
-	ExtensionType::Enum as ExtensionType,
-};
-
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -66,3 +57,12 @@ pub struct Struct {
 	/// Activation timestamp
 	pub activated_at:Option<u64>,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Host::Extension::ExtensionManager::Contract::{
+	ExtensionState::Enum as ExtensionState,
+	ExtensionType::Enum as ExtensionType,
+};

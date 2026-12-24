@@ -13,10 +13,6 @@
 //!
 //! - Uses `trim_start_matches`, so a repeated prefix is stripped more than once.
 
-use anyhow::Result;
-
-use super::Enum;
-
 impl Enum {
 	/// Parse an activation event from a string
 	pub fn FromStr(event_str:&str) -> Result<Self> {
@@ -59,3 +55,7 @@ impl Enum {
 		}
 	}
 }
+
+use anyhow::Result;
+
+use super::Enum;

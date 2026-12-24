@@ -8,21 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
-use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::CommandCallback::Type as CommandCallback;
-
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
-
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Register `command_id` in the local registry with `callback`.
 	pub fn RegisterCommand(
@@ -45,3 +30,18 @@ impl Struct {
 		Ok(Command)
 	}
 }
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
+
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::Command::Struct as Command;
+use crate::API::VSCode::CommandSurface::CommandNamespace::Contract::CommandCallback::Type as CommandCallback;
+
+use std::{
+	collections::HashMap,
+	fmt,
+	sync::{Arc, RwLock},
+};
+
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

@@ -11,8 +11,6 @@
 //! - Does not resolve or verify that `extension_path` is absolute or exists,
 //!   and does not interpret `package_json`.
 
-use serde::{Deserialize, Serialize};
-
 /// An extension record: canonical id, extension directory path, active flag
 /// and parsed `package.json` object.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -31,3 +29,5 @@ pub struct Struct {
 	#[serde(rename = "packageJSON")]
 	pub package_json:serde_json::Value,
 }
+
+use serde::{Deserialize, Serialize};

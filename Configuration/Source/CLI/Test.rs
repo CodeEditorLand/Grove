@@ -23,11 +23,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::path::PathBuf;
-
-	use clap::Parser;
-
-	use crate::CLI::{Root, Verb::Enum};
 
 	/// `Standalone` parses its flags with the declared defaults.
 	#[test]
@@ -122,4 +117,10 @@ mod Test {
 			"a lowercase verb must not parse"
 		);
 	}
+
+	use std::path::PathBuf;
+
+	use clap::Parser;
+
+	use crate::CLI::{Root, Verb::Enum};
 }

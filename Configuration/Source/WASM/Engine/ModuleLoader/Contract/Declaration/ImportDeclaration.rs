@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+/// Import declaration for a WASM module
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Module name being imported from
+	pub module:String,
+
+	/// Name of the imported item
+	pub name:String,
+
+	/// Kind of import
+	pub kind:ImportKind,
+}
+
 use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportKind::Enum as ImportKind;
 
 use std::{
@@ -27,16 +40,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Import declaration for a WASM module
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Module name being imported from
-	pub module:String,
-
-	/// Name of the imported item
-	pub name:String,
-
-	/// Kind of import
-	pub kind:ImportKind,
-}

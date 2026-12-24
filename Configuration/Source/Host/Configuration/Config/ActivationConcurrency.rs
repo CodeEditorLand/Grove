@@ -11,10 +11,6 @@
 //!
 //! - A zero is raised to one; a value above the ceiling is capped.
 
-use super::Struct;
-
-use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;
-
 impl Struct {
 	/// Number of guest activations this host may run at once
 	///
@@ -27,3 +23,7 @@ impl Struct {
 		self.max_extensions.clamp(1, MaxConcurrentActivations)
 	}
 }
+
+use super::Struct;
+
+use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

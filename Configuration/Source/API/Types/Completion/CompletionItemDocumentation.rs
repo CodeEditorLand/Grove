@@ -11,10 +11,6 @@
 //!
 //! - Does not validate the markdown content or the value object's fields.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Completion::CompletionItemDocumentationValue::Struct as CompletionItemDocumentationValue;
-
 /// Completion item documentation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -25,3 +21,7 @@ pub enum Enum {
 	/// Value object
 	Value(CompletionItemDocumentationValue),
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Completion::CompletionItemDocumentationValue::Struct as CompletionItemDocumentationValue;

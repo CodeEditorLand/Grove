@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Drops the stream and clears the connected flag after a socket, framing
+	/// or correlation failure.
+	pub(in crate::Transport::Channel::IPCTransport) async fn MarkConnectionLost(&self) {
+		*self.Connection.lock().await = None;
+
+		self.Connected.store(false, Ordering::Relaxed);
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,13 +50,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Drops the stream and clears the connected flag after a socket, framing
-	/// or correlation failure.
-	pub(in crate::Transport::Channel::IPCTransport) async fn MarkConnectionLost(&self) {
-		*self.Connection.lock().await = None;
-
-		self.Connected.store(false, Ordering::Relaxed);
-	}
-}

@@ -8,6 +8,44 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new activation engine
+	pub fn new(
+		extension_manager:Arc<ExtensionManagerImpl>,
+
+		config:HostConfig,
+	) -> Self {
+		let runtime = extension_manager.WASMRuntime();
+
+		let module_loader = Arc::new(ModuleLoaderImpl::new(
+			Arc::clone(runtime),
+			runtime.config().clone(),
+		));
+
+		let activation_bound = config.ActivationConcurrency();
+
+		use crate::WASM::Engine::ModuleLoader::Struct as ModuleLoaderImpl;
+
+		Self {
+			activation_bound,
+
+			activation_history:Arc::new(RwLock::new(Vec::new())),
+
+			activation_slots:Arc::new(Semaphore::new(activation_bound)),
+
+			config,
+
+			event_handlers:Arc::new(BBTreeMap::new()),
+
+			events:Arc::new(GuestEventDispatcher::new()),
+
+			extension_manager,
+
+			module_loader,
+		}
+	}
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,41 +79,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new activation engine
-	pub fn new(
-		extension_manager:Arc<ExtensionManagerImpl>,
-
-		config:HostConfig,
-	) -> Self {
-		use crate::WASM::Engine::ModuleLoader::Struct as ModuleLoaderImpl;
-
-		let runtime = extension_manager.WASMRuntime();
-
-		let module_loader = Arc::new(ModuleLoaderImpl::new(
-			Arc::clone(runtime),
-			runtime.config().clone(),
-		));
-
-		let activation_bound = config.ActivationConcurrency();
-
-		Self {
-			activation_bound,
-
-			activation_history:Arc::new(RwLock::new(Vec::new())),
-
-			activation_slots:Arc::new(Semaphore::new(activation_bound)),
-
-			config,
-
-			event_handlers:Arc::new(BBTreeMap::new()),
-
-			events:Arc::new(GuestEventDispatcher::new()),
-
-			extension_manager,
-
-			module_loader,
-		}
-	}
-}

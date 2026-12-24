@@ -9,8 +9,6 @@
 //!
 //! - Numeric discriminants are part of the wire format.
 
-use serde::{Deserialize, Serialize};
-
 /// Service type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
@@ -26,3 +24,5 @@ pub enum Enum {
 	/// Custom service
 	Custom = 99,
 }
+
+use serde::{Deserialize, Serialize};

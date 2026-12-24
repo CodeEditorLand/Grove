@@ -8,6 +8,34 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get host statistics
+	pub async fn stats(&self) -> HostStats {
+		let active_extensions = self.active_extensions.read().await.len();
+
+		let loaded_extensions =
+			self.extension_manager.ListExtensions().await.len();
+
+		let extension_stats = self.extension_manager.stats().await;
+
+		HostStats {
+			active_extensions,
+
+			api_calls:self.api_bridge.stats().await.total_calls,
+
+			errors:extension_stats.errors,
+
+			loaded_extensions,
+
+			total_activation_time_ms:extension_stats.total_activation_time_ms,
+
+			total_activations:extension_stats.total_activated as u64,
+
+			uptime_seconds:self.started_at.elapsed().as_secs(),
+		}
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use crate::Host::Extension::ExtensionHost::Contract::HostStats::Struct as HostStats;
@@ -48,31 +76,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get host statistics
-	pub async fn stats(&self) -> HostStats {
-		let active_extensions = self.active_extensions.read().await.len();
-
-		let loaded_extensions =
-			self.extension_manager.ListExtensions().await.len();
-
-		let extension_stats = self.extension_manager.stats().await;
-
-		HostStats {
-			active_extensions,
-
-			api_calls:self.api_bridge.stats().await.total_calls,
-
-			errors:extension_stats.errors,
-
-			loaded_extensions,
-
-			total_activation_time_ms:extension_stats.total_activation_time_ms,
-
-			total_activations:extension_stats.total_activated as u64,
-
-			uptime_seconds:self.started_at.elapsed().as_secs(),
-		}
-	}
-}

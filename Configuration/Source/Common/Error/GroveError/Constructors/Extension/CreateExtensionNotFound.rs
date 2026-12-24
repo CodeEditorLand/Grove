@@ -8,8 +8,6 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-use crate::Common::Error::GroveError::Enum;
-
 impl Enum {
 	/// Create extension not found error
 	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
@@ -20,3 +18,5 @@ impl Enum {
 		}
 	}
 }
+
+use crate::Common::Error::GroveError::Enum;

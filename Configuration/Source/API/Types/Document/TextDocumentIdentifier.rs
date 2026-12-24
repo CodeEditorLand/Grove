@@ -9,8 +9,6 @@
 //!
 //! - Treats `uri` as an opaque string.
 
-use serde::{Deserialize, Serialize};
-
 pub mod New;
 
 /// Text document identifier
@@ -19,3 +17,5 @@ pub struct Struct {
 	/// The text document's uri
 	pub uri:String,
 }
+
+use serde::{Deserialize, Serialize};

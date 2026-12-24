@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Number of active workspace-level registrations.
+	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,8 +29,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Number of active workspace-level registrations.
-	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
-}

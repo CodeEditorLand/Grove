@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Register selection range provider
+	pub fn RegisterSelectionRangeProvider(
+		&self,
+
+		selector:DocumentSelector,
+	) -> Disposable {
+		self.register("selectionRange", &selector)
+	}
+}
+
 use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -31,14 +42,3 @@ use crate::API::VSCode::{
 		Registration,
 	},
 };
-
-impl Struct {
-	/// Register selection range provider
-	pub fn RegisterSelectionRangeProvider(
-		&self,
-
-		selector:DocumentSelector,
-	) -> Disposable {
-		self.register("selectionRange", &selector)
-	}
-}

@@ -12,10 +12,6 @@
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 
-use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 pub mod Default;
 
 pub mod Methods;
@@ -33,3 +29,7 @@ pub struct Struct {
 	/// Cached localization bundle loaded from the environment.
 	bundle:Arc<RwLock<Option<serde_json::Value>>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

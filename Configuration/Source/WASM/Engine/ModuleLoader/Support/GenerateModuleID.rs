@@ -8,6 +8,16 @@
 //!
 //! - See the item contract below for details.
 
+/// Build a module id from the module name, or from a UUID when the name is
+/// absent.
+pub(in crate::WASM::Engine::ModuleLoader) fn Fn(name:&Option<String>) -> String {
+	match name {
+		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
+
+		None => format!("module-{}", uuid::Uuid::new_v4()),
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,13 +35,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Build a module id from the module name, or from a UUID when the name is
-/// absent.
-pub(in crate::WASM::Engine::ModuleLoader) fn Fn(name:&Option<String>) -> String {
-	match name {
-		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
-
-		None => format!("module-{}", uuid::Uuid::new_v4()),
-	}
-}

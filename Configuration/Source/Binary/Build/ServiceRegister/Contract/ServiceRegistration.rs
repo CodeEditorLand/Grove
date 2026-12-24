@@ -9,10 +9,6 @@
 //!
 //! - Data record only.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceType::Enum as ServiceType;
-
 /// Service registration information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +30,7 @@ pub struct Struct {
 	/// Metadata
 	pub metadata:serde_json::Value,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Binary::Build::ServiceRegister::Contract::ServiceType::Enum as ServiceType;

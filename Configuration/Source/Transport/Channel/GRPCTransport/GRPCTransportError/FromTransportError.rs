@@ -9,10 +9,10 @@
 //!
 //! - Maps every tonic transport error to `ConnectionFailed`.
 
-use super::Enum as GRPCTransportError;
-
 impl From<tonic::transport::Error> for GRPCTransportError {
 	fn from(Error:tonic::transport::Error) -> Self {
 		GRPCTransportError::ConnectionFailed(Error.to_string())
 	}
 }
+
+use super::Enum as GRPCTransportError;

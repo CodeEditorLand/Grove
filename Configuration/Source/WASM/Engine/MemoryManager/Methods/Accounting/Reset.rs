@@ -8,6 +8,19 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Reset all allocations and stats (use with caution)
+	pub fn reset(&mut self) {
+		self.allocations.clear();
+
+		self.stats = Arc::new(MemoryStats::default());
+
+		self.peak_usage.store(0, Ordering::Relaxed);
+
+		dev_log!("wasm", "Memory manager reset");
+	}
+}
+
 use crate::WASM::Engine::MemoryManager::Struct;
 
 use crate::WASM::Engine::MemoryManager::Contract::{MemoryAllocation::Struct as MemoryAllocation, MemoryLimits::Struct as MemoryLimits, MemoryStats::Struct as MemoryStats};
@@ -22,16 +35,3 @@ use serde::{Deserialize, Serialize};
 use wasmtime::{Memory, MemoryType};
 
 use crate::dev_log;
-
-impl Struct {
-	/// Reset all allocations and stats (use with caution)
-	pub fn reset(&mut self) {
-		self.allocations.clear();
-
-		self.stats = Arc::new(MemoryStats::default());
-
-		self.peak_usage.store(0, Ordering::Relaxed);
-
-		dev_log!("wasm", "Memory manager reset");
-	}
-}

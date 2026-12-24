@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new extension host with custom configuration
+	///
+	/// Convenience constructor: the WASM runtime is built from
+	/// [`WASMConfig::default()`]. Callers carrying limits from the command line
+	/// (memory limit, execution time, WASI) must use [`Self::WithRuntime`] or
+	/// go through `RuntimeBuild`, which builds the runtime from those values.
+	pub async fn WithConfig(
+		transport:Transport,
+
+		config:HostConfig,
+	) -> Result<Self> {
+		Self::WithRuntime(
+			transport,
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await?),
+			config,
+		)
+		.await
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,24 +67,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new extension host with custom configuration
-	///
-	/// Convenience constructor: the WASM runtime is built from
-	/// [`WASMConfig::default()`]. Callers carrying limits from the command line
-	/// (memory limit, execution time, WASI) must use [`Self::WithRuntime`] or
-	/// go through `RuntimeBuild`, which builds the runtime from those values.
-	pub async fn WithConfig(
-		transport:Transport,
-
-		config:HostConfig,
-	) -> Result<Self> {
-		Self::WithRuntime(
-			transport,
-			Arc::new(WASMRuntime::new(WASMConfig::default()).await?),
-			config,
-		)
-		.await
-	}
-}

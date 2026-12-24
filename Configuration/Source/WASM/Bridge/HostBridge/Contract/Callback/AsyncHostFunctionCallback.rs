@@ -8,12 +8,12 @@
 //!
 //! - Function pointer only; no captured state.
 
-use anyhow::Result;
-use bytes::Bytes;
-
 /// Async host function callback type
 pub type Type = fn(
 	Vec<Bytes>,
 ) -> Box<
 	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,
 >;
+
+use anyhow::Result;
+use bytes::Bytes;

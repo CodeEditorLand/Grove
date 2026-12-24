@@ -9,8 +9,6 @@
 //!
 //! - Does not walk beyond the immediate source.
 
-use super::Enum;
-
 impl std::error::Error for Enum {
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
@@ -21,3 +19,5 @@ impl std::error::Error for Enum {
 		}
 	}
 }
+
+use super::Enum;

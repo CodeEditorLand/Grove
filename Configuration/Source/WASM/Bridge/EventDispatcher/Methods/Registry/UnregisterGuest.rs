@@ -8,6 +8,27 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Remove the live guest for `extension_id`, dropping its store.
+	pub fn UnregisterGuest(&self, extension_id:&str) -> bool {
+		let removed = match self.guests.lock() {
+			Ok(mut Guests) => Guests.remove(extension_id).is_some(),
+
+			Err(_) => false,
+		};
+
+		if removed {
+			dev_log!(
+				"wasm",
+				"Unregistered live WASM guest for extension {}",
+				extension_id
+			);
+		}
+
+		removed
+	}
+}
+
 use crate::WASM::Bridge::EventDispatcher::Struct;
 
 use std::{
@@ -36,24 +57,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Remove the live guest for `extension_id`, dropping its store.
-	pub fn UnregisterGuest(&self, extension_id:&str) -> bool {
-		let removed = match self.guests.lock() {
-			Ok(mut Guests) => Guests.remove(extension_id).is_some(),
-
-			Err(_) => false,
-		};
-
-		if removed {
-			dev_log!(
-				"wasm",
-				"Unregistered live WASM guest for extension {}",
-				extension_id
-			);
-		}
-
-		removed
-	}
-}

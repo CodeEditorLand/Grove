@@ -11,9 +11,6 @@
 //!
 //! - JSON codec only; no framing.
 
-use bytes::Bytes;
-use serde::{Deserialize, Serialize};
-
 pub mod FromBytes;
 
 pub mod New;
@@ -40,3 +37,6 @@ pub struct Struct {
 	/// Optional metadata
 	pub metadata:Option<serde_json::Value>,
 }
+
+use bytes::Bytes;
+use serde::{Deserialize, Serialize};

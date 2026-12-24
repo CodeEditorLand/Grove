@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Load an extension from a path
+	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
+		dev_log!("extensions", "Loading extension from: {:?}", path);
+
+		let extension_id = self
+			.extension_manager
+			.LoadExtension(path)
+			.await
+			.context("Failed to load extension")?;
+
+		dev_log!("extensions", "Extension loaded: {}", extension_id);
+
+		*self.state.write().await = HostState::Ready;
+
+		Ok(extension_id)
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use crate::Host::Extension::ExtensionHost::Contract::HostState::Enum as HostState;
@@ -48,22 +67,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Load an extension from a path
-	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
-		dev_log!("extensions", "Loading extension from: {:?}", path);
-
-		let extension_id = self
-			.extension_manager
-			.LoadExtension(path)
-			.await
-			.context("Failed to load extension")?;
-
-		dev_log!("extensions", "Extension loaded: {}", extension_id);
-
-		*self.state.write().await = HostState::Ready;
-
-		Ok(extension_id)
-	}
-}

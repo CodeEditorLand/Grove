@@ -8,19 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::FileStat::Struct as FileStat;
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Support::ParseFileStat::Fn as ParseFileStat;
-
-use std::sync::Arc;
-
-use base64::Engine;
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Retrieve metadata about the file at `uri`.
 	pub async fn Stat(&self, uri:&str) -> Result<Option<FileStat>, String> {
@@ -36,3 +23,16 @@ impl Struct {
 		Ok(Some(ParseFileStat(&Value)))
 	}
 }
+
+use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
+
+use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::FileStat::Struct as FileStat;
+use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Support::ParseFileStat::Fn as ParseFileStat;
+
+use std::sync::Arc;
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

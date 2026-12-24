@@ -8,6 +8,32 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Creates a new IPC transport with a custom Unix domain socket path.
+	pub fn WithSocketPath<P:AsRef<Path>>(SocketPath:P) -> anyhow::Result<Self> {
+		#[cfg(unix)]
+		{
+			Ok(Self {
+				Configuration:TransportConfig::default(),
+				Connected:Arc::new(AtomicBool::new(false)),
+				Connection:Arc::new(Mutex::new(None)),
+				Operation:Arc::new(Mutex::new(())),
+				PipeName:None,
+				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
+				State:Arc::new(AtomicU8::new(
+					TransportState::Disconnected.Encode(),
+				)),
+				Statistics:Arc::new(RwLock::new(TransportStats::default())),
+			})
+		}
+
+		#[cfg(not(unix))]
+		{
+			Err(anyhow::anyhow!("Unix sockets not supported on this platform"))
+		}
+	}
+}
+
 use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
@@ -40,29 +66,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Creates a new IPC transport with a custom Unix domain socket path.
-	pub fn WithSocketPath<P:AsRef<Path>>(SocketPath:P) -> anyhow::Result<Self> {
-		#[cfg(unix)]
-		{
-			Ok(Self {
-				Configuration:TransportConfig::default(),
-				Connected:Arc::new(AtomicBool::new(false)),
-				Connection:Arc::new(Mutex::new(None)),
-				Operation:Arc::new(Mutex::new(())),
-				PipeName:None,
-				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
-				State:Arc::new(AtomicU8::new(
-					TransportState::Disconnected.Encode(),
-				)),
-				Statistics:Arc::new(RwLock::new(TransportStats::default())),
-			})
-		}
-
-		#[cfg(not(unix))]
-		{
-			Err(anyhow::anyhow!("Unix sockets not supported on this platform"))
-		}
-	}
-}

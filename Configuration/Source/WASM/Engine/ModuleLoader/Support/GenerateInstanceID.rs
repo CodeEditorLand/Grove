@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+/// Build a unique instance id from a UUID.
+pub(in crate::WASM::Engine::ModuleLoader) fn Fn() -> String {
+	format!("instance-{}", uuid::Uuid::new_v4())
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -25,8 +30,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-/// Build a unique instance id from a UUID.
-pub(in crate::WASM::Engine::ModuleLoader) fn Fn() -> String {
-	format!("instance-{}", uuid::Uuid::new_v4())
-}

@@ -1,7 +1,5 @@
 //! # API::Test::TestIsNull: `IsNull` recognises JSON null only
 
-use super::super::*;
-
 /// `IsNull` recognises JSON null only.
 #[test]
 fn Fn() {
@@ -9,3 +7,5 @@ fn Fn() {
 
 	assert!(!Utils::IsNull::Fn(&serde_json::json!(42)));
 }
+
+use super::super::*;

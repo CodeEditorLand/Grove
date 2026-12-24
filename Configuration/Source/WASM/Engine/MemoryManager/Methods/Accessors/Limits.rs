@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the current memory limits
+	pub fn limits(&self) -> &MemoryLimits { &self.limits }
+}
+
 use crate::WASM::Engine::MemoryManager::Struct;
 
 use crate::WASM::Engine::MemoryManager::Contract::{MemoryAllocation::Struct as MemoryAllocation, MemoryLimits::Struct as MemoryLimits, MemoryStats::Struct as MemoryStats};
@@ -22,8 +27,3 @@ use serde::{Deserialize, Serialize};
 use wasmtime::{Memory, MemoryType};
 
 use crate::dev_log;
-
-impl Struct {
-	/// Get the current memory limits
-	pub fn limits(&self) -> &MemoryLimits { &self.limits }
-}

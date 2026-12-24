@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Subscribe to will-create events.
+	pub fn OnWillCreateFiles(&self) -> Disposable {
+		self.Subscribe("onWillCreateFiles")
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,10 +31,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Subscribe to will-create events.
-	pub fn OnWillCreateFiles(&self) -> Disposable {
-		self.Subscribe("onWillCreateFiles")
-	}
-}

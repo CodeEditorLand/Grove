@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 impl Struct {
 	/// Update one local terminal record by its provider handle.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) fn UpdateLocalTerminal(
@@ -43,3 +34,12 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

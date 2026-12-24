@@ -8,6 +8,20 @@
 //!
 //! - See the item contract below for details.
 
+/// UTF-16 decode `content`; a trailing odd byte is ignored.
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&[u8], BigEndian:bool) -> Vec<u16> {
+	content
+		.chunks_exact(2)
+		.map(|Chunk| {
+			if BigEndian {
+				u16::from_be_bytes([Chunk[0], Chunk[1]])
+			} else {
+				u16::from_le_bytes([Chunk[0], Chunk[1]])
+			}
+		})
+		.collect()
+}
+
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
@@ -22,17 +36,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-/// UTF-16 decode `content`; a trailing odd byte is ignored.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&[u8], BigEndian:bool) -> Vec<u16> {
-	content
-		.chunks_exact(2)
-		.map(|Chunk| {
-			if BigEndian {
-				u16::from_be_bytes([Chunk[0], Chunk[1]])
-			} else {
-				u16::from_le_bytes([Chunk[0], Chunk[1]])
-			}
-		})
-		.collect()
-}

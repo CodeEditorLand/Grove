@@ -10,16 +10,16 @@
 //! - Does not configure logging or other global state despite its name; it
 //!   only emits one `dev_log!` line.
 
-use crate::Version::Const as Version;
-
 /// Logs the Grove version and returns `Ok(())`.
 ///
 /// The function performs no setup beyond one `dev_log!` line and never
 /// returns an error.
 pub fn Fn() -> anyhow::Result<()> {
-	use crate::dev_log;
-
 	dev_log!("grove", "Grove v{} initialized", Version);
+
+	use crate::dev_log;
 
 	Ok(())
 }
+
+use crate::Version::Const as Version;

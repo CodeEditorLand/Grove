@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new API bridge over a local facade.
+	pub fn new() -> Self { Self::WithAPI(Arc::new(VSCodeAPI::new())) }
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
@@ -42,8 +47,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new API bridge over a local facade.
-	pub fn new() -> Self { Self::WithAPI(Arc::new(VSCodeAPI::new())) }
-}

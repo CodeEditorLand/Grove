@@ -9,8 +9,6 @@
 //!
 //! - Does not change the keepalive interval.
 
-use super::Struct;
-
 impl Struct {
 	/// Enables or disables keepalive.
 	pub fn WithKeepalive(mut self, Enabled:bool) -> Self {
@@ -19,3 +17,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

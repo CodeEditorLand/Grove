@@ -16,8 +16,6 @@
 //! Because: the logging flags were global before the parser tree existed; each
 //! verb flattens this struct so the root keeps no flag table.
 
-use clap::Args;
-
 /// The flags every verb carries: verbosity and log format.
 #[derive(Args, Debug, Clone)]
 pub struct Struct {
@@ -29,3 +27,5 @@ pub struct Struct {
 	#[arg(long = "LogFormat", default_value = "plain", aliases = ["logformat", "log-format"])]
 	pub LogFormat:String,
 }
+
+use clap::Args;

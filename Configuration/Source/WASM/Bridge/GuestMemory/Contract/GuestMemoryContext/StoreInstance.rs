@@ -10,19 +10,6 @@
 //!
 //! - Missing memory or allocator exports are refused.
 
-use anyhow::Result;
-
-use super::Trait;
-
-use crate::WASM::Bridge::GuestMemory::{
-	Store::StoreInstance::Struct as StoreInstance,
-	Support::{
-		CallAllocator::Fn as CallAllocator,
-		ReadMemory::Fn as ReadMemory,
-		WriteMemory::Fn as WriteMemory,
-	},
-};
-
 impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 	fn ReadBytes(
 		&mut self,
@@ -82,3 +69,16 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 		CallAllocator(&mut *self.store, &allocator, size)
 	}
 }
+
+use anyhow::Result;
+
+use super::Trait;
+
+use crate::WASM::Bridge::GuestMemory::{
+	Store::StoreInstance::Struct as StoreInstance,
+	Support::{
+		CallAllocator::Fn as CallAllocator,
+		ReadMemory::Fn as ReadMemory,
+		WriteMemory::Fn as WriteMemory,
+	},
+};

@@ -9,8 +9,6 @@
 //!
 //! - Does not activate or deactivate any extension.
 
-use super::Struct;
-
 impl Struct {
 	/// Enable or disable lazy activation
 	pub fn WithLazyActivation(mut self, enabled:bool) -> Self {
@@ -19,3 +17,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

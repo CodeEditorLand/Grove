@@ -8,12 +8,12 @@
 //!
 //! - Does not shut the host down.
 
-use super::Struct;
-
-use crate::dev_log;
-
 impl Drop for Struct {
 	fn drop(&mut self) {
 		dev_log!("lifecycle", "ExtensionHost dropped");
 	}
 }
+
+use super::Struct;
+
+use crate::dev_log;

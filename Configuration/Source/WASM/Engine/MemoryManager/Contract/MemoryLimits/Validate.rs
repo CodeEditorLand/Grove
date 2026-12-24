@@ -8,10 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
-use anyhow::Result;
-
 impl Struct {
 	/// Reject a limit set that cannot be honoured as configured.
 	///
@@ -35,3 +31,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use super::Struct;
+
+use anyhow::Result;

@@ -8,9 +8,9 @@
 //!
 //! - Counter only.
 
-use super::Struct;
-
 impl Struct {
 	/// Record an error
 	pub fn RecordError(&mut self) { self.errors += 1; }
 }
+
+use super::Struct;

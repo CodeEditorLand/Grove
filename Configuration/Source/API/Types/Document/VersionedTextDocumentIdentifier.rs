@@ -9,8 +9,6 @@
 //!
 //! - Does not check the version against a document's current version.
 
-use serde::{Deserialize, Serialize};
-
 pub mod New;
 
 /// Versioned text document identifier
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The version number of this document
 	pub version:i32,
 }
+
+use serde::{Deserialize, Serialize};

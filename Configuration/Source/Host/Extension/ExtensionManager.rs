@@ -41,28 +41,6 @@
 //!   `Parsing`.
 //! - `Test`: the manager tests.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use bbtree::BBTreeMap;
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-
-use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
-	WASM::Engine::Runtime::Struct as WASMRuntime,
-	dev_log,
-};
-
-use crate::Host::Extension::ExtensionManager::Contract::{
-	ExtensionInfo::Struct as ExtensionInfo,
-	ExtensionState::Enum as ExtensionState,
-	ExtensionStats::Struct as ExtensionStats,
-};
-
 pub mod Contract;
 
 pub mod Methods;
@@ -84,3 +62,25 @@ pub struct Struct {
 	/// Extension statistics
 	pub(in crate::Host::Extension::ExtensionManager) stats:Arc<RwLock<ExtensionStats>>,
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use bbtree::BBTreeMap;
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Configuration::Config::Struct as HostConfig,
+	WASM::Engine::Runtime::Struct as WASMRuntime,
+	dev_log,
+};
+
+use crate::Host::Extension::ExtensionManager::Contract::{
+	ExtensionInfo::Struct as ExtensionInfo,
+	ExtensionState::Enum as ExtensionState,
+	ExtensionStats::Struct as ExtensionStats,
+};

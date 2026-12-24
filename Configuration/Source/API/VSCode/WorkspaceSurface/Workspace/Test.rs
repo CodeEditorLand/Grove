@@ -12,10 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::WorkspaceSurface::Workspace::{
-		Struct as Workspace,
-		WorkspaceFolder::Struct as WorkspaceFolder,
-	};
 
 	#[tokio::test]
 	async fn FindFilesAndOpenTextDocumentReturnEmptyWithoutTransport() {
@@ -77,4 +73,9 @@ mod Test {
 
 		assert_eq!(Workspace.ActiveRegistrationCount(), 0);
 	}
+
+	use crate::API::VSCode::WorkspaceSurface::Workspace::{
+		Struct as Workspace,
+		WorkspaceFolder::Struct as WorkspaceFolder,
+	};
 }

@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the current connection state
+	pub async fn GetState(&self) -> ConnectionState {
+		*self.state.read().await
+	}
+}
+
 use crate::Protocol::SpineConnection::SpineConnectionImpl::Struct;
 
 use std::sync::Arc;
@@ -22,10 +29,3 @@ use crate::Protocol::SpineConnection::{
 	ConnectionState::Enum as ConnectionState,
 	HeartbeatConfig::Struct as HeartbeatConfig,
 };
-
-impl Struct {
-	/// Get the current connection state
-	pub async fn GetState(&self) -> ConnectionState {
-		*self.state.read().await
-	}
-}

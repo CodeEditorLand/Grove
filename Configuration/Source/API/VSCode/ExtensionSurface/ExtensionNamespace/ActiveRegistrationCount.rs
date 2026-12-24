@@ -9,9 +9,9 @@
 //!
 //! - Counts listeners only, not extensions.
 
-use super::Struct;
-
 impl Struct {
 	/// Number of active change-listener registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
+
+use super::Struct;

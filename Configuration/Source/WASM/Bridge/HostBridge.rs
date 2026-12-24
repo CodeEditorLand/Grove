@@ -59,35 +59,6 @@
 //! - `Methods`: `Callback`, `Construction`, `Invocation`, `Registration`.
 //! - `Test`: the host bridge tests.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use anyhow::Result;
-use bytes::Bytes;
-use serde::{Serialize, de::DeserializeOwned};
-use tokio::sync::{mpsc, oneshot};
-use wasmtime::{Caller, Extern, Func, Linker, Store};
-
-use crate::{
-	WASM::Bridge::GuestMemory::{
-		Constants::{
-			DefaultAllocatorExport::Const as DefaultAllocatorExport,
-			DefaultMemoryExport::Const as DefaultMemoryExport,
-		},
-		Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-	},
-	dev_log,
-};
-
-use crate::WASM::Bridge::HostBridge::Contract::{
-	Callback::AsyncCallback::Struct as AsyncCallback,
-	Function::Struct as HostFunction,
-	Message::{
-		HostResponse::Struct as HostResponse,
-		WASMMessage::Struct as WASMMessage,
-	},
-};
-
 pub mod Codec;
 
 pub mod Contract;
@@ -130,3 +101,32 @@ pub struct Struct {
 	/// Next callback token
 	pub(in crate::WASM::Bridge::HostBridge) next_callback_token:Arc<std::sync::atomic::AtomicU64>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use anyhow::Result;
+use bytes::Bytes;
+use serde::{Serialize, de::DeserializeOwned};
+use tokio::sync::{mpsc, oneshot};
+use wasmtime::{Caller, Extern, Func, Linker, Store};
+
+use crate::{
+	WASM::Bridge::GuestMemory::{
+		Constants::{
+			DefaultAllocatorExport::Const as DefaultAllocatorExport,
+			DefaultMemoryExport::Const as DefaultMemoryExport,
+		},
+		Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+	},
+	dev_log,
+};
+
+use crate::WASM::Bridge::HostBridge::Contract::{
+	Callback::AsyncCallback::Struct as AsyncCallback,
+	Function::Struct as HostFunction,
+	Message::{
+		HostResponse::Struct as HostResponse,
+		WASMMessage::Struct as WASMMessage,
+	},
+};

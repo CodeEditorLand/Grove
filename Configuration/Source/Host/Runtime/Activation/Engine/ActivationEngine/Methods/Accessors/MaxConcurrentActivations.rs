@@ -8,6 +8,14 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Number of guest activations this engine will run at once
+	///
+	/// The same value sizes the permit pool, so this is the bound the
+	/// `activate` call actually runs under, not a declaration beside it.
+	pub fn MaxConcurrentActivations(&self) -> usize { self.activation_bound }
+}
+
 use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
 
 use std::sync::Arc;
@@ -41,11 +49,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Number of guest activations this engine will run at once
-	///
-	/// The same value sizes the permit pool, so this is the bound the
-	/// `activate` call actually runs under, not a declaration beside it.
-	pub fn MaxConcurrentActivations(&self) -> usize { self.activation_bound }
-}

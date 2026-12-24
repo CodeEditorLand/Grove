@@ -9,10 +9,6 @@
 //!
 //! - Matches the exact id string; it does not normalise case.
 
-use super::Struct;
-
-use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;
-
 impl Struct {
 	/// Get an extension by id.
 	pub fn GetExtension(&self, extension_id:String) -> Option<Extension> {
@@ -22,3 +18,7 @@ impl Struct {
 			.and_then(|Map| Map.get(&extension_id).cloned())
 	}
 }
+
+use super::Struct;
+
+use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;

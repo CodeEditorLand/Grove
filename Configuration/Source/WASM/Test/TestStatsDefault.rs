@@ -1,7 +1,5 @@
 //! # WASM::Test::TestStatsDefault: default stats start at zero
 
-use super::super::*;
-
 /// Asserts a default `WASMStats` starts with zero modules and instances.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert_eq!(stats.active_instances, 0);
 }
+
+use super::super::*;

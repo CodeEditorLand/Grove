@@ -12,8 +12,6 @@
 //! - Only one leading or trailing `*` is interpreted; an interior `*` is
 //!   literal.
 
-use super::Struct;
-
 impl Struct {
 	/// Returns whether `text` matches the stored pattern, case-insensitively.
 	pub fn matches(&self, text:&str) -> bool {
@@ -38,3 +36,5 @@ impl Struct {
 		self.pattern == text
 	}
 }
+
+use super::Struct;

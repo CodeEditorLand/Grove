@@ -8,19 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
-
-use crate::{
-	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
-	},
-	dev_log,
-};
-
 impl Struct {
 	/// Start heartbeat loop in a spawned background task; failures are logged.
 	pub async fn StartHeartbeatLoop(
@@ -57,3 +44,16 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};

@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+/// API call response to an extension
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Success flag
+	pub success:bool,
+
+	/// Response data
+	pub data:Option<serde_json::Value>,
+
+	/// Error message (if failed)
+	pub error:Option<String>,
+
+	/// Correlation ID (echoed from request)
+	pub correlation_id:Option<String>,
+}
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -40,19 +56,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-/// API call response to an extension
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Success flag
-	pub success:bool,
-
-	/// Response data
-	pub data:Option<serde_json::Value>,
-
-	/// Error message (if failed)
-	pub error:Option<String>,
-
-	/// Correlation ID (echoed from request)
-	pub correlation_id:Option<String>,
-}

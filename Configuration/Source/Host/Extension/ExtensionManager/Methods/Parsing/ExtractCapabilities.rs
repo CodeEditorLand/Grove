@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Extract capabilities from manifest
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
+		G!(manifest
+			|> Key("capabilities")
+			|> Objected
+			|> Map(|obj| obj.keys().cloned().collect())
+			|> Default)
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use std::{
@@ -25,14 +36,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Extract capabilities from manifest
-	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
-		G!(manifest
-			|> Key("capabilities")
-			|> Objected
-			|> Map(|obj| obj.keys().cloned().collect())
-			|> Default)
-	}
-}

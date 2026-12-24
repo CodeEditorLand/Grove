@@ -12,13 +12,6 @@
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 pub mod Clone;
 
 pub mod Default;
@@ -41,3 +34,10 @@ pub struct Struct {
 	/// Locally tracked terminals created through this namespace.
 	terminals:Arc<RwLock<Vec<serde_json::Value>>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

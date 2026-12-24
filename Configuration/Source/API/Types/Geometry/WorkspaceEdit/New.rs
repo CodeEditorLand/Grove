@@ -8,11 +8,11 @@
 //!
 //! - Holds no file operations.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new workspace edit
 	pub fn new() -> Self {
 		Self { changes:Some(std::collections::HashMap::new()) }
 	}
 }
+
+use super::Struct;

@@ -20,12 +20,6 @@
 //!
 //! - `lazy_compilation` is advisory (wasmtime 52 has no lazy compilation).
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
-use crate::WASM::Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities;
-
 pub mod Default;
 
 pub mod Methods;
@@ -70,3 +64,9 @@ pub struct Struct {
 	/// Optimize compiled code; `false` compiles at `OptLevel::None`.
 	pub optimized:bool,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use crate::WASM::Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities;

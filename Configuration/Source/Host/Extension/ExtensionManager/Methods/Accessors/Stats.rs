@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get extension manager statistics
+	pub async fn stats(&self) -> ExtensionStats {
+		self.stats.read().await.clone()
+	}
+}
+
 use crate::Host::Extension::ExtensionManager::Struct;
 
 use crate::Host::Extension::ExtensionManager::Contract::ExtensionStats::Struct as ExtensionStats;
@@ -27,10 +34,3 @@ use crate::{
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };
-
-impl Struct {
-	/// Get extension manager statistics
-	pub async fn stats(&self) -> ExtensionStats {
-		self.stats.read().await.clone()
-	}
-}

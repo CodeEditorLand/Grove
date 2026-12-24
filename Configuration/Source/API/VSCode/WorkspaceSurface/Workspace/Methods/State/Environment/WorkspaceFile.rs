@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// The workspace file path from `VSCODE_WORKSPACE_FILE`.
+	pub fn WorkspaceFile(&self) -> Option<String> {
+		std::env::var("VSCODE_WORKSPACE_FILE").ok()
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -24,10 +31,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// The workspace file path from `VSCODE_WORKSPACE_FILE`.
-	pub fn WorkspaceFile(&self) -> Option<String> {
-		std::env::var("VSCODE_WORKSPACE_FILE").ok()
-	}
-}

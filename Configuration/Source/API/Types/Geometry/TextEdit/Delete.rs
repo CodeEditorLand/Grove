@@ -9,13 +9,13 @@
 //!
 //! - Does not validate the range.
 
-use super::Struct;
-
-use crate::API::Types::Geometry::Range::Struct as Range;
-
 impl Struct {
 	/// Delete the text at the given range
 	pub fn delete(range:Range) -> Self {
 		Self { new_text:String::new(), range }
 	}
 }
+
+use super::Struct;
+
+use crate::API::Types::Geometry::Range::Struct as Range;

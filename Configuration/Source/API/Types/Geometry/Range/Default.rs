@@ -8,10 +8,10 @@
 //!
 //! - Delegates to `Empty::Struct::empty` and `Zero::Struct::zero`.
 
-use super::Struct;
-
-use crate::API::Types::Geometry::Position::Struct as Position;
-
 impl Default for Struct {
 	fn default() -> Self { Self::empty(Position::zero()) }
 }
+
+use super::Struct;
+
+use crate::API::Types::Geometry::Position::Struct as Position;

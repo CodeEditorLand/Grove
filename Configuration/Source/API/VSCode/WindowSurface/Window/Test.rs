@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::WindowSurface::Window::Struct as Window;
 
 	#[tokio::test]
 	async fn ShowQuickPickAndInputBoxReturnNoneWithoutTransport() {
@@ -60,4 +59,6 @@ mod Test {
 
 		assert_eq!(Window.ActiveRegistrationCount(), 0);
 	}
+
+	use crate::API::VSCode::WindowSurface::Window::Struct as Window;
 }

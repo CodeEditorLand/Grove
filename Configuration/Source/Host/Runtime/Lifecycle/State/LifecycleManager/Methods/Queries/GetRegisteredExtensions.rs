@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get all registered extensions
+	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
+		self.handlers.range_cloned::<String, _>(..).map(|(ID, _)| ID).collect()
+	}
+}
+
 use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
 
 use std::sync::Arc;
@@ -26,10 +33,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get all registered extensions
-	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
-		self.handlers.range_cloned::<String, _>(..).map(|(ID, _)| ID).collect()
-	}
-}

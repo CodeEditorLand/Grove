@@ -1,7 +1,5 @@
 //! # Binary::Test::TestBinaryConfigBuilder: the binary config builders
 
-use super::super::*;
-
 /// The builders set the verbose and debug flags.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert!(config.debug);
 }
+
+use super::super::*;

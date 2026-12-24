@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+impl CompletionItemProviderTrait for Struct {
+	fn ProvideCompletionItems(
+		&self,
+
+		_document:TextDocumentIdentifier,
+
+		_position:Position,
+
+		_context:CompletionContext,
+
+		_token:Option<String>,
+	) -> Vec<CompletionItem> {
+		Vec::new()
+	}
+}
+
 use super::Struct;
 
 use std::sync::Arc;
@@ -42,19 +58,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl CompletionItemProviderTrait for Struct {
-	fn ProvideCompletionItems(
-		&self,
-
-		_document:TextDocumentIdentifier,
-
-		_position:Position,
-
-		_context:CompletionContext,
-
-		_token:Option<String>,
-	) -> Vec<CompletionItem> {
-		Vec::new()
-	}
-}

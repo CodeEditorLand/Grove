@@ -9,10 +9,6 @@
 //!
 //! - Does not validate the extension id.
 
-use super::Struct;
-
-use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;
-
 impl Struct {
 	/// Register (or replace) an extension by its id.
 	pub fn Register(&self, extension:Extension) {
@@ -21,3 +17,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;

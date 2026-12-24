@@ -10,13 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct as TasksNamespace;
-	use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
 
 	#[test]
 	fn RegisterTaskProviderStoresAndDisposes() {
@@ -44,4 +37,12 @@ use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderSto
 
 		assert!(Refused.unwrap_err().contains("transport"));
 	}
+
+	use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct as TasksNamespace;
+	use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
 }

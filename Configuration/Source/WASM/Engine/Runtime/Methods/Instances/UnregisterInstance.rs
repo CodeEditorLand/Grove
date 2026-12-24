@@ -8,6 +8,46 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unregister an instance
+	pub async fn UnregisterInstance(&self, instance_id:&str) -> Result<bool> {
+		let mut instances = self.instances.write().await;
+
+		let pos = instances.iter().position(|id| id == instance_id);
+
+		match pos {
+			Some(pos) => {
+				instances.remove(pos);
+
+				drop(instances);
+
+				// Release the memory bookkeeping this instance held so a
+				// finished extension does not leave its grant counted
+				// against the sandbox ceiling.
+				let Freed = self
+					.memory_manager
+					.write()
+					.await
+					.DeallocateAllForInstance(instance_id);
+
+				if Freed > 0 {
+					dev_log!(
+						"wasm",
+						"Released {} allocation(s) for unregistered instance \
+						 {}",
+						Freed,
+						instance_id
+					);
+				}
+
+				Ok(true)
+			},
+
+			None => Ok(false),
+		}
+	}
+}
+
 use crate::WASM::Engine::Runtime::Struct;
 
 use std::{
@@ -54,43 +94,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Unregister an instance
-	pub async fn UnregisterInstance(&self, instance_id:&str) -> Result<bool> {
-		let mut instances = self.instances.write().await;
-
-		let pos = instances.iter().position(|id| id == instance_id);
-
-		match pos {
-			Some(pos) => {
-				instances.remove(pos);
-
-				drop(instances);
-
-				// Release the memory bookkeeping this instance held so a
-				// finished extension does not leave its grant counted
-				// against the sandbox ceiling.
-				let Freed = self
-					.memory_manager
-					.write()
-					.await
-					.DeallocateAllForInstance(instance_id);
-
-				if Freed > 0 {
-					dev_log!(
-						"wasm",
-						"Released {} allocation(s) for unregistered instance \
-						 {}",
-						Freed,
-						instance_id
-					);
-				}
-
-				Ok(true)
-			},
-
-			None => Ok(false),
-		}
-	}
-}

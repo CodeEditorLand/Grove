@@ -9,10 +9,6 @@
 //!
 //! - Does not include the context chain.
 
-use std::fmt;
-
-use super::Enum;
-
 impl fmt::Display for Enum {
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
@@ -38,3 +34,7 @@ impl fmt::Display for Enum {
 		}
 	}
 }
+
+use std::fmt;
+
+use super::Enum;

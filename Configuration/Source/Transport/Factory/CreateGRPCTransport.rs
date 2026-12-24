@@ -11,10 +11,6 @@
 //!
 //! - Without the `grpc` feature the call returns an error.
 
-use anyhow::Result;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 /// Creates a gRPC transport connecting to the given address.
 ///
 /// # Errors
@@ -24,9 +20,9 @@ use crate::Transport::Strategy::Transport::Enum as Transport;
 pub fn Fn(Address:&str) -> Result<Transport> {
 	#[cfg(feature = "grpc")]
 	{
-		use crate::Transport::Channel::GRPCTransport;
-
 		return Ok(Transport::gRPC(GRPCTransport::Struct::New(Address)?));
+
+		use crate::Transport::Channel::GRPCTransport;
 	}
 
 	#[cfg(not(feature = "grpc"))]
@@ -36,3 +32,7 @@ pub fn Fn(Address:&str) -> Result<Transport> {
 		Err(anyhow::anyhow!("gRPC feature disabled"))
 	}
 }
+
+use anyhow::Result;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

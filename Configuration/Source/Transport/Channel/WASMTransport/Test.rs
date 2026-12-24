@@ -10,33 +10,8 @@
 //!
 //! - No test here connects a real external transport.
 
-use std::sync::Arc;
-
-use crate::{
-	Transport::{
-		Channel::WASMTransport::{
-			Contract::{
-				FunctionCallStats::Struct as FunctionCallStats,
-				WASMModuleInfo::Struct as WASMModuleInfo,
-			},
-			Struct as WASMTransportImpl,
-		},
-		Strategy::TransportStrategy::Trait as TransportStrategy,
-	},
-	WASM::Engine::{
-		MemoryManager::Struct as MemoryManagerImpl,
-		Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
-		},
-	},
-};
-
 #[cfg(test)]
 mod Test {
-	use super::*;
-
-	use bytes::Bytes;
 
 	/// Asserts a new transport starts connected.
 	#[tokio::test]
@@ -142,4 +117,30 @@ mod Test {
 
 		assert!(result.is_err());
 	}
+
+	use super::*;
+
+	use bytes::Bytes;
 }
+
+use std::sync::Arc;
+
+use crate::{
+	Transport::{
+		Channel::WASMTransport::{
+			Contract::{
+				FunctionCallStats::Struct as FunctionCallStats,
+				WASMModuleInfo::Struct as WASMModuleInfo,
+			},
+			Struct as WASMTransportImpl,
+		},
+		Strategy::TransportStrategy::Trait as TransportStrategy,
+	},
+	WASM::Engine::{
+		MemoryManager::Struct as MemoryManagerImpl,
+		Runtime::{
+			Contract::WASMConfig::Struct as WASMConfig,
+			Struct as WASMRuntime,
+		},
+	},
+};

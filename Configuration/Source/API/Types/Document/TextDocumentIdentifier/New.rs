@@ -8,9 +8,9 @@
 //!
 //! - Stores the URI as given.
 
-use super::Struct;
-
 impl Struct {
 	/// Create a new text document identifier
 	pub fn new(uri:String) -> Self { Self { uri } }
 }
+
+use super::Struct;

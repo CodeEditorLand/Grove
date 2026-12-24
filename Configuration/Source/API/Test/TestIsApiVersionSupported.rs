@@ -1,7 +1,5 @@
 //! # API::Test::TestIsApiVersionSupported: the supported API version range
 
-use super::super::*;
-
 /// The supported range is inclusive at 1.80.0 and 1.90.0, and out-of-range or
 /// unparsable versions are refused.
 #[test]
@@ -18,3 +16,5 @@ fn Fn() {
 
 	assert!(!IsAPIVersionSupported::Fn("invalid"));
 }
+
+use super::super::*;

@@ -10,10 +10,6 @@
 //!
 //! - Does not constrain the numeric range or the string vocabulary.
 
-use serde::{Deserialize, Serialize};
-
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
-
 /// Diagnostic code
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -24,3 +20,7 @@ pub enum Enum {
 	/// String code
 	String(String),
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;

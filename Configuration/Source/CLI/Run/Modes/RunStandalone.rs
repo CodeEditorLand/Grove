@@ -8,39 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::CLI::Run::Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir;
-use crate::CLI::Run::Modes::KeepRunning::Fn as KeepRunning;
-
-use std::{path::PathBuf, sync::Arc};
-
-use crate::{
-	Binary::{
-		Build::{RuntimeBuild, ServiceRegister},
-		Main::Entry::{
-			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
-			},
-			Struct as Entry,
-		},
-	},
-	CLI::Verb::Enum,
-	Host::Configuration::Config::Struct as HostConfig,
-	Transport::{
-		Channel::{
-			GRPCTransport,
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
-		},
-		Strategy::Transport::Enum as TransportEnum,
-	},
-	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
-	},
-};
-
 /// Runs Grove in standalone mode.
 ///
 /// ## Parameters
@@ -188,3 +155,36 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	Ok(())
 }
+
+use crate::CLI::Run::Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir;
+use crate::CLI::Run::Modes::KeepRunning::Fn as KeepRunning;
+
+use std::{path::PathBuf, sync::Arc};
+
+use crate::{
+	Binary::{
+		Build::{RuntimeBuild, ServiceRegister},
+		Main::Entry::{
+			Contract::{
+				BuildResult::Struct as BuildResult,
+				ExtensionInfo::Struct as ExtensionInfo,
+				ValidationResult::Struct as ValidationResult,
+			},
+			Struct as Entry,
+		},
+	},
+	CLI::Verb::Enum,
+	Host::Configuration::Config::Struct as HostConfig,
+	Transport::{
+		Channel::{
+			GRPCTransport,
+			IPCTransport::Struct as IPCTransport,
+			WASMTransport::Struct as WASMTransportImpl,
+		},
+		Strategy::Transport::Enum as TransportEnum,
+	},
+	WASM::Engine::Runtime::{
+		Contract::WASMConfig::Struct as WASMConfig,
+		Struct as WASMRuntime,
+	},
+};

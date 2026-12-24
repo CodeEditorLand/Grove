@@ -8,6 +8,22 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Unload an extension
+	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
+		dev_log!("extensions", "Unloading extension: {}", extension_id);
+
+		self.extension_manager
+			.UnloadExtension(extension_id)
+			.await
+			.context("Failed to unload extension")?;
+
+		dev_log!("extensions", "Extension unloaded: {}", extension_id);
+
+		Ok(())
+	}
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,19 +62,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Unload an extension
-	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
-		dev_log!("extensions", "Unloading extension: {}", extension_id);
-
-		self.extension_manager
-			.UnloadExtension(extension_id)
-			.await
-			.context("Failed to unload extension")?;
-
-		dev_log!("extensions", "Extension unloaded: {}", extension_id);
-
-		Ok(())
-	}
-}

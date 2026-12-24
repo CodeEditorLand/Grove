@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Refuses a send when the transport has no usable channel.
+	pub(in crate::Transport::Channel::GRPCTransport) fn EnsureSendable(&self) -> Result<(), GRPCTransportError> {
+		if !self.IsConnected() || !self.State().IsUsable() {
+			return Err(GRPCTransportError::NotConnected);
+		}
+
+		Ok(())
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,14 +54,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Refuses a send when the transport has no usable channel.
-	pub(in crate::Transport::Channel::GRPCTransport) fn EnsureSendable(&self) -> Result<(), GRPCTransportError> {
-		if !self.IsConnected() || !self.State().IsUsable() {
-			return Err(GRPCTransportError::NotConnected);
-		}
-
-		Ok(())
-	}
-}

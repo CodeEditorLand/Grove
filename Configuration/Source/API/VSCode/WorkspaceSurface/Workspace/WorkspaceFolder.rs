@@ -8,8 +8,6 @@
 //!
 //! - Data record only; no filesystem access.
 
-use serde::{Deserialize, Serialize};
-
 /// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The ordinal number of the workspace folder
 	pub index:u32,
 }
+
+use serde::{Deserialize, Serialize};

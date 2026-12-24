@@ -8,30 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Services::ConfigurationService::Struct;
-
-use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
-
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
-use anyhow::{Context, Result};
-use serde_json::Value;
-use tokio::sync::RwLock;
-
-use crate::{
-	Services::Service::Trait as Service,
-	Transport::Strategy::Transport::Enum as Transport,
-	dev_log,
-};
-
 impl Struct {
 	/// Save configuration to a file
 	pub async fn SaveToFile(
@@ -66,3 +42,27 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::Services::ConfigurationService::Struct;
+
+use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use bbtree::unsync::BBTreeMap;
+use anyhow::{Context, Result};
+use serde_json::Value;
+use tokio::sync::RwLock;
+
+use crate::{
+	Services::Service::Trait as Service,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

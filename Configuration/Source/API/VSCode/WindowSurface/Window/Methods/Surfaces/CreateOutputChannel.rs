@@ -8,6 +8,17 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create and show a new output channel
+	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
+		match &self.transport {
+			Some(t) => OutputChannel::NewWithTransport(name, Arc::clone(t)),
+
+			None => OutputChannel::new(name),
+		}
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,14 +34,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Create and show a new output channel
-	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
-		match &self.transport {
-			Some(t) => OutputChannel::NewWithTransport(name, Arc::clone(t)),
-
-			None => OutputChannel::new(name),
-		}
-	}
-}

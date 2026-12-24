@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Default`.
 
-use super::Struct;
-
 impl Struct {
 	/// An empty report
 	pub fn New() -> Self { Self::default() }
 }
+
+use super::Struct;

@@ -9,8 +9,6 @@
 //!
 //! - Does not interpret or verify the token.
 
-use serde::{Deserialize, Serialize};
-
 /// Partial result token
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -18,3 +16,5 @@ pub struct Struct {
 	#[serde(rename = "partialResultToken")]
 	pub partial_result_token:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};

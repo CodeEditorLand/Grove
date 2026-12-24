@@ -8,6 +8,28 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Update an API context
+	pub async fn UpdateContext(&self, context:APIContext) -> Result<()> {
+		let _ = self.contexts.insert(context.context_id.clone(), context);
+
+		// Refresh the active context count after the upsert
+		let mut Active = 0usize;
+
+		let _ = self.contexts.scan::<String, ()>(.., |_, _| {
+			Active += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		let mut stats = self.stats.write().await;
+
+		stats.active_contexts = Active;
+
+		Ok(())
+	}
+}
+
 use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
@@ -44,25 +66,3 @@ use crate::{
 	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
 	dev_log,
 };
-
-impl Struct {
-	/// Update an API context
-	pub async fn UpdateContext(&self, context:APIContext) -> Result<()> {
-		let _ = self.contexts.insert(context.context_id.clone(), context);
-
-		// Refresh the active context count after the upsert
-		let mut Active = 0usize;
-
-		let _ = self.contexts.scan::<String, ()>(.., |_, _| {
-			Active += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		let mut stats = self.stats.write().await;
-
-		stats.active_contexts = Active;
-
-		Ok(())
-	}
-}

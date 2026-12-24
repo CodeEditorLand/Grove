@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-	use crate::API::VSCode::CommandSurface::DebugNamespace::Struct as DebugNamespace;
 
 	#[test]
 	fn RegisterDebugProviderStoresAndDisposes() {
@@ -40,4 +39,6 @@ mod Test {
 
 		assert!(Namespace.StopDebugging().is_err());
 	}
+
+	use crate::API::VSCode::CommandSurface::DebugNamespace::Struct as DebugNamespace;
 }

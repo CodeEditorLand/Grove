@@ -9,8 +9,6 @@
 //!
 //! - Fire-and-forget: the guest status is recorded, not acted on.
 
-use serde::{Deserialize, Serialize};
-
 /// Outcome of delivering one event to one guest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// Wall-clock time spent inside the guest call.
 	pub duration_ms:u64,
 }
+
+use serde::{Deserialize, Serialize};

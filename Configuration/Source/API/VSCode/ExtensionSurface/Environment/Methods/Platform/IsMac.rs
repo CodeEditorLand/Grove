@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Check if running on macOS (compile-time target).
+	pub fn IsMac(&self) -> bool { cfg!(target_os = "macos") }
+}
+
 use crate::API::VSCode::ExtensionSurface::Environment::Struct;
 
 use std::sync::Arc;
@@ -15,8 +20,3 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
-impl Struct {
-	/// Check if running on macOS (compile-time target).
-	pub fn IsMac(&self) -> bool { cfg!(target_os = "macos") }
-}

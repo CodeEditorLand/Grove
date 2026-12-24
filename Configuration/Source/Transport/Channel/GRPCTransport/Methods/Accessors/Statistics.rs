@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns a snapshot of transport statistics.
+	pub async fn Statistics(&self) -> TransportStats {
+		self.Statistics.read().await.clone()
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,10 +50,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns a snapshot of transport statistics.
-	pub async fn Statistics(&self) -> TransportStats {
-		self.Statistics.read().await.clone()
-	}
-}

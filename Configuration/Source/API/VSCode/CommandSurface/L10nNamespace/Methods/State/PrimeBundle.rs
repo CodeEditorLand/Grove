@@ -8,12 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Prime the cached localization bundle.
 	pub fn PrimeBundle(&self, bundle:serde_json::Value) {
@@ -22,3 +16,9 @@ impl Struct {
 		}
 	}
 }
+
+use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

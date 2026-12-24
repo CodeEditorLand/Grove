@@ -12,13 +12,6 @@
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 
-use std::sync::{Arc, RwLock};
-
-use serde_json;
-
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-
 pub mod Clone;
 
 pub mod Default;
@@ -41,3 +34,10 @@ pub struct Struct {
 	/// Locally tracked task executions started through this namespace.
 	executions:Arc<RwLock<Vec<serde_json::Value>>>,
 }
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};

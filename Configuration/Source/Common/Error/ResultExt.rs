@@ -9,8 +9,6 @@
 //!
 //! - Always maps to `InternalError` regardless of the source error type.
 
-use super::GroveResult::Type as GroveResult;
-
 pub mod Result;
 
 /// Result extension trait for error handling
@@ -18,3 +16,5 @@ pub trait Trait<T> {
 	/// Map error to GroveError
 	fn MapGroveError(self, context:impl Into<String>) -> GroveResult<T>;
 }
+
+use super::GroveResult::Type as GroveResult;

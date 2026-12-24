@@ -8,6 +8,25 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Create a new module loader
+	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
+		Self {
+			config,
+
+			linkers:Arc::new(RwLock::new(Vec::new())),
+
+			loaded_modules:Arc::new(RwLock::new(Vec::new())),
+
+			module_cache:Arc::new(std::sync::Mutex::new(HashMap::new())),
+
+			option_runtimes:Arc::new(std::sync::Mutex::new(HashMap::new())),
+
+			runtime,
+		}
+	}
+}
+
 use crate::WASM::Engine::ModuleLoader::Struct;
 
 use std::{
@@ -28,22 +47,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Create a new module loader
-	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
-		Self {
-			config,
-
-			linkers:Arc::new(RwLock::new(Vec::new())),
-
-			loaded_modules:Arc::new(RwLock::new(Vec::new())),
-
-			module_cache:Arc::new(std::sync::Mutex::new(HashMap::new())),
-
-			option_runtimes:Arc::new(std::sync::Mutex::new(HashMap::new())),
-
-			runtime,
-		}
-	}
-}

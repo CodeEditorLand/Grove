@@ -8,11 +8,11 @@
 //!
 //! - Counts entries, not unique extensions.
 
-use super::Struct;
-
 impl Struct {
 	/// How many extensions were attempted
 	pub fn Attempted(&self) -> usize {
 		self.activated.len() + self.failed.len()
 	}
 }
+
+use super::Struct;

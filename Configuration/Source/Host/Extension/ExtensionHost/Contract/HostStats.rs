@@ -9,8 +9,6 @@
 //!
 //! - Snapshot only; counters are gathered by the host.
 
-use serde::{Deserialize, Serialize};
-
 /// Host statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// Host uptime in seconds
 	pub uptime_seconds:u64,
 }
+
+use serde::{Deserialize, Serialize};

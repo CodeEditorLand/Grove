@@ -8,15 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct;
-
-use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
-use serde_json;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
-
 impl Struct {
 	/// Get a configuration value via Mountain `configuration:get`; returns an
 	/// error on missing transport, serialization, transport or deserialization
@@ -42,3 +33,12 @@ impl Struct {
 		G!(serde_json::from_slice::<T>(&response) |> Text)
 	}
 }
+
+use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use bbtree::unsync::BBTreeMap;
+use serde_json;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;

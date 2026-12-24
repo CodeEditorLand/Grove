@@ -12,13 +12,6 @@
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 
-use std::sync::Arc;
-
-use serde_json;
-
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 pub mod Clone;
 
 pub mod Default;
@@ -38,3 +31,10 @@ pub struct Struct {
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
 }
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

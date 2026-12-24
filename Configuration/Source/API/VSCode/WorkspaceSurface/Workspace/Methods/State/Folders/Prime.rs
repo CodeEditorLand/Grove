@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Store folders in the cache for `WorkspaceFolders`.
+	pub fn Prime(&self, folders:Vec<WorkspaceFolder>) {
+		if let Ok(mut Cache) = self.folders.write() {
+			*Cache = folders;
+		}
+	}
+}
+
 use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
 
 use crate::API::VSCode::WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder;
@@ -26,12 +35,3 @@ use crate::API::VSCode::{
 		WorkspaceFs::Struct as WorkspaceFs,
 	},
 };
-
-impl Struct {
-	/// Store folders in the cache for `WorkspaceFolders`.
-	pub fn Prime(&self, folders:Vec<WorkspaceFolder>) {
-		if let Ok(mut Cache) = self.folders.write() {
-			*Cache = folders;
-		}
-	}
-}

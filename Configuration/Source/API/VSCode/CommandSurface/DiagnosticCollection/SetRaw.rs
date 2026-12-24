@@ -9,8 +9,6 @@
 //!
 //! - Does not deserialize the values into `Diagnostic`.
 
-use super::Struct;
-
 impl Struct {
 	/// Set diagnostics for a resource from already-serialized JSON values.
 	///
@@ -24,3 +22,5 @@ impl Struct {
 		);
 	}
 }
+
+use super::Struct;

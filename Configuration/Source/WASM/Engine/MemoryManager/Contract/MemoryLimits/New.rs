@@ -8,8 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use super::Struct;
-
 impl Struct {
 	/// Create custom memory limits
 	pub fn new(
@@ -30,3 +28,5 @@ impl Struct {
 	}
 
 }
+
+use super::Struct;

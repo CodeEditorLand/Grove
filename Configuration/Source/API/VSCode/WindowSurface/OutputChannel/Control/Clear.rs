@@ -8,8 +8,6 @@
 //!
 //! - A no-op without a transport.
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
 impl Struct {
 	/// Clear the output channel
 	pub fn clear(&self) {
@@ -19,3 +17,5 @@ impl Struct {
 		);
 	}
 }
+
+use crate::API::VSCode::WindowSurface::OutputChannel::Struct;

@@ -8,10 +8,6 @@
 //!
 //! - Serialization failures are discarded.
 
-use super::Struct;
-
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
-
 impl Struct {
 	/// Set diagnostics for a resource
 	pub fn set(&self, uri:String, diagnostics:Vec<Diagnostic>) {
@@ -21,3 +17,7 @@ impl Struct {
 		);
 	}
 }
+
+use super::Struct;
+
+use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;

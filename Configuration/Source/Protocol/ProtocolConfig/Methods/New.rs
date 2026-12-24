@@ -8,16 +8,6 @@
 //!
 //! - See the item contract below for details.
 
-use crate::Protocol::ProtocolConfig::Struct;
-
-use crate::Protocol::Constants::{
-	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-	DefaultHeartbeatIntervalSeconds::Const as DefaultHeartbeatIntervalSeconds,
-	DefaultMessageBufferSize::Const as DefaultMessageBufferSize,
-	DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
-	SpineProtocolVersion::Const as SpineProtocolVersion,
-};
-
 impl Struct {
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
@@ -38,3 +28,13 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Protocol::ProtocolConfig::Struct;
+
+use crate::Protocol::Constants::{
+	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
+	DefaultHeartbeatIntervalSeconds::Const as DefaultHeartbeatIntervalSeconds,
+	DefaultMessageBufferSize::Const as DefaultMessageBufferSize,
+	DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
+	SpineProtocolVersion::Const as SpineProtocolVersion,
+};

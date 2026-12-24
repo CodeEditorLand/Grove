@@ -9,8 +9,6 @@
 //!
 //! - Leaves the path and type name unset (`"unknown"`).
 
-use super::Enum;
-
 /// Convert from serde_json::Error
 impl From<serde_json::Error> for Enum {
 	fn from(err:serde_json::Error) -> Self {
@@ -31,3 +29,5 @@ impl From<serde_json::Error> for Enum {
 		}
 	}
 }
+
+use super::Enum;

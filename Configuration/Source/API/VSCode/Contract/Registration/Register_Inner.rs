@@ -11,14 +11,6 @@
 //!
 //! - Internal helper for `Register::Fn` and `Register_Type::Fn`.
 
-use std::sync::Arc;
-
-use crate::API::VSCode::Contract::{
-	Disposable::Struct as Disposable,
-	ProviderStore::Struct as ProviderStore,
-};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-
 /// Insert one registration, log it, forward its creation and return its
 /// disposer; `Payload` builds the registration parameters.
 pub(super) fn Fn(
@@ -89,3 +81,11 @@ pub(super) fn Fn(
 		}
 	}))
 }
+
+use std::sync::Arc;
+
+use crate::API::VSCode::Contract::{
+	Disposable::Struct as Disposable,
+	ProviderStore::Struct as ProviderStore,
+};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

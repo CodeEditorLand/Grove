@@ -8,6 +8,15 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Forward one notification without blocking the caller.
+	pub(in crate::API::VSCode::WindowSurface::Window) fn Notify(&self, method:&str, parameters:serde_json::Value) {
+		if let Some(t) = &self.transport {
+			Self::Send(t, method, parameters);
+		}
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,12 +32,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Forward one notification without blocking the caller.
-	pub(in crate::API::VSCode::WindowSurface::Window) fn Notify(&self, method:&str, parameters:serde_json::Value) {
-		if let Some(t) = &self.transport {
-			Self::Send(t, method, parameters);
-		}
-	}
-}

@@ -8,6 +8,21 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Open the text document at `uri` and return the editor description.
+	pub async fn ShowTextDocument(
+		&self,
+
+		uri:String,
+	) -> Result<Option<serde_json::Value>, String> {
+		if self.transport.is_none() {
+			return Ok(None);
+		}
+
+		self.ShowTextDocumentWithOptions(uri, None).await
+	}
+}
+
 use crate::API::VSCode::WindowSurface::Window::Struct;
 
 use std::sync::{Arc, RwLock};
@@ -23,18 +38,3 @@ use crate::API::VSCode::{
 		WebviewNamespace::Struct as WebviewNamespace,
 	},
 };
-
-impl Struct {
-	/// Open the text document at `uri` and return the editor description.
-	pub async fn ShowTextDocument(
-		&self,
-
-		uri:String,
-	) -> Result<Option<serde_json::Value>, String> {
-		if self.transport.is_none() {
-			return Ok(None);
-		}
-
-		self.ShowTextDocumentWithOptions(uri, None).await
-	}
-}

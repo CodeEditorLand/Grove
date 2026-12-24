@@ -9,8 +9,6 @@
 //!
 //! - Does not watch any file.
 
-use super::Struct;
-
 impl Struct {
 	/// Enable or disable hot reloading
 	pub fn WithHotReload(mut self, enabled:bool) -> Self {
@@ -19,3 +17,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

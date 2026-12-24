@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// List extension ids with a live guest.
+	pub fn RegisteredExtensions(&self) -> Vec<String> {
+		let mut Ids = Vec::new();
+
+		if let Ok(Guests) = self.guests.lock() {
+			let _ = Guests.scan::<String, ()>(.., |Id, _| {
+				Ids.push(Id.clone());
+
+				std::ops::ControlFlow::Continue(())
+			});
+		}
+
+		Ids
+	}
+}
+
 use crate::WASM::Bridge::EventDispatcher::Struct;
 
 use std::{
@@ -36,20 +53,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// List extension ids with a live guest.
-	pub fn RegisteredExtensions(&self) -> Vec<String> {
-		let mut Ids = Vec::new();
-
-		if let Ok(Guests) = self.guests.lock() {
-			let _ = Guests.scan::<String, ()>(.., |Id, _| {
-				Ids.push(Id.clone());
-
-				std::ops::ControlFlow::Continue(())
-			});
-		}
-
-		Ids
-	}
-}

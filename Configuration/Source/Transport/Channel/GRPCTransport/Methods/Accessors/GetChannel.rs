@@ -8,6 +8,23 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Returns the active gRPC channel.
+	///
+	/// # Errors
+	///
+	/// Returns an error when no channel is stored (the transport has not
+	/// connected or has been closed).
+	pub async fn GetChannel(&self) -> anyhow::Result<Channel> {
+		self.Channel
+			.read()
+			.await
+			.as_ref()
+			.cloned()
+			.ok_or_else(|| anyhow::anyhow!("gRPC channel not connected"))
+	}
+}
+
 use crate::Transport::Channel::GRPCTransport::Struct;
 
 use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
@@ -43,20 +60,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Returns the active gRPC channel.
-	///
-	/// # Errors
-	///
-	/// Returns an error when no channel is stored (the transport has not
-	/// connected or has been closed).
-	pub async fn GetChannel(&self) -> anyhow::Result<Channel> {
-		self.Channel
-			.read()
-			.await
-			.as_ref()
-			.cloned()
-			.ok_or_else(|| anyhow::anyhow!("gRPC channel not connected"))
-	}
-}

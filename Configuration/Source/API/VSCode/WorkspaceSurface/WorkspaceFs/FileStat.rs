@@ -10,8 +10,6 @@
 //! - Missing fields are filled with zero by `ParseFileStat`; no file type is
 //!   synthesized from an unknown scheme.
 
-use serde::{Deserialize, Serialize};
-
 /// Metadata returned by `workspace.fs.stat`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Struct {
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// Size in bytes.
 	pub size:u64,
 }
+
+use serde::{Deserialize, Serialize};

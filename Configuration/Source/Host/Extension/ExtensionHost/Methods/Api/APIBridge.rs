@@ -8,6 +8,11 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get the API bridge
+	pub fn APIBridge(&self) -> &Arc<APIBridgeImpl> { &self.api_bridge }
+}
+
 use crate::Host::Extension::ExtensionHost::Struct;
 
 use std::{path::PathBuf, sync::Arc};
@@ -46,8 +51,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get the API bridge
-	pub fn APIBridge(&self) -> &Arc<APIBridgeImpl> { &self.api_bridge }
-}

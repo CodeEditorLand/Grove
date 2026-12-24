@@ -20,10 +20,6 @@
 //!   ignored.
 //! - A `remove` for a handle that was never inserted silently does nothing.
 
-use std::sync::atomic::AtomicU32;
-
-use bbtree::BBTreeMap;
-
 pub mod Insert;
 
 pub mod InsertWithTrigger;
@@ -46,3 +42,7 @@ pub struct Struct {
 	/// Monotonically increasing handle counter.
 	pub next_handle:AtomicU32,
 }
+
+use std::sync::atomic::AtomicU32;
+
+use bbtree::BBTreeMap;

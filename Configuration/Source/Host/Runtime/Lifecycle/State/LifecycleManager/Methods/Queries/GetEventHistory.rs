@@ -8,6 +8,13 @@
 //!
 //! - See the item contract below for details.
 
+impl Struct {
+	/// Get event history
+	pub async fn GetEventHistory(&self) -> Vec<LifecycleEventRecord> {
+		self.event_history.read().await.clone()
+	}
+}
+
 use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
 
 use std::sync::Arc;
@@ -26,10 +33,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-impl Struct {
-	/// Get event history
-	pub async fn GetEventHistory(&self) -> Vec<LifecycleEventRecord> {
-		self.event_history.read().await.clone()
-	}
-}
