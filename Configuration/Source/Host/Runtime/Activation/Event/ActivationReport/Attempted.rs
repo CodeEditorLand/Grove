@@ -1,0 +1,18 @@
+//! # Host::Runtime::Activation::Event::ActivationReport::Attempted: attempt count
+//!
+//! ## Contract
+//!
+//! - `Struct::Attempted(&self) -> usize`: `activated.len() + failed.len()`.
+//!
+//! ## Limits
+//!
+//! - Counts entries, not unique extensions.
+
+use super::Struct;
+
+impl Struct {
+	/// How many extensions were attempted
+	pub fn Attempted(&self) -> usize {
+		self.activated.len() + self.failed.len()
+	}
+}
