@@ -1,0 +1,50 @@
+//! # Host::Extension::ExtensionManager::Methods::Lifecycle::UnloadExtension: Unload an extension: refuses an unknown id and decrements
+//!
+//! ## Contract
+//!
+//! - Unload an extension: refuses an unknown id and decrements.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Host::Extension::ExtensionManager::Struct;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use bbtree::BBTreeMap;
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+
+use crate::{
+	Host::Configuration::Config::Struct as HostConfig,
+	WASM::Engine::Runtime::Struct as WASMRuntime,
+	dev_log,
+};
+
+impl Struct {
+	/// Unload an extension: refuses an unknown id and decrements
+	/// `stats.total_loaded` for the removed entry.
+	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
+		dev_log!("extensions", "Unloading extension: {}", extension_id);
+
+		if self.extensions.remove(extension_id).is_none() {
+			return Err(anyhow::anyhow!(
+				"Extension not loaded: {}",
+				extension_id
+			));
+		}
+
+		let mut Stats = self.stats.write().await;
+
+		Stats.total_loaded = Stats.total_loaded.saturating_sub(1);
+
+		dev_log!("extensions", "Extension unloaded: {}", extension_id);
+
+		Ok(())
+	}
+}
