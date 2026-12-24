@@ -1,0 +1,13 @@
+//! # Binary::Test::TestBinaryConfigBuilder: the binary config builders
+
+use super::super::*;
+
+/// The builders set the verbose and debug flags.
+#[test]
+fn Fn() {
+	let config = BinaryConfig::Struct::default().WithVerbose(true).WithDebug(true);
+
+	assert!(config.verbose);
+
+	assert!(config.debug);
+}
