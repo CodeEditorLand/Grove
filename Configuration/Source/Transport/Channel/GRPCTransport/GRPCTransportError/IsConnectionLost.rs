@@ -1,0 +1,19 @@
+//! # Transport::Channel::GRPCTransport::GRPCTransportError::IsConnectionLost: channel predicate
+//!
+//! ## Contract
+//!
+//! - `Enum::IsConnectionLost(&self) -> bool`: true when the error means the
+//!   channel can no longer be used (`NotConnected` or `ConnectionFailed`).
+//!
+//! ## Limits
+//!
+//! - Predicate only; does not clear the channel.
+
+use super::Enum;
+
+impl Enum {
+	/// Returns `true` when the error means the channel can no longer be used.
+	fn IsConnectionLost(&self) -> bool {
+		matches!(self, Self::NotConnected | Self::ConnectionFailed(_))
+	}
+}

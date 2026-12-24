@@ -1,0 +1,17 @@
+//! # Transport::Channel::GRPCTransport::GRPCTransportError::FromStatus: status conversion
+//!
+//! ## Contract
+//!
+//! - `From<tonic::Status>` yields `Error` with the status text.
+//!
+//! ## Limits
+//!
+//! - Maps every tonic status to the generic `Error` variant.
+
+use super::Enum as GRPCTransportError;
+
+impl From<tonic::Status> for Enum {
+	fn from(Status:tonic::Status) -> Self {
+		GRPCTransportError::Error(Status.to_string())
+	}
+}
