@@ -1,0 +1,59 @@
+//! # Binary::Build::ServiceRegister::Methods::StartHeartbeatLoop: Start heartbeat loop in a spawned background task; failures are logged
+//!
+//! ## Contract
+//!
+//! - Start heartbeat loop in a spawned background task; failures are logged.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};
+
+impl Struct {
+	/// Start heartbeat loop in a spawned background task; failures are logged.
+	pub async fn StartHeartbeatLoop(
+		service_id:&str,
+
+		interval_sec:u64,
+	) -> Result<()> {
+		dev_log!(
+			"grove",
+			"Starting heartbeat loop for service: {} (interval: {}s)",
+			service_id,
+			interval_sec
+		);
+
+		let service_id_owned = service_id.to_string();
+
+		tokio::spawn(async move {
+			loop {
+				tokio::time::sleep(tokio::time::Duration::from_secs(
+					interval_sec,
+				))
+				.await;
+
+				match Self::SendHeartbeat(&service_id_owned).await {
+					Err(e) => {
+						dev_log!("grove", "warn: heartbeat failed: {}", e);
+					},
+
+					Ok(_) => {},
+				}
+			}
+		});
+
+		Ok(())
+	}
+}

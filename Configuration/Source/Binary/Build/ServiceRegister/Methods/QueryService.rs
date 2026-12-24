@@ -1,0 +1,60 @@
+//! # Binary::Build::ServiceRegister::Methods::QueryService: Query service information from Mountain via SpineConnection
+//!
+//! ## Contract
+//!
+//! - Query service information from Mountain via SpineConnection.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::Binary::Build::ServiceRegister::Struct;
+
+use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
+
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+	},
+	dev_log,
+};
+
+impl Struct {
+	/// Query service information from Mountain via SpineConnection.
+	pub async fn QueryService(service_id:&str) -> Result<ServiceRegistration> {
+		dev_log!("grove", "Querying service information: {}", service_id);
+
+		let mut connection = SpineConnectionImpl::new(
+			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string()),
+		);
+
+		connection.Connect().await.context("query_service: connect")?;
+
+		let response_bytes = connection
+			.SendRequest(
+				"grove:getServiceInfo",
+				serde_json::to_vec(
+					&serde_json::json!({ "serviceId": service_id }),
+				)
+				.context("query_service: serialise")?,
+			)
+			.await
+			.context("query_service: SendRequest")?;
+
+		if response_bytes.is_empty() {
+			return Err(anyhow::anyhow!(
+				"grove:getServiceInfo returned an empty reply for service \
+				 '{}'",
+				service_id
+			));
+		}
+
+		serde_json::from_slice::<ServiceRegistration>(&response_bytes)
+			.context("query_service: deserialise response")
+	}
+
+}
