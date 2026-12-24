@@ -1,0 +1,55 @@
+//! # API::VSCode::CommandSurface::L10nNamespace::Methods::State::LoadBundle: Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
+//!
+//! ## Contract
+//!
+//! - Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+impl Struct {
+	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
+	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
+	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(&self) -> Option<serde_json::Value> {
+		let Path = std::env::var("VSCODE_L10N_BUNDLE").ok().or_else(|| {
+			self.Uri().and_then(|Uri| {
+				Uri.strip_prefix("file://").map(String::from).or_else(|| {
+					if Uri.starts_with("file:") {
+						Some(Uri.clone())
+					} else {
+						None
+					}
+				})
+			})
+		})?;
+
+		let Text = std::fs::read_to_string(&Path).ok()?;
+
+		let Value:serde_json::Value = serde_json::from_str(&Text).ok()?;
+
+		let mut Object = Value.as_object().cloned()?;
+
+		if !Object
+			.get("contents")
+			.map(serde_json::Value::is_object)
+			.unwrap_or(false)
+		{
+			let _ =
+				Object.insert("contents".to_string(), serde_json::json!({}));
+		}
+
+		if !Object.contains_key("uri") {
+			let _ =
+				Object.insert("uri".to_string(), serde_json::json!(self.Uri()));
+		}
+
+		Some(serde_json::Value::Object(Object))
+	}
+}
