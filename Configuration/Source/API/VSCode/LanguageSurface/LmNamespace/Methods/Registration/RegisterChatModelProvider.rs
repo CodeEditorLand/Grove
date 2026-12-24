@@ -1,0 +1,37 @@
+//! # API::VSCode::LanguageSurface::LmNamespace::Methods::Registration::RegisterChatModelProvider: Register a language-model chat provider with `ID` and `Label`; returns
+//!
+//! ## Contract
+//!
+//! - Register a language-model chat provider with `ID` and `Label`; returns.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+
+impl Struct {
+	/// Register a language-model chat provider with `ID` and `Label`; returns
+	/// a `Disposable` that removes the registration and forwards disposal.
+	pub fn RegisterChatModelProvider(&self, ID:&str, Label:&str) -> Disposable {
+		crate::API::VSCode::Contract::Registration::Register::Fn(
+			&self.store,
+			&self.transport,
+			"lm",
+			ID,
+			Label,
+			"lm.registerLanguageModelChatProvider",
+			"lm.unregisterLanguageModelChatProvider",
+			"LmNamespace",
+			"registered chat model provider",
+			"unregistered chat model provider",
+		)
+	}
+}
