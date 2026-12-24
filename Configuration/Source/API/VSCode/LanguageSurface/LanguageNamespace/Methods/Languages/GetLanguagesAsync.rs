@@ -1,0 +1,79 @@
+//! # VSCode::LanguageSurface::LanguageNamespace::Methods::Languages::GetLanguagesAsync: Fetch the language identifiers from Mountain and cache them
+//!
+//! ## Contract
+//!
+//! - Fetch the language identifiers from Mountain and cache them.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct;
+
+use std::sync::{Arc, RwLock};
+
+use serde_json;
+
+use crate::{
+	API::VSCode::{
+		Contract::DocumentFilter::Struct as DocumentFilter,
+		LanguageSurface::CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};
+use crate::API::VSCode::{
+	CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+	Contract::{
+		Disposable::Struct as Disposable,
+		DocumentSelector::Type as DocumentSelector,
+		ProviderStore::Struct as ProviderStore,
+		Registration,
+	},
+};
+
+impl Struct {
+	/// Fetch the language identifiers from Mountain and cache them.
+	pub async fn GetLanguagesAsync(&self) -> Vec<String> {
+		let Some(Transport) = &self.transport else {
+			return self.GetLanguages();
+		};
+
+		let msg = serde_json::json!({
+			"method": "languages:getLanguages",
+			"parameters": {},
+		});
+
+		let Ok(bytes) = serde_json::to_vec(&msg) else {
+			return self.GetLanguages();
+		};
+
+		match Transport.send(&bytes).await {
+			Ok(response) => {
+				match serde_json::from_slice::<Vec<String>>(&response) {
+					Ok(Languages) => {
+						self.PrimeLanguages(Languages.clone());
+
+						Languages
+					},
+
+					Err(e) => {
+						dev_log!(
+							"extensions",
+							"[GetLanguagesAsync] parse error: {}",
+							e
+						);
+
+						self.GetLanguages()
+					},
+				}
+			},
+
+			Err(e) => {
+				dev_log!("extensions", "[GetLanguagesAsync] error: {}", e);
+
+				self.GetLanguages()
+			},
+		}
+	}
+}
