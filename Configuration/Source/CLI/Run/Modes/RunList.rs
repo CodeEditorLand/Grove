@@ -1,0 +1,62 @@
+//! # CLI::Run::Modes::RunList: List all loaded extensions
+//!
+//! ## Contract
+//!
+//! - List all loaded extensions.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+use std::{path::PathBuf, sync::Arc};
+
+use crate::{
+	Binary::{
+		Build::{RuntimeBuild, ServiceRegister},
+		Main::Entry::{
+			Contract::{
+				BuildResult::Struct as BuildResult,
+				ExtensionInfo::Struct as ExtensionInfo,
+				ValidationResult::Struct as ValidationResult,
+			},
+			Struct as Entry,
+		},
+	},
+	CLI::Verb::Enum,
+	Host::Configuration::Config::Struct as HostConfig,
+	Transport::{
+		Channel::{
+			GRPCTransport,
+			IPCTransport::Struct as IPCTransport,
+			WASMTransport::Struct as WASMTransportImpl,
+		},
+		Strategy::Transport::Enum as TransportEnum,
+	},
+	WASM::Engine::Runtime::{
+		Contract::WASMConfig::Struct as WASMConfig,
+		Struct as WASMRuntime,
+	},
+};
+
+/// List all loaded extensions.
+pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
+	crate::dev_log!("extensions", "Listing extensions...");
+
+	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
+
+	if extensions.is_empty() {
+		crate::dev_log!("extensions", "No extensions loaded");
+	} else {
+		println!("Loaded extensions:");
+
+		for ext in extensions {
+			if detailed {
+				println!("  {:#?}", ext);
+			} else {
+				println!("  {} ({})", ext.name, ext.version);
+			}
+		}
+	}
+
+	Ok(())
+}
