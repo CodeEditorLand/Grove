@@ -1,0 +1,30 @@
+//! # VSCode::Contract::Registration::Send: send one notification
+//!
+//! ## Contract
+//!
+//! - `Fn(Transport, Method, Parameters)`: spawns one `SendNoResponse` JSON
+//!   notification without blocking the caller.
+//!
+//! ## Limits
+//!
+//! - Serialization failures and a missing Tokio runtime are ignored.
+
+use std::sync::Arc;
+
+use crate::Transport::Strategy::Transport::Enum as Transport;
+
+/// Send one notification without blocking the caller.
+pub(super) fn Fn(Transport:&Arc<Transport>, Method:&str, Parameters:serde_json::Value) {
+	let Notification =
+		serde_json::json!({ "method": Method, "parameters": Parameters });
+
+	if let Ok(Bytes) = serde_json::to_vec(&Notification) {
+		let TransportClone = Arc::clone(Transport);
+
+		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
+			Runtime.spawn(async move {
+				let _ = TransportClone.SendNoResponse(&Bytes).await;
+			});
+		}
+	}
+}
