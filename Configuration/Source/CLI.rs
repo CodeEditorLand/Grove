@@ -6,7 +6,7 @@
 //!   `Test` module.
 //! - `MUST` write out every command and long flag explicitly; the parser is the
 //!   single definition of the command surface.
-//! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Run::Fn`)
+//! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Run::Fn::Fn`)
 //!   (mechanism: `pub mod` declarations only).
 //!
 //! ## Limits

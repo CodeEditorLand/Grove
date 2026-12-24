@@ -4,7 +4,7 @@
 //!
 //! - `main() -> anyhow::Result<()>`: brings up the shared telemetry pipe,
 //!   parses the PascalCase verb surface with `CLI::Root::Struct::parse` and
-//!   dispatches through `CLI::Run::Fn`.
+//!   dispatches through `CLI::Run::Fn::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit non-zero
 //!   (mechanism: `match` + `process::exit`).
 //! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Nothing beyond process setup: verb parsing and dispatch live in
-//!   `CLI::Run::Fn`.
+//!   `CLI::Run::Fn::Fn`.
 //!
 //! Because: argument parsing and dispatch stay beside the verbs they name.
 //!
@@ -49,7 +49,7 @@ async fn main() -> anyhow::Result<()> {
 
 	let Parsed = CLI::Root::Struct::parse();
 
-	match CLI::Run::Fn(Parsed.Verb).await {
+	match CLI::Run::Fn::Fn(Parsed.Verb).await {
 		Ok(()) => Ok(()),
 
 		Err(Cause) => {

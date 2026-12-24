@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - Crate root: declares `Template`, `Assembly`, `Binary`, `API`, `Common`,
-//!   `Services`, `DevLog`, `Host`, `Protocol`, `Transport` and `WASM`, and
-//!   defines `Struct`, `Version` and `init`.
-//! - `Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
-//!   `VERGEN_BUILD_TIMESTAMP`.
-//! - `init() -> Result<()>`: logs the version and returns `Ok(())`; it never
-//!   fails.
+//! - Crate root: declares `Template`, `Assembly`, `Boundary`, `Binary`, `CLI`,
+//!   `API`, `Common`, `Services`, `DevLog`, `Host`, `Protocol`, `Transport`
+//!   and `WASM`, plus the metadata leaves `Version`, `Metadata` and `Init`.
+//! - `Metadata::Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
+//!   `VERGEN_BUILD_TIMESTAMP`; `Metadata::Struct::version()` returns the
+//!   version.
+//! - `Init::Fn() -> Result<()>`: logs the version and returns `Ok(())`; it
+//!   never fails.
 //! - `MUST` deny `unsafe_code` and warn on `missing_docs` and `clippy::all`.
 //!
 //! ## Limits
 //!
-//! - `init` does not configure logging or other global state despite its name;
-//!   it only emits one `dev_log!` line.
+//! - `Init::Fn` does not configure logging or other global state despite its
+//!   name; it only emits one `dev_log!` line.
 //! - The crate attributes allow non-snake-case, non-camel-case and unused items
 //!   crate-wide for the PascalCase house style.
 
@@ -75,63 +76,13 @@ pub mod Transport;
 pub mod WASM;
 
 /// Library version string (from `CARGO_PKG_VERSION`).
-const Version:&str = env!("CARGO_PKG_VERSION");
+mod Version;
 
 /// Grove library metadata.
-#[derive(Debug, Clone)]
-pub struct Struct {
-	/// Library version string.
-	pub version:&'static str,
+pub mod Metadata;
 
-	/// Build timestamp (embedded at compile time via
-	/// `VERGEN_BUILD_TIMESTAMP`).
-	#[allow(dead_code)]
-	build_timestamp:String,
-}
-
-impl Struct {
-	/// Creates a new `Struct` with the current build information.
-	pub fn new() -> Self {
-		Self {
-			build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string(),
-
-			version:Version,
-		}
-	}
-
-	/// Returns the Grove library version string.
-	pub fn version(&self) -> &'static str { self.version }
-}
-
-impl Default for Struct {
-	fn default() -> Self { Self::new() }
-}
-
-/// Logs the Grove version and returns `Ok(())`.
-///
-/// The function performs no setup beyond one `dev_log!` line and never
-/// returns an error.
-pub fn init() -> anyhow::Result<()> {
-	use crate::dev_log;
-
-	dev_log!("grove", "Grove v{} initialized", Version);
-
-	Ok(())
-}
+/// Library initialization.
+pub mod Init;
 
 #[cfg(test)]
-mod Test {
-	use super::*;
-
-	#[test]
-	fn test_version() {
-		assert!(!Version.is_empty());
-
-		assert!(Version.contains('.'));
-	}
-
-	#[test]
-	fn test_grove_info() {
-		assert_eq!(Struct::new().version(), Version);
-	}
-}
+mod Test;
