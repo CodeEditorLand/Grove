@@ -2,62 +2,29 @@
 //!
 //! ## Contract
 //!
-//! - Declares one child module per shared type: `Position`, `Range`,
-//!   `Location`, `Diagnostic`, `DiagnosticSeverity`, `DiagnosticCode`,
-//!   `DiagnosticTag`, `DiagnosticRelatedInformation`, `TextEdit`,
-//!   `WorkspaceEdit`, `CompletionItem`, `CompletionItemKind`,
-//!   `CompletionItemDocumentation`, `CompletionItemDocumentationValue`,
-//!   `PartialResultParams`, `WorkDoneProgressParams`, `TextDocumentIdentifier`,
-//!   `VersionedTextDocumentIdentifier`, `TextDocumentItem`, `CreateFileParams`,
-//!   `FileCreate` and `CreateFileOptions`.
+//! - Declares the category children: `Completion` (`CompletionItem`,
+//!   `CompletionItemKind`, `CompletionItemDocumentation`,
+//!   `CompletionItemDocumentationValue`), `Diagnostic` (`Diagnostic`,
+//!   `DiagnosticSeverity`, `DiagnosticCode`, `DiagnosticTag`,
+//!   `DiagnosticRelatedInformation`), `Document` (`PartialResultParams`,
+//!   `WorkDoneProgressParams`, `TextDocumentIdentifier`,
+//!   `VersionedTextDocumentIdentifier`, `TextDocumentItem`), `File`
+//!   (`CreateFileParams`, `FileCreate`, `CreateFileOptions`) and `Geometry`
+//!   (`Position`, `Range`, `Location`, `TextEdit`, `WorkspaceEdit`).
 //! - `MUST NOT` define a type in this file; each type has its own module
-//!   address.
+//!   address under its category.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its type's
-//!   contract.
+//! - Nothing at this level: declaration file; each category owns its types'
+//!   contracts.
 
-pub mod Position;
-
-pub mod Range;
-
-pub mod Location;
+pub mod Completion;
 
 pub mod Diagnostic;
 
-pub mod DiagnosticSeverity;
+pub mod Document;
 
-pub mod DiagnosticCode;
+pub mod File;
 
-pub mod DiagnosticTag;
-
-pub mod DiagnosticRelatedInformation;
-
-pub mod TextEdit;
-
-pub mod WorkspaceEdit;
-
-pub mod CompletionItem;
-
-pub mod CompletionItemKind;
-
-pub mod CompletionItemDocumentation;
-
-pub mod CompletionItemDocumentationValue;
-
-pub mod PartialResultParams;
-
-pub mod WorkDoneProgressParams;
-
-pub mod TextDocumentIdentifier;
-
-pub mod VersionedTextDocumentIdentifier;
-
-pub mod TextDocumentItem;
-
-pub mod CreateFileParams;
-
-pub mod FileCreate;
-
-pub mod CreateFileOptions;
+pub mod Geometry;

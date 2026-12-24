@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares the facade children: `CommandNamespace`,
-//!   `CompletionItemProvider`, `DebugNamespace`, `DiagnosticCollection`,
-//!   `Disposable`, `DocumentFilter`, `DocumentSelector`, `Environment`,
-//!   `Extension`, `ExtensionNamespace`, `LanguageNamespace`, `OutputChannel`,
-//!   `ProviderStore`, `SCMNamespace`, `CommentsNamespace`,
-//!   `NotebooksNamespace`, `Registration`, `WebviewNamespace`, `LmNamespace`,
-//!   `AuthenticationNamespace`, `TestingNamespace`, `TerminalNamespace`,
-//!   `ChatNamespace`, `TasksNamespace`, `L10nNamespace`, `VSCodeAPI`, `Window`,
-//!   `Workspace`, `WorkspaceFs` and `WorkspaceConfiguration`.
+//! - Declares the facade category children: `CommandSurface`
+//!   (`CommandNamespace`, `DebugNamespace`, `TestingNamespace`,
+//!   `L10nNamespace`, `DiagnosticCollection`), `Contract` (`Disposable`,
+//!   `Registration`, `ProviderStore`, `DocumentFilter`, `DocumentSelector`),
+//!   `ExtensionSurface` (`Extension`, `ExtensionNamespace`,
+//!   `AuthenticationNamespace`, `Environment`, `VSCodeAPI`),
+//!   `LanguageSurface` (`LanguageNamespace`, `CompletionItemProvider`,
+//!   `CommentsNamespace`, `SCMNamespace`, `LmNamespace`), `WindowSurface`
+//!   (`Window`, `OutputChannel`, `TerminalNamespace`, `WebviewNamespace`,
+//!   `ChatNamespace`) and `WorkspaceSurface` (`Workspace`, `WorkspaceFs`,
+//!   `WorkspaceConfiguration`, `TasksNamespace`, `NotebooksNamespace`).
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
 //!
@@ -19,78 +21,17 @@
 //! - Nothing at this level: declaration file; each child owns its facade
 //!   contract and refusals.
 
-pub mod CommandNamespace;
+pub mod CommandSurface;
 
-pub mod CompletionItemProvider;
+pub mod Contract;
 
-/// The `vscode.debug` surface.
-pub mod DebugNamespace;
+pub mod ExtensionSurface;
 
-pub mod DiagnosticCollection;
+pub mod LanguageSurface;
 
-pub mod Disposable;
+pub mod WindowSurface;
 
-pub mod DocumentFilter;
-
-pub mod DocumentSelector;
-
-pub mod Environment;
-
-pub mod Extension;
-
-pub mod ExtensionNamespace;
-
-pub mod LanguageNamespace;
-
-pub mod OutputChannel;
-
-pub mod ProviderStore;
-
-/// The `vscode.scm` surface.
-pub mod SCMNamespace;
-
-/// The `vscode.comments` surface.
-pub mod CommentsNamespace;
-
-/// The `vscode.notebooks` surface.
-pub mod NotebooksNamespace;
-
-/// One registration in a VSCode API namespace.
-pub mod Registration;
-
-/// The `vscode.window.createWebviewPanel` surface.
-pub mod WebviewNamespace;
-
-/// The `vscode.lm` surface.
-pub mod LmNamespace;
-
-/// The `vscode.authentication` surface.
-pub mod AuthenticationNamespace;
-
-/// The `vscode.tests` surface.
-pub mod TestingNamespace;
-
-/// The `vscode.window.createTerminal` surface.
-pub mod TerminalNamespace;
-
-/// The `vscode.chat` surface.
-pub mod ChatNamespace;
-
-/// The `vscode.tasks` surface.
-pub mod TasksNamespace;
-
-/// The `vscode.l10n` surface.
-pub mod L10nNamespace;
-
-pub mod VSCodeAPI;
-
-pub mod Window;
-
-pub mod Workspace;
-
-pub mod WorkspaceFs;
-
-pub mod WorkspaceConfiguration;
+pub mod WorkspaceSurface;
 
 #[cfg(test)]
 mod Test;
