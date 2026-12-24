@@ -1,0 +1,24 @@
+//! # VSCode::WorkspaceSurface::Workspace::WorkspaceFolder: workspace folder entry
+//!
+//! ## Contract
+//!
+//! - `Struct`: URI, name and ordinal index of one workspace folder.
+//!
+//! ## Limits
+//!
+//! - Data record only; no filesystem access.
+
+use serde::{Deserialize, Serialize};
+
+/// A workspace folder entry with URI, name and ordinal index.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// The uri of the workspace folder
+	pub uri:String,
+
+	/// The name of the workspace folder
+	pub name:String,
+
+	/// The ordinal number of the workspace folder
+	pub index:u32,
+}
