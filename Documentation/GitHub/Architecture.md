@@ -19,12 +19,12 @@
 
 ---
 
-# **Grove** Architecture
+# [**Grove**][Grove] 🌳 Architecture
 
-`Grove` is the native `Rust`/`WebAssembly` extension host for `Land`. It
+[`Grove`][Grove] 🌳 is the native `Rust`/`WebAssembly` extension host for [`Land`][Land] 🏞️. It
 provides the `extension-host` capability: a `Wasmtime` sandbox that runs
 `WASM`-compiled `VS Code` extensions and shares the `VS Code` API surface with
-`Cocoon`. `Grove` is not a store and does not replace `Cocoon`'s `Node.js` host
+[`Cocoon`][Cocoon] 🦋. [`Grove`][Grove] 🌳 is not a store and does not replace [`Cocoon`][Cocoon] 🦋's `Node.js` host
 for npm extensions.
 
 ---
@@ -69,37 +69,37 @@ graph TB
 
 ## Overview 📋
 
-`Grove` is a `Rust` binary and library with these characteristics:
+[`Grove`][Grove] 🌳 is a `Rust` binary and library with these characteristics:
 
 - Runs `WASM`-compiled `VS Code` extensions in a `Wasmtime` sandbox with
   explicit host functions and configurable memory and execution limits
 - Implements a `VS Code` API facade for versions `1.80.0` through `1.90.0`
-  (current `1.85.0`) and shares that surface with `Cocoon`
-- Communicates with `Mountain` over `gRPC`, `IPC`, direct `WASM` calls or the
-  `Mist` `WebSocket` transport
+  (current `1.85.0`) and shares that surface with [`Cocoon`][Cocoon] 🦋
+- Communicates with [`Mountain`][Mountain] ⛰️ over `gRPC`, `IPC`, direct `WASM` calls or the
+  [`Mist`][Mist] 🌫️ `WebSocket` transport
 - Declares five Element materials (`Module`, `WASMRuntime`, `ExtensionHost`,
   `Transport`, `Policy`), requires a `socket` and provides `extension-host`
 
 | Attribute     | Value                                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Language      | `Rust` (edition 2024)                                                                                             |
-| Crate type    | `cdylib` + `rlib` library (`LibraryGrove`) and `Grove` binary                                                     |
+| Crate type    | `cdylib` + `rlib` library (`LibraryGrove`) and [`Grove`][Grove] 🌳 binary                                                     |
 | WASM runtime  | `Wasmtime` with `wasmtime-wasi` preview1                                                                          |
-| Transports    | `gRPC`, `IPC`, `WASM`, `Mist` `WebSocket` (`websocket` feature)                                                   |
+| Transports    | `gRPC`, `IPC`, `WASM`, [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                   |
 | Default flags | `grpc`, `wasm`                                                                                                    |
 | Assembly      | Requires `socket`; provides `extension-host`                                                                      |
 | Shell scripts | None                                                                                                              |
-| Dependencies  | `Common`, `Composite`, `Compositional`, `Console`, `Hosted`, `Lexeme`, optional `Mist`; `wasmtime`, `tonic`, etc. |
+| Dependencies  | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Console`, `Hosted`, `Lexeme`, optional [`Mist`][Mist] 🌫️; `wasmtime`, `tonic`, etc. |
 
 ---
 
 ## Architecture 🏗️
 
-`Grove` is organized into a command surface and five runtime layers: the `Host`
+[`Grove`][Grove] 🌳 is organized into a command surface and five runtime layers: the `Host`
 layer that owns extension lifecycle, the `API` layer that presents the `VS Code`
 facade, the `WASM` layer that runs guest modules, the `Transport` layer that
-reaches `Mountain`, and the `Protocol` layer that models the `Spine` connection.
-`Common`, `Services`, `DevLog`, `Metadata`, `Boundary` and `Assembly` support
+reaches [`Mountain`][Mountain] ⛰️, and the `Protocol` layer that models the `Spine` connection.
+[`Common`][Common] 🧑🏻‍🏭, `Services`, `DevLog`, `Metadata`, `Boundary` and `Assembly` support
 them.
 
 ```text
@@ -133,16 +133,16 @@ Configuration/Source/
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `Configuration/Source/Library.rs`                                         | Crate root; declares the modules and denies `unsafe_code`                                                                |
 | `Configuration/Source/Main.rs`                                            | Binary entry; initializes shared telemetry, parses the verb and dispatches                                               |
-| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named `Grove` with one optional verb                                                                  |
+| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳 with one optional verb                                                                  |
 | `Configuration/Source/CLI/Verb.rs`                                        | Closed verb enum: `Standalone`, `Service`, `Validate`, `Build`, `List`                                                   |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                                                                 |
 | `Configuration/Source/CLI/Run/Modes/RunStandalone.rs`                     | Builds the standalone host, transport and WASI grants                                                                    |
-| `Configuration/Source/CLI/Run/Modes/RunService.rs`                        | Registers with `Mountain` and keeps running                                                                              |
+| `Configuration/Source/CLI/Run/Modes/RunService.rs`                        | Registers with [`Mountain`][Mountain] ⛰️ and keeps running                                                                              |
 | `Configuration/Source/CLI/Run/Modes/RunValidation.rs`                     | Validates one extension manifest                                                                                         |
 | `Configuration/Source/CLI/Run/Modes/RunBuild.rs`                          | Validates and copies a pre-built `WASM` module                                                                           |
 | `Configuration/Source/CLI/Run/Modes/RunList.rs`                           | Lists discovered extensions                                                                                              |
 | `Configuration/Source/Binary/Build/RuntimeBuild.rs`                       | Builds a host over a transport and live `WASM` runtime                                                                   |
-| `Configuration/Source/Binary/Build/ServiceRegister.rs`                    | Sends `grove:registerService`, heartbeat and service queries to `Mountain`                                               |
+| `Configuration/Source/Binary/Build/ServiceRegister.rs`                    | Sends `grove:registerService`, heartbeat and service queries to [`Mountain`][Mountain] ⛰️                                               |
 | `Configuration/Source/Binary/Main/Entry.rs`                               | Mode dispatch and validation, build and list helpers                                                                     |
 | `Configuration/Source/Host/Extension/ExtensionHost.rs`                    | Main controller: manager, activation engine, API bridge, runtime and transport                                           |
 | `Configuration/Source/Host/Extension/ExtensionManager.rs`                 | Discovery, manifest parsing, extension state and statistics                                                              |
@@ -169,7 +169,7 @@ Configuration/Source/
 | `Configuration/Source/Transport/Channel/GRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
 | `Configuration/Source/Transport/Channel/IPCTransport.rs`                  | Unix socket or Windows named pipe transport                                                                              |
 | `Configuration/Source/Transport/Channel/WASMTransport.rs`                 | Direct module calls through the `WASM` runtime                                                                           |
-| `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over `Mist` `WebSocket` (`websocket` feature)                                                                   |
+| `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                                   |
 | `Configuration/Source/Transport/Factory/`                                 | `CreateGRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | `Spine` connection state, heartbeat config and metrics                                                                   |
 | `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields                                                |
@@ -209,14 +209,14 @@ graph LR
     WASM --> ENGINE["Wasmtime runtime"]
 ```
 
-`Grove` supports four transport strategies behind one `TransportStrategy` trait:
+[`Grove`][Grove] 🌳 supports four transport strategies behind one `TransportStrategy` trait:
 
 | Strategy | Feature gate         | Wire                                                                                                                                                                 | Use case                          |
 | -------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **gRPC** | `grpc` (default)     | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; correlation id echoed; `success` must be true                                                                  | Remote extension host / Mountain  |
+| **gRPC** | `grpc` (default)     | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; correlation id echoed; `success` must be true                                                                  | Remote extension host / [Mountain][Mountain] ⛰️  |
 | **IPC**  | Always compiled      | Unix socket `grove-ipc.sock` or Windows named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap; one request in flight | Same-machine communication        |
 | **WASM** | `wasm` (default)     | `module_id:function_name:base64_args`; calls a guest export; string and structured arguments need `memory` and `__grove_alloc`                                       | Direct in-process module calls    |
-| **Mist** | `websocket` (opt-in) | JSON-RPC over the `Mist` `WebSocket`; shared secret from `MountainWebSocketSecret`; 100/200/400/1000/2000 ms reconnect backoff; one retry                            | Event-driven Mountain/Sky traffic |
+| [**Mist**][Mist] 🌫️ | `websocket` (opt-in) | JSON-RPC over the [`Mist`][Mist] `WebSocket`; shared secret from `MountainWebSocketSecret`; 100/200/400/1000/2000 ms reconnect backoff; one retry                            | Event-driven Mountain/Sky traffic |
 
 ### Transport Selection 🎯
 
@@ -248,7 +248,7 @@ pub enum Enum {
 
 ## WASM Runtime ⚡
 
-`Grove` uses `Wasmtime` as its `WebAssembly` runtime:
+[`Grove`][Grove] 🌳 uses `Wasmtime` as its `WebAssembly` runtime:
 
 | Component      | Detail                                                                                                                     |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -306,7 +306,7 @@ WasmConfig.AllowWasiNetwork();
 
 ## VS Code API Surface 📦
 
-`Grove` implements a `VS Code` API facade for `WASM` extensions and dispatches
+[`Grove`][Grove] 🌳 implements a `VS Code` API facade for `WASM` extensions and dispatches
 built-in methods through `APIBridgeImpl`. Supported API versions are `1.80.0`
 through `1.90.0`, currently `1.85.0`.
 
@@ -314,7 +314,7 @@ through `1.90.0`, currently `1.85.0`.
 | -------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `vscode.commands`                                                                                        | Built-in                      | `registerCommand`, `registerTextEditorCommand`, `executeCommand`; registered commands route to the owning guest    |
 | `vscode.window`                                                                                          | Built-in + handles            | Messages, quick input, output channels, terminals, webviews, tree views, status bar, progress and telemetry logger |
-| `vscode.workspace`                                                                                       | Built-in + transport          | `workspace.fs.*` round-trips to `Mountain` `file:*` handlers; `encode`/`decode`; configuration and folders         |
+| `vscode.workspace`                                                                                       | Built-in + transport          | `workspace.fs.*` round-trips to [`Mountain`][Mountain] ⛰️ `file:*` handlers; `encode`/`decode`; configuration and folders         |
 | `vscode.languages`                                                                                       | Built-in + provider callbacks | Provider registrations, diagnostic collections, hover and completion callbacks                                     |
 | `vscode.env`                                                                                             | Built-in                      | App information, clipboard, `openExternal`, `asExternalUri` and telemetry logger                                   |
 | `vscode.extensions`                                                                                      | Built-in                      | Extension namespace                                                                                                |
@@ -330,7 +330,7 @@ through `1.90.0`, currently `1.85.0`.
   handlers are synchronous
 - Provider callbacks require the inbound transport to call
   `DispatchMountainProviderRequest` (or `ExtensionHost`'s equivalent); the
-  `gRPC` transport carries guest-to-`Mountain` calls only
+  `gRPC` transport carries guest-to-[`Mountain`][Mountain] ⛰️ calls only
 
 ---
 
@@ -378,13 +378,13 @@ extension states are `Loaded`, `Activated`, `Deactivated` and `Error`.
 
 ## CLI and Modes 📟
 
-`Grove` exposes one closed verb enum and one exhaustive dispatcher. A bare
+[`Grove`][Grove] 🌳 exposes one closed verb enum and one exhaustive dispatcher. A bare
 binary with no verb is refused.
 
 | Verb         | Purpose                                                                                                                | Key flags                                                                                                                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Standalone` | Build one host; with no `--Extension` it stays running until Ctrl+C, with an extension it loads, activates and returns | `--Extension`, `--Transport` (`grpc`, `ipc`, `wasm`), `--GrpcAddress` (default `127.0.0.1:50051`), `--Wasi`, `--MemoryLimitMb` (512), `--MaxExecutionTimeMs` (30000), `--PreopenedDir`, `--PreopenedDirRw`, `--WasiEnv`, `--AllowNetwork`, `--CacheDir`, `--EnableCache` |
-| `Service`    | Register with `Mountain` and keep running                                                                              | `--MountainAddress` (default `127.0.0.1:50050`), `--ServiceName`, `--AutoReconnect`                                                                                                                                                                                      |
+| `Service`    | Register with [`Mountain`][Mountain] ⛰️ and keep running                                                                              | `--MountainAddress` (default `127.0.0.1:50050`), `--ServiceName`, `--AutoReconnect`                                                                                                                                                                                      |
 | `Validate`   | Validate an extension manifest without activating it                                                                   | `--ManifestPath` (required), `--Detailed`                                                                                                                                                                                                                                |
 | `Build`      | Validate and copy a pre-built `.wasm` module; it does not invoke `rustc` or `cargo`                                    | `--Source`, `--Output`, `--OptLevel` (default `3`), `--Target`                                                                                                                                                                                                           |
 | `List`       | Discover extensions from the configured discovery paths and report them as inactive                                    | `--Detailed`                                                                                                                                                                                                                                                             |
@@ -405,19 +405,19 @@ binary with no verb is refused.
 
 ## Feature Gates 🚩
 
-`Grove`'s `Cargo` features control compiled transport and runtime code:
+[`Grove`][Grove] 🌳's `Cargo` features control compiled transport and runtime code:
 
 | Feature     | Default | Description                                                                                 |
 | ----------- | ------- | ------------------------------------------------------------------------------------------- |
 | `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings                |
 | `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `wasmparser`, `reqwest`) and `WASM` module |
-| `websocket` | No      | `Mist` `WebSocket` JSON-RPC transport                                                       |
+| `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                                                       |
 
 - `default = ["grpc", "wasm"]`
 - IPC transport is always compiled; gRPC and WASM variants are feature-gated;
   the `WebSocket` variant exists only with `websocket`
 - The `WASM` module is declared with `#[cfg(feature = "wasm")]` in `Library.rs`
-- `Mountain` carries a tier-gating `grove` feature and a `Grove` integration
+- [`Mountain`][Mountain] ⛰️ carries a tier-gating `grove` feature and a [`Grove`][Grove] 🌳 integration
   test
 
 ```bash
@@ -440,7 +440,7 @@ cargo build --release --features websocket
 
 Telemetry is OTLP-only and opt-in for development.
 
-- `Main.rs` calls `Common::Telemetry::Initialize::Fn` with tier `Grove` at boot
+- `Main.rs` calls `Common::Telemetry::Initialize::Fn` with tier [`Grove`][Grove] 🌳 at boot
 - `DevLog.rs` `dev_log!` writes only when `Trace` enables the tag; `Trace=all`
   and `Trace=short` enable every tag
 - `NowNano` returns the shared timestamp in nanoseconds since the Unix epoch
@@ -449,7 +449,7 @@ Telemetry is OTLP-only and opt-in for development.
   debug builds only; `otel_span!` ends the span at `NowNano`
 - `.env.Land.Telemetry` sets `Emit=false`, `Capture=false`, `Trace=` (empty) and
   `Record=0`; code fallback defaults are `Emit=true`, `Capture=true` and
-  `Trace=all`; `Record` gates `Mountain`'s dev-log file sink, not an OTLP
+  `Trace=all`; `Record` gates [`Mountain`][Mountain] ⛰️'s dev-log file sink, not an OTLP
   payload mirror
 - `--Verbose`/`-v` and `--LogFormat` install a `tracing` subscriber with plain
   or JSON output
@@ -460,13 +460,13 @@ Telemetry is OTLP-only and opt-in for development.
 
 - [DeepDive](./DeepDive.md) - module contracts, activation and data flow
 - [README](./README.md) - Element index, current shape and source map
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   shared traits and `ActionEffect` system
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
-  main backend (`Grove` integration)
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
+  main backend ([`Grove`][Grove] 🌳 integration)
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
   primary extension host (`Node.js`)
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   gRPC contract (loopback, token, optional TLS)
 - [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
   `gRPC` protocol specification
@@ -479,3 +479,27 @@ Telemetry is OTLP-only and opt-in for development.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Grove) |
 [Report an Issue](https://github.com/CodeEditorLand/Grove/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
