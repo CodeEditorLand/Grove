@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// A locally registered command executes its callback and deserializes
 	/// the result, with no transport wired.
 	#[tokio::test]

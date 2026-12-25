@@ -10,14 +10,14 @@
 
 impl Struct {
 	/// Compute a hash of the WASM bytes for caching
-	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(&self, wasm_bytes:&[u8]) -> Option<String> {
+	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(
+		&self,
+
+		wasm_bytes:&[u8],
+	) -> Option<String> {
 		Some(ComputeHashValue(wasm_bytes))
 	}
 }
-
-use crate::WASM::Engine::ModuleLoader::Struct;
-
-use crate::WASM::Engine::ModuleLoader::Support::ComputeHashValue::Fn as ComputeHashValue;
 
 use std::{
 	path::{Path, PathBuf},
@@ -32,7 +32,19 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::{
+				Struct,
+				Support::ComputeHashValue::Fn as ComputeHashValue,
+			},
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

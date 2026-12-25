@@ -11,7 +11,9 @@
 impl Struct {
 	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
 	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
-	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(&self) -> Option<serde_json::Value> {
+	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(
+		&self,
+	) -> Option<serde_json::Value> {
 		let Path = std::env::var("VSCODE_L10N_BUNDLE").ok().or_else(|| {
 			self.Uri().and_then(|Uri| {
 				Uri.strip_prefix("file://").map(String::from).or_else(|| {
@@ -48,8 +50,9 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
 use std::sync::{Arc, RwLock};
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::CommandSurface::L10nNamespace::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

@@ -8,14 +8,13 @@
 //!   `Err` unless the state is `Connected`, otherwise records metrics and
 //!   returns an empty `Vec`.
 //! - `SendEchoAction` refuses a disconnected state or an unconnected Echo
-//!   client (mechanism: `Result`); with `grove_echo`, `ConnectEchoClient`
-//!   opens a tonic channel and stores the client.
+//!   client (mechanism: `Result`); with `grove_echo`, `ConnectEchoClient` opens
+//!   a tonic channel and stores the client.
 //! - `MUST` keep `ConnectionMetrics` updated on each successful `SendRequest`.
 //!
 //! ## Limits
 //!
-//! - `Connect` performs no network I/O; it only flips the state to
-//!   `Connected`.
+//! - `Connect` performs no network I/O; it only flips the state to `Connected`.
 //! - `SendRequest` does not transmit the payload and returns an empty `Vec`.
 //! - No EchoAction client exists: the `grove_echo` block referenced a
 //!   `crate::vine::generated::vine` module that is not in this crate and was

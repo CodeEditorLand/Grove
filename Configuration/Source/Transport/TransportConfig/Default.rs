@@ -34,7 +34,6 @@ impl Default for Struct {
 use std::time::Duration;
 
 use super::Struct;
-
 use crate::Transport::Limit::{
 	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
 	DefaultRequestTimeoutMilliseconds::Const as DefaultRequestTimeoutMilliseconds,

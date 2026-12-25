@@ -17,12 +17,13 @@
 /// connected with `.connect().await` before use.
 #[cfg(feature = "websocket")]
 pub fn Fn(Address:&str) -> Result<Transport> {
-	Ok(Transport::WebSocket(MistTransport::websocket::MistTransport::New(Address)))
+	Ok(Transport::WebSocket(MistTransport::websocket::MistTransport::New(
+		Address,
+	)))
 }
 
 use anyhow::Result;
 
 use crate::Transport::Strategy::Transport::Enum as Transport;
-
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport;

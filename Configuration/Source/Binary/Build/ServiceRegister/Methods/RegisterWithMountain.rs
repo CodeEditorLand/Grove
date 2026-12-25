@@ -84,19 +84,20 @@ impl Struct {
 
 		Ok(result)
 	}
-
 }
-
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
-use crate::Binary::Build::ServiceRegister::Contract::ServiceType::Enum as ServiceType;
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistrationResult::Struct as ServiceRegistrationResult;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+	Binary::Build::ServiceRegister::{
+		Contract::{
+			ServiceRegistration::Struct as ServiceRegistration,
+			ServiceRegistrationResult::Struct as ServiceRegistrationResult,
+			ServiceType::Enum as ServiceType,
+		},
+		Struct,
+	},
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,
 		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,

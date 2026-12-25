@@ -51,7 +51,11 @@ pub(super) fn Fn(
 	);
 
 	if let Some(Transport) = Transport {
-		super::Send::Fn(Transport, Register_Method, Payload(Handle, Selector, Trigger));
+		super::Send::Fn(
+			Transport,
+			Register_Method,
+			Payload(Handle, Selector, Trigger),
+		);
 	}
 
 	let Store = Arc::clone(Store);
@@ -84,8 +88,11 @@ pub(super) fn Fn(
 
 use std::sync::Arc;
 
-use crate::API::VSCode::Contract::{
-	Disposable::Struct as Disposable,
-	ProviderStore::Struct as ProviderStore,
+use crate::{
+	API::VSCode::Contract::{
+		Disposable::Struct as Disposable,
+		ProviderStore::Struct as ProviderStore,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

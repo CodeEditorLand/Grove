@@ -21,6 +21,5 @@ pub fn Fn<T:Serialize>(data:&T) -> Result<Bytes> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;
 use serde::Serialize;

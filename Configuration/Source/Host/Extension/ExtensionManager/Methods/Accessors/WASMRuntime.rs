@@ -13,8 +13,6 @@ impl Struct {
 	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
 }
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -26,7 +24,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Struct,
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };

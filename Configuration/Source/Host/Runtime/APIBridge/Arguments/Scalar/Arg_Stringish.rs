@@ -9,7 +9,11 @@
 //! - See the item contract below for details.
 
 /// Extract a string or array-of-strings argument as `Option<String>`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Option<String> {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+) -> Option<String> {
 	match Args.get(Index) {
 		Some(serde_json::Value::String(Text)) => Some(Text.clone()),
 
@@ -55,6 +59,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

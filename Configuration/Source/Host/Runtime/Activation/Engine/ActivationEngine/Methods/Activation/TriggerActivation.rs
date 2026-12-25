@@ -23,8 +23,7 @@ impl Struct {
 	) -> Result<Vec<ActivationResult>> {
 		dev_log!("extensions", "Triggering activation for event: {}", event);
 
-		let activation_event =
-			ActivationEvent::Enum::FromStr(event)?;
+		let activation_event = ActivationEvent::Enum::FromStr(event)?;
 
 		let mut Matches:Vec<String> = Vec::new();
 
@@ -82,8 +81,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -101,8 +98,16 @@ use crate::{
 			Struct as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
-			Contract::{ActivationError::Enum as ActivationError, Result::ActivationResult},
-			Engine::{ActivationContext, ActivationHandler, WildMatch},
+			Contract::{
+				ActivationError::Enum as ActivationError,
+				Result::ActivationResult,
+			},
+			Engine::{
+				ActivationContext,
+				ActivationEngine::Struct,
+				ActivationHandler,
+				WildMatch,
+			},
 			Event::{ActivationEvent, ActivationRecord},
 		},
 	},

@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_service_register_default() {
 		// Just test that it can be created

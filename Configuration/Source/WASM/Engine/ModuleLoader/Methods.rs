@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the method categories `Construction`, `Instantiation`,
-//!   `Loading`, `Metadata` and `Runtime`; each leaf holds one single-method
-//!   `impl Struct`.
+//! - Declares the method categories `Construction`, `Instantiation`, `Loading`,
+//!   `Metadata` and `Runtime`; each leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

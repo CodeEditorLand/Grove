@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Enum::FromStr(<EventStr>) -> Result<Self>`: parses `*`, `onStartup` and
-//!   the `onCommand:`, `onLanguage:`, `workspaceContains:`, `onView:`,
-//!   `onUri:` and `onFiles:` prefixes; any other string becomes
-//!   `Custom(<EventStr>)`.
+//!   the `onCommand:`, `onLanguage:`, `workspaceContains:`, `onView:`, `onUri:`
+//!   and `onFiles:` prefixes; any other string becomes `Custom(<EventStr>)`.
 //! - `MUST NOT` fail on an unrecognised string: `FromStr` always returns `Ok`
 //!   (mechanism: catch-all `match` arm).
 //!
 //! ## Limits
 //!
-//! - Uses `trim_start_matches`, so a repeated prefix is stripped more than once.
+//! - Uses `trim_start_matches`, so a repeated prefix is stripped more than
+//!   once.
 
 impl Enum {
 	/// Parse an activation event from a string

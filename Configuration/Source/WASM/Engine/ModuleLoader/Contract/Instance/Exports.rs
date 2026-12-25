@@ -36,7 +36,13 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::Runtime::{
+			Contract::{
+				StoreData::Struct as StoreData,
+				WASMConfig::Struct as WASMConfig,
+			},
+			Struct as WASMRuntime,
+		},
 	},
 	dev_log,
 };

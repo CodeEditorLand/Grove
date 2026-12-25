@@ -87,13 +87,6 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 	}
 }
 
-use crate::CLI::Run::Setup::InitLogging::Fn as InitLogging;
-use crate::CLI::Run::Modes::RunStandalone::Fn as RunStandalone;
-use crate::CLI::Run::Modes::RunService::Fn as RunService;
-use crate::CLI::Run::Modes::RunValidation::Fn as RunValidation;
-use crate::CLI::Run::Modes::RunBuild::Fn as RunBuild;
-use crate::CLI::Run::Modes::RunList::Fn as RunList;
-
 use std::{path::PathBuf, sync::Arc};
 
 use crate::{
@@ -108,7 +101,19 @@ use crate::{
 			Struct as Entry,
 		},
 	},
-	CLI::Verb::Enum,
+	CLI::{
+		Run::{
+			Modes::{
+				RunBuild::Fn as RunBuild,
+				RunList::Fn as RunList,
+				RunService::Fn as RunService,
+				RunStandalone::Fn as RunStandalone,
+				RunValidation::Fn as RunValidation,
+			},
+			Setup::InitLogging::Fn as InitLogging,
+		},
+		Verb::Enum,
+	},
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{

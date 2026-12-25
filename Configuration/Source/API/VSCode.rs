@@ -7,11 +7,11 @@
 //!   `L10nNamespace`, `DiagnosticCollection`), `Contract` (`Disposable`,
 //!   `Registration`, `ProviderStore`, `DocumentFilter`, `DocumentSelector`),
 //!   `ExtensionSurface` (`Extension`, `ExtensionNamespace`,
-//!   `AuthenticationNamespace`, `Environment`, `VSCodeAPI`),
-//!   `LanguageSurface` (`LanguageNamespace`, `CompletionItemProvider`,
-//!   `CommentsNamespace`, `SCMNamespace`, `LmNamespace`), `WindowSurface`
-//!   (`Window`, `OutputChannel`, `TerminalNamespace`, `WebviewNamespace`,
-//!   `ChatNamespace`) and `WorkspaceSurface` (`Workspace`, `WorkspaceFs`,
+//!   `AuthenticationNamespace`, `Environment`, `VSCodeAPI`), `LanguageSurface`
+//!   (`LanguageNamespace`, `CompletionItemProvider`, `CommentsNamespace`,
+//!   `SCMNamespace`, `LmNamespace`), `WindowSurface` (`Window`,
+//!   `OutputChannel`, `TerminalNamespace`, `WebviewNamespace`, `ChatNamespace`)
+//!   and `WorkspaceSurface` (`Workspace`, `WorkspaceFs`,
 //!   `WorkspaceConfiguration`, `TasksNamespace`, `NotebooksNamespace`).
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.

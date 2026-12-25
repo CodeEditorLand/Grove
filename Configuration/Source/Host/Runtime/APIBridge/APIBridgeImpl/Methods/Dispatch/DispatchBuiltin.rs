@@ -95,9 +95,9 @@ impl Struct {
 			"env.isMobile" => Ok(serde_json::json!(API.env.IsMobile())),
 
 			"env.getEnvVar" => {
-				let Name = Arg_Str(args, 0, method)?;
-
-				Ok(serde_json::json!(API.env.GetEnvVar(Name)))
+				Ok(serde_json::json!(
+					API.env.GetEnvVar(Arg_Str(args, 0, method)?)
+				))
 			},
 
 			"env.createTelemetryLogger" => {
@@ -113,8 +113,6 @@ impl Struct {
 					uuid::Uuid::new_v4()
 				);
 
-				let Disposable = Disposable::WithCallback(Box::new(|| {}));
-
 				let Extra = serde_json::json!({
 					"logError": true,
 					"logUsage": true,
@@ -127,26 +125,23 @@ impl Struct {
 					extension_id,
 					method,
 					&Target,
-					Disposable,
+					Disposable::WithCallback(Box::new(|| {})),
 					Extra,
 				))
 			},
 
 			"env.clipboard.readText" => {
-				let Text = API
-					.env
-					.ClipboardReadText()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Text))
+				Ok(serde_json::json!(
+					API.env
+						.ClipboardReadText()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"env.clipboard.writeText" => {
-				let Text = Arg_Str(args, 0, method)?;
-
 				API.env
-					.ClipboardWriteText(Text)
+					.ClipboardWriteText(Arg_Str(args, 0, method)?)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -154,27 +149,21 @@ impl Struct {
 			},
 
 			"env.openExternal" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Opened = API
-					.env
-					.OpenExternal(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Opened))
+				Ok(serde_json::json!(
+					API.env
+						.OpenExternal(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"env.asExternalUri" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Resolved = API
-					.env
-					.AsExternalUri(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Resolved))
+				Ok(serde_json::json!(
+					API.env
+						.AsExternalUri(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"commands.getCommands" => {
@@ -265,27 +254,32 @@ impl Struct {
 					}
 				}
 
-				let Result:serde_json::Value = API
-					.commands
-					.ExecuteCommand(ID, CommandArgs)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
+				Ok({
+					let Eliminated:serde_json::Value = API
+						.commands
+						.ExecuteCommand(ID, CommandArgs)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?;
 
-				Ok(Result)
+					Eliminated
+				})
 			},
 
 			"extensions.all" => Ok(serde_json::json!(API.extensions.all())),
 
 			"extensions.getExtension" => {
-				let ID = Arg_Str(args, 0, method)?;
-
-				Ok(serde_json::json!(API.extensions.GetExtension(ID)))
+				Ok(serde_json::json!(
+					API.extensions.GetExtension(Arg_Str(args, 0, method)?)
+				))
 			},
 
 			"extensions.onDidChange" => {
-				let Disposable = API.extensions.OnDidChange();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.extensions.OnDidChange(),
+				))
 			},
 
 			"workspace.workspaceFolders" => {
@@ -293,69 +287,60 @@ impl Struct {
 			},
 
 			"workspace.asRelativePath" => {
-				let Path = Arg_Str(args, 0, method)?;
-
-				Ok(serde_json::json!(API.workspace.AsRelativePath(&Path)))
+				Ok(serde_json::json!(
+					API.workspace.AsRelativePath(&Arg_Str(args, 0, method)?)
+				))
 			},
 
 			"workspace.getConfiguration" => {
-				let Section = args
-					.first()
-					.and_then(serde_json::Value::as_str)
-					.map(String::from);
-
-				Ok(API.workspace.GetConfiguration(Section).Snapshot())
+				Ok(API
+					.workspace
+					.GetConfiguration(
+						args.first()
+							.and_then(serde_json::Value::as_str)
+							.map(String::from),
+					)
+					.Snapshot())
 			},
 
 			"workspace.encode" => {
-				let Content = Arg_Str(args, 0, method)?;
-
 				let Options = args.get(1).cloned();
 
-				let Bytes = API
-					.workspace
-					.Encode(&Content, Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Bytes))
+				Ok(serde_json::json!(
+					API.workspace
+						.Encode(&Arg_Str(args, 0, method)?, Options)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.decode" => {
-				let Content = Arg_Bytes(args, 0, method)?;
-
 				let Options = args.get(1).cloned();
 
-				let Text = API
-					.workspace
-					.Decode(&Content, Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Text))
+				Ok(serde_json::json!(
+					API.workspace
+						.Decode(&Arg_Bytes(args, 0, method)?, Options)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.fs.readFile" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Bytes = API
-					.workspace
-					.fs
-					.ReadFile(&URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Bytes))
+				Ok(serde_json::json!(
+					API.workspace
+						.fs
+						.ReadFile(&Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.fs.writeFile" => {
 				let URI = Arg_Uri(args, 0, method)?;
 
-				let Content = Arg_Bytes(args, 1, method)?;
-
 				API.workspace
 					.fs
-					.WriteFile(&URI, &Content)
+					.WriteFile(&URI, &Arg_Bytes(args, 1, method)?)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -363,37 +348,29 @@ impl Struct {
 			},
 
 			"workspace.fs.stat" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Stat = API
-					.workspace
-					.fs
-					.Stat(&URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Stat))
+				Ok(serde_json::json!(
+					API.workspace
+						.fs
+						.Stat(&Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.fs.readDirectory" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Entries = API
-					.workspace
-					.fs
-					.ReadDirectory(&URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Entries))
+				Ok(serde_json::json!(
+					API.workspace
+						.fs
+						.ReadDirectory(&Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.fs.createDirectory" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
 				API.workspace
 					.fs
-					.CreateDirectory(&URI)
+					.CreateDirectory(&Arg_Uri(args, 0, method)?)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -401,13 +378,11 @@ impl Struct {
 			},
 
 			"workspace.fs.delete" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
 				let Options = args.get(1).cloned();
 
 				API.workspace
 					.fs
-					.Delete(&URI, Options)
+					.Delete(&Arg_Uri(args, 0, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -417,13 +392,11 @@ impl Struct {
 			"workspace.fs.rename" => {
 				let Source = Arg_Uri(args, 0, method)?;
 
-				let Target = Arg_Uri(args, 1, method)?;
-
 				let Options = args.get(2).cloned();
 
 				API.workspace
 					.fs
-					.Rename(&Source, &Target, Options)
+					.Rename(&Source, &Arg_Uri(args, 1, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -433,13 +406,11 @@ impl Struct {
 			"workspace.fs.copy" => {
 				let Source = Arg_Uri(args, 0, method)?;
 
-				let Target = Arg_Uri(args, 1, method)?;
-
 				let Options = args.get(2).cloned();
 
 				API.workspace
 					.fs
-					.Copy(&Source, &Target, Options)
+					.Copy(&Source, &Arg_Uri(args, 1, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -447,48 +418,42 @@ impl Struct {
 			},
 
 			"workspace.findFiles" => {
-				let Include = Arg_Stringish(args, 0);
-
-				let Exclude = Arg_Stringish(args, 1);
-
-				let Files = API
-					.workspace
-					.FindFiles(Include, Exclude)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Files))
+				Ok(serde_json::json!(
+					API.workspace
+						.FindFiles(
+							Arg_Stringish(args, 0),
+							Arg_Stringish(args, 1)
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.openTextDocument" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Document = API
-					.workspace
-					.OpenTextDocument(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Document))
+				Ok(serde_json::json!(
+					API.workspace
+						.OpenTextDocument(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.applyEdit" => {
 				let Edit =
 					args.first().cloned().unwrap_or(serde_json::Value::Null);
 
-				let Result = API
+				Ok(API
 					.workspace
 					.ApplyEdit(Edit)
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(Result)
+					.map_err(|e| anyhow::anyhow!("{}", e))?)
 			},
 
 			"workspace.getWorkspaceFolder" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				Ok(serde_json::json!(API.workspace.GetWorkspaceFolder(&URI)))
+				Ok(serde_json::json!(
+					API.workspace
+						.GetWorkspaceFolder(&Arg_Uri(args, 0, method)?)
+				))
 			},
 
 			"workspace.name" => Ok(serde_json::json!(API.workspace.Name())),
@@ -538,62 +503,52 @@ impl Struct {
 			},
 
 			"workspace.saveAs" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Path = API
-					.workspace
-					.SaveAs(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Path))
+				Ok(serde_json::json!(
+					API.workspace
+						.SaveAs(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.openNotebookDocument" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Document = API
-					.workspace
-					.OpenNotebookDocument(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Document))
+				Ok(serde_json::json!(
+					API.workspace
+						.OpenNotebookDocument(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.updateWorkspaceFolders" => {
-				let Start = args
-					.first()
-					.and_then(serde_json::Value::as_u64)
-					.map(|Value| Value as u32);
-
-				let DeleteCount = args
-					.get(1)
-					.and_then(serde_json::Value::as_u64)
-					.map(|Value| Value as u32);
-
-				let Added = args
-					.get(2)
-					.and_then(serde_json::Value::as_array)
-					.map(|Items| {
-						Items
-							.iter()
-							.filter_map(|Item| {
-								serde_json::from_value::<WorkspaceFolder>(
-									Item.clone(),
-								)
-								.ok()
-							})
-							.collect::<Vec<WorkspaceFolder>>()
-					});
-
-				let Result = API
-					.workspace
-					.UpdateWorkspaceFolders(Start, DeleteCount, Added)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Result))
+				Ok(serde_json::json!(
+					API.workspace
+						.UpdateWorkspaceFolders(
+							args.first()
+								.and_then(serde_json::Value::as_u64)
+								.map(|Value| Value as u32),
+							args.get(1)
+								.and_then(serde_json::Value::as_u64)
+								.map(|Value| Value as u32),
+							args.get(2)
+								.and_then(serde_json::Value::as_array)
+								.map(|Items| {
+									Items
+										.iter()
+										.filter_map(|Item| {
+											serde_json::from_value::<
+												WorkspaceFolder,
+											>(
+												Item.clone()
+											)
+											.ok()
+										})
+										.collect::<Vec<WorkspaceFolder>>()
+								})
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"workspace.registerTextDocumentContentProvider" => {
@@ -698,237 +653,282 @@ impl Struct {
 			},
 
 			"workspace.onDidChangeTextDocument" => {
-				let Disposable = API.workspace.OnDidChangeTextDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidChangeTextDocument(),
+				))
 			},
 
 			"workspace.onDidOpenTextDocument" => {
-				let Disposable = API.workspace.OnDidOpenTextDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidOpenTextDocument(),
+				))
 			},
 
 			"workspace.onDidCloseTextDocument" => {
-				let Disposable = API.workspace.OnDidCloseTextDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidCloseTextDocument(),
+				))
 			},
 
 			"workspace.onDidSaveTextDocument" => {
-				let Disposable = API.workspace.OnDidSaveTextDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidSaveTextDocument(),
+				))
 			},
 
 			"workspace.onWillSaveTextDocument" => {
-				let Disposable = API.workspace.OnWillSaveTextDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnWillSaveTextDocument(),
+				))
 			},
 
 			"workspace.onDidChangeConfiguration" => {
-				let Disposable = API.workspace.OnDidChangeConfiguration();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidChangeConfiguration(),
+				))
 			},
 
 			"workspace.onDidChangeWorkspaceFolders" => {
-				let Disposable = API.workspace.OnDidChangeWorkspaceFolders();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidChangeWorkspaceFolders(),
+				))
 			},
 
 			"workspace.onDidCreateFiles" => {
-				let Disposable = API.workspace.OnDidCreateFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidCreateFiles(),
+				))
 			},
 
 			"workspace.onDidDeleteFiles" => {
-				let Disposable = API.workspace.OnDidDeleteFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidDeleteFiles(),
+				))
 			},
 
 			"workspace.onDidRenameFiles" => {
-				let Disposable = API.workspace.OnDidRenameFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidRenameFiles(),
+				))
 			},
 
 			"workspace.onWillCreateFiles" => {
-				let Disposable = API.workspace.OnWillCreateFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnWillCreateFiles(),
+				))
 			},
 
 			"workspace.onWillDeleteFiles" => {
-				let Disposable = API.workspace.OnWillDeleteFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnWillDeleteFiles(),
+				))
 			},
 
 			"workspace.onWillRenameFiles" => {
-				let Disposable = API.workspace.OnWillRenameFiles();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnWillRenameFiles(),
+				))
 			},
 
 			"workspace.onDidGrantWorkspaceTrust" => {
-				let Disposable = API.workspace.OnDidGrantWorkspaceTrust();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidGrantWorkspaceTrust(),
+				))
 			},
 
 			"workspace.onDidChangeNotebookDocument" => {
-				let Disposable = API.workspace.OnDidChangeNotebookDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidChangeNotebookDocument(),
+				))
 			},
 
 			"workspace.onDidOpenNotebookDocument" => {
-				let Disposable = API.workspace.OnDidOpenNotebookDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidOpenNotebookDocument(),
+				))
 			},
 
 			"workspace.onDidCloseNotebookDocument" => {
-				let Disposable = API.workspace.OnDidCloseNotebookDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidCloseNotebookDocument(),
+				))
 			},
 
 			"workspace.onDidSaveNotebookDocument" => {
-				let Disposable = API.workspace.OnDidSaveNotebookDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnDidSaveNotebookDocument(),
+				))
 			},
 
 			"workspace.onWillSaveNotebookDocument" => {
-				let Disposable = API.workspace.OnWillSaveNotebookDocument();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.workspace.OnWillSaveNotebookDocument(),
+				))
 			},
 
 			"window.showInformationMessage" => {
-				let Message = Arg_Str_Or(args, 0, "");
-
-				let Items = if args.len() > 1 {
-					Some(serde_json::json!(args[1..].to_vec()))
-				} else {
-					None
-				};
-
-				let ID = API
-					.window
-					.ShowMessage("info", &Message, Items)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(ID))
+				Ok(serde_json::json!(
+					API.window
+						.ShowMessage(
+							"info",
+							&Arg_Str_Or(args, 0, ""),
+							(if args.len() > 1 {
+								Some(serde_json::json!(args[1..].to_vec()))
+							} else {
+								None
+							})
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showWarningMessage" => {
-				let Message = Arg_Str_Or(args, 0, "");
-
-				let Items = if args.len() > 1 {
-					Some(serde_json::json!(args[1..].to_vec()))
-				} else {
-					None
-				};
-
-				let ID = API
-					.window
-					.ShowMessage("warning", &Message, Items)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(ID))
+				Ok(serde_json::json!(
+					API.window
+						.ShowMessage(
+							"warning",
+							&Arg_Str_Or(args, 0, ""),
+							(if args.len() > 1 {
+								Some(serde_json::json!(args[1..].to_vec()))
+							} else {
+								None
+							})
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showErrorMessage" => {
-				let Message = Arg_Str_Or(args, 0, "");
-
-				let Items = if args.len() > 1 {
-					Some(serde_json::json!(args[1..].to_vec()))
-				} else {
-					None
-				};
-
-				let ID = API
-					.window
-					.ShowMessage("error", &Message, Items)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(ID))
+				Ok(serde_json::json!(
+					API.window
+						.ShowMessage(
+							"error",
+							&Arg_Str_Or(args, 0, ""),
+							(if args.len() > 1 {
+								Some(serde_json::json!(args[1..].to_vec()))
+							} else {
+								None
+							})
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showQuickPick" => {
-				let Items = Arg_Items(args, 0);
-
 				let Options = args.get(1).cloned();
 
-				let Selection = API
-					.window
-					.ShowQuickPickItems(Items, Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Selection))
+				Ok(serde_json::json!(
+					API.window
+						.ShowQuickPickItems(Arg_Items(args, 0), Options)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showInputBox" => {
 				let (Prompt, Options) = match args.first() {
 					Some(serde_json::Value::Object(Object)) => {
-						let Prompt = Object
-							.get("prompt")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("")
-							.to_string();
-
 						let mut Options = Object.clone();
 
 						let _ = Options.remove("prompt");
 
-						(Prompt, Some(serde_json::Value::Object(Options)))
+						(
+							Object
+								.get("prompt")
+								.and_then(serde_json::Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+							Some(serde_json::Value::Object(Options)),
+						)
 					},
 
 					_ => (Arg_Str_Or(args, 0, ""), args.get(1).cloned()),
 				};
 
-				let Value = API
-					.window
-					.ShowInputBoxWithOptions(Prompt, Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Value))
+				Ok(serde_json::json!(
+					API.window
+						.ShowInputBoxWithOptions(Prompt, Options)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showOpenDialog" => {
-				let Options = Unwrap_Options(args);
-
-				let Paths = API
-					.window
-					.ShowOpenDialog(Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Paths))
+				Ok(serde_json::json!(
+					API.window
+						.ShowOpenDialog(Unwrap_Options(args))
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showSaveDialog" => {
-				let Options = Unwrap_Options(args);
-
-				let Path = API
-					.window
-					.ShowSaveDialog(Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Path))
+				Ok(serde_json::json!(
+					API.window
+						.ShowSaveDialog(Unwrap_Options(args))
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showWorkspaceFolderPick" => {
@@ -944,37 +944,33 @@ impl Struct {
 				if Folder.is_some() {
 					Ok(serde_json::json!(Folder))
 				} else {
-					let Folder =
-						API.workspace.WorkspaceFolders().into_iter().next();
-
-					Ok(serde_json::json!(Folder))
+					Ok(serde_json::json!(
+						API.workspace.WorkspaceFolders().into_iter().next()
+					))
 				}
 			},
 
 			"window.showTextDocument" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
 				let Options = args.get(1).cloned();
 
-				let Editor = API
-					.window
-					.ShowTextDocumentWithOptions(URI, Options)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Editor))
+				Ok(serde_json::json!(
+					API.window
+						.ShowTextDocumentWithOptions(
+							Arg_Uri(args, 0, method)?,
+							Options
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.showNotebookDocument" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Editor = API
-					.window
-					.ShowNotebookDocument(URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Editor))
+				Ok(serde_json::json!(
+					API.window
+						.ShowNotebookDocument(Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.createOutputChannel" => {
@@ -984,18 +980,15 @@ impl Struct {
 
 				let ChannelForDispose = Channel.clone();
 
-				let Disposable =
-					Disposable::WithCallback(Box::new(move || {
-						ChannelForDispose.dispose();
-					}));
-
 				let Extra = serde_json::json!({ "name": Name.clone() });
 
 				Ok(self.Handle_Result(
 					extension_id,
 					method,
 					&Name,
-					Disposable,
+					Disposable::WithCallback(Box::new(move || {
+						ChannelForDispose.dispose();
+					})),
 					Extra,
 				))
 			},
@@ -1007,17 +1000,15 @@ impl Struct {
 
 				let Disposable = API.terminal.CreateTerminal(&Name, &Shell);
 
-				let TerminalInfo = API
+				let Extra = serde_json::json!({
+					"name": Name.clone(),
+					"shell": Shell,
+					"terminalHandle": API
 					.terminal
 					.LocalTerminals()
 					.into_iter()
 					.last()
-					.unwrap_or_else(|| serde_json::json!({}));
-
-				let Extra = serde_json::json!({
-					"name": Name.clone(),
-					"shell": Shell,
-					"terminalHandle": TerminalInfo
+					.unwrap_or_else(|| serde_json::json!({}))
 						.get("handle")
 						.cloned()
 						.unwrap_or(serde_json::Value::Null),
@@ -1085,17 +1076,16 @@ impl Struct {
 			"window.setStatusBarMessage" => {
 				let Text = Arg_Str(args, 0, method)?;
 
-				let Timeout = args.get(1).and_then(serde_json::Value::as_u64);
-
-				let Disposable = API.window.SetStatusBarMessage(&Text, Timeout);
-
 				let Target = format!("status-{}", uuid::Uuid::new_v4());
 
 				Ok(self.Handle_Result(
 					extension_id,
 					method,
 					&Target,
-					Disposable,
+					API.window.SetStatusBarMessage(
+						&Text,
+						args.get(1).and_then(serde_json::Value::as_u64),
+					),
 					serde_json::json!({ "text": Text }),
 				))
 			},
@@ -1162,15 +1152,17 @@ impl Struct {
 
 				let Target = self.Resolve_Handle_Id(&ID);
 
-				let Increment = args.get(1).and_then(serde_json::Value::as_f64);
-
 				let Message = args
 					.get(2)
 					.and_then(serde_json::Value::as_str)
 					.map(String::from);
 
 				API.window
-					.ReportProgress(&Target, Increment, Message)
+					.ReportProgress(
+						&Target,
+						args.get(1).and_then(serde_json::Value::as_f64),
+						Message,
+					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!({ "id": Target }))
@@ -1192,10 +1184,8 @@ impl Struct {
 						.unwrap_or_else(|| ID.clone())
 				};
 
-				let Disposed = self.DisposeHandle(&Handle);
-
 				Ok(serde_json::json!({
-					"disposed": Disposed,
+					"disposed": self.DisposeHandle(&Handle),
 					"id": Target,
 				}))
 			},
@@ -1286,10 +1276,8 @@ impl Struct {
 			| "env.telemetryLogger.dispose" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let Disposed = self.DisposeHandle(&Handle);
-
 				Ok(serde_json::json!({
-					"disposed": Disposed,
+					"disposed": self.DisposeHandle(&Handle),
 					"handle": Handle,
 				}))
 			},
@@ -1316,13 +1304,13 @@ impl Struct {
 					));
 				}
 
-				let TerminalID = Data
-					.get("terminalHandle")
-					.and_then(serde_json::Value::as_u64)
-					.unwrap_or(0) as u32;
-
 				API.terminal
-					.SendText(TerminalID, &Text)
+					.SendText(
+						Data.get("terminalHandle")
+							.and_then(serde_json::Value::as_u64)
+							.unwrap_or(0) as u32,
+						&Text,
+					)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -1844,10 +1832,9 @@ impl Struct {
 					));
 				}
 
-				let Collection =
-					API.languages.CreateDiagnosticCollection(Some(Name));
-
-				Collection.SetRaw(URI, Diagnostics);
+				API.languages
+					.CreateDiagnosticCollection(Some(Name))
+					.SetRaw(URI, Diagnostics);
 
 				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
 			},
@@ -1874,10 +1861,9 @@ impl Struct {
 					));
 				}
 
-				let Collection =
-					API.languages.CreateDiagnosticCollection(Some(Name));
-
-				Collection.delete(URI);
+				API.languages
+					.CreateDiagnosticCollection(Some(Name))
+					.delete(URI);
 
 				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
 			},
@@ -1902,10 +1888,7 @@ impl Struct {
 					));
 				}
 
-				let Collection =
-					API.languages.CreateDiagnosticCollection(Some(Name));
-
-				Collection.clear();
+				API.languages.CreateDiagnosticCollection(Some(Name)).clear();
 
 				Ok(serde_json::json!({ "handle": Handle, "updated": true }))
 			},
@@ -1944,13 +1927,12 @@ impl Struct {
 			},
 
 			"env.telemetryLogger.entries" => {
-				let Events = self
-					.telemetry_events
-					.lock()
-					.map(|Events| (*Events).clone())
-					.unwrap_or_default();
-
-				Ok(serde_json::json!(Events))
+				Ok(serde_json::json!(
+					self.telemetry_events
+						.lock()
+						.map(|Events| (*Events).clone())
+						.unwrap_or_default()
+				))
 			},
 
 			"env.telemetryLogger.onDidChangeLogLevel" => {
@@ -1963,63 +1945,55 @@ impl Struct {
 			},
 
 			"window.activeTextEditor" => {
-				let Editor = API
-					.window
-					.ActiveTextEditorAsync()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Editor))
+				Ok(serde_json::json!(
+					API.window
+						.ActiveTextEditorAsync()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.visibleTextEditors" => {
-				let Editors = API
-					.window
-					.VisibleTextEditorsAsync()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Editors))
+				Ok(serde_json::json!(
+					API.window
+						.VisibleTextEditorsAsync()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.state" => {
-				let State = API
+				Ok(API
 					.window
 					.StateAsync()
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(State)
+					.map_err(|e| anyhow::anyhow!("{}", e))?)
 			},
 
 			"window.activeColorTheme" => {
-				let Theme = API
+				Ok(API
 					.window
 					.ActiveColorThemeAsync()
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(Theme)
+					.map_err(|e| anyhow::anyhow!("{}", e))?)
 			},
 
 			"window.activeTerminal" => {
-				let Terminal = API
-					.terminal
-					.ActiveTerminal()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Terminal))
+				Ok(serde_json::json!(
+					API.terminal
+						.ActiveTerminal()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.terminals" => {
-				let Terminals = API
-					.terminal
-					.Terminals()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Terminals))
+				Ok(serde_json::json!(
+					API.terminal
+						.Terminals()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"window.registerWebviewViewProvider" => {
@@ -2155,29 +2129,25 @@ impl Struct {
 			},
 
 			"window.createQuickPick" => {
-				let Disposable = API.window.CreateQuickPick();
-
 				let ID = format!("quickPick-{}", uuid::Uuid::new_v4());
 
 				Ok(self.Handle_Result(
 					extension_id,
 					method,
 					&ID,
-					Disposable,
+					API.window.CreateQuickPick(),
 					serde_json::json!({ "kind": "quickPick" }),
 				))
 			},
 
 			"window.createInputBox" => {
-				let Disposable = API.window.CreateInputBox();
-
 				let ID = format!("inputBox-{}", uuid::Uuid::new_v4());
 
 				Ok(self.Handle_Result(
 					extension_id,
 					method,
 					&ID,
-					Disposable,
+					API.window.CreateInputBox(),
 					serde_json::json!({ "kind": "inputBox" }),
 				))
 			},
@@ -2212,127 +2182,178 @@ impl Struct {
 			},
 
 			"window.onDidChangeActiveTextEditor" => {
-				let Disposable = API.window.OnDidChangeActiveTextEditor();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeActiveTextEditor(),
+				))
 			},
 
 			"window.onDidChangeVisibleTextEditors" => {
-				let Disposable = API.window.OnDidChangeVisibleTextEditors();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeVisibleTextEditors(),
+				))
 			},
 
 			"window.onDidChangeTextEditorSelection" => {
-				let Disposable = API.window.OnDidChangeTextEditorSelection();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTextEditorSelection(),
+				))
 			},
 
 			"window.onDidChangeActiveColorTheme" => {
-				let Disposable = API.window.OnDidChangeActiveColorTheme();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeActiveColorTheme(),
+				))
 			},
 
 			"window.onDidOpenTerminal" => {
-				let Disposable = API.window.OnDidOpenTerminal();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidOpenTerminal(),
+				))
 			},
 
 			"window.onDidCloseTerminal" => {
-				let Disposable = API.window.OnDidCloseTerminal();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidCloseTerminal(),
+				))
 			},
 
 			"window.onDidChangeActiveTerminal" => {
-				let Disposable = API.window.OnDidChangeActiveTerminal();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeActiveTerminal(),
+				))
 			},
 
 			"window.onDidChangeTerminalState" => {
-				let Disposable = API.window.OnDidChangeTerminalState();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTerminalState(),
+				))
 			},
 
 			"window.onDidChangeTerminalShellIntegration" => {
-				let Disposable =
-					API.window.OnDidChangeTerminalShellIntegration();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTerminalShellIntegration(),
+				))
 			},
 
 			"window.onDidStartTerminalShellExecution" => {
-				let Disposable = API.window.OnDidStartTerminalShellExecution();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidStartTerminalShellExecution(),
+				))
 			},
 
 			"window.onDidEndTerminalShellExecution" => {
-				let Disposable = API.window.OnDidEndTerminalShellExecution();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidEndTerminalShellExecution(),
+				))
 			},
 
 			"window.onDidChangeTextEditorVisibleRanges" => {
-				let Disposable =
-					API.window.OnDidChangeTextEditorVisibleRanges();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTextEditorVisibleRanges(),
+				))
 			},
 
 			"window.onDidChangeTextEditorOptions" => {
-				let Disposable = API.window.OnDidChangeTextEditorOptions();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTextEditorOptions(),
+				))
 			},
 
 			"window.onDidChangeTextEditorViewColumn" => {
-				let Disposable = API.window.OnDidChangeTextEditorViewColumn();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeTextEditorViewColumn(),
+				))
 			},
 
 			"window.onDidChangeWindowState" => {
-				let Disposable = API.window.OnDidChangeWindowState();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeWindowState(),
+				))
 			},
 
 			"window.onDidChangeActiveNotebookEditor" => {
-				let Disposable = API.window.OnDidChangeActiveNotebookEditor();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeActiveNotebookEditor(),
+				))
 			},
 
 			"window.onDidChangeVisibleNotebookEditors" => {
-				let Disposable = API.window.OnDidChangeVisibleNotebookEditors();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeVisibleNotebookEditors(),
+				))
 			},
 
 			"window.onDidChangeNotebookEditorSelection" => {
-				let Disposable =
-					API.window.OnDidChangeNotebookEditorSelection();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeNotebookEditorSelection(),
+				))
 			},
 
 			"window.onDidChangeNotebookEditorVisibleRanges" => {
-				let Disposable =
-					API.window.OnDidChangeNotebookEditorVisibleRanges();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.window.OnDidChangeNotebookEditorVisibleRanges(),
+				))
 			},
 
 			"languages.getLanguages" => {
-				let Languages = API.languages.GetLanguagesAsync().await;
-
-				Ok(serde_json::json!(Languages))
+				Ok(serde_json::json!(API.languages.GetLanguagesAsync().await))
 			},
 
 			"languages.match" => {
@@ -2365,14 +2386,12 @@ impl Struct {
 					format!("diagnostics-{}", uuid::Uuid::new_v4())
 				});
 
-				let Extra = serde_json::json!({ "name": Name });
-
 				Ok(self.Handle_Result(
 					extension_id,
 					method,
 					&Target,
 					Disposable,
-					Extra,
+					serde_json::json!({ "name": Name }),
 				))
 			},
 
@@ -2394,10 +2413,8 @@ impl Struct {
 			"languages.setTextDocumentLanguage" => {
 				let URI = Arg_Uri(args, 0, method)?;
 
-				let Language = Arg_Str(args, 1, method)?;
-
 				API.languages
-					.SetTextDocumentLanguage(&URI, &Language)
+					.SetTextDocumentLanguage(&URI, &Arg_Str(args, 1, method)?)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!(true))
@@ -2421,22 +2438,23 @@ impl Struct {
 			},
 
 			"languages.onDidChangeDiagnostics" => {
-				let Disposable = API.languages.OnDidChangeDiagnostics();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.languages.OnDidChangeDiagnostics(),
+				))
 			},
 
 			"languages.registerCompletionItemProvider" => {
 				let Selector = Arg_Selector(args, 0);
-
-				let Triggers = Arg_Strings(args, 2);
 
 				let Disposable = API
 					.languages
 					.RegisterCompletionItemProvider(
 						Selector,
 						EmptyCompletionProvider,
-						Some(Triggers),
+						Some(Arg_Strings(args, 2)),
 					)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
@@ -2445,310 +2463,280 @@ impl Struct {
 			},
 
 			"languages.registerHoverProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API.languages.RegisterHoverProvider(Selector);
+				let Disposable =
+					API.languages.RegisterHoverProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDefinitionProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDefinitionProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDefinitionProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerReferenceProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterReferenceProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterReferenceProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCodeActionsProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterCodeActionsProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterCodeActionsProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentHighlightProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDocumentHighlightProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDocumentHighlightProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentSymbolProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDocumentSymbolProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDocumentSymbolProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerWorkspaceSymbolProvider" => {
-				let Disposable =
-					API.languages.RegisterWorkspaceSymbolProvider();
-
-				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
+				Ok(self.Provider_Handle(
+					extension_id,
+					method,
+					args,
+					API.languages.RegisterWorkspaceSymbolProvider(),
+				))
 			},
 
 			"languages.registerRenameProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API.languages.RegisterRenameProvider(Selector);
+				let Disposable =
+					API.languages.RegisterRenameProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentFormattingEditProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterDocumentFormattingEditProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentFormattingEditProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentRangeFormattingEditProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterDocumentRangeFormattingEditProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentRangeFormattingEditProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerOnTypeFormattingEditProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterOnTypeFormattingEditProvider(Selector, Vec::new());
+				let Disposable =
+					API.languages.RegisterOnTypeFormattingEditProvider(
+						Arg_Selector(args, 0),
+						Vec::new(),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerSignatureHelpProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterSignatureHelpProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterSignatureHelpProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCodeLensProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterCodeLensProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterCodeLensProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerFoldingRangeProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterFoldingRangeProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterFoldingRangeProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerSelectionRangeProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterSelectionRangeProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterSelectionRangeProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentSemanticTokensProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterDocumentSemanticTokensProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentSemanticTokensProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentRangeSemanticTokensProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterDocumentRangeSemanticTokensProvider(Selector);
+				let Disposable =
+					API.languages.RegisterDocumentRangeSemanticTokensProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlayHintsProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterInlayHintsProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterInlayHintsProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerTypeHierarchyProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterTypeHierarchyProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterTypeHierarchyProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerCallHierarchyProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterCallHierarchyProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterCallHierarchyProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerLinkedEditingRangeProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterLinkedEditingRangeProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterLinkedEditingRangeProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDeclarationProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDeclarationProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDeclarationProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerImplementationProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterImplementationProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterImplementationProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerTypeDefinitionProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterTypeDefinitionProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterTypeDefinitionProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentLinkProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDocumentLinkProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDocumentLinkProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerColorProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API.languages.RegisterColorProvider(Selector);
+				let Disposable =
+					API.languages.RegisterColorProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentDropEditProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDocumentDropEditProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDocumentDropEditProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerDocumentPasteEditProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterDocumentPasteEditProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterDocumentPasteEditProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerEvaluatableExpressionProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterEvaluatableExpressionProvider(Selector);
+				let Disposable =
+					API.languages.RegisterEvaluatableExpressionProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlineValuesProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterInlineValuesProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterInlineValuesProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerInlineCompletionItemProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterInlineCompletionItemProvider(Selector);
+				let Disposable =
+					API.languages.RegisterInlineCompletionItemProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerMultiDocumentHighlightProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable = API
-					.languages
-					.RegisterMultiDocumentHighlightProvider(Selector);
+				let Disposable =
+					API.languages.RegisterMultiDocumentHighlightProvider(
+						Arg_Selector(args, 0),
+					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerNewSymbolNamesProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterNewSymbolNamesProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterNewSymbolNamesProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
 
 			"languages.registerStructuralDiffProvider" => {
-				let Selector = Arg_Selector(args, 0);
-
-				let Disposable =
-					API.languages.RegisterStructuralDiffProvider(Selector);
+				let Disposable = API
+					.languages
+					.RegisterStructuralDiffProvider(Arg_Selector(args, 0));
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
 			},
@@ -2768,60 +2756,69 @@ impl Struct {
 			},
 
 			"tasks.executeTask" => {
-				let Task =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
-
 				API.tasks
-					.ExecuteTask(Task)
+					.ExecuteTask(
+						args.first()
+							.cloned()
+							.unwrap_or(serde_json::Value::Null),
+					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!(true))
 			},
 
 			"tasks.fetchTasks" => {
-				let Filter = args.first().cloned();
-
-				let Tasks = API
-					.tasks
-					.FetchTasks(Filter)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Tasks))
+				Ok(serde_json::json!(
+					API.tasks
+						.FetchTasks(args.first().cloned())
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"tasks.taskExecutions" => {
-				let Executions = API
-					.tasks
-					.TaskExecutions()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Executions))
+				Ok(serde_json::json!(
+					API.tasks
+						.TaskExecutions()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"tasks.onDidStartTask" => {
-				let Disposable = API.tasks.OnDidStartTask();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.tasks.OnDidStartTask(),
+				))
 			},
 
 			"tasks.onDidEndTask" => {
-				let Disposable = API.tasks.OnDidEndTask();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.tasks.OnDidEndTask(),
+				))
 			},
 
 			"tasks.onDidStartTaskProcess" => {
-				let Disposable = API.tasks.OnDidStartTaskProcess();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.tasks.OnDidStartTaskProcess(),
+				))
 			},
 
 			"tasks.onDidEndTaskProcess" => {
-				let Disposable = API.tasks.OnDidEndTaskProcess();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.tasks.OnDidEndTaskProcess(),
+				))
 			},
 
 			"debug.registerDebugConfigurationProvider" => {
@@ -2870,11 +2867,12 @@ impl Struct {
 			},
 
 			"debug.startDebugging" => {
-				let Config =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
-
 				API.debug
-					.StartDebugging(Config)
+					.StartDebugging(
+						args.first()
+							.cloned()
+							.unwrap_or(serde_json::Value::Null),
+					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!(true))
@@ -2889,113 +2887,122 @@ impl Struct {
 			},
 
 			"debug.activeDebugSession" => {
-				let Session = API
-					.debug
-					.ActiveDebugSession()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Session))
+				Ok(serde_json::json!(
+					API.debug
+						.ActiveDebugSession()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"debug.activeDebugConsole" => {
-				let Console = API
-					.debug
-					.ActiveDebugConsole()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Console))
+				Ok(serde_json::json!(
+					API.debug
+						.ActiveDebugConsole()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"debug.activeStackItem" => {
-				let Item = API
-					.debug
-					.ActiveStackItem()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Item))
+				Ok(serde_json::json!(
+					API.debug
+						.ActiveStackItem()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"debug.breakpoints" => {
-				let Breakpoints = API
-					.debug
-					.Breakpoints()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Breakpoints))
+				Ok(serde_json::json!(
+					API.debug
+						.Breakpoints()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"debug.addBreakpoints" => {
-				let Breakpoints = Arg_Array(args, 0);
-
 				API.debug
-					.AddBreakpoints(Breakpoints)
+					.AddBreakpoints(Arg_Array(args, 0))
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!(true))
 			},
 
 			"debug.removeBreakpoints" => {
-				let Breakpoints = Arg_Array(args, 0);
-
 				API.debug
-					.RemoveBreakpoints(Breakpoints)
+					.RemoveBreakpoints(Arg_Array(args, 0))
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
 				Ok(serde_json::json!(true))
 			},
 
 			"debug.asDebugSourceUri" => {
-				let Source =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
-
-				let Uri = API
-					.debug
-					.AsDebugSourceUri(Source)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Uri))
+				Ok(serde_json::json!(
+					API.debug
+						.AsDebugSourceUri(
+							args.first()
+								.cloned()
+								.unwrap_or(serde_json::Value::Null)
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"debug.onDidStartDebugSession" => {
-				let Disposable = API.debug.OnDidStartDebugSession();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidStartDebugSession(),
+				))
 			},
 
 			"debug.onDidTerminateDebugSession" => {
-				let Disposable = API.debug.OnDidTerminateDebugSession();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidTerminateDebugSession(),
+				))
 			},
 
 			"debug.onDidChangeBreakpoints" => {
-				let Disposable = API.debug.OnDidChangeBreakpoints();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidChangeBreakpoints(),
+				))
 			},
 
 			"debug.onDidChangeActiveDebugSession" => {
-				let Disposable = API.debug.OnDidChangeActiveDebugSession();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidChangeActiveDebugSession(),
+				))
 			},
 
 			"debug.onDidChangeActiveStackItem" => {
-				let Disposable = API.debug.OnDidChangeActiveStackItem();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidChangeActiveStackItem(),
+				))
 			},
 
 			"debug.onDidReceiveDebugSessionCustomEvent" => {
-				let Disposable =
-					API.debug.OnDidReceiveDebugSessionCustomEvent();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.debug.OnDidReceiveDebugSessionCustomEvent(),
+				))
 			},
 
 			"scm.createSourceControl" => {
@@ -3140,26 +3147,25 @@ impl Struct {
 			},
 
 			"lm.selectChatModels" => {
-				let Selector =
-					args.first().cloned().unwrap_or(serde_json::Value::Null);
-
-				let Models = API
-					.lm
-					.SelectChatModels(Selector)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Models))
+				Ok(serde_json::json!(
+					API.lm
+						.SelectChatModels(
+							args.first()
+								.cloned()
+								.unwrap_or(serde_json::Value::Null)
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"lm.tools" => {
-				let Tools = API
-					.lm
-					.Tools()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Tools))
+				Ok(serde_json::json!(
+					API.lm
+						.Tools()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"lm.invokeTool" => {
@@ -3168,19 +3174,20 @@ impl Struct {
 				let Input =
 					args.get(1).cloned().unwrap_or(serde_json::Value::Null);
 
-				let Result = API
+				Ok(API
 					.lm
 					.InvokeTool(&Name, Input)
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(Result)
+					.map_err(|e| anyhow::anyhow!("{}", e))?)
 			},
 
 			"lm.onDidChangeChatModels" => {
-				let Disposable = API.lm.OnDidChangeChatModels();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.lm.OnDidChangeChatModels(),
+				))
 			},
 
 			"lm.registerTool" => {
@@ -3232,23 +3239,20 @@ impl Struct {
 				let Input =
 					args.first().cloned().unwrap_or(serde_json::Value::Null);
 
-				let Result = API
+				Ok(API
 					.lm
 					.ComputeEmbeddings(Input)
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(Result)
+					.map_err(|e| anyhow::anyhow!("{}", e))?)
 			},
 
 			"lm.embeddingModels" => {
-				let Models = API
-					.lm
-					.EmbeddingModels()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Models))
+				Ok(serde_json::json!(
+					API.lm
+						.EmbeddingModels()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"lm.registerEmbeddingsProvider" => {
@@ -3280,15 +3284,12 @@ impl Struct {
 			},
 
 			"lm.fileIsIgnored" => {
-				let URI = Arg_Uri(args, 0, method)?;
-
-				let Ignored = API
-					.lm
-					.FileIsIgnored(&URI)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Ignored))
+				Ok(serde_json::json!(
+					API.lm
+						.FileIsIgnored(&Arg_Uri(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"lm.registerIgnoredFileProvider" => {
@@ -3306,66 +3307,71 @@ impl Struct {
 			},
 
 			"lm.mcpServerDefinitions" => {
-				let Definitions = API
-					.lm
-					.McpServerDefinitions()
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Definitions))
+				Ok(serde_json::json!(
+					API.lm
+						.McpServerDefinitions()
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"lm.onDidChangeMcpServerDefinitions" => {
-				let Disposable = API.lm.OnDidChangeMcpServerDefinitions();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.lm.OnDidChangeMcpServerDefinitions(),
+				))
 			},
 
 			"lm.onDidChangeEmbeddingModels" => {
-				let Disposable = API.lm.OnDidChangeEmbeddingModels();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.lm.OnDidChangeEmbeddingModels(),
+				))
 			},
 
 			"lm.onDidChangeChatRequestTools" => {
-				let Disposable = API.lm.OnDidChangeChatRequestTools();
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.lm.OnDidChangeChatRequestTools(),
+				))
 			},
 
 			"authentication.getSession" => {
-				let ProviderID = Arg_Str(args, 0, method)?;
-
-				let Scopes = Arg_Strings(args, 1);
-
-				let Session = API
-					.authentication
-					.GetSession(&ProviderID, Scopes)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Session))
+				Ok(serde_json::json!(
+					API.authentication
+						.GetSession(
+							&Arg_Str(args, 0, method)?,
+							Arg_Strings(args, 1)
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"authentication.getAccounts" => {
-				let ProviderID = Arg_Str(args, 0, method)?;
-
-				let Accounts = API
-					.authentication
-					.GetAccounts(&ProviderID)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(serde_json::json!(Accounts))
+				Ok(serde_json::json!(
+					API.authentication
+						.GetAccounts(&Arg_Str(args, 0, method)?)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?
+				))
 			},
 
 			"authentication.onDidChangeSessions" => {
 				let ProviderID = Arg_Str(args, 0, method)?;
 
-				let Disposable =
-					API.authentication.OnDidChangeSessions(&ProviderID);
-
-				Ok(self.Event_Handle(extension_id, method, args, Disposable))
+				Ok(self.Event_Handle(
+					extension_id,
+					method,
+					args,
+					API.authentication.OnDidChangeSessions(&ProviderID),
+				))
 			},
 
 			"authentication.registerAuthenticationProvider" => {
@@ -3419,15 +3425,14 @@ impl Struct {
 			},
 
 			"l10n.t" => {
-				let Message = Arg_Str(args, 0, method)?;
-
-				let Values = if args.len() > 1 {
-					args[1..].to_vec()
-				} else {
-					Vec::new()
-				};
-
-				Ok(serde_json::json!(API.l10n.T(&Message, &Values)))
+				Ok(serde_json::json!(API.l10n.T(
+					&Arg_Str(args, 0, method)?,
+					&(if args.len() > 1 {
+						args[1..].to_vec()
+					} else {
+						Vec::new()
+					})
+				)))
 			},
 
 			"l10n.bundle" => Ok(API.l10n.Bundle()),
@@ -3443,24 +3448,6 @@ impl Struct {
 		}
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
-
-use crate::Host::Runtime::APIBridge::Session::EmptyCompletionProvider::Struct as EmptyCompletionProvider;
-use crate::Host::Runtime::APIBridge::Session::Selection::Struct as Selection;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str_Or::Fn as Arg_Str_Or;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Uri::Fn as Arg_Uri;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Stringish::Fn as Arg_Stringish;
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Strings::Fn as Arg_Strings;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Items::Fn as Arg_Items;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Unwrap_Options::Fn as Unwrap_Options;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Document::Fn as Arg_Document;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Selector::Fn as Arg_Selector;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Array::Fn as Arg_Array;
-use crate::Host::Runtime::APIBridge::Arguments::Document::Arg_Handles::Fn as Arg_Handles;
-use crate::Host::Runtime::APIBridge::Arguments::Provider::Arg_Provider_Id::Fn as Arg_Provider_Id;
-use crate::Host::Runtime::APIBridge::Arguments::Bytes::Arg_Bytes::Fn as Arg_Bytes;
 
 use std::sync::Arc;
 
@@ -3490,7 +3477,36 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::{
+		APIBridgeImpl::Struct,
+		Arguments::{
+			Bytes::Arg_Bytes::Fn as Arg_Bytes,
+			Document::{
+				Arg_Array::Fn as Arg_Array,
+				Arg_Document::Fn as Arg_Document,
+				Arg_Handles::Fn as Arg_Handles,
+				Arg_Items::Fn as Arg_Items,
+				Arg_Selector::Fn as Arg_Selector,
+				Unwrap_Options::Fn as Unwrap_Options,
+			},
+			Provider::Arg_Provider_Id::Fn as Arg_Provider_Id,
+			Scalar::{
+				Arg_Str::Fn as Arg_Str,
+				Arg_Str_Or::Fn as Arg_Str_Or,
+				Arg_Stringish::Fn as Arg_Stringish,
+				Arg_Strings::Fn as Arg_Strings,
+				Arg_Uri::Fn as Arg_Uri,
+			},
+		},
+		Session::{
+			EmptyCompletionProvider::Struct as EmptyCompletionProvider,
+			Selection::Struct as Selection,
+		},
+	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Methods::Construction::New(<WASMRuntime>, <Config>) -> Self`: starts
-//!   with an empty extension map and zeroed stats.
-//! - `Methods::Lifecycle::LoadExtension(<Path>) -> Result<String>`: requires
-//!   an existing path, reads `package.json` or `manifest.json`, derives the id
+//! - `Methods::Construction::New(<WASMRuntime>, <Config>) -> Self`: starts with
+//!   an empty extension map and zeroed stats.
+//! - `Methods::Lifecycle::LoadExtension(<Path>) -> Result<String>`: requires an
+//!   existing path, reads `package.json` or `manifest.json`, derives the id
 //!   from `publisher.name`, and returns the existing id unchanged when already
 //!   loaded.
 //! - `LoadExtension` refuses a missing path, missing manifest, unparsable JSON
@@ -51,16 +51,19 @@ mod Test;
 /// Extension manager for handling extension lifecycle
 pub struct Struct {
 	/// WASM runtime for executing extensions
-	pub(in crate::Host::Extension::ExtensionManager) wasm_runtime:Arc<WASMRuntime>,
+	pub(in crate::Host::Extension::ExtensionManager) wasm_runtime:
+		Arc<WASMRuntime>,
 
 	/// Host configuration
 	pub(in crate::Host::Extension::ExtensionManager) config:HostConfig,
 
 	/// Loaded extensions
-	pub(in crate::Host::Extension::ExtensionManager) extensions:Arc<BBTreeMap<String, ExtensionInfo>>,
+	pub(in crate::Host::Extension::ExtensionManager) extensions:
+		Arc<BBTreeMap<String, ExtensionInfo>>,
 
 	/// Extension statistics
-	pub(in crate::Host::Extension::ExtensionManager) stats:Arc<RwLock<ExtensionStats>>,
+	pub(in crate::Host::Extension::ExtensionManager) stats:
+		Arc<RwLock<ExtensionStats>>,
 }
 
 use std::{
@@ -74,13 +77,14 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Contract::{
+			ExtensionInfo::Struct as ExtensionInfo,
+			ExtensionState::Enum as ExtensionState,
+			ExtensionStats::Struct as ExtensionStats,
+		},
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
-};
-
-use crate::Host::Extension::ExtensionManager::Contract::{
-	ExtensionInfo::Struct as ExtensionInfo,
-	ExtensionState::Enum as ExtensionState,
-	ExtensionStats::Struct as ExtensionStats,
 };

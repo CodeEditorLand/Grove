@@ -43,12 +43,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Ok(Body)
 }
 
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
-use crate::Transport::Channel::IPCTransport::Contract::IPCConnection::Type as IPCConnection;
-use crate::Transport::Channel::IPCTransport::Contract::MaximumFrameBytes::Const as MaximumFrameBytes;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -67,6 +61,14 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::{
+				IPCConnection::Type as IPCConnection,
+				IPCTransportError::Enum as IPCTransportError,
+				MaximumFrameBytes::Const as MaximumFrameBytes,
+			},
+			Struct,
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

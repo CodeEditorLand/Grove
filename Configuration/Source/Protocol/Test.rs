@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_protocol_config_default() {
 		let config = ProtocolConfig::default();

@@ -16,7 +16,6 @@ pub mod Default;
 
 pub mod Methods;
 
-
 #[cfg(test)]
 mod Test;
 

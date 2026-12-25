@@ -34,10 +34,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Engine::Runtime::Struct;
-
-use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct as WASMConfig;
-
 use std::{
 	path::PathBuf,
 	sync::{
@@ -71,9 +67,12 @@ use wasmtime_wasi::{
 
 use crate::{
 	WASM::{
-		Engine::MemoryManager::{
-			Contract::MemoryLimits::Struct as MemoryLimits,
-			Struct as MemoryManagerImpl,
+		Engine::{
+			MemoryManager::{
+				Contract::MemoryLimits::Struct as MemoryLimits,
+				Struct as MemoryManagerImpl,
+			},
+			Runtime::{Contract::WASMConfig::Struct as WASMConfig, Struct},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

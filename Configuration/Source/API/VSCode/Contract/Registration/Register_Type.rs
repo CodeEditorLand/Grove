@@ -56,8 +56,10 @@ pub fn Fn(
 
 use std::sync::Arc;
 
-use crate::API::VSCode::Contract::{
-	Disposable::Struct as Disposable,
-	ProviderStore::Struct as ProviderStore,
+use crate::{
+	API::VSCode::Contract::{
+		Disposable::Struct as Disposable,
+		ProviderStore::Struct as ProviderStore,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
 };
-use crate::Transport::Strategy::Transport::Enum as Transport;

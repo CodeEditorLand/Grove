@@ -6,12 +6,12 @@
 //!   watches `Proto/Grove.proto` and `Proto/`, compiles protos when the target
 //!   is not WASM and the `grpc` feature is enabled, and applies WASM linker
 //!   flags.
-//! - `Build/CompileProtos.rs`
-//!   (`CompileProtos::Fn() -> Result<(), anyhow::Error>`): generates the server
-//!   and client into `OUT_DIR` from `Proto/Grove.proto`.
-//! - `Build/ConfigureWASMBuild.rs`
-//!   (`ConfigureWASMBuild::Fn(<Directives>, <IsWASM>)`): adds `wasm32` and
-//!   `web_sys_unstable_apis` cfg flags when the target is WASM.
+//! - `Build/CompileProtos.rs` (`CompileProtos::Fn() -> Result<(),
+//!   anyhow::Error>`): generates the server and client into `OUT_DIR` from
+//!   `Proto/Grove.proto`.
+//! - `Build/ConfigureWASMBuild.rs` (`ConfigureWASMBuild::Fn(<Directives>,
+//!   <IsWASM>)`): adds `wasm32` and `web_sys_unstable_apis` cfg flags when the
+//!   target is WASM.
 //! - `MUST` skip proto compilation for WASM or without the `grpc` feature,
 //!   emitting a warning directive instead.
 //! - Refuses a proto or toolchain failure, or an unreadable manifest or

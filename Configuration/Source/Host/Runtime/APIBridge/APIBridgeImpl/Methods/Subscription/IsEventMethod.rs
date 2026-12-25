@@ -10,12 +10,12 @@
 
 impl Struct {
 	/// Whether `method` is an event subscription built-in.
-	pub(in crate::Host::Runtime::APIBridge) fn IsEventMethod(method:&str) -> bool {
+	pub(in crate::Host::Runtime::APIBridge) fn IsEventMethod(
+		method:&str,
+	) -> bool {
 		method.contains(".onDid") || method.contains(".onWill")
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -45,7 +45,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

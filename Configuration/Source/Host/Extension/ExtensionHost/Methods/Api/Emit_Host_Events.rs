@@ -67,8 +67,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Extension::ExtensionHost::Struct;
-
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -79,7 +77,10 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionManager::Struct as ExtensionManagerImpl,
+		Extension::{
+			ExtensionHost::Struct,
+			ExtensionManager::Struct as ExtensionManagerImpl,
+		},
 		Runtime::{
 			APIBridge::{
 				APIBridgeImpl::Struct as APIBridgeImpl,

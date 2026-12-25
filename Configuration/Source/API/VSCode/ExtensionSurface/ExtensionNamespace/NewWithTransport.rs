@@ -27,7 +27,6 @@ use std::sync::{Arc, RwLock};
 use bbtree::unsync::BBTreeMap;
 
 use super::Struct;
-
 use crate::{
 	API::VSCode::Contract::ProviderStore::Struct as ProviderStore,
 	Transport::Strategy::Transport::Enum as Transport,

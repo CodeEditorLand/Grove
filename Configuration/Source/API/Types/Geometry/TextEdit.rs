@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: a `range` and its replacement `new_text`.
-//! - `Struct::new(<Range>, <NewText>) -> Self` and
-//!   `Struct::replace(<Range>, <NewText>) -> Self`: replace the range's text.
+//! - `Struct::new(<Range>, <NewText>) -> Self` and `Struct::replace(<Range>,
+//!   <NewText>) -> Self`: replace the range's text.
 //! - `Struct::delete(<Range>) -> Self`: replaces the range with an empty
 //!   string.
 //! - `Struct::insert(<Position>, <NewText>) -> Self`: inserts at the position

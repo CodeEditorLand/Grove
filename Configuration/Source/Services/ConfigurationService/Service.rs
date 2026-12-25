@@ -36,8 +36,6 @@ impl Service for Struct {
 	async fn IsRunning(&self) -> bool { self.running.load(Ordering::Acquire) }
 }
 
-use super::Struct;
-
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -52,6 +50,7 @@ use anyhow::{Context, Result};
 use serde_json::Value;
 use tokio::sync::RwLock;
 
+use super::Struct;
 use crate::{
 	Services::Service::Trait as Service,
 	Transport::Strategy::Transport::Enum as Transport,

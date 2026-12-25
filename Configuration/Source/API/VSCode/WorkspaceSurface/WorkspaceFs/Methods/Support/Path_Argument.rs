@@ -23,24 +23,25 @@ impl Struct {
 		if uri.starts_with("file:") {
 			let Rest = uri.strip_prefix("file:").unwrap_or("");
 
-			let Normalized = if Rest.starts_with("//") {
+			return Ok(
+				serde_json::json!({ "external": (if Rest.starts_with("//") {
 				uri.to_string()
 			} else if Rest.starts_with('/') {
 				format!("file://{}", Rest)
 			} else {
 				format!("file:///{}", Rest)
-			};
-
-			return Ok(serde_json::json!({ "external": Normalized }));
+			}) }),
+			);
 		}
 
 		if let Some((Prefix, _Rest)) = uri.split_once(':') {
-			let IsDrive =
-				Prefix.len() == 1 && Prefix.as_bytes()[0].is_ascii_alphabetic();
-
 			let IsPathLike = Prefix.contains('/') || Prefix.contains('\\');
 
-			if !Prefix.is_empty() && !IsDrive && !IsPathLike {
+			if !Prefix.is_empty()
+				&& !(Prefix.len() == 1
+					&& Prefix.as_bytes()[0].is_ascii_alphabetic())
+				&& !IsPathLike
+			{
 				return Err(format!(
 					"{}: URI scheme '{}' has no host file handler",
 					method, Prefix
@@ -52,12 +53,14 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
 use std::sync::Arc;
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

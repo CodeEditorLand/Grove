@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a message with range, optional severity, code, source, tags
-//!   and related information.
-//! - `Struct::new(<Range>, <Message>) -> Self`: builds a diagnostic with
-//!   only the range and message set and every optional field `None`.
+//! - `Struct`: a message with range, optional severity, code, source, tags and
+//!   related information.
+//! - `Struct::new(<Range>, <Message>) -> Self`: builds a diagnostic with only
+//!   the range and message set and every optional field `None`.
 //!
 //! ## Limits
 //!
@@ -40,10 +40,12 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Diagnostic::{
-	DiagnosticCode::Enum as DiagnosticCode,
-	DiagnosticRelatedInformation::Struct as DiagnosticRelatedInformation,
-	DiagnosticSeverity::Enum as DiagnosticSeverity,
-	DiagnosticTag::Enum as DiagnosticTag,
+use crate::API::Types::{
+	Diagnostic::{
+		DiagnosticCode::Enum as DiagnosticCode,
+		DiagnosticRelatedInformation::Struct as DiagnosticRelatedInformation,
+		DiagnosticSeverity::Enum as DiagnosticSeverity,
+		DiagnosticTag::Enum as DiagnosticTag,
+	},
+	Geometry::Range::Struct as Range,
 };
-use crate::API::Types::Geometry::Range::Struct as Range;

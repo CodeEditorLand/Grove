@@ -21,9 +21,10 @@ impl Enum {
 	}
 }
 
-use crate::Transport::Strategy::Transport::Enum;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+use crate::Transport::{
+	Channel::IPCTransport::Struct as IPCTransport,
+	Strategy::Transport::Enum,
+};
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
 #[cfg(feature = "wasm")]

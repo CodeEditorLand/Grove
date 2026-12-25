@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Extract dependencies from manifest
-	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(&self, manifest:&serde_json::Value) -> Vec<String> {
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(
+		&self,
+
+		manifest:&serde_json::Value,
+	) -> Vec<String> {
 		G!(manifest
 			|> Key("extensionDependencies")
 			|> Listed
@@ -23,8 +27,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -36,7 +38,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Struct,
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };

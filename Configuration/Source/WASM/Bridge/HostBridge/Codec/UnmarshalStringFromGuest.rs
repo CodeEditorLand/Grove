@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Returns an error when the value is not `I32`, the read fails, or the
-//!   bytes are not UTF-8.
+//! - Returns an error when the value is not `I32`, the read fails, or the bytes
+//!   are not UTF-8.
 
 /// Read a length-prefixed guest string from an `I32` return value.
 ///

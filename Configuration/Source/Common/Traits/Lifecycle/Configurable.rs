@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: associated `Config` type plus `configure` and `config`
-//!   accessors; `configure` returns `anyhow::Result<()>`.
+//! - `Trait`: associated `Config` type plus `configure` and `config` accessors;
+//!   `configure` returns `anyhow::Result<()>`.
 //!
 //! ## Limits
 //!

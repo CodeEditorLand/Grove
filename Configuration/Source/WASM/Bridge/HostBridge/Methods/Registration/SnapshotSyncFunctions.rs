@@ -29,11 +29,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::HostBridge::Struct;
-
-use crate::WASM::Bridge::HostBridge::Contract::Signature::FunctionSignature::Struct as FunctionSignature;
-use crate::WASM::Bridge::HostBridge::Contract::Callback::HostFunctionCallback::Type as HostFunctionCallback;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -44,6 +39,21 @@ use tokio::sync::{mpsc, oneshot};
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
-	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
+	WASM::Bridge::{
+		GuestMemory::{
+			Constants::{
+				DefaultAllocatorExport::Const as DefaultAllocatorExport,
+				DefaultMemoryExport::Const as DefaultMemoryExport,
+			},
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+		},
+		HostBridge::{
+			Contract::{
+				Callback::HostFunctionCallback::Type as HostFunctionCallback,
+				Signature::FunctionSignature::Struct as FunctionSignature,
+			},
+			Struct,
+		},
+	},
 	dev_log,
 };

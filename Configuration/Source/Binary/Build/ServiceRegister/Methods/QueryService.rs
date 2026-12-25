@@ -41,17 +41,16 @@ impl Struct {
 		serde_json::from_slice::<ServiceRegistration>(&response_bytes)
 			.context("query_service: deserialise response")
 	}
-
 }
-
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+	Binary::Build::ServiceRegister::{
+		Contract::ServiceRegistration::Struct as ServiceRegistration,
+		Struct,
+	},
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,
 		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,

@@ -5,10 +5,9 @@
 //! - `Struct`: a zero-based `line` and `character` pair ordered
 //!   lexicographically by line then character.
 //! - `Struct::new(<Line>, <Character>) -> Self`: builds the pair.
-//! - `Struct::zero() -> Self`: returns line 0, character 0; `Default` uses
-//!   it.
-//! - `Struct::FromLineColumn(<Line>, <Column>) -> Self`: converts 1-based
-//!   line and column to zero-based, saturating at 0.
+//! - `Struct::zero() -> Self`: returns line 0, character 0; `Default` uses it.
+//! - `Struct::FromLineColumn(<Line>, <Column>) -> Self`: converts 1-based line
+//!   and column to zero-based, saturating at 0.
 //!
 //! ## Limits
 //!

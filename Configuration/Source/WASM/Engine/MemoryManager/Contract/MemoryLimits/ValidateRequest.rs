@@ -50,6 +50,6 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-
 use anyhow::Result;
+
+use super::Struct;

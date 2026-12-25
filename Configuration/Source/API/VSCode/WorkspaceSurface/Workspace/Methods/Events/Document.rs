@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `OnDidChangeConfiguration`, `OnDidChangeTextDocument`,
-//!   `OnDidCloseTextDocument`, `OnDidOpenTextDocument`,
-//!   `OnDidSaveTextDocument` and `OnWillSaveTextDocument`.
+//!   `OnDidCloseTextDocument`, `OnDidOpenTextDocument`, `OnDidSaveTextDocument`
+//!   and `OnWillSaveTextDocument`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

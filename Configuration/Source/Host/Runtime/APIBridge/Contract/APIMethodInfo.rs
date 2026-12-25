@@ -17,7 +17,8 @@ pub struct Struct {
 	pub(in crate::Host::Runtime::APIBridge) description:String,
 
 	/// Parameters schema (JSON Schema)
-	pub(in crate::Host::Runtime::APIBridge) parameters:Option<serde_json::Value>,
+	pub(in crate::Host::Runtime::APIBridge) parameters:
+		Option<serde_json::Value>,
 
 	/// Return type schema (JSON Schema)
 	pub(in crate::Host::Runtime::APIBridge) returns:Option<serde_json::Value>,
@@ -37,8 +38,6 @@ pub struct Struct {
 	/// Built-in dispatch name, if this method is backed by `DispatchBuiltin`.
 	pub(in crate::Host::Runtime::APIBridge) builtin:Option<String>,
 }
-
-use crate::Host::Runtime::APIBridge::Contract::APIHandler::Type as APIHandler;
 
 use std::sync::Arc;
 
@@ -68,7 +67,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::Contract::APIHandler::Type as APIHandler,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

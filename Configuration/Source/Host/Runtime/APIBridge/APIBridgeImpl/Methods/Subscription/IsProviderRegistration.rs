@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Whether `method` is a provider-registration built-in.
-	pub(in crate::Host::Runtime::APIBridge) fn IsProviderRegistration(method:&str) -> bool {
+	pub(in crate::Host::Runtime::APIBridge) fn IsProviderRegistration(
+		method:&str,
+	) -> bool {
 		method.contains(".register")
 			|| method.starts_with("window.create")
 			|| method.starts_with("scm.create")
@@ -20,8 +22,6 @@ impl Struct {
 			|| method.starts_with("chat.create")
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -51,7 +51,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

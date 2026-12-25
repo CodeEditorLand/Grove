@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// A language + scheme filter scores 10 for a matching document and 0 for
 	/// a mismatched language or scheme.
 	#[test]
@@ -55,7 +54,11 @@ mod Test {
 		);
 	}
 
-	use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;
-	use crate::API::VSCode::Contract::DocumentSelector::Type as DocumentSelector;
-	use crate::API::VSCode::LanguageSurface::LanguageNamespace::Struct as LanguageNamespace;
+	use crate::API::VSCode::{
+		Contract::{
+			DocumentFilter::Struct as DocumentFilter,
+			DocumentSelector::Type as DocumentSelector,
+		},
+		LanguageSurface::LanguageNamespace::Struct as LanguageNamespace,
+	};
 }

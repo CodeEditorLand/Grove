@@ -28,11 +28,6 @@ impl Struct {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from)
 					.unwrap_or_else(|| {
-						let Scheme = Object
-							.get("scheme")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("file");
-
 						let Authority = Object
 							.get("authority")
 							.and_then(serde_json::Value::as_str)
@@ -53,8 +48,15 @@ impl Struct {
 							.and_then(serde_json::Value::as_str)
 							.unwrap_or("");
 
-						let mut Resolved =
-							format!("{}://{}{}", Scheme, Authority, Path);
+						let mut Resolved = format!(
+							"{}://{}{}",
+							Object
+								.get("scheme")
+								.and_then(serde_json::Value::as_str)
+								.unwrap_or("file"),
+							Authority,
+							Path
+						);
 
 						if !Query.is_empty() {
 							Resolved.push('?');
@@ -77,10 +79,12 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::ExtensionSurface::Environment::Struct;
-
 use std::sync::Arc;
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::ExtensionSurface::Environment::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

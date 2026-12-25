@@ -28,10 +28,11 @@
 //!   Result<(), String>`: forwards `languages:setTextDocumentLanguage` and
 //!   refuses when no transport is wired.
 //! - `Methods::Languages::{GetLanguages, GetLanguagesAsync} -> Vec<String>` /
-//!   `PrimeLanguages`: read the language cache / fetch `languages:getLanguages`.
+//!   `PrimeLanguages`: read the language cache / fetch
+//!   `languages:getLanguages`.
 //! - `Methods::Languages::Match(<Selector>, <Uri>, <Language>) -> u32`: scores
-//!   a selector against a language id and URI (0 = no match, 10 = language,
-//!   5 = scheme, 1 = pattern).
+//!   a selector against a language id and URI (0 = no match, 10 = language, 5 =
+//!   scheme, 1 = pattern).
 //! - `Methods::Registration::CreateLanguageStatusItem(<ID>, <Selector>) ->
 //!   Disposable` and `Methods::Diagnostics::OnDidChangeDiagnostics() ->
 //!   Disposable`: register and forward lifecycle notifications.
@@ -86,13 +87,16 @@ mod Test;
 #[derive(Debug)]
 pub struct Struct {
 	/// Active provider registration store.
-	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) store:Arc<ProviderStore>,
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) store:
+		Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding registrations.
-	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) transport:
+		Option<Arc<Transport>>,
 
 	/// Cached language identifiers for the synchronous accessor.
-	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) languages:Arc<RwLock<Vec<String>>>,
+	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) languages:
+		Arc<RwLock<Vec<String>>>,
 }
 
 use std::sync::{Arc, RwLock};
@@ -101,18 +105,16 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		Contract::DocumentFilter::Struct as DocumentFilter,
+		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		Contract::{
+			Disposable::Struct as Disposable,
+			DocumentFilter::Struct as DocumentFilter,
+			DocumentSelector::Type as DocumentSelector,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
 		LanguageSurface::CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
-};
-use crate::API::VSCode::{
-	CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
-	Contract::{
-		Disposable::Struct as Disposable,
-		DocumentSelector::Type as DocumentSelector,
-		ProviderStore::Struct as ProviderStore,
-		Registration,
-	},
 };

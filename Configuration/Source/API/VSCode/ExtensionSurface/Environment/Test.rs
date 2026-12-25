@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn EnvironmentReportsDesktopDefaults() {
 		let Env = Environment::new();

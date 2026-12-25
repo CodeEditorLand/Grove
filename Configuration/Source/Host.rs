@@ -4,8 +4,8 @@
 //!
 //! - Schema index: declares the category modules `Configuration` (`Config`,
 //!   `Concurrency`), `Extension` (`ExtensionHost`, `ExtensionManager`) and
-//!   `Runtime` (`Activation`, `APIBridge`, `Lifecycle`); holds no definition
-//!   of its own.
+//!   `Runtime` (`Activation`, `APIBridge`, `Lifecycle`); holds no definition of
+//!   its own.
 //! - `MUST NOT` hold a definition at the index: every item lives in a child
 //!   module with its own file.
 //!

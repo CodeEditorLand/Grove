@@ -18,10 +18,9 @@
 //! - `Methods::Provider::CallGuest(extension_id, request) ->
 //!   Result<Option<Value>>` calls the guest's `on_request` export as
 //!   `(request_ptr: i32, request_len: i32) -> i64`, where the i64 packs the
-//!   response pointer in its high 32 bits and the response length in its low
-//!   32 bits; `0` means "no response".
-//!   `CallProvider(extension_id, provider, id, callback, args)` wraps a
-//!   provider callback request in that envelope.
+//!   response pointer in its high 32 bits and the response length in its low 32
+//!   bits; `0` means "no response". `CallProvider(extension_id, provider, id,
+//!   callback, args)` wraps a provider callback request in that envelope.
 //! - `MUST` run guest calls on a blocking thread (`spawn_blocking`) so a
 //!   long-running guest does not occupy a reactor worker, and `MUST` free
 //!   buffers through `__grove_free(ptr, size)` when the guest exports it.
@@ -56,10 +55,12 @@ pub mod Default;
 pub mod EventDispatchResult;
 
 pub mod Methods;
+
 /// Dispatches host events and provider callbacks into live WASM guests.
 pub struct Struct {
 	/// Live guests keyed by extension id.
-	pub(in crate::WASM::Bridge::EventDispatcher) guests:Arc<Mutex<BBTreeMap<String, Arc<Mutex<WASMInstance>>>>>,
+	pub(in crate::WASM::Bridge::EventDispatcher) guests:
+		Arc<Mutex<BBTreeMap<String, Arc<Mutex<WASMInstance>>>>>,
 
 	/// Guest export called for events.
 	pub(in crate::WASM::Bridge::EventDispatcher) event_export:String,

@@ -10,12 +10,14 @@
 
 impl Struct {
 	/// Stores a lifecycle state.
-	pub(in crate::Transport::Channel::IPCTransport) fn SetState(&self, State:TransportState) {
+	pub(in crate::Transport::Channel::IPCTransport) fn SetState(
+		&self,
+
+		State:TransportState,
+	) {
 		self.State.store(State.Encode(), Ordering::Release);
 	}
 }
-
-use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
 	path::{Path, PathBuf},
@@ -35,6 +37,7 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::Struct,
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

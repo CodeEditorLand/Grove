@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children `CreateDiagnosticCollection`,
-//!   `OnDidChangeDiagnostics`; each leaf holds one single-method `impl
-//!   Struct`.
+//!   `OnDidChangeDiagnostics`; each leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

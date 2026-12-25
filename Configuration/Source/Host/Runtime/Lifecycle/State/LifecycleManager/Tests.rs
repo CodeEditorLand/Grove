@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Tests {
-
 	fn Manager() -> LifecycleManager { LifecycleManager::new() }
 
 	#[tokio::test]

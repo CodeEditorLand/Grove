@@ -19,7 +19,8 @@ pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
 	pub(in crate::WASM::Bridge::FunctionExport) signature:FunctionSignature,
 
 	/// Synchronous callback
-	pub(in crate::WASM::Bridge::FunctionExport) callback:Option<HostFunctionCallback>,
+	pub(in crate::WASM::Bridge::FunctionExport) callback:
+		Option<HostFunctionCallback>,
 
 	/// Registration timestamp
 	pub(in crate::WASM::Bridge::FunctionExport) registered_at:u64,

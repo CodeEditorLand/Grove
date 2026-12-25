@@ -79,11 +79,6 @@ impl Struct {
 	}
 }
 
-use crate::Transport::Channel::WASMTransport::Struct;
-
-use crate::Transport::Channel::WASMTransport::Contract::ModuleInstance::Struct as ModuleInstance;
-use crate::Transport::Channel::WASMTransport::Contract::WASMModuleInfo::Struct as WASMModuleInfo;
-
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -102,6 +97,13 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Transport::{
+		Channel::WASMTransport::{
+			Contract::{
+				ModuleInstance::Struct as ModuleInstance,
+				WASMModuleInfo::Struct as WASMModuleInfo,
+			},
+			Struct,
+		},
 		Strategy::{
 			TransportStats::Struct as TransportStats,
 			TransportStrategy::Trait as TransportStrategy,

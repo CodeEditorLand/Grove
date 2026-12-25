@@ -10,27 +10,32 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn RegisterChatModelProviderStoresAndDisposes() {
 		let Namespace = LmNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Handle = Namespace.RegisterChatModelProvider("water", "Water");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Handle.dispose();
+		Namespace.RegisterChatModelProvider("water", "Water").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
 
-	use crate::API::VSCode::LanguageSurface::LmNamespace::Struct as LmNamespace;
 	use std::sync::Arc;
 
-use serde_json;
+	use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+	use crate::{
+		API::VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				ProviderStore::Struct as ProviderStore,
+			},
+			LanguageSurface::LmNamespace::Struct as LmNamespace,
+		},
+		Transport::Strategy::Transport::Enum as Transport,
+		dev_log,
+	};
 }

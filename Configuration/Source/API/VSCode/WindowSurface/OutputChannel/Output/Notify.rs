@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Notify(<Method>, <Parameters>)`: spawns one `SendNoResponse`
-//!   JSON notification when a transport is wired; serialization failures are
+//! - `Struct::Notify(<Method>, <Parameters>)`: spawns one `SendNoResponse` JSON
+//!   notification when a transport is wired; serialization failures are
 //!   discarded.
 //!
 //! ## Limits
@@ -13,7 +13,13 @@
 impl Struct {
 	/// Send one `SendNoResponse` JSON notification for this channel when a
 	/// transport is wired; serialization failures are discarded.
-	pub(in crate::API::VSCode::WindowSurface::OutputChannel) fn Notify(&self, method:&str, parameters:serde_json::Value) {
+	pub(in crate::API::VSCode::WindowSurface::OutputChannel) fn Notify(
+		&self,
+
+		method:&str,
+
+		parameters:serde_json::Value,
+	) {
 		let Some(t) = &self.transport else {
 			return;
 		};

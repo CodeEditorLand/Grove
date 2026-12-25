@@ -26,7 +26,6 @@ impl Struct {
 			..Default::default()
 		}
 	}
-
 }
 
 use super::Struct;

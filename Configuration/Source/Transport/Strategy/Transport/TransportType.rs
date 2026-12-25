@@ -28,5 +28,4 @@ impl Enum {
 }
 
 use super::Enum;
-
 use crate::Transport::Strategy::TransportType::Enum as TransportType;

@@ -13,7 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a runtime can be created with the default configuration.
 	#[tokio::test]
 	async fn test_wasm_runtime_creation() {

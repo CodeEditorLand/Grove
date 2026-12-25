@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::version(&self) -> &str` and
-//!   `Trait::IsCompatibleWith(&self, other_version)`.
+//! - `Trait::version(&self) -> &str` and `Trait::IsCompatibleWith(&self,
+//!   other_version)`.
 //!
 //! ## Limits
 //!

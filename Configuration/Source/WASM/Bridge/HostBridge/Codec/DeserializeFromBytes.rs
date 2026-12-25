@@ -20,6 +20,5 @@ pub fn Fn<T:DeserializeOwned>(bytes:&Bytes) -> Result<T> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;
 use serde::de::DeserializeOwned;

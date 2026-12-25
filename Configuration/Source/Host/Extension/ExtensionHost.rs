@@ -12,27 +12,27 @@
 //!   to `ExtensionManager` and sets state to `Ready`.
 //! - `Methods::Lifecycle::Activate::activate(<ExtensionID>) ->
 //!   Result<ActivationResult>`: returns the engine's result; on success adds
-//!   the id to `active_extensions` and sets state to `Running`; an engine
-//!   error returns `Err` with context.
-//! - `Methods::Lifecycle::Deactivate::deactivate(<ExtensionID>) ->
-//!   Result<()>`: deactivates through the activation engine, removes the id
-//!   from `active_extensions`, and purges the API bridge's event
-//!   subscriptions, provider registrations, command registrations and retained
-//!   handles for that extension (disposing the handles).
+//!   the id to `active_extensions` and sets state to `Running`; an engine error
+//!   returns `Err` with context.
+//! - `Methods::Lifecycle::Deactivate::deactivate(<ExtensionID>) -> Result<()>`:
+//!   deactivates through the activation engine, removes the id from
+//!   `active_extensions`, and purges the API bridge's event subscriptions,
+//!   provider registrations, command registrations and retained handles for
+//!   that extension (disposing the handles).
 //! - `Methods::Lifecycle::ActivateAll() -> Result<ActivationReport>`: attempts
-//!   every loaded extension, recording successes in `activated` and failures
-//!   in `failed`.
+//!   every loaded extension, recording successes in `activated` and failures in
+//!   `failed`.
 //! - `Methods::Lifecycle::Shutdown::shutdown() -> Result<()>`: moves through
 //!   `ShuttingDown` to `Terminated`, logging but not propagating deactivation,
 //!   transport-close and runtime-shutdown errors.
 //! - `Methods::Api::CallAPI(<APICallRequest>) -> Result<APICallResponse>`:
 //!   dispatches one VS Code API call through the host's `APIBridgeImpl`;
-//!   `APIBridge()` exposes the bridge. The bridge shares the host transport,
-//!   so built-ins such as `workspace.fs.*` and `env.clipboard.*` round-trip to
+//!   `APIBridge()` exposes the bridge. The bridge shares the host transport, so
+//!   built-ins such as `workspace.fs.*` and `env.clipboard.*` round-trip to
 //!   Mountain. After a successful
 //!   `workspace.fs.createDirectory`/`writeFile`/`delete`/`rename`/`copy`, the
-//!   host emits the matching `workspace.onDidCreateFiles` /
-//!   `onDidDeleteFiles` / `onDidRenameFiles` event to subscribed extensions.
+//!   host emits the matching `workspace.onDidCreateFiles` / `onDidDeleteFiles`
+//!   / `onDidRenameFiles` event to subscribed extensions.
 //! - `Methods::Events::DispatchEvent(<Event>, <Payload>) ->
 //!   Vec<EventDispatchResult>`: delivers a host event to every active WASM
 //!   guest's `on_event` export through the activation engine's live-guest
@@ -42,8 +42,7 @@
 //!   subscribed through the API bridge.
 //! - `Methods::Events::InvokeProviderCallback(<Provider>, <Id>, <Callback>,
 //!   <Args>) -> Result<Option<Value>>`: routes a provider callback to the
-//!   registering extension's guest through the API bridge's registration
-//!   table.
+//!   registering extension's guest through the API bridge's registration table.
 //! - `Methods::Events::DispatchMountainProviderRequest(<Method>, <Args>) ->
 //!   Result<Option<Value>>`: maps a Mountain `$provide*`/`$prepare*`/
 //!   `$resolve*`/`$release*` reverse request to the provider registration
@@ -93,10 +92,12 @@ pub struct Struct {
 	pub(in crate::Host::Extension::ExtensionHost) transport:Arc<Transport>,
 
 	/// Extension manager
-	pub(in crate::Host::Extension::ExtensionHost) extension_manager:Arc<ExtensionManagerImpl>,
+	pub(in crate::Host::Extension::ExtensionHost) extension_manager:
+		Arc<ExtensionManagerImpl>,
 
 	/// Activation engine
-	pub(in crate::Host::Extension::ExtensionHost) activation_engine:Arc<Activation::Engine::ActivationEngine::Struct>,
+	pub(in crate::Host::Extension::ExtensionHost) activation_engine:
+		Arc<Activation::Engine::ActivationEngine::Struct>,
 
 	/// WASM runtime
 	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:Arc<WASMRuntime>,
@@ -108,7 +109,8 @@ pub struct Struct {
 	pub(in crate::Host::Extension::ExtensionHost) started_at:std::time::Instant,
 
 	/// Active extensions
-	pub(in crate::Host::Extension::ExtensionHost) active_extensions:Arc<RwLock<Vec<String>>>,
+	pub(in crate::Host::Extension::ExtensionHost) active_extensions:
+		Arc<RwLock<Vec<String>>>,
 
 	/// Host state
 	pub(in crate::Host::Extension::ExtensionHost) state:Arc<RwLock<HostState>>,
@@ -124,7 +126,13 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionManager::Struct as ExtensionManagerImpl,
+		Extension::{
+			ExtensionHost::Contract::{
+				HostState::Enum as HostState,
+				HostStats::Struct as HostStats,
+			},
+			ExtensionManager::Struct as ExtensionManagerImpl,
+		},
 		Runtime::{
 			APIBridge::{
 				APIBridgeImpl::Struct as APIBridgeImpl,
@@ -149,9 +157,4 @@ use crate::{
 		},
 	},
 	dev_log,
-};
-
-use crate::Host::Extension::ExtensionHost::Contract::{
-	HostState::Enum as HostState,
-	HostStats::Struct as HostStats,
 };

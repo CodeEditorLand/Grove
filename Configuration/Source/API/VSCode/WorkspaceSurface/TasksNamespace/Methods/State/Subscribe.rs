@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Register one `tasks.<event>` subscription.
-	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) fn Subscribe(&self, Event:&str) -> Disposable {
+	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) fn Subscribe(
+		&self,
+
+		Event:&str,
+	) -> Disposable {
 		let Method = format!("tasks.{}", Event);
 
 		crate::API::VSCode::Contract::Registration::Register::Fn(
@@ -28,11 +32,18 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+		},
+		WorkspaceSurface::TasksNamespace::Struct,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

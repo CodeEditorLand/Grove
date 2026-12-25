@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children `RegisterCodeActionsProvider`,
-//!   `RegisterRenameProvider`; each leaf holds one single-method `impl
-//!   Struct`.
+//!   `RegisterRenameProvider`; each leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

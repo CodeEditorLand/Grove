@@ -9,7 +9,9 @@
 //! - See the item contract below for details.
 
 /// Extract one or many handle ids from a dispose argument.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value]) -> Vec<String> {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+) -> Vec<String> {
 	match Args.first() {
 		Some(serde_json::Value::String(Handle)) => vec![Handle.clone()],
 
@@ -78,6 +80,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -10,7 +10,13 @@
 //! - Serialization failures and a missing Tokio runtime are ignored.
 
 /// Send one notification without blocking the caller.
-pub(super) fn Fn(Transport:&Arc<Transport>, Method:&str, Parameters:serde_json::Value) {
+pub(super) fn Fn(
+	Transport:&Arc<Transport>,
+
+	Method:&str,
+
+	Parameters:serde_json::Value,
+) {
 	let Notification =
 		serde_json::json!({ "method": Method, "parameters": Parameters });
 

@@ -7,15 +7,15 @@
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
-//! - `MUST` match this enum exhaustively in `CLI::Run::Fn::Fn` (mechanism: `match`
-//!   without a wildcard).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Fn::Fn` (mechanism:
+//!   `match` without a wildcard).
 //! - Refuses a lowercase or derived command spelling when clap parses the
 //!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
 //! ## Limits
 //!
-//! - Does not dispatch or implement a verb; `CLI::Run::Fn::Fn` matches this enum
-//!   and the `CLI::Run` helpers own the work.
+//! - Does not dispatch or implement a verb; `CLI::Run::Fn::Fn` matches this
+//!   enum and the `CLI::Run` helpers own the work.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
@@ -37,7 +37,12 @@ pub enum Enum {
 		Extension:Option<PathBuf>,
 
 		/// Transport type (grpc, ipc, wasm); any other value uses the default
-		#[arg(long = "Transport", short = 't', default_value = "wcs", alias = "transport")]
+		#[arg(
+			long = "Transport",
+			short = 't',
+			default_value = "wcs",
+			alias = "transport"
+		)]
 		Transport:String,
 
 		/// Listen address for the gRPC server

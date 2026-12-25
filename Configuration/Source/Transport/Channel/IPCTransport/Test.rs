@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a new IPC transport can be created on Unix and Windows.
 	#[test]
 	fn TestIPCTransportCreation() {

@@ -21,9 +21,6 @@ pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
 	pub(in crate::WASM::Engine::ModuleLoader) imports:Vec<ImportDeclaration>,
 }
 
-use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -37,7 +34,19 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::Contract::{
+				Declaration::ImportDeclaration::Struct as ImportDeclaration,
+				Instance::Exports::Struct as Exports,
+			},
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

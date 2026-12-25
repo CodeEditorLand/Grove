@@ -11,7 +11,8 @@
 
 /// Platform connection type: a Unix domain socket or a Windows named pipe.
 #[cfg(unix)]
-pub(in crate::Transport::Channel::IPCTransport) type Type = tokio::net::UnixStream;
+pub(in crate::Transport::Channel::IPCTransport) type Type =
+	tokio::net::UnixStream;
 
 /// Platform connection type: a Unix domain socket or a Windows named pipe.
 #[cfg(windows)]

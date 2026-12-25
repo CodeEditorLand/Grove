@@ -26,11 +26,18 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::LanguageSurface::LmNamespace::Struct;
-
 use std::sync::Arc;
 
 use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+		},
+		LanguageSurface::LmNamespace::Struct,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

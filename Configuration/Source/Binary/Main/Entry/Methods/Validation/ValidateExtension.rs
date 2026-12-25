@@ -64,10 +64,6 @@ impl Struct {
 	}
 }
 
-use crate::Binary::Main::Entry::Struct;
-
-use crate::Binary::Main::Entry::Contract::ValidationResult::Struct as ValidationResult;
-
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -75,7 +71,13 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{
+			CLIArgs::Struct as CLIArgs,
+			Entry::{
+				Contract::ValidationResult::Struct as ValidationResult,
+				Struct,
+			},
+		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

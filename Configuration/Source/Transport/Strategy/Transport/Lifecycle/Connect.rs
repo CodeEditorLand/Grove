@@ -35,10 +35,13 @@ impl Enum {
 	}
 }
 
-use crate::Transport::Strategy::Transport::Enum;
-use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
-
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+use crate::Transport::{
+	Channel::IPCTransport::Struct as IPCTransport,
+	Strategy::{
+		Transport::Enum,
+		TransportStrategy::Trait as TransportStrategy,
+	},
+};
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
 #[cfg(feature = "wasm")]

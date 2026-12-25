@@ -10,27 +10,32 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn CreateTerminalStoresAndDisposes() {
 		let Namespace = TerminalNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Handle = Namespace.CreateTerminal("water", "/bin/zsh");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Handle.dispose();
+		Namespace.CreateTerminal("water", "/bin/zsh").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
 
-	use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct as TerminalNamespace;
 	use std::sync::{Arc, RwLock};
 
-use serde_json;
+	use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+	use crate::{
+		API::VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				ProviderStore::Struct as ProviderStore,
+			},
+			WindowSurface::TerminalNamespace::Struct as TerminalNamespace,
+		},
+		Transport::Strategy::Transport::Enum as Transport,
+		dev_log,
+	};
 }

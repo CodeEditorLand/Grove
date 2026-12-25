@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_extension_type() {
 		assert_eq!(ExtensionType::WASM, ExtensionType::WASM);
@@ -43,11 +42,13 @@ mod Test {
 					.await
 					.unwrap(),
 				),
+
 				HostConfig::default()
 			)
 			.ListExtensions()
 			.await
 			.len(),
+
 			0
 		);
 	}
@@ -63,17 +64,21 @@ mod Test {
 
 	use std::sync::Arc;
 
-	use crate::Host::Extension::ExtensionManager::{
-		Contract::{
-			ExtensionState::Enum as ExtensionState,
-			ExtensionStats::Struct as ExtensionStats,
-			ExtensionType::Enum as ExtensionType,
+	use crate::{
+		Host::{
+			Configuration::Config::Struct as HostConfig,
+			Extension::ExtensionManager::{
+				Contract::{
+					ExtensionState::Enum as ExtensionState,
+					ExtensionStats::Struct as ExtensionStats,
+					ExtensionType::Enum as ExtensionType,
+				},
+				Struct as ExtensionManagerImpl,
+			},
 		},
-		Struct as ExtensionManagerImpl,
+		WASM::Engine::Runtime::{
+			Contract::WASMConfig::Struct as WASMConfig,
+			Struct as WASMRuntime,
+		},
 	};
-	use crate::WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
-	};
-	use crate::Host::Configuration::Config::Struct as HostConfig;
 }

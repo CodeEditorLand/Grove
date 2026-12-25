@@ -21,6 +21,4 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
-use crate::dev_log;
+use crate::{API::VSCode::WindowSurface::OutputChannel::Struct, dev_log};

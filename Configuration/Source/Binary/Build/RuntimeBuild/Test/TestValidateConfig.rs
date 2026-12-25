@@ -13,5 +13,4 @@ fn Fn() {
 }
 
 use super::super::*;
-
 use crate::Host::Configuration::Config::Struct as HostConfig;

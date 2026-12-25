@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::WithMetadata(<Metadata>) -> Self`: sets the optional metadata
-//!   and returns the message.
+//! - `Struct::WithMetadata(<Metadata>) -> Self`: sets the optional metadata and
+//!   returns the message.
 //!
 //! ## Limits
 //!

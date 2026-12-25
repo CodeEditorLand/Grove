@@ -77,11 +77,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::HostBridge::Struct;
-
-use crate::WASM::Bridge::HostBridge::Contract::Error::BridgeError::Enum as BridgeError;
-use crate::WASM::Bridge::HostBridge::Contract::Error::BridgeResult::Type as BridgeResult;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -92,6 +87,21 @@ use tokio::sync::{mpsc, oneshot};
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
-	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
+	WASM::Bridge::{
+		GuestMemory::{
+			Constants::{
+				DefaultAllocatorExport::Const as DefaultAllocatorExport,
+				DefaultMemoryExport::Const as DefaultMemoryExport,
+			},
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+		},
+		HostBridge::{
+			Contract::Error::{
+				BridgeError::Enum as BridgeError,
+				BridgeResult::Type as BridgeResult,
+			},
+			Struct,
+		},
+	},
 	dev_log,
 };

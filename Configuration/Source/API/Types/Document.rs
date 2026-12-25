@@ -5,7 +5,8 @@
 //! - Declares the document children: `PartialResultParams`,
 //!   `TextDocumentIdentifier`, `TextDocumentItem`,
 //!   `VersionedTextDocumentIdentifier` and `WorkDoneProgressParams`.
-//! - `MUST NOT` define a type in this file; each child owns its type's contract.
+//! - `MUST NOT` define a type in this file; each child owns its type's
+//!   contract.
 //!
 //! ## Limits
 //!

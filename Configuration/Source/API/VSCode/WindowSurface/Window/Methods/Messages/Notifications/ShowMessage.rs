@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Show a notification with optional action items, sending the positional `[message, severity, actions]` shape Mountain's `notification:show` handler reads. The reply is the notification id when the host returned one, else `"OK"`.
+//! - Show a notification with optional action items, sending the positional
+//!   `[message, severity, actions]` shape Mountain's `notification:show`
+//!   handler reads. The reply is the notification id when the host returned
+//!   one, else `"OK"`.
 //!
 //! ## Limits
 //!
@@ -22,12 +25,14 @@ impl Struct {
 
 		items:Option<serde_json::Value>,
 	) -> Result<String, String> {
-		let Actions = items.unwrap_or_else(|| serde_json::json!([]));
-
 		match self
 			.Request(
 				"notification:show",
-				serde_json::json!([message, severity, Actions]),
+				serde_json::json!([
+					message,
+					severity,
+					items.unwrap_or_else(|| serde_json::json!([]))
+				]),
 			)
 			.await?
 		{
@@ -46,18 +51,23 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WindowSurface::Window::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WindowSurface::{
-		OutputChannel::Struct as OutputChannel,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WindowSurface::{
+			OutputChannel::Struct as OutputChannel,
+			TerminalNamespace::Struct as TerminalNamespace,
+			WebviewNamespace::Struct as WebviewNamespace,
+			Window::Struct,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
 };

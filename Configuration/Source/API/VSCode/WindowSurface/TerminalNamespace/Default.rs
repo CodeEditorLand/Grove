@@ -12,11 +12,16 @@ impl Default for Struct {
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use super::Struct;
+use crate::{
+	API::VSCode::Contract::{
+		Disposable::Struct as Disposable,
+		ProviderStore::Struct as ProviderStore,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

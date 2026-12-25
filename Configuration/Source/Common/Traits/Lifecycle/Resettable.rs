@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::reset(&mut self) -> anyhow::Result<()>`: resets the object to
-//!   its initial state.
+//! - `Trait::reset(&mut self) -> anyhow::Result<()>`: resets the object to its
+//!   initial state.
 //!
 //! ## Limits
 //!

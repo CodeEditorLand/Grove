@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[tokio::test]
 	async fn test_host_state() {
 		assert_eq!(HostState::Created, HostState::Created);

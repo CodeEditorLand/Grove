@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::IsUsable(self) -> bool`: true for `Connected`, `Reply` and
-//!   `Error`.
+//! - `Enum::IsUsable(self) -> bool`: true for `Connected`, `Reply` and `Error`.
 //!
 //! ## Limits
 //!

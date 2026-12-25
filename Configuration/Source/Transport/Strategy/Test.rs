@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts `Display` renders the `grpc`, `ipc` and `wasm` names.
 	#[test]
 	fn test_transport_type_to_string() {

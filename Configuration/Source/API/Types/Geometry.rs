@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the geometry children: `Location`, `Position`, `Range`, `TextEdit`
-//!   and `WorkspaceEdit`.
-//! - `MUST NOT` define a type in this file; each child owns its type's contract.
+//! - Declares the geometry children: `Location`, `Position`, `Range`,
+//!   `TextEdit` and `WorkspaceEdit`.
+//! - `MUST NOT` define a type in this file; each child owns its type's
+//!   contract.
 //!
 //! ## Limits
 //!

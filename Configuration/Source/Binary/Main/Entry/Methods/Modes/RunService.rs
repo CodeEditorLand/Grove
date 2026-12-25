@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Run as a service
-	pub(in crate::Binary::Main::Entry) async fn RunService(args:CLIArgs) -> Result<()> {
+	pub(in crate::Binary::Main::Entry) async fn RunService(
+		args:CLIArgs,
+	) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
 		// Placeholder transport; registration opens its own connection.
@@ -56,10 +58,7 @@ impl Struct {
 
 		Ok(())
 	}
-
 }
-
-use crate::Binary::Main::Entry::Struct;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -68,7 +67,7 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

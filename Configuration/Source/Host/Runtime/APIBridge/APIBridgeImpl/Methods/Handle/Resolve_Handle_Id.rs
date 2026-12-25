@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Resolve a handle (or a bare id) to the id it was created for.
-	pub(in crate::Host::Runtime::APIBridge) fn Resolve_Handle_Id(&self, handle_or_id:&str) -> String {
+	pub(in crate::Host::Runtime::APIBridge) fn Resolve_Handle_Id(
+		&self,
+
+		handle_or_id:&str,
+	) -> String {
 		let mut Resolved = handle_or_id.to_string();
 
 		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
@@ -24,8 +28,6 @@ impl Struct {
 		Resolved
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -55,7 +57,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

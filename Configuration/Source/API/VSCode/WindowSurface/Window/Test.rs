@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Covers quick-pick/input/dialog/text-document defaults without a transport and disposable registrations.
+//! - Covers quick-pick/input/dialog/text-document defaults without a transport
+//!   and disposable registrations.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -11,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[tokio::test]
 	async fn ShowQuickPickAndInputBoxReturnNoneWithoutTransport() {
 		let Window = Window::new();

@@ -13,8 +13,8 @@
 //!   and returns a `Disposable` that removes it and forwards
 //!   `debug.unregisterDebugConfigurationProvider` (`{extension_id, handle}`).
 //! - `Methods::Sessions::StartDebugging(<Config>) -> Result<(), String>`:
-//!   forwards `debug.startDebugging` (`{config}`) through the transport; refuses
-//!   with `Err` when no transport is wired (mechanism: `Result`).
+//!   forwards `debug.startDebugging` (`{config}`) through the transport;
+//!   refuses with `Err` when no transport is wired (mechanism: `Result`).
 //! - `Methods::Sessions::StopDebugging() -> Result<(), String>`: forwards
 //!   `debug.stopDebugging`; refuses with `Err` when no transport is wired.
 //! - `Methods::Registration::{RegisterDebugAdapterDescriptorFactory,
@@ -34,8 +34,8 @@
 //!   transport is wired or the host request fails.
 //! - `Methods::Events::{OnDidStartDebugSession, OnDidTerminateDebugSession,
 //!   OnDidChangeActiveDebugSession, OnDidChangeBreakpoints,
-//!   OnDidReceiveDebugSessionCustomEvent, OnDidChangeActiveStackItem}`: register
-//!   event subscriptions and forward their lifecycle notifications.
+//!   OnDidReceiveDebugSessionCustomEvent, OnDidChangeActiveStackItem}`:
+//!   register event subscriptions and forward their lifecycle notifications.
 //! - `Methods::State::ActiveRegistrationCount() -> usize`: number of stored
 //!   registrations.
 //! - `MUST NOT` block the caller on the transport: notification sends are
@@ -72,19 +72,28 @@ mod Test;
 #[derive(Debug)]
 pub struct Struct {
 	/// Active debug configuration provider registrations.
-	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) store:Arc<ProviderStore>,
+	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) store:
+		Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding requests.
-	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) transport:
+		Option<Arc<Transport>>,
 
 	/// Locally tracked breakpoints (the fallback for `Breakpoints()` and the
 	/// immediate state for add/remove before the host echoes).
-	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) breakpoints:Arc<RwLock<Vec<serde_json::Value>>>,
+	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) breakpoints:
+		Arc<RwLock<Vec<serde_json::Value>>>,
 }
 
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{
+	API::VSCode::Contract::{
+		Disposable::Struct as Disposable,
+		ProviderStore::Struct as ProviderStore,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

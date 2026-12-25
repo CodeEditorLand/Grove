@@ -84,7 +84,8 @@ mod Test;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// Optional transport to Mountain for host UI round-trips.
-	pub(in crate::API::VSCode::ExtensionSurface::Environment) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::ExtensionSurface::Environment) transport:
+		Option<Arc<Transport>>,
 
 	/// Session id generated for this facade when `VSCODE_SESSION_ID` is unset.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) session_id:String,

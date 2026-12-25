@@ -30,8 +30,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -44,7 +42,10 @@ use crate::{
 			LifecycleEvent::Enum as LifecycleEvent,
 			LifecycleEventRecord::Struct as LifecycleEventRecord,
 		},
-		State::LifecycleState::Enum as LifecycleState,
+		State::{
+			LifecycleManager::Struct,
+			LifecycleState::Enum as LifecycleState,
+		},
 	},
 	dev_log,
 };

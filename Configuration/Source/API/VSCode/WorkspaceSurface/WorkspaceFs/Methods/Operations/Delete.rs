@@ -17,18 +17,18 @@ impl Struct {
 
 		options:Option<serde_json::Value>,
 	) -> Result<(), String> {
-		let Argument = Self::Path_Argument(uri, "workspace:fsDelete")?;
-
-		let Options = options.unwrap_or_else(|| serde_json::json!({}));
-
-		self.Request("file:delete", serde_json::json!([Argument, Options]))
-			.await?;
+		self.Request(
+			"file:delete",
+			serde_json::json!([
+				Self::Path_Argument(uri, "workspace:fsDelete")?,
+				options.unwrap_or_else(|| serde_json::json!({}))
+			]),
+		)
+		.await?;
 
 		Ok(())
 	}
 }
-
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
 
 use std::sync::Arc;
 
@@ -36,4 +36,8 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

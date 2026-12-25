@@ -9,17 +9,19 @@
 //! - See the item contract below for details.
 
 /// Parse a `workspace:encode` reply into bytes.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(Value:&serde_json::Value) -> Option<Vec<u8>> {
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
+	Value:&serde_json::Value,
+) -> Option<Vec<u8>> {
 	match Value {
 		serde_json::Value::Array(Items) => {
-			let Bytes:Option<Vec<u8>> = Items
+			let Eliminated:Option<Vec<u8>> = Items
 				.iter()
 				.map(|Item| {
 					Item.as_u64().and_then(|Byte| u8::try_from(Byte).ok())
 				})
 				.collect();
 
-			Bytes
+			Eliminated
 		},
 
 		serde_json::Value::String(Text) => {
@@ -57,11 +59,18 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

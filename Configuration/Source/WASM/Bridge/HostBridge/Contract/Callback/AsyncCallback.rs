@@ -5,8 +5,8 @@
 //! - `Struct`: a oneshot response sender and the correlating message id.
 //! - `Debug` prints `AsyncCallback { message_id }`.
 //! - `send(<HostResponse>) -> Result<()>`: sends the response through the
-//!   callback; returns `BridgeClosed` when the sender was taken or its
-//!   receiver was dropped.
+//!   callback; returns `BridgeClosed` when the sender was taken or its receiver
+//!   was dropped.
 //!
 //! ## Limits
 //!

@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Serializable::Trait` for every `Serialize + Deserialize`
-//!   type.
+//! - Implements `Serializable::Trait` for every `Serialize + Deserialize` type.
 //!
 //! ## Limits
 //!

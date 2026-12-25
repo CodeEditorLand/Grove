@@ -9,7 +9,9 @@
 //! - See the item contract below for details.
 
 /// Extract the requested encoding name, defaulting to `utf8`.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(options:&Option<serde_json::Value>) -> String {
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
+	options:&Option<serde_json::Value>,
+) -> String {
 	let Raw = match options {
 		Some(serde_json::Value::String(Text)) => Some(Text.as_str()),
 
@@ -32,11 +34,18 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

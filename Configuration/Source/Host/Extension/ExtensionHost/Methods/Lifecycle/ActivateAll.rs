@@ -15,9 +15,7 @@ impl Struct {
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn ActivateAll(
-		&self,
-	) -> Result<ActivationReport::Struct> {
+	pub async fn ActivateAll(&self) -> Result<ActivationReport::Struct> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.ListExtensions().await;
@@ -73,8 +71,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Extension::ExtensionHost::Struct;
-
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -85,7 +81,10 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionManager::Struct as ExtensionManagerImpl,
+		Extension::{
+			ExtensionHost::Struct,
+			ExtensionManager::Struct as ExtensionManagerImpl,
+		},
 		Runtime::{
 			APIBridge::{
 				APIBridgeImpl::Struct as APIBridgeImpl,

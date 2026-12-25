@@ -30,5 +30,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::API::VSCode::Contract::Disposable::Struct as Disposable;

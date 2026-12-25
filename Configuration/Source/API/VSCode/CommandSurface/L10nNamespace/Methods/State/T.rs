@@ -20,21 +20,23 @@ impl Struct {
 			.unwrap_or_else(|| message.to_string());
 
 		for (Index, Arg) in args.iter().enumerate() {
-			let Replacement = match Arg {
-				serde_json::Value::String(Text) => Text.clone(),
+			Out = Out.replace(
+				&format!("{{{}}}", Index),
+				&(match Arg {
+					serde_json::Value::String(Text) => Text.clone(),
 
-				Other => Other.to_string(),
-			};
-
-			Out = Out.replace(&format!("{{{}}}", Index), &Replacement);
+					Other => Other.to_string(),
+				}),
+			);
 		}
 
 		Out
 	}
 }
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
 use std::sync::{Arc, RwLock};
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::CommandSurface::L10nNamespace::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

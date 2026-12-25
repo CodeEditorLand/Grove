@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct::BuildMinimalHost(<Transport>) -> Result<ExtensionHostImpl>`:
-//!   builds a host with at most 10 extensions, lazy activation and a 64 MB /
-//!   10 s non-WASI runtime.
+//!   builds a host with at most 10 extensions, lazy activation and a 64 MB / 10
+//!   s non-WASI runtime.
 //!
 //! ## Limits
 //!
@@ -37,7 +37,6 @@ use std::sync::Arc;
 use anyhow::Result;
 
 use super::Struct;
-
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,

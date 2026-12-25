@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Convert guest arguments into the callback's JSON byte arguments.
-	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertArgsFromGuest<T:'static>(
+	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertArgsFromGuest<
+		T:'static,
+	>(
 		signature:&FunctionSignature,
 
 		caller:&mut Caller<'_, T>,
@@ -24,53 +26,50 @@ impl Struct {
 		let mut ParamIndex = 0usize;
 
 		while ParamIndex < signature.param_types.len() {
-			let Param = signature.param_types[ParamIndex];
-
-			match Param {
+			match signature.param_types[ParamIndex] {
 				ParamType::Ptr
 					if matches!(
 						signature.param_types.get(ParamIndex + 1),
 						Some(&ParamType::Length)
 					) =>
 				{
-					let Pointer = match args.get(Index) {
-						Some(Val::I32(value)) if *value >= 0 => *value as u32,
+					Out.push(bytes::Bytes::from(serde_json::to_vec(
+						&String::from_utf8(caller.ReadBytes(
+							DefaultMemoryExport,
+							match args.get(Index) {
+								Some(Val::I32(value)) if *value >= 0 => {
+									*value as u32
+								},
 
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} (ptr) is not a non-negative i32",
-								Index
-							));
-						},
-					};
+								_ => {
+									return Err(anyhow::anyhow!(
+										"parameter {} (ptr) is not a non-negative i32",
+										Index
+									));
+								},
+							},
+							match args.get(Index + 1) {
+								Some(Val::I32(value)) if *value >= 0 => {
+									*value as u32
+								},
 
-					let Length = match args.get(Index + 1) {
-						Some(Val::I32(value)) if *value >= 0 => *value as u32,
-
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} (length) is not a non-negative \
+								_ => {
+									return Err(anyhow::anyhow!(
+										"parameter {} (length) is not a non-negative \
 								 i32",
-								Index + 1
-							));
-						},
-					};
-
-					let Bytes = caller.ReadBytes(
-						DefaultMemoryExport,
-						Pointer,
-						Length,
-					)?;
-
-					let Text = String::from_utf8(Bytes).map_err(|error| {
-						anyhow::anyhow!(
-							"parameter {} is not UTF-8: {}",
-							Index,
-							error
-						)
-					})?;
-
-					Out.push(bytes::Bytes::from(serde_json::to_vec(&Text)?));
+										Index + 1
+									));
+								},
+							},
+						)?)
+						.map_err(|error| {
+							anyhow::anyhow!(
+								"parameter {} is not UTF-8: {}",
+								Index,
+								error
+							)
+						})?,
+					)?));
 
 					Index += 2;
 
@@ -78,18 +77,18 @@ impl Struct {
 				},
 
 				ParamType::I32 | ParamType::Ptr | ParamType::Length => {
-					let Value = match args.get(Index) {
-						Some(Val::I32(value)) => *value,
+					Out.push(bytes::Bytes::from(serde_json::to_vec(
+						&(match args.get(Index) {
+							Some(Val::I32(value)) => *value,
 
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} is not i32",
-								Index
-							));
-						},
-					};
-
-					Out.push(bytes::Bytes::from(serde_json::to_vec(&Value)?));
+							_ => {
+								return Err(anyhow::anyhow!(
+									"parameter {} is not i32",
+									Index
+								));
+							},
+						}),
+					)?));
 
 					Index += 1;
 
@@ -97,18 +96,18 @@ impl Struct {
 				},
 
 				ParamType::I64 => {
-					let Value = match args.get(Index) {
-						Some(Val::I64(value)) => *value,
+					Out.push(bytes::Bytes::from(serde_json::to_vec(
+						&(match args.get(Index) {
+							Some(Val::I64(value)) => *value,
 
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} is not i64",
-								Index
-							));
-						},
-					};
-
-					Out.push(bytes::Bytes::from(serde_json::to_vec(&Value)?));
+							_ => {
+								return Err(anyhow::anyhow!(
+									"parameter {} is not i64",
+									Index
+								));
+							},
+						}),
+					)?));
 
 					Index += 1;
 
@@ -116,18 +115,18 @@ impl Struct {
 				},
 
 				ParamType::F32 => {
-					let Value = match args.get(Index) {
-						Some(Val::F32(bits)) => f32::from_bits(*bits),
+					Out.push(bytes::Bytes::from(serde_json::to_vec(
+						&(match args.get(Index) {
+							Some(Val::F32(bits)) => f32::from_bits(*bits),
 
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} is not f32",
-								Index
-							));
-						},
-					};
-
-					Out.push(bytes::Bytes::from(serde_json::to_vec(&Value)?));
+							_ => {
+								return Err(anyhow::anyhow!(
+									"parameter {} is not f32",
+									Index
+								));
+							},
+						}),
+					)?));
 
 					Index += 1;
 
@@ -135,18 +134,18 @@ impl Struct {
 				},
 
 				ParamType::F64 => {
-					let Value = match args.get(Index) {
-						Some(Val::F64(bits)) => f64::from_bits(*bits),
+					Out.push(bytes::Bytes::from(serde_json::to_vec(
+						&(match args.get(Index) {
+							Some(Val::F64(bits)) => f64::from_bits(*bits),
 
-						_ => {
-							return Err(anyhow::anyhow!(
-								"parameter {} is not f64",
-								Index
-							));
-						},
-					};
-
-					Out.push(bytes::Bytes::from(serde_json::to_vec(&Value)?));
+							_ => {
+								return Err(anyhow::anyhow!(
+									"parameter {} is not f64",
+									Index
+								));
+							},
+						}),
+					)?));
 
 					Index += 1;
 
@@ -159,8 +158,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::FunctionExport::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -170,6 +167,7 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
+		FunctionExport::Struct,
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::Trait as GuestMemoryContext,

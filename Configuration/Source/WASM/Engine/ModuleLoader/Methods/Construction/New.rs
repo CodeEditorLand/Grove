@@ -27,8 +27,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Engine::ModuleLoader::Struct;
-
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -43,7 +41,16 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::Struct,
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

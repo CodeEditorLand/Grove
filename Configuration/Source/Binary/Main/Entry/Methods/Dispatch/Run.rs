@@ -25,10 +25,7 @@ impl Struct {
 			_ => Err(anyhow::anyhow!("Unknown mode: {}", args.mode)),
 		}
 	}
-
 }
-
-use crate::Binary::Main::Entry::Struct;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -37,7 +34,7 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

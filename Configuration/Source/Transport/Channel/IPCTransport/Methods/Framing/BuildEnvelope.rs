@@ -28,10 +28,6 @@ pub(in crate::Transport::Channel::IPCTransport) fn Fn(
 		.map_err(|Error| IPCTransportError::SendFailed(Error.to_string()))
 }
 
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -50,6 +46,10 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::IPCTransportError::Enum as IPCTransportError,
+			Struct,
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

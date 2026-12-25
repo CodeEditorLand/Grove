@@ -3,10 +3,7 @@
 /// Asserts the default config carries the default memory limit.
 #[test]
 fn Fn() {
-	assert_eq!(
-		WASMConfig::default().memory_limit_mb,
-		DefaultMemoryLimitMB
-	);
+	assert_eq!(WASMConfig::default().memory_limit_mb, DefaultMemoryLimitMB);
 }
 
 use crate::WASM::{

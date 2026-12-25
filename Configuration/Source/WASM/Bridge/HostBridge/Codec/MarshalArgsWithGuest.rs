@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(args, context) -> Result<Vec<wasmtime::Val>>`: maps one JSON argument
-//!   to one `Val`; strings, arrays and objects become `I32` pointers to
-//!   `[u32 LE length][bytes]` in guest memory allocated through
-//!   `__grove_alloc`.
+//!   to one `Val`; strings, arrays and objects become `I32` pointers to `[u32
+//!   LE length][bytes]` in guest memory allocated through `__grove_alloc`.
 //!
 //! ## Limits
 //!
@@ -38,9 +37,12 @@ pub fn Fn<C:GuestMemoryContext>(
 ) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
-			let value:serde_json::Value = serde_json::from_slice(bytes)?;
+			match {
+				let Eliminated:serde_json::Value =
+					serde_json::from_slice(bytes)?;
 
-			match value {
+				Eliminated
+			} {
 				serde_json::Value::Null => Ok(wasmtime::Val::I32(0)),
 
 				serde_json::Value::Bool(B) => {
@@ -64,25 +66,25 @@ pub fn Fn<C:GuestMemoryContext>(
 				},
 
 				serde_json::Value::String(text) => {
-					let pointer = context.AllocateLengthPrefixedString(
-						DefaultAllocatorExport,
-						DefaultMemoryExport,
-						&text,
-					)?;
-
-					Ok(wasmtime::Val::I32(pointer as i32))
+					Ok(wasmtime::Val::I32(
+						context.AllocateLengthPrefixedString(
+							DefaultAllocatorExport,
+							DefaultMemoryExport,
+							&text,
+						)? as i32,
+					))
 				},
 
 				other => {
 					let text = serde_json::to_string(&other)?;
 
-					let pointer = context.AllocateLengthPrefixedString(
-						DefaultAllocatorExport,
-						DefaultMemoryExport,
-						&text,
-					)?;
-
-					Ok(wasmtime::Val::I32(pointer as i32))
+					Ok(wasmtime::Val::I32(
+						context.AllocateLengthPrefixedString(
+							DefaultAllocatorExport,
+							DefaultMemoryExport,
+							&text,
+						)? as i32,
+					))
 				},
 			}
 		})
@@ -90,7 +92,6 @@ pub fn Fn<C:GuestMemoryContext>(
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;
 
 use crate::WASM::Bridge::GuestMemory::{

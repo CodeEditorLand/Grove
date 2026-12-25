@@ -9,7 +9,9 @@
 //! - See the item contract below for details.
 
 /// Encode bytes as lowercase hexadecimal.
-pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(content:&[u8]) -> String {
+pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
+	content:&[u8],
+) -> String {
 	let mut Out = String::with_capacity(content.len() * 2);
 
 	for Byte in content {
@@ -27,11 +29,18 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

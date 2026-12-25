@@ -5,8 +5,7 @@
 //! - `Contract::WASMConfig::Struct`: memory limit, max execution time, WASI,
 //!   debug, threads, host-memory and fuel flags; `Default` uses
 //!   `DefaultMemoryLimitMB`, `DefaultMaxExecutionTimeMilliseconds`, WASI on,
-//!   fuel on, threads and host memory off, debug from
-//!   `cfg!(debug_assertions)`.
+//!   fuel on, threads and host memory off, debug from `cfg!(debug_assertions)`.
 //! - `Contract::WasiCapabilities::Struct`: the deny-by-default WASI preview1
 //!   grants; preopened directories, environment variables, arguments, stdio
 //!   inheritance, host env/args inheritance and network access are all
@@ -32,11 +31,11 @@
 //!   (`max_execution_time_ms == 0` means `u64::MAX` ticks, otherwise
 //!   ceiling-divided ticks) and sets fuel when enabled (`0` ms means
 //!   `u64::MAX`, otherwise `ms * 1000` saturating). Builds the WASI preview1
-//!   context from `config.wasi_capabilities`; a preopened directory that
-//!   cannot be opened refuses the store (mechanism: `Result`).
-//! - `Methods::Store::CreateLinker(async_support) -> Result<Linker<StoreData>>`:
-//!   adds WASI preview1 sync imports when `enable_wasi`, enables shadowing
-//!   when `async_support` is true.
+//!   context from `config.wasi_capabilities`; a preopened directory that cannot
+//!   be opened refuses the store (mechanism: `Result`).
+//! - `Methods::Store::CreateLinker(async_support) ->
+//!   Result<Linker<StoreData>>`: adds WASI preview1 sync imports when
+//!   `enable_wasi`, enables shadowing when `async_support` is true.
 //! - `Methods::Module::CompileModule` refuses uncompilable bytes (mechanism:
 //!   `Result`); `ValidateModule` returns `Ok(false)` for an invalid module;
 //!   `Methods::Instances::RegisterInstance` refuses at `max_instances`
@@ -94,7 +93,8 @@ pub struct Struct {
 	pub(in crate::WASM::Engine::Runtime) limits:MemoryLimits,
 
 	/// Memory manager shared with transports and callers.
-	pub(in crate::WASM::Engine::Runtime) memory_manager:Arc<RwLock<MemoryManagerImpl>>,
+	pub(in crate::WASM::Engine::Runtime) memory_manager:
+		Arc<RwLock<MemoryManagerImpl>>,
 
 	/// Registered instance ids.
 	pub(in crate::WASM::Engine::Runtime) instances:Arc<RwLock<Vec<String>>>,
@@ -140,11 +140,10 @@ use wasmtime_wasi::{
 	p1::{self, WasiP1Ctx},
 };
 
-use crate::WASM::Engine::Runtime::Contract::{
-	WASMConfig::Struct as WASMConfig,
-};
-
-use crate::WASM::Engine::MemoryManager::{
-	Contract::MemoryLimits::Struct as MemoryLimits,
-	Struct as MemoryManagerImpl,
+use crate::WASM::Engine::{
+	MemoryManager::{
+		Contract::MemoryLimits::Struct as MemoryLimits,
+		Struct as MemoryManagerImpl,
+	},
+	Runtime::Contract::WASMConfig::Struct as WASMConfig,
 };

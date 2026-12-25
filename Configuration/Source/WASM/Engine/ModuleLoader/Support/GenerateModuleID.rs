@@ -10,7 +10,9 @@
 
 /// Build a module id from the module name, or from a UUID when the name is
 /// absent.
-pub(in crate::WASM::Engine::ModuleLoader) fn Fn(name:&Option<String>) -> String {
+pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
+	name:&Option<String>,
+) -> String {
 	match name {
 		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
 
@@ -31,7 +33,13 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::Runtime::{
+			Contract::{
+				StoreData::Struct as StoreData,
+				WASMConfig::Struct as WASMConfig,
+			},
+			Struct as WASMRuntime,
+		},
 	},
 	dev_log,
 };

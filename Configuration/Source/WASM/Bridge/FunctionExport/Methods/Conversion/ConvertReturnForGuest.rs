@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Convert a callback's JSON reply to the guest result value.
-	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertReturnForGuest<T:'static>(
+	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertReturnForGuest<
+		T:'static,
+	>(
 		return_type:&ReturnType,
 
 		value:&serde_json::Value,
@@ -40,30 +42,19 @@ impl Struct {
 					)
 				})?;
 
-				let Allocator = allocator_export.ok_or_else(|| {
-					anyhow::anyhow!(
-						"string return requires ExportConfig::guest_allocator"
-					)
-				})?;
-
-				let Pointer = caller.AllocateLengthPrefixedString(
-					Allocator,
+				Ok(Val::I32(caller.AllocateLengthPrefixedString(
+					allocator_export.ok_or_else(|| {
+						anyhow::anyhow!(
+							"string return requires ExportConfig::guest_allocator"
+						)
+					})?,
 					DefaultMemoryExport,
 					Text,
-				)?;
-
-				Ok(Val::I32(Pointer as i32))
+				)? as i32))
 			},
 		}
 	}
 }
-
-use crate::WASM::Bridge::FunctionExport::Struct;
-
-use crate::WASM::Bridge::FunctionExport::Contract::ExportConfig::Struct as ExportConfig;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToI32::Fn as JsonToI32;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToI64::Fn as JsonToI64;
-use crate::WASM::Bridge::FunctionExport::Support::JsonToF64::Fn as JsonToF64;
 
 use std::sync::Arc;
 
@@ -74,6 +65,15 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
+		FunctionExport::{
+			Contract::ExportConfig::Struct as ExportConfig,
+			Struct,
+			Support::{
+				JsonToF64::Fn as JsonToF64,
+				JsonToI32::Fn as JsonToI32,
+				JsonToI64::Fn as JsonToI64,
+			},
+		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::Trait as GuestMemoryContext,

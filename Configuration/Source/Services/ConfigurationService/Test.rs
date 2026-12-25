@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[tokio::test]
 	async fn test_configuration_service_basic() {
 		let service = ConfigurationServiceImpl::new(None);
@@ -89,13 +88,11 @@ mod Test {
 		assert_ne!(global, ConfigurationScope::Extension);
 	}
 
-	use crate::{
-		Services::{
-			ConfigurationService::{
-				Contract::ConfigurationScope::Enum as ConfigurationScope,
-				Struct as ConfigurationServiceImpl,
-			},
-			Service::Trait as Service,
+	use crate::Services::{
+		ConfigurationService::{
+			Contract::ConfigurationScope::Enum as ConfigurationScope,
+			Struct as ConfigurationServiceImpl,
 		},
+		Service::Trait as Service,
 	};
 }

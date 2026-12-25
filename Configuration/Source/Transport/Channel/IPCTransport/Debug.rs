@@ -21,5 +21,4 @@ impl std::fmt::Debug for Struct {
 }
 
 use super::Struct;
-
 use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;

@@ -31,12 +31,11 @@ impl Struct {
 	}
 }
 
-use crate::Binary::Build::ServiceRegister::Struct;
-
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+	Binary::Build::ServiceRegister::Struct,
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,
 		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,

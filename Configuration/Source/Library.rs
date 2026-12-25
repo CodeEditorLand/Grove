@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Crate root: declares `Template`, `Assembly`, `Boundary`, `Binary`, `CLI`,
-//!   `API`, `Common`, `Services`, `DevLog`, `Host`, `Protocol`, `Transport`
-//!   and `WASM`, plus the metadata leaves `Version`, `Metadata` and `Init`.
+//!   `API`, `Common`, `Services`, `DevLog`, `Host`, `Protocol`, `Transport` and
+//!   `WASM`, plus the metadata leaves `Version`, `Metadata` and `Init`.
 //! - `Metadata::Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
 //!   `VERGEN_BUILD_TIMESTAMP`; `Metadata::Struct::version()` returns the
 //!   version.

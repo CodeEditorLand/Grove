@@ -13,7 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Constructing the facade succeeds with default namespaces.
 	#[test]
 	fn test_vscode_api_creation() {

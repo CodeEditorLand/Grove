@@ -7,20 +7,21 @@
 //!   -> Self`: build a namespace with an optional Mountain transport.
 //! - `Methods::Messages::Notifications::{ShowInformationMessage,
 //!   ShowWarningMessage, ShowErrorMessage}(<Message>) -> Result<String,
-//!   String>`: send `notification:show` with the positional
-//!   `[message, severity, actions]` shape when wired and return the host
-//!   notification id, or `"OK"` when no host reply is available.
+//!   String>`: send `notification:show` with the positional `[message,
+//!   severity, actions]` shape when wired and return the host notification id,
+//!   or `"OK"` when no host reply is available.
 //! - `Methods::Prompts::QuickInput::ShowQuickPick(<Items>)` /
 //!   `ShowInputBox(<Prompt>)` round-trip `quickInput:showQuickPick` /
 //!   `quickInput:showInputBox`; `Methods::Prompts::Dialogs::ShowSaveDialog` /
 //!   `ShowOpenDialog` round-trip `dialog:showSaveDialog` /
-//!   `dialog:showOpenDialog`; `Methods::Prompts::QuickInput::ShowWorkspaceFolderPick`
-//!   and `Methods::Documents::ShowTextDocument` round-trip
+//!   `dialog:showOpenDialog`;
+//!   `Methods::Prompts::QuickInput::ShowWorkspaceFolderPick` and
+//!   `Methods::Documents::ShowTextDocument` round-trip
 //!   `quickInput:showWorkspaceFolderPick` / `window:showTextDocument`. Without
 //!   a transport they return `Ok(None)` / `Ok(Vec::new())`; when no
 //!   `window:showTextDocument` or `window:showNotebookDocument` handler exists,
-//!   a local editor/notebook descriptor is returned and the active-editor
-//!   cache is primed. `ShowQuickPickItems(<Items>, <Options>)` and
+//!   a local editor/notebook descriptor is returned and the active-editor cache
+//!   is primed. `ShowQuickPickItems(<Items>, <Options>)` and
 //!   `ShowInputBoxWithOptions(<Prompt>, <Options>)` send the positional
 //!   `[items, options]` shape and the merged options object Mountain's
 //!   `quickInput:*` handlers read, so item descriptions/details/picked state
@@ -92,35 +93,46 @@ mod Test;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// Transport for forwarding notifications to Mountain
-	pub(in crate::API::VSCode::WindowSurface::Window) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::WindowSurface::Window) transport:
+		Option<Arc<Transport>>,
 
 	/// Active window-level registrations (event listeners and providers).
 	pub(in crate::API::VSCode::WindowSurface::Window) store:Arc<ProviderStore>,
 
 	/// Cached active editor for the synchronous accessor.
-	pub(in crate::API::VSCode::WindowSurface::Window) active_editor:Arc<RwLock<Option<serde_json::Value>>>,
+	pub(in crate::API::VSCode::WindowSurface::Window) active_editor:
+		Arc<RwLock<Option<serde_json::Value>>>,
 
 	/// Cached visible editors for the synchronous accessor.
-	pub(in crate::API::VSCode::WindowSurface::Window) visible_editors:Arc<RwLock<Vec<serde_json::Value>>>,
+	pub(in crate::API::VSCode::WindowSurface::Window) visible_editors:
+		Arc<RwLock<Vec<serde_json::Value>>>,
 
 	/// Cached window state primed by `StateAsync` or `PrimeWindowState`.
-	pub(in crate::API::VSCode::WindowSurface::Window) window_state:Arc<RwLock<serde_json::Value>>,
+	pub(in crate::API::VSCode::WindowSurface::Window) window_state:
+		Arc<RwLock<serde_json::Value>>,
 
 	/// Cached active color theme primed by `ActiveColorThemeAsync` or
 	/// `PrimeActiveColorTheme`.
-	pub(in crate::API::VSCode::WindowSurface::Window) color_theme:Arc<RwLock<serde_json::Value>>,
+	pub(in crate::API::VSCode::WindowSurface::Window) color_theme:
+		Arc<RwLock<serde_json::Value>>,
 }
 
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WindowSurface::{
-		OutputChannel::Struct as OutputChannel,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WindowSurface::{
+			OutputChannel::Struct as OutputChannel,
+			TerminalNamespace::Struct as TerminalNamespace,
+			WebviewNamespace::Struct as WebviewNamespace,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
 };

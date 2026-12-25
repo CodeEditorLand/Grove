@@ -13,11 +13,18 @@ impl Struct {
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
 
-use crate::API::VSCode::WindowSurface::ChatNamespace::Struct;
-
 use std::sync::Arc;
 
 use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+		},
+		WindowSurface::ChatNamespace::Struct,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

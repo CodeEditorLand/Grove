@@ -6,8 +6,8 @@
 //!   `RegisterDocumentSymbolProvider`, `RegisterFoldingRangeProvider`,
 //!   `RegisterMultiDocumentHighlightProvider`,
 //!   `RegisterNewSymbolNamesProvider`, `RegisterSelectionRangeProvider`,
-//!   `RegisterStructuralDiffProvider`, `RegisterWorkspaceSymbolProvider`;
-//!   each leaf holds one single-method `impl Struct`.
+//!   `RegisterStructuralDiffProvider`, `RegisterWorkspaceSymbolProvider`; each
+//!   leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

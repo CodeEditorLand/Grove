@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `SerializeToBytes`, `DeserializeFromBytes`, `MarshalArgs`,
-//!   `MarshalArgsWithGuest`, `UnmarshalStringFromGuest` and
-//!   `UnmarshalReturn`: convert between JSON, `Bytes` and `wasmtime::Val`.
+//!   `MarshalArgsWithGuest`, `UnmarshalStringFromGuest` and `UnmarshalReturn`:
+//!   convert between JSON, `Bytes` and `wasmtime::Val`.
 //! - `MUST NOT` define a function in this file; each child owns one.
 //!
 //! ## Limits

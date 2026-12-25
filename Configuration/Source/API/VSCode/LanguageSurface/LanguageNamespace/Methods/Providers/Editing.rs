@@ -4,11 +4,11 @@
 //!
 //! - Declares the children `RegisterColorProvider`,
 //!   `RegisterDocumentDropEditProvider`,
-//!   `RegisterDocumentFormattingEditProvider`,
-//!   `RegisterDocumentLinkProvider`, `RegisterDocumentPasteEditProvider`,
+//!   `RegisterDocumentFormattingEditProvider`, `RegisterDocumentLinkProvider`,
+//!   `RegisterDocumentPasteEditProvider`,
 //!   `RegisterDocumentRangeFormattingEditProvider`,
-//!   `RegisterOnTypeFormattingEditProvider`; each leaf holds one
-//!   single-method `impl Struct`.
+//!   `RegisterOnTypeFormattingEditProvider`; each leaf holds one single-method
+//!   `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

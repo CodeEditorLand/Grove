@@ -21,6 +21,7 @@ impl Struct {
 				.await
 				.context("Failed to create WASM runtime")?,
 			),
+
 			crate::Host::Configuration::Config::Struct::default(),
 		);
 
@@ -72,10 +73,6 @@ impl Struct {
 	}
 }
 
-use crate::Binary::Main::Entry::Struct;
-
-use crate::Binary::Main::Entry::Contract::ExtensionInfo::Struct as ExtensionInfo;
-
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
@@ -83,7 +80,10 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{
+			CLIArgs::Struct as CLIArgs,
+			Entry::{Contract::ExtensionInfo::Struct as ExtensionInfo, Struct},
+		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

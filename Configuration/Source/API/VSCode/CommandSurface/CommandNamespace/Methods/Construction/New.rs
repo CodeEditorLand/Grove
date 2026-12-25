@@ -15,8 +15,6 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
 use std::{
 	collections::HashMap,
 	fmt,
@@ -25,4 +23,7 @@ use std::{
 
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::CommandSurface::CommandNamespace::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

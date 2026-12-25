@@ -32,7 +32,11 @@
 //! - `Summary`: the report type alias.
 
 pub mod Check;
+
 pub mod Constants;
+
 pub mod Report;
+
 pub mod Scan;
+
 pub mod Summary;

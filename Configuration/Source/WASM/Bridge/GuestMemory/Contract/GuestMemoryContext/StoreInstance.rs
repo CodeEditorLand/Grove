@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Implements `GuestMemoryContext::Trait` for `StoreInstance<'a, T>` by
-//!   resolving exports through `Instance::get_memory`/`Instance::get_func`
-//!   over a `Store<T>`.
+//!   resolving exports through `Instance::get_memory`/`Instance::get_func` over
+//!   a `Store<T>`.
 //!
 //! ## Limits
 //!
@@ -73,7 +73,6 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 use anyhow::Result;
 
 use super::Trait;
-
 use crate::WASM::Bridge::GuestMemory::{
 	Store::StoreInstance::Struct as StoreInstance,
 	Support::{

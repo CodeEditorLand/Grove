@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::WithRequestTimeout(<Timeout>) -> Self`: sets `RequestTimeout`
-//!   and returns `self`.
+//! - `Struct::WithRequestTimeout(<Timeout>) -> Self`: sets `RequestTimeout` and
+//!   returns `self`.
 //!
 //! ## Limits
 //!

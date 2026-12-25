@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::CloneWithContext(&self, context) -> anyhow::Result<Self>`:
-//!   clones the object with additional context data.
+//! - `Trait::CloneWithContext(&self, context) -> anyhow::Result<Self>`: clones
+//!   the object with additional context data.
 //!
 //! ## Limits
 //!

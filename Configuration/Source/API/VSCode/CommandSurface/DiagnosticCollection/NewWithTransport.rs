@@ -24,5 +24,4 @@ impl Struct {
 use std::sync::Arc;
 
 use super::Struct;
-
 use crate::Transport::Strategy::Transport::Enum as Transport;

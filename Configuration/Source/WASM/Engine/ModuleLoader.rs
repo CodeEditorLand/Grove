@@ -4,21 +4,21 @@
 //!
 //! - `Struct::new(runtime, config) -> Self`: creates an empty loader over the
 //!   given runtime.
-//! - `Methods::Loading::LoadFromFile(path)`,
-//!   `LoadFromFileWithOptions(path, options)`,
-//!   `LoadFromMemory(wasm_bytes, source_type)` and `LoadFromURL(url)` return
-//!   `Result<CompiledModule>`; file read and compilation run on blocking
-//!   threads; `LoadFromFileWithOptions` applies the same engine/cache options
-//!   as `LoadFromMemoryWithOptions`; `LoadFromURL` fetches with `reqwest::get`
-//!   and refuses a non-success HTTP status (mechanism: `Result`, `Guard`).
+//! - `Methods::Loading::LoadFromFile(path)`, `LoadFromFileWithOptions(path,
+//!   options)`, `LoadFromMemory(wasm_bytes, source_type)` and
+//!   `LoadFromURL(url)` return `Result<CompiledModule>`; file read and
+//!   compilation run on blocking threads; `LoadFromFileWithOptions` applies the
+//!   same engine/cache options as `LoadFromMemoryWithOptions`; `LoadFromURL`
+//!   fetches with `reqwest::get` and refuses a non-success HTTP status
+//!   (mechanism: `Result`, `Guard`).
 //! - `Methods::Loading::LoadFromMemoryWithOptions(wasm_bytes, source_type,
-//!   options)` honours `validate`, `enable_cache`, `cache_dir`, `optimized`
-//!   and `custom_linker`: `enable_cache` keeps compiled modules in a
-//!   loader-local cache keyed by content hash and option set;
-//!   `cache_dir`/`optimized` select a runtime whose engine installs wasmtime's
-//!   compilation cache or Cranelift opt level; `custom_linker` marks the
-//!   compiled module as requiring a caller-supplied linker.
-//!   `lazy_compilation` is advisory because wasmtime 52 compiles eagerly.
+//!   options)` honours `validate`, `enable_cache`, `cache_dir`, `optimized` and
+//!   `custom_linker`: `enable_cache` keeps compiled modules in a loader-local
+//!   cache keyed by content hash and option set; `cache_dir`/`optimized` select
+//!   a runtime whose engine installs wasmtime's compilation cache or Cranelift
+//!   opt level; `custom_linker` marks the compiled module as requiring a
+//!   caller-supplied linker. `lazy_compilation` is advisory because wasmtime 52
+//!   compiles eagerly.
 //! - `Methods::Instantiation::instantiate(module, store) ->
 //!   Result<WASMInstance>`: creates a linker with `async_support = true` and
 //!   instantiates the module, propagating the instantiation error unchanged.
@@ -30,8 +30,8 @@
 //!   `InstantiateWithLinker`.
 //! - `Methods::Instantiation::InstantiateWithLinker(module, store, linker)`
 //!   instantiates with a caller-supplied linker;
-//!   `InstantiateWithExports(module, store, exports)` creates a runtime
-//!   linker, exports the host functions from `FunctionExportImpl` onto it and
+//!   `InstantiateWithExports(module, store, exports)` creates a runtime linker,
+//!   exports the host functions from `FunctionExportImpl` onto it and
 //!   instantiates.
 //! - `Methods::Metadata::{GetLoadedModules, GetModuleByID, UnloadModule,
 //!   runtime}` and `Contract::Instance::WASMInstance` expose the loaded
@@ -81,6 +81,7 @@ pub mod Support;
 
 #[cfg(test)]
 mod Test;
+
 /// WASM Module Loader
 pub struct Struct {
 	/// Runtime used to compile modules and create linkers.
@@ -91,16 +92,20 @@ pub struct Struct {
 	pub(in crate::WASM::Engine::ModuleLoader) config:WASMConfig,
 
 	/// Linker slots reserved by the loader; never read or written after `new`.
-	pub(in crate::WASM::Engine::ModuleLoader) linkers:Arc<RwLock<Vec<Linker<()>>>>,
+	pub(in crate::WASM::Engine::ModuleLoader) linkers:
+		Arc<RwLock<Vec<Linker<()>>>>,
 
 	/// Metadata of modules recorded as loaded.
-	pub(in crate::WASM::Engine::ModuleLoader) loaded_modules:Arc<RwLock<Vec<WASMModule>>>,
+	pub(in crate::WASM::Engine::ModuleLoader) loaded_modules:
+		Arc<RwLock<Vec<WASMModule>>>,
 
 	/// Compiled modules keyed by `(options key, content hash)`.
-	pub(in crate::WASM::Engine::ModuleLoader) module_cache:Arc<std::sync::Mutex<HashMap<String, Module>>>,
+	pub(in crate::WASM::Engine::ModuleLoader) module_cache:
+		Arc<std::sync::Mutex<HashMap<String, Module>>>,
 
 	/// Extra runtimes built for non-default per-load engine options.
-	pub(in crate::WASM::Engine::ModuleLoader) option_runtimes:Arc<std::sync::Mutex<HashMap<String, Arc<WASMRuntime>>>>,
+	pub(in crate::WASM::Engine::ModuleLoader) option_runtimes:
+		Arc<std::sync::Mutex<HashMap<String, Arc<WASMRuntime>>>>,
 }
 
 use std::{
@@ -117,18 +122,19 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{
-			Contract::{
-				StoreData::Struct as StoreData,
-				WASMConfig::Struct as WASMConfig,
+		Engine::{
+			ModuleLoader::Contract::{
+				Module::WASMModule::Struct as WASMModule,
+				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
 			},
-			Struct as WASMRuntime,
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
 		},
 	},
 	dev_log,
-};
-
-use crate::WASM::Engine::ModuleLoader::Contract::{
-	Module::WASMModule::Struct as WASMModule,
-	Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
 };

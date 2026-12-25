@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - Declares the children `RegisterCodeLensProvider`,
-//!   `RegisterCompletionItemProvider`,
-//!   `RegisterEvaluatableExpressionProvider`, `RegisterHoverProvider`,
-//!   `RegisterInlayHintsProvider`, `RegisterInlineCompletionItemProvider`,
-//!   `RegisterInlineValuesProvider`, `RegisterSignatureHelpProvider`; each
-//!   leaf holds one single-method `impl Struct`.
+//!   `RegisterCompletionItemProvider`, `RegisterEvaluatableExpressionProvider`,
+//!   `RegisterHoverProvider`, `RegisterInlayHintsProvider`,
+//!   `RegisterInlineCompletionItemProvider`, `RegisterInlineValuesProvider`,
+//!   `RegisterSignatureHelpProvider`; each leaf holds one single-method `impl
+//!   Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

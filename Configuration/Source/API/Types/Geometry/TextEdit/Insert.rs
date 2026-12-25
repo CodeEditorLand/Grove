@@ -17,7 +17,6 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::API::Types::Geometry::{
 	Position::Struct as Position,
 	Range::Struct as Range,

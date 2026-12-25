@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `RegisterCallback`, `RegisterExtension` and `UnregisterExtension`.
+//! - Declares `RegisterCallback`, `RegisterExtension` and
+//!   `UnregisterExtension`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

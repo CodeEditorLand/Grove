@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Implements `ResultExt::Trait` for `Result<T, E>` where
-//!   `E: std::error::Error + Send + Sync + 'static`.
+//! - Implements `ResultExt::Trait` for `Result<T, E>` where `E:
+//!   std::error::Error + Send + Sync + 'static`.
 //!
 //! ## Limits
 //!
@@ -26,7 +26,6 @@ where
 }
 
 use super::Trait;
-
 use crate::Common::Error::{
 	GroveError::Enum as GroveError,
 	GroveResult::Type as GroveResult,

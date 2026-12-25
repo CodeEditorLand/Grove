@@ -41,13 +41,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::HostBridge::Struct;
-
-use crate::WASM::Bridge::HostBridge::Contract::Error::BridgeResult::Type as BridgeResult;
-use crate::WASM::Bridge::HostBridge::Contract::Signature::FunctionSignature::Struct as FunctionSignature;
-use crate::WASM::Bridge::HostBridge::Contract::Callback::AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback;
-use crate::WASM::Bridge::HostBridge::Contract::Function::Struct as HostFunction;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -58,6 +51,23 @@ use tokio::sync::{mpsc, oneshot};
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
-	WASM::Bridge::GuestMemory::{Constants::{DefaultAllocatorExport::Const as DefaultAllocatorExport, DefaultMemoryExport::Const as DefaultMemoryExport}, Contract::GuestMemoryContext::Trait as GuestMemoryContext},
+	WASM::Bridge::{
+		GuestMemory::{
+			Constants::{
+				DefaultAllocatorExport::Const as DefaultAllocatorExport,
+				DefaultMemoryExport::Const as DefaultMemoryExport,
+			},
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+		},
+		HostBridge::{
+			Contract::{
+				Callback::AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
+				Error::BridgeResult::Type as BridgeResult,
+				Function::Struct as HostFunction,
+				Signature::FunctionSignature::Struct as FunctionSignature,
+			},
+			Struct,
+		},
+	},
 	dev_log,
 };

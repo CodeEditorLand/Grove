@@ -156,9 +156,6 @@ pub(in crate::CLI::Run) async fn Fn(
 	Ok(())
 }
 
-use crate::CLI::Run::Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir;
-use crate::CLI::Run::Modes::KeepRunning::Fn as KeepRunning;
-
 use std::{path::PathBuf, sync::Arc};
 
 use crate::{
@@ -173,7 +170,13 @@ use crate::{
 			Struct as Entry,
 		},
 	},
-	CLI::Verb::Enum,
+	CLI::{
+		Run::{
+			Modes::KeepRunning::Fn as KeepRunning,
+			Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir,
+		},
+		Verb::Enum,
+	},
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{

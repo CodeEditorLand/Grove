@@ -25,8 +25,10 @@ pub struct Struct {
 	pub async_callback:Option<AsyncHostFunctionCallback>,
 }
 
-use super::Callback::{
-	AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
-	HostFunctionCallback::Type as HostFunctionCallback,
+use super::{
+	Callback::{
+		AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
+		HostFunctionCallback::Type as HostFunctionCallback,
+	},
+	Signature::FunctionSignature::Struct as FunctionSignature,
 };
-use super::Signature::FunctionSignature::Struct as FunctionSignature;

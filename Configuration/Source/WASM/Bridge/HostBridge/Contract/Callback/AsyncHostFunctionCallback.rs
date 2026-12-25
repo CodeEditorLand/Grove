@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `fn(Vec<Bytes>) -> Box<dyn Future<Output = Result<Bytes>> + Send + Unpin>`.
+//! - `Type`: `fn(Vec<Bytes>) -> Box<dyn Future<Output = Result<Bytes>> + Send +
+//!   Unpin>`.
 //!
 //! ## Limits
 //!

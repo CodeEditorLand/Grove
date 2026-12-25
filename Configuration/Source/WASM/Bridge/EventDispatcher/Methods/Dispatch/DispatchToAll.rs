@@ -41,10 +41,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::EventDispatcher::Struct;
-
-use crate::WASM::Bridge::EventDispatcher::EventDispatchResult::Struct as EventDispatchResult;
-
 use std::{
 	sync::{Arc, Mutex},
 	time::Instant,
@@ -57,15 +53,21 @@ use wasmtime::{Instance, Val};
 
 use crate::{
 	WASM::{
-		Bridge::GuestMemory::{
-			Constants::{
-				DefaultAllocatorExport::Const as DefaultAllocatorExport,
-				DefaultFreeExport::Const as DefaultFreeExport,
-				DefaultMemoryExport::Const as DefaultMemoryExport,
-				MaxTransferBytes::Const as MaxTransferBytes,
+		Bridge::{
+			EventDispatcher::{
+				EventDispatchResult::Struct as EventDispatchResult,
+				Struct,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-			Store::StoreInstance::Struct as StoreInstance,
+			GuestMemory::{
+				Constants::{
+					DefaultAllocatorExport::Const as DefaultAllocatorExport,
+					DefaultFreeExport::Const as DefaultFreeExport,
+					DefaultMemoryExport::Const as DefaultMemoryExport,
+					MaxTransferBytes::Const as MaxTransferBytes,
+				},
+				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+				Store::StoreInstance::Struct as StoreInstance,
+			},
 		},
 		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
 	},

@@ -35,7 +35,7 @@ impl Enum {
 	}
 }
 
-use super::Enum;
-
 #[cfg(feature = "wasm")]
 use wasmtime::Trap;
+
+use super::Enum;

@@ -45,9 +45,6 @@ pub struct Struct {
 	pub hash:Option<String>,
 }
 
-use crate::WASM::Engine::ModuleLoader::Contract::Module::ModuleSourceType::Enum as ModuleSourceType;
-use crate::WASM::Engine::ModuleLoader::Contract::Declaration::ImportDeclaration::Struct as ImportDeclaration;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -61,7 +58,19 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::Contract::{
+				Declaration::ImportDeclaration::Struct as ImportDeclaration,
+				Module::ModuleSourceType::Enum as ModuleSourceType,
+			},
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

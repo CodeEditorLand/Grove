@@ -10,8 +10,8 @@
 //!   creates a `WASMRuntime` and delegates to `BuildHost` with a default
 //!   `HostConfig`.
 //! - `Struct::BuildMinimalHost(<Transport>) -> Result<ExtensionHostImpl>`:
-//!   builds a host with at most 10 extensions, lazy activation and a 64 MB /
-//!   10 s non-WASI runtime.
+//!   builds a host with at most 10 extensions, lazy activation and a 64 MB / 10
+//!   s non-WASI runtime.
 //! - `Struct::ValidateConfig(<HostConfig>) -> Result<()>`: returns an error
 //!   when `max_extensions` is `0`.
 //! - Refuses a failed host construction or runtime creation when the call

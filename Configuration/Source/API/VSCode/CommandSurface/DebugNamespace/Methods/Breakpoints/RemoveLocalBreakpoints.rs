@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Remove breakpoints from the local registry by id or exact value.
-	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn RemoveLocalBreakpoints(&self, Breakpoints:&[serde_json::Value]) {
+	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn RemoveLocalBreakpoints(
+		&self,
+
+		Breakpoints:&[serde_json::Value],
+	) {
 		let Ok(mut Local) = self.breakpoints.write() else {
 			return;
 		};
@@ -25,11 +29,18 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::CommandSurface::DebugNamespace::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+use crate::{
+	API::VSCode::{
+		CommandSurface::DebugNamespace::Struct,
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+		},
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

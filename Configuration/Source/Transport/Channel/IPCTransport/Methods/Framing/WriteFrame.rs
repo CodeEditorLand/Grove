@@ -23,18 +23,23 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 		)));
 	}
 
-	let Length = u32::try_from(Payload.len()).map_err(|_| {
-		IPCTransportError::SendFailed("frame length exceeds u32".to_string())
-	})?;
-
-	let Header = Length.to_be_bytes();
-
-	Connection.write_all(&Header).await.map_err(|Error| {
-		IPCTransportError::SendFailed(format!(
-			"failed to write frame header: {}",
-			Error
-		))
-	})?;
+	Connection
+		.write_all(
+			&u32::try_from(Payload.len())
+				.map_err(|_| {
+					IPCTransportError::SendFailed(
+						"frame length exceeds u32".to_string(),
+					)
+				})?
+				.to_be_bytes(),
+		)
+		.await
+		.map_err(|Error| {
+			IPCTransportError::SendFailed(format!(
+				"failed to write frame header: {}",
+				Error
+			))
+		})?;
 
 	Connection.write_all(Payload).await.map_err(|Error| {
 		IPCTransportError::SendFailed(format!(
@@ -52,12 +57,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 
 	Ok(())
 }
-
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
-use crate::Transport::Channel::IPCTransport::Contract::IPCConnection::Type as IPCConnection;
-use crate::Transport::Channel::IPCTransport::Contract::MaximumFrameBytes::Const as MaximumFrameBytes;
 
 use std::{
 	path::{Path, PathBuf},
@@ -77,6 +76,14 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::{
+				IPCConnection::Type as IPCConnection,
+				IPCTransportError::Enum as IPCTransportError,
+				MaximumFrameBytes::Const as MaximumFrameBytes,
+			},
+			Struct,
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

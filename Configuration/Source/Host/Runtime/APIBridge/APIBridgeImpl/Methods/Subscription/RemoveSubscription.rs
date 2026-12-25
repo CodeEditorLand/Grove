@@ -10,7 +10,13 @@
 
 impl Struct {
 	/// Remove one extension from an event's subscriber list.
-	pub(in crate::Host::Runtime::APIBridge) fn RemoveSubscription(&self, extension_id:&str, event:&str) {
+	pub(in crate::Host::Runtime::APIBridge) fn RemoveSubscription(
+		&self,
+
+		extension_id:&str,
+
+		event:&str,
+	) {
 		let Subscribers =
 			self.event_subscriptions.get_cloned(event).unwrap_or_default();
 
@@ -27,8 +33,6 @@ impl Struct {
 		}
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -58,7 +62,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

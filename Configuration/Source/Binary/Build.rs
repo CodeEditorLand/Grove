@@ -15,7 +15,6 @@ pub mod ServiceRegister;
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_module_exists() {
 		// Test that module can be imported

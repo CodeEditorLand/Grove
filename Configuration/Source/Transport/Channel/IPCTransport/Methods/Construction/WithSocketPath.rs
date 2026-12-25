@@ -34,8 +34,6 @@ impl Struct {
 	}
 }
 
-use crate::Transport::Channel::IPCTransport::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -54,6 +52,7 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::Struct,
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

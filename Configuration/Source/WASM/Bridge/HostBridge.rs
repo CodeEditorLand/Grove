@@ -4,10 +4,10 @@
 //!
 //! - `Struct`: registers synchronous and asynchronous host functions under a
 //!   name, invokes them by name, and tracks async callback tokens.
-//! - `Methods::Registration`: `RegisterHostFunction(name, signature,
-//!   callback)` and `RegisterAsyncHostFunction(name, signature, callback)`
-//!   store the callback and signature; inserting a duplicate name overwrites
-//!   the entry (the sync registration logs a warning).
+//! - `Methods::Registration`: `RegisterHostFunction(name, signature, callback)`
+//!   and `RegisterAsyncHostFunction(name, signature, callback)` store the
+//!   callback and signature; inserting a duplicate name overwrites the entry
+//!   (the sync registration logs a warning).
 //! - `Methods::Invocation::CallHostFunction(function_name, args) ->
 //!   BridgeResult<Bytes>`: calls the sync callback or awaits the async
 //!   callback; refuses an unknown name or an entry with no callback
@@ -74,17 +74,20 @@ mod Test;
 #[derive(Debug)]
 pub struct Struct {
 	/// Registry of host functions exported to WASM
-	pub(in crate::WASM::Bridge::HostBridge) host_functions:Arc<BBTreeMap<String, HostFunction>>,
+	pub(in crate::WASM::Bridge::HostBridge) host_functions:
+		Arc<BBTreeMap<String, HostFunction>>,
 
 	/// Channel for receiving messages from WASM
 	pub(in crate::WASM::Bridge::HostBridge) wasm_to_host_rx:
 		Arc<tokio::sync::Mutex<mpsc::UnboundedReceiver<WASMMessage>>>,
 
 	/// Channel for sending messages from WASM to the host
-	pub(in crate::WASM::Bridge::HostBridge) wasm_to_host_tx:mpsc::UnboundedSender<WASMMessage>,
+	pub(in crate::WASM::Bridge::HostBridge) wasm_to_host_tx:
+		mpsc::UnboundedSender<WASMMessage>,
 
 	/// Channel for sending messages to WASM
-	pub(in crate::WASM::Bridge::HostBridge) host_to_wasm_tx:mpsc::UnboundedSender<WASMMessage>,
+	pub(in crate::WASM::Bridge::HostBridge) host_to_wasm_tx:
+		mpsc::UnboundedSender<WASMMessage>,
 
 	/// Channel for receiving messages addressed to WASM
 	pub(in crate::WASM::Bridge::HostBridge) host_to_wasm_rx:
@@ -96,10 +99,12 @@ pub struct Struct {
 	>,
 
 	/// Active async callbacks
-	pub(in crate::WASM::Bridge::HostBridge) async_callbacks:Arc<BBTreeMap<u64, AsyncCallback>>,
+	pub(in crate::WASM::Bridge::HostBridge) async_callbacks:
+		Arc<BBTreeMap<u64, AsyncCallback>>,
 
 	/// Next callback token
-	pub(in crate::WASM::Bridge::HostBridge) next_callback_token:Arc<std::sync::atomic::AtomicU64>,
+	pub(in crate::WASM::Bridge::HostBridge) next_callback_token:
+		Arc<std::sync::atomic::AtomicU64>,
 }
 
 use std::sync::Arc;
@@ -112,21 +117,22 @@ use tokio::sync::{mpsc, oneshot};
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
-	WASM::Bridge::GuestMemory::{
-		Constants::{
-			DefaultAllocatorExport::Const as DefaultAllocatorExport,
-			DefaultMemoryExport::Const as DefaultMemoryExport,
+	WASM::Bridge::{
+		GuestMemory::{
+			Constants::{
+				DefaultAllocatorExport::Const as DefaultAllocatorExport,
+				DefaultMemoryExport::Const as DefaultMemoryExport,
+			},
+			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
 		},
-		Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+		HostBridge::Contract::{
+			Callback::AsyncCallback::Struct as AsyncCallback,
+			Function::Struct as HostFunction,
+			Message::{
+				HostResponse::Struct as HostResponse,
+				WASMMessage::Struct as WASMMessage,
+			},
+		},
 	},
 	dev_log,
-};
-
-use crate::WASM::Bridge::HostBridge::Contract::{
-	Callback::AsyncCallback::Struct as AsyncCallback,
-	Function::Struct as HostFunction,
-	Message::{
-		HostResponse::Struct as HostResponse,
-		WASMMessage::Struct as WASMMessage,
-	},
 };

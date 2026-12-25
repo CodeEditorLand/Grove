@@ -5,8 +5,8 @@
 //! - `Trait`: exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the
 //!   composite helpers `AllocateAndWrite`, `AllocateLengthPrefixedString` and
 //!   `ReadLengthPrefixedString`.
-//! - `Caller` and `StoreInstance` implement the trait: the former looks
-//!   exports up through `Caller::get_export`, the latter through
+//! - `Caller` and `StoreInstance` implement the trait: the former looks exports
+//!   up through `Caller::get_export`, the latter through
 //!   `Instance::get_memory`/`Instance::get_func` over a `Store<T>`.
 //! - `MUST` address guest memory through the guest's exported `memory` (or a
 //!   caller-supplied export name) and allocate through the guest's exported
@@ -140,13 +140,14 @@ pub trait Trait {
 			));
 		}
 
-		let start = ptr
-			.checked_add(4)
-			.ok_or_else(|| anyhow::anyhow!("guest string pointer overflows"))?;
-
-		let bytes = self.ReadBytes(memory_export, start, length)?;
-
-		String::from_utf8(bytes).map_err(|error| {
+		String::from_utf8(self.ReadBytes(
+			memory_export,
+			ptr.checked_add(4).ok_or_else(|| {
+				anyhow::anyhow!("guest string pointer overflows")
+			})?,
+			length,
+		)?)
+		.map_err(|error| {
 			anyhow::anyhow!("guest string is not UTF-8: {}", error)
 		})
 	}

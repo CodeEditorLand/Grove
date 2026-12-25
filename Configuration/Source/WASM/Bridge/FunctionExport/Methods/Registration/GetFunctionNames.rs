@@ -19,8 +19,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::FunctionExport::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -30,6 +28,7 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
+		FunctionExport::Struct,
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::Trait as GuestMemoryContext,

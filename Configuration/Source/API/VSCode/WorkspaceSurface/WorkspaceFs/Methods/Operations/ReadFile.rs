@@ -11,12 +11,16 @@
 impl Struct {
 	/// Read the entire contents of the file at `uri`.
 	pub async fn ReadFile(&self, uri:&str) -> Result<Vec<u8>, String> {
-		let Argument = Self::Path_Argument(uri, "workspace:fsReadFile")?;
-
-		let Reply =
-			self.Request("file:read", serde_json::json!([Argument])).await?;
-
-		let Some(Value) = Reply else {
+		let Some(Value) = self
+			.Request(
+				"file:read",
+				serde_json::json!([Self::Path_Argument(
+					uri,
+					"workspace:fsReadFile"
+				)?]),
+			)
+			.await?
+		else {
 			return Err("file:read: host returned no reply".to_string());
 		};
 
@@ -24,14 +28,17 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Support::ParseBytes::Fn as ParseBytes;
-
 use std::sync::Arc;
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::{
+		Struct,
+		Support::ParseBytes::Fn as ParseBytes,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

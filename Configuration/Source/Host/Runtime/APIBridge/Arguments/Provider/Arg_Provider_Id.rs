@@ -16,7 +16,11 @@
 /// selector's first `language` is used as the key when present; otherwise a
 /// fresh handle is minted so the registration still has a unique key and the
 /// returned handle can route callbacks back to the guest.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Method:&str) -> String {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Method:&str,
+) -> String {
 	if let Ok(ID) = Arg_Str(Args, 0, Method) {
 		return ID;
 	}
@@ -77,8 +81,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Method:
 	format!("{}-default", Method)
 }
 
-use crate::Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -107,7 +109,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

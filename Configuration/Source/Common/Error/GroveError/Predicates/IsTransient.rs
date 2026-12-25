@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::IsTransient(&self) -> bool`: true for `Timeout`,
-//!   `TransportError` and `ConnectionError`.
+//! - `Enum::IsTransient(&self) -> bool`: true for `Timeout`, `TransportError`
+//!   and `ConnectionError`.
 //!
 //! ## Limits
 //!

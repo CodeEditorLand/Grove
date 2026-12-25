@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Default`: validates and caches, requests optimized compilation and
-//!   leaves `cache_dir` unset.
+//! - `Default`: validates and caches, requests optimized compilation and leaves
+//!   `cache_dir` unset.
 //!
 //! ## Limits
 //!

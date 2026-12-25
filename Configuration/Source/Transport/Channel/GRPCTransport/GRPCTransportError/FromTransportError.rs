@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `From<tonic::transport::Error>` yields `ConnectionFailed` with the
-//!   error text.
+//! - `From<tonic::transport::Error>` yields `ConnectionFailed` with the error
+//!   text.
 //!
 //! ## Limits
 //!

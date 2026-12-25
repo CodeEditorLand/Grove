@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: optional `changes` mapping each resource URI to its
-//!   `TextEdit` list.
-//! - `Struct::new() -> Self`: starts with an empty `changes` map;
-//!   `Default` uses it.
+//! - `Struct`: optional `changes` mapping each resource URI to its `TextEdit`
+//!   list.
+//! - `Struct::new() -> Self`: starts with an empty `changes` map; `Default`
+//!   uses it.
 //!
 //! ## Limits
 //!

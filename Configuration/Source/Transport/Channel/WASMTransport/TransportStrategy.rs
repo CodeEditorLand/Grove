@@ -131,5 +131,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::Struct;

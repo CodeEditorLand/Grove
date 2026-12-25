@@ -16,6 +16,6 @@ impl<'a, T:'static> Struct<'a, T> {
 	}
 }
 
-use super::Struct;
-
 use wasmtime::{Instance, Store};
+
+use super::Struct;

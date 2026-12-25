@@ -15,8 +15,9 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::CommandSurface::L10nNamespace::Struct;
-
 use std::sync::{Arc, RwLock};
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::CommandSurface::L10nNamespace::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

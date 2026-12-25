@@ -19,9 +19,8 @@
 /// ignored. A generated UUID is used instead of a domain `id` field so two
 /// requests carrying the same handle cannot share a correlation id.
 pub(crate) fn Fn(Request:&[u8]) -> String {
-	let Parsed = serde_json::from_slice::<serde_json::Value>(Request).ok();
-
-	Parsed
+	serde_json::from_slice::<serde_json::Value>(Request)
+		.ok()
 		.as_ref()
 		.and_then(|Value| {
 			[

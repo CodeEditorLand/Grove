@@ -96,13 +96,14 @@ impl Struct {
 						event_bytes,
 					)?;
 
-					let payload_ptr = context.AllocateAndWrite(
-						&allocator_export,
-						&memory_export,
-						&payload_json,
-					)?;
-
-					(event_ptr, payload_ptr)
+					(
+						event_ptr,
+						context.AllocateAndWrite(
+							&allocator_export,
+							&memory_export,
+							&payload_json,
+						)?,
+					)
 				};
 
 				let mut results = [Val::I32(0)];
@@ -198,10 +199,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::EventDispatcher::Struct;
-
-use crate::WASM::Bridge::EventDispatcher::EventDispatchResult::Struct as EventDispatchResult;
-
 use std::{
 	sync::{Arc, Mutex},
 	time::Instant,
@@ -214,15 +211,21 @@ use wasmtime::{Instance, Val};
 
 use crate::{
 	WASM::{
-		Bridge::GuestMemory::{
-			Constants::{
-				DefaultAllocatorExport::Const as DefaultAllocatorExport,
-				DefaultFreeExport::Const as DefaultFreeExport,
-				DefaultMemoryExport::Const as DefaultMemoryExport,
-				MaxTransferBytes::Const as MaxTransferBytes,
+		Bridge::{
+			EventDispatcher::{
+				EventDispatchResult::Struct as EventDispatchResult,
+				Struct,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-			Store::StoreInstance::Struct as StoreInstance,
+			GuestMemory::{
+				Constants::{
+					DefaultAllocatorExport::Const as DefaultAllocatorExport,
+					DefaultFreeExport::Const as DefaultFreeExport,
+					DefaultMemoryExport::Const as DefaultMemoryExport,
+					MaxTransferBytes::Const as MaxTransferBytes,
+				},
+				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+				Store::StoreInstance::Struct as StoreInstance,
+			},
 		},
 		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
 	},

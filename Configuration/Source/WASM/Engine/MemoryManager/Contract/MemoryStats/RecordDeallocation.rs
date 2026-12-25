@@ -18,7 +18,6 @@ impl Struct {
 		self.total_allocated_mb =
 			self.total_allocated as f64 / (1024.0 * 1024.0);
 	}
-
 }
 
 use super::Struct;

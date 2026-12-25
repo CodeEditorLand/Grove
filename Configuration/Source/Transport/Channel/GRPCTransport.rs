@@ -82,10 +82,12 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::GRPCTransport) Endpoint:String,
 
 	/// gRPC channel (lazily connected).
-	pub(in crate::Transport::Channel::GRPCTransport) Channel:Arc<RwLock<Option<Channel>>>,
+	pub(in crate::Transport::Channel::GRPCTransport) Channel:
+		Arc<RwLock<Option<Channel>>>,
 
 	/// Transport configuration.
-	pub(in crate::Transport::Channel::GRPCTransport) Configuration:TransportConfig,
+	pub(in crate::Transport::Channel::GRPCTransport) Configuration:
+		TransportConfig,
 
 	/// Whether the transport is currently connected.
 	///
@@ -105,7 +107,8 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::GRPCTransport) Operation:Arc<Mutex<()>>,
 
 	/// Transport statistics.
-	pub(in crate::Transport::Channel::GRPCTransport) Statistics:Arc<RwLock<TransportStats>>,
+	pub(in crate::Transport::Channel::GRPCTransport) Statistics:
+		Arc<RwLock<TransportStats>>,
 }
 
 use std::sync::{

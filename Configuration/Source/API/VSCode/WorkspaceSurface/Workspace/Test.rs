@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[tokio::test]
 	async fn FindFilesAndOpenTextDocumentReturnEmptyWithoutTransport() {
 		let Workspace = Workspace::new();
@@ -45,10 +44,10 @@ mod Test {
 			index:0,
 		}]);
 
-		let File = Root.join("src").join("main.rs");
-
 		assert_eq!(
-			Workspace.AsRelativePath(&File.to_string_lossy()),
+			Workspace.AsRelativePath(
+				&Root.join("src").join("main.rs").to_string_lossy()
+			),
 			std::path::Path::new("src").join("main.rs").display().to_string()
 		);
 	}

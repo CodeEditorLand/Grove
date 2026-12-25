@@ -43,8 +43,6 @@ impl Struct {
 	}
 }
 
-use crate::Services::ConfigurationService::Struct;
-
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -60,7 +58,7 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::Service::Trait as Service,
+	Services::{ConfigurationService::Struct, Service::Trait as Service},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };

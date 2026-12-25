@@ -181,8 +181,6 @@ impl TransportStrategy for Struct {
 	fn TransportType(&self) -> TransportType { TransportType::gRPC }
 }
 
-use super::Struct;
-
 use std::sync::{
 	Arc,
 	atomic::{AtomicBool, AtomicU8, Ordering},
@@ -192,6 +190,7 @@ use async_trait::async_trait;
 use tokio::sync::{Mutex, RwLock};
 use tonic::transport::{Channel, Endpoint};
 
+use super::Struct;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::GRPCTransport::Generated::{
 	ApiCallRequest,
@@ -200,6 +199,7 @@ use crate::Transport::Channel::GRPCTransport::Generated::{
 };
 use crate::{
 	Transport::{
+		Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError,
 		Strategy::{
 			Request::{
 				RequestCorrelationId::Fn as RequestCorrelationId,
@@ -214,5 +214,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;

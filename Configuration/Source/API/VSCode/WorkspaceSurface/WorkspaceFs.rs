@@ -2,19 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Methods::Construction::{New, NewWithTransport}`: build the namespace
-//!   with an optional Mountain transport.
+//! - `Methods::Construction::{New, NewWithTransport}`: build the namespace with
+//!   an optional Mountain transport.
 //! - `Methods::Operations::ReadFile(<Uri>) -> Result<Vec<u8>, String>`,
-//!   `WriteFile(<Uri>, <Content>) -> Result<(), String>`,
-//!   `Stat(<Uri>) -> Result<Option<FileStat>, String>`,
-//!   `ReadDirectory(<Uri>) -> Result<Vec<(String, u32)>, String>`,
-//!   `CreateDirectory(<Uri>)`, `Delete(<Uri>, <Options>)`,
-//!   `Rename(<Source>, <Target>, <Options>)` and `Copy(<Source>, <Target>,
-//!   <Options>)`: round-trip the matching Mountain `file:*` request
-//!   (`file:read`, `file:write`, `file:stat`, `file:readdir`, `file:mkdir`,
-//!   `file:delete`, `file:rename`, `file:copy`) and parse its reply. `file:*`
-//!   is the real Wind/Mountain filesystem family; the old `workspace:fs*`
-//!   names had no handler.
+//!   `WriteFile(<Uri>, <Content>) -> Result<(), String>`, `Stat(<Uri>) ->
+//!   Result<Option<FileStat>, String>`, `ReadDirectory(<Uri>) ->
+//!   Result<Vec<(String, u32)>, String>`, `CreateDirectory(<Uri>)`,
+//!   `Delete(<Uri>, <Options>)`, `Rename(<Source>, <Target>, <Options>)` and
+//!   `Copy(<Source>, <Target>, <Options>)`: round-trip the matching Mountain
+//!   `file:*` request (`file:read`, `file:write`, `file:stat`, `file:readdir`,
+//!   `file:mkdir`, `file:delete`, `file:rename`, `file:copy`) and parse its
+//!   reply. `file:*` is the real Wind/Mountain filesystem family; the old
+//!   `workspace:fs*` names had no handler.
 //! - `MUST` require a transport: without one every method returns
 //!   `Err("<method> requires a transport")` rather than falling back to an
 //!   unrestricted local filesystem (mechanism: `Result`).
@@ -66,7 +65,8 @@ pub mod Support;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// Optional transport to Mountain.
-	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) transport:
+		Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

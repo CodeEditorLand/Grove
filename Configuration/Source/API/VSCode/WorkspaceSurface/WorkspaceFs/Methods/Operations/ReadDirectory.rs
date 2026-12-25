@@ -15,12 +15,16 @@ impl Struct {
 
 		uri:&str,
 	) -> Result<Vec<(String, u32)>, String> {
-		let Argument = Self::Path_Argument(uri, "workspace:fsReadDirectory")?;
-
-		let Reply =
-			self.Request("file:readdir", serde_json::json!([Argument])).await?;
-
-		let Some(Value) = Reply else {
+		let Some(Value) = self
+			.Request(
+				"file:readdir",
+				serde_json::json!([Self::Path_Argument(
+					uri,
+					"workspace:fsReadDirectory"
+				)?]),
+			)
+			.await?
+		else {
 			return Err("file:readdir: host returned no reply".to_string());
 		};
 
@@ -50,40 +54,42 @@ impl Struct {
 		for Item in Items {
 			match Item {
 				serde_json::Value::Array(Parts) => {
-					let Name = Parts
-						.first()
-						.and_then(serde_json::Value::as_str)
-						.map(String::from)
-						.ok_or_else(|| {
-							"file:readdir: entry array has no string name"
-								.to_string()
-						})?;
-
 					let FileType = Parts
 						.get(1)
 						.and_then(serde_json::Value::as_u64)
 						.unwrap_or(0) as u32;
 
-					Entries.push((Name, FileType));
+					Entries.push((
+						Parts
+							.first()
+							.and_then(serde_json::Value::as_str)
+							.map(String::from)
+							.ok_or_else(|| {
+								"file:readdir: entry array has no string name"
+									.to_string()
+							})?,
+						FileType,
+					));
 				},
 
 				serde_json::Value::Object(Object) => {
-					let Name = Object
-						.get("name")
-						.and_then(serde_json::Value::as_str)
-						.map(String::from)
-						.ok_or_else(|| {
-							"file:readdir: entry object has no string name"
-								.to_string()
-						})?;
-
 					let FileType = Object
 						.get("type")
 						.or_else(|| Object.get("fileType"))
 						.and_then(serde_json::Value::as_u64)
 						.unwrap_or(0) as u32;
 
-					Entries.push((Name, FileType));
+					Entries.push((
+						Object
+							.get("name")
+							.and_then(serde_json::Value::as_str)
+							.map(String::from)
+							.ok_or_else(|| {
+								"file:readdir: entry object has no string name"
+									.to_string()
+							})?,
+						FileType,
+					));
 				},
 
 				_ => {
@@ -99,12 +105,14 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
 use std::sync::Arc;
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

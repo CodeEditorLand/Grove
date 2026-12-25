@@ -11,7 +11,9 @@
 /// Normalize a Mountain provider request's arguments into the positional
 /// array passed to the guest: an array is kept, an object with an `args`
 /// array uses it, and any other value is wrapped in a one-element array.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&serde_json::Value) -> serde_json::Value {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&serde_json::Value,
+) -> serde_json::Value {
 	match Args {
 		serde_json::Value::Array(Items) => {
 			serde_json::Value::Array(Items.clone())
@@ -60,6 +62,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

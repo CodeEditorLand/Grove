@@ -10,7 +10,9 @@
 
 /// Unwrap a dialog options argument: either the options object itself or a
 /// `{ options: ... }` wrapper.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value]) -> serde_json::Value {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+) -> serde_json::Value {
 	match Args.first() {
 		Some(serde_json::Value::Object(Object)) => {
 			Object
@@ -54,6 +56,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

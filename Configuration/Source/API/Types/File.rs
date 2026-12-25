@@ -4,7 +4,8 @@
 //!
 //! - Declares the file children: `CreateFileOptions`, `CreateFileParams` and
 //!   `FileCreate`.
-//! - `MUST NOT` define a type in this file; each child owns its type's contract.
+//! - `MUST NOT` define a type in this file; each child owns its type's
+//!   contract.
 //!
 //! ## Limits
 //!

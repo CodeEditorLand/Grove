@@ -41,11 +41,12 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

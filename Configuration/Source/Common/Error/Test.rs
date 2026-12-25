@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_error_creation() {
 		assert_eq!(

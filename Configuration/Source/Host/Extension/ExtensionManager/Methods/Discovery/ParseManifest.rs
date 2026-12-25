@@ -14,7 +14,11 @@ impl Struct {
 	/// Async so the read uses the caller's tokio reactor: a nested runtime
 	/// would panic on a reactor thread ("Cannot block the current thread from
 	/// within a runtime").
-	pub(in crate::Host::Extension::ExtensionManager) async fn ParseManifest(&self, path:&Path) -> Result<serde_json::Value> {
+	pub(in crate::Host::Extension::ExtensionManager) async fn ParseManifest(
+		&self,
+
+		path:&Path,
+	) -> Result<serde_json::Value> {
 		let manifest_path = path.join("package.json");
 
 		let alt_manifest_path = path.join("manifest.json");
@@ -41,8 +45,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -54,7 +56,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Struct,
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };

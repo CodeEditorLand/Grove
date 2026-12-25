@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Covers debug provider registration/disposal and missing-transport refusals.
+//! - Covers debug provider registration/disposal and missing-transport
+//!   refusals.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -11,18 +12,15 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn RegisterDebugProviderStoresAndDisposes() {
 		let Namespace = DebugNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Handle = Namespace.RegisterDebugConfigurationProvider("node");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Handle.dispose();
+		Namespace.RegisterDebugConfigurationProvider("node").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

@@ -9,7 +9,11 @@
 //! - See the item contract below for details.
 
 /// Parse a selector argument, defaulting to an empty selector.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> DocumentSelector {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+) -> DocumentSelector {
 	match Args.get(Index) {
 		Some(Value) => {
 			serde_json::from_value::<DocumentSelector>(Value.clone())
@@ -49,6 +53,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

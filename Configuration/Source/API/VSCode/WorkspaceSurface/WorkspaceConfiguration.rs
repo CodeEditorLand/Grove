@@ -7,8 +7,8 @@
 //! - `Methods::Accessors::Get::get<<T>>(<Key>) -> Result<T, String>`: reads the
 //!   cached value for the section-qualified key (`<Section>.<Key>`, else
 //!   `<Key>`) and deserializes it; refuses a key not loaded into the cache.
-//! - `Methods::Accessors::Has::has(<Key>) -> bool`: whether the cache holds
-//!   the section-qualified key (or the bare key).
+//! - `Methods::Accessors::Has::has(<Key>) -> bool`: whether the cache holds the
+//!   section-qualified key (or the bare key).
 //! - `Methods::Accessors::Prime::Prime(<Key>, <Value>)`: stores one value in
 //!   the cache under the section-qualified key.
 //! - `Methods::Transport::Refresh::Refresh() -> Result<(), String>`: sends
@@ -18,9 +18,9 @@
 //! - `Methods::Transport::GetAsync::GetAsync<<T>>(<Key>) -> Result<T, String>`:
 //!   sends `configuration:get` with the key and section and deserializes the
 //!   response as `T`.
-//! - `Methods::Transport::Update::update(<Key>, <Value>) -> Result<(), String>`:
-//!   sends `configuration:update` as a fire-and-forget `SendNoResponse`
-//!   notification, drops the cached value for the updated key
+//! - `Methods::Transport::Update::update(<Key>, <Value>) -> Result<(),
+//!   String>`: sends `configuration:update` as a fire-and-forget
+//!   `SendNoResponse` notification, drops the cached value for the updated key
 //!   (section-qualified and bare) so synchronous reads never serve a stale
 //!   value, and returns `Ok(())`.
 //! - `MUST` return an error from `GetAsync`, `Refresh` and `update` when no
@@ -52,13 +52,16 @@ mod Test;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// The configuration section name
-	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) section:Option<String>,
+	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) section:
+		Option<String>,
 
 	/// Optional transport to Mountain for live configuration calls.
-	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) transport:
+		Option<Arc<Transport>>,
 
 	/// Cached values keyed by section-qualified name.
-	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) cache:Arc<RwLock<BBTreeMap<String, serde_json::Value>>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) cache:
+		Arc<RwLock<BBTreeMap<String, serde_json::Value>>>,
 }
 
 use std::sync::{Arc, RwLock};

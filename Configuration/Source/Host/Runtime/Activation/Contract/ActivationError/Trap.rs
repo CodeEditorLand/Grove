@@ -26,7 +26,7 @@ impl Enum {
 	pub fn trap(&self) -> Option<&()> { None }
 }
 
-use super::Enum;
-
 #[cfg(feature = "wasm")]
 use wasmtime::Trap;
+
+use super::Enum;

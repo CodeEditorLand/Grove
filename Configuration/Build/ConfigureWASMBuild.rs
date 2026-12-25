@@ -6,6 +6,7 @@ pub(super) fn Fn(Directives:&mut Build, is_wasm:bool) {
 	if is_wasm {
 		// Optimize for smaller WASM binaries
 		Directives.Flag("wasm32");
+
 		Directives.Flag("web_sys_unstable_apis");
 	}
 }

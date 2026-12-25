@@ -26,6 +26,7 @@ pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 			match {
 				let Eliminated:serde_json::Value =
 					serde_json::from_slice(bytes)?;
+
 				Eliminated
 			} {
 				serde_json::Value::Number(n) => {
@@ -72,5 +73,4 @@ pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;

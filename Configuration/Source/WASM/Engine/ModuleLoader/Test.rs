@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a fresh loader has no loaded modules.
 	#[tokio::test]
 	async fn test_module_loader_creation() {
@@ -94,19 +93,21 @@ mod Test {
 	/// Asserts a missing file is refused even with explicit load options.
 	#[tokio::test]
 	async fn test_load_from_file_with_options_rejects_missing_path() {
-		let loader = ModuleLoaderImpl::new(
-			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
-			WASMConfig::default(),
-		);
-
-		let result = loader
+		assert!(
+			ModuleLoaderImpl::new(
+				Arc::new(
+					WASMRuntime::new(WASMConfig::default()).await.unwrap()
+				),
+				WASMConfig::default(),
+			)
 			.LoadFromFileWithOptions(
 				std::path::Path::new("land-test-missing-module.wasm"),
 				&ModuleLoadOptions::default(),
 			)
-			.await;
-
-		assert!(result.is_err(), "a missing WASM file must be refused");
+			.await
+			.is_err(),
+			"a missing WASM file must be refused"
+		);
 	}
 
 	use std::sync::Arc;

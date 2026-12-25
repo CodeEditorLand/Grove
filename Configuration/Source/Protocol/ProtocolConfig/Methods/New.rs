@@ -29,12 +29,13 @@ impl Struct {
 	}
 }
 
-use crate::Protocol::ProtocolConfig::Struct;
-
-use crate::Protocol::Constants::{
-	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-	DefaultHeartbeatIntervalSeconds::Const as DefaultHeartbeatIntervalSeconds,
-	DefaultMessageBufferSize::Const as DefaultMessageBufferSize,
-	DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
-	SpineProtocolVersion::Const as SpineProtocolVersion,
+use crate::Protocol::{
+	Constants::{
+		DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
+		DefaultHeartbeatIntervalSeconds::Const as DefaultHeartbeatIntervalSeconds,
+		DefaultMessageBufferSize::Const as DefaultMessageBufferSize,
+		DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
+		SpineProtocolVersion::Const as SpineProtocolVersion,
+	},
+	ProtocolConfig::Struct,
 };

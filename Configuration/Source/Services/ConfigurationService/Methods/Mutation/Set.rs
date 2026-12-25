@@ -48,11 +48,6 @@ impl Struct {
 	}
 }
 
-use crate::Services::ConfigurationService::Struct;
-
-use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
-use crate::Services::ConfigurationService::Contract::ConfigurationValue::Struct as ConfigurationValue;
-
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -68,7 +63,16 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::Service::Trait as Service,
+	Services::{
+		ConfigurationService::{
+			Contract::{
+				ConfigurationScope::Enum as ConfigurationScope,
+				ConfigurationValue::Struct as ConfigurationValue,
+			},
+			Struct,
+		},
+		Service::Trait as Service,
+	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
 };

@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Enum::FromStr(<EventStr>) -> Result<Self>`: parses `*`, `onStartup` and
-//!   the `onCommand:`, `onLanguage:`, `workspaceContains:`, `onView:`,
-//!   `onUri:` and `onFiles:` prefixes; any other string becomes
-//!   `Custom(<EventStr>)`.
+//!   the `onCommand:`, `onLanguage:`, `workspaceContains:`, `onView:`, `onUri:`
+//!   and `onFiles:` prefixes; any other string becomes `Custom(<EventStr>)`.
 //! - `Enum::ToString(&self) -> String`: formats the variant back to its
 //!   `on...:` spelling; `Custom` returns its inner string.
 //! - `MUST NOT` fail on an unrecognised string: `FromStr` always returns `Ok`

@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_connection_state() {
 		assert_eq!(ConnectionState::Connected, ConnectionState::Connected);

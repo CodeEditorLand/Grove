@@ -12,7 +12,8 @@
 /// Host function registry for WASM exports
 pub struct Struct {
 	/// Registered host functions
-	pub(in crate::WASM::Bridge::FunctionExport) functions:Arc<BBTreeMap<String, RegisteredHostFunction>>,
+	pub(in crate::WASM::Bridge::FunctionExport) functions:
+		Arc<BBTreeMap<String, RegisteredHostFunction>>,
 
 	/// Associated host bridge
 	pub(in crate::WASM::Bridge::FunctionExport) bridge:Arc<HostBridge>,

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the children `GetLanguages`, `GetLanguagesAsync`, `GlobMatch`,
-//!   `Match`, `PrimeLanguages`, `SetTextDocumentLanguage`; each leaf holds
-//!   one single-method `impl Struct`.
+//!   `Match`, `PrimeLanguages`, `SetTextDocumentLanguage`; each leaf holds one
+//!   single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

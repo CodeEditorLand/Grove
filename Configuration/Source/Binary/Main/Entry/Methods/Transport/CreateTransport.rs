@@ -13,7 +13,9 @@ impl Struct {
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
 	/// reactor.
-	pub(in crate::Binary::Main::Entry) async fn CreateTransport(args:&CLIArgs) -> Result<Transport> {
+	pub(in crate::Binary::Main::Entry) async fn CreateTransport(
+		args:&CLIArgs,
+	) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
 				use crate::Transport::Channel::GRPCTransport;
@@ -50,10 +52,7 @@ impl Struct {
 			_ => Ok(Transport::default()),
 		}
 	}
-
 }
-
-use crate::Binary::Main::Entry::Struct;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -62,7 +61,7 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

@@ -11,7 +11,8 @@
 impl Struct {
 	/// Returns the default socket path for the current platform.
 	#[cfg(unix)]
-	pub(in crate::Transport::Channel::IPCTransport) fn DefaultSocketPath() -> PathBuf {
+	pub(in crate::Transport::Channel::IPCTransport) fn DefaultSocketPath()
+	-> PathBuf {
 		let mut Path = std::env::temp_dir();
 
 		Path.push("grove-ipc.sock");
@@ -19,8 +20,6 @@ impl Struct {
 		Path
 	}
 }
-
-use crate::Transport::Channel::IPCTransport::Struct;
 
 use std::{
 	path::{Path, PathBuf},
@@ -40,6 +39,7 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::Struct,
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

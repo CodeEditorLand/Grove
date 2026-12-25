@@ -84,7 +84,10 @@ use crate::{
 			Struct as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
-			Contract::{ActivationError::Enum as ActivationError, Result::ActivationResult},
+			Contract::{
+				ActivationError::Enum as ActivationError,
+				Result::ActivationResult,
+			},
 			Engine::{ActivationContext, ActivationHandler, WildMatch},
 			Event::{ActivationEvent, ActivationRecord},
 		},

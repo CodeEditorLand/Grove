@@ -36,7 +36,6 @@ impl Default for Enum {
 }
 
 use super::Enum;
-
 use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;

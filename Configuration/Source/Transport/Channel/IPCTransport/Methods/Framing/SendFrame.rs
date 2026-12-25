@@ -30,9 +30,7 @@ impl Struct {
 
 			WriteFrame(Connection, &Envelope).await?;
 
-			let Body = ReadFrame(Connection).await?;
-
-			Ok::<Vec<u8>, IPCTransportError>(Body)
+			Ok::<Vec<u8>, IPCTransportError>(ReadFrame(Connection).await?)
 		};
 
 		let Body = match tokio::time::timeout(
@@ -64,19 +62,6 @@ impl Struct {
 	}
 }
 
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
-use crate::Transport::Channel::IPCTransport::Methods::Framing::{
-	BuildEnvelope::Fn as BuildEnvelope,
-	ReadFrame::Fn as ReadFrame,
-	WriteFrame::Fn as WriteFrame,
-};
-
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -95,6 +80,18 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::{
+				IPCConnection::Type as IPCConnection,
+				IPCTransportError::Enum as IPCTransportError,
+			},
+			Methods::Framing::{
+				BuildEnvelope::Fn as BuildEnvelope,
+				ReadFrame::Fn as ReadFrame,
+				WriteFrame::Fn as WriteFrame,
+			},
+			Struct,
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

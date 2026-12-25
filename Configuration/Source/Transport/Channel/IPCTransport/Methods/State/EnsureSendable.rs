@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Refuses a send when the transport has no usable connection.
-	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(&self) -> Result<(), IPCTransportError> {
+	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(
+		&self,
+	) -> Result<(), IPCTransportError> {
 		if !self.IsConnected() || !self.State().IsUsable() {
 			return Err(IPCTransportError::NotConnected);
 		}
@@ -18,10 +20,6 @@ impl Struct {
 		Ok(())
 	}
 }
-
-use crate::Transport::Channel::IPCTransport::Struct;
-
-use crate::Transport::Channel::IPCTransport::Contract::IPCTransportError::Enum as IPCTransportError;
 
 use std::{
 	path::{Path, PathBuf},
@@ -41,6 +39,10 @@ use tokio::{
 
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::IPCTransportError::Enum as IPCTransportError,
+			Struct,
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,

@@ -13,17 +13,18 @@
 //!   `Limit::DefaultRequestTimeoutMilliseconds::Const: u64 = 30000`: the
 //!   default connect and request timeouts.
 //! - `TransportConfig::Struct`: timeout, retry and keepalive settings;
-//!   `Default` installs the two timeout constants, 3 retries, a 1 s retry
-//!   delay and a 30 s keepalive, and each `With*` method sets one field and
-//!   returns `self`.
+//!   `Default` installs the two timeout constants, 3 retries, a 1 s retry delay
+//!   and a 30 s keepalive, and each `With*` method sets one field and returns
+//!   `self`.
 //! - `Factory::CreateDefaultTransport::Fn() -> Strategy::Transport`: the
 //!   default gRPC transport.
-//! - `Factory::CreateGRPCTransport::Fn(Address: &str) -> Result<Strategy::Transport>`:
-//!   builds a gRPC transport for `Address`.
+//! - `Factory::CreateGRPCTransport::Fn(Address: &str) ->
+//!   Result<Strategy::Transport>`: builds a gRPC transport for `Address`.
 //! - `Factory::CreateIPCTransport::Fn() -> Result<Strategy::Transport>`: builds
 //!   an IPC transport at the platform default socket or pipe.
-//! - `Factory::CreateWebSocketTransport::Fn(Address: &str) -> Result<Strategy::Transport>`
-//!   (feature `websocket`): builds an unconnected Mist transport.
+//! - `Factory::CreateWebSocketTransport::Fn(Address: &str) ->
+//!   Result<Strategy::Transport>` (feature `websocket`): builds an unconnected
+//!   Mist transport.
 //! - `Factory::CreateWASMTransport::Fn(EnableWASI: bool, MemoryLimitMegabytes:
 //!   u64, MaxExecutionTimeMilliseconds: u64) -> Result<Strategy::Transport>`:
 //!   async; builds a WASM transport on the ambient reactor.

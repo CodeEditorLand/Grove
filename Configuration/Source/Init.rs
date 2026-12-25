@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not configure logging or other global state despite its name; it
-//!   only emits one `dev_log!` line.
+//! - Does not configure logging or other global state despite its name; it only
+//!   emits one `dev_log!` line.
 
 /// Logs the Grove version and returns `Ok(())`.
 ///

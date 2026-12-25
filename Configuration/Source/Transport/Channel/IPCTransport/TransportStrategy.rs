@@ -256,11 +256,13 @@ impl TransportStrategy for Struct {
 			let Write = async {
 				let mut ConnectionGuard = self.Connection.lock().await;
 
-				let Connection = ConnectionGuard
-					.as_mut()
-					.ok_or(IPCTransportError::NotConnected)?;
-
-				WriteFrame(Connection, &Envelope).await
+				WriteFrame(
+					ConnectionGuard
+						.as_mut()
+						.ok_or(IPCTransportError::NotConnected)?,
+					&Envelope,
+				)
+				.await
 			};
 
 			match tokio::time::timeout(self.Configuration.RequestTimeout, Write)
@@ -330,8 +332,6 @@ impl TransportStrategy for Struct {
 	fn TransportType(&self) -> TransportType { TransportType::IPC }
 }
 
-use super::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -348,8 +348,19 @@ use tokio::{
 	sync::{Mutex, RwLock},
 };
 
+use super::Struct;
 use crate::{
 	Transport::{
+		Channel::IPCTransport::{
+			Contract::{
+				IPCConnection::Type as IPCConnection,
+				IPCTransportError::Enum as IPCTransportError,
+			},
+			Methods::Framing::{
+				BuildEnvelope::Fn as BuildEnvelope,
+				WriteFrame::Fn as WriteFrame,
+			},
+		},
 		Strategy::{
 			Request::RequestCorrelationId::Fn as RequestCorrelationId,
 			TransportMessage::Struct as TransportMessage,
@@ -361,14 +372,4 @@ use crate::{
 		TransportConfig::Struct as TransportConfig,
 	},
 	dev_log,
-};
-
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
-use crate::Transport::Channel::IPCTransport::Methods::Framing::{
-	BuildEnvelope::Fn as BuildEnvelope,
-	WriteFrame::Fn as WriteFrame,
 };

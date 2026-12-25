@@ -9,7 +9,11 @@
 //! - See the item contract below for details.
 
 /// Extract a URI and language id from a document argument.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> (String, String) {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+) -> (String, String) {
 	match Args.get(Index) {
 		Some(serde_json::Value::String(Uri)) => (Uri.clone(), String::new()),
 
@@ -32,14 +36,15 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:u
 				})
 				.unwrap_or_default();
 
-			let Language = Object
-				.get("languageId")
-				.or_else(|| Object.get("language"))
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
-			(Uri, Language)
+			(
+				Uri,
+				Object
+					.get("languageId")
+					.or_else(|| Object.get("language"))
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			)
 		},
 
 		_ => (String::new(), String::new()),
@@ -75,6 +80,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

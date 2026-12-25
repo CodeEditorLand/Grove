@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the children `AppHost`, `AppName`, `AppRoot`, `Language`,
-//!   `MachineId`, `RemoteName`, `SessionId`; each leaf holds one
-//!   single-method `impl Struct`.
+//!   `MachineId`, `RemoteName`, `SessionId`; each leaf holds one single-method
+//!   `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

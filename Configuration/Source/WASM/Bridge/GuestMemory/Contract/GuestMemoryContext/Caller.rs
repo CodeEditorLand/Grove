@@ -73,11 +73,9 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 }
 
 use anyhow::Result;
-
-use super::Trait;
-
 use wasmtime::{AsContext, AsContextMut, Caller, Extern};
 
+use super::Trait;
 use crate::WASM::Bridge::GuestMemory::Support::{
 	CallAllocator::Fn as CallAllocator,
 	ReadMemory::Fn as ReadMemory,

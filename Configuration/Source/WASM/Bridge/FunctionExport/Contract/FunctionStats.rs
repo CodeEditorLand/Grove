@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: call count, total execution nanoseconds, last call timestamp
-//!   and error count.
+//! - `Struct`: call count, total execution nanoseconds, last call timestamp and
+//!   error count.
 //!
 //! ## Limits
 //!

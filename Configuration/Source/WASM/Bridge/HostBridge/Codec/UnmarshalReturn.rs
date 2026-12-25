@@ -35,5 +35,4 @@ pub fn Fn(val:wasmtime::Val) -> Result<Bytes> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;

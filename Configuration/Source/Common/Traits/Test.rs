@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn test_grove_error_display() {
 		assert_eq!(

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::insert_with_trigger(<ProviderType>, <Selector>, <Trigger>) -> u32`:
-//!   allocates the next handle and inserts a record with a comma-joined
+//! - `Struct::insert_with_trigger(<ProviderType>, <Selector>, <Trigger>) ->
+//!   u32`: allocates the next handle and inserts a record with a comma-joined
 //!   trigger-character list.
 //!
 //! ## Limits

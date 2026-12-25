@@ -28,8 +28,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 	ParseBytes(Value, Method)
 }
 
-use crate::Host::Runtime::APIBridge::Arguments::Bytes::ParseBytes::Fn as ParseBytes;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -58,7 +56,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::Arguments::Bytes::ParseBytes::Fn as ParseBytes,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

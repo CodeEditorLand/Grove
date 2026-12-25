@@ -10,7 +10,9 @@
 //! - Does not synthesize a file type from an unknown scheme.
 
 /// Parse a `FileStat` reply, filling missing fields with zero.
-pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) fn Fn(Value:&serde_json::Value) -> FileStat {
+pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFs) fn Fn(
+	Value:&serde_json::Value,
+) -> FileStat {
 	let Object = match Value {
 		serde_json::Value::Object(Object) => Some(Object),
 

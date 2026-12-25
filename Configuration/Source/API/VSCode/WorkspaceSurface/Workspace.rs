@@ -5,12 +5,12 @@
 //! - `Methods::Construction::{New, NewWithTransport}`: build a namespace with
 //!   an optional Mountain transport.
 //! - `Methods::State::Folders::WorkspaceFolders() -> Vec<WorkspaceFolder>`:
-//!   returns the cached folders (empty until `WorkspaceFoldersAsync` or
-//!   `Prime` fills them).
+//!   returns the cached folders (empty until `WorkspaceFoldersAsync` or `Prime`
+//!   fills them).
 //! - `WorkspaceFoldersAsync() -> Vec<WorkspaceFolder>`: sends
 //!   `workspaces:getFolders`, stores the parsed folders in the cache and
-//!   returns them; an empty list on missing transport, serialization,
-//!   transport or parse failure.
+//!   returns them; an empty list on missing transport, serialization, transport
+//!   or parse failure.
 //! - `Prime(<Folders>)`: stores folders in the cache for the sync accessor.
 //! - `Methods::State::Registry::GetConfiguration(<Section>) ->
 //!   WorkspaceConfiguration`: returns a configuration handle sharing the
@@ -19,14 +19,13 @@
 //!   `WorkspaceFs` for the read/write/stat/directory/delete/rename/copy
 //!   contract.
 //! - `Methods::Content::Encoding::{Encode(<Content>, <Options>) ->
-//!   Result<Vec<u8>, String>, Decode(<Content>, <Options>) ->
-//!   Result<String, String>}`: round-trip `workspace:encode` /
-//!   `workspace:decode` when a transport is wired and fall back to a full
-//!   local codec when no transport or no usable reply exists. The local codec
-//!   honours `utf8`, `utf16le`, `utf16be`, `base64`, `hex`, `ascii`, `latin1`
-//!   and `binary` (read from an `encoding` string in the options object or a
-//!   bare string option); an unknown encoding is an explicit error, never a
-//!   silent UTF-8 fallback.
+//!   Result<Vec<u8>, String>, Decode(<Content>, <Options>) -> Result<String,
+//!   String>}`: round-trip `workspace:encode` / `workspace:decode` when a
+//!   transport is wired and fall back to a full local codec when no transport
+//!   or no usable reply exists. The local codec honours `utf8`, `utf16le`,
+//!   `utf16be`, `base64`, `hex`, `ascii`, `latin1` and `binary` (read from an
+//!   `encoding` string in the options object or a bare string option); an
+//!   unknown encoding is an explicit error, never a silent UTF-8 fallback.
 //! - `Methods::Content::Edits::FindFiles(<Include>, <Exclude>) ->
 //!   Result<Vec<String>, String>`: sends `workspace:findFiles` and parses the
 //!   file list; an empty list when no transport is wired or the reply is not a
@@ -36,19 +35,19 @@
 //!   parses the returned URI; when the host has no handler it checks the cached
 //!   documents and `file:stat` (through `workspace.fs`) before answering
 //!   `None`.
-//! - `Methods::Path::AsRelativePath(<Path>) -> String`: returns `Path`
-//!   relative to the first cached workspace folder root that prefixes it, else
-//!   `Path` unchanged.
+//! - `Methods::Path::AsRelativePath(<Path>) -> String`: returns `Path` relative
+//!   to the first cached workspace folder root that prefixes it, else `Path`
+//!   unchanged.
 //! - `Methods::Content::Edits::{ApplyEdit, Save, SaveAll, SaveAs}`,
 //!   `Methods::Content::Documents::OpenNotebookDocument` and
 //!   `Methods::State::Folders::UpdateWorkspaceFolders`: forward their matching
-//!   `workspace:*` request to Mountain; `Save`/`SaveAll` are notifications
-//!   that also mark matching cached documents clean, `ApplyEdit` reports an
-//!   explicit `error` field when the host has no handler, `SaveAs` falls back
-//!   to saving the cached document under the same URI, `OpenNotebookDocument`
-//!   falls back to a local `{ uri }` descriptor and `UpdateWorkspaceFolders`
-//!   applies the start/delete/added delta to the local folder cache when the
-//!   host has no handler.
+//!   `workspace:*` request to Mountain; `Save`/`SaveAll` are notifications that
+//!   also mark matching cached documents clean, `ApplyEdit` reports an explicit
+//!   `error` field when the host has no handler, `SaveAs` falls back to saving
+//!   the cached document under the same URI, `OpenNotebookDocument` falls back
+//!   to a local `{ uri }` descriptor and `UpdateWorkspaceFolders` applies the
+//!   start/delete/added delta to the local folder cache when the host has no
+//!   handler.
 //! - `Methods::Content::Documents::{TextDocuments}` and
 //!   `Methods::State::Registry::ActiveRegistrationCount` read the cache /
 //!   provider store; `PrimeTextDocuments` fills the document cache.
@@ -92,22 +91,27 @@ pub mod WorkspaceFolder;
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// Optional transport to Mountain for configuration calls.
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) transport:Option<Arc<Transport>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) transport:
+		Option<Arc<Transport>>,
 
 	/// Cached workspace folders for the synchronous accessor.
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) folders:Arc<RwLock<Vec<WorkspaceFolder::Struct>>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) folders:
+		Arc<RwLock<Vec<WorkspaceFolder::Struct>>>,
 
 	/// Active workspace-level registrations (providers and event listeners).
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) store:Arc<ProviderStore>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) store:
+		Arc<ProviderStore>,
 
 	/// The `workspace.fs` namespace sharing this workspace's transport.
 	pub fs:Arc<WorkspaceFs>,
 
 	/// Cached open text documents for the synchronous accessor.
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) documents:Arc<RwLock<Vec<serde_json::Value>>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) documents:
+		Arc<RwLock<Vec<serde_json::Value>>>,
 
 	/// Cached workspace-trust flag.
-	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) trusted:Arc<RwLock<bool>>,
+	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) trusted:
+		Arc<RwLock<bool>>,
 }
 
 use std::sync::{Arc, RwLock};
@@ -116,11 +120,18 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

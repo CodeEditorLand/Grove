@@ -46,18 +46,19 @@ impl Struct {
 		serde_json::from_slice(&response)
 			.context("Failed to deserialize update result")
 	}
-
 }
-
-use crate::Binary::Build::ServiceRegister::Struct;
-
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistration::Struct as ServiceRegistration;
-use crate::Binary::Build::ServiceRegister::Contract::ServiceRegistrationResult::Struct as ServiceRegistrationResult;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+	Binary::Build::ServiceRegister::{
+		Contract::{
+			ServiceRegistration::Struct as ServiceRegistration,
+			ServiceRegistrationResult::Struct as ServiceRegistrationResult,
+		},
+		Struct,
+	},
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,
 		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,

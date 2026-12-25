@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Scans text, not a Rust AST; `//` comments outside string and char
-//!   literals are stripped.
+//! - Scans text, not a Rust AST; `//` comments outside string and char literals
+//!   are stripped.
 
 /// Builds the boundary report for `GroveRoot`.
 pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {

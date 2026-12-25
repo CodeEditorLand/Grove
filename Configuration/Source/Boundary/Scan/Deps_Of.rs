@@ -10,6 +10,4 @@
 //! - Parses the manifest text only; does not resolve the dependency graph.
 
 /// Forbidden dependency names declared in a Cargo manifest.
-pub fn Fn(Manifest:&str) -> Vec<String> {
-	Common::Boundary::Deps_Of(Manifest)
-}
+pub fn Fn(Manifest:&str) -> Vec<String> { Common::Boundary::Deps_Of(Manifest) }

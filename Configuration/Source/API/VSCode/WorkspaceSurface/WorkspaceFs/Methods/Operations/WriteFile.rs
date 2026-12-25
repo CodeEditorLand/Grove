@@ -17,13 +17,10 @@ impl Struct {
 
 		content:&[u8],
 	) -> Result<(), String> {
-		let Argument = Self::Path_Argument(uri, "workspace:fsWriteFile")?;
-
-		let Encoded = base64::engine::general_purpose::STANDARD.encode(content);
-
 		self.Request(
 			"file:write",
-			serde_json::json!([Argument, { "buffer": Encoded }]),
+
+			serde_json::json!([Self::Path_Argument(uri, "workspace:fsWriteFile")?, { "buffer": base64::engine::general_purpose::STANDARD.encode(content) }]),
 		)
 		.await?;
 
@@ -31,12 +28,14 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
 use std::sync::Arc;
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

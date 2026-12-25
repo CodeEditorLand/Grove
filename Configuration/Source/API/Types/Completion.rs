@@ -5,7 +5,8 @@
 //! - Declares the completion children: `CompletionItem`,
 //!   `CompletionItemDocumentation`, `CompletionItemDocumentationValue` and
 //!   `CompletionItemKind`.
-//! - `MUST NOT` define a type in this file; each child owns its type's contract.
+//! - `MUST NOT` define a type in this file; each child owns its type's
+//!   contract.
 //!
 //! ## Limits
 //!

@@ -41,23 +41,14 @@ impl Struct {
 
 		let instance = linker.instantiate(&mut store, &compiled.module)?;
 
-		let instance_id = GenerateInstanceID();
-
 		Ok(WASMInstance {
-			id:instance_id,
+			id:GenerateInstanceID(),
 			instance,
 			module:Arc::new(compiled.module.clone()),
 			store,
 		})
 	}
 }
-
-use crate::WASM::Engine::ModuleLoader::Struct;
-
-use crate::WASM::Engine::ModuleLoader::Contract::Module::CompiledModule::Struct as CompiledModule;
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance;
-use crate::WASM::Engine::ModuleLoader::Contract::Instance::Exports::Struct as Exports;
-use crate::WASM::Engine::ModuleLoader::Support::GenerateInstanceID::Fn as GenerateInstanceID;
 
 use std::{
 	path::{Path, PathBuf},
@@ -72,7 +63,26 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::{
+				Contract::{
+					Instance::{
+						Exports::Struct as Exports,
+						WASMInstance::Struct as WASMInstance,
+					},
+					Module::CompiledModule::Struct as CompiledModule,
+				},
+				Struct,
+				Support::GenerateInstanceID::Fn as GenerateInstanceID,
+			},
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

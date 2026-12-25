@@ -19,5 +19,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;

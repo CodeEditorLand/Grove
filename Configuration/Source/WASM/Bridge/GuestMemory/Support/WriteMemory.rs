@@ -34,22 +34,25 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 		));
 	}
 
-	let offset = usize::try_from(ptr).map_err(|_| {
-		anyhow::anyhow!("guest pointer {} is not addressable", ptr)
-	})?;
-
-	memory.write(store, offset, bytes).map_err(|error| {
-		anyhow::anyhow!(
-			"guest memory write at {}..{} failed: {}",
-			ptr,
-			ptr.saturating_add(length),
-			error
+	memory
+		.write(
+			store,
+			usize::try_from(ptr).map_err(|_| {
+				anyhow::anyhow!("guest pointer {} is not addressable", ptr)
+			})?,
+			bytes,
 		)
-	})
+		.map_err(|error| {
+			anyhow::anyhow!(
+				"guest memory write at {}..{} failed: {}",
+				ptr,
+				ptr.saturating_add(length),
+				error
+			)
+		})
 }
 
 use anyhow::Result;
-
 use wasmtime::{AsContextMut, Memory};
 
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

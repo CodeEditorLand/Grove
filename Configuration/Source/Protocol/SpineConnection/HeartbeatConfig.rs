@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: interval in seconds, maximum missed heartbeats and enabled
-//!   flag.
+//! - `Struct`: interval in seconds, maximum missed heartbeats and enabled flag.
 //! - `Default`: enabled, 30-second interval, three misses.
 //!
 //! ## Limits

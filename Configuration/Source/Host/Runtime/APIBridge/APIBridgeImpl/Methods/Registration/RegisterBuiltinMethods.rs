@@ -11,7 +11,7 @@
 impl Struct {
 	/// Register every built-in method name with the shared dispatcher.
 	pub(in crate::Host::Runtime::APIBridge) fn RegisterBuiltinMethods(&self) {
-		let Methods = [
+		for (Name, Description) in [
 			("api.dispose", "Dispose one or more API handles"),
 			("env.appName", "Product name of the host"),
 			("env.appRoot", "Application root path"),
@@ -640,9 +640,7 @@ impl Struct {
 			("l10n.t", "Translate a message"),
 			("l10n.bundle", "Get the localization bundle"),
 			("l10n.uri", "Get the bundle URI"),
-		];
-
-		for (Name, Description) in Methods {
+		] {
 			let _ = self.api_methods.insert(
 				Name.to_string(),
 				APIMethodInfo {
@@ -670,11 +668,6 @@ impl Struct {
 		dev_log!("extensions", "Registered built-in VS Code API methods");
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
-
-use crate::Host::Runtime::APIBridge::Contract::APIMethodInfo::Struct as APIMethodInfo;
-use crate::Host::Runtime::APIBridge::Session::Selection::Struct as Selection;
 
 use std::sync::Arc;
 
@@ -704,7 +697,15 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::{
+		APIBridgeImpl::Struct,
+		Contract::APIMethodInfo::Struct as APIMethodInfo,
+		Session::Selection::Struct as Selection,
+	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

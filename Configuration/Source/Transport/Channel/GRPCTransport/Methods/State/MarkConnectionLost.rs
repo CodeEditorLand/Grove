@@ -11,16 +11,14 @@
 impl Struct {
 	/// Drops the channel and clears the connected flag after a
 	/// connection-level failure.
-	pub(in crate::Transport::Channel::GRPCTransport) async fn MarkConnectionLost(&self) {
+	pub(in crate::Transport::Channel::GRPCTransport) async fn MarkConnectionLost(
+		&self,
+	) {
 		*self.Channel.write().await = None;
 
 		self.Connected.store(false, Ordering::Relaxed);
 	}
 }
-
-use crate::Transport::Channel::GRPCTransport::Struct;
-
-use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
 
 use std::sync::{
 	Arc,
@@ -31,14 +29,12 @@ use async_trait::async_trait;
 use tokio::sync::{Mutex, RwLock};
 use tonic::transport::{Channel, Endpoint};
 
-#[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
-	ApiCallRequest,
-	ApiCallResponse,
-	grove_service_client::GroveServiceClient,
-};
 use crate::{
 	Transport::{
+		Channel::GRPCTransport::{
+			GRPCTransportError::Enum as GRPCTransportError,
+			Struct,
+		},
 		Strategy::{
 			Request::{
 				RequestCorrelationId::Fn as RequestCorrelationId,
@@ -52,4 +48,10 @@ use crate::{
 		TransportConfig::Struct as TransportConfig,
 	},
 	dev_log,
+};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::Transport::Channel::GRPCTransport::Generated::{
+	ApiCallRequest,
+	ApiCallResponse,
+	grove_service_client::GroveServiceClient,
 };

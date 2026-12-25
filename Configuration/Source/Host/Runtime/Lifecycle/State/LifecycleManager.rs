@@ -20,8 +20,8 @@
 //! - `Methods::Registration::RegisterCallback(<ExtensionID>, <Callback>)`:
 //!   registers a callback run after each successful transition with `(event,
 //!   previous, next)`; a callback returning `Err` moves the extension to
-//!   `LifecycleState::Error`, appends a failed history record
-//!   (`success: false`, `error: Some(...)`) and returns the error.
+//!   `LifecycleState::Error`, appends a failed history record (`success:
+//!   false`, `error: Some(...)`) and returns the error.
 //!
 //! ## Limits
 //!
@@ -52,16 +52,20 @@ mod Tests;
 /// Lifecycle manager for extension lifecycle
 pub struct Struct {
 	/// Event handlers
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) handlers:Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) handlers:
+		Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
 
 	/// Extension states
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) states:Arc<BBTreeMap<String, LifecycleState>>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) states:
+		Arc<BBTreeMap<String, LifecycleState>>,
 
 	/// Event history
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) event_history:Arc<RwLock<Vec<LifecycleEventRecord>>>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) event_history:
+		Arc<RwLock<Vec<LifecycleEventRecord>>>,
 
 	/// Transition callbacks keyed by extension id
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) callbacks:Arc<std::sync::RwLock<BBTreeMap<String, Vec<LifecycleCallback>>>>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) callbacks:
+		Arc<std::sync::RwLock<BBTreeMap<String, Vec<LifecycleCallback>>>>,
 }
 
 use std::sync::Arc;
@@ -76,12 +80,13 @@ use crate::{
 			LifecycleEvent::Enum as LifecycleEvent,
 			LifecycleEventRecord::Struct as LifecycleEventRecord,
 		},
-		State::LifecycleState::Enum as LifecycleState,
+		State::{
+			LifecycleManager::Contract::{
+				LifecycleCallback::Type as LifecycleCallback,
+				LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
+			},
+			LifecycleState::Enum as LifecycleState,
+		},
 	},
 	dev_log,
-};
-
-use crate::Host::Runtime::Lifecycle::State::LifecycleManager::Contract::{
-	LifecycleCallback::Type as LifecycleCallback,
-	LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
 };

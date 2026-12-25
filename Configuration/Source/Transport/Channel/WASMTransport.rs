@@ -12,13 +12,14 @@
 //!   store with the runtime's linker (WASI preview1 when enabled) and records
 //!   the instance and its metadata; refuses duplicate module ids.
 //! - `Methods::Execution::CallWASMFunction(module_id, function_name, args) ->
-//!   Result<Bytes>`: refuses an unknown module (`G!(Guard(...))`) or an
-//!   unknown export, marshals `args` through
+//!   Result<Bytes>`: refuses an unknown module (`G!(Guard(...))`) or an unknown
+//!   export, marshals `args` through
 //!   `HostBridge::Codec::MarshalArgsWithGuest::Fn` against the instance's
 //!   `memory`/`__grove_alloc` exports (so strings and structured values become
 //!   length-prefixed guest pointers), calls the export through Wasmtime and
-//!   unmarshals the first result through `HostBridge::Codec::UnmarshalReturn::Fn`;
-//!   records call and transport statistics.
+//!   unmarshals the first result through
+//!   `HostBridge::Codec::UnmarshalReturn::Fn`; records call and transport
+//!   statistics.
 //! - `IsConnected()` is a relaxed `AtomicBool` load, never a lock.
 //! - `send` refuses a disconnected transport (`NotConnected`), invalid UTF-8,
 //!   fewer than three colon-separated fields or invalid base64
@@ -61,16 +62,19 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::WASMTransport) runtime:Arc<WASMRuntime>,
 
 	/// Memory manager
-	pub(in crate::Transport::Channel::WASMTransport) memory_manager:Arc<RwLock<MemoryManagerImpl>>,
+	pub(in crate::Transport::Channel::WASMTransport) memory_manager:
+		Arc<RwLock<MemoryManagerImpl>>,
 
 	/// Host bridge for communication
 	pub(in crate::Transport::Channel::WASMTransport) bridge:Arc<HostBridgeImpl>,
 
 	/// Loaded modules, keyed by module id.
-	pub(in crate::Transport::Channel::WASMTransport) modules:Arc<std::sync::Mutex<BBTreeMap<String, WASMModuleInfo>>>,
+	pub(in crate::Transport::Channel::WASMTransport) modules:
+		Arc<std::sync::Mutex<BBTreeMap<String, WASMModuleInfo>>>,
 
 	/// Instantiated modules, keyed by module id.
-	pub(in crate::Transport::Channel::WASMTransport) instances:Arc<std::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
+	pub(in crate::Transport::Channel::WASMTransport) instances:
+		Arc<std::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
 
 	/// Transport configuration
 	pub(in crate::Transport::Channel::WASMTransport) config:TransportConfig,
@@ -86,7 +90,8 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::WASMTransport) connected:Arc<AtomicBool>,
 
 	/// Transport statistics
-	pub(in crate::Transport::Channel::WASMTransport) stats:Arc<RwLock<TransportStats>>,
+	pub(in crate::Transport::Channel::WASMTransport) stats:
+		Arc<RwLock<TransportStats>>,
 }
 
 use std::{
@@ -105,14 +110,13 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
-use crate::Transport::Channel::WASMTransport::Contract::{
-	FunctionCallStats::Struct as FunctionCallStats,
-	ModuleInstance::Struct as ModuleInstance,
-	WASMModuleInfo::Struct as WASMModuleInfo,
-};
-
 use crate::{
 	Transport::{
+		Channel::WASMTransport::Contract::{
+			FunctionCallStats::Struct as FunctionCallStats,
+			ModuleInstance::Struct as ModuleInstance,
+			WASMModuleInfo::Struct as WASMModuleInfo,
+		},
 		Strategy::TransportStats::Struct as TransportStats,
 		TransportConfig::Struct as TransportConfig,
 	},

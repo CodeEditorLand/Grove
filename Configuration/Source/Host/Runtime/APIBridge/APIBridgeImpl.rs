@@ -15,44 +15,48 @@ pub mod Methods;
 /// VS Code API bridge for Grove
 pub struct Struct {
 	/// Registered API methods
-	pub(in crate::Host::Runtime::APIBridge) api_methods:Arc<BBTreeMap<String, APIMethodInfo>>,
+	pub(in crate::Host::Runtime::APIBridge) api_methods:
+		Arc<BBTreeMap<String, APIMethodInfo>>,
 
 	/// API call statistics
 	pub(in crate::Host::Runtime::APIBridge) stats:Arc<RwLock<APIStats>>,
 
 	/// Active API contexts
-	pub(in crate::Host::Runtime::APIBridge) contexts:Arc<BBTreeMap<String, APIContext>>,
+	pub(in crate::Host::Runtime::APIBridge) contexts:
+		Arc<BBTreeMap<String, APIContext>>,
 
 	/// VS Code API facade the built-in methods call into
 	pub(in crate::Host::Runtime::APIBridge) api:Arc<VSCodeAPI>,
 
 	/// Live-guest event dispatcher, when a host wired one.
-	pub(in crate::Host::Runtime::APIBridge) event_dispatcher:Arc<std::sync::RwLock<Option<Arc<GuestEventDispatcher>>>>,
+	pub(in crate::Host::Runtime::APIBridge) event_dispatcher:
+		Arc<std::sync::RwLock<Option<Arc<GuestEventDispatcher>>>>,
 
 	/// Extensions subscribed to host events, keyed by API event method.
-	pub(in crate::Host::Runtime::APIBridge) event_subscriptions:Arc<BBTreeMap<String, Vec<String>>>,
+	pub(in crate::Host::Runtime::APIBridge) event_subscriptions:
+		Arc<BBTreeMap<String, Vec<String>>>,
 
 	/// Extensions that registered a provider, keyed by `method:id`.
-	pub(in crate::Host::Runtime::APIBridge) provider_registrations:Arc<BBTreeMap<String, String>>,
+	pub(in crate::Host::Runtime::APIBridge) provider_registrations:
+		Arc<BBTreeMap<String, String>>,
 
 	/// Commands registered through the bridge, keyed by command id.
-	pub(in crate::Host::Runtime::APIBridge) command_registrations:Arc<BBTreeMap<String, String>>,
+	pub(in crate::Host::Runtime::APIBridge) command_registrations:
+		Arc<BBTreeMap<String, String>>,
 
 	/// Text-editor commands registered through the bridge, keyed by command
 	/// id.
-	pub(in crate::Host::Runtime::APIBridge) text_editor_command_registrations:Arc<BBTreeMap<String, String>>,
+	pub(in crate::Host::Runtime::APIBridge) text_editor_command_registrations:
+		Arc<BBTreeMap<String, String>>,
 
 	/// Live handles returned by create/register built-ins, keyed by handle.
-	pub(in crate::Host::Runtime::APIBridge) handles:Arc<BBTreeMap<String, BridgeHandle>>,
+	pub(in crate::Host::Runtime::APIBridge) handles:
+		Arc<BBTreeMap<String, BridgeHandle>>,
 
 	/// Telemetry entries recorded through `env.createTelemetryLogger` handles.
-	pub(in crate::Host::Runtime::APIBridge) telemetry_events:Arc<std::sync::Mutex<Vec<serde_json::Value>>>,
+	pub(in crate::Host::Runtime::APIBridge) telemetry_events:
+		Arc<std::sync::Mutex<Vec<serde_json::Value>>>,
 }
-
-use crate::Host::Runtime::APIBridge::Contract::APIMethodInfo::Struct as APIMethodInfo;
-use crate::Host::Runtime::APIBridge::Session::BridgeHandle::Struct as BridgeHandle;
-use crate::Host::Runtime::APIBridge::Contract::APIStats::Struct as APIStats;
-use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
 
 use std::sync::Arc;
 
@@ -82,7 +86,20 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::{
+		Contract::{
+			APIMethodInfo::Struct as APIMethodInfo,
+			APIStats::Struct as APIStats,
+		},
+		Session::{
+			APIContext::Struct as APIContext,
+			BridgeHandle::Struct as BridgeHandle,
+		},
+	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -10,15 +10,17 @@
 
 impl Struct {
 	/// Look up the live guest handle for `extension_id`.
-	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(&self, extension_id:&str) -> Option<Arc<Mutex<WASMInstance>>> {
+	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(
+		&self,
+
+		extension_id:&str,
+	) -> Option<Arc<Mutex<WASMInstance>>> {
 		self.guests
 			.lock()
 			.ok()
 			.and_then(|Guests| Guests.get_cloned(extension_id))
 	}
 }
-
-use crate::WASM::Bridge::EventDispatcher::Struct;
 
 use std::{
 	sync::{Arc, Mutex},
@@ -32,15 +34,18 @@ use wasmtime::{Instance, Val};
 
 use crate::{
 	WASM::{
-		Bridge::GuestMemory::{
-			Constants::{
-				DefaultAllocatorExport::Const as DefaultAllocatorExport,
-				DefaultFreeExport::Const as DefaultFreeExport,
-				DefaultMemoryExport::Const as DefaultMemoryExport,
-				MaxTransferBytes::Const as MaxTransferBytes,
+		Bridge::{
+			EventDispatcher::Struct,
+			GuestMemory::{
+				Constants::{
+					DefaultAllocatorExport::Const as DefaultAllocatorExport,
+					DefaultFreeExport::Const as DefaultFreeExport,
+					DefaultMemoryExport::Const as DefaultMemoryExport,
+					MaxTransferBytes::Const as MaxTransferBytes,
+				},
+				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+				Store::StoreInstance::Struct as StoreInstance,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-			Store::StoreInstance::Struct as StoreInstance,
 		},
 		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
 	},

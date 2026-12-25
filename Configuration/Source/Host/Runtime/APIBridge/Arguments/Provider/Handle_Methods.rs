@@ -11,7 +11,9 @@
 /// The guest-facing method names of one handle type mapped to the per-object
 /// built-in names that implement them (each built-in takes the bridge handle as
 /// its first argument). Empty for handle types without per-object built-ins.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Method:&str) -> serde_json::Value {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Method:&str,
+) -> serde_json::Value {
 	let (Prefix, Methods):(&str, &[(&str, &str)]) = match Method {
 		"window.createOutputChannel" => {
 			(
@@ -162,6 +164,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

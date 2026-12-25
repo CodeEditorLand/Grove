@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a `FunctionSignature` keeps its name and parameter list.
 	#[test]
 	fn test_function_signature_creation() {

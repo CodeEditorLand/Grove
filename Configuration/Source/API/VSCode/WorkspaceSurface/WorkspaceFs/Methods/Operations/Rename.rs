@@ -21,15 +21,12 @@ impl Struct {
 	) -> Result<(), String> {
 		let _ = options;
 
-		let Source_Argument =
-			Self::Path_Argument(source, "workspace:fsRename")?;
-
-		let Target_Argument =
-			Self::Path_Argument(target, "workspace:fsRename")?;
-
 		self.Request(
 			"file:rename",
-			serde_json::json!([Source_Argument, Target_Argument]),
+			serde_json::json!([
+				Self::Path_Argument(source, "workspace:fsRename")?,
+				Self::Path_Argument(target, "workspace:fsRename")?
+			]),
 		)
 		.await?;
 
@@ -37,12 +34,14 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFs::Struct;
-
 use std::sync::Arc;
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::WorkspaceSurface::WorkspaceFs::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

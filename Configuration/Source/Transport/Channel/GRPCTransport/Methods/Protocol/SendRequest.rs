@@ -18,12 +18,11 @@ impl Struct {
 	) -> Result<Vec<u8>, GRPCTransportError> {
 		#[cfg(not(target_arch = "wasm32"))]
 		{
-			let ChannelValue = self
-				.GetChannel()
-				.await
-				.map_err(|_| GRPCTransportError::NotConnected)?;
-
-			let mut Client = GroveServiceClient::new(ChannelValue);
+			let mut Client = GroveServiceClient::new(
+				self.GetChannel()
+					.await
+					.map_err(|_| GRPCTransportError::NotConnected)?,
+			);
 
 			let CorrelationId = RequestCorrelationId(request);
 
@@ -79,13 +78,14 @@ impl Struct {
 			}
 
 			if !Response.success {
-				let ErrorMessage = if Response.error_message.is_empty() {
-					"remote call reported failure without a message".to_string()
-				} else {
-					Response.error_message.clone()
-				};
-
-				return Err(GRPCTransportError::Error(ErrorMessage));
+				return Err(GRPCTransportError::Error(
+					if Response.error_message.is_empty() {
+						"remote call reported failure without a message"
+							.to_string()
+					} else {
+						Response.error_message.clone()
+					},
+				));
 			}
 
 			Ok(Response.response_data)
@@ -102,10 +102,6 @@ impl Struct {
 	}
 }
 
-use crate::Transport::Channel::GRPCTransport::Struct;
-
-use crate::Transport::Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError;
-
 use std::sync::{
 	Arc,
 	atomic::{AtomicBool, AtomicU8, Ordering},
@@ -115,14 +111,12 @@ use async_trait::async_trait;
 use tokio::sync::{Mutex, RwLock};
 use tonic::transport::{Channel, Endpoint};
 
-#[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
-	ApiCallRequest,
-	ApiCallResponse,
-	grove_service_client::GroveServiceClient,
-};
 use crate::{
 	Transport::{
+		Channel::GRPCTransport::{
+			GRPCTransportError::Enum as GRPCTransportError,
+			Struct,
+		},
 		Strategy::{
 			Request::{
 				RequestCorrelationId::Fn as RequestCorrelationId,
@@ -136,4 +130,10 @@ use crate::{
 		TransportConfig::Struct as TransportConfig,
 	},
 	dev_log,
+};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::Transport::Channel::GRPCTransport::Generated::{
+	ApiCallRequest,
+	ApiCallResponse,
+	grove_service_client::GroveServiceClient,
 };

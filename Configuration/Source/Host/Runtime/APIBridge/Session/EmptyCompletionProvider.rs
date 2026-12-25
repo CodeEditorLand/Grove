@@ -36,13 +36,14 @@ use crate::{
 				DocumentSelector::Type as DocumentSelector,
 			},
 			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-			},
+			LanguageSurface::CompletionItemProvider::CompletionContext::Struct as CompletionContext,
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

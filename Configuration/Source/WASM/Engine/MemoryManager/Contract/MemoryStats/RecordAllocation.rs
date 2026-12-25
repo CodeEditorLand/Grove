@@ -24,7 +24,6 @@ impl Struct {
 
 		self.peak_memory_mb = self.peak_memory_bytes as f64 / (1024.0 * 1024.0);
 	}
-
 }
 
 use super::Struct;

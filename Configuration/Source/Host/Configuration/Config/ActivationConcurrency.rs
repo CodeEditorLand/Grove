@@ -25,5 +25,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

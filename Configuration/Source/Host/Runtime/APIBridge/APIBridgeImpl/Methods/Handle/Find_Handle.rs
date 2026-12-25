@@ -10,7 +10,13 @@
 
 impl Struct {
 	/// Find the live handle created for `method` with target id `id`.
-	pub(in crate::Host::Runtime::APIBridge) fn Find_Handle(&self, method:&str, id:&str) -> Option<String> {
+	pub(in crate::Host::Runtime::APIBridge) fn Find_Handle(
+		&self,
+
+		method:&str,
+
+		id:&str,
+	) -> Option<String> {
 		let mut Found = None;
 
 		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
@@ -27,8 +33,6 @@ impl Struct {
 		Found
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -58,7 +62,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

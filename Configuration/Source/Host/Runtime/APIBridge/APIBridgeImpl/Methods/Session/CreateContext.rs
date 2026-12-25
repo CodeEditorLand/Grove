@@ -55,10 +55,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
-
-use crate::Host::Runtime::APIBridge::Session::APIContext::Struct as APIContext;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -87,7 +83,14 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::{
+		APIBridgeImpl::Struct,
+		Session::APIContext::Struct as APIContext,
+	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a fresh export manager has no registered functions.
 	#[tokio::test]
 	async fn test_function_export_creation() {

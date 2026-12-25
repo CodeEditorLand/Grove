@@ -5,8 +5,8 @@
 //! - `Struct`: `name`, `version`, `verbose` and `debug` flags.
 //! - `Struct::new() -> Self` / `Default`: builds the `grove` configuration with
 //!   `CARGO_PKG_VERSION` and `debug` set from `cfg!(debug_assertions)`.
-//! - `Struct::WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>) -> Self`:
-//!   set the flag and return the config.
+//! - `Struct::WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>) -> Self`: set
+//!   the flag and return the config.
 //!
 //! ## Limits
 //!

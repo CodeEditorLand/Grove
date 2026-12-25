@@ -10,27 +10,32 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn CreateCommentControllerStoresAndDisposes() {
 		let Namespace = CommentsNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Handle = Namespace.CreateCommentController("water", "Water");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Handle.dispose();
+		Namespace.CreateCommentController("water", "Water").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
 
-	use crate::API::VSCode::LanguageSurface::CommentsNamespace::Struct as CommentsNamespace;
 	use std::sync::Arc;
 
-use serde_json;
+	use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+	use crate::{
+		API::VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				ProviderStore::Struct as ProviderStore,
+			},
+			LanguageSurface::CommentsNamespace::Struct as CommentsNamespace,
+		},
+		Transport::Strategy::Transport::Enum as Transport,
+		dev_log,
+	};
 }

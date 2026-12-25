@@ -4,7 +4,8 @@
 //!
 //! - Declares the diagnostic children: `Diagnostic`, `DiagnosticCode`,
 //!   `DiagnosticRelatedInformation`, `DiagnosticSeverity` and `DiagnosticTag`.
-//! - `MUST NOT` define a type in this file; each child owns its type's contract.
+//! - `MUST NOT` define a type in this file; each child owns its type's
+//!   contract.
 //!
 //! ## Limits
 //!

@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Run in standalone mode
-	pub(in crate::Binary::Main::Entry) async fn RunStandalone(args:CLIArgs) -> Result<()> {
+	pub(in crate::Binary::Main::Entry) async fn RunStandalone(
+		args:CLIArgs,
+	) -> Result<()> {
 		dev_log!("grove", "Starting Grove in standalone mode");
 
 		// Create transport
@@ -82,10 +84,7 @@ impl Struct {
 
 		Ok(())
 	}
-
 }
-
-use crate::Binary::Main::Entry::Struct;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -94,7 +93,7 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,

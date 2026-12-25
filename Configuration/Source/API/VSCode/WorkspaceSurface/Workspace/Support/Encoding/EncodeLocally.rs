@@ -41,21 +41,27 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 
 use std::sync::{Arc, RwLock};
 
-use crate::API::VSCode::WorkspaceSurface::Workspace::Support::Encoding::{
-	Encoding_Name::Fn as Encoding_Name,
-	HexDecode::Fn as HexDecode,
-	Utf16Bytes::Fn as Utf16Bytes,
-};
-
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			Workspace::Support::Encoding::{
+				Encoding_Name::Fn as Encoding_Name,
+				HexDecode::Fn as HexDecode,
+				Utf16Bytes::Fn as Utf16Bytes,
+			},
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: 64 MiB, the maximum number of bytes one guest transfer may
-//!   move.
+//! - `Const`: 64 MiB, the maximum number of bytes one guest transfer may move.
 //!
 //! ## Limits
 //!

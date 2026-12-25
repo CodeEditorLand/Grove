@@ -10,7 +10,13 @@
 
 impl Struct {
 	/// Record one extension's subscription to an event built-in.
-	pub(in crate::Host::Runtime::APIBridge) fn RecordSubscription(&self, extension_id:&str, event:&str) {
+	pub(in crate::Host::Runtime::APIBridge) fn RecordSubscription(
+		&self,
+
+		extension_id:&str,
+
+		event:&str,
+	) {
 		let Extension = extension_id.to_string();
 
 		let _ = self.event_subscriptions.update_or_insert(
@@ -26,8 +32,6 @@ impl Struct {
 		);
 	}
 }
-
-use crate::Host::Runtime::APIBridge::APIBridgeImpl::Struct;
 
 use std::sync::Arc;
 
@@ -57,7 +61,11 @@ use crate::{
 			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
 		},
 	},
+	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

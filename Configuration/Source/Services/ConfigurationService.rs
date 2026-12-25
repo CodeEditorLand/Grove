@@ -19,8 +19,8 @@
 //!   non-object top-level JSON is ignored.
 //! - `Methods::Files::SaveToFile(<Path>, <Scope>) -> Result<()>`: writes only
 //!   the entries recorded in `<Scope>` as pretty JSON.
-//! - Refuses an unparsable configuration file when `serde_json::from_str`
-//!   fails (mechanism: `Result`).
+//! - Refuses an unparsable configuration file when `serde_json::from_str` fails
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -59,10 +59,12 @@ pub struct Struct {
 	pub(in crate::Services::ConfigurationService) name:String,
 
 	/// Configuration data
-	pub(in crate::Services::ConfigurationService) config:Arc<std::sync::RwLock<BBTreeMap<String, ConfigurationValue>>>,
+	pub(in crate::Services::ConfigurationService) config:
+		Arc<std::sync::RwLock<BBTreeMap<String, ConfigurationValue>>>,
 
 	/// Configuration paths
-	pub(in crate::Services::ConfigurationService) config_paths:Arc<std::sync::RwLock<BBTreeMap<ConfigurationScope, PathBuf>>>,
+	pub(in crate::Services::ConfigurationService) config_paths:
+		Arc<std::sync::RwLock<BBTreeMap<ConfigurationScope, PathBuf>>>,
 
 	/// Running flag
 	pub(in crate::Services::ConfigurationService) running:Arc<AtomicBool>,
@@ -73,7 +75,8 @@ pub struct Struct {
 	>,
 
 	/// Optional Mountain transport for `GetAsync`/`SetAsync`
-	pub(in crate::Services::ConfigurationService) transport:Option<Arc<Transport>>,
+	pub(in crate::Services::ConfigurationService) transport:
+		Option<Arc<Transport>>,
 }
 
 use std::{
@@ -91,12 +94,11 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
+	Services::ConfigurationService::Contract::{
+		ConfigurationScope::Enum as ConfigurationScope,
+		ConfigurationValue::Struct as ConfigurationValue,
+		ConfigurationWatcherCallback::Type as ConfigurationWatcherCallback,
+	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
-};
-
-use crate::Services::ConfigurationService::Contract::{
-	ConfigurationScope::Enum as ConfigurationScope,
-	ConfigurationValue::Struct as ConfigurationValue,
-	ConfigurationWatcherCallback::Type as ConfigurationWatcherCallback,
 };

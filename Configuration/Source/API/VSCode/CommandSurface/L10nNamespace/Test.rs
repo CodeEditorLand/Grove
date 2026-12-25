@@ -10,7 +10,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn TSubstitutesPositionalArguments() {
 		let Namespace = L10nNamespace::new();
@@ -28,13 +27,19 @@ mod Test {
 
 	#[test]
 	fn BundleIsAnObjectWithContents() {
-		let Bundle = L10nNamespace::new().Bundle();
-
-		assert!(Bundle.get("contents").map(|V| V.is_object()).unwrap_or(false));
+		assert!(
+			L10nNamespace::new()
+				.Bundle()
+				.get("contents")
+				.map(|V| V.is_object())
+				.unwrap_or(false)
+		);
 	}
 
-	use crate::API::VSCode::CommandSurface::L10nNamespace::Struct as L10nNamespace;
 	use std::sync::{Arc, RwLock};
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+	use crate::{
+		API::VSCode::CommandSurface::L10nNamespace::Struct as L10nNamespace,
+		Transport::Strategy::Transport::Enum as Transport,
+	};
 }

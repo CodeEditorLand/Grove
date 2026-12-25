@@ -13,7 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts the default limits use a 512 MB ceiling and 64 MB initial
 	/// grant.
 	#[test]

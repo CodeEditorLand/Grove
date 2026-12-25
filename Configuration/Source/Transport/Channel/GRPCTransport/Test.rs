@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Asserts a new transport keeps the address it was constructed with.
 	#[test]
 	fn TestgRPCTransportCreation() {

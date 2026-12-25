@@ -89,7 +89,7 @@ impl Struct {
 			let mut cache_config = CacheConfig::new();
 
 			if let Some(directory) = &self.cache_dir {
-				let absolute = match directory.is_absolute() {
+				cache_config.with_directory(match directory.is_absolute() {
 					true => directory.clone(),
 
 					false => {
@@ -103,26 +103,20 @@ impl Struct {
 							)
 						})?
 					},
-				};
-
-				cache_config.with_directory(absolute);
+				});
 			}
 
-			let cache = Cache::new(cache_config).map_err(|error| {
+			builder.cache(Some(Cache::new(cache_config).map_err(|error| {
 				anyhow::anyhow!(
 					"Failed to create wasmtime compilation cache: {}",
 					error
 				)
-			})?;
-
-			builder.cache(Some(cache));
+			})?));
 		}
 
 		Ok(builder)
 	}
 }
-
-use crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct;
 
 use std::{
 	path::PathBuf,
@@ -157,9 +151,12 @@ use wasmtime_wasi::{
 
 use crate::{
 	WASM::{
-		Engine::MemoryManager::{
-			Contract::MemoryLimits::Struct as MemoryLimits,
-			Struct as MemoryManagerImpl,
+		Engine::{
+			MemoryManager::{
+				Contract::MemoryLimits::Struct as MemoryLimits,
+				Struct as MemoryManagerImpl,
+			},
+			Runtime::Contract::WASMConfig::Struct,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

@@ -4,8 +4,8 @@
 //!
 //! - `Enum`: the lifecycle states `Disconnected`, `Connecting`, `Connected`,
 //!   `SendPending`, `Reply`, `Error` and `Closed`.
-//! - `Encode`/`Decode`: encode to and decode from the byte stored in an
-//!   atomic; `IsUsable` accepts `Connected`, `Reply` and `Error`.
+//! - `Encode`/`Decode`: encode to and decode from the byte stored in an atomic;
+//!   `IsUsable` accepts `Connected`, `Reply` and `Error`.
 //! - `Display` prints their lower-case names.
 //!
 //! ## Limits

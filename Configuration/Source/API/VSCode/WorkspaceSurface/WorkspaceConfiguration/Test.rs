@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Build a configuration with a wired but disconnected IPC transport.
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
 		WorkspaceConfiguration::NewWithTransport(
@@ -85,10 +84,11 @@ mod Test {
 
 	use std::sync::Arc;
 
-	use crate::Transport::{
-		Channel::IPCTransport::Struct as IPCTransport,
-		Strategy::Transport::Enum as Transport,
+	use crate::{
+		API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+		Transport::{
+			Channel::IPCTransport::Struct as IPCTransport,
+			Strategy::Transport::Enum as Transport,
+		},
 	};
-
-	use crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration;
 }

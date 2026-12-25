@@ -14,9 +14,9 @@
 //!   Result<usize>`: copies the bridge's synchronous host functions into this
 //!   registry and returns how many were copied.
 //! - `Methods::Export::ExportToLinker(linker: &mut Linker<T>) -> Result<()>`:
-//!   registers every function on the wasmtime linker under module `_host`
-//!   with the configured `name_prefix`; refuses a function with no callback
-//!   and `func_new` failures (mechanism: `Result`).
+//!   registers every function on the wasmtime linker under module `_host` with
+//!   the configured `name_prefix`; refuses a function with no callback and
+//!   `func_new` failures (mechanism: `Result`).
 //! - `Methods::Registration::{GetFunctionNames, GetFunctionStats,
 //!   UnregisterFunction, Clear}` read or mutate the registry.
 //!
@@ -73,7 +73,8 @@ mod Test;
 /// Function export for WASM
 pub struct Struct {
 	/// Shared registry of registered host functions.
-	pub(in crate::WASM::Bridge::FunctionExport) registry:Arc<HostFunctionRegistry>,
+	pub(in crate::WASM::Bridge::FunctionExport) registry:
+		Arc<HostFunctionRegistry>,
 
 	/// Export policy: function limit and name prefix.
 	pub(in crate::WASM::Bridge::FunctionExport) config:ExportConfig,

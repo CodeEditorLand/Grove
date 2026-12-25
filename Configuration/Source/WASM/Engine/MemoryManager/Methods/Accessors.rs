@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `CurrentUsageBytes`, `CurrentUsageMB`, `IsExceeded`, `PeakUsageBytes`,
-//!   `PeakUsageMB`, `UsagePercentage`, `limits` and `stats`.
+//! - Declares `CurrentUsageBytes`, `CurrentUsageMB`, `IsExceeded`,
+//!   `PeakUsageBytes`, `PeakUsageMB`, `UsagePercentage`, `limits` and `stats`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits

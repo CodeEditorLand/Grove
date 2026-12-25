@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Default`: 512 MB max, 64 MB initial, table size 1024, 10 memories,
-//!   10 tables and 100 instances.
+//! - `Default`: 512 MB max, 64 MB initial, table size 1024, 10 memories, 10
+//!   tables and 100 instances.
 //!
 //! ## Limits
 //!

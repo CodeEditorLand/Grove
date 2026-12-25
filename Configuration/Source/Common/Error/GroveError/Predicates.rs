@@ -4,8 +4,7 @@
 //!
 //! - `IsRecoverable`: true for `Timeout`, `TransportError`, `ConnectionError`
 //!   and `ResourceExhausted`.
-//! - `IsTransient`: true for `Timeout`, `TransportError` and
-//!   `ConnectionError`.
+//! - `IsTransient`: true for `Timeout`, `TransportError` and `ConnectionError`.
 //!
 //! ## Limits
 //!

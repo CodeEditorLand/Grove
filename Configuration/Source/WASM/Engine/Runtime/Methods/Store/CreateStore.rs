@@ -205,11 +205,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Engine::Runtime::Struct;
-
-use crate::WASM::Engine::Runtime::Contract::EpochTickMilliseconds::Const as EpochTickMilliseconds;
-use crate::WASM::Engine::Runtime::Contract::StoreData::Struct as StoreData;
-
 use std::{
 	path::PathBuf,
 	sync::{
@@ -243,9 +238,18 @@ use wasmtime_wasi::{
 
 use crate::{
 	WASM::{
-		Engine::MemoryManager::{
-			Contract::MemoryLimits::Struct as MemoryLimits,
-			Struct as MemoryManagerImpl,
+		Engine::{
+			MemoryManager::{
+				Contract::MemoryLimits::Struct as MemoryLimits,
+				Struct as MemoryManagerImpl,
+			},
+			Runtime::{
+				Contract::{
+					EpochTickMilliseconds::Const as EpochTickMilliseconds,
+					StoreData::Struct as StoreData,
+				},
+				Struct,
+			},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

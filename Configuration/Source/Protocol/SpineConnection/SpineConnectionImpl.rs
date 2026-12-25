@@ -30,10 +30,12 @@ pub struct Struct {
 	pub(in crate::Protocol::SpineConnection) heartbeat_config:HeartbeatConfig,
 
 	/// Timestamp of the last heartbeat
-	pub(in crate::Protocol::SpineConnection) last_heartbeat:Arc<RwLock<chrono::DateTime<chrono::Utc>>>,
+	pub(in crate::Protocol::SpineConnection) last_heartbeat:
+		Arc<RwLock<chrono::DateTime<chrono::Utc>>>,
 
 	/// Connection metrics
-	pub(in crate::Protocol::SpineConnection) metrics:Arc<RwLock<ConnectionMetrics>>,
+	pub(in crate::Protocol::SpineConnection) metrics:
+		Arc<RwLock<ConnectionMetrics>>,
 }
 
 use std::sync::Arc;
@@ -41,10 +43,14 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::sync::RwLock;
 
-use crate::{Protocol::ProtocolConfig::Struct as ProtocolConfig, dev_log};
-
-use crate::Protocol::SpineConnection::{
-	ConnectionMetrics::Struct as ConnectionMetrics,
-	ConnectionState::Enum as ConnectionState,
-	HeartbeatConfig::Struct as HeartbeatConfig,
+use crate::{
+	Protocol::{
+		ProtocolConfig::Struct as ProtocolConfig,
+		SpineConnection::{
+			ConnectionMetrics::Struct as ConnectionMetrics,
+			ConnectionState::Enum as ConnectionState,
+			HeartbeatConfig::Struct as HeartbeatConfig,
+		},
+	},
+	dev_log,
 };

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - A compile-time constant from Cargo metadata; it does not reflect a
-//!   runtime upgrade.
+//! - A compile-time constant from Cargo metadata; it does not reflect a runtime
+//!   upgrade.
 
 /// Library version string (from `CARGO_PKG_VERSION`).
 pub(crate) const Const:&str = env!("CARGO_PKG_VERSION");

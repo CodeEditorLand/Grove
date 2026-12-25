@@ -17,9 +17,10 @@
 //!   `package.json`; reports errors in the result.
 //! - `Methods::Validation::BuildWASMModule(<Source>, <Output>, <OptLevel>,
 //!   <Target>) -> Result<BuildResult>`: reads the `.wasm` source, compiles it
-//!   with `WASMRuntime::CompileModule`, copies the bytes to `<Output>` (creating
-//!   its parent directory) and returns the measured compile time; refuses an
-//!   unreadable source, a module Wasmtime rejects, or an unwritable output.
+//!   with `WASMRuntime::CompileModule`, copies the bytes to `<Output>`
+//!   (creating its parent directory) and returns the measured compile time;
+//!   refuses an unreadable source, a module Wasmtime rejects, or an unwritable
+//!   output.
 //! - `Methods::Validation::ListExtensions(<Detailed>) ->
 //!   Result<Vec<ExtensionInfo>>`: discovers extensions from the host's
 //!   configured discovery paths, reads each `package.json` for `name` and
@@ -68,14 +69,15 @@ use anyhow::{Context, Result};
 use crate::{
 	Binary::{
 		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::CLIArgs::Struct as CLIArgs,
+		Main::{
+			CLIArgs::Struct as CLIArgs,
+			Entry::Contract::{
+				BuildResult::Struct as BuildResult,
+				ExtensionInfo::Struct as ExtensionInfo,
+				ValidationResult::Struct as ValidationResult,
+			},
+		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	dev_log,
-};
-
-use crate::Binary::Main::Entry::Contract::{
-	BuildResult::Struct as BuildResult,
-	ExtensionInfo::Struct as ExtensionInfo,
-	ValidationResult::Struct as ValidationResult,
 };

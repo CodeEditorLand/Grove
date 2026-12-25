@@ -28,5 +28,4 @@ impl Struct {
 use anyhow::Result;
 
 use super::Struct;
-
 use crate::Host::Configuration::Config::Struct as HostConfig;

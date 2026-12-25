@@ -10,7 +10,13 @@
 
 impl Struct {
 	/// Forward one fire-and-forget `commands.*` notification.
-	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Notify(&self, method:&str, parameters:serde_json::Value) {
+	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Notify(
+		&self,
+
+		method:&str,
+
+		parameters:serde_json::Value,
+	) {
 		let Some(Transport) = &self.transport else {
 			return;
 		};
@@ -34,8 +40,6 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::CommandSurface::CommandNamespace::Struct;
-
 use std::{
 	collections::HashMap,
 	fmt,
@@ -44,4 +48,7 @@ use std::{
 
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::CommandSurface::CommandNamespace::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

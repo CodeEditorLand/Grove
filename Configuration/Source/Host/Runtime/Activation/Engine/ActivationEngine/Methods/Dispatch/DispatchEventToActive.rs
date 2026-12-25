@@ -52,8 +52,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Runtime::Activation::Engine::ActivationEngine::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -71,8 +69,16 @@ use crate::{
 			Struct as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
-			Contract::{ActivationError::Enum as ActivationError, Result::ActivationResult},
-			Engine::{ActivationContext, ActivationHandler, WildMatch},
+			Contract::{
+				ActivationError::Enum as ActivationError,
+				Result::ActivationResult,
+			},
+			Engine::{
+				ActivationContext,
+				ActivationEngine::Struct,
+				ActivationHandler,
+				WildMatch,
+			},
 			Event::{ActivationEvent, ActivationRecord},
 		},
 	},

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: correlating message id, success flag, optional data and
-//!   optional error.
+//! - `Struct`: correlating message id, success flag, optional data and optional
+//!   error.
 //!
 //! ## Limits
 //!

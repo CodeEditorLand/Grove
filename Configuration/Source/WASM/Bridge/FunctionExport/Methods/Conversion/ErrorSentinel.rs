@@ -10,7 +10,9 @@
 
 impl Struct {
 	/// Value written to the guest when the callback returns `Err`.
-	pub(in crate::WASM::Bridge::FunctionExport) fn ErrorSentinel(signature:&FunctionSignature) -> Val {
+	pub(in crate::WASM::Bridge::FunctionExport) fn ErrorSentinel(
+		signature:&FunctionSignature,
+	) -> Val {
 		match signature.return_type.unwrap_or(ReturnType::Void) {
 			ReturnType::I32 => Val::I32(-1),
 
@@ -27,8 +29,6 @@ impl Struct {
 	}
 }
 
-use crate::WASM::Bridge::FunctionExport::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -38,6 +38,7 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
+		FunctionExport::Struct,
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::Trait as GuestMemoryContext,

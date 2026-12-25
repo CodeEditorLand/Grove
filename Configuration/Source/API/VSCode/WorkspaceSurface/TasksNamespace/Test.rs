@@ -10,18 +10,15 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[test]
 	fn RegisterTaskProviderStoresAndDisposes() {
 		let Namespace = TasksNamespace::new();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Handle = Namespace.RegisterTaskProvider("npm");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Handle.dispose();
+		Namespace.RegisterTaskProvider("npm").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}
@@ -38,11 +35,19 @@ mod Test {
 		assert!(Refused.unwrap_err().contains("transport"));
 	}
 
-	use crate::API::VSCode::WorkspaceSurface::TasksNamespace::Struct as TasksNamespace;
 	use std::sync::{Arc, RwLock};
 
-use serde_json;
+	use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
+	use crate::{
+		API::VSCode::{
+			Contract::{
+				Disposable::Struct as Disposable,
+				ProviderStore::Struct as ProviderStore,
+			},
+			WorkspaceSurface::TasksNamespace::Struct as TasksNamespace,
+		},
+		Transport::Strategy::Transport::Enum as Transport,
+		dev_log,
+	};
 }

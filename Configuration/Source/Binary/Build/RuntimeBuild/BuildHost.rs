@@ -43,7 +43,6 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 
 use super::Struct;
-
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,

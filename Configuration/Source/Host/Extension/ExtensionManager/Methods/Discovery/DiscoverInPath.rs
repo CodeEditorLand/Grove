@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Discover extensions in a specific path
-	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(&self, path:&str) -> Result<Vec<PathBuf>> {
+	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(
+		&self,
+
+		path:&str,
+	) -> Result<Vec<PathBuf>> {
 		let path = PathBuf::from(shellexpand::tilde(path).as_ref());
 
 		if !path.exists() {
@@ -56,8 +60,6 @@ impl Struct {
 	}
 }
 
-use crate::Host::Extension::ExtensionManager::Struct;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -69,7 +71,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Struct,
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };

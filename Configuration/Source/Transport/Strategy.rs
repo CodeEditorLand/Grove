@@ -11,9 +11,9 @@
 //!   prints their lower-case names and `IsUsable` accepts `Connected`, `Reply`
 //!   and `Error` as states from which a send may start.
 //! - `TransportType::Enum`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and
-//!   `Unknown` variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket`
-//!   or `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and
-//!   `ws` and refuses anything else (mechanism: `Result`).
+//!   `Unknown` variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or
+//!   `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws`
+//!   and refuses anything else (mechanism: `Result`).
 //! - `Transport::Enum`: the enum wrapping the four strategy implementations;
 //!   `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
 //!   `IsConnected` delegate to the wrapped transport, and the `As*` accessors

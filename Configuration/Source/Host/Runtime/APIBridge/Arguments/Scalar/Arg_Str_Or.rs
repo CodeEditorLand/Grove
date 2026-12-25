@@ -9,7 +9,13 @@
 //! - See the item contract below for details.
 
 /// Extract a string argument or return `Default`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize, Default:&str) -> String {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+
+	Default:&str,
+) -> String {
 	Args.get(Index)
 		.and_then(serde_json::Value::as_str)
 		.map(String::from)
@@ -45,6 +51,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -62,22 +62,31 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::Workspace::Struct;
-
-use crate::API::VSCode::WorkspaceSurface::Workspace::Support::Encoding::ParseEncodedBytes::Fn as ParseEncodedBytes;
-use crate::API::VSCode::WorkspaceSurface::Workspace::Support::Encoding::EncodeLocally::Fn as EncodeLocally;
-
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WorkspaceSurface::{
-		WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-		WorkspaceFs::Struct as WorkspaceFs,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WorkspaceSurface::{
+			Workspace::{
+				Struct,
+				Support::Encoding::{
+					EncodeLocally::Fn as EncodeLocally,
+					ParseEncodedBytes::Fn as ParseEncodedBytes,
+				},
+			},
+			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+			WorkspaceFs::Struct as WorkspaceFs,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
 };

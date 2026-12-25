@@ -10,7 +10,11 @@
 
 /// Extract an argument as `Vec<String>`, accepting a string or an array of
 /// strings/objects with a `label` field.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&[serde_json::Value], Index:usize) -> Vec<String> {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&[serde_json::Value],
+
+	Index:usize,
+) -> Vec<String> {
 	match Args.get(Index) {
 		Some(serde_json::Value::String(Text)) => vec![Text.clone()],
 
@@ -68,6 +72,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

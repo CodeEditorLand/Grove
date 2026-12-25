@@ -42,8 +42,6 @@ pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 	runtime.CompileModule(wasm_bytes)
 }
 
-use crate::WASM::Engine::ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions;
-
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -57,7 +55,16 @@ use wasmtime::{Instance, Linker, Module, Store};
 use crate::{
 	WASM::{
 		Bridge::FunctionExport::Struct as FunctionExportImpl,
-		Engine::Runtime::{Contract::{StoreData::Struct as StoreData, WASMConfig::Struct as WASMConfig}, Struct as WASMRuntime},
+		Engine::{
+			ModuleLoader::Contract::Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+			Runtime::{
+				Contract::{
+					StoreData::Struct as StoreData,
+					WASMConfig::Struct as WASMConfig,
+				},
+				Struct as WASMRuntime,
+			},
+		},
 	},
 	dev_log,
 };

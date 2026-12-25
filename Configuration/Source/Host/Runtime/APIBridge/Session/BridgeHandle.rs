@@ -27,7 +27,8 @@ pub(in crate::Host::Runtime::APIBridge) struct Struct {
 
 	/// Mutable local state for per-object built-ins (items, visibility,
 	/// value).
-	pub(in crate::Host::Runtime::APIBridge) state:Arc<std::sync::Mutex<serde_json::Value>>,
+	pub(in crate::Host::Runtime::APIBridge) state:
+		Arc<std::sync::Mutex<serde_json::Value>>,
 }
 
 use std::sync::Arc;
@@ -59,6 +60,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

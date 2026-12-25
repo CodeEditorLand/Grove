@@ -11,8 +11,10 @@
 /// Read the provider handle from the first argument of a Mountain provider
 /// request: a non-empty string, or an object carrying `handle`,
 /// `providerHandle`, `viewId` or `id`.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&serde_json::Value) -> Option<String> {
-	let First = match Args {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Args:&serde_json::Value,
+) -> Option<String> {
+	match match Args {
 		serde_json::Value::Array(Items) => Items.first()?,
 
 		serde_json::Value::Object(Object) => {
@@ -24,9 +26,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(Args:&serde_json::Value) -> Option
 		},
 
 		_ => Args,
-	};
-
-	match First {
+	} {
 		serde_json::Value::String(Handle) if !Handle.is_empty() => {
 			Some(Handle.clone())
 		},
@@ -75,6 +75,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

@@ -24,5 +24,4 @@ pub struct Struct {
 	pub is_async:bool,
 }
 
-use super::ParamType::Enum as ParamType;
-use super::ReturnType::Enum as ReturnType;
+use super::{ParamType::Enum as ParamType, ReturnType::Enum as ReturnType};

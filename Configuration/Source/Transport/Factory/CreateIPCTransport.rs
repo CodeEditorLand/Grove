@@ -23,5 +23,7 @@ pub fn Fn() -> Result<Transport> {
 
 use anyhow::Result;
 
-use crate::Transport::Channel::IPCTransport;
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::{
+	Channel::IPCTransport,
+	Strategy::Transport::Enum as Transport,
+};

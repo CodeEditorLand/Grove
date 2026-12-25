@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	#[tokio::test]
 	async fn test_entry_default() {
 		// Just test that it can be created

@@ -24,8 +24,6 @@ impl CompletionItemProviderTrait for Struct {
 	}
 }
 
-use super::Struct;
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -34,6 +32,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
+use super::Struct;
 use crate::{
 	API::{
 		Types::{
@@ -55,6 +54,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

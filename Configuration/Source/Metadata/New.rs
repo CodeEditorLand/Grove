@@ -21,5 +21,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::Version::Const as Version;

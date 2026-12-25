@@ -20,5 +20,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;

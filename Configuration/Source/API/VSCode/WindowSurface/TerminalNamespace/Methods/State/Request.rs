@@ -21,29 +21,34 @@ impl Struct {
 			return Err(format!("{} requires a transport", Method));
 		};
 
-		let Message = serde_json::json!({
-			"method": Method,
-			"parameters": Parameters,
-		});
-
-		let Bytes = serde_json::to_vec(&Message)
-			.map_err(|e| format!("{} serialise: {}", Method, e))?;
-
-		let Response = Transport
-			.send(&Bytes)
-			.await
-			.map_err(|e| format!("{} send: {}", Method, e))?;
-
-		serde_json::from_slice(&Response)
-			.map_err(|e| format!("{} parse: {}", Method, e))
+		serde_json::from_slice(
+			&Transport
+				.send(
+					&serde_json::to_vec(&serde_json::json!({
+						"method": Method,
+						"parameters": Parameters,
+					}))
+					.map_err(|e| format!("{} serialise: {}", Method, e))?,
+				)
+				.await
+				.map_err(|e| format!("{} send: {}", Method, e))?,
+		)
+		.map_err(|e| format!("{} parse: {}", Method, e))
 	}
 }
-
-use crate::API::VSCode::WindowSurface::TerminalNamespace::Struct;
 
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::API::VSCode::Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore};
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+		},
+		WindowSurface::TerminalNamespace::Struct,
+	},
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

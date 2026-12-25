@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Value>, <Method>) -> Result<Vec<u8>, String>`: accepts a byte
-//!   array, a base64 string or an object with
+//! - `Fn(<Value>, <Method>) -> Result<Vec<u8>, String>`: accepts a byte array,
+//!   a base64 string or an object with
 //!   `base64`/`contentBase64`/`buffer`/`bytes`/`data`/`content`.
 //!
 //! ## Limits

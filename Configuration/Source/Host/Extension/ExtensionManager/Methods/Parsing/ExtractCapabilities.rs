@@ -10,7 +10,11 @@
 
 impl Struct {
 	/// Extract capabilities from manifest
-	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(&self, manifest:&serde_json::Value) -> Vec<String> {
+	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(
+		&self,
+
+		manifest:&serde_json::Value,
+	) -> Vec<String> {
 		G!(manifest
 			|> Key("capabilities")
 			|> Objected
@@ -18,8 +22,6 @@ impl Struct {
 			|> Default)
 	}
 }
-
-use crate::Host::Extension::ExtensionManager::Struct;
 
 use std::{
 	path::{Path, PathBuf},
@@ -32,7 +34,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use crate::{
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::{
+		Configuration::Config::Struct as HostConfig,
+		Extension::ExtensionManager::Struct,
+	},
 	WASM::Engine::Runtime::Struct as WASMRuntime,
 	dev_log,
 };

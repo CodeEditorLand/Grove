@@ -72,7 +72,8 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::IPCTransport) PipeName:Option<String>,
 
 	/// Transport configuration.
-	pub(in crate::Transport::Channel::IPCTransport) Configuration:TransportConfig,
+	pub(in crate::Transport::Channel::IPCTransport) Configuration:
+		TransportConfig,
 
 	/// Whether the transport is currently connected.
 	///
@@ -88,14 +89,16 @@ pub struct Struct {
 	pub(in crate::Transport::Channel::IPCTransport) State:Arc<AtomicU8>,
 
 	/// Open stream, or `None` before `connect` and after `close` or a failure.
-	pub(in crate::Transport::Channel::IPCTransport) Connection:Arc<Mutex<Option<IPCConnection>>>,
+	pub(in crate::Transport::Channel::IPCTransport) Connection:
+		Arc<Mutex<Option<IPCConnection>>>,
 
 	/// Serialises connect, send and close so state transitions and stream
 	/// replacement cannot interleave.
 	pub(in crate::Transport::Channel::IPCTransport) Operation:Arc<Mutex<()>>,
 
 	/// Transport statistics.
-	pub(in crate::Transport::Channel::IPCTransport) Statistics:Arc<RwLock<TransportStats>>,
+	pub(in crate::Transport::Channel::IPCTransport) Statistics:
+		Arc<RwLock<TransportStats>>,
 }
 
 use std::{
@@ -114,12 +117,11 @@ use tokio::{
 	sync::{Mutex, RwLock},
 };
 
-use crate::Transport::Channel::IPCTransport::Contract::{
-	IPCConnection::Type as IPCConnection,
-	IPCTransportError::Enum as IPCTransportError,
-};
-
 use crate::Transport::{
+	Channel::IPCTransport::Contract::{
+		IPCConnection::Type as IPCConnection,
+		IPCTransportError::Enum as IPCTransportError,
+	},
 	Strategy::TransportStats::Struct as TransportStats,
 	TransportConfig::Struct as TransportConfig,
 };

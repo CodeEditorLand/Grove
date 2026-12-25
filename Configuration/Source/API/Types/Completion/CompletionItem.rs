@@ -4,8 +4,8 @@
 //!
 //! - `Struct`: a completion entry with label, optional kind, detail,
 //!   documentation, preselect flag, sort text and filter text.
-//! - `Struct::new(<Label>) -> Self`: builds an item with only the label
-//!   set and every optional field `None`.
+//! - `Struct::new(<Label>) -> Self`: builds an item with only the label set and
+//!   every optional field `None`.
 //! - `MUST` serialize the preselect flag under the `preselect` wire name.
 //!
 //! ## Limits

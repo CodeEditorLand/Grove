@@ -27,7 +27,6 @@
 /// Feature-gated Mist WebSocket transport and its error type.
 #[cfg(feature = "websocket")]
 pub mod websocket {
-
 	/// Grove transport backed by the Mist WebSocket server running on
 	/// Mountain. Connects to `ws://127.0.0.1:<port>` with the shared secret
 	/// established at Mountain boot time.
@@ -259,8 +258,8 @@ pub mod websocket {
 	use async_trait::async_trait;
 	use tokio::sync::Mutex;
 
-use crate::Transport::Strategy::{
-	TransportStrategy::Trait as TransportStrategy,
-	TransportType::Enum as TransportType,
-};
+	use crate::Transport::Strategy::{
+		TransportStrategy::Trait as TransportStrategy,
+		TransportType::Enum as TransportType,
+	};
 }

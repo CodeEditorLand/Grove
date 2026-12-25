@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its contract
-//!   and refusals.
+//! - Nothing at this level: declaration file; each child owns its contract and
+//!   refusals.
 
 pub mod Disposable;
 

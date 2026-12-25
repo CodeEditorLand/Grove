@@ -20,6 +20,6 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-
 use bytes::Bytes;
+
+use super::Struct;

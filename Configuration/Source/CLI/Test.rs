@@ -23,7 +23,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// `Standalone` parses its flags with the declared defaults.
 	#[test]
 	fn test_standalone_parses() {

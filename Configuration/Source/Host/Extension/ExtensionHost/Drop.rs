@@ -15,5 +15,4 @@ impl Drop for Struct {
 }
 
 use super::Struct;
-
 use crate::dev_log;

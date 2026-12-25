@@ -22,12 +22,13 @@ impl Struct {
 
 		options:Option<serde_json::Value>,
 	) -> Result<Option<serde_json::Value>, String> {
-		let Options = options.unwrap_or_else(|| serde_json::json!({}));
-
 		match self
 			.Request(
 				"quickInput:showQuickPick",
-				serde_json::json!([items, Options]),
+				serde_json::json!([
+					items,
+					options.unwrap_or_else(|| serde_json::json!({}))
+				]),
 			)
 			.await?
 		{
@@ -38,18 +39,23 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WindowSurface::Window::Struct;
-
 use std::sync::{Arc, RwLock};
 
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
-use crate::API::VSCode::{
-	Contract::{Disposable::Struct as Disposable, ProviderStore::Struct as ProviderStore, Registration},
-	WindowSurface::{
-		OutputChannel::Struct as OutputChannel,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
+use crate::{
+	API::VSCode::{
+		Contract::{
+			Disposable::Struct as Disposable,
+			ProviderStore::Struct as ProviderStore,
+			Registration,
+		},
+		WindowSurface::{
+			OutputChannel::Struct as OutputChannel,
+			TerminalNamespace::Struct as TerminalNamespace,
+			WebviewNamespace::Struct as WebviewNamespace,
+			Window::Struct,
+		},
 	},
+	Transport::Strategy::Transport::Enum as Transport,
 };

@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Default` uses the default memory limit and execution time, WASI on,
-//!   fuel on, threads and host memory off, and debug from
-//!   `cfg!(debug_assertions)`.
+//! - `Default` uses the default memory limit and execution time, WASI on, fuel
+//!   on, threads and host memory off, and debug from `cfg!(debug_assertions)`.
 //!
 //! ## Limits
 //!
@@ -41,7 +40,6 @@ impl Default for Struct {
 }
 
 use super::Struct;
-
 use crate::WASM::{
 	Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities,
 	Limit::{

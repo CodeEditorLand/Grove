@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Type<T> = anyhow::Result<T>`: the common result type for Grove operations.
+//! - `Type<T> = anyhow::Result<T>`: the common result type for Grove
+//!   operations.
 //!
 //! ## Limits
 //!

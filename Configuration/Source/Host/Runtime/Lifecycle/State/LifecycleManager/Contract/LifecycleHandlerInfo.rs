@@ -13,16 +13,20 @@
 #[derive(Debug, Clone)]
 pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
 	/// Extension ID
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) extension_id:String,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) extension_id:
+		String,
 
 	/// Current state
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) state:LifecycleState,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) state:
+		LifecycleState,
 
 	/// Supported events
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) supported_events:Vec<LifecycleEvent>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) supported_events:
+		Vec<LifecycleEvent>,
 
 	/// Last state change timestamp
-	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) last_state_change:Option<u64>,
+	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) last_state_change:
+		Option<u64>,
 }
 
 use crate::Host::Runtime::Lifecycle::{

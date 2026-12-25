@@ -9,7 +9,9 @@
 //! - See the item contract below for details.
 
 /// Convert a JSON number or boolean to an `i64`.
-pub(in crate::WASM::Bridge::FunctionExport) fn Fn(value:&serde_json::Value) -> Result<i64> {
+pub(in crate::WASM::Bridge::FunctionExport) fn Fn(
+	value:&serde_json::Value,
+) -> Result<i64> {
 	match value {
 		serde_json::Value::Number(n) => {
 			match n.as_i64() {

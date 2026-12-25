@@ -13,7 +13,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Built-in methods are registered and answer through `Call`; an unknown
 	/// method is refused with `success: false`.
 	#[tokio::test]
@@ -73,20 +72,21 @@ mod Test {
 
 		assert!(Configuration.data.unwrap_or_default().is_object());
 
-		let Commands = Bridge
-			.Call(APICallRequest {
-				api_method:"commands.registerCommand".to_string(),
+		assert!(
+			Bridge
+				.Call(APICallRequest {
+					api_method:"commands.registerCommand".to_string(),
 
-				arguments:vec![serde_json::json!("water.command")],
+					arguments:vec![serde_json::json!("water.command")],
 
-				correlation_id:None,
+					correlation_id:None,
 
-				extension_id:"test".to_string(),
-			})
-			.await
-			.expect("register call");
-
-		assert!(Commands.success);
+					extension_id:"test".to_string(),
+				})
+				.await
+				.expect("register call")
+				.success
+		);
 
 		assert!(
 			Bridge

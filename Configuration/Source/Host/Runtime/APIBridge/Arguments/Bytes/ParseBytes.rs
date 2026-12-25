@@ -9,7 +9,11 @@
 //! - See the item contract below for details.
 
 /// Parse a byte payload from an array, base64 string or object.
-pub(in crate::Host::Runtime::APIBridge) fn Fn(Value:&serde_json::Value, Method:&str) -> Result<Vec<u8>> {
+pub(in crate::Host::Runtime::APIBridge) fn Fn(
+	Value:&serde_json::Value,
+
+	Method:&str,
+) -> Result<Vec<u8>> {
 	match Value {
 		serde_json::Value::Array(Items) => {
 			Items
@@ -103,6 +107,9 @@ use crate::{
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Bridge::EventDispatcher::{EventDispatchResult::Struct as EventDispatchResult, Struct as GuestEventDispatcher},
+	WASM::Bridge::EventDispatcher::{
+		EventDispatchResult::Struct as EventDispatchResult,
+		Struct as GuestEventDispatcher,
+	},
 	dev_log,
 };

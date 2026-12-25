@@ -23,7 +23,6 @@ impl Struct {
 				.unwrap_or(0),
 		);
 	}
-
 }
 
 use super::Struct;

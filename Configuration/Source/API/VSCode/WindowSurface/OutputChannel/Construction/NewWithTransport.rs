@@ -18,6 +18,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
-
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::{
+	API::VSCode::WindowSurface::OutputChannel::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+};

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares `GetEventSubscriptions`, `IsEventMethod`, `IsProviderRegistration`,
-//!   `RecordProviderRegistration`, `RecordSubscription`,
-//!   `RemoveProviderRegistration`, `RemoveSubscription` and
-//!   `SetEventDispatcher`.
+//! - Declares `GetEventSubscriptions`, `IsEventMethod`,
+//!   `IsProviderRegistration`, `RecordProviderRegistration`,
+//!   `RecordSubscription`, `RemoveProviderRegistration`, `RemoveSubscription`
+//!   and `SetEventDispatcher`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits
