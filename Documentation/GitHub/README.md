@@ -1,10 +1,10 @@
 # [Grove][Grove] 🌳 - Rust/WASM Extension Host
 
-[Grove][Grove] 🌳 is the native Rust/WebAssembly extension-host Element of CodeEditorLand.
-It provides the `extension-host` capability: a Wasmtime sandbox that runs
-WASM-compiled VS Code extensions and presents the same VS Code API surface as
-[Cocoon][Cocoon] 🦋. [Grove][Grove] 🌳 is not a store and
-does not replace [Cocoon][Cocoon] 🦋's Node host for npm extensions.
+[Grove][Grove] 🌳 is the native Rust/WebAssembly extension-host Element of
+CodeEditorLand. It provides the `extension-host` capability: a Wasmtime sandbox
+that runs WASM-compiled VS Code extensions and presents the same VS Code API
+surface as [Cocoon][Cocoon] 🦋. [Grove][Grove] 🌳 is not a store and does not
+replace [Cocoon][Cocoon] 🦋's Node host for npm extensions.
 
 Refer to [Architecture.md](./Architecture.md) for the layer map and
 [DeepDive.md](./DeepDive.md) for module-level details.
@@ -24,8 +24,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 - **Rust/WASM host.** `Configuration/Source/Library.rs` declares the
   `LibraryGrove` library (`cdylib` + `rlib`) and `Configuration/Source/Main.rs`
-  is the [`Grove`][Grove] 🌳 binary. The crate denies `unsafe_code`, warns on `missing_docs`
-  and `clippy::all`, and uses the Land PascalCase module style.
+  is the [`Grove`][Grove] 🌳 binary. The crate denies `unsafe_code`, warns on
+  `missing_docs` and `clippy::all`, and uses the Land PascalCase module style.
 - **CLI surface.** `Configuration/Source/CLI/Verb.rs` declares five verbs:
   `Standalone`, `Service`, `Validate`, `Build` and `List`. `CLI::Run::Fn`
   dispatches them exhaustively. Every verb carries `--Verbose` (`-v`,
@@ -44,10 +44,10 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `EventDispatcher` and `GuestMemory` own the host/guest ABI. WASI preview1
   grants are denied by default and added explicitly.
 - **Transports.** `Transport::Enum` wraps `gRPC` (`grpc` feature), `IPC` (always
-  compiled), `WASM` (`wasm` feature) and [`Mist`][Mist] 🌫️ `WebSocket` (`websocket`
-  feature). `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc`
-  is enabled, otherwise IPC. `Standalone --Transport` accepts `grpc`, `ipc` or
-  `wasm`.
+  compiled), `WASM` (`wasm` feature) and [`Mist`][Mist] 🌫️ `WebSocket`
+  (`websocket` feature). `Transport::default()` builds gRPC at `127.0.0.1:50050`
+  when `grpc` is enabled, otherwise IPC. `Standalone --Transport` accepts
+  `grpc`, `ipc` or `wasm`.
 - **VS Code API facade.** `API::VSCode` exposes the typed facade and
   `APIBridgeImpl` registers built-in methods across `env`, `commands`,
   `extensions`, `workspace`, `window`, `languages`, `tasks`, `debug`, `scm`,
@@ -57,8 +57,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Trace`-filtered `dev_log!` lines and debug-only spans with Unix-epoch
   nanosecond timestamps. `.env.Land.Telemetry` sets `Emit=false`,
   `Capture=false`, `Trace=` (empty) and `Record=0`; code fallback defaults are
-  `Emit=true`, `Capture=true` and `Trace=all`. `Record` gates [Mountain][Mountain] ⛰️'s dev-log
-  file sink, not an OTLP payload mirror.
+  `Emit=true`, `Capture=true` and `Trace=all`. `Record` gates
+  [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror.
 - **Assembly and boundary.** `Configuration/Source/Assembly.rs` declares five
   materials (`Module`, `WASMRuntime`, `ExtensionHost`, `Transport`, `Policy`),
   requires `socket` and provides `extension-host`. `Test/Boundary.rs` pins the
@@ -73,7 +73,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `Configuration/Source/Library.rs`                                         | Crate root; module declarations and crate attributes                                 |
 | `Configuration/Source/Main.rs`                                            | Binary entry; telemetry initialization, verb parse and dispatch                      |
-| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳                                                     |
+| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳                                         |
 | `Configuration/Source/CLI/Verb.rs`                                        | Closed five-verb enum                                                                |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                             |
 | `Configuration/Source/CLI/Run/Modes/`                                     | `RunStandalone`, `RunService`, `RunValidation`, `RunBuild`, `RunList`, `KeepRunning` |
@@ -116,18 +116,21 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Boundaries 🛡️
 
-- [Mountain][Mountain] ⛰️ owns policy, state, process supervision and the health monitor. [Grove][Grove] 🌳
-  is an extension host that [Mountain][Mountain] ⛰️ and the CLI can drive; it is not a store.
-- [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋 and [Sky][Sky] 🌌. [Grove][Grove] 🌳
-  implements its own VS Code API facade and does not read [Rest][Rest] ⛱️'s compiled tree.
-- [Cocoon][Cocoon] 🦋 remains the Node.js host for npm-based extensions. [Grove][Grove] 🌳 is the
-  separate Rust/WASM host; the two share the VS Code API surface and activation
-  semantics so extensions can move between them.
+- [Mountain][Mountain] ⛰️ owns policy, state, process supervision and the health
+  monitor. [Grove][Grove] 🌳 is an extension host that [Mountain][Mountain] ⛰️
+  and the CLI can drive; it is not a store.
+- [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
+  and [Sky][Sky] 🌌. [Grove][Grove] 🌳 implements its own VS Code API facade and
+  does not read [Rest][Rest] ⛱️'s compiled tree.
+- [Cocoon][Cocoon] 🦋 remains the Node.js host for npm-based extensions.
+  [Grove][Grove] 🌳 is the separate Rust/WASM host; the two share the VS Code
+  API surface and activation semantics so extensions can move between them.
 - Wasmtime is the technical sandbox: a guest can use only the WASI directories,
   environment variables, network access and host functions granted to it.
-- The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 is loopback-only,
-  token-authenticated and optionally TLS-wrapped. [Grove][Grove] 🌳's own gRPC transport
-  uses `Grove.GroveService/ExtensionApiCall`.
+- The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
+  [Cocoon][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
+  TLS-wrapped. [Grove][Grove] 🌳's own gRPC transport uses
+  `Grove.GroveService/ExtensionApiCall`.
 - Telemetry is OTLP-only and dev-opt-in; `DevLog` spans are emitted in debug
   builds only.
 
