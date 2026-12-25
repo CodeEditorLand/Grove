@@ -1,15 +1,15 @@
-//! # VSCode::WorkspaceSurface::Workspace::Methods::Content::Documents::OpenTextDocument: Open the text document at `Uri`
+//! # VSCode::WorkspaceSurface::Workspace::Methods::Content::Documents::OpenTextDocument: Open the text document at `URI`
 //!
 //! ## Contract
 //!
-//! - Open the text document at `Uri`.
+//! - Open the text document at `URI`.
 //!
 //! ## Limits
 //!
 //! - See the item contract below for details.
 
 impl Struct {
-	/// Open the text document at `Uri`.
+	/// Open the text document at `URI`.
 	pub async fn OpenTextDocument(
 		&self,
 
@@ -86,7 +86,7 @@ use crate::{
 		WorkspaceSurface::{
 			Workspace::Struct,
 			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFs::Struct as WorkspaceFs,
+			WorkspaceFS::Struct as WorkspaceFS,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,

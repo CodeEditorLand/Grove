@@ -20,7 +20,7 @@ impl Struct {
 		let Bundle = self.LoadBundle().unwrap_or_else(|| {
 			serde_json::json!({
 				"contents": {},
-				"uri": self.Uri(),
+				"uri": self.URI(),
 			})
 		});
 

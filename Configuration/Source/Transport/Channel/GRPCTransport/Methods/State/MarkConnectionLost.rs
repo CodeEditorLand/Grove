@@ -37,7 +37,7 @@ use crate::{
 		},
 		Strategy::{
 			Request::{
-				RequestCorrelationId::Fn as RequestCorrelationId,
+				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
 			TransportState::Enum as TransportState,

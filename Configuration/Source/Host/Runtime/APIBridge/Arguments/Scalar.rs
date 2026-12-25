@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Arg_Str`, `Arg_Str_Or`, `Arg_Uri`, `Arg_Stringish` and
+//! - Declares `Arg_Str`, `Arg_Str_Or`, `Arg_URI`, `Arg_Stringish` and
 //!   `Arg_Strings`.
 //! - `MUST NOT` define a parser in this file; each child owns one.
 //!
@@ -18,4 +18,4 @@ pub mod Arg_Stringish;
 
 pub mod Arg_Strings;
 
-pub mod Arg_Uri;
+pub mod Arg_URI;

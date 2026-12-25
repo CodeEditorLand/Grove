@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Api`, `Extension` and `Transport`: the `Create*` constructors
+//! - Declares `API`, `Extension` and `Transport`: the `Create*` constructors
 //!   and `timeout(<Operation>, <TimeoutMs>)`, grouped by error family.
 //! - `MUST NOT` define a constructor in this file; each child owns one.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its constructor.
 
-pub mod Api;
+pub mod API;
 
 pub mod Extension;
 

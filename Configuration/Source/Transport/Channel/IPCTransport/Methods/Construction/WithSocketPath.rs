@@ -54,7 +54,7 @@ use crate::{
 	Transport::{
 		Channel::IPCTransport::Struct,
 		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			Request::RequestCorrelationID::Fn as RequestCorrelationID,
 			TransportMessage::Struct as TransportMessage,
 			TransportState::Enum as TransportState,
 			TransportStats::Struct as TransportStats,

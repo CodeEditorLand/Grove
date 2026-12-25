@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares `Encoding_Name`, `EncodeLocally`, `DecodeLocally`,
-//!   `ParseEncodedBytes`, `Utf16Bytes`, `Utf16Units`, `HexDecode` and
+//!   `ParseEncodedBytes`, `UTF16Bytes`, `UTF16Units`, `HexDecode` and
 //!   `HexEncode`.
 //! - `MUST NOT` define a function in this file; each child owns one.
 //!
@@ -23,6 +23,6 @@ pub mod HexEncode;
 
 pub mod ParseEncodedBytes;
 
-pub mod Utf16Bytes;
+pub mod UTF16Bytes;
 
-pub mod Utf16Units;
+pub mod UTF16Units;

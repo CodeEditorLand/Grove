@@ -58,7 +58,7 @@
 //! - `Contract`: `ExportConfig`, `FunctionStats`, `HostFunctionRegistry`,
 //!   `RegisteredHostFunction`.
 //! - `Methods`: `Construction`, `Conversion`, `Export`, `Registration`.
-//! - `Support`: `JsonToI32`, `JsonToI64`, `JsonToF64`.
+//! - `Support`: `JSONToI32`, `JSONToI64`, `JSONToF64`.
 //! - `Test`: the function-export tests.
 
 pub mod Contract;

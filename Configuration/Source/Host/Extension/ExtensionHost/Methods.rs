@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the method categories `Accessors`, `Api`, `Construction`,
+//! - Declares the method categories `Accessors`, `API`, `Construction`,
 //!   `Events` and `Lifecycle`; each leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
@@ -12,7 +12,7 @@
 
 pub mod Accessors;
 
-pub mod Api;
+pub mod API;
 
 pub mod Construction;
 

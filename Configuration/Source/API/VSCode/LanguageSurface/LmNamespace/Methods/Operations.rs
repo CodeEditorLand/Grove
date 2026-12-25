@@ -20,4 +20,4 @@ pub mod EmbeddingModels;
 
 pub mod FileIsIgnored;
 
-pub mod McpServerDefinitions;
+pub mod MCPServerDefinitions;

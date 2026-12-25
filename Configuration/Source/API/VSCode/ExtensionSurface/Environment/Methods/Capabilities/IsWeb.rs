@@ -10,7 +10,7 @@
 
 impl Struct {
 	/// Whether this host runs in a browser.
-	pub fn IsWeb(&self) -> bool { self.UiKind() == "web" }
+	pub fn IsWeb(&self) -> bool { self.UIKind() == "web" }
 }
 
 use std::sync::Arc;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::SetRaw(<Uri>, <Diagnostics>)`: forwards `diagnostics:set` from
+//! - `Struct::SetRaw(<URI>, <Diagnostics>)`: forwards `diagnostics:set` from
 //!   already-serialized JSON values.
 //!
 //! ## Limits

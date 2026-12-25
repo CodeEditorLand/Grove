@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::new(<Uri>) -> Self`: builds the identifier.
+//! - `Struct::new(<URI>) -> Self`: builds the identifier.
 //!
 //! ## Limits
 //!

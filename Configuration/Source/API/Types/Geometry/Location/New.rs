@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::new(<Uri>, <Range>) -> Self`: builds a location from the two
+//! - `Struct::new(<URI>, <Range>) -> Self`: builds a location from the two
 //!   fields.
 //!
 //! ## Limits

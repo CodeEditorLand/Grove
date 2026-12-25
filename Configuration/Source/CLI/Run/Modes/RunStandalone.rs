@@ -76,19 +76,19 @@ pub(in crate::CLI::Run) async fn Fn(
 	// Build the host runtime from the CLI's WASI grants and engine cache
 	// options; the transport above is the wire bridge, this is the engine the
 	// guest modules compile and run on.
-	let mut WasmConfig =
+	let mut WASMConfig =
 		WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
 
 	for Spec in &PreopenedDir {
 		let (Host, Guest) = Parse_PreopenedDir(Spec)?;
 
-		WasmConfig.GrantWasiDir(Host, Guest, false);
+		WASMConfig.GrantWasiDir(Host, Guest, false);
 	}
 
 	for Spec in &PreopenedDirRw {
 		let (Host, Guest) = Parse_PreopenedDir(Spec)?;
 
-		WasmConfig.GrantWasiDir(Host, Guest, true);
+		WASMConfig.GrantWasiDir(Host, Guest, true);
 	}
 
 	for Spec in &WasiEnv {
@@ -100,20 +100,20 @@ pub(in crate::CLI::Run) async fn Fn(
 			anyhow::bail!("invalid --WasiEnv '{}': empty key", Spec);
 		}
 
-		WasmConfig.GrantWasiEnv(Key.trim(), Value);
+		WASMConfig.GrantWasiEnv(Key.trim(), Value);
 	}
 
 	if AllowNetwork {
-		WasmConfig.AllowWasiNetwork();
+		WASMConfig.AllowWasiNetwork();
 	}
 
-	WasmConfig.enable_cache = EnableCache || CacheDir.is_some();
+	WASMConfig.enable_cache = EnableCache || CacheDir.is_some();
 
-	WasmConfig.cache_dir = CacheDir;
+	WASMConfig.cache_dir = CacheDir;
 
 	let host = RuntimeBuild::Struct::BuildHost(
 		transport,
-		Arc::new(WASMRuntime::new(WasmConfig).await?),
+		Arc::new(WASMRuntime::new(WASMConfig).await?),
 		HostConfig::default(),
 	)
 	.await?;

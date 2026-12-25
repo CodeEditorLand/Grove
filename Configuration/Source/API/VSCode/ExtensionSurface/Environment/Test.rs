@@ -17,7 +17,7 @@ mod Test {
 
 		assert_eq!(Env.AppName(), "VS Code");
 
-		assert_eq!(Env.UriScheme(), "vscode");
+		assert_eq!(Env.URIScheme(), "vscode");
 
 		assert!(!Env.Language().is_empty());
 	}

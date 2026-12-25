@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::set(<Uri>, <Diagnostics>)`: forwards `diagnostics:set`.
+//! - `Struct::set(<URI>, <Diagnostics>)`: forwards `diagnostics:set`.
 //!
 //! ## Limits
 //!

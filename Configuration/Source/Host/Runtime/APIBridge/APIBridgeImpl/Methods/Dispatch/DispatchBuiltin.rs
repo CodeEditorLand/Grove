@@ -22,7 +22,7 @@ impl Struct {
 		if Self::IsEventMethod(method) {
 			self.RecordSubscription(extension_id, method);
 		} else if Self::IsProviderRegistration(method) {
-			let ID = Arg_Provider_Id(args, method);
+			let ID = Arg_Provider_ID(args, method);
 
 			self.RecordProviderRegistration(extension_id, method, &ID);
 		}
@@ -60,17 +60,17 @@ impl Struct {
 
 			"env.language" => Ok(serde_json::json!(API.env.Language())),
 
-			"env.machineId" => Ok(serde_json::json!(API.env.MachineId())),
+			"env.machineId" => Ok(serde_json::json!(API.env.MachineID())),
 
-			"env.sessionId" => Ok(serde_json::json!(API.env.SessionId())),
+			"env.sessionId" => Ok(serde_json::json!(API.env.SessionID())),
 
 			"env.remoteName" => Ok(serde_json::json!(API.env.RemoteName())),
 
 			"env.shell" => Ok(serde_json::json!(API.env.Shell())),
 
-			"env.uiKind" => Ok(serde_json::json!(API.env.UiKind())),
+			"env.uiKind" => Ok(serde_json::json!(API.env.UIKind())),
 
-			"env.uriScheme" => Ok(serde_json::json!(API.env.UriScheme())),
+			"env.uriScheme" => Ok(serde_json::json!(API.env.URIScheme())),
 
 			"env.logLevel" => Ok(serde_json::json!(API.env.LogLevel())),
 
@@ -151,7 +151,7 @@ impl Struct {
 			"env.openExternal" => {
 				Ok(serde_json::json!(
 					API.env
-						.OpenExternal(Arg_Uri(args, 0, method)?)
+						.OpenExternal(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -160,7 +160,7 @@ impl Struct {
 			"env.asExternalUri" => {
 				Ok(serde_json::json!(
 					API.env
-						.AsExternalUri(Arg_Uri(args, 0, method)?)
+						.AsExternalURI(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -329,14 +329,14 @@ impl Struct {
 				Ok(serde_json::json!(
 					API.workspace
 						.fs
-						.ReadFile(&Arg_Uri(args, 0, method)?)
+						.ReadFile(&Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
 			},
 
 			"workspace.fs.writeFile" => {
-				let URI = Arg_Uri(args, 0, method)?;
+				let URI = Arg_URI(args, 0, method)?;
 
 				API.workspace
 					.fs
@@ -351,7 +351,7 @@ impl Struct {
 				Ok(serde_json::json!(
 					API.workspace
 						.fs
-						.Stat(&Arg_Uri(args, 0, method)?)
+						.Stat(&Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -361,7 +361,7 @@ impl Struct {
 				Ok(serde_json::json!(
 					API.workspace
 						.fs
-						.ReadDirectory(&Arg_Uri(args, 0, method)?)
+						.ReadDirectory(&Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -370,7 +370,7 @@ impl Struct {
 			"workspace.fs.createDirectory" => {
 				API.workspace
 					.fs
-					.CreateDirectory(&Arg_Uri(args, 0, method)?)
+					.CreateDirectory(&Arg_URI(args, 0, method)?)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -382,7 +382,7 @@ impl Struct {
 
 				API.workspace
 					.fs
-					.Delete(&Arg_Uri(args, 0, method)?, Options)
+					.Delete(&Arg_URI(args, 0, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -390,13 +390,13 @@ impl Struct {
 			},
 
 			"workspace.fs.rename" => {
-				let Source = Arg_Uri(args, 0, method)?;
+				let Source = Arg_URI(args, 0, method)?;
 
 				let Options = args.get(2).cloned();
 
 				API.workspace
 					.fs
-					.Rename(&Source, &Arg_Uri(args, 1, method)?, Options)
+					.Rename(&Source, &Arg_URI(args, 1, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -404,13 +404,13 @@ impl Struct {
 			},
 
 			"workspace.fs.copy" => {
-				let Source = Arg_Uri(args, 0, method)?;
+				let Source = Arg_URI(args, 0, method)?;
 
 				let Options = args.get(2).cloned();
 
 				API.workspace
 					.fs
-					.Copy(&Source, &Arg_Uri(args, 1, method)?, Options)
+					.Copy(&Source, &Arg_URI(args, 1, method)?, Options)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -432,7 +432,7 @@ impl Struct {
 			"workspace.openTextDocument" => {
 				Ok(serde_json::json!(
 					API.workspace
-						.OpenTextDocument(Arg_Uri(args, 0, method)?)
+						.OpenTextDocument(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -452,7 +452,7 @@ impl Struct {
 			"workspace.getWorkspaceFolder" => {
 				Ok(serde_json::json!(
 					API.workspace
-						.GetWorkspaceFolder(&Arg_Uri(args, 0, method)?)
+						.GetWorkspaceFolder(&Arg_URI(args, 0, method)?)
 				))
 			},
 
@@ -505,7 +505,7 @@ impl Struct {
 			"workspace.saveAs" => {
 				Ok(serde_json::json!(
 					API.workspace
-						.SaveAs(Arg_Uri(args, 0, method)?)
+						.SaveAs(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -514,7 +514,7 @@ impl Struct {
 			"workspace.openNotebookDocument" => {
 				Ok(serde_json::json!(
 					API.workspace
-						.OpenNotebookDocument(Arg_Uri(args, 0, method)?)
+						.OpenNotebookDocument(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -956,7 +956,7 @@ impl Struct {
 				Ok(serde_json::json!(
 					API.window
 						.ShowTextDocumentWithOptions(
-							Arg_Uri(args, 0, method)?,
+							Arg_URI(args, 0, method)?,
 							Options
 						)
 						.await
@@ -967,7 +967,7 @@ impl Struct {
 			"window.showNotebookDocument" => {
 				Ok(serde_json::json!(
 					API.window
-						.ShowNotebookDocument(Arg_Uri(args, 0, method)?)
+						.ShowNotebookDocument(Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -1150,7 +1150,7 @@ impl Struct {
 			"window.progress.report" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let Target = self.Resolve_Handle_Id(&ID);
+				let Target = self.Resolve_Handle_ID(&ID);
 
 				let Message = args
 					.get(2)
@@ -1171,7 +1171,7 @@ impl Struct {
 			"window.progress.end" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let Target = self.Resolve_Handle_Id(&ID);
+				let Target = self.Resolve_Handle_ID(&ID);
 
 				API.window
 					.EndProgress(&Target)
@@ -1811,7 +1811,7 @@ impl Struct {
 			"languages.diagnosticCollection.set" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let URI = Arg_Uri(args, 1, method)?;
+				let URI = Arg_URI(args, 1, method)?;
 
 				let Diagnostics = Arg_Array(args, 2);
 
@@ -1842,7 +1842,7 @@ impl Struct {
 			"languages.diagnosticCollection.delete" => {
 				let Handle = Arg_Str(args, 0, method)?;
 
-				let URI = Arg_Uri(args, 1, method)?;
+				let URI = Arg_URI(args, 1, method)?;
 
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
@@ -2027,7 +2027,7 @@ impl Struct {
 			"window.registerUriHandler" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let Disposable = API.window.RegisterUriHandler(&ID);
+				let Disposable = API.window.RegisterURIHandler(&ID);
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -2359,10 +2359,10 @@ impl Struct {
 			"languages.match" => {
 				let Selector = Arg_Selector(args, 0);
 
-				let (Uri, Language) = Arg_Document(args, 1);
+				let (URI, Language) = Arg_Document(args, 1);
 
 				Ok(serde_json::json!(
-					API.languages.Match(&Selector, &Uri, &Language)
+					API.languages.Match(&Selector, &URI, &Language)
 				))
 			},
 
@@ -2411,7 +2411,7 @@ impl Struct {
 			},
 
 			"languages.setTextDocumentLanguage" => {
-				let URI = Arg_Uri(args, 0, method)?;
+				let URI = Arg_URI(args, 0, method)?;
 
 				API.languages
 					.SetTextDocumentLanguage(&URI, &Arg_Str(args, 1, method)?)
@@ -2941,7 +2941,7 @@ impl Struct {
 			"debug.asDebugSourceUri" => {
 				Ok(serde_json::json!(
 					API.debug
-						.AsDebugSourceUri(
+						.AsDebugSourceURI(
 							args.first()
 								.cloned()
 								.unwrap_or(serde_json::Value::Null)
@@ -3208,7 +3208,7 @@ impl Struct {
 				let ID = Arg_Str(args, 0, method)?;
 
 				let Disposable =
-					API.lm.RegisterMcpServerDefinitionProvider(&ID);
+					API.lm.RegisterMCPServerDefinitionProvider(&ID);
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -3286,7 +3286,7 @@ impl Struct {
 			"lm.fileIsIgnored" => {
 				Ok(serde_json::json!(
 					API.lm
-						.FileIsIgnored(&Arg_Uri(args, 0, method)?)
+						.FileIsIgnored(&Arg_URI(args, 0, method)?)
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -3309,7 +3309,7 @@ impl Struct {
 			"lm.mcpServerDefinitions" => {
 				Ok(serde_json::json!(
 					API.lm
-						.McpServerDefinitions()
+						.MCPServerDefinitions()
 						.await
 						.map_err(|e| anyhow::anyhow!("{}", e))?
 				))
@@ -3320,7 +3320,7 @@ impl Struct {
 					extension_id,
 					method,
 					args,
-					API.lm.OnDidChangeMcpServerDefinitions(),
+					API.lm.OnDidChangeMCPServerDefinitions(),
 				))
 			},
 
@@ -3437,7 +3437,7 @@ impl Struct {
 
 			"l10n.bundle" => Ok(API.l10n.Bundle()),
 
-			"l10n.uri" => Ok(serde_json::json!(API.l10n.Uri())),
+			"l10n.uri" => Ok(serde_json::json!(API.l10n.URI())),
 
 			_ => {
 				Err(anyhow::anyhow!(
@@ -3489,13 +3489,13 @@ use crate::{
 				Arg_Selector::Fn as Arg_Selector,
 				Unwrap_Options::Fn as Unwrap_Options,
 			},
-			Provider::Arg_Provider_Id::Fn as Arg_Provider_Id,
+			Provider::Arg_Provider_ID::Fn as Arg_Provider_ID,
 			Scalar::{
 				Arg_Str::Fn as Arg_Str,
 				Arg_Str_Or::Fn as Arg_Str_Or,
 				Arg_Stringish::Fn as Arg_Stringish,
 				Arg_Strings::Fn as Arg_Strings,
-				Arg_Uri::Fn as Arg_Uri,
+				Arg_URI::Fn as Arg_URI,
 			},
 		},
 		Session::{

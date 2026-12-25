@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::new(<Uri>, <LanguageId>, <Version>, <Text>) -> Self`: builds the
+//! - `Struct::new(<URI>, <LanguageID>, <Version>, <Text>) -> Self`: builds the
 //!   item.
 //!
 //! ## Limits

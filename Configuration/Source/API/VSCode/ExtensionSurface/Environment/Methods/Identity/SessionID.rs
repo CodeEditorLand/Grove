@@ -1,0 +1,27 @@
+//! # VSCode::ExtensionSurface::Environment::Methods::Identity::SessionID: Get the current session identifier
+//!
+//! ## Contract
+//!
+//! - Get the current session identifier.
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+impl Struct {
+	/// Get the current session identifier.
+	pub fn SessionID(&self) -> String {
+		std::env::var("VSCODE_SESSION_ID")
+			.unwrap_or_else(|_| self.session_id.clone())
+	}
+}
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{
+	API::VSCode::ExtensionSurface::Environment::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

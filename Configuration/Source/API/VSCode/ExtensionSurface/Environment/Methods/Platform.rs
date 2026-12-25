@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children `GetEnvVar`, `IsLinux`, `IsMac`, `IsWindows`,
-//!   `Shell`, `UiKind`, `UriScheme`; each leaf holds one single-method `impl
+//!   `Shell`, `UIKind`, `URIScheme`; each leaf holds one single-method `impl
 //!   Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
@@ -21,6 +21,6 @@ pub mod IsWindows;
 
 pub mod Shell;
 
-pub mod UiKind;
+pub mod UIKind;
 
-pub mod UriScheme;
+pub mod URIScheme;

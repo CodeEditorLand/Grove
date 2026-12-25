@@ -21,7 +21,7 @@
 //!   RegisterDebugAdapterTrackerFactory}(<Type>) -> Disposable`: register the
 //!   adapter factories and forward their lifecycle notifications.
 //! - `Methods::Sessions::{ActiveDebugSession, ActiveDebugConsole,
-//!   ActiveStackItem, AsDebugSourceUri}` and
+//!   ActiveStackItem, AsDebugSourceURI}` and
 //!   `Methods::Breakpoints::Breakpoints`: round-trip the matching `debug:*`
 //!   request and refuse when no transport is wired.
 //! - `Methods::Breakpoints::{AddBreakpoints(<Breakpoints>),

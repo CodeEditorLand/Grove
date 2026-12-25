@@ -15,10 +15,10 @@ impl Struct {
 		&self,
 	) -> Option<serde_json::Value> {
 		let Path = std::env::var("VSCODE_L10N_BUNDLE").ok().or_else(|| {
-			self.Uri().and_then(|Uri| {
-				Uri.strip_prefix("file://").map(String::from).or_else(|| {
-					if Uri.starts_with("file:") {
-						Some(Uri.clone())
+			self.URI().and_then(|URI| {
+				URI.strip_prefix("file://").map(String::from).or_else(|| {
+					if URI.starts_with("file:") {
+						Some(URI.clone())
 					} else {
 						None
 					}
@@ -43,7 +43,7 @@ impl Struct {
 
 		if !Object.contains_key("uri") {
 			let _ =
-				Object.insert("uri".to_string(), serde_json::json!(self.Uri()));
+				Object.insert("uri".to_string(), serde_json::json!(self.URI()));
 		}
 
 		Some(serde_json::Value::Object(Object))

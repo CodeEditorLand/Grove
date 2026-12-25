@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Implements `TransportStrategy::Trait` for `Struct`: `connect` dials the
-//!   endpoint, `send` issues one `ExtensionApiCall` RPC and returns the
+//!   endpoint, `send` issues one `ExtensionAPICall` RPC and returns the
 //!   correlated reply, `SendNoResponse` performs the same RPC and discards the
 //!   reply, `close` drops the channel, `IsConnected` reads the relaxed atomic
 //!   and `TransportType` returns `gRPC`.
@@ -202,7 +202,7 @@ use crate::{
 		Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError,
 		Strategy::{
 			Request::{
-				RequestCorrelationId::Fn as RequestCorrelationId,
+				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
 			TransportState::Enum as TransportState,

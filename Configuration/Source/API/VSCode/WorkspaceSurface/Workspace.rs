@@ -16,7 +16,7 @@
 //!   WorkspaceConfiguration`: returns a configuration handle sharing the
 //!   transport.
 //! - `fs`: the `workspace.fs` namespace sharing the transport; see
-//!   `WorkspaceFs` for the read/write/stat/directory/delete/rename/copy
+//!   `WorkspaceFS` for the read/write/stat/directory/delete/rename/copy
 //!   contract.
 //! - `Methods::Content::Encoding::{Encode(<Content>, <Options>) ->
 //!   Result<Vec<u8>, String>, Decode(<Content>, <Options>) -> Result<String,
@@ -30,7 +30,7 @@
 //!   Result<Vec<String>, String>`: sends `workspace:findFiles` and parses the
 //!   file list; an empty list when no transport is wired or the reply is not a
 //!   list.
-//! - `Methods::Content::Documents::OpenTextDocument(<Uri>) ->
+//! - `Methods::Content::Documents::OpenTextDocument(<URI>) ->
 //!   Result<Option<String>, String>`: sends `workspace:openTextDocument` and
 //!   parses the returned URI; when the host has no handler it checks the cached
 //!   documents and `file:stat` (through `workspace.fs`) before answering
@@ -103,7 +103,7 @@ pub struct Struct {
 		Arc<ProviderStore>,
 
 	/// The `workspace.fs` namespace sharing this workspace's transport.
-	pub fs:Arc<WorkspaceFs>,
+	pub fs:Arc<WorkspaceFS>,
 
 	/// Cached open text documents for the synchronous accessor.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) documents:
@@ -129,7 +129,7 @@ use crate::{
 		},
 		WorkspaceSurface::{
 			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFs::Struct as WorkspaceFs,
+			WorkspaceFS::Struct as WorkspaceFS,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,

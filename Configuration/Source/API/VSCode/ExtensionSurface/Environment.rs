@@ -14,7 +14,7 @@
 //!   `"desktop"`.
 //! - `Methods::Identity::Language() -> String`: returns `VSCODE_LANGUAGE`, else
 //!   `LANG`/`LC_ALL` without its locale suffix, else `"en"`.
-//! - `Methods::Identity::{MachineId, SessionId} -> String`: return
+//! - `Methods::Identity::{MachineID, SessionID} -> String`: return
 //!   `VSCODE_MACHINE_ID` / `VSCODE_SESSION_ID` when set; otherwise the machine
 //!   id is a stable 16-hex-digit digest (`"grove-<16 hex>"`) of the lowercased
 //!   `COMPUTERNAME`/`HOSTNAME` (or of `"machine"` when neither is set) and the
@@ -24,9 +24,9 @@
 //!   `VSCODE_REMOTE_NAME` when set.
 //! - `Methods::Platform::Shell() -> String`: returns `SHELL` (Unix) or
 //!   `COMSPEC` (Windows), else `"sh"`.
-//! - `Methods::Platform::UiKind() -> String`: returns `VSCODE_UI_KIND`, else
+//! - `Methods::Platform::UIKind() -> String`: returns `VSCODE_UI_KIND`, else
 //!   `"desktop"`.
-//! - `Methods::Platform::UriScheme() -> String`: returns `VSCODE_URI_SCHEME`,
+//! - `Methods::Platform::URIScheme() -> String`: returns `VSCODE_URI_SCHEME`,
 //!   else `"vscode"`.
 //! - `Methods::Capabilities::LogLevel() -> String`: returns `VSCODE_LOG_LEVEL`,
 //!   else `"info"`.
@@ -42,10 +42,10 @@
 //!   transport.
 //! - `Methods::Clipboard::ClipboardWriteText(<Text>) -> Result<(), String>`:
 //!   round-trips `nativeHost:writeClipboardText`; refuses without a transport.
-//! - `Methods::External::OpenExternal(<Uri>) -> Result<bool, String>`:
+//! - `Methods::External::OpenExternal(<URI>) -> Result<bool, String>`:
 //!   round-trips `nativeHost:openExternal` and reports whether the host
 //!   accepted the open; `false` without a transport.
-//! - `Methods::External::AsExternalUri(<Uri>) -> Result<String, String>`:
+//! - `Methods::External::AsExternalURI(<URI>) -> Result<String, String>`:
 //!   round-trips `env:asExternalUri` and returns the resolved URI; without a
 //!   transport the URI is returned unchanged (the local no-op VS Code
 //!   specifies).
@@ -61,7 +61,7 @@
 //! - Clipboard and external-URI calls depend entirely on the wired transport;
 //!   without one, read/open report absence rather than touching the local
 //!   system clipboard or shell.
-//! - `AsExternalUri` parses only the common string/object reply shapes; an
+//! - `AsExternalURI` parses only the common string/object reply shapes; an
 //!   object reply must carry `uri` or `scheme`/`authority`/`path` fields.
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.

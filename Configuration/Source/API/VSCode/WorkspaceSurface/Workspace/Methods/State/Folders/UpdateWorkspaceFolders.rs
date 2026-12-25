@@ -78,7 +78,7 @@ use crate::{
 		WorkspaceSurface::{
 			Workspace::{Struct, WorkspaceFolder::Struct as WorkspaceFolder},
 			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFs::Struct as WorkspaceFs,
+			WorkspaceFS::Struct as WorkspaceFS,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,

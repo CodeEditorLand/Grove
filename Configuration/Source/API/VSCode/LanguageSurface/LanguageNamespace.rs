@@ -24,13 +24,13 @@
 //! - `Methods::Registration::SetLanguageConfiguration(<Language>) ->
 //!   Disposable`: registers a `languageConfiguration` provider filtered to
 //!   `<Language>`.
-//! - `Methods::Languages::SetTextDocumentLanguage(<Uri>, <Language>) ->
+//! - `Methods::Languages::SetTextDocumentLanguage(<URI>, <Language>) ->
 //!   Result<(), String>`: forwards `languages:setTextDocumentLanguage` and
 //!   refuses when no transport is wired.
 //! - `Methods::Languages::{GetLanguages, GetLanguagesAsync} -> Vec<String>` /
 //!   `PrimeLanguages`: read the language cache / fetch
 //!   `languages:getLanguages`.
-//! - `Methods::Languages::Match(<Selector>, <Uri>, <Language>) -> u32`: scores
+//! - `Methods::Languages::Match(<Selector>, <URI>, <Language>) -> u32`: scores
 //!   a selector against a language id and URI (0 = no match, 10 = language, 5 =
 //!   scheme, 1 = pattern).
 //! - `Methods::Registration::CreateLanguageStatusItem(<ID>, <Selector>) ->

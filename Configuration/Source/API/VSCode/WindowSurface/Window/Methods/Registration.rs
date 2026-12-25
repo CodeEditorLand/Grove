@@ -5,7 +5,7 @@
 //! - Declares the children `RegisterCustomEditorProvider`,
 //!   `RegisterCustomEditorProviderWithOptions`,
 //!   `RegisterFileDecorationProvider`, `RegisterTreeDataProvider`,
-//!   `RegisterUriHandler`, `RegisterWebviewPanelSerializer`,
+//!   `RegisterURIHandler`, `RegisterWebviewPanelSerializer`,
 //!   `RegisterWebviewViewProvider`; each leaf holds one single-method `impl
 //!   Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
@@ -22,7 +22,7 @@ pub mod RegisterFileDecorationProvider;
 
 pub mod RegisterTreeDataProvider;
 
-pub mod RegisterUriHandler;
+pub mod RegisterURIHandler;
 
 pub mod RegisterWebviewPanelSerializer;
 

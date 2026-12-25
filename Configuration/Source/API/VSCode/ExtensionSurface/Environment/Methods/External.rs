@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the children `AsExternalUri`, `OpenExternal`; each leaf holds one
+//! - Declares the children `AsExternalURI`, `OpenExternal`; each leaf holds one
 //!   single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
@@ -10,6 +10,6 @@
 //!
 //! - Nothing at this level: declaration file; each category owns its methods.
 
-pub mod AsExternalUri;
+pub mod AsExternalURI;
 
 pub mod OpenExternal;

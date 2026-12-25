@@ -32,4 +32,4 @@ pub mod EmitOTLPSpan;
 
 pub mod NowNano;
 
-pub mod OtelSpanMacro;
+pub mod OTelSpanMacro;

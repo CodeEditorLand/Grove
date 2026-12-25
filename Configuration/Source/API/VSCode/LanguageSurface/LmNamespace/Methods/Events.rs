@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-pub mod OnDidChangeMcpServerDefinitions;
+pub mod OnDidChangeMCPServerDefinitions;
 
 pub mod OnDidChangeEmbeddingModels;
 

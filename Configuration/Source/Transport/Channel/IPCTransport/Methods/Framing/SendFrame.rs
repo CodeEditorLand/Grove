@@ -17,9 +17,9 @@ impl Struct {
 
 		Request:&[u8],
 	) -> Result<Vec<u8>, IPCTransportError> {
-		let CorrelationId = RequestCorrelationId(Request);
+		let CorrelationID = RequestCorrelationID(Request);
 
-		let Envelope = BuildEnvelope("request", Request, &CorrelationId)?;
+		let Envelope = BuildEnvelope("request", Request, &CorrelationID)?;
 
 		let Exchange = async {
 			let mut ConnectionGuard = self.Connection.lock().await;
@@ -51,10 +51,10 @@ impl Struct {
 			))
 		})?;
 
-		if Response.message_id != CorrelationId {
+		if Response.message_id != CorrelationID {
 			return Err(IPCTransportError::ReceiveFailed(format!(
 				"correlation id mismatch: expected {}, received {}",
-				CorrelationId, Response.message_id
+				CorrelationID, Response.message_id
 			)));
 		}
 
@@ -93,7 +93,7 @@ use crate::{
 			Struct,
 		},
 		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			Request::RequestCorrelationID::Fn as RequestCorrelationID,
 			TransportMessage::Struct as TransportMessage,
 			TransportState::Enum as TransportState,
 			TransportStats::Struct as TransportStats,

@@ -15,13 +15,13 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 	Index:usize,
 ) -> (String, String) {
 	match Args.get(Index) {
-		Some(serde_json::Value::String(Uri)) => (Uri.clone(), String::new()),
+		Some(serde_json::Value::String(URI)) => (URI.clone(), String::new()),
 
 		Some(serde_json::Value::Object(Object)) => {
-			let Uri = Object
+			let URI = Object
 				.get("uri")
-				.and_then(|Uri| {
-					match Uri {
+				.and_then(|URI| {
+					match URI {
 						serde_json::Value::String(Text) => Some(Text.clone()),
 
 						serde_json::Value::Object(Map) => {
@@ -37,7 +37,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				.unwrap_or_default();
 
 			(
-				Uri,
+				URI,
 				Object
 					.get("languageId")
 					.or_else(|| Object.get("language"))

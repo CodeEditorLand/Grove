@@ -16,7 +16,7 @@ impl Struct {
 
 			folders:Arc::new(RwLock::new(Vec::new())),
 
-			fs:Arc::new(WorkspaceFs::NewWithTransport(Arc::clone(&transport))),
+			fs:Arc::new(WorkspaceFS::NewWithTransport(Arc::clone(&transport))),
 
 			store:Arc::new(ProviderStore::default()),
 
@@ -43,7 +43,7 @@ use crate::{
 		WorkspaceSurface::{
 			Workspace::Struct,
 			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFs::Struct as WorkspaceFs,
+			WorkspaceFS::Struct as WorkspaceFS,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,

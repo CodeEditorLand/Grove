@@ -1,0 +1,27 @@
+//! # VSCode::ExtensionSurface::Environment::Methods::Platform::UIKind: Get the UI kind (`desktop` or `web`)
+//!
+//! ## Contract
+//!
+//! - Get the UI kind (`desktop` or `web`).
+//!
+//! ## Limits
+//!
+//! - See the item contract below for details.
+
+impl Struct {
+	/// Get the UI kind (`desktop` or `web`).
+	pub fn UIKind(&self) -> String {
+		std::env::var("VSCODE_UI_KIND")
+			.unwrap_or_else(|_| "desktop".to_string())
+	}
+}
+
+use std::sync::Arc;
+
+use serde_json;
+
+use crate::{
+	API::VSCode::ExtensionSurface::Environment::Struct,
+	Transport::Strategy::Transport::Enum as Transport,
+	dev_log,
+};

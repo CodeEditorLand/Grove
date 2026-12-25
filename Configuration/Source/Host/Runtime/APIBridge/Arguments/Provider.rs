@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Arg_Provider_Id`, `Handle_Methods`, `Provider_Registration_Of`,
+//! - Declares `Arg_Provider_ID`, `Handle_Methods`, `Provider_Registration_Of`,
 //!   `Provider_Request_Arguments` and `Provider_Request_Handle`.
 //! - `MUST NOT` define a parser in this file; each child owns one.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its parser.
 
-pub mod Arg_Provider_Id;
+pub mod Arg_Provider_ID;
 
 pub mod Handle_Methods;
 

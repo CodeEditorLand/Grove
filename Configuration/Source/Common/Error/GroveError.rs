@@ -12,8 +12,8 @@
 //!   unset.
 //! - `Predicates::IsRecoverable` / `Predicates::IsTransient`: classify the
 //!   error.
-//! - `Display` formats each variant; `FromIoError` yields `IOError` and
-//!   `FromSerdeJsonError` yields `IOError` for I/O errors or
+//! - `Display` formats each variant; `FromIOError` yields `IOError` and
+//!   `FromSerdeJSONError` yields `IOError` for I/O errors or
 //!   `DeserializationError` otherwise.
 //!
 //! ## Limits
@@ -27,9 +27,9 @@ pub mod Display;
 
 pub mod Error;
 
-pub mod FromIoError;
+pub mod FromIOError;
 
-pub mod FromSerdeJsonError;
+pub mod FromSerdeJSONError;
 
 pub mod Predicates;
 

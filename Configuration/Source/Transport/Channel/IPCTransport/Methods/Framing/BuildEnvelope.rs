@@ -15,12 +15,12 @@ pub(in crate::Transport::Channel::IPCTransport) fn Fn(
 
 	Payload:&[u8],
 
-	CorrelationId:&str,
+	CorrelationID:&str,
 ) -> Result<Vec<u8>, IPCTransportError> {
 	let mut Message =
 		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
 
-	Message.message_id = CorrelationId.to_string();
+	Message.message_id = CorrelationID.to_string();
 
 	Message
 		.ToBytes()
@@ -51,7 +51,7 @@ use crate::{
 			Struct,
 		},
 		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			Request::RequestCorrelationID::Fn as RequestCorrelationID,
 			TransportMessage::Struct as TransportMessage,
 			TransportState::Enum as TransportState,
 			TransportStats::Struct as TransportStats,

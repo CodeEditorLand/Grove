@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children `AppHost`, `AppName`, `AppRoot`, `Language`,
-//!   `MachineId`, `RemoteName`, `SessionId`; each leaf holds one single-method
+//!   `MachineID`, `RemoteName`, `SessionID`; each leaf holds one single-method
 //!   `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
@@ -19,8 +19,8 @@ pub mod AppRoot;
 
 pub mod Language;
 
-pub mod MachineId;
+pub mod MachineID;
 
 pub mod RemoteName;
 
-pub mod SessionId;
+pub mod SessionID;

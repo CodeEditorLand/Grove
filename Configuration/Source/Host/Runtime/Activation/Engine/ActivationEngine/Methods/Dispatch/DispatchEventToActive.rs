@@ -19,9 +19,9 @@ impl Struct {
 	) -> Vec<EventDispatchResult> {
 		let mut Active:Vec<String> = Vec::new();
 
-		let _ = self.event_handlers.scan::<String, ()>(.., |Id, Handler| {
+		let _ = self.event_handlers.scan::<String, ()>(.., |ID, Handler| {
 			if Handler.is_active {
-				Active.push(Id.clone());
+				Active.push(ID.clone());
 			}
 
 			std::ops::ControlFlow::Continue(())

@@ -24,15 +24,15 @@ impl Struct {
 		match return_type {
 			ReturnType::Void => Ok(Val::I32(0)),
 
-			ReturnType::I32 => Ok(Val::I32(JsonToI32(value)?)),
+			ReturnType::I32 => Ok(Val::I32(JSONToI32(value)?)),
 
-			ReturnType::I64 => Ok(Val::I64(JsonToI64(value)?)),
+			ReturnType::I64 => Ok(Val::I64(JSONToI64(value)?)),
 
 			ReturnType::F32 => {
-				Ok(Val::F32((JsonToF64(value)? as f32).to_bits()))
+				Ok(Val::F32((JSONToF64(value)? as f32).to_bits()))
 			},
 
-			ReturnType::F64 => Ok(Val::F64(JsonToF64(value)?.to_bits())),
+			ReturnType::F64 => Ok(Val::F64(JSONToF64(value)?.to_bits())),
 
 			ReturnType::String => {
 				let Text = value.as_str().ok_or_else(|| {
@@ -69,9 +69,9 @@ use crate::{
 			Contract::ExportConfig::Struct as ExportConfig,
 			Struct,
 			Support::{
-				JsonToF64::Fn as JsonToF64,
-				JsonToI32::Fn as JsonToI32,
-				JsonToI64::Fn as JsonToI64,
+				JSONToF64::Fn as JSONToF64,
+				JSONToI32::Fn as JSONToI32,
+				JSONToI64::Fn as JSONToI64,
 			},
 		},
 		GuestMemory::{

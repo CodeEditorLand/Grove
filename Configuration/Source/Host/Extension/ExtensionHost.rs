@@ -25,7 +25,7 @@
 //! - `Methods::Lifecycle::Shutdown::shutdown() -> Result<()>`: moves through
 //!   `ShuttingDown` to `Terminated`, logging but not propagating deactivation,
 //!   transport-close and runtime-shutdown errors.
-//! - `Methods::Api::CallAPI(<APICallRequest>) -> Result<APICallResponse>`:
+//! - `Methods::API::CallAPI(<APICallRequest>) -> Result<APICallResponse>`:
 //!   dispatches one VS Code API call through the host's `APIBridgeImpl`;
 //!   `APIBridge()` exposes the bridge. The bridge shares the host transport, so
 //!   built-ins such as `workspace.fs.*` and `env.clipboard.*` round-trip to
@@ -40,7 +40,7 @@
 //! - `Methods::Events::EmitEvent(<Event>, <Payload>) ->
 //!   Vec<EventDispatchResult>`: delivers an event to the extensions that
 //!   subscribed through the API bridge.
-//! - `Methods::Events::InvokeProviderCallback(<Provider>, <Id>, <Callback>,
+//! - `Methods::Events::InvokeProviderCallback(<Provider>, <ID>, <Callback>,
 //!   <Args>) -> Result<Option<Value>>`: routes a provider callback to the
 //!   registering extension's guest through the API bridge's registration table.
 //! - `Methods::Events::DispatchMountainProviderRequest(<Method>, <Args>) ->
@@ -71,7 +71,7 @@
 //!
 //! - `Contract`: `HostState`, `HostStats`.
 //! - `Drop`: the `Drop` impl.
-//! - `Methods`: `Accessors`, `Api`, `Construction`, `Events`, `Lifecycle`.
+//! - `Methods`: `Accessors`, `API`, `Construction`, `Events`, `Lifecycle`.
 //! - `Test`: the host tests.
 
 pub mod Contract;

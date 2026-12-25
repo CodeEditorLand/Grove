@@ -16,4 +16,4 @@ pub mod PrimeBundle;
 
 pub mod LoadBundle;
 
-pub mod Uri;
+pub mod URI;

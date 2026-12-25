@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: a document `uri` and `version`.
-//! - `Struct::new(<Uri>, <Version>) -> Self`: builds the identifier.
+//! - `Struct::new(<URI>, <Version>) -> Self`: builds the identifier.
 //!
 //! ## Limits
 //!

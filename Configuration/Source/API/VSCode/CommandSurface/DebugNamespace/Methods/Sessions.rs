@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the children `ActiveDebugConsole`, `ActiveDebugSession`,
-//!   `ActiveStackItem`, `AsDebugSourceUri`, `StartDebugging`, `StopDebugging`;
+//!   `ActiveStackItem`, `AsDebugSourceURI`, `StartDebugging`, `StopDebugging`;
 //!   each leaf holds one single-method `impl Struct`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
@@ -17,7 +17,7 @@ pub mod ActiveDebugSession;
 
 pub mod ActiveStackItem;
 
-pub mod AsDebugSourceUri;
+pub mod AsDebugSourceURI;
 
 pub mod StartDebugging;
 

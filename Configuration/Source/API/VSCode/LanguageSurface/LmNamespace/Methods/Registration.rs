@@ -18,4 +18,4 @@ pub mod RegisterIgnoredFileProvider;
 
 pub mod RegisterTool;
 
-pub mod RegisterMcpServerDefinitionProvider;
+pub mod RegisterMCPServerDefinitionProvider;

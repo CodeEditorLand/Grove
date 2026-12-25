@@ -10,12 +10,12 @@
 //!   `Connected`; a parse or dial failure stores `Error` and returns
 //!   `ConnectionFailed`.
 //! - `send` requires a connected transport, moves to `SendPending`, and issues
-//!   `Grove.GroveService/ExtensionApiCall` with the raw request bytes in
-//!   `ApiCallRequest.arguments`, the JSON `method` field (default
+//!   `Grove.GroveService/ExtensionAPICall` with the raw request bytes in
+//!   `APICallRequest.arguments`, the JSON `method` field (default
 //!   `transport:send`) in `api_method`, and a correlation id taken from the
-//!   JSON request (`correlationId`, `CorrelationId`, `correlation_id` or
+//!   JSON request (`correlationId`, `CorrelationID`, `correlation_id` or
 //!   `CorrelationIdentifier`) or a fresh UUID. It returns
-//!   `ApiCallResponse.response_data` only when the RPC completed, the response
+//!   `APICallResponse.response_data` only when the RPC completed, the response
 //!   echoes the same correlation id, and `success` is true; otherwise it moves
 //!   to `Error` and returns an explicit `GRPCTransportError`. It never reports
 //!   an empty success without a reply.
@@ -40,9 +40,9 @@
 //!
 //! ## Limits
 //!
-//! - The peer must implement the `GroveService.ExtensionApiCall` RPC; this
+//! - The peer must implement the `GroveService.ExtensionAPICall` RPC; this
 //!   transport does not add a raw-bytes service to `Proto/Grove.proto`.
-//! - `ApiCallRequest.extension_id` is left unset: a raw transport request
+//! - `APICallRequest.extension_id` is left unset: a raw transport request
 //!   carries no extension identity, so the peer must resolve it from
 //!   `api_method` and `arguments` if it needs one.
 //! - `MaximumRetries` and `RetryDelay` are not applied: each request is
@@ -130,7 +130,7 @@ use crate::{
 	Transport::{
 		Strategy::{
 			Request::{
-				RequestCorrelationId::Fn as RequestCorrelationId,
+				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
 			TransportState::Enum as TransportState,

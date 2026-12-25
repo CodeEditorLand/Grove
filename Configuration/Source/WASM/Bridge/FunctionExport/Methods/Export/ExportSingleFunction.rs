@@ -41,7 +41,7 @@ impl Struct {
 		let (Params, Results) =
 			Self::WasmtimeTypesFromSignature(&func.signature);
 
-		let WasmType =
+		let WASMType =
 			wasmtime::FuncType::new(linker.engine(), Params, Results);
 
 		let Signature = func.signature.clone();
@@ -60,7 +60,7 @@ impl Struct {
 			.func_new(
 				"_host", // Module name for host functions
 				&func_name,
-				WasmType,
+				WASMType,
 				move |mut caller:Caller<'_, T>,
 
 				      args:&[Val],

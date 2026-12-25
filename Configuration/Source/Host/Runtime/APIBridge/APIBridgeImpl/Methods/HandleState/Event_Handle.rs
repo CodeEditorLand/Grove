@@ -22,7 +22,7 @@ impl Struct {
 
 		disposable:Disposable,
 	) -> serde_json::Value {
-		let ID = Arg_Provider_Id(args, method);
+		let ID = Arg_Provider_ID(args, method);
 
 		self.Handle_Result(
 			extension_id,
@@ -64,7 +64,7 @@ use crate::{
 	},
 	Host::Runtime::APIBridge::{
 		APIBridgeImpl::Struct,
-		Arguments::Provider::Arg_Provider_Id::Fn as Arg_Provider_Id,
+		Arguments::Provider::Arg_Provider_ID::Fn as Arg_Provider_ID,
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 	WASM::Bridge::EventDispatcher::{

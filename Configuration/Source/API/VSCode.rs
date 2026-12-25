@@ -11,7 +11,7 @@
 //!   (`LanguageNamespace`, `CompletionItemProvider`, `CommentsNamespace`,
 //!   `SCMNamespace`, `LmNamespace`), `WindowSurface` (`Window`,
 //!   `OutputChannel`, `TerminalNamespace`, `WebviewNamespace`, `ChatNamespace`)
-//!   and `WorkspaceSurface` (`Workspace`, `WorkspaceFs`,
+//!   and `WorkspaceSurface` (`Workspace`, `WorkspaceFS`,
 //!   `WorkspaceConfiguration`, `TasksNamespace`, `NotebooksNamespace`).
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.

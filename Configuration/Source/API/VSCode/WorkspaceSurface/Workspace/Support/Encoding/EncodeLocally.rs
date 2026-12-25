@@ -17,9 +17,9 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	match Encoding_Name(options).as_str() {
 		"utf8" | "utf-8" => Ok(content.as_bytes().to_vec()),
 
-		"utf16le" | "utf-16le" => Ok(Utf16Bytes(content, false)),
+		"utf16le" | "utf-16le" => Ok(UTF16Bytes(content, false)),
 
-		"utf16be" | "utf-16be" => Ok(Utf16Bytes(content, true)),
+		"utf16be" | "utf-16be" => Ok(UTF16Bytes(content, true)),
 
 		"base64" => {
 			base64::engine::general_purpose::STANDARD
@@ -56,10 +56,10 @@ use crate::{
 			Workspace::Support::Encoding::{
 				Encoding_Name::Fn as Encoding_Name,
 				HexDecode::Fn as HexDecode,
-				Utf16Bytes::Fn as Utf16Bytes,
+				UTF16Bytes::Fn as UTF16Bytes,
 			},
 			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFs::Struct as WorkspaceFs,
+			WorkspaceFS::Struct as WorkspaceFS,
 		},
 	},
 	Transport::Strategy::Transport::Enum as Transport,

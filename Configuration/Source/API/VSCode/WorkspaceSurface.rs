@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the workspace-surface children: `Workspace`, `WorkspaceFs`,
+//! - Declares the workspace-surface children: `Workspace`, `WorkspaceFS`,
 //!   `WorkspaceConfiguration`, `TasksNamespace` and `NotebooksNamespace`.
 //! - `MUST NOT` define a facade type in this file; each child owns its
 //!   definition.
@@ -20,4 +20,4 @@ pub mod Workspace;
 
 pub mod WorkspaceConfiguration;
 
-pub mod WorkspaceFs;
+pub mod WorkspaceFS;

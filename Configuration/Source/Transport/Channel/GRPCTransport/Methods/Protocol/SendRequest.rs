@@ -1,15 +1,15 @@
-//! # Transport::Channel::GRPCTransport::Methods::Protocol::SendRequest: Performs one `ExtensionApiCall` RPC and returns the correlated reply
+//! # Transport::Channel::GRPCTransport::Methods::Protocol::SendRequest: Performs one `ExtensionAPICall` RPC and returns the correlated reply
 //!
 //! ## Contract
 //!
-//! - Performs one `ExtensionApiCall` RPC and returns the correlated reply.
+//! - Performs one `ExtensionAPICall` RPC and returns the correlated reply.
 //!
 //! ## Limits
 //!
 //! - See the item contract below for details.
 
 impl Struct {
-	/// Performs one `ExtensionApiCall` RPC and returns the correlated reply
+	/// Performs one `ExtensionAPICall` RPC and returns the correlated reply
 	/// bytes.
 	pub(in crate::Transport::Channel::GRPCTransport) async fn SendRequest(
 		&self,
@@ -24,23 +24,23 @@ impl Struct {
 					.map_err(|_| GRPCTransportError::NotConnected)?,
 			);
 
-			let CorrelationId = RequestCorrelationId(request);
+			let CorrelationID = RequestCorrelationID(request);
 
-			let ApiMethod = RequestMethod(request);
+			let APIMethod = RequestMethod(request);
 
-			let ApiRequest = ApiCallRequest {
+			let APIRequest = ApiCallRequest {
 				arguments:request.to_vec(),
 
-				api_method:ApiMethod,
+				api_method:APIMethod,
 
-				correlation_id:CorrelationId.clone(),
+				correlation_id:CorrelationID.clone(),
 
 				extension_id:None,
 			};
 
 			let Call = async {
 				let Response = Client
-					.extension_api_call(tonic::Request::new(ApiRequest))
+					.extension_api_call(tonic::Request::new(APIRequest))
 					.await
 					.map_err(|Status| {
 						if Status.code() == tonic::Code::DeadlineExceeded {
@@ -70,10 +70,10 @@ impl Struct {
 				Err(_) => return Err(GRPCTransportError::Timeout),
 			};
 
-			if Response.correlation_id != CorrelationId {
+			if Response.correlation_id != CorrelationID {
 				return Err(GRPCTransportError::ReceiveFailed(format!(
 					"correlation id mismatch: expected {}, received {}",
-					CorrelationId, Response.correlation_id
+					CorrelationID, Response.correlation_id
 				)));
 			}
 
@@ -119,7 +119,7 @@ use crate::{
 		},
 		Strategy::{
 			Request::{
-				RequestCorrelationId::Fn as RequestCorrelationId,
+				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
 			TransportState::Enum as TransportState,

@@ -24,7 +24,7 @@
 //! - `TransportMessage::Struct`: `new` assigns a UUID and Unix timestamp,
 //!   `ToBytes` and `FromBytes` serialize through JSON; `TransportStats::Struct`
 //!   records sent, received and error counts and the running average latency.
-//! - `Request::RequestCorrelationId::Fn(Request)` and
+//! - `Request::RequestCorrelationID::Fn(Request)` and
 //!   `Request::RequestMethod::Fn(Request)`: read the JSON correlation id and
 //!   `method` fields used by the gRPC and IPC transports; the correlation id
 //!   falls back to a fresh UUID and the method to `transport:send`.
@@ -46,7 +46,7 @@
 //!
 //! ## Hierarchy
 //!
-//! - `Request`: `RequestCorrelationId`, `RequestMethod`.
+//! - `Request`: `RequestCorrelationID`, `RequestMethod`.
 //! - `Transport`: the union enum, its accessors, lifecycle, operations and
 //!   trait impls.
 //! - `TransportMessage`: the message struct and its constructors/codecs.

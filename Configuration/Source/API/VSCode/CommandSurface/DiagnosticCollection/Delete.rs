@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::delete(<Uri>)`: forwards `diagnostics:delete`.
+//! - `Struct::delete(<URI>)`: forwards `diagnostics:delete`.
 //!
 //! ## Limits
 //!

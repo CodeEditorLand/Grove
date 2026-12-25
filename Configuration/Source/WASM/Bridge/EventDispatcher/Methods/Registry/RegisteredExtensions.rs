@@ -11,17 +11,17 @@
 impl Struct {
 	/// List extension ids with a live guest.
 	pub fn RegisteredExtensions(&self) -> Vec<String> {
-		let mut Ids = Vec::new();
+		let mut IDs = Vec::new();
 
 		if let Ok(Guests) = self.guests.lock() {
-			let _ = Guests.scan::<String, ()>(.., |Id, _| {
-				Ids.push(Id.clone());
+			let _ = Guests.scan::<String, ()>(.., |ID, _| {
+				IDs.push(ID.clone());
 
 				std::ops::ControlFlow::Continue(())
 			});
 		}
 
-		Ids
+		IDs
 	}
 }
 

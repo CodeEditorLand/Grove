@@ -166,30 +166,30 @@ mod Test {
 	/// JSON values.
 	#[test]
 	fn test_json_abi_conversions() {
-		assert_eq!(JsonToI32(&serde_json::json!(7)).unwrap(), 7);
+		assert_eq!(JSONToI32(&serde_json::json!(7)).unwrap(), 7);
 
-		assert_eq!(JsonToI32(&serde_json::json!(true)).unwrap(), 1);
+		assert_eq!(JSONToI32(&serde_json::json!(true)).unwrap(), 1);
 
-		assert_eq!(JsonToI32(&serde_json::json!(false)).unwrap(), 0);
+		assert_eq!(JSONToI32(&serde_json::json!(false)).unwrap(), 0);
 
-		assert_eq!(JsonToI32(&serde_json::json!(2.9)).unwrap(), 2);
+		assert_eq!(JSONToI32(&serde_json::json!(2.9)).unwrap(), 2);
 
-		assert!(JsonToI32(&serde_json::json!("7")).is_err());
+		assert!(JSONToI32(&serde_json::json!("7")).is_err());
 
 		assert_eq!(
-			JsonToI64(&serde_json::json!(9_000_000_000i64)).unwrap(),
+			JSONToI64(&serde_json::json!(9_000_000_000i64)).unwrap(),
 			9_000_000_000
 		);
 
-		assert_eq!(JsonToI64(&serde_json::json!(true)).unwrap(), 1);
+		assert_eq!(JSONToI64(&serde_json::json!(true)).unwrap(), 1);
 
-		assert!(JsonToI64(&serde_json::json!("7")).is_err());
+		assert!(JSONToI64(&serde_json::json!("7")).is_err());
 
-		assert_eq!(JsonToF64(&serde_json::json!(1.5)).unwrap(), 1.5);
+		assert_eq!(JSONToF64(&serde_json::json!(1.5)).unwrap(), 1.5);
 
-		assert_eq!(JsonToF64(&serde_json::json!(true)).unwrap(), 1.0);
+		assert_eq!(JSONToF64(&serde_json::json!(true)).unwrap(), 1.0);
 
-		assert!(JsonToF64(&serde_json::json!("1.5")).is_err());
+		assert!(JSONToF64(&serde_json::json!("1.5")).is_err());
 	}
 
 	use std::sync::Arc;
@@ -202,9 +202,9 @@ mod Test {
 			},
 			Struct as FunctionExportImpl,
 			Support::{
-				JsonToF64::Fn as JsonToF64,
-				JsonToI32::Fn as JsonToI32,
-				JsonToI64::Fn as JsonToI64,
+				JSONToF64::Fn as JSONToF64,
+				JSONToI32::Fn as JSONToI32,
+				JSONToI64::Fn as JSONToI64,
 			},
 		},
 		HostBridge::{

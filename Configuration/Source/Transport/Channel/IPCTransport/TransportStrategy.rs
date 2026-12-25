@@ -236,10 +236,10 @@ impl TransportStrategy for Struct {
 				data.len()
 			);
 
-			let CorrelationId = RequestCorrelationId(data);
+			let CorrelationID = RequestCorrelationID(data);
 
 			let Envelope =
-				match BuildEnvelope("notification", data, &CorrelationId) {
+				match BuildEnvelope("notification", data, &CorrelationID) {
 					Ok(Envelope) => Envelope,
 
 					Err(Error) => {
@@ -362,7 +362,7 @@ use crate::{
 			},
 		},
 		Strategy::{
-			Request::RequestCorrelationId::Fn as RequestCorrelationId,
+			Request::RequestCorrelationID::Fn as RequestCorrelationID,
 			TransportMessage::Struct as TransportMessage,
 			TransportState::Enum as TransportState,
 			TransportStats::Struct as TransportStats,

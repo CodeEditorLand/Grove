@@ -30,7 +30,7 @@ mod Test {
 
 		let RootText = Root.to_string_lossy().replace('\\', "/");
 
-		let Uri = if RootText.starts_with('/') {
+		let URI = if RootText.starts_with('/') {
 			format!("file://{RootText}")
 		} else {
 			format!("file:///{RootText}")
@@ -39,7 +39,7 @@ mod Test {
 		let Workspace = Workspace::new();
 
 		Workspace.Prime(vec![WorkspaceFolder {
-			uri:Uri,
+			uri:URI,
 			name:"root".to_string(),
 			index:0,
 		}]);
