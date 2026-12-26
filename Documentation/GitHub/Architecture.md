@@ -80,15 +80,15 @@ graph TB
 - Declares five Element materials (`Module`, `WASMRuntime`, `ExtensionHost`,
   `Transport`, `Policy`), requires a `socket` and provides `extension-host`
 
-| Attribute     | Value                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language      | `Rust` (edition 2024)                                                                                                                       |
-| Crate type    | `cdylib` + `rlib` library (`LibraryGrove`) and [`Grove`][Grove] 🌳 binary                                                                    |
-| WASM runtime  | `Wasmtime` with `wasmtime-wasi` preview1                                                                                                    |
-| Transports    | `gRPC`, `IPC`, `WASM`, [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                                  |
-| Default flags | `grpc`, `wasm`                                                                                                                              |
-| Assembly      | Requires `socket`; provides `extension-host`                                                                                                |
-| Shell scripts | None                                                                                                                                        |
+| Attribute     | Value                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Language      | `Rust` (edition 2024)                                                                                                                     |
+| Crate type    | `cdylib` + `rlib` library (`LibraryGrove`) and [`Grove`][Grove] 🌳 binary                                                                 |
+| WASM runtime  | `Wasmtime` with `wasmtime-wasi` preview1                                                                                                  |
+| Transports    | `gRPC`, `IPC`, `WASM`, [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                                |
+| Default flags | `grpc`, `wasm`                                                                                                                            |
+| Assembly      | Requires `socket`; provides `extension-host`                                                                                              |
+| Shell scripts | None                                                                                                                                      |
 | Dependencies  | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Console`, `Hosted`, `Lexeme`, optional [`Mist`][Mist] 🌫️; `wasmtime`, `tonic`, etc. |
 
 ---
@@ -133,7 +133,7 @@ Configuration/Source/
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `Configuration/Source/Library.rs`                                         | Crate root; declares the modules and denies `unsafe_code`                                                                |
 | `Configuration/Source/Main.rs`                                            | Binary entry; initializes shared telemetry, parses the verb and dispatches                                               |
-| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳 with one optional verb                                                       |
+| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳 with one optional verb                                                      |
 | `Configuration/Source/CLI/Verb.rs`                                        | Closed verb enum: `Standalone`, `Service`, `Validate`, `Build`, `List`                                                   |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                                                                 |
 | `Configuration/Source/CLI/Run/Modes/RunStandalone.rs`                     | Builds the standalone host, transport and WASI grants                                                                    |
@@ -185,7 +185,7 @@ Configuration/Source/
 | `Configuration/Source/Metadata.rs`                                        | Version and build metadata                                                                                               |
 | `Configuration/Build.rs`                                                  | `vergen` metadata, proto compilation and `WASM` build flags                                                              |
 | `Proto/Grove.proto`                                                       | `GroveService` gRPC definition                                                                                           |
-| `Source/Template.rs`                                                      | Element index card (`🌳`)                                                                                                 |
+| `Source/Template.rs`                                                      | Element index card (`🌳`)                                                                                                |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                                    | Element assembly and boundary tests                                                                                      |
 
 ---
