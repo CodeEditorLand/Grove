@@ -9,11 +9,13 @@
 //! - Does not print callbacks.
 
 impl fmt::Debug for Struct {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		f.debug_struct("CommandNamespace")
 			.field("transport", &self.transport)
 			.field(
 				"commands",
+
 				&self
 					.commands
 					.read()

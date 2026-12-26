@@ -9,13 +9,16 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Read the entire contents of the file at `uri`.
 	pub async fn ReadFile(&self, uri:&str) -> Result<Vec<u8>, String> {
 		let Some(Value) = self
 			.Request(
 				"file:read",
+
 				serde_json::json!([Self::Path_Argument(
 					uri,
+
 					"workspace:fsReadFile"
 				)?]),
 			)
@@ -31,7 +34,9 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

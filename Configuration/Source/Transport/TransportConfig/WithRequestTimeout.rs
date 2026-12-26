@@ -10,6 +10,7 @@
 //! - Does not validate the timeout.
 
 impl Struct {
+
 	/// Sets the request timeout.
 	pub fn WithRequestTimeout(mut self, Timeout:Duration) -> Self {
 		self.RequestTimeout = Timeout;

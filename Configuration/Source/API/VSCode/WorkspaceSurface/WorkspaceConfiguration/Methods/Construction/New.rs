@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new workspace configuration
 	///
 	/// # Arguments
@@ -28,6 +29,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Dispatch one built-in method through the shared facade.
 	pub(in crate::Host::Runtime::APIBridge) async fn DispatchBuiltin(
 		&self,
@@ -110,6 +111,7 @@ impl Struct {
 
 				let Target = format!(
 					"env.createTelemetryLogger-{}",
+
 					uuid::Uuid::new_v4()
 				);
 
@@ -123,9 +125,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Target,
+
 					Disposable::WithCallback(Box::new(|| {})),
+
 					Extra,
 				))
 			},
@@ -192,9 +198,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable::new(),
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -213,9 +223,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable::new(),
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -234,6 +248,7 @@ impl Struct {
 				} else if self
 					.text_editor_command_registrations
 					.contains_key(&ID)
+
 				{
 					Some("commands.registerTextEditorCommand")
 				} else {
@@ -244,8 +259,11 @@ impl Struct {
 					if let Some(Value) = self
 						.InvokeProviderCallback(
 							Provider,
+
 							&ID,
+
 							"execute",
+
 							serde_json::json!(CommandArgs.clone()),
 						)
 						.await?
@@ -276,8 +294,11 @@ impl Struct {
 			"extensions.onDidChange" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.extensions.OnDidChange(),
 				))
 			},
@@ -422,6 +443,7 @@ impl Struct {
 					API.workspace
 						.FindFiles(
 							Arg_Stringish(args, 0),
+
 							Arg_Stringish(args, 1)
 						)
 						.await
@@ -527,9 +549,11 @@ impl Struct {
 							args.first()
 								.and_then(serde_json::Value::as_u64)
 								.map(|Value| Value as u32),
+
 							args.get(1)
 								.and_then(serde_json::Value::as_u64)
 								.map(|Value| Value as u32),
+
 							args.get(2)
 								.and_then(serde_json::Value::as_array)
 								.map(|Items| {
@@ -559,9 +583,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Scheme,
+
 					Disposable,
+
 					serde_json::json!({ "scheme": Scheme.clone() }),
 				))
 			},
@@ -574,9 +602,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Scheme,
+
 					Disposable,
+
 					serde_json::json!({ "scheme": Scheme.clone() }),
 				))
 			},
@@ -588,9 +620,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -602,9 +638,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Type,
+
 					Disposable,
+
 					serde_json::json!({ "type": Type.clone() }),
 				))
 			},
@@ -616,9 +656,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -631,9 +675,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -645,9 +693,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Glob,
+
 					Disposable,
+
 					serde_json::json!({ "glob": Glob.clone() }),
 				))
 			},
@@ -655,8 +707,11 @@ impl Struct {
 			"workspace.onDidChangeTextDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidChangeTextDocument(),
 				))
 			},
@@ -664,8 +719,11 @@ impl Struct {
 			"workspace.onDidOpenTextDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidOpenTextDocument(),
 				))
 			},
@@ -673,8 +731,11 @@ impl Struct {
 			"workspace.onDidCloseTextDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidCloseTextDocument(),
 				))
 			},
@@ -682,8 +743,11 @@ impl Struct {
 			"workspace.onDidSaveTextDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidSaveTextDocument(),
 				))
 			},
@@ -691,8 +755,11 @@ impl Struct {
 			"workspace.onWillSaveTextDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnWillSaveTextDocument(),
 				))
 			},
@@ -700,8 +767,11 @@ impl Struct {
 			"workspace.onDidChangeConfiguration" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidChangeConfiguration(),
 				))
 			},
@@ -709,8 +779,11 @@ impl Struct {
 			"workspace.onDidChangeWorkspaceFolders" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidChangeWorkspaceFolders(),
 				))
 			},
@@ -718,8 +791,11 @@ impl Struct {
 			"workspace.onDidCreateFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidCreateFiles(),
 				))
 			},
@@ -727,8 +803,11 @@ impl Struct {
 			"workspace.onDidDeleteFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidDeleteFiles(),
 				))
 			},
@@ -736,8 +815,11 @@ impl Struct {
 			"workspace.onDidRenameFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidRenameFiles(),
 				))
 			},
@@ -745,8 +827,11 @@ impl Struct {
 			"workspace.onWillCreateFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnWillCreateFiles(),
 				))
 			},
@@ -754,8 +839,11 @@ impl Struct {
 			"workspace.onWillDeleteFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnWillDeleteFiles(),
 				))
 			},
@@ -763,8 +851,11 @@ impl Struct {
 			"workspace.onWillRenameFiles" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnWillRenameFiles(),
 				))
 			},
@@ -772,8 +863,11 @@ impl Struct {
 			"workspace.onDidGrantWorkspaceTrust" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidGrantWorkspaceTrust(),
 				))
 			},
@@ -781,8 +875,11 @@ impl Struct {
 			"workspace.onDidChangeNotebookDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidChangeNotebookDocument(),
 				))
 			},
@@ -790,8 +887,11 @@ impl Struct {
 			"workspace.onDidOpenNotebookDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidOpenNotebookDocument(),
 				))
 			},
@@ -799,8 +899,11 @@ impl Struct {
 			"workspace.onDidCloseNotebookDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidCloseNotebookDocument(),
 				))
 			},
@@ -808,8 +911,11 @@ impl Struct {
 			"workspace.onDidSaveNotebookDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnDidSaveNotebookDocument(),
 				))
 			},
@@ -817,8 +923,11 @@ impl Struct {
 			"workspace.onWillSaveNotebookDocument" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.workspace.OnWillSaveNotebookDocument(),
 				))
 			},
@@ -828,7 +937,9 @@ impl Struct {
 					API.window
 						.ShowMessage(
 							"info",
+
 							&Arg_Str_Or(args, 0, ""),
+
 							(if args.len() > 1 {
 								Some(serde_json::json!(args[1..].to_vec()))
 							} else {
@@ -845,7 +956,9 @@ impl Struct {
 					API.window
 						.ShowMessage(
 							"warning",
+
 							&Arg_Str_Or(args, 0, ""),
+
 							(if args.len() > 1 {
 								Some(serde_json::json!(args[1..].to_vec()))
 							} else {
@@ -862,7 +975,9 @@ impl Struct {
 					API.window
 						.ShowMessage(
 							"error",
+
 							&Arg_Str_Or(args, 0, ""),
+
 							(if args.len() > 1 {
 								Some(serde_json::json!(args[1..].to_vec()))
 							} else {
@@ -898,6 +1013,7 @@ impl Struct {
 								.and_then(serde_json::Value::as_str)
 								.unwrap_or("")
 								.to_string(),
+
 							Some(serde_json::Value::Object(Options)),
 						)
 					},
@@ -957,6 +1073,7 @@ impl Struct {
 					API.window
 						.ShowTextDocumentWithOptions(
 							Arg_URI(args, 0, method)?,
+
 							Options
 						)
 						.await
@@ -984,11 +1101,15 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Name,
+
 					Disposable::WithCallback(Box::new(move || {
 						ChannelForDispose.dispose();
 					})),
+
 					Extra,
 				))
 			},
@@ -1016,9 +1137,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Name,
+
 					Disposable,
+
 					Extra,
 				))
 			},
@@ -1037,9 +1162,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					Extra,
 				))
 			},
@@ -1066,9 +1195,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable::new(),
+
 					Item,
 				))
 			},
@@ -1080,12 +1213,17 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Target,
+
 					API.window.SetStatusBarMessage(
 						&Text,
+
 						args.get(1).and_then(serde_json::Value::as_u64),
 					),
+
 					serde_json::json!({ "text": Text }),
 				))
 			},
@@ -1123,6 +1261,7 @@ impl Struct {
 					let _ = self
 						.Invoke_Guest(
 							extension_id,
+
 							&serde_json::json!({
 								"args": {
 									"options": OptionsForCallback.clone(),
@@ -1140,9 +1279,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable::new(),
+
 					Reply,
 				))
 			},
@@ -1160,7 +1303,9 @@ impl Struct {
 				API.window
 					.ReportProgress(
 						&Target,
+
 						args.get(1).and_then(serde_json::Value::as_f64),
+
 						Message,
 					)
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
@@ -1199,7 +1344,9 @@ impl Struct {
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown output channel handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1207,8 +1354,11 @@ impl Struct {
 				if Kind != "window.createOutputChannel" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not an output channel",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1235,7 +1385,9 @@ impl Struct {
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown output channel handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1243,8 +1395,11 @@ impl Struct {
 				if Kind != "window.createOutputChannel" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not an output channel",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1290,7 +1445,9 @@ impl Struct {
 				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown terminal handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1298,8 +1455,11 @@ impl Struct {
 				if Kind != "window.createTerminal" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a terminal",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1309,6 +1469,7 @@ impl Struct {
 						Data.get("terminalHandle")
 							.and_then(serde_json::Value::as_u64)
 							.unwrap_or(0) as u32,
+
 						&Text,
 					)
 					.await
@@ -1320,6 +1481,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"lastText".to_string(),
+
 							serde_json::json!(TextForState),
 						);
 					}
@@ -1337,7 +1499,9 @@ impl Struct {
 				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown terminal handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1345,8 +1509,11 @@ impl Struct {
 				if Kind != "window.createTerminal" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a terminal",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1379,6 +1546,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(Visible),
 						);
 					}
@@ -1399,7 +1567,9 @@ impl Struct {
 				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown webview panel handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1407,8 +1577,11 @@ impl Struct {
 				if Kind != "window.createWebviewPanel" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a webview panel",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1425,6 +1598,7 @@ impl Struct {
 
 						let _ = Object.insert(
 							"messages".to_string(),
+
 							serde_json::json!(Messages),
 						);
 					}
@@ -1443,7 +1617,9 @@ impl Struct {
 				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown webview panel handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1451,8 +1627,11 @@ impl Struct {
 				if Kind != "window.createWebviewPanel" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a webview panel",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1461,6 +1640,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"revealed".to_string(),
+
 							serde_json::json!(true),
 						);
 					}
@@ -1482,7 +1662,9 @@ impl Struct {
 				let Some((Kind, ViewID, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown tree view handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1490,8 +1672,11 @@ impl Struct {
 				if Kind != "window.createTreeView" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a tree view",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1500,11 +1685,13 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"revealed".to_string(),
+
 							serde_json::json!(true),
 						);
 
 						let _ = Object.insert(
 							"selection".to_string(),
+
 							serde_json::json!([Element]),
 						);
 					}
@@ -1525,7 +1712,9 @@ impl Struct {
 				let Some((Kind, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown quick pick handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1533,8 +1722,11 @@ impl Struct {
 				if Kind != "window.createQuickPick" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a quick pick",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1563,7 +1755,9 @@ impl Struct {
 				let Some((Kind, _, _, Data)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown quick pick handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1571,8 +1765,11 @@ impl Struct {
 				if Kind != "window.createQuickPick" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a quick pick",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1603,12 +1800,14 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(true),
 						);
 
 						if let Some(Selected) = Selected {
 							let _ = Object.insert(
 								"selectedItems".to_string(),
+
 								serde_json::json!([Selected]),
 							);
 						}
@@ -1627,6 +1826,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(false),
 						);
 					}
@@ -1654,6 +1854,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(false),
 						);
 					}
@@ -1674,6 +1875,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"value".to_string(),
+
 							serde_json::json!(Value),
 						);
 					}
@@ -1709,12 +1911,14 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(true),
 						);
 
 						if let Some(Value) = Value {
 							let _ = Object.insert(
 								"value".to_string(),
+
 								serde_json::json!(Value),
 							);
 						}
@@ -1733,6 +1937,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(false),
 						);
 					}
@@ -1759,6 +1964,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(false),
 						);
 					}
@@ -1779,6 +1985,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"text".to_string(),
+
 							serde_json::json!(Text),
 						);
 					}
@@ -1798,6 +2005,7 @@ impl Struct {
 					if let Some(Object) = State.as_object_mut() {
 						let _ = Object.insert(
 							"visible".to_string(),
+
 							serde_json::json!(Visible),
 						);
 					}
@@ -1818,7 +2026,9 @@ impl Struct {
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1826,8 +2036,11 @@ impl Struct {
 				if Kind != "languages.createDiagnosticCollection" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a diagnostic collection",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1847,7 +2060,9 @@ impl Struct {
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1855,8 +2070,11 @@ impl Struct {
 				if Kind != "languages.createDiagnosticCollection" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a diagnostic collection",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1874,7 +2092,9 @@ impl Struct {
 				let Some((Kind, Name, ..)) = self.Handle_Info(&Handle) else {
 					return Err(anyhow::anyhow!(
 						"{}: unknown diagnostic collection handle {}",
+
 						method,
+
 						Handle
 					));
 				};
@@ -1882,8 +2102,11 @@ impl Struct {
 				if Kind != "languages.createDiagnosticCollection" {
 					return Err(anyhow::anyhow!(
 						"{}: handle {} is a {}, not a diagnostic collection",
+
 						method,
+
 						Handle,
+
 						Kind
 					));
 				}
@@ -1938,8 +2161,11 @@ impl Struct {
 			"env.telemetryLogger.onDidChangeLogLevel" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					Disposable::new(),
 				))
 			},
@@ -2003,9 +2229,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "viewId": ID.clone() }),
 				))
 			},
@@ -2017,9 +2247,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "viewType": ID.clone() }),
 				))
 			},
@@ -2031,9 +2265,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2045,9 +2283,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "viewId": ID.clone() }),
 				))
 			},
@@ -2063,9 +2305,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({
 						"options": Options,
 						"viewId": ID.clone(),
@@ -2085,14 +2331,19 @@ impl Struct {
 				let Disposable =
 					API.window.RegisterCustomEditorProviderWithOptions(
 						&ViewType,
+
 						Options.clone(),
 					);
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ViewType,
+
 					Disposable,
+
 					serde_json::json!({
 						"options": Options,
 						"viewType": ViewType.clone(),
@@ -2107,9 +2358,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2121,9 +2376,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2133,9 +2392,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					API.window.CreateQuickPick(),
+
 					serde_json::json!({ "kind": "quickPick" }),
 				))
 			},
@@ -2145,9 +2408,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					API.window.CreateInputBox(),
+
 					serde_json::json!({ "kind": "inputBox" }),
 				))
 			},
@@ -2160,9 +2427,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2174,9 +2445,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2184,8 +2459,11 @@ impl Struct {
 			"window.onDidChangeActiveTextEditor" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeActiveTextEditor(),
 				))
 			},
@@ -2193,8 +2471,11 @@ impl Struct {
 			"window.onDidChangeVisibleTextEditors" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeVisibleTextEditors(),
 				))
 			},
@@ -2202,8 +2483,11 @@ impl Struct {
 			"window.onDidChangeTextEditorSelection" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTextEditorSelection(),
 				))
 			},
@@ -2211,8 +2495,11 @@ impl Struct {
 			"window.onDidChangeActiveColorTheme" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeActiveColorTheme(),
 				))
 			},
@@ -2220,8 +2507,11 @@ impl Struct {
 			"window.onDidOpenTerminal" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidOpenTerminal(),
 				))
 			},
@@ -2229,8 +2519,11 @@ impl Struct {
 			"window.onDidCloseTerminal" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidCloseTerminal(),
 				))
 			},
@@ -2238,8 +2531,11 @@ impl Struct {
 			"window.onDidChangeActiveTerminal" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeActiveTerminal(),
 				))
 			},
@@ -2247,8 +2543,11 @@ impl Struct {
 			"window.onDidChangeTerminalState" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTerminalState(),
 				))
 			},
@@ -2256,8 +2555,11 @@ impl Struct {
 			"window.onDidChangeTerminalShellIntegration" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTerminalShellIntegration(),
 				))
 			},
@@ -2265,8 +2567,11 @@ impl Struct {
 			"window.onDidStartTerminalShellExecution" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidStartTerminalShellExecution(),
 				))
 			},
@@ -2274,8 +2579,11 @@ impl Struct {
 			"window.onDidEndTerminalShellExecution" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidEndTerminalShellExecution(),
 				))
 			},
@@ -2283,8 +2591,11 @@ impl Struct {
 			"window.onDidChangeTextEditorVisibleRanges" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTextEditorVisibleRanges(),
 				))
 			},
@@ -2292,8 +2603,11 @@ impl Struct {
 			"window.onDidChangeTextEditorOptions" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTextEditorOptions(),
 				))
 			},
@@ -2301,8 +2615,11 @@ impl Struct {
 			"window.onDidChangeTextEditorViewColumn" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeTextEditorViewColumn(),
 				))
 			},
@@ -2310,8 +2627,11 @@ impl Struct {
 			"window.onDidChangeWindowState" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeWindowState(),
 				))
 			},
@@ -2319,8 +2639,11 @@ impl Struct {
 			"window.onDidChangeActiveNotebookEditor" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeActiveNotebookEditor(),
 				))
 			},
@@ -2328,8 +2651,11 @@ impl Struct {
 			"window.onDidChangeVisibleNotebookEditors" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeVisibleNotebookEditors(),
 				))
 			},
@@ -2337,8 +2663,11 @@ impl Struct {
 			"window.onDidChangeNotebookEditorSelection" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeNotebookEditorSelection(),
 				))
 			},
@@ -2346,8 +2675,11 @@ impl Struct {
 			"window.onDidChangeNotebookEditorVisibleRanges" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.window.OnDidChangeNotebookEditorVisibleRanges(),
 				))
 			},
@@ -2388,9 +2720,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Target,
+
 					Disposable,
+
 					serde_json::json!({ "name": Name }),
 				))
 			},
@@ -2403,9 +2739,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Language,
+
 					Disposable,
+
 					serde_json::json!({ "language": Language.clone() }),
 				))
 			},
@@ -2430,9 +2770,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({}),
 				))
 			},
@@ -2440,8 +2784,11 @@ impl Struct {
 			"languages.onDidChangeDiagnostics" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.languages.OnDidChangeDiagnostics(),
 				))
 			},
@@ -2453,7 +2800,9 @@ impl Struct {
 					.languages
 					.RegisterCompletionItemProvider(
 						Selector,
+
 						EmptyCompletionProvider,
+
 						Some(Arg_Strings(args, 2)),
 					)
 					.await
@@ -2512,8 +2861,11 @@ impl Struct {
 			"languages.registerWorkspaceSymbolProvider" => {
 				Ok(self.Provider_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.languages.RegisterWorkspaceSymbolProvider(),
 				))
 			},
@@ -2547,6 +2899,7 @@ impl Struct {
 				let Disposable =
 					API.languages.RegisterOnTypeFormattingEditProvider(
 						Arg_Selector(args, 0),
+
 						Vec::new(),
 					);
 
@@ -2748,9 +3101,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Type,
+
 					Disposable,
+
 					serde_json::json!({ "type": Type.clone() }),
 				))
 			},
@@ -2788,8 +3145,11 @@ impl Struct {
 			"tasks.onDidStartTask" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.tasks.OnDidStartTask(),
 				))
 			},
@@ -2797,8 +3157,11 @@ impl Struct {
 			"tasks.onDidEndTask" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.tasks.OnDidEndTask(),
 				))
 			},
@@ -2806,8 +3169,11 @@ impl Struct {
 			"tasks.onDidStartTaskProcess" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.tasks.OnDidStartTaskProcess(),
 				))
 			},
@@ -2815,8 +3181,11 @@ impl Struct {
 			"tasks.onDidEndTaskProcess" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.tasks.OnDidEndTaskProcess(),
 				))
 			},
@@ -2829,9 +3198,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Type,
+
 					Disposable,
+
 					serde_json::json!({ "type": Type.clone() }),
 				))
 			},
@@ -2844,9 +3217,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Type,
+
 					Disposable,
+
 					serde_json::json!({ "type": Type.clone() }),
 				))
 			},
@@ -2859,9 +3236,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Type,
+
 					Disposable,
+
 					serde_json::json!({ "type": Type.clone() }),
 				))
 			},
@@ -2954,8 +3335,11 @@ impl Struct {
 			"debug.onDidStartDebugSession" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidStartDebugSession(),
 				))
 			},
@@ -2963,8 +3347,11 @@ impl Struct {
 			"debug.onDidTerminateDebugSession" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidTerminateDebugSession(),
 				))
 			},
@@ -2972,8 +3359,11 @@ impl Struct {
 			"debug.onDidChangeBreakpoints" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidChangeBreakpoints(),
 				))
 			},
@@ -2981,8 +3371,11 @@ impl Struct {
 			"debug.onDidChangeActiveDebugSession" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidChangeActiveDebugSession(),
 				))
 			},
@@ -2990,8 +3383,11 @@ impl Struct {
 			"debug.onDidChangeActiveStackItem" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidChangeActiveStackItem(),
 				))
 			},
@@ -2999,8 +3395,11 @@ impl Struct {
 			"debug.onDidReceiveDebugSessionCustomEvent" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.debug.OnDidReceiveDebugSessionCustomEvent(),
 				))
 			},
@@ -3014,9 +3413,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3028,9 +3431,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3045,9 +3452,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3062,9 +3473,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3079,9 +3494,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3093,9 +3512,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3109,9 +3532,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3124,9 +3551,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3139,9 +3570,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3184,8 +3619,11 @@ impl Struct {
 			"lm.onDidChangeChatModels" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.lm.OnDidChangeChatModels(),
 				))
 			},
@@ -3197,9 +3635,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Name,
+
 					Disposable,
+
 					serde_json::json!({ "name": Name.clone() }),
 				))
 			},
@@ -3212,9 +3654,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3228,9 +3674,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3262,9 +3712,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3276,9 +3730,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&Name,
+
 					Disposable,
+
 					serde_json::json!({ "name": Name.clone() }),
 				))
 			},
@@ -3299,9 +3757,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone() }),
 				))
 			},
@@ -3318,8 +3780,11 @@ impl Struct {
 			"lm.onDidChangeMcpServerDefinitions" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.lm.OnDidChangeMCPServerDefinitions(),
 				))
 			},
@@ -3327,8 +3792,11 @@ impl Struct {
 			"lm.onDidChangeEmbeddingModels" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.lm.OnDidChangeEmbeddingModels(),
 				))
 			},
@@ -3336,8 +3804,11 @@ impl Struct {
 			"lm.onDidChangeChatRequestTools" => {
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.lm.OnDidChangeChatRequestTools(),
 				))
 			},
@@ -3347,6 +3818,7 @@ impl Struct {
 					API.authentication
 						.GetSession(
 							&Arg_Str(args, 0, method)?,
+
 							Arg_Strings(args, 1)
 						)
 						.await
@@ -3368,8 +3840,11 @@ impl Struct {
 
 				Ok(self.Event_Handle(
 					extension_id,
+
 					method,
+
 					args,
+
 					API.authentication.OnDidChangeSessions(&ProviderID),
 				))
 			},
@@ -3385,9 +3860,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3401,9 +3880,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3417,9 +3900,13 @@ impl Struct {
 
 				Ok(self.Handle_Result(
 					extension_id,
+
 					method,
+
 					&ID,
+
 					Disposable,
+
 					serde_json::json!({ "id": ID.clone(), "label": Label }),
 				))
 			},
@@ -3427,6 +3914,7 @@ impl Struct {
 			"l10n.t" => {
 				Ok(serde_json::json!(API.l10n.T(
 					&Arg_Str(args, 0, method)?,
+
 					&(if args.len() > 1 {
 						args[1..].to_vec()
 					} else {
@@ -3442,6 +3930,7 @@ impl Struct {
 			_ => {
 				Err(anyhow::anyhow!(
 					"Built-in API method is not dispatched: {}",
+
 					method
 				))
 			},
@@ -3452,9 +3941,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

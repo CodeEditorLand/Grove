@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Append one entry to the activation history
 	///
 	/// Returns the timestamp the record was stamped with, which the event
@@ -54,7 +55,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

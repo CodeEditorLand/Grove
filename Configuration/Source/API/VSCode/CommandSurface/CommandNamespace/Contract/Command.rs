@@ -11,6 +11,7 @@
 /// Command representation
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The unique identifier of the command
 	pub id:String,
 }

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load a WASM module from memory with explicit load options.
 	///
 	/// # Errors
@@ -34,8 +35,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

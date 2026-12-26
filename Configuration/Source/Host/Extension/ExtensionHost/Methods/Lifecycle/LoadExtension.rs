@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load an extension from a path
 	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
@@ -30,8 +31,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

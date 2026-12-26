@@ -38,6 +38,7 @@ pub mod Methods;
 
 /// Activation engine for managing extension activation
 pub struct Struct {
+
 	/// Extension manager
 	extension_manager:Arc<ExtensionManagerImpl>,
 
@@ -70,7 +71,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

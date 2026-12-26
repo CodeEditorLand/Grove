@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Shared load path for memory and file loads with explicit options.
 	pub(in crate::WASM::Engine::ModuleLoader) async fn Load_With_Options(
 		&self,
@@ -23,7 +24,9 @@ impl Struct {
 	) -> Result<CompiledModule> {
 		dev_log!(
 			"wasm",
+
 			"Loading WASM module from memory ({} bytes)",
+
 			wasm_bytes.len()
 		);
 
@@ -35,7 +38,9 @@ impl Struct {
 
 		let CacheKey = format!(
 			"{}:{}",
+
 			OptionsKey(&options),
+
 			ComputeHashValue(wasm_bytes)
 		);
 
@@ -61,7 +66,9 @@ impl Struct {
 				let module = tokio::task::spawn_blocking(move || {
 					CompileBytesWithOptions(
 						&compile_runtime,
+
 						&bytes,
+
 						&compile_options,
 					)
 				})
@@ -69,6 +76,7 @@ impl Struct {
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"WASM compile task did not complete: {}",
+
 						error
 					)
 				})??;
@@ -94,8 +102,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register an MCP server definition provider.
 	pub fn RegisterMCPServerDefinitionProvider(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"lmMcpProvider",
+
 			ID,
+
 			"",
+
 			"lm.registerMcpServerDefinitionProvider",
+
 			"lm.unregisterMcpServerDefinitionProvider",
+
 			"LmNamespace",
+
 			"registered mcp server definition provider",
+
 			"unregistered mcp server definition provider",
 		)
 	}

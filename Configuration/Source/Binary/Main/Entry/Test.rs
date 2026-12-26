@@ -22,6 +22,7 @@ mod Test {
 	async fn test_validate_extension_nonexistent() {
 		let result = Entry::ValidateExtension(
 			&PathBuf::from("/nonexistent/path"),
+
 			false,
 		)
 		.await

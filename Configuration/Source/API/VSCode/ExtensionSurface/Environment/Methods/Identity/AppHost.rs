@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the application host kind (`desktop`, `web` or `cli`).
 	pub fn AppHost(&self) -> String {
 		std::env::var("VSCODE_APP_HOST")

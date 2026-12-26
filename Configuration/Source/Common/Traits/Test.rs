@@ -16,6 +16,7 @@ mod Test {
 	fn test_grove_error_display() {
 		assert_eq!(
 			GroveError::ExtensionNotFound("test.ext".to_string()).to_string(),
+
 			"Extension not found: test.ext"
 		);
 
@@ -48,7 +49,9 @@ mod Test {
 
 				if attempt_count < 3 { Err("Not ready") } else { Ok("Success") }
 			},
+
 			5,
+
 			100,
 		);
 

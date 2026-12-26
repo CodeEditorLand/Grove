@@ -10,6 +10,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Show a save dialog and return the chosen path, or `None` when no UI
 	/// round-trip is available.
 	pub async fn ShowSaveDialog(
@@ -25,6 +26,7 @@ impl Struct {
 					.get("canceled")
 					.and_then(serde_json::Value::as_bool)
 					.unwrap_or(false)
+
 				{
 					return Ok(None);
 				}

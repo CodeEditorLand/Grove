@@ -3,6 +3,7 @@
 /// Validation accepts a default host config and refuses zero extensions.
 #[test]
 fn Fn() {
+
 	assert!(Struct::ValidateConfig(&HostConfig::default()).is_ok());
 
 	let mut invalid_config = HostConfig::default();
@@ -13,4 +14,5 @@ fn Fn() {
 }
 
 use super::super::*;
+
 use crate::Host::Configuration::Config::Struct as HostConfig;

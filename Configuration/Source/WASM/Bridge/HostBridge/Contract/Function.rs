@@ -12,6 +12,7 @@
 /// Host function definition
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Function name
 	pub name:String,
 

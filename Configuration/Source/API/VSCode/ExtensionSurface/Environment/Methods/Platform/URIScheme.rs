@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the URI scheme used for this host.
 	pub fn URIScheme(&self) -> String {
 		std::env::var("VSCODE_URI_SCHEME")

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get activation history for a specific extension
 	pub async fn GetActivationHistoryForExtension(
 		&self,
@@ -28,7 +29,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

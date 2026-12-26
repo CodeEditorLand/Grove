@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Returns a snapshot of transport statistics.
 	pub async fn GetStatistics(&self) -> TransportStats {
 		self.Statistics.read().await.clone()
@@ -25,7 +26,9 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use bytes::Bytes;
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

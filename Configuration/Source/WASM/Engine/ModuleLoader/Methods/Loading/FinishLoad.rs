@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Extract the metadata for a compiled module and record it as loaded
 	///
 	/// Shared by every load entry point so the metadata shape and the
@@ -76,8 +77,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

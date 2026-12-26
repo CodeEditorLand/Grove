@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Remove one provider registration key when it still belongs to
 	/// `extension_id`.
 	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
@@ -23,7 +24,9 @@ impl Struct {
 		let Key = format!("{}:{}", method, id);
 
 		if self.provider_registrations.get_cloned(&Key).as_deref()
+
 			== Some(extension_id)
+
 		{
 			let _ = self.provider_registrations.remove(&Key);
 		}
@@ -33,9 +36,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Await the response delivered through the callback with `token`
 	///
 	/// # Errors
@@ -33,10 +34,15 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

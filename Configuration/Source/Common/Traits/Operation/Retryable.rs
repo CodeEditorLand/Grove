@@ -12,6 +12,7 @@
 
 /// Trait for operations that can be retried on failure.
 pub trait Trait {
+
 	/// Executes an operation with retry logic.
 	///
 	/// ## Parameters
@@ -34,7 +35,9 @@ pub trait Trait {
 	) -> anyhow::Result<T>
 	where
 		F: FnMut() -> Result<T, E> + Send,
+
 		E: std::fmt::Display + Send + 'static,
+
 		T: Send, {
 		let mut last_error = None;
 
@@ -56,7 +59,9 @@ pub trait Trait {
 
 		Err(anyhow::anyhow!(
 			"Operation failed after {} attempts: {}",
+
 			max_retries + 1,
+
 			last_error.unwrap_or_else(|| "Unknown error".to_string())
 		))
 	}

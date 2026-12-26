@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the active debug stack item.
 	pub async fn ActiveStackItem(
 		&self,

@@ -10,6 +10,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Ask Mountain to start debugging with `Config`; refuses when no
 	/// transport is wired.
 	///

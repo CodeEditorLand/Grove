@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Discover extensions in a specific path
 	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(
 		&self,
@@ -46,7 +47,9 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
+
 					"Discovered extension: {:?}",
+
 					entry_path
 				);
 			}
@@ -66,8 +69,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

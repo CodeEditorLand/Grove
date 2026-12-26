@@ -18,6 +18,7 @@
 /// They live in one value: `limits` is the limiter projection target, `wasi` is
 /// the WASI one.
 pub struct Struct {
+
 	/// Enforced memory, table and instance ceilings for this store.
 	pub limits:StoreLimits,
 
@@ -33,4 +34,5 @@ pub struct Struct {
 }
 
 use wasmtime::StoreLimits;
+
 use wasmtime_wasi::p1::WasiP1Ctx;

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new WASM store with limits
 	///
 	/// # Errors
@@ -72,14 +73,19 @@ impl Struct {
 			wasi_builder
 				.preopened_dir(
 					&directory.host_path,
+
 					&directory.guest_path,
+
 					permissions,
 				)
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"Failed to preopen WASI directory {:?} at {:?}: {}",
+
 						directory.host_path,
+
 						directory.guest_path,
+
 						error
 					)
 				})?;
@@ -119,6 +125,7 @@ impl Struct {
 		let ticks = if deadline_ms == 0 {
 			dev_log!(
 				"wasm",
+
 				"max_execution_time_ms is 0; no wall-clock execution bound"
 			);
 
@@ -126,6 +133,7 @@ impl Struct {
 		} else {
 			// Ceiling division so any non-zero budget gets at least one tick.
 			deadline_ms.saturating_add(EpochTickMilliseconds - 1)
+
 				/ EpochTickMilliseconds
 		};
 
@@ -139,6 +147,7 @@ impl Struct {
 		store.epoch_deadline_callback(|_ctx| {
 			dev_log!(
 				"wasm",
+
 				"warn: WASM epoch deadline exceeded (wall-clock execution \
 				 budget exhausted); trapping guest"
 			);
@@ -151,16 +160,24 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"store limits installed: {}MiB memory ceiling (limiter active), \
 			 {} instances, {} memories, {} tables, {} table elements, epoch \
 			 deadline {} ticks (~{}ms), fuel metering {}",
 			self.limits.max_memory_mb,
+
 			self.limits.max_instances,
+
 			self.limits.max_memories,
+
 			self.limits.max_tables,
+
 			self.limits.max_table_size,
+
 			ticks,
+
 			deadline_ms,
+
 			self.config.enable_fuel_metering
 		);
 
@@ -175,6 +192,7 @@ impl Struct {
 			let fuel = if self.config.max_execution_time_ms == 0 {
 				dev_log!(
 					"wasm",
+
 					"max_execution_time_ms is 0; fuel metering left unlimited"
 				);
 
@@ -182,10 +200,13 @@ impl Struct {
 			} else {
 				G!(Take_Some_Or(
 					self.config.max_execution_time_ms.checked_mul(1_000),
+
 					fuel,
+
 					{
 						dev_log!(
 							"wasm",
+
 							"warn: max_execution_time_ms {} overflows the \
 							 fuel conversion; saturating at u64::MAX",
 							self.config.max_execution_time_ms
@@ -215,8 +236,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -230,6 +254,7 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
+
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

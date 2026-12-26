@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Call a function in a WASM module
 	pub async fn CallWASMFunction(
 		&self,
@@ -23,9 +24,13 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"Calling WASM function: {}::{} with {} arguments",
+
 			module_id,
+
 			function_name,
+
 			args.len()
 		);
 
@@ -52,7 +57,9 @@ impl Struct {
 				.ok_or_else(|| {
 					anyhow::anyhow!(
 						"Function not found: {}::{}",
+
 						module_id,
+
 						function_name
 					)
 				})?;
@@ -65,6 +72,7 @@ impl Struct {
 
 			let mut Results = vec![
 				wasmtime::Val::I32(0);
+
 				Function.ty(&*store).results().len()
 			];
 
@@ -72,8 +80,11 @@ impl Struct {
 				|e| {
 					anyhow::anyhow!(
 						"WASM call failed: {}::{}: {}",
+
 						module_id,
+
 						function_name,
+
 						e
 					)
 				},
@@ -102,6 +113,7 @@ impl Struct {
 
 		stats.RecordSent(
 			args.iter().map(|b| b.len() as u64).sum(),
+
 			start.elapsed().as_micros() as u64,
 		);
 
@@ -121,10 +133,15 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use base64::Engine;
+
 use bbtree::unsync::BBTreeMap;
+
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

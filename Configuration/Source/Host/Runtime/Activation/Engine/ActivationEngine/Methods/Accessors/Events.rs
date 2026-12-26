@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// The dispatcher that owns live WASM guests for event delivery.
 	pub fn Events(&self) -> &Arc<GuestEventDispatcher> { &self.events }
 }
@@ -16,7 +17,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

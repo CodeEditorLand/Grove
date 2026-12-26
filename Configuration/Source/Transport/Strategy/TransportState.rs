@@ -30,6 +30,7 @@ pub mod IsUsable;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Enum {
+
 	/// No connection is open.
 	Disconnected,
 

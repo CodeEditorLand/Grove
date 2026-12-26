@@ -10,6 +10,7 @@
 //! - Case-insensitive matching; no other aliases.
 
 impl std::str::FromStr for Enum {
+
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> {

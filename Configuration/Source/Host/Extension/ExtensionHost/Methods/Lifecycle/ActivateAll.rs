@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Activate all loaded extensions
 	///
 	/// Every extension is attempted and every outcome is reported: the
@@ -33,8 +34,11 @@ impl Struct {
 
 					dev_log!(
 						"extensions",
+
 						"error: failed to activate {}: {}",
+
 						extension_id,
+
 						reason
 					);
 
@@ -47,8 +51,11 @@ impl Struct {
 				Err(error) => {
 					dev_log!(
 						"extensions",
+
 						"error: failed to activate {}: {:#}",
+
 						extension_id,
+
 						error
 					);
 
@@ -62,8 +69,11 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"warn: activated {} extensions, {} failed",
+
 			report.activated.len(),
+
 			report.failed.len()
 		);
 
@@ -74,8 +84,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

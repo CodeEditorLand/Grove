@@ -10,6 +10,7 @@
 
 /// One live handle returned to an extension by a create/register built-in.
 pub(in crate::Host::Runtime::APIBridge) struct Struct {
+
 	/// Built-in method that created the handle.
 	pub(in crate::Host::Runtime::APIBridge) method:String,
 
@@ -34,9 +35,13 @@ pub(in crate::Host::Runtime::APIBridge) struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

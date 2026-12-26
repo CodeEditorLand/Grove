@@ -11,6 +11,7 @@
 
 /// Trait for objects with observable state.
 pub trait Trait {
+
 	/// The state type.
 	type State: Clone;
 

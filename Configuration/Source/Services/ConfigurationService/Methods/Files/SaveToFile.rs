@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Save configuration to a file
 	pub async fn SaveToFile(
 		&self,
@@ -21,6 +22,7 @@ impl Struct {
 
 		tokio::fs::write(
 			path,
+
 			serde_json::to_string_pretty(&Value::Object(
 				self.GetAllInScope(scope)
 					.await
@@ -53,8 +55,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -11,6 +11,7 @@
 /// Validation result
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Whether validation passed
 	pub is_valid:bool,
 

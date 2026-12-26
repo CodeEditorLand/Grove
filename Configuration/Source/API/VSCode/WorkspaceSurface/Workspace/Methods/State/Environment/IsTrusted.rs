@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether the workspace is trusted.
 	pub fn IsTrusted(&self) -> bool {
 		self.trusted.read().map(|Cache| *Cache).unwrap_or(true)
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

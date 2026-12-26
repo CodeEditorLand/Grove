@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register signature help provider
 	pub fn RegisterSignatureHelpProvider(
 		&self,

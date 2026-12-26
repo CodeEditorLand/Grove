@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Check if memory can be allocated
 	pub fn CanAllocate(&self, requested_bytes:u64) -> bool {
 		let current = self.CurrentUsageBytes();
@@ -29,7 +30,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

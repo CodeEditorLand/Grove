@@ -11,6 +11,7 @@
 /// Connection state for Spine connection
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Enum {
+
 	/// Disconnected from Spine
 	Disconnected,
 

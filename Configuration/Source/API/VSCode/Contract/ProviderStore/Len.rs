@@ -10,6 +10,7 @@
 //! - Scans the whole map; it is not an O(1) counter.
 
 impl Struct {
+
 	/// Returns the number of active registrations.
 	pub fn len(&self) -> usize {
 		let mut Count = 0usize;

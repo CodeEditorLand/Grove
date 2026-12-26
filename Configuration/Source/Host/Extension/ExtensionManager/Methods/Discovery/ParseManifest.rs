@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Parse extension manifest
 	///
 	/// Async so the read uses the caller's tokio reactor: a nested runtime
@@ -51,8 +52,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

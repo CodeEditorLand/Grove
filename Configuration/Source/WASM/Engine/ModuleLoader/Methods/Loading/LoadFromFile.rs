@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load a WASM module from a file
 	///
 	/// The read, the validation and the cranelift compile all run on a
@@ -32,8 +33,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

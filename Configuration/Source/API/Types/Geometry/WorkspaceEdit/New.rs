@@ -9,6 +9,7 @@
 //! - Holds no file operations.
 
 impl Struct {
+
 	/// Create a new workspace edit
 	pub fn new() -> Self {
 		Self { changes:Some(std::collections::HashMap::new()) }

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Check if memory limits are exceeded
 	pub fn IsExceeded(&self) -> bool {
 		self.CurrentUsageBytes() > self.limits.MaxMemoryBytes()
@@ -21,7 +22,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

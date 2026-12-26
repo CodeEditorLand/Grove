@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new extension host with custom configuration
 	///
 	/// Convenience constructor: the WASM runtime is built from
@@ -22,7 +23,9 @@ impl Struct {
 	) -> Result<Self> {
 		Self::WithRuntime(
 			transport,
+
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await?),
+
 			config,
 		)
 		.await
@@ -32,8 +35,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

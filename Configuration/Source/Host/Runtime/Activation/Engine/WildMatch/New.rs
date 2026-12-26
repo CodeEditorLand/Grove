@@ -9,6 +9,7 @@
 //! - Lowercases only; it does not validate the pattern.
 
 impl Struct {
+
 	/// Creates a case-insensitive matcher for `pattern`.
 	pub fn new(pattern:&str) -> Self { Self { pattern:pattern.to_lowercase() } }
 }

@@ -11,6 +11,7 @@
 
 /// Returns the current Unix timestamp in microseconds.
 pub fn Fn() -> u128 {
+
 	G!(SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		|> Map(|Each| Each.as_micros())

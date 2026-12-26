@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Extract activation events from manifest
 	pub(in crate::Host::Extension::ExtensionManager) fn ExtractActivationEvents(
 		&self,
@@ -33,8 +34,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

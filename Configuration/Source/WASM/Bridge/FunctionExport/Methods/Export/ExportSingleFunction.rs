@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Export a single function to the linker with the ABI its signature
 	/// declares.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ExportSingleFunction<T>(
@@ -59,8 +60,11 @@ impl Struct {
 		linker
 			.func_new(
 				"_host", // Module name for host functions
+
 				&func_name,
+
 				WASMType,
+
 				move |mut caller:Caller<'_, T>,
 
 				      args:&[Val],
@@ -71,7 +75,9 @@ impl Struct {
 
 					let args_bytes = match Self::ConvertArgsFromGuest(
 						&Signature,
+
 						&mut caller,
+
 						args,
 					) {
 						Ok(bytes) => bytes,
@@ -79,17 +85,23 @@ impl Struct {
 						Err(error) => {
 							dev_log!(
 								"wasm",
+
 								"warn: argument conversion failed for \
 								 function '{}': {}",
 								func_name_for_logging,
+
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								start.elapsed().as_micros() as u64,
+
 								true,
 							);
 
@@ -107,17 +119,23 @@ impl Struct {
 						Err(error) => {
 							dev_log!(
 								"wasm",
+
 								"[FunctionExport] Host function '{}' returned \
 								 error: {}",
 								func_name_for_logging,
+
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								start.elapsed().as_micros() as u64,
+
 								true,
 							);
 
@@ -137,17 +155,23 @@ impl Struct {
 
 						Self::RecordStats(
 							&Stats,
+
 							&StatsKey,
+
 							StatsEnabled,
+
 							duration.as_micros() as u64,
+
 							false,
 						);
 
 						dev_log!(
 							"wasm",
+
 							"[FunctionExport] Host function '{}' executed \
 							 successfully in {}µs",
 							func_name_for_logging,
+
 							duration.as_micros()
 						);
 
@@ -161,22 +185,29 @@ impl Struct {
 							Err(error) => {
 								dev_log!(
 									"wasm",
+
 									"warn: error deserializing response for \
 								 function '{}': {}",
 									func_name_for_logging,
+
 									error
 								);
 
 								Self::RecordStats(
 									&Stats,
+
 									&StatsKey,
+
 									StatsEnabled,
+
 									start.elapsed().as_micros() as u64,
+
 									true,
 								);
 
 								return Err(wasmtime::Error::msg(format!(
 									"host function '{}' returned invalid JSON: {}",
+
 									func_name_for_logging, error
 								)));
 							},
@@ -184,8 +215,11 @@ impl Struct {
 
 					let converted = match Self::ConvertReturnForGuest(
 						&return_type,
+
 						&response,
+
 						&mut caller,
+
 						AllocatorExport.as_deref(),
 					) {
 						Ok(value) => value,
@@ -193,17 +227,23 @@ impl Struct {
 						Err(error) => {
 							dev_log!(
 								"wasm",
+
 								"warn: return conversion failed for function \
 								 '{}': {}",
 								func_name_for_logging,
+
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
+
 								&StatsKey,
+
 								StatsEnabled,
+
 								start.elapsed().as_micros() as u64,
+
 								true,
 							);
 
@@ -223,17 +263,23 @@ impl Struct {
 
 					Self::RecordStats(
 						&Stats,
+
 						&StatsKey,
+
 						StatsEnabled,
+
 						duration.as_micros() as u64,
+
 						false,
 					);
 
 					dev_log!(
 						"wasm",
+
 						"[FunctionExport] Host function '{}' executed \
 						 successfully in {}µs",
 						func_name_for_logging,
+
 						duration.as_micros()
 					);
 
@@ -243,9 +289,11 @@ impl Struct {
 			.map_err(|e| {
 				dev_log!(
 					"wasm",
+
 					"warn: [FunctionExport] failed to wrap host function \
 					 '{}': {}",
 					func_name_for_debug,
+
 					e
 				);
 
@@ -254,7 +302,9 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"[FunctionExport] Host function '{}' registered successfully",
+
 			func_name_for_debug
 		);
 
@@ -265,8 +315,11 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

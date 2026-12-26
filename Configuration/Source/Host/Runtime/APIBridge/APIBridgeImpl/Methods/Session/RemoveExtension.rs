@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Purge every subscription, provider registration, command and retained
 	/// handle owned by `extension_id`, disposing the handles.
 	///
@@ -86,6 +87,7 @@ impl Struct {
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
+
 			|ID, Owner| {
 				if Owner.as_str() == extension_id {
 					TextIDs.push(ID.clone());
@@ -126,9 +128,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

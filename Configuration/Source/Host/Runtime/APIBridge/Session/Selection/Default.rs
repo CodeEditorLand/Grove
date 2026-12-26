@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self { end_character:0, end_line:0, start_character:0, start_line:0 }
 	}

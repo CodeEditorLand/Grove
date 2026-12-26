@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the current session identifier.
 	pub fn SessionID(&self) -> String {
 		std::env::var("VSCODE_SESSION_ID")

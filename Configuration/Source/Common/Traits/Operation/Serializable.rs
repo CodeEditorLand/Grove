@@ -15,6 +15,7 @@ pub mod Blanket;
 
 /// Trait for objects that can be serialized to/from JSON.
 pub trait Trait: Serialize + for<'de> Deserialize<'de> {
+
 	/// Serializes to a JSON string.
 	fn ToJSON(&self) -> anyhow::Result<String> {
 		G!(serde_json::to_string(self) |> Try_Anyhow("Serialization failed: {}"))

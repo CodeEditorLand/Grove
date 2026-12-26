@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create and show a new output channel
 	pub fn CreateOutputChannel(&self, name:String) -> OutputChannel {
 		match &self.transport {

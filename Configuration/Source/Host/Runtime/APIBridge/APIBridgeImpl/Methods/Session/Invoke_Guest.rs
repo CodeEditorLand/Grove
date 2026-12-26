@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Call the extension guest's `on_request` directly with a request
 	/// envelope. Returns `Ok(None)` when no dispatcher or guest handler exists.
 	pub(in crate::Host::Runtime::APIBridge) async fn Invoke_Guest(
@@ -32,9 +33,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Match a `*`/`?` glob pattern against a path.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn GlobMatch(
 		pattern:&str,
@@ -29,6 +30,7 @@ impl Struct {
 
 		while T < Path.len() {
 			if P < Pattern.len() && (Pattern[P] == '?' || Pattern[P] == Path[T])
+
 			{
 				P += 1;
 

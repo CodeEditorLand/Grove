@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register code lens provider
 	pub fn RegisterCodeLensProvider(
 		&self,

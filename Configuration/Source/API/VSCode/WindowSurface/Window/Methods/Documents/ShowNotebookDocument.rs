@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open the notebook document at `uri` and return the editor description.
 	pub async fn ShowNotebookDocument(
 		&self,
@@ -18,6 +19,7 @@ impl Struct {
 		match self
 			.Request(
 				"window:showNotebookDocument",
+
 				serde_json::json!({ "uri": uri.clone() }),
 			)
 			.await

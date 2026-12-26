@@ -11,12 +11,14 @@
 //! - Does not read the user's settings or discover extensions.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			api_logging:false,
 
 			discovery_paths:vec![
 				"~/.vscode/extensions".to_string(),
+
 				"~/.grove/extensions".to_string(),
 			],
 
@@ -30,4 +32,5 @@ impl Default for Struct {
 }
 
 use super::Struct;
+
 use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

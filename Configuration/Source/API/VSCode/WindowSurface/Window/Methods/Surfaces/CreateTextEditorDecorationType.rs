@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a text-editor decoration type.
 	pub fn CreateTextEditorDecorationType(&self, id:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"textEditorDecorationType",
+
 			id,
+
 			"",
+
 			"window.createTextEditorDecorationType",
+
 			"window.disposeTextEditorDecorationType",
+
 			"Window",
+
 			"created text editor decoration type",
+
 			"disposed text editor decoration type",
 		)
 	}

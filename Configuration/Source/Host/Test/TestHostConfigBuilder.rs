@@ -3,6 +3,7 @@
 /// The builders set the extension limit and lazy activation flag.
 #[test]
 fn Fn() {
+
 	let config =
 		HostConfig::default().WithMaxExtensions(50).WithLazyActivation(false);
 

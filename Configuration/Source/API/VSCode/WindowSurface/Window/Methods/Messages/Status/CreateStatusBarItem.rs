@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a status-bar item, forwarding the request when wired.
 	pub async fn CreateStatusBarItem(
 		&self,
@@ -20,6 +21,7 @@ impl Struct {
 		let reply = self
 			.Request(
 				"window:createStatusBarItem",
+
 				serde_json::json!({
 					"alignment": alignment.clone(),
 					"priority": priority,

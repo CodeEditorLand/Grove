@@ -10,6 +10,7 @@
 //! - Same defaults for every export manager.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			auto_export:true,

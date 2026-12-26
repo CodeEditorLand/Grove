@@ -24,6 +24,7 @@ pub mod New;
 /// A range in a text document
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The range's start position
 	pub start:Position,
 

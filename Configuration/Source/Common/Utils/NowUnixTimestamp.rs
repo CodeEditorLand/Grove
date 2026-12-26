@@ -11,6 +11,7 @@
 
 /// Returns the current Unix timestamp in seconds.
 pub fn Fn() -> u64 {
+
 	G!(SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		|> Map(|Each| Each.as_secs())

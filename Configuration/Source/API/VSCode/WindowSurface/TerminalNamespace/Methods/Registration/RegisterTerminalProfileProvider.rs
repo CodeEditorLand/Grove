@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a terminal profile provider for `ID`.
 	pub fn RegisterTerminalProfileProvider(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"terminalProfileProvider",
+
 			ID,
+
 			"",
+
 			"terminal.registerTerminalProfileProvider",
+
 			"terminal.unregisterTerminalProfileProvider",
+
 			"TerminalNamespace",
+
 			"registered terminal profile provider",
+
 			"unregistered terminal profile provider",
 		)
 	}

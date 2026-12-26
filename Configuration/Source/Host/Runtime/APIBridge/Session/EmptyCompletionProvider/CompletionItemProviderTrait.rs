@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CompletionItemProviderTrait for Struct {
+
 	fn ProvideCompletionItems(
 		&self,
 
@@ -27,12 +28,17 @@ impl CompletionItemProviderTrait for Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use super::Struct;
+
 use crate::{
 	API::{
 		Types::{

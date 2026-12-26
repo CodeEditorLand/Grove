@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// List all registered services from Mountain via SpineConnection.
 	pub async fn ListServices() -> Result<Vec<ServiceRegistration>> {
 		dev_log!("grove", "Listing all registered services");
@@ -23,6 +24,7 @@ impl Struct {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getAllServices",
+
 				serde_json::to_vec(&serde_json::json!({}))
 					.context("list_services: serialise")?,
 			)
@@ -39,6 +41,7 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

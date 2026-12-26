@@ -10,6 +10,7 @@
 //! - A handle without a callback is a no-op.
 
 impl Struct {
+
 	/// Dispose the resource, invoking the registered callback at most once
 	/// across every clone.
 	pub fn dispose(self) {

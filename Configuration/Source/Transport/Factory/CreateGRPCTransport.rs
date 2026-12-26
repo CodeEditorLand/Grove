@@ -18,6 +18,7 @@
 /// Propagates any error from `GRPCTransport::Struct::New`; that constructor
 /// currently never fails.
 pub fn Fn(Address:&str) -> Result<Transport> {
+
 	#[cfg(feature = "grpc")]
 	{
 		return Ok(Transport::gRPC(GRPCTransport::Struct::New(Address)?));

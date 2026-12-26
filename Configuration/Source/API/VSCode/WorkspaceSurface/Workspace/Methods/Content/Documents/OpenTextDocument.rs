@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open the text document at `URI`.
 	pub async fn OpenTextDocument(
 		&self,
@@ -18,6 +19,7 @@ impl Struct {
 		let reply = match self
 			.Request(
 				"workspace:openTextDocument",
+
 				serde_json::json!({ "uri": uri.clone() }),
 			)
 			.await
@@ -73,7 +75,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

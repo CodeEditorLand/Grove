@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Determine extension type
 	pub(in crate::Host::Extension::ExtensionManager) fn DetermineExtensionType(
 		&self,
@@ -37,7 +38,9 @@ impl Struct {
 		match main {
 			Some(main) => {
 				if path.join(main).exists()
+
 					&& (main.ends_with(".js") || main.ends_with(".ts"))
+
 				{
 					return Ok(ExtensionType::JavaScript);
 				}
@@ -56,8 +59,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

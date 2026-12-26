@@ -10,6 +10,7 @@
 //! - Returns `None` for every other variant.
 
 impl Enum {
+
 	/// Returns the IPC transport reference if this is an IPC transport.
 	pub fn AsIPC(&self) -> Option<&IPCTransport> {
 		match self {
@@ -24,9 +25,12 @@ use crate::Transport::{
 	Channel::IPCTransport::Struct as IPCTransport,
 	Strategy::Transport::Enum,
 };
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

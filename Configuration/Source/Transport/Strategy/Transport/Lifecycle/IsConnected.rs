@@ -9,6 +9,7 @@
 //! - Predicate only.
 
 impl Enum {
+
 	/// Check if the transport is connected
 	pub fn IsConnected(&self) -> bool {
 		match self {
@@ -33,9 +34,12 @@ use crate::Transport::{
 		TransportStrategy::Trait as TransportStrategy,
 	},
 };
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

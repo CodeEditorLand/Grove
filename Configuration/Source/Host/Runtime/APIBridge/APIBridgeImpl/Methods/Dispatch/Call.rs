@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Handle an API call from an extension
 	pub async fn Call(
 		&self,
@@ -19,8 +20,11 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"Handling API call: {} from extension {}",
+
 			request.api_method,
+
 			request.extension_id
 		);
 
@@ -33,6 +37,7 @@ impl Struct {
 				data:None,
 				error:Some(format!(
 					"API method not found: {}",
+
 					request.api_method
 				)),
 				success:false,
@@ -43,7 +48,9 @@ impl Struct {
 		let result = self
 			.ExecuteMethod(
 				&request.extension_id,
+
 				&request.api_method,
+
 				&request.arguments,
 			)
 			.await;
@@ -64,6 +71,7 @@ impl Struct {
 		// Update average latency across every dispatched call
 		stats.avg_latency_us = (stats.avg_latency_us * (stats.total_calls - 1)
 			+ elapsed_us)
+
 			/ stats.total_calls;
 
 		// Update method statistics
@@ -77,8 +85,11 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"API call {} completed in {}µs",
+
 			request.api_method,
+
 			elapsed_us
 		);
 
@@ -107,9 +118,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

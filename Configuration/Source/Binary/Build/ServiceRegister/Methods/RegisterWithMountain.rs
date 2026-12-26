@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register Grove with Mountain: connect to `mountain_address`, send
 	/// `grove:registerService` and deserialize the reply.
 	pub async fn RegisterWithMountain(
@@ -20,8 +21,11 @@ impl Struct {
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!(
 			"grove",
+
 			"Registering service '{}' with Mountain at {}",
+
 			service_name,
+
 			mountain_address
 		);
 
@@ -39,7 +43,9 @@ impl Struct {
 		let registration = ServiceRegistration {
 			capabilities:vec![
 				"wasm-runtime".to_string(),
+
 				"native-rust".to_string(),
+
 				"cocoon-compatible".to_string(),
 			],
 
@@ -63,6 +69,7 @@ impl Struct {
 		let response = connection
 			.SendRequest(
 				"grove:registerService",
+
 				serde_json::to_vec(&registration)
 					.context("Failed to serialize registration payload")?,
 			)
@@ -72,6 +79,7 @@ impl Struct {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no registration result for '{}'",
+
 				service_name
 			));
 		}
@@ -87,6 +95,7 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

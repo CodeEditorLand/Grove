@@ -16,6 +16,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	auto_reconnect:bool,
 ) -> anyhow::Result<()> {
+
 	crate::dev_log!("grove", "Starting Grove as service...");
 
 	let name = service_name.unwrap_or_else(|| "grove-host".to_string());
@@ -27,7 +28,9 @@ pub(in crate::CLI::Run) async fn Fn(
 	// Register with Mountain
 	ServiceRegister::Struct::RegisterWithMountain(
 		&name,
+
 		&mountain_address,
+
 		auto_reconnect,
 	)
 	.await?;

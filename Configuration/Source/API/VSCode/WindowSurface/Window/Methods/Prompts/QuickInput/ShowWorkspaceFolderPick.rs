@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Show a workspace-folder picker and return the chosen folder.
 	pub async fn ShowWorkspaceFolderPick(
 		&self,
@@ -17,6 +18,7 @@ impl Struct {
 	) -> Result<Option<serde_json::Value>, String> {
 		self.Request(
 			"quickInput:showWorkspaceFolderPick",
+
 			serde_json::json!({ "options": options }),
 		)
 		.await

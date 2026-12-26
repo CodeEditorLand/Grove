@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a quick-pick input surface.
 	pub fn CreateQuickPick(&self) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"quickPick",
+
 			"quickPick",
+
 			"",
+
 			"window.createQuickPick",
+
 			"window.disposeQuickPick",
+
 			"Window",
+
 			"created quick pick",
+
 			"disposed quick pick",
 		)
 	}

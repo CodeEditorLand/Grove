@@ -14,6 +14,7 @@ pub mod Methods;
 
 /// VS Code API bridge for Grove
 pub struct Struct {
+
 	/// Registered API methods
 	pub(in crate::Host::Runtime::APIBridge) api_methods:
 		Arc<BBTreeMap<String, APIMethodInfo>>,
@@ -61,9 +62,13 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

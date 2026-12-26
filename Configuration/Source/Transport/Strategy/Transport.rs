@@ -32,6 +32,7 @@ pub mod TransportType;
 /// Union type wrapping all supported transport implementations.
 #[derive(Debug)]
 pub enum Enum {
+
 	/// gRPC-based transport (Mountain/Air communication).
 	#[cfg(feature = "grpc")]
 	gRPC(GRPCTransport::Struct),
@@ -49,9 +50,12 @@ pub enum Enum {
 }
 
 use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

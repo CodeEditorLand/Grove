@@ -17,6 +17,7 @@
 /// Returns an error when the value is not one of `I32`, `I64`, `F32` or `F64`
 /// or JSON serialization fails.
 pub fn Fn(val:wasmtime::Val) -> Result<Bytes> {
+
 	match val {
 		wasmtime::Val::I32(i) => Ok(Bytes::from(serde_json::to_string(&i)?)),
 
@@ -35,4 +36,5 @@ pub fn Fn(val:wasmtime::Val) -> Result<Bytes> {
 }
 
 use anyhow::Result;
+
 use bytes::Bytes;

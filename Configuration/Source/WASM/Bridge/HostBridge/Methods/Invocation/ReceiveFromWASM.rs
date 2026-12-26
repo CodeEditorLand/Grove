@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Receive a message from WASM (blocking)
 	pub async fn ReceiveFromWASM(&mut self) -> Option<WASMMessage> {
 		self.wasm_to_host_rx.lock().await.recv().await
@@ -18,10 +19,15 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

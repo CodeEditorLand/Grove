@@ -12,6 +12,7 @@
 /// Memory allocation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Unique allocation identifier
 	pub id:String,
 

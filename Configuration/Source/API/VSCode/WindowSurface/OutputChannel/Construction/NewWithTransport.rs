@@ -10,6 +10,7 @@
 //! - Does not connect the transport.
 
 impl Struct {
+
 	/// Create a new output channel with a transport for notification forwarding
 	pub fn NewWithTransport(name:String, transport:Arc<Transport>) -> Self {
 		Self { name, transport:Some(transport) }

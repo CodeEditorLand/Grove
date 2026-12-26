@@ -51,6 +51,7 @@ mod Tests;
 
 /// Lifecycle manager for extension lifecycle
 pub struct Struct {
+
 	/// Event handlers
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) handlers:
 		Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
@@ -71,7 +72,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

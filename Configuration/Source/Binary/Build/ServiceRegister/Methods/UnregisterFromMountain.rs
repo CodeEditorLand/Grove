@@ -9,11 +9,14 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Unregister Grove from Mountain
 	pub async fn UnregisterFromMountain(service_id:&str) -> Result<()> {
 		dev_log!(
 			"grove",
+
 			"Unregistering service from Mountain: {}",
+
 			service_id
 		);
 
@@ -26,6 +29,7 @@ impl Struct {
 		connection
 			.SendRequest(
 				"grove:unregisterService",
+
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceId": service_id }),
 				)
@@ -39,6 +43,7 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

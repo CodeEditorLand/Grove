@@ -14,7 +14,9 @@ pub type Type = fn(
 	Vec<Bytes>,
 ) -> Box<
 	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,
+
 >;
 
 use anyhow::Result;
+
 use bytes::Bytes;

@@ -9,11 +9,14 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Deallocate all memory for an instance
 	pub fn DeallocateAllForInstance(&mut self, instance_id:&str) -> usize {
 		dev_log!(
 			"wasm",
+
 			"Deallocating all memory for instance {}",
+
 			instance_id
 		);
 
@@ -35,8 +38,11 @@ impl Struct {
 
 			dev_log!(
 				"wasm",
+
 				"Deallocated {} memory allocations for instance {}",
+
 				deallocated_count,
+
 				instance_id
 			);
 		}
@@ -51,7 +57,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

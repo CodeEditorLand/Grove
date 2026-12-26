@@ -32,18 +32,30 @@ pub fn Fn(
 
 	Disposed:&'static str,
 ) -> Disposable {
+
 	super::Register_Inner::Fn(
 		Store,
+
 		Transport,
+
 		Kind,
+
 		Type,
+
 		"",
+
 		"type",
+
 		Register_Method,
+
 		Dispose_Method,
+
 		Namespace,
+
 		Registered,
+
 		Disposed,
+
 		|Handle, Type, _Label| {
 			serde_json::json!({
 				"extension_id": "grove-extension",

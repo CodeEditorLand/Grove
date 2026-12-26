@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a document link provider.
 	pub fn RegisterDocumentLinkProvider(
 		&self,

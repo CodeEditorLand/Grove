@@ -12,6 +12,7 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	content:&str,
 ) -> Result<Vec<u8>, String> {
+
 	let Digits:Vec<char> = content
 		.chars()
 		.filter(|Character| !Character.is_whitespace())
@@ -43,7 +44,9 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

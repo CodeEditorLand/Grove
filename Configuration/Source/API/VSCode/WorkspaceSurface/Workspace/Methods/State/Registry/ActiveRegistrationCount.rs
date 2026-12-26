@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Number of active workspace-level registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
@@ -16,7 +17,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

@@ -12,6 +12,7 @@
 /// Connection metrics for monitoring
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
+
 	/// Total number of requests sent
 	pub total_requests:u64,
 

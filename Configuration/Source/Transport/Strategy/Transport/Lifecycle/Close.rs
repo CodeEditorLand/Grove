@@ -10,6 +10,7 @@
 //! - Every delegated call returns `anyhow::Result` (mechanism: `Try_Anyhow`).
 
 impl Enum {
+
 	/// Close the transport
 	pub async fn close(&self) -> anyhow::Result<()> {
 		match self {
@@ -42,9 +43,12 @@ use crate::Transport::{
 		TransportStrategy::Trait as TransportStrategy,
 	},
 };
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::GRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

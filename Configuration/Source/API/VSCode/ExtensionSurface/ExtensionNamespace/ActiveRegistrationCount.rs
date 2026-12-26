@@ -10,6 +10,7 @@
 //! - Counts listeners only, not extensions.
 
 impl Struct {
+
 	/// Number of active change-listener registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

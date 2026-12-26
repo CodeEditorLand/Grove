@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Send one request over the transport and parse its JSON reply.
 	///
 	/// Without a transport this returns `Ok(None)` so callers keep their

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Invoke a provider callback registered by an extension.
 	///
 	/// The request envelope is `{ "kind": "provider", "provider", "id",
@@ -48,8 +49,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

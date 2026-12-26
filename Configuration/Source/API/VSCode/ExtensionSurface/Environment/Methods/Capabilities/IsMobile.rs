@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether this host runs on a mobile device.
 	pub fn IsMobile(&self) -> bool {
 		std::env::var("VSCODE_IS_MOBILE")

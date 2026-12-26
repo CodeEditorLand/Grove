@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Marks the connection as connected to Spine and logs; no channel is
 	/// opened.
 	pub async fn Connect(&mut self) -> Result<()> {
@@ -32,6 +33,7 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

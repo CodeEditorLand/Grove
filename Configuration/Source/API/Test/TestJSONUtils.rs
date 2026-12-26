@@ -3,6 +3,7 @@
 /// `ToJSONValue` and `FromJSONValue` round-trip a typed value.
 #[test]
 fn Fn() {
+
 	#[derive(Debug, Serialize, Deserialize, PartialEq)]
 	struct TestValue {
 		value:i32,

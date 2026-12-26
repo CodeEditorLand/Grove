@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
+
 	/// Create API error
 	pub fn CreateAPIError(
 		api_method:impl Into<String>,

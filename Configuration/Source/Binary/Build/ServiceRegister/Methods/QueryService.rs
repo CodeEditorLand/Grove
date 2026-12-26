@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Query service information from Mountain via SpineConnection.
 	pub async fn QueryService(service_id:&str) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
@@ -22,6 +23,7 @@ impl Struct {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getServiceInfo",
+
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceId": service_id }),
 				)
@@ -44,6 +46,7 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

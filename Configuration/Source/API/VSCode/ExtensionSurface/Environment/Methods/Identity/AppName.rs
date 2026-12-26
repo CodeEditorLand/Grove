@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the app name from `VSCODE_APP_NAME`; defaults to `"VS Code"`.
 	pub fn AppName(&self) -> String {
 		std::env::var("VSCODE_APP_NAME")

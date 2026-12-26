@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to active stack-item changes.
 	pub fn OnDidChangeActiveStackItem(&self) -> Disposable {
 		self.Subscribe("onDidChangeActiveStackItem")

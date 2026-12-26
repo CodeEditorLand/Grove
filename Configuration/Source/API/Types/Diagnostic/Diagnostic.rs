@@ -16,6 +16,7 @@ pub mod New;
 /// A diagnostic message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The range at which the message applies
 	pub range:Range,
 

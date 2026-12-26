@@ -16,6 +16,7 @@ mod Test {
 	fn test_error_creation() {
 		assert_eq!(
 			GroveError::CreateExtensionNotFound("test.ext").error_code(),
+
 			"EXT_NOT_FOUND"
 		);
 	}
@@ -49,9 +50,11 @@ mod Test {
 		assert_eq!(
 			GroveError::from(std::io::Error::new(
 				std::io::ErrorKind::NotFound,
+
 				"file not found"
 			))
 			.error_code(),
+
 			"IO_ERROR"
 		);
 	}

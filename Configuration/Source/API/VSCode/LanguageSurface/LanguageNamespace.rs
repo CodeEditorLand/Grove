@@ -86,6 +86,7 @@ mod Test;
 /// 4. Returns a `Disposable` that removes the registration on dispose
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active provider registration store.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) store:
 		Arc<ProviderStore>,

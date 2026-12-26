@@ -3,6 +3,7 @@
 /// The activation result carries its identity, contributes and success flag.
 #[test]
 fn Fn() {
+
 	let result = ActivationResult {
 		contributes:vec!["command.test".to_string()],
 

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether this is a fresh install.
 	pub fn IsNewAppInstall(&self) -> bool {
 		std::env::var("VSCODE_NEW_INSTALL")

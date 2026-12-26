@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open the text document at `uri` with editor options.
 	///
 	/// Sends `window:showTextDocument` with `{ uri, options }`; when the host
@@ -24,6 +25,7 @@ impl Struct {
 		match self
 			.Request(
 				"window:showTextDocument",
+
 				serde_json::json!({
 					"options": options.clone(),
 					"uri": uri.clone(),

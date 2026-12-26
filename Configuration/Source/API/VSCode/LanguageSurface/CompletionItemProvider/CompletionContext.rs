@@ -13,6 +13,7 @@
 /// Completion context
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// How the completion was triggered
 	#[serde(rename = "triggerKind")]
 	pub trigger_kind:CompletionTriggerKind,

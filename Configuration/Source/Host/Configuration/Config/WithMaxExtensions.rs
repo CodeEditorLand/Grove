@@ -10,6 +10,7 @@
 //! - Does not clamp the value; `ActivationConcurrency` clamps on read.
 
 impl Struct {
+
 	/// Set maximum number of extensions
 	pub fn WithMaxExtensions(mut self, max:usize) -> Self {
 		self.max_extensions = max;

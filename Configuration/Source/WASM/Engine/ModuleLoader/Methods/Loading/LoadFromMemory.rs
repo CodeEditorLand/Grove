@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load a WASM module from memory
 	///
 	/// The compile runs on a blocking thread for the same reason it does in
@@ -28,7 +29,9 @@ impl Struct {
 	) -> Result<CompiledModule> {
 		self.LoadFromMemoryWithOptions(
 			wasm_bytes,
+
 			source_type,
+
 			&ModuleLoadOptions::default(),
 		)
 		.await
@@ -41,8 +44,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

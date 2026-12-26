@@ -24,6 +24,7 @@ mod Test;
 /// Testing namespace - the `vscode.tests` surface.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active test-controller registrations.
 	store:Arc<ProviderStore>,
 

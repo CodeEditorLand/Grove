@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create an API context for an extension
 	pub async fn CreateContext(&self, extension_id:&str) -> Result<APIContext> {
 		let context_id = format!("{}-{}", extension_id, uuid::Uuid::new_v4());
@@ -47,7 +48,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"Created API context for extension: {}",
+
 			extension_id
 		);
 
@@ -58,9 +61,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

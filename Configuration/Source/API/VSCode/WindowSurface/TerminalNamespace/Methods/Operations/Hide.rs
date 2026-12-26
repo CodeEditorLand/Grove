@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Hide a terminal handle, updating local state and forwarding
 	/// `terminal:hide` when a transport is wired.
 	pub async fn Hide(&self, handle:u32) -> Result<(), String> {

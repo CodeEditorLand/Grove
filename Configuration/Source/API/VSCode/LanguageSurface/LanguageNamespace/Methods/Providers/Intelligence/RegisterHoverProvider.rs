@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register hover provider
 	pub fn RegisterHoverProvider(
 		&self,

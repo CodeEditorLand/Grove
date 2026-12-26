@@ -17,8 +17,10 @@ mod Test {
 		assert_eq!(
 			Namespace.T(
 				"Open {0} in {1}",
+
 				&[serde_json::json!("main.rs"), serde_json::json!("editor")]
 			),
+
 			"Open main.rs in editor"
 		);
 

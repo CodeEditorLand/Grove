@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load a WASM module: compile it, instantiate it in a fresh store and
 	/// record its metadata.
 	///
@@ -28,9 +29,11 @@ impl Struct {
 			.lock()
 			.map(|Modules| Modules.contains_key(module_id))
 			.unwrap_or(false)
+
 		{
 			return Err(anyhow::anyhow!(
 				"Module already loaded: {}",
+
 				module_id
 			));
 		}
@@ -45,7 +48,9 @@ impl Struct {
 			Linker.instantiate(&mut Store, &Module).map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to instantiate module {}: {}",
+
 					module_id,
+
 					e
 				)
 			})?;
@@ -58,6 +63,7 @@ impl Struct {
 		if let Ok(mut Modules) = self.modules.lock() {
 			let _ = Modules.insert(
 				module_id.to_string(),
+
 				WASMModuleInfo {
 					function_stats:HashMap::new(),
 					id:module_id.to_string(),
@@ -71,6 +77,7 @@ impl Struct {
 		if let Ok(mut Instances) = self.instances.lock() {
 			let _ = Instances.insert(
 				module_id.to_string(),
+
 				ModuleInstance { instance:Instance, store:Store },
 			);
 		}
@@ -89,10 +96,15 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use base64::Engine;
+
 use bbtree::unsync::BBTreeMap;
+
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

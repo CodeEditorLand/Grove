@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Ask Mountain to execute `Task`; refuses when no transport is wired.
 	///
 	/// # Errors

@@ -12,4 +12,5 @@
 pub type Type = fn(Vec<Bytes>) -> Result<Bytes>;
 
 use anyhow::Result;
+
 use bytes::Bytes;

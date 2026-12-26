@@ -35,6 +35,7 @@ pub fn Fn<C:GuestMemoryContext>(
 
 	context:&mut C,
 ) -> Result<Vec<wasmtime::Val>> {
+
 	args.iter()
 		.map(|bytes| {
 			match {
@@ -69,7 +70,9 @@ pub fn Fn<C:GuestMemoryContext>(
 					Ok(wasmtime::Val::I32(
 						context.AllocateLengthPrefixedString(
 							DefaultAllocatorExport,
+
 							DefaultMemoryExport,
+
 							&text,
 						)? as i32,
 					))
@@ -81,7 +84,9 @@ pub fn Fn<C:GuestMemoryContext>(
 					Ok(wasmtime::Val::I32(
 						context.AllocateLengthPrefixedString(
 							DefaultAllocatorExport,
+
 							DefaultMemoryExport,
+
 							&text,
 						)? as i32,
 					))
@@ -92,6 +97,7 @@ pub fn Fn<C:GuestMemoryContext>(
 }
 
 use anyhow::Result;
+
 use bytes::Bytes;
 
 use crate::WASM::Bridge::GuestMemory::{

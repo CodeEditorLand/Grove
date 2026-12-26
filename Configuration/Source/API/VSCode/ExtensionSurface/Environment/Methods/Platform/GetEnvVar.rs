@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get an environment variable; `None` when unset or not valid Unicode.
 	pub fn GetEnvVar(&self, name:String) -> Option<String> {
 		std::env::var(name).ok()

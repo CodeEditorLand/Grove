@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the current log level.
 	pub fn LogLevel(&self) -> String {
 		std::env::var("VSCODE_LOG_LEVEL").unwrap_or_else(|_| "info".to_string())

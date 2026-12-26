@@ -17,6 +17,7 @@
 /// a common interface for connecting, sending, and closing connections.
 #[async_trait]
 pub trait Trait: Send + Sync {
+
 	/// Error type for this transport
 	type Error: std::error::Error + Send + Sync + 'static;
 

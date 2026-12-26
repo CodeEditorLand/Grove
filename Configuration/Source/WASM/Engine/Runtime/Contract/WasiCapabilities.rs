@@ -17,6 +17,7 @@
 /// host grants it here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Host directories mounted into the guest filesystem.
 	pub preopened_dirs:Vec<WasiPreopenDir>,
 

@@ -10,6 +10,7 @@
 //! - Reports `false` when the registry lock is poisoned.
 
 impl Struct {
+
 	/// Remove an extension by id; reports whether it was present.
 	pub fn Unregister(&self, extension_id:&str) -> bool {
 		self.extensions

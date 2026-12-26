@@ -63,6 +63,7 @@ mod Test;
 /// Commands namespace
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Optional transport to Mountain for command forwarding.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) transport:
 		Option<Arc<Transport>>,

@@ -10,6 +10,7 @@
 
 /// Trait for objects that can emit events.
 pub trait Trait {
+
 	/// The event type.
 	type Event;
 

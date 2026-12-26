@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Validate an extension
 	pub(in crate::Binary::Main::Entry) async fn RunValidation(
 		args:CLIArgs,

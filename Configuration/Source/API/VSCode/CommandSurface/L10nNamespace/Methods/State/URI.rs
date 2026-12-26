@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Return the bundle URI from `VSCODE_L10N_URI`, if set.
 	pub fn URI(&self) -> Option<String> {
 		std::env::var("VSCODE_L10N_URI").ok()

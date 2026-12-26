@@ -3,6 +3,7 @@
 /// The version constant is a dotted version string.
 #[test]
 fn Fn() {
+
 	assert!(!Version::Const.is_empty());
 
 	assert!(Version::Const.contains('.'));

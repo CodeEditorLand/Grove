@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to session changes for `ProviderID`.
 	pub fn OnDidChangeSessions(&self, ProviderID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"authenticationEvent",
+
 			ProviderID,
+
 			"",
+
 			"authentication.onDidChangeSessions",
+
 			"authentication.unregisterOnDidChangeSessions",
+
 			"AuthenticationNamespace",
+
 			"subscribed to authentication session changes",
+
 			"unsubscribed from authentication session changes",
 		)
 	}

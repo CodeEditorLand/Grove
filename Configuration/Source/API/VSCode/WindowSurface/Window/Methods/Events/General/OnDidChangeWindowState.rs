@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to window state changes.
 	pub fn OnDidChangeWindowState(&self) -> Disposable {
 		self.Subscribe("onDidChangeWindowState")

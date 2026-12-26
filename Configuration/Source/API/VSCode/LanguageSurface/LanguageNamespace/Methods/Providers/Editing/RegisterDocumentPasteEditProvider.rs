@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a document paste edit provider.
 	pub fn RegisterDocumentPasteEditProvider(
 		&self,

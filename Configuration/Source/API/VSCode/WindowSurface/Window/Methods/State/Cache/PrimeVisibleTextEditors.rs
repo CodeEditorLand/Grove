@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Prime the cached visible editors.
 	pub fn PrimeVisibleTextEditors(&self, editors:Vec<serde_json::Value>) {
 		if let Ok(mut Cache) = self.visible_editors.write() {

@@ -13,6 +13,7 @@
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 	name:&Option<String>,
 ) -> String {
+
 	match name {
 		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
 
@@ -26,8 +27,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

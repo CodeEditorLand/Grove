@@ -19,16 +19,20 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 
 	len:u32,
 ) -> Result<Vec<u8>> {
+
 	if len > MaxTransferBytes {
 		return Err(anyhow::anyhow!(
 			"guest read of {} bytes exceeds the {} byte ceiling",
+
 			len,
+
 			MaxTransferBytes
 		));
 	}
 
 	let mut buffer = vec![
 		0u8;
+
 		usize::try_from(len).map_err(|_| {
 			anyhow::anyhow!("guest length {} is not addressable", len)
 		})?
@@ -37,16 +41,21 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 	memory
 		.read(
 			store,
+
 			usize::try_from(ptr).map_err(|_| {
 				anyhow::anyhow!("guest pointer {} is not addressable", ptr)
 			})?,
+
 			&mut buffer,
 		)
 		.map_err(|error| {
 			anyhow::anyhow!(
 				"guest memory read at {}..{} failed: {}",
+
 				ptr,
+
 				ptr.saturating_add(len),
+
 				error
 			)
 		})?;
@@ -55,6 +64,7 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 }
 
 use anyhow::Result;
+
 use wasmtime::{AsContext, Memory};
 
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

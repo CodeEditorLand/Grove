@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Reject a limit set that cannot be honoured as configured.
 	///
 	/// The only internal contradiction a caller can express here is an
@@ -23,7 +24,9 @@ impl Struct {
 		if self.initial_memory_mb > self.max_memory_mb {
 			return Err(anyhow::anyhow!(
 				"initial_memory_mb ({}) exceeds max_memory_mb ({})",
+
 				self.initial_memory_mb,
+
 				self.max_memory_mb
 			));
 		}

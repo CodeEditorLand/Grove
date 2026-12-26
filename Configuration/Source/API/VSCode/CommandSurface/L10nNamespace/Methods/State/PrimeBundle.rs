@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Prime the cached localization bundle.
 	pub fn PrimeBundle(&self, bundle:serde_json::Value) {
 		if let Ok(mut Cache) = self.bundle.write() {

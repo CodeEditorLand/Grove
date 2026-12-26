@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Send text to a terminal handle, updating local state and forwarding
 	/// `terminal:sendText` when a transport is wired.
 	pub async fn SendText(&self, handle:u32, text:&str) -> Result<(), String> {
@@ -22,6 +23,7 @@ impl Struct {
 		if self.transport.is_some() {
 			self.Request(
 				"terminal:sendText",
+
 				serde_json::json!([handle, text]),
 			)
 			.await?;

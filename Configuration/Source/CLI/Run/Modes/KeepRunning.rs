@@ -11,10 +11,13 @@
 
 /// Keep the process running until Ctrl+C.
 pub(in crate::CLI::Run) async fn Fn() {
+
 	if let Err(error) = tokio::signal::ctrl_c().await {
 		dev_log!(
 			"lifecycle",
+
 			"Failed to listen for the shutdown signal: {}",
+
 			error
 		);
 	}

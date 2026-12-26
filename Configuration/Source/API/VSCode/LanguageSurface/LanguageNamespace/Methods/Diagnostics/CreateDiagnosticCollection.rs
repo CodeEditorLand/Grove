@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register diagnostic collection
 	pub fn CreateDiagnosticCollection(
 		&self,

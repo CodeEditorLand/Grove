@@ -13,6 +13,7 @@
 
 /// Builds the boundary report for `GroveRoot`.
 pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {
+
 	Common::Boundary::Report_With(GroveRoot, false)
 }
 

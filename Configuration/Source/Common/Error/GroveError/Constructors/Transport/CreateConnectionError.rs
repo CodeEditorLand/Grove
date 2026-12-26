@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
+
 	/// Create connection error
 	pub fn CreateConnectionError(
 		endpoint:impl Into<String>,

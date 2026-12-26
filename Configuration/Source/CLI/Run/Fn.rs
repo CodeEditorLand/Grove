@@ -14,6 +14,7 @@
 ///
 /// Returns the mode's error, or a refusal when no verb was given.
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+
 	match Verb {
 		Some(Enum::Standalone {
 			Common,
@@ -34,16 +35,27 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 			RunStandalone(
 				Extension,
+
 				Transport,
+
 				gRPCAddress,
+
 				Wasi,
+
 				MemoryLimitMb,
+
 				MaxExecutionTimeMs,
+
 				PreopenedDir,
+
 				PreopenedDirRw,
+
 				WasiEnv,
+
 				AllowNetwork,
+
 				CacheDir,
+
 				EnableCache,
 			)
 			.await

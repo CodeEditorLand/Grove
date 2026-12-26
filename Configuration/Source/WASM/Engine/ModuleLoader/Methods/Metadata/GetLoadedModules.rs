@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get all loaded modules
 	pub async fn GetLoadedModules(&self) -> Vec<WASMModule> {
 		self.loaded_modules.read().await.clone()
@@ -21,8 +22,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

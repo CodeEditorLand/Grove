@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Deactivate an extension
 	pub async fn deactivate(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Deactivating extension: {}", extension_id);
@@ -30,8 +31,11 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"Removed {} API bridge records for deactivated extension {}",
+
 			Removed,
+
 			extension_id
 		);
 
@@ -44,8 +48,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

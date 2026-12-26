@@ -13,6 +13,7 @@
 /// Returns the JSON `method` field of a request, or `transport:send` when the
 /// request is not a JSON object with a string `method`.
 pub(crate) fn Fn(Request:&[u8]) -> String {
+
 	serde_json::from_slice::<serde_json::Value>(Request)
 		.ok()
 		.and_then(|Value| {

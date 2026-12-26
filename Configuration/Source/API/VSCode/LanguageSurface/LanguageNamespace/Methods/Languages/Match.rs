@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Score `selector` against `uri` and `language`; 0 means no match.
 	pub fn Match(
 		&self,

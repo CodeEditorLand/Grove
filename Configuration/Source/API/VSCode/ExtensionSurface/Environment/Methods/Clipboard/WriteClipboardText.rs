@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Alias for [`Self::ClipboardWriteText`].
 	pub async fn WriteClipboardText(&self, text:String) -> Result<(), String> {
 		self.ClipboardWriteText(text).await

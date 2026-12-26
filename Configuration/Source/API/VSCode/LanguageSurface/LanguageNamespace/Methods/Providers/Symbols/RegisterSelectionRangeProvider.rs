@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register selection range provider
 	pub fn RegisterSelectionRangeProvider(
 		&self,

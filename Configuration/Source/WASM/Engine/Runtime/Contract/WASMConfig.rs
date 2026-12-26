@@ -27,6 +27,7 @@ pub mod Methods;
 /// Configuration for the WASM runtime
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Memory limit in MB for WASM modules
 	pub memory_limit_mb:u64,
 

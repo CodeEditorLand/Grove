@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Discover extensions in configured paths
 	pub async fn DiscoverExtensions(&self) -> Result<Vec<PathBuf>> {
 		dev_log!("extensions", "Discovering extensions in configured paths");
@@ -22,8 +23,11 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: failed to discover extensions in {}: {}",
+
 						discovery_path,
+
 						e
 					);
 				},
@@ -42,8 +46,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

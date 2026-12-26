@@ -9,6 +9,7 @@
 //! - Stores the URI as given.
 
 impl Struct {
+
 	/// Create a new text document identifier
 	pub fn new(uri:String) -> Self { Self { uri } }
 }

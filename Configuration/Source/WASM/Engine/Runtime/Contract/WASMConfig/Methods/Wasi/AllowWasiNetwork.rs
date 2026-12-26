@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Allow WASI guests TCP, UDP and IP name lookup.
 	pub fn AllowWasiNetwork(&mut self) -> &mut Self {
 		self.wasi_capabilities.allow_network = true;
@@ -27,8 +28,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -42,6 +46,7 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
+
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

@@ -11,6 +11,7 @@
 /// Kind of import
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Function import
 	Function,
 
@@ -33,8 +34,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

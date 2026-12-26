@@ -14,6 +14,7 @@
 /// One extension that failed to activate, with the typed reason it failed.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// The extension that failed
 	pub extension_id:String,
 

@@ -21,6 +21,7 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"math.add".to_string(),
+
 				Box::new(|args| {
 					let B = args
 						.get(1)
@@ -54,6 +55,7 @@ mod Test {
 			.clone()
 			.RegisterCommand(
 				"echo".to_string(),
+
 				Box::new(|args| Ok(json!(args))),
 			)
 			.unwrap();
@@ -74,6 +76,7 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"fail".to_string(),
+
 				Box::new(|_| Err("boom".to_string())),
 			)
 			.unwrap();

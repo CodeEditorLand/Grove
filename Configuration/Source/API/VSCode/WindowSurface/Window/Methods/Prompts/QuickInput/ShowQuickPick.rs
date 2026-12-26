@@ -10,6 +10,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Show a quick-pick list and return the selected item, or `None` when no
 	/// UI round-trip is available.
 	pub async fn ShowQuickPick(

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Check if running on a specific platform (compile-time target).
 	pub fn IsWindows(&self) -> bool { cfg!(windows) }
 }

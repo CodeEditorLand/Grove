@@ -29,6 +29,7 @@ pub mod New;
 /// The outcome of one activation pass: what activated, what did not.
 #[derive(Debug, Default)]
 pub struct Struct {
+
 	/// Extensions that activated, in the order they were attempted
 	pub activated:Vec<ActivationResult>,
 

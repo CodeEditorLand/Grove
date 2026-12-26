@@ -84,6 +84,7 @@ mod Test;
 
 /// WASM Module Loader
 pub struct Struct {
+
 	/// Runtime used to compile modules and create linkers.
 	pub(in crate::WASM::Engine::ModuleLoader) runtime:Arc<WASMRuntime>,
 
@@ -115,8 +116,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

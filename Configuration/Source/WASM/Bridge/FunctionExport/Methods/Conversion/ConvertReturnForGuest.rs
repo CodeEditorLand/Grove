@@ -9,9 +9,11 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Convert a callback's JSON reply to the guest result value.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertReturnForGuest<
 		T:'static,
+
 	>(
 		return_type:&ReturnType,
 
@@ -38,6 +40,7 @@ impl Struct {
 				let Text = value.as_str().ok_or_else(|| {
 					anyhow::anyhow!(
 						"string return expects a JSON string, got {}",
+
 						value
 					)
 				})?;
@@ -48,7 +51,9 @@ impl Struct {
 							"string return requires ExportConfig::guest_allocator"
 						)
 					})?,
+
 					DefaultMemoryExport,
+
 					Text,
 				)? as i32))
 			},
@@ -59,8 +64,11 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

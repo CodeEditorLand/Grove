@@ -9,11 +9,13 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open a URI with the host's default application.
 	pub async fn OpenExternal(&self, uri:String) -> Result<bool, String> {
 		match self
 			.Request(
 				"nativeHost:openExternal",
+
 				serde_json::json!({ "url": uri }),
 			)
 			.await?

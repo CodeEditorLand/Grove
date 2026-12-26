@@ -15,6 +15,7 @@
 /// The function performs no setup beyond one `dev_log!` line and never
 /// returns an error.
 pub fn Fn() -> anyhow::Result<()> {
+
 	dev_log!("grove", "Grove v{} initialized", Version);
 
 	use crate::dev_log;

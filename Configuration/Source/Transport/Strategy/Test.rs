@@ -27,6 +27,7 @@ mod Test {
 	fn test_transport_type_from_str() {
 		assert_eq!(
 			"grpc".parse::<TransportType>().unwrap(),
+
 			TransportType::gRPC
 		);
 
@@ -34,6 +35,7 @@ mod Test {
 
 		assert_eq!(
 			"wasm".parse::<TransportType>().unwrap(),
+
 			TransportType::WASM
 		);
 

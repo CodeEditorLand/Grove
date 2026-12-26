@@ -24,6 +24,7 @@ mod Test;
 /// Notebooks namespace - the `vscode.notebooks` surface.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active notebook-serializer registrations.
 	store:Arc<ProviderStore>,
 

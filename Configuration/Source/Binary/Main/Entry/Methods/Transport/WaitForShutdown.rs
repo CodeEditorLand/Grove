@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Wait for shutdown signal
 	pub(in crate::Binary::Main::Entry) async fn WaitForShutdown() {
 		dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");

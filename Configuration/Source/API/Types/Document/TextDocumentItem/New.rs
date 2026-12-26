@@ -10,6 +10,7 @@
 //! - Stores the fields as given.
 
 impl Struct {
+
 	/// Create a new text document item
 	pub fn new(
 		uri:String,

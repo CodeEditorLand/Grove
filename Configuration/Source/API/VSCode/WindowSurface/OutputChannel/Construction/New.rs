@@ -9,6 +9,7 @@
 //! - Does not forward notifications.
 
 impl Struct {
+
 	/// Create a new output channel
 	///
 	/// # Arguments

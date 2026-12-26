@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Strip a `file://` URI scheme and trailing slash.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn StripURI(
 		uri:&str,
@@ -21,6 +22,7 @@ impl Struct {
 
 			if Bytes.len() >= 3
 				&& Bytes[1].is_ascii_alphabetic()
+
 				&& Bytes[2] == b':'
 			{
 				Path.remove(0);
@@ -34,7 +36,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

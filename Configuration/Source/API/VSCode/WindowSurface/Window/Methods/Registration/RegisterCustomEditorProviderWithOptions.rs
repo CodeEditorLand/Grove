@@ -11,6 +11,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a custom editor provider for `view_type` and serialize its
 	/// options (`webviewOptions`, `supportsMultipleEditorsPerDocument`) as the
 	/// registration label.
@@ -26,14 +27,23 @@ impl Struct {
 
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"customEditorProvider",
+
 			view_type,
+
 			&Label,
+
 			"window.registerCustomEditorProvider",
+
 			"window.unregisterCustomEditorProvider",
+
 			"Window",
+
 			"registered custom editor provider",
+
 			"unregistered custom editor provider",
 		)
 	}

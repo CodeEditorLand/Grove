@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Send one `tasks:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) async fn Request(
 		&self,

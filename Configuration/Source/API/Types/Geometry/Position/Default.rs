@@ -9,6 +9,7 @@
 //! - Delegates to `Zero::Struct::zero`.
 
 impl Default for Struct {
+
 	fn default() -> Self { Self::zero() }
 }
 

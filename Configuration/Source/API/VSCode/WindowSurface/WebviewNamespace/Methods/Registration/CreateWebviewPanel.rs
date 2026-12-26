@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a webview panel with `ID` and `Title`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
 	pub fn CreateWebviewPanel(&self, ID:&str, Title:&str) -> Disposable {
@@ -16,8 +17,11 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[WebviewNamespace] created webview panel handle={} id={}",
+
 			Handle,
+
 			ID
 		);
 
@@ -52,7 +56,9 @@ impl Struct {
 
 			dev_log!(
 				"extensions",
+
 				"[WebviewNamespace] disposed webview panel handle={}",
+
 				Handle
 			);
 

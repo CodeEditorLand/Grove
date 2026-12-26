@@ -13,6 +13,7 @@
 pub fn Fn<T:serde::de::DeserializeOwned>(
 	value:&serde_json::Value,
 ) -> Result<T, String> {
+
 	G!(serde_json::from_value(value.clone())
 		|> Context("Failed to deserialize JSON value"))
 }

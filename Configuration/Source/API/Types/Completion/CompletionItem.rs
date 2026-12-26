@@ -18,6 +18,7 @@ pub mod New;
 /// Completion item
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The label of this completion item
 	pub label:String,
 

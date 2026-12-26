@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Returns the number of active comment-controller registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

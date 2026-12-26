@@ -13,6 +13,7 @@ pub mod Debug;
 
 /// One instantiated WASM module: the store that owns it and the instance.
 pub struct Struct {
+
 	/// Store holding the instance's memory, limits and WASI context.
 	pub store:wasmtime::Store<StoreData>,
 

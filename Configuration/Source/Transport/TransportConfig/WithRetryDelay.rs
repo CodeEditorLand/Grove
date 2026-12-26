@@ -10,6 +10,7 @@
 //! - Does not validate the delay.
 
 impl Struct {
+
 	/// Sets the retry delay.
 	pub fn WithRetryDelay(mut self, Delay:Duration) -> Self {
 		self.RetryDelay = Delay;

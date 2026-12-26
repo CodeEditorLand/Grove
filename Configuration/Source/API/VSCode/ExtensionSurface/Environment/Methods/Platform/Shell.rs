@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the default shell path.
 	pub fn Shell(&self) -> String {
 		std::env::var(if cfg!(windows) { "COMSPEC" } else { "SHELL" })

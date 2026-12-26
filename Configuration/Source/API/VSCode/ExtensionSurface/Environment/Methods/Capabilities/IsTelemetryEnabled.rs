@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether telemetry is enabled.
 	pub fn IsTelemetryEnabled(&self) -> bool {
 		std::env::var("VSCODE_TELEMETRY_ENABLED")

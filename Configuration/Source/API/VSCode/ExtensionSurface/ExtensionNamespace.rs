@@ -47,6 +47,7 @@ pub mod Unregister;
 /// Extensions namespace
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Registered extensions keyed by id.
 	pub(super) extensions:Arc<RwLock<BBTreeMap<String, Extension>>>,
 

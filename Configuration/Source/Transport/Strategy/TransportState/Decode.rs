@@ -10,6 +10,7 @@
 //! - `pub(crate)` only; unknown bytes fall back to `Disconnected`.
 
 impl Enum {
+
 	/// Decodes a state byte; an unknown value reads as `Disconnected`.
 	pub(crate) fn Decode(Value:u8) -> Self {
 		match Value {

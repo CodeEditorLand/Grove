@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the machine identifier as a stable digest of the host name.
 	///
 	/// Mirrors Mountain's `Environment::GetMachineID`: the host name is

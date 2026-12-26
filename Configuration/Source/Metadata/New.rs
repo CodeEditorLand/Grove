@@ -10,6 +10,7 @@
 //! - Reads compile-time environment values only.
 
 impl Struct {
+
 	/// Creates a new `Struct` with the current build information.
 	pub fn new() -> Self {
 		Self {
@@ -21,4 +22,5 @@ impl Struct {
 }
 
 use super::Struct;
+
 use crate::Version::Const as Version;

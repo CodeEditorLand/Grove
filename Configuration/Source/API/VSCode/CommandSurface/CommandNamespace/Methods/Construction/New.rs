@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
 		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }

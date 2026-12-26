@@ -11,6 +11,7 @@
 
 /// Provides extension-specific context information.
 pub trait Trait: Send + Sync {
+
 	/// Returns the extension ID.
 	fn ExtensionID(&self) -> &str;
 

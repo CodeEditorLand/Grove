@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Fetch the language identifiers from Mountain and cache them.
 	pub async fn GetLanguagesAsync(&self) -> Vec<String> {
 		let Some(Transport) = &self.transport else {
@@ -36,7 +37,9 @@ impl Struct {
 					Err(e) => {
 						dev_log!(
 							"extensions",
+
 							"[GetLanguagesAsync] parse error: {}",
+
 							e
 						);
 

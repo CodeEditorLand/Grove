@@ -14,6 +14,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Index:usize,
 ) -> (String, String) {
+
 	match Args.get(Index) {
 		Some(serde_json::Value::String(URI)) => (URI.clone(), String::new()),
 
@@ -38,6 +39,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 			(
 				URI,
+
 				Object
 					.get("languageId")
 					.or_else(|| Object.get("language"))
@@ -54,9 +56,13 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

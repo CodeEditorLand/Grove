@@ -24,6 +24,7 @@ mod Test;
 /// Webview namespace - the `vscode.window.createWebviewPanel` surface.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active webview-panel registrations.
 	store:Arc<ProviderStore>,
 

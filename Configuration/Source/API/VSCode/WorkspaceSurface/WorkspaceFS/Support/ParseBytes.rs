@@ -16,6 +16,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 
 	method:&str,
 ) -> Result<Vec<u8>, String> {
+
 	match Value {
 		serde_json::Value::Array(Items) => {
 			Items
@@ -26,6 +27,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 						.ok_or_else(|| {
 							format!(
 								"{}: byte array contains a non-byte value",
+
 								method
 							)
 						})
@@ -41,12 +43,14 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 
 		serde_json::Value::Object(Object) => {
 			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
+
 			{
 				base64::engine::general_purpose::STANDARD
 					.decode(Text)
 					.map_err(|e| format!("{}: invalid base64: {}", method, e))
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
+
 			{
 				base64::engine::general_purpose::STANDARD
 					.decode(Text)
@@ -57,12 +61,14 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 				Fn(Inner, method)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
+
 			{
 				base64::engine::general_purpose::STANDARD
 					.decode(Text)
 					.map_err(|e| format!("{}: invalid base64: {}", method, e))
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("content")
+
 			{
 				base64::engine::general_purpose::STANDARD
 					.decode(Text)
@@ -70,6 +76,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 			} else {
 				Err(format!(
 					"{}: object reply has no base64/contentBase64/buffer/bytes/data/content field",
+
 					method
 				))
 			}
@@ -78,6 +85,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 		_ => {
 			Err(format!(
 				"{}: reply is not a byte array, base64 string or object",
+
 				method
 			))
 		},

@@ -9,6 +9,7 @@
 //! - Returns the compile-time version; it does not query Cargo at runtime.
 
 impl Struct {
+
 	/// Returns the Grove library version string.
 	pub fn version(&self) -> &'static str { self.version }
 }

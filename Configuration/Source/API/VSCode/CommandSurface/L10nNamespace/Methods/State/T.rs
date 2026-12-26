@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Translate `message`, substituting positional `{n}` placeholders.
 	pub fn T(&self, message:&str, args:&[serde_json::Value]) -> String {
 		let mut Out = self
@@ -22,6 +23,7 @@ impl Struct {
 		for (Index, Arg) in args.iter().enumerate() {
 			Out = Out.replace(
 				&format!("{{{}}}", Index),
+
 				&(match Arg {
 					serde_json::Value::String(Text) => Text.clone(),
 

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// The workspace file path from `VSCODE_WORKSPACE_FILE`.
 	pub fn WorkspaceFile(&self) -> Option<String> {
 		std::env::var("VSCODE_WORKSPACE_FILE").ok()
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
+
 	/// Create timeout error
 	pub fn timeout(operation:impl Into<String>, timeout_ms:u64) -> Self {
 		Self::Timeout { operation:operation.into(), timeout_ms }

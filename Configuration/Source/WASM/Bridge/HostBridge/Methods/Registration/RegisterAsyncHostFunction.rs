@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register an async host function
 	pub async fn RegisterAsyncHostFunction(
 		&self,
@@ -23,6 +24,7 @@ impl Struct {
 
 		let _ = self.host_functions.insert(
 			name.to_string(),
+
 			HostFunction {
 				async_callback:Some(callback),
 				callback:None,
@@ -33,7 +35,9 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"Async host function registered successfully: {}",
+
 			name
 		);
 
@@ -44,10 +48,15 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
