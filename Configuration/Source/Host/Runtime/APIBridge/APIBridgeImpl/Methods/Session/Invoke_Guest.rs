@@ -18,10 +18,9 @@ impl Struct {
 
 		request:&serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
-		let Dispatcher =
-			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone());
-
-		let Some(Dispatcher) = Dispatcher else {
+		let Some(Dispatcher) =
+			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone())
+		else {
 			return Ok(None);
 		};
 

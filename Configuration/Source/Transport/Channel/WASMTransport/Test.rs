@@ -216,9 +216,7 @@ mod Test {
 			assert_eq!(Stats.messages_sent, 0);
 		}
 
-		let stats = transport.GetWASMStats().await;
-
-		assert_eq!(stats.function_calls, 0);
+		assert_eq!(transport.GetWASMStats().await.function_calls, 0);
 	}
 
 	/// Asserts loading the same module id twice is refused and leaves the

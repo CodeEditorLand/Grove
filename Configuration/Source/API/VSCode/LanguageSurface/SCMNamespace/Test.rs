@@ -16,11 +16,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Registration = Namespace.RegisterSourceControl("git", "Git");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Registration.dispose();
+		Namespace.RegisterSourceControl("git", "Git").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

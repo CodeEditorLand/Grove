@@ -37,10 +37,9 @@ impl Struct {
 			return Ok(None);
 		};
 
-		let Dispatcher =
-			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone());
-
-		let Some(Dispatcher) = Dispatcher else {
+		let Some(Dispatcher) =
+			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone())
+		else {
 			dev_log!(
 				"extensions",
 				"warn: no event dispatcher wired; provider '{}' callback '{}' \

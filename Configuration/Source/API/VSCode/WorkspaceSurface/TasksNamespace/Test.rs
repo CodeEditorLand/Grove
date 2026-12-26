@@ -16,11 +16,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Registration = Namespace.RegisterTaskProvider("npm");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Registration.dispose();
+		Namespace.RegisterTaskProvider("npm").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

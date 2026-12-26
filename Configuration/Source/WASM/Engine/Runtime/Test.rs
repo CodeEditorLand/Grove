@@ -261,15 +261,17 @@ mod Test {
 		// the wall-clock epoch deadline first.
 		assert_eq!(FuelUnitsPerMillisecond, 10_000_000);
 
-		let One =
-			WASMConfig { max_execution_time_ms:1, ..WASMConfig::default() };
+		assert_eq!(
+			WASMConfig { max_execution_time_ms:1, ..WASMConfig::default() }
+				.FuelAllowance(),
+			FuelUnitsPerMillisecond
+		);
 
-		assert_eq!(One.FuelAllowance(), FuelUnitsPerMillisecond);
-
-		let Two =
-			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() };
-
-		assert_eq!(Two.FuelAllowance(), 2 * FuelUnitsPerMillisecond);
+		assert_eq!(
+			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() }
+				.FuelAllowance(),
+			2 * FuelUnitsPerMillisecond
+		);
 
 		// A zero budget is unlimited, never zero fuel (which traps at once).
 		let Unlimited =
@@ -293,17 +295,23 @@ mod Test {
 
 		assert!(AtLimit.FuelAllowance() < u64::MAX);
 
-		let OverLimit = WASMConfig {
-			max_execution_time_ms:Largest + 1,
-			..WASMConfig::default()
-		};
-
-		assert_eq!(OverLimit.FuelAllowance(), u64::MAX);
-
-		let runtime = WASMRuntime::new(AtLimit).await.unwrap();
+		assert_eq!(
+			WASMConfig {
+				max_execution_time_ms:Largest + 1,
+				..WASMConfig::default()
+			}
+			.FuelAllowance(),
+			u64::MAX
+		);
 
 		assert_eq!(
-			runtime.CreateStore().unwrap().get_fuel().unwrap(),
+			WASMRuntime::new(AtLimit)
+				.await
+				.unwrap()
+				.CreateStore()
+				.unwrap()
+				.get_fuel()
+				.unwrap(),
 			Largest * FuelUnitsPerMillisecond,
 			"the store must install the configured fuel allowance"
 		);
@@ -313,13 +321,17 @@ mod Test {
 	/// exact proportional allowance in fuel units.
 	#[tokio::test]
 	async fn test_store_installs_proportional_fuel_allowance() {
-		let config =
-			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() };
-
-		let runtime = WASMRuntime::new(config).await.unwrap();
-
 		assert_eq!(
-			runtime.CreateStore().unwrap().get_fuel().unwrap(),
+			WASMRuntime::new(WASMConfig {
+				max_execution_time_ms:2,
+				..WASMConfig::default()
+			})
+			.await
+			.unwrap()
+			.CreateStore()
+			.unwrap()
+			.get_fuel()
+			.unwrap(),
 			2 * FuelUnitsPerMillisecond
 		);
 	}

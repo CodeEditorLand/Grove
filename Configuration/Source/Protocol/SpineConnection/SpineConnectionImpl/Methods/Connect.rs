@@ -16,11 +16,7 @@
 impl Struct {
 	/// Dials Mountain's Mist WebSocket transport at the configured endpoint.
 	pub async fn Connect(&mut self) -> Result<()> {
-		let endpoint = {
-			let guard = self.config.read().await;
-
-			guard.mountain_endpoint.clone()
-		};
+		let endpoint = { self.config.read().await.mountain_endpoint.clone() };
 
 		let url = Self::NormalizeEndpoint(&endpoint);
 

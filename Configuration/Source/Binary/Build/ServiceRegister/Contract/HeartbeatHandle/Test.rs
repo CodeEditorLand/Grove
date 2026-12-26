@@ -22,15 +22,16 @@ mod Test {
 
 		let TaskFlag = Arc::clone(&Finished);
 
-		let Task = tokio::spawn(async move {
-			let _ = StopRx.await;
+		HeartbeatHandle::new(
+			StopTx,
+			tokio::spawn(async move {
+				let _ = StopRx.await;
 
-			TaskFlag.store(true, Ordering::SeqCst);
-		});
-
-		let Handle = HeartbeatHandle::new(StopTx, Task);
-
-		Handle.Stop().await;
+				TaskFlag.store(true, Ordering::SeqCst);
+			}),
+		)
+		.Stop()
+		.await;
 
 		assert!(
 			Finished.load(Ordering::SeqCst),
@@ -64,9 +65,7 @@ mod Test {
 		// dropped.
 		tokio::task::yield_now().await;
 
-		let Handle = HeartbeatHandle::new(StopTx, Task);
-
-		drop(Handle);
+		drop(HeartbeatHandle::new(StopTx, Task));
 
 		let Deadline =
 			tokio::time::Instant::now() + std::time::Duration::from_secs(2);

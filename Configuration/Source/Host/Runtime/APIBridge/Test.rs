@@ -307,20 +307,22 @@ mod Test {
 
 		Handle:&str,
 	) {
-		let Response = Bridge
-			.Call(APICallRequest {
-				api_method:"api.dispose".to_string(),
+		assert!(
+			Bridge
+				.Call(APICallRequest {
+					api_method:"api.dispose".to_string(),
 
-				arguments:vec![serde_json::json!(Handle)],
+					arguments:vec![serde_json::json!(Handle)],
 
-				correlation_id:None,
+					correlation_id:None,
 
-				extension_id:ExtensionID.to_string(),
-			})
-			.await
-			.expect("dispose call");
-
-		assert!(Response.success, "dispose must succeed");
+					extension_id:ExtensionID.to_string(),
+				})
+				.await
+				.expect("dispose call")
+				.success,
+			"dispose must succeed"
+		);
 	}
 
 	/// Asserts a shared command id keeps every registering extension: both

@@ -18,16 +18,14 @@ impl Struct {
 	) -> Result<T, String> {
 		let Full = self.Full_Key(&key);
 
-		let Value = {
+		match {
 			let Cache = self
 				.cache
 				.read()
 				.map_err(|_| "Configuration cache poisoned".to_string())?;
 
 			Cache.get(&Full).or_else(|| Cache.get(&key)).cloned()
-		};
-
-		match Value {
+		} {
 			Some(Value) => {
 				serde_json::from_value(Value).map_err(|e| {
 					format!(

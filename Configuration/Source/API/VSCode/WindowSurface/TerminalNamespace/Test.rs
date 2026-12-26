@@ -16,11 +16,9 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
-		let Registration = Namespace.CreateTerminal("water", "/bin/zsh");
-
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Registration.dispose();
+		Namespace.CreateTerminal("water", "/bin/zsh").dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

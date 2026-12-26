@@ -39,11 +39,12 @@ impl Struct {
 				Err(_) => (0usize, 0u64, 0u128),
 			};
 
-		let active_instances =
-			self.instances.lock().map(|Instances| Instances.len()).unwrap_or(0);
-
 		WASMStats {
-			active_instances,
+			active_instances:self
+				.instances
+				.lock()
+				.map(|Instances| Instances.len())
+				.unwrap_or(0),
 
 			function_calls,
 

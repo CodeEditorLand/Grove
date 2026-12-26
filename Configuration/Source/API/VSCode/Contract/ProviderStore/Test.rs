@@ -28,21 +28,16 @@ mod Test {
 
 		Store.next_handle.store(u32::MAX, Ordering::Relaxed);
 
-		let First = Store.insert_with_trigger("completion", "rust", ",");
+		assert_eq!(
+			Store.insert_with_trigger("completion", "rust", ","),
+			u32::MAX
+		);
 
-		assert_eq!(First, u32::MAX);
+		assert_eq!(Store.insert_with_trigger("hover", "rust", ""), 1);
 
-		let Second = Store.insert_with_trigger("hover", "rust", "");
+		assert_eq!(Store.entries.get_cloned(&0u64).unwrap().0, "existing");
 
-		assert_eq!(Second, 1);
-
-		let Existing = Store.entries.get_cloned(&0u64).unwrap();
-
-		assert_eq!(Existing.0, "existing");
-
-		let Wrapped = Store.entries.get_cloned(&1u64).unwrap();
-
-		assert_eq!(Wrapped.0, "hover");
+		assert_eq!(Store.entries.get_cloned(&1u64).unwrap().0, "hover");
 
 		assert_eq!(Store.len(), 3);
 	}
