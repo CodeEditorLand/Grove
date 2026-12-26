@@ -6,8 +6,11 @@
 //!   heartbeat timestamp and metrics.
 //! - `Methods::New::new(<Config>) -> Self`: starts `Disconnected` with default
 //!   heartbeat config and zeroed metrics.
-//! - `Methods::Lifecycle::{Connect, Disconnect}` set the state and log;
-//!   `Methods::Accessors::GetState` reads it.
+//! - `Methods::Connect` normalizes the endpoint, dials it through the Mist
+//!   WebSocket transport (when the `websocket` feature is enabled), stores the
+//!   live transport and moves to `Connected` only on success; a dial failure
+//!   moves to `Error`. `Methods::Disconnect` closes the transport and moves to
+//!   `Disconnected`; `Methods::GetState` reads the state.
 //! - `Methods::SendRequest` refuses a disconnected state and otherwise sends
 //!   `{"method": <method>, "params": [<payload>]}` over the live Mist WebSocket
 //!   transport (when the `websocket` feature is enabled) and returns the

@@ -13,7 +13,9 @@ impl Struct {
 	///
 	/// `provider` is the registration built-in name (for example
 	/// `window.registerTreeDataProvider`) and `id` the registered view/provider
-	/// id. Returns `Ok(None)` when no registration or no dispatcher is known.
+	/// id. When several extensions registered under the same key, the most
+	/// recent registrant is routed. Returns `Ok(None)` when no registration or
+	/// no dispatcher is known.
 	pub async fn InvokeProviderCallback(
 		&self,
 
@@ -27,7 +29,10 @@ impl Struct {
 	) -> Result<Option<serde_json::Value>> {
 		let Key = format!("{}:{}", provider, id);
 
-		let Some(extension_id) = self.provider_registrations.get_cloned(&Key)
+		let Some(extension_id) = self
+			.provider_registrations
+			.get_cloned(&Key)
+			.and_then(|Owners| Owners.into_iter().last())
 		else {
 			return Ok(None);
 		};

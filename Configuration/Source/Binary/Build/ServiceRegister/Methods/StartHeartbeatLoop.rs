@@ -4,20 +4,38 @@
 //!
 //! - Start heartbeat loop in a spawned background task; failures are logged.
 //!   Each tick sends `grove:heartbeat` to `mountain_address` for `service_id`.
+//! - Returns a `HeartbeatHandle`: `Stop().await` signals the loop, waits for
+//!   the task to exit and guarantees no further heartbeat is sent; dropping the
+//!   handle signals and aborts the task. A zero interval is refused with an
+//!   error instead of spinning a tight heartbeat loop.
 //!
 //! ## Limits
 //!
-//! - The spawned task runs until the process exits; there is no stop handle.
+//! - A failed heartbeat is only logged; the loop does not retry it before the
+//!   next interval and does not stop on failure.
+//! - `Stop` waits for an in-flight heartbeat request to finish; it does not
+//!   cancel a request already sent to Mountain.
 
 impl Struct {
 	/// Start heartbeat loop in a spawned background task; failures are logged.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `interval_sec` is zero.
 	pub async fn StartHeartbeatLoop(
 		service_id:&str,
 
 		interval_sec:u64,
 
 		mountain_address:&str,
-	) -> Result<()> {
+	) -> Result<HeartbeatHandle> {
+		if interval_sec == 0 {
+			anyhow::bail!(
+				"Heartbeat interval for service '{}' must be at least 1 second",
+				service_id
+			);
+		}
+
 		dev_log!(
 			"grove",
 			"Starting heartbeat loop for service: {} (interval: {}s)",
@@ -29,29 +47,51 @@ impl Struct {
 
 		let mountain_address_owned = mountain_address.to_string();
 
-		tokio::spawn(async move {
-			loop {
-				tokio::time::sleep(tokio::time::Duration::from_secs(
-					interval_sec,
-				))
-				.await;
+		let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
 
-				match Self::SendHeartbeat(
-					&service_id_owned,
-					&mountain_address_owned,
-				)
-				.await
-				{
-					Err(e) => {
-						dev_log!("grove", "warn: heartbeat failed: {}", e);
+		let task = tokio::spawn(async move {
+			let interval = tokio::time::Duration::from_secs(interval_sec);
+
+			loop {
+				tokio::select! {
+					_ = &mut stop_rx => {
+						dev_log!(
+							"grove",
+
+							"Heartbeat loop stopped for service: {}",
+
+							service_id_owned
+						);
+
+						break;
 					},
 
-					Ok(_) => {},
+					_ = tokio::time::sleep(interval) => {
+						match Self::SendHeartbeat(
+							&service_id_owned,
+
+							&mountain_address_owned,
+						)
+						.await
+						{
+							Err(e) => {
+								dev_log!(
+									"grove",
+
+									"warn: heartbeat failed: {}",
+
+									e
+								);
+							},
+
+							Ok(_) => {},
+						}
+					},
 				}
 			}
 		});
 
-		Ok(())
+		Ok(HeartbeatHandle::new(stop_tx, task))
 	}
 }
 
@@ -59,7 +99,10 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Binary::Build::ServiceRegister::Struct,
+	Binary::Build::ServiceRegister::{
+		Contract::HeartbeatHandle::Struct as HeartbeatHandle,
+		Struct,
+	},
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,
 		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,

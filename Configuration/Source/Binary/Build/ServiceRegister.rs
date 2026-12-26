@@ -19,8 +19,10 @@
 //!   Result<ServiceRegistrationResult>`: sends `grove:updateService` with the
 //!   service id and registration and deserializes the reply.
 //! - `Methods::StartHeartbeatLoop(<ID>, <IntervalSeconds>, <Address>) ->
-//!   Result<()>`: spawns a background loop that sends a heartbeat to
-//!   `<Address>` every interval and logs failures.
+//!   Result<HeartbeatHandle>`: spawns a background loop that sends a heartbeat
+//!   to `<Address>` every interval and logs failures; the returned handle's
+//!   `Stop().await` signals the loop and waits for its task to exit, and
+//!   dropping the handle signals and aborts it. A zero interval is refused.
 //! - Refuses a connection, serialization, request or deserialization failure
 //!   when the call returns `Err` (mechanism: `Result` with `anyhow` context).
 //!
@@ -29,8 +31,10 @@
 //! - `AutoReconnect` is recorded in the registration metadata; each request
 //!   dials a fresh transport, so a dropped connection is re-established on the
 //!   next request rather than by a background reconnector.
-//! - Does not retry or stop the heartbeat loop; a failed heartbeat is only
-//!   logged.
+//! - A failed heartbeat is only logged; the loop does not retry it before the
+//!   next interval and does not stop on failure. `Stop` waits for an in-flight
+//!   heartbeat request to finish; it does not cancel a request already sent to
+//!   Mountain.
 //! - The `grove:*` requests need a Mountain handler; an empty reply is refused
 //!   by `RegisterWithMountain`, `UpdateRegistration` and `QueryService`.
 //! - Nothing at this level: declaration file; each category owns its items'
@@ -38,8 +42,8 @@
 //!
 //! ## Hierarchy
 //!
-//! - `Contract`: `ServiceRegistration`, `ServiceRegistrationResult`,
-//!   `ServiceType`.
+//! - `Contract`: `HeartbeatHandle`, `ServiceRegistration`,
+//!   `ServiceRegistrationResult`, `ServiceType`.
 //! - `Default`: the `Default` impl.
 //! - `Methods`: `RegisterWithMountain`, `UnregisterFromMountain`,
 //!   `SendHeartbeat`, `UpdateRegistration`, `QueryService`, `ListServices`,

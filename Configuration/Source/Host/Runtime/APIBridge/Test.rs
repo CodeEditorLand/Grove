@@ -3,8 +3,11 @@
 //! ## Contract
 //!
 //! - Covers built-in method registration and `Call`, bridge creation stats,
-//!   context creation, method registration, request shape and selection
-//!   defaults.
+//!   context creation, method registration, request shape, selection defaults,
+//!   the multi-owner provider registration registry (recording, pruning one
+//!   owner without disturbing the others, and `RemoveExtension` cleanup) and
+//!   the multi-owner command registry (shared command ids survive one owner's
+//!   handle disposal and are pruned when the last owner disposes).
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -183,6 +186,253 @@ mod Test {
 		assert_eq!(selection.start_line, 0);
 
 		assert_eq!(selection.end_line, 0);
+	}
+
+	/// Asserts provider routing keeps every registering extension: a later
+	/// registration does not overwrite an earlier one, re-recording the same
+	/// extension is idempotent, removing the latest owner leaves the earlier
+	/// one routable, and the key is pruned when its last owner leaves.
+	#[tokio::test]
+	async fn test_provider_registrations_keep_other_extensions_routable() {
+		let Bridge = APIBridgeImpl::new();
+
+		let Method = "languages.registerCompletionItemProvider";
+
+		let Key = format!("{}:rust", Method);
+
+		Bridge.RecordProviderRegistration("ext.a", Method, "rust");
+
+		Bridge.RecordProviderRegistration("ext.b", Method, "rust");
+
+		assert_eq!(
+			Bridge.provider_registrations.get_cloned(&Key),
+			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
+			"both owners must be retained, most recent last"
+		);
+
+		// Re-recording the same extension under the same key is idempotent.
+		Bridge.RecordProviderRegistration("ext.b", Method, "rust");
+
+		assert_eq!(
+			Bridge.provider_registrations.get_cloned(&Key).unwrap().len(),
+			2
+		);
+
+		// Removing the latest owner keeps the earlier owner routable.
+		Bridge.RemoveProviderRegistration(Method, "rust", "ext.b");
+
+		assert_eq!(
+			Bridge.provider_registrations.get_cloned(&Key),
+			Some(vec!["ext.a".to_string()])
+		);
+
+		// Removing a non-owner is a no-op and must not disturb the owner.
+		Bridge.RemoveProviderRegistration(Method, "rust", "ext.c");
+
+		assert_eq!(
+			Bridge.provider_registrations.get_cloned(&Key),
+			Some(vec!["ext.a".to_string()])
+		);
+
+		// Removing the last owner prunes the key entirely.
+		Bridge.RemoveProviderRegistration(Method, "rust", "ext.a");
+
+		assert!(Bridge.provider_registrations.get_cloned(&Key).is_none());
+	}
+
+	/// Asserts deactivating one extension prunes only its provider routes and
+	/// leaves providers other extensions registered under the same key.
+	#[tokio::test]
+	async fn test_remove_extension_prunes_only_its_provider_routes() {
+		let Bridge = APIBridgeImpl::new();
+
+		let Method = "window.registerTreeDataProvider";
+
+		let SharedKey = format!("{}:views.shared", Method);
+
+		let OnlyAKey = format!("{}:views.only-a", Method);
+
+		Bridge.RecordProviderRegistration("ext.a", Method, "views.shared");
+
+		Bridge.RecordProviderRegistration("ext.b", Method, "views.shared");
+
+		Bridge.RecordProviderRegistration("ext.a", Method, "views.only-a");
+
+		assert_eq!(Bridge.RemoveExtension("ext.a"), 2);
+
+		assert_eq!(
+			Bridge.provider_registrations.get_cloned(&SharedKey),
+			Some(vec!["ext.b".to_string()]),
+			"the other extension's route under the shared key must survive"
+		);
+
+		assert!(Bridge.provider_registrations.get_cloned(&OnlyAKey).is_none());
+	}
+
+	/// Registers `commands.registerCommand` through the bridge for one
+	/// extension and returns the handle id it minted.
+	async fn RegisterCommandFor(
+		Bridge:&APIBridgeImpl,
+
+		ExtensionID:&str,
+
+		CommandID:&str,
+	) -> String {
+		let Response = Bridge
+			.Call(APICallRequest {
+				api_method:"commands.registerCommand".to_string(),
+
+				arguments:vec![serde_json::json!(CommandID)],
+
+				correlation_id:None,
+
+				extension_id:ExtensionID.to_string(),
+			})
+			.await
+			.expect("register command call");
+
+		assert!(Response.success, "command registration must succeed");
+
+		Response.data.expect("handle data")["handle"]
+			.as_str()
+			.expect("handle string")
+			.to_string()
+	}
+
+	/// Disposes one bridge handle through the `api.dispose` built-in.
+	async fn DisposeThroughBridge(
+		Bridge:&APIBridgeImpl,
+
+		ExtensionID:&str,
+
+		Handle:&str,
+	) {
+		let Response = Bridge
+			.Call(APICallRequest {
+				api_method:"api.dispose".to_string(),
+
+				arguments:vec![serde_json::json!(Handle)],
+
+				correlation_id:None,
+
+				extension_id:ExtensionID.to_string(),
+			})
+			.await
+			.expect("dispose call");
+
+		assert!(Response.success, "dispose must succeed");
+	}
+
+	/// Asserts a shared command id keeps every registering extension: both
+	/// owners are retained, disposing the latest one leaves the earlier owner
+	/// and the local marker in place, and disposing the last owner prunes the
+	/// id.
+	#[tokio::test]
+	async fn test_command_registrations_keep_other_extensions_routable() {
+		let Bridge = APIBridgeImpl::new();
+
+		let CommandID = "shared.command";
+
+		let AHandle = RegisterCommandFor(&Bridge, "ext.a", CommandID).await;
+
+		let BHandle = RegisterCommandFor(&Bridge, "ext.b", CommandID).await;
+
+		assert_eq!(
+			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
+			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
+			"both owners must be retained, most recent last"
+		);
+
+		assert!(
+			Bridge
+				.GetBridgeCommands()
+				.iter()
+				.any(|ID| ID.as_str() == CommandID)
+		);
+
+		// Disposing the latest owner must not clobber the earlier owner's
+		// command registration or remove its local marker.
+		DisposeThroughBridge(&Bridge, "ext.b", &BHandle).await;
+
+		assert_eq!(
+			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
+			Some(vec!["ext.a".to_string()])
+		);
+
+		assert!(
+			Bridge
+				.GetBridgeCommands()
+				.iter()
+				.any(|ID| ID.as_str() == CommandID),
+			"the shared command must stay listed while an owner remains"
+		);
+
+		// Disposing the last owner prunes the command id and its marker.
+		DisposeThroughBridge(&Bridge, "ext.a", &AHandle).await;
+
+		assert!(
+			Bridge
+				.command_registrations
+				.get_cloned(&CommandID.to_string())
+				.is_none()
+		);
+
+		assert!(
+			!Bridge
+				.GetBridgeCommands()
+				.iter()
+				.any(|ID| ID.as_str() == CommandID),
+			"the command must be pruned once its last owner disposes"
+		);
+	}
+
+	/// Asserts deactivating one extension prunes only its command routes and
+	/// keeps a command another extension registered under the same id.
+	#[tokio::test]
+	async fn test_remove_extension_prunes_only_its_command_routes() {
+		let Bridge = APIBridgeImpl::new();
+
+		let SharedCommand = "shared.command";
+
+		let OnlyACommand = "only.a.command";
+
+		let _AHandle =
+			RegisterCommandFor(&Bridge, "ext.a", SharedCommand).await;
+
+		let _BHandle =
+			RegisterCommandFor(&Bridge, "ext.b", SharedCommand).await;
+
+		let _OnlyAHandle =
+			RegisterCommandFor(&Bridge, "ext.a", OnlyACommand).await;
+
+		Bridge.RemoveExtension("ext.a");
+
+		assert_eq!(
+			Bridge.command_registrations.get_cloned(&SharedCommand.to_string()),
+			Some(vec!["ext.b".to_string()]),
+			"the other extension's command under the shared id must survive"
+		);
+
+		assert!(
+			Bridge
+				.command_registrations
+				.get_cloned(&OnlyACommand.to_string())
+				.is_none()
+		);
+
+		assert!(
+			Bridge
+				.GetBridgeCommands()
+				.iter()
+				.any(|ID| ID.as_str() == SharedCommand)
+		);
+
+		assert!(
+			!Bridge
+				.GetBridgeCommands()
+				.iter()
+				.any(|ID| ID.as_str() == OnlyACommand)
+		);
 	}
 
 	use anyhow::Result;

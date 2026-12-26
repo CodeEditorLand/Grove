@@ -27,8 +27,7 @@ impl Struct {
 			return u64::MAX;
 		}
 
-		self.max_execution_time_ms
-			.saturating_mul(FuelUnitsPerMillisecond)
+		self.max_execution_time_ms.saturating_mul(FuelUnitsPerMillisecond)
 	}
 }
 

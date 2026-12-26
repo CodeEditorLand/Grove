@@ -29,10 +29,11 @@
 //! - `Methods::Store::CreateStore() -> Result<Store<StoreData>>`: installs
 //!   `StoreLimits` from `limits`, sets the epoch deadline
 //!   (`max_execution_time_ms == 0` means `u64::MAX` ticks, otherwise
-//!   ceiling-divided ticks) and sets fuel when enabled (`0` ms means
-//!   `u64::MAX`, otherwise `ms * 1000` saturating). Builds the WASI preview1
-//!   context from `config.wasi_capabilities`; a preopened directory that cannot
-//!   be opened refuses the store (mechanism: `Result`).
+//!   ceiling-divided ticks) and sets fuel when enabled from
+//!   `WASMConfig::FuelAllowance` (`0` ms means `u64::MAX`, otherwise `ms *
+//!   FuelUnitsPerMillisecond` saturating). Builds the WASI preview1 context
+//!   from `config.wasi_capabilities`; a preopened directory that cannot be
+//!   opened refuses the store (mechanism: `Result`).
 //! - `Methods::Store::CreateLinker(async_support) ->
 //!   Result<Linker<StoreData>>`: adds WASI preview1 sync imports when
 //!   `enable_wasi`, enables shadowing when `async_support` is true.
@@ -55,13 +56,20 @@
 //!   instance registry; it cannot drop the shared `Engine` (held by clones) and
 //!   does not await in-flight guest calls.
 //! - `EpochTickMilliseconds` bounds epoch granularity to 100 ms.
+//! - Fuel is a deterministic instruction-count allowance, not wall-clock time:
+//!   wasmtime charges one unit per executed WebAssembly instruction (with
+//!   zero-cost structural operators and variable per-byte/per-element costs).
+//!   `FuelUnitsPerMillisecond` documents the upper-bound policy rate used to
+//!   derive it from `max_execution_time_ms`; the epoch deadline is the
+//!   authoritative wall-clock bound. Without a tokio runtime for the epoch
+//!   ticker, fuel is the only bound and the time estimate is loose.
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 //!
 //! ## Hierarchy
 //!
-//! - `Contract`: `EpochTickMilliseconds`, `StoreData`, `WASMConfig`,
-//!   `WasiCapabilities`, `WasiPreopenDir`.
+//! - `Contract`: `EpochTickMilliseconds`, `FuelUnitsPerMillisecond`,
+//!   `StoreData`, `WASMConfig`, `WasiCapabilities`, `WasiPreopenDir`.
 //! - `Debug`: the `Debug` impl.
 //! - `Methods`: `Accessors`, `Construction`, `Instances`, `Module`, `Store`.
 //! - `Test`: the runtime tests.

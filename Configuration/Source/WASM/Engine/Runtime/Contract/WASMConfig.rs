@@ -14,11 +14,19 @@
 //! - `Methods::Configuration::ApplyToEngineBuilder` applies the engine
 //!   settings: `optimized` selects `OptLevel::Speed` or `OptLevel::None`;
 //!   `enable_cache`/`cache_dir` install wasmtime's engine-wide compilation
-//!   cache.
+//!   cache. `Methods::Configuration::FuelAllowance` converts
+//!   `max_execution_time_ms` into wasmtime fuel units (`0` ms means `u64::MAX`,
+//!   otherwise `ms * FuelUnitsPerMillisecond` saturating).
 //!
 //! ## Limits
 //!
 //! - `lazy_compilation` is advisory (wasmtime 52 has no lazy compilation).
+//! - `max_execution_time_ms` is the wall-clock budget enforced by the epoch
+//!   deadline. Fuel is a deterministic instruction-count allowance (most
+//!   WebAssembly instructions consume 1 unit; `nop`/`drop`/`block`/`loop`
+//!   consume 0; variable operators may charge per byte/element/page), not
+//!   nanoseconds; see `FuelUnitsPerMillisecond` for the exact units and the
+//!   upper-bound policy rate used for the conversion.
 
 pub mod Default;
 

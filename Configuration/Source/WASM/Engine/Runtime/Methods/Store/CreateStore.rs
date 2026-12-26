@@ -6,10 +6,10 @@
 //!
 //! ## Limits
 //!
-//! - Fuel is a deterministic wasmtime instruction-count allowance derived
-//!   from `max_execution_time_ms` by `WASMConfig::FuelAllowance` (see
-//!   `FuelUnitsPerMillisecond` for the exact units and policy rate); the
-//!   epoch deadline is the wall-clock bound.
+//! - Fuel is a deterministic wasmtime instruction-count allowance derived from
+//!   `max_execution_time_ms` by `WASMConfig::FuelAllowance` (see
+//!   `FuelUnitsPerMillisecond` for the exact units and policy rate); the epoch
+//!   deadline is the wall-clock bound.
 
 impl Struct {
 	/// Create a new WASM store with limits

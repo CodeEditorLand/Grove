@@ -19,16 +19,51 @@ impl Struct {
 
 		match Record.method.as_str() {
 			"commands.registerCommand" => {
-				let _ = self.command_registrations.remove(&Record.id);
+				let Owners = self
+					.command_registrations
+					.get_cloned(&Record.id)
+					.unwrap_or_default();
 
-				let _ = self.api.commands.UnregisterCommand(&Record.id);
+				let Remaining:Vec<String> = Owners
+					.into_iter()
+					.filter(|Owner| Owner.as_str() != Record.extension_id)
+					.collect();
+
+				if Remaining.is_empty() {
+					let _ = self.command_registrations.remove(&Record.id);
+
+					// No extension owns the id any more: drop the local
+					// host-routed command marker too.
+					let _ = self.api.commands.UnregisterCommand(&Record.id);
+				} else {
+					let _ = self
+						.command_registrations
+						.insert(Record.id.clone(), Remaining);
+				}
 			},
 
 			"commands.registerTextEditorCommand" => {
-				let _ =
-					self.text_editor_command_registrations.remove(&Record.id);
+				let Owners = self
+					.text_editor_command_registrations
+					.get_cloned(&Record.id)
+					.unwrap_or_default();
 
-				let _ = self.api.commands.UnregisterCommand(&Record.id);
+				let Remaining:Vec<String> = Owners
+					.into_iter()
+					.filter(|Owner| Owner.as_str() != Record.extension_id)
+					.collect();
+
+				if Remaining.is_empty() {
+					let _ = self
+						.text_editor_command_registrations
+						.remove(&Record.id);
+
+					let _ = self.api.commands.UnregisterCommand(&Record.id);
+				} else {
+					let _ = self
+						.text_editor_command_registrations
+						.insert(Record.id.clone(), Remaining);
+				}
 			},
 
 			_ => {},

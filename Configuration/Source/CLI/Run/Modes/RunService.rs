@@ -7,13 +7,15 @@
 //!   registration is returned when `auto_reconnect` is false, and retried every
 //!   5 seconds until it succeeds when `auto_reconnect` is true.
 //! - After registration the assigned service id drives a 30-second heartbeat
-//!   loop against `mountain_address`; Ctrl+C unregisters the service before
+//!   loop against `mountain_address`; Ctrl+C stops the heartbeat loop
+//!   (`HeartbeatHandle::Stop`, awaited) before unregistering the service and
 //!   returning.
 //!
 //! ## Limits
 //!
 //! - Registration retry has no attempt cap while `auto_reconnect` is true.
-//! - The heartbeat task stops only when the process exits.
+//! - `Stop` waits for an in-flight heartbeat request to finish; it does not
+//!   cancel a request already sent to Mountain.
 
 /// Run Grove as a service connected to Mountain.
 pub(in crate::CLI::Run) async fn Fn(
@@ -91,7 +93,7 @@ pub(in crate::CLI::Run) async fn Fn(
 		service_id
 	);
 
-	ServiceRegister::Struct::StartHeartbeatLoop(
+	let heartbeat = ServiceRegister::Struct::StartHeartbeatLoop(
 		&service_id,
 		30,
 		&mountain_address,
@@ -99,6 +101,10 @@ pub(in crate::CLI::Run) async fn Fn(
 	.await?;
 
 	KeepRunning().await;
+
+	// Stop the heartbeat and wait for its task to exit before unregistering,
+	// so no heartbeat can race the unregistration or outlive this function.
+	heartbeat.Stop().await;
 
 	if let Err(error) = ServiceRegister::Struct::UnregisterFromMountain(
 		&service_id,

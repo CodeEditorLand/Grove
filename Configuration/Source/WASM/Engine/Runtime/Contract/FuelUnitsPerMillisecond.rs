@@ -12,12 +12,12 @@
 //!   `nop`/`drop`/`block`/`loop` consume 0, and operators whose work depends on
 //!   a runtime operand may charge per byte, element or page. Fuel cannot be
 //!   converted to nanoseconds; the epoch deadline is the wall-clock bound.
-//! - The rate is an upper-bound calibration: a guest sustaining at most
-//!   `10^10` fuel units per second exhausts the wall-clock epoch budget first,
-//!   so fuel does not cut a configured budget short. A guest sustaining more
-//!   than that hits the deterministic fuel bound earlier. When the epoch
-//!   ticker is unavailable (no tokio runtime) fuel is the only bound and this
-//!   rate is a loose, not exact, time estimate.
+//! - The rate is an upper-bound calibration: a guest sustaining at most `10^10`
+//!   fuel units per second exhausts the wall-clock epoch budget first, so fuel
+//!   does not cut a configured budget short. A guest sustaining more than that
+//!   hits the deterministic fuel bound earlier. When the epoch ticker is
+//!   unavailable (no tokio runtime) fuel is the only bound and this rate is a
+//!   loose, not exact, time estimate.
 
 /// Fuel units granted per millisecond of the configured execution budget.
 ///

@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares `ServiceRegistration`, `ServiceRegistrationResult` and
-//!   `ServiceType`.
+//! - Declares `HeartbeatHandle`, `ServiceRegistration`,
+//!   `ServiceRegistrationResult` and `ServiceType`.
 //! - `MUST NOT` define a type in this file; each child owns its contract.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its type.
+
+pub mod HeartbeatHandle;
 
 pub mod ServiceRegistration;
 

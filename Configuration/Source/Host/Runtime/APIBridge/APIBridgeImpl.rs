@@ -36,18 +36,24 @@ pub struct Struct {
 	pub(in crate::Host::Runtime::APIBridge) event_subscriptions:
 		Arc<BBTreeMap<String, Vec<String>>>,
 
-	/// Extensions that registered a provider, keyed by `method:id`.
+	/// Extensions that registered a provider, keyed by `method:id`; each key
+	/// holds the de-duplicated, registration-ordered owner list (most recent
+	/// last) so one extension's registration or disposal never removes
+	/// another's routing entry.
 	pub(in crate::Host::Runtime::APIBridge) provider_registrations:
-		Arc<BBTreeMap<String, String>>,
+		Arc<BBTreeMap<String, Vec<String>>>,
 
-	/// Commands registered through the bridge, keyed by command id.
+	/// Commands registered through the bridge, keyed by command id; each key
+	/// holds the de-duplicated, registration-ordered owner list (most recent
+	/// last) so one extension's disposal or deactivation never removes another
+	/// owner's command.
 	pub(in crate::Host::Runtime::APIBridge) command_registrations:
-		Arc<BBTreeMap<String, String>>,
+		Arc<BBTreeMap<String, Vec<String>>>,
 
 	/// Text-editor commands registered through the bridge, keyed by command
-	/// id.
+	/// id, with the same ordered owner list as `command_registrations`.
 	pub(in crate::Host::Runtime::APIBridge) text_editor_command_registrations:
-		Arc<BBTreeMap<String, String>>,
+		Arc<BBTreeMap<String, Vec<String>>>,
 
 	/// Live handles returned by create/register built-ins, keyed by handle.
 	pub(in crate::Host::Runtime::APIBridge) handles:

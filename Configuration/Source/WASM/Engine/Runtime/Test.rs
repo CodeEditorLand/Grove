@@ -3,13 +3,16 @@
 //! ## Contract
 //!
 //! - Covers runtime creation, default config, store creation, sandbox limits,
-//!   execution-time and fuel conversion, instance registration, module
-//!   validation, shutdown and WASI capability grants.
+//!   execution-time and fuel conversion (exact units, proportionality,
+//!   saturation and the fuel installed in a created store), instance
+//!   registration, module validation, shutdown and WASI capability grants.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
 //!
 //! - No test here compiles a real multi-section module.
+//! - Fuel is checked as an allowance in wasmtime fuel units; no test here
+//!   executes a fuel-burning guest loop.
 
 #[cfg(test)]
 mod Test {
@@ -248,6 +251,79 @@ mod Test {
 		);
 	}
 
+	/// Asserts the fuel allowance is measured in wasmtime fuel units at the
+	/// documented policy rate (not nanoseconds): one millisecond grants
+	/// `FuelUnitsPerMillisecond` units and the allowance scales linearly.
+	#[test]
+	fn test_fuel_allowance_uses_documented_instruction_units() {
+		// The rate is an upper-bound policy calibration: 10^10 fuel units per
+		// second of budget, so a guest sustaining at most that rate reaches
+		// the wall-clock epoch deadline first.
+		assert_eq!(FuelUnitsPerMillisecond, 10_000_000);
+
+		let One =
+			WASMConfig { max_execution_time_ms:1, ..WASMConfig::default() };
+
+		assert_eq!(One.FuelAllowance(), FuelUnitsPerMillisecond);
+
+		let Two =
+			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() };
+
+		assert_eq!(Two.FuelAllowance(), 2 * FuelUnitsPerMillisecond);
+
+		// A zero budget is unlimited, never zero fuel (which traps at once).
+		let Unlimited =
+			WASMConfig { max_execution_time_ms:0, ..WASMConfig::default() };
+
+		assert_eq!(Unlimited.FuelAllowance(), u64::MAX);
+	}
+
+	/// Asserts the fuel allowance saturates at the exact overflow boundary
+	/// instead of wrapping, and a created store receives that allowance.
+	#[tokio::test]
+	async fn test_fuel_allowance_saturates_at_overflow_boundary() {
+		let Largest = u64::MAX / FuelUnitsPerMillisecond;
+
+		let AtLimit = WASMConfig {
+			max_execution_time_ms:Largest,
+			..WASMConfig::default()
+		};
+
+		assert_eq!(AtLimit.FuelAllowance(), Largest * FuelUnitsPerMillisecond);
+
+		assert!(AtLimit.FuelAllowance() < u64::MAX);
+
+		let OverLimit = WASMConfig {
+			max_execution_time_ms:Largest + 1,
+			..WASMConfig::default()
+		};
+
+		assert_eq!(OverLimit.FuelAllowance(), u64::MAX);
+
+		let runtime = WASMRuntime::new(AtLimit).await.unwrap();
+
+		assert_eq!(
+			runtime.CreateStore().unwrap().get_fuel().unwrap(),
+			Largest * FuelUnitsPerMillisecond,
+			"the store must install the configured fuel allowance"
+		);
+	}
+
+	/// Asserts a store created from a small millisecond budget receives the
+	/// exact proportional allowance in fuel units.
+	#[tokio::test]
+	async fn test_store_installs_proportional_fuel_allowance() {
+		let config =
+			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() };
+
+		let runtime = WASMRuntime::new(config).await.unwrap();
+
+		assert_eq!(
+			runtime.CreateStore().unwrap().get_fuel().unwrap(),
+			2 * FuelUnitsPerMillisecond
+		);
+	}
+
 	/// Asserts registering and unregistering an instance updates the count.
 	#[tokio::test]
 	async fn test_instance_registration() {
@@ -373,6 +449,7 @@ mod Test {
 		MemoryManager::Contract::MemoryLimits::Struct as MemoryLimits,
 		Runtime::{
 			Contract::{
+				FuelUnitsPerMillisecond::Const as FuelUnitsPerMillisecond,
 				WASMConfig::Struct as WASMConfig,
 				WasiCapabilities::Struct as WasiCapabilities,
 				WasiPreopenDir::Struct as WasiPreopenDir,

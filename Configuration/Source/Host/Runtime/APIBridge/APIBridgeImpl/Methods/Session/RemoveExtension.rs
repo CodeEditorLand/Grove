@@ -48,17 +48,33 @@ impl Struct {
 
 		let mut ProviderKeys:Vec<String> = Vec::new();
 
-		let _ =
-			self.provider_registrations.scan::<String, ()>(.., |Key, Owner| {
-				if Owner.as_str() == extension_id {
+		let _ = self.provider_registrations.scan::<String, ()>(
+			..,
+			|Key, Owners| {
+				if Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
 					ProviderKeys.push(Key.clone());
 				}
 
 				std::ops::ControlFlow::Continue(())
-			});
+			},
+		);
 
 		for Key in ProviderKeys {
-			let _ = self.provider_registrations.remove(&Key);
+			// Prune only this extension from the key's owner list; providers
+			// other extensions registered under the same key stay routable.
+			let Remaining:Vec<String> = self
+				.provider_registrations
+				.get_cloned(&Key)
+				.unwrap_or_default()
+				.into_iter()
+				.filter(|Owner| Owner.as_str() != extension_id)
+				.collect();
+
+			if Remaining.is_empty() {
+				let _ = self.provider_registrations.remove(&Key);
+			} else {
+				let _ = self.provider_registrations.insert(Key, Remaining);
+			}
 
 			Removed += 1;
 		}
@@ -66,8 +82,8 @@ impl Struct {
 		let mut CommandIDs:Vec<String> = Vec::new();
 
 		let _ =
-			self.command_registrations.scan::<String, ()>(.., |ID, Owner| {
-				if Owner.as_str() == extension_id {
+			self.command_registrations.scan::<String, ()>(.., |ID, Owners| {
+				if Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
 					CommandIDs.push(ID.clone());
 				}
 
@@ -75,9 +91,23 @@ impl Struct {
 			});
 
 		for ID in CommandIDs {
-			let _ = self.command_registrations.remove(&ID);
+			// Prune only this extension; another extension that registered the
+			// same command id stays routable and keeps its local marker.
+			let Remaining:Vec<String> = self
+				.command_registrations
+				.get_cloned(&ID)
+				.unwrap_or_default()
+				.into_iter()
+				.filter(|Owner| Owner.as_str() != extension_id)
+				.collect();
 
-			let _ = self.api.commands.UnregisterCommand(&ID);
+			if Remaining.is_empty() {
+				let _ = self.command_registrations.remove(&ID);
+
+				let _ = self.api.commands.UnregisterCommand(&ID);
+			} else {
+				let _ = self.command_registrations.insert(ID, Remaining);
+			}
 
 			Removed += 1;
 		}
@@ -86,8 +116,8 @@ impl Struct {
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
-			|ID, Owner| {
-				if Owner.as_str() == extension_id {
+			|ID, Owners| {
+				if Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
 					TextIDs.push(ID.clone());
 				}
 
@@ -96,9 +126,23 @@ impl Struct {
 		);
 
 		for ID in TextIDs {
-			let _ = self.text_editor_command_registrations.remove(&ID);
+			let Remaining:Vec<String> = self
+				.text_editor_command_registrations
+				.get_cloned(&ID)
+				.unwrap_or_default()
+				.into_iter()
+				.filter(|Owner| Owner.as_str() != extension_id)
+				.collect();
 
-			let _ = self.api.commands.UnregisterCommand(&ID);
+			if Remaining.is_empty() {
+				let _ = self.text_editor_command_registrations.remove(&ID);
+
+				let _ = self.api.commands.UnregisterCommand(&ID);
+			} else {
+				let _ = self
+					.text_editor_command_registrations
+					.insert(ID, Remaining);
+			}
 
 			Removed += 1;
 		}

@@ -37,16 +37,20 @@
 //!   `event_subscriptions`, call the namespace's `OnDid*` registration and
 //!   return a handle object that retains its `Disposable`; disposing that
 //!   handle removes the subscription and disposes the namespace registration.
-//!   Provider-registration built-ins record `(method, id) -> extension_id` in
-//!   `provider_registrations`, deriving the id from the first string argument,
-//!   an `id`/`viewId`/`viewType` field, a selector's `language`, or a
+//!   Provider-registration built-ins record `(method, id)` in
+//!   `provider_registrations` as an ordered, de-duplicated list of the
+//!   registering extensions, deriving the id from the first string argument, an
+//!   `id`/`viewId`/`viewType` field, a selector's `language`, or a
 //!   deterministic key when none is present.
 //! - `commands.registerCommand` / `commands.registerTextEditorCommand` record
-//!   `command id -> extension_id` and register a host-routed command marker
-//!   locally (so `commands.getCommands` lists it and the registration is
-//!   forwarded). `commands.executeCommand` routes a registered command to its
-//!   extension's guest through `InvokeProviderCallback(method, id, "execute",
-//!   args)` before falling back to Mountain; the marker callback itself is
+//!   the command id in an ordered, de-duplicated list of registering extensions
+//!   and register a host-routed command marker locally (so
+//!   `commands.getCommands` lists it and the registration is forwarded).
+//!   `commands.executeCommand` routes a registered command to its most recent
+//!   registering extension's guest through `InvokeProviderCallback(method, id,
+//!   "execute", args)` before falling back to Mountain; disposing or
+//!   deactivating one owner leaves the other owners routable and keeps the
+//!   local marker until the last owner leaves. The marker callback itself is
 //!   never executed, so a registered command can no longer shadow Mountain with
 //!   a silent `null`.
 //! - Create/register built-ins return a JSON handle object (`{ id, handle,
@@ -101,8 +105,18 @@
 //!   `EmitEvent` returns an empty result list.
 //! - Provider registrations are keyed by the derived provider id (first string
 //!   argument, an `id`/`viewId`/`viewType` field, a selector's first
-//!   `language`, or a deterministic JSON key for an unnamed selector); two
-//!   providers that derive the same key overwrite the earlier routing entry.
+//!   `language`, or a deterministic JSON key for an unnamed selector). Each key
+//!   keeps an ordered, de-duplicated owner list: the most recent registrant is
+//!   routed, unregistering or deactivating one extension leaves the other
+//!   owners routable, and the key is pruned when its last owner leaves. Two
+//!   providers from the same extension that derive the same key share one
+//!   routing entry, so disposing either removes that extension's route.
+//! - Command registrations keep an ordered, de-duplicated owner list per
+//!   command id: the most recent owner is the one routed by
+//!   `commands.executeCommand`, disposing or deactivating one owner leaves the
+//!   others routable, and the local host marker is removed only when the last
+//!   owner leaves. The same extension registering the same id twice shares one
+//!   entry, so disposing either handle removes that extension's route.
 //! - `InvokeProviderCallback` is the host-side entry point for provider
 //!   callbacks (`languages.*` providers, `window.registerTreeDataProvider`,
 //!   webview view providers, task providers, ...): it resolves the registering

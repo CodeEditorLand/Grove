@@ -4,7 +4,9 @@
 //!
 //! - Implements `TransportStrategy::Trait` for `Struct`: `connect` sets the
 //!   connected flag, `close` clears it, `send` parses
-//!   `module_id:function_name:base64_args` and calls `CallWASMFunction`,
+//!   `module_id:function_name:<base64_arg>[,<base64_arg>...]` and calls
+//!   `CallWASMFunction` with one `Bytes` argument per comma-separated base64
+//!   segment (a single base64 blob is one argument, as before),
 //!   `SendNoResponse` delegates to `send`, `IsConnected` reads the relaxed
 //!   atomic and `TransportType` returns `WASM`.
 //!
@@ -12,7 +14,8 @@
 //!
 //! - `send` refuses a disconnected transport (`NotConnected`), invalid UTF-8,
 //!   fewer than three fields or invalid base64 (`InvalidRequest`), and a call
-//!   failure (`FunctionCallFailed`).
+//!   failure (`FunctionCallFailed`). Standard base64 never contains a comma, so
+//!   arguments cannot themselves contain one at the encoding layer.
 
 #[async_trait]
 impl TransportStrategy for Struct {
@@ -40,9 +43,11 @@ impl TransportStrategy for Struct {
 			request.len()
 		);
 
-		// Parse request - it should contain module ID and function name
-		// For simplicity, we use a minimal format:
-		// module_id:function_name:base64_args
+		// Parse request - it should contain module ID, function name and the
+		// base64-encoded arguments:
+		// module_id:function_name:<base64_arg>[,<base64_arg>...]
+		// Standard base64 never contains a comma, so one blob stays one
+		// argument and a comma-separated list forwards several arguments.
 		let request_str = std::str::from_utf8(request)
 			.map_err(|e| WASMTransportError::InvalidRequest(e.to_string()))?;
 
@@ -54,10 +59,16 @@ impl TransportStrategy for Struct {
 			));
 		}
 
-		let args =
-			vec![Bytes::from(STANDARD.decode(parts[2]).map_err(|e| {
+		// Decode every base64 argument segment into one `Bytes` argument.
+		use base64::engine::general_purpose::STANDARD;
+
+		let mut args:Vec<Bytes> = Vec::new();
+
+		for segment in parts[2].split(',') {
+			args.push(Bytes::from(STANDARD.decode(segment).map_err(|e| {
 				WASMTransportError::InvalidRequest(e.to_string())
-			})?)];
+			})?));
+		}
 
 		// Call the WASM function
 		let response =
@@ -73,9 +84,6 @@ impl TransportStrategy for Struct {
 			"WASM transport request completed in {}µs",
 			(start.elapsed().as_micros() as u64)
 		);
-
-		// Decode arguments from base64
-		use base64::engine::general_purpose::STANDARD;
 
 		Ok(response_vec)
 	}

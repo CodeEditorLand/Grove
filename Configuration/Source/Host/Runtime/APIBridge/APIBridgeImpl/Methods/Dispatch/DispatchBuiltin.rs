@@ -181,9 +181,20 @@ impl Struct {
 			"commands.registerCommand" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = self
+				// Append this extension to the command's owner list without
+				// duplicating it: a second extension registering the same id
+				// must not overwrite the first owner's route.
+				let mut Owners = self
 					.command_registrations
-					.insert(ID.clone(), extension_id.to_string());
+					.get_cloned(&ID)
+					.unwrap_or_default();
+
+				if !Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
+					Owners.push(extension_id.to_string());
+
+					let _ =
+						self.command_registrations.insert(ID.clone(), Owners);
+				}
 
 				let _ = API
 					.commands
@@ -202,9 +213,18 @@ impl Struct {
 			"commands.registerTextEditorCommand" => {
 				let ID = Arg_Str(args, 0, method)?;
 
-				let _ = self
+				let mut Owners = self
 					.text_editor_command_registrations
-					.insert(ID.clone(), extension_id.to_string());
+					.get_cloned(&ID)
+					.unwrap_or_default();
+
+				if !Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
+					Owners.push(extension_id.to_string());
+
+					let _ = self
+						.text_editor_command_registrations
+						.insert(ID.clone(), Owners);
+				}
 
 				let _ = API
 					.commands

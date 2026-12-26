@@ -2,16 +2,48 @@
 //!
 //! ## Contract
 //!
-//! - Covers register default, service type discriminants and registration
-//!   record creation.
+//! - Covers register default, service type discriminants, registration record
+//!   creation and the heartbeat loop's stop handle (prompt stop and zero
+//!   interval refusal).
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
 //!
-//! - No test here connects to Mountain.
+//! - No test here connects to Mountain; the heartbeat tests use a long interval
+//!   so the first tick never fires.
 
 #[cfg(test)]
 mod Test {
+	/// Asserts a started heartbeat loop stops promptly through its handle.
+	#[tokio::test]
+	async fn test_heartbeat_loop_stops_promptly_through_handle() {
+		let Handle = ServiceRegister::StartHeartbeatLoop(
+			"test-service",
+			3600,
+			"ws://127.0.0.1:5051",
+		)
+		.await
+		.expect("heartbeat loop handle");
+
+		tokio::time::timeout(std::time::Duration::from_secs(2), Handle.Stop())
+			.await
+			.expect("heartbeat stop must complete promptly");
+	}
+
+	/// Asserts a zero heartbeat interval is refused instead of spinning.
+	#[tokio::test]
+	async fn test_heartbeat_loop_refuses_zero_interval() {
+		assert!(
+			ServiceRegister::StartHeartbeatLoop(
+				"test-service",
+				0,
+				"ws://127.0.0.1:5051",
+			)
+			.await
+			.is_err()
+		);
+	}
+
 	#[test]
 	fn test_service_register_default() {
 		// Just test that it can be created

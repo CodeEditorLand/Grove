@@ -5,8 +5,11 @@
 //! - `Methods::Construction::{New, WithConfig}`: async; build a WASM runtime,
 //!   memory manager and host bridge and start connected.
 //! - `TransportStrategy` implementation: `connect` sets the flag; `close`
-//!   clears it; `send` parses `module_id:function_name:base64_args` and calls
-//!   `CallWASMFunction`; `SendNoResponse` delegates to `send`.
+//!   clears it; `send` parses
+//!   `module_id:function_name:<base64_arg>[,<base64_arg>...]` and calls
+//!   `CallWASMFunction` with one `Bytes` argument per comma-separated base64
+//!   segment (a single base64 blob remains one argument); `SendNoResponse`
+//!   delegates to `send`.
 //! - `Methods::Execution::LoadModule(module_id, wasm_bytes) -> Result<()>`:
 //!   compiles the bytes with the runtime, instantiates the module in a fresh
 //!   store with the runtime's linker (WASI preview1 when enabled) and records

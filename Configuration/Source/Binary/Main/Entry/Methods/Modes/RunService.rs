@@ -5,14 +5,18 @@
 //! - `RunService(<Args>) -> Result<()>`: creates the transport from the CLI
 //!   arguments, builds the extension host with the CLI limits, registers
 //!   `grove-host` with Mountain when the `websocket` feature is enabled, starts
-//!   the heartbeat loop for the assigned service id, waits for shutdown,
-//!   unregisters the service and shuts the host down.
+//!   the heartbeat loop for the assigned service id and retains its
+//!   `HeartbeatHandle`, waits for shutdown, stops the heartbeat loop (awaited)
+//!   before unregistering the service, and shuts the host down.
 //!
 //! ## Limits
 //!
 //! - A refused or failed Mountain registration is logged and the service keeps
 //!   serving locally; it is not retried by this entry point.
-//! - Without the `websocket` feature Mountain registration is skipped.
+//! - Without the `websocket` feature Mountain registration and the heartbeat
+//!   loop are skipped.
+//! - Stopping the heartbeat waits for an in-flight heartbeat request to finish;
+//!   it does not cancel a request already sent to Mountain.
 
 impl Struct {
 	/// Run as a service
@@ -34,6 +38,14 @@ impl Struct {
 
 		let mut service_id:Option<String> = None;
 
+		// Retained so shutdown can stop the heartbeat loop before
+		// unregistering.
+		#[cfg(feature = "websocket")]
+		let mut heartbeat:Option<
+			crate::Binary::Build::ServiceRegister::Contract::HeartbeatHandle::Struct,
+
+		> = None;
+
 		#[cfg(feature = "websocket")]
 		{
 			match crate::Binary::Build::ServiceRegister::Struct::RegisterWithMountain(
@@ -54,23 +66,26 @@ impl Struct {
 
 					dev_log!("grove", "Registered with Mountain as '{}'", id);
 
-					if let Err(error) =
-						crate::Binary::Build::ServiceRegister::Struct::StartHeartbeatLoop(
-							&id,
+					match crate::Binary::Build::ServiceRegister::Struct::StartHeartbeatLoop(
+						&id,
 
-							30,
+						30,
 
-							&args.mountain_address,
-						)
-						.await
+						&args.mountain_address,
+					)
+					.await
 					{
-						dev_log!(
-							"grove",
+						Ok(handle) => heartbeat = Some(handle),
 
-							"warn: failed to start heartbeat loop: {}",
+						Err(error) => {
+							dev_log!(
+								"grove",
 
-							error
-						);
+								"warn: failed to start heartbeat loop: {}",
+
+								error
+							);
+						},
 					}
 
 					service_id = Some(id);
@@ -113,6 +128,16 @@ impl Struct {
 
 		// Keep running until interrupted.
 		Self::WaitForShutdown().await;
+
+		// Stop the heartbeat and wait for its task to exit before
+		// unregistering, so no heartbeat can race the unregistration or outlive
+		// this function.
+		#[cfg(feature = "websocket")]
+		if let Some(heartbeat) = heartbeat.take() {
+			heartbeat.Stop().await;
+
+			dev_log!("grove", "Heartbeat loop stopped; unregistering service");
+		}
 
 		#[cfg(feature = "websocket")]
 		if let Some(id) = &service_id {

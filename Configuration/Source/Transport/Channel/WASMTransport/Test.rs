@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Covers transport creation, function call stats, close state, stats
-//!   snapshot and function-call refusals.
+//!   snapshot, function-call refusals and the `send` wire format's
+//!   comma-separated base64 arguments (with a single blob still one argument).
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -256,6 +257,34 @@ mod Test {
 		assert_eq!(stats.active_instances, 1);
 
 		assert_eq!(stats.function_calls, 1);
+	}
+
+	/// Asserts the transport `send` path forwards every comma-separated
+	/// base64 argument, so multi-parameter guest functions are callable
+	/// through the wire format while a single blob stays one argument.
+	#[tokio::test]
+	async fn test_send_forwards_comma_separated_base64_arguments() {
+		// (module (func (export "add") (param i32 i32) (result i32)
+		//   local.get 0 local.get 1 i32.add))
+		let wasm:&[u8] = &[
+			0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, 0x01, 0x07, 0x01,
+			0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F, 0x03, 0x02, 0x01, 0x00, 0x07,
+			0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, 0x0A, 0x09, 0x01,
+			0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A, 0x0B,
+		];
+
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("m", wasm).await.unwrap();
+
+		// `"1"` -> `MQ==`, `"2"` -> `Mg==`: the JSON-encoded i32 arguments.
+		let response = transport.send(b"m:add:MQ==,Mg==").await.unwrap();
+
+		assert_eq!(serde_json::from_slice::<i32>(&response).unwrap(), 3);
+
+		// A single base64 blob is still exactly one argument: `add` needs two,
+		// so the call must be refused rather than the blob being split.
+		assert!(transport.send(b"m:add:MQ==").await.is_err());
 	}
 
 	use bytes::Bytes;

@@ -16,11 +16,16 @@
 //!
 //! ## Limits
 //!
-//! - `SpineConnection::SpineConnectionImpl::Methods::Lifecycle::Connect` sets
-//!   the state to `Connected` and stamps the heartbeat without opening a
-//!   channel; `Methods::SendRequest` only checks that state and returns an
-//!   empty payload.
-//! - The EchoAction methods are compiled only with the `grove_echo` feature.
+//! - `SpineConnection::SpineConnectionImpl::Methods::Connect` dials the
+//!   configured endpoint through the Mist WebSocket transport when the
+//!   `websocket` feature is enabled and moves to `Connected` only after the
+//!   dial succeeds; without the feature it returns an explicit error instead of
+//!   pretending to be connected. `SendRequest` sends over that live transport
+//!   and returns its serialized reply; it refuses a disconnected state. No
+//!   inbound request listener exists in this crate.
+//! - The EchoAction methods are compiled only with the `grove_echo` feature; no
+//!   EchoAction client exists (the referenced generated module is not in this
+//!   crate).
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 //!
