@@ -6,7 +6,10 @@
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Fuel is a deterministic wasmtime instruction-count allowance derived
+//!   from `max_execution_time_ms` by `WASMConfig::FuelAllowance` (see
+//!   `FuelUnitsPerMillisecond` for the exact units and policy rate); the
+//!   epoch deadline is the wall-clock bound.
 
 impl Struct {
 	/// Create a new WASM store with limits
@@ -166,35 +169,31 @@ impl Struct {
 
 		// Set fuel limit if enabled (kept alongside the epoch deadline).
 		if self.config.enable_fuel_metering {
-			// Set fuel based on execution time (rough approximation: 1 unit =
-			// 1000 ns). `0` ms means "no execution budget": fuel consumption
-			// is still instrumented engine-wide, and a store with no fuel set
-			// starts at 0 and traps on its first instruction, so the unlimited
-			// case installs the maximum allowance instead. A budget too large
-			// to express in fuel saturates rather than wrapping to a tiny one.
-			let fuel = if self.config.max_execution_time_ms == 0 {
+			// Wasmtime fuel is a deterministic instruction-count unit (most
+			// WebAssembly instructions consume 1 unit), not nanoseconds; the
+			// epoch deadline above is the wall-clock bound. `WASMConfig::
+			// FuelAllowance` converts the millisecond budget into fuel at the
+			// documented upper-bound policy rate and saturates at `u64::MAX`.
+			// `0` ms means "no execution budget": fuel consumption is still
+			// instrumented engine-wide, and a store with no fuel set starts at
+			// 0 and traps on its first instruction, so the unlimited case
+			// installs the maximum allowance instead. A budget too large to
+			// express in fuel saturates rather than wrapping to a tiny one.
+			let fuel = self.config.FuelAllowance();
+
+			if self.config.max_execution_time_ms == 0 {
 				dev_log!(
 					"wasm",
 					"max_execution_time_ms is 0; fuel metering left unlimited"
 				);
-
-				u64::MAX
-			} else {
-				G!(Take_Some_Or(
-					self.config.max_execution_time_ms.checked_mul(1_000),
-					fuel,
-					{
-						dev_log!(
-							"wasm",
-							"warn: max_execution_time_ms {} overflows the \
-							 fuel conversion; saturating at u64::MAX",
-							self.config.max_execution_time_ms
-						);
-
-						u64::MAX
-					}
-				))
-			};
+			} else if fuel == u64::MAX {
+				dev_log!(
+					"wasm",
+					"warn: max_execution_time_ms {} overflows the fuel \
+					 conversion; saturating at u64::MAX",
+					self.config.max_execution_time_ms
+				);
+			}
 
 			store.set_fuel(fuel).map_err(|e| {
 				anyhow::anyhow!("Failed to set fuel limit: {}", e)

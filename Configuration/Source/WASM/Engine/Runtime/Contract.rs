@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `EpochTickMilliseconds`, `StoreData`, `WASMConfig`,
-//!   `WasiCapabilities` and `WasiPreopenDir`.
+//! - Declares `EpochTickMilliseconds`, `FuelUnitsPerMillisecond`, `StoreData`,
+//!   `WASMConfig`, `WasiCapabilities` and `WasiPreopenDir`.
 //! - `MUST NOT` define an item in this file; each child owns its contract.
 //!
 //! ## Limits
@@ -11,6 +11,8 @@
 //! - Nothing at this level: declaration file; each child owns its item.
 
 pub mod EpochTickMilliseconds;
+
+pub mod FuelUnitsPerMillisecond;
 
 pub mod StoreData;
 
