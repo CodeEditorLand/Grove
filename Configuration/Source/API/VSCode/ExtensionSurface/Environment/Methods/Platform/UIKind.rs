@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the UI kind (`desktop` or `web`).
 	pub fn UIKind(&self) -> String {
 		std::env::var("VSCODE_UI_KIND")

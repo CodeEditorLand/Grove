@@ -24,7 +24,6 @@ mod Test;
 /// Comments namespace - the `vscode.comments` surface.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Active comment-controller registrations.
 	store:Arc<ProviderStore>,
 

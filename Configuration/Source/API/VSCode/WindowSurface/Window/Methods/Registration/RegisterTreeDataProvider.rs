@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a tree data provider for `view_id`.
 	pub fn RegisterTreeDataProvider(&self, view_id:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"treeDataProvider",
-
 			view_id,
-
 			"",
-
 			"window.registerTreeDataProvider",
-
 			"window.unregisterTreeDataProvider",
-
 			"Window",
-
 			"registered tree data provider",
-
 			"unregistered tree data provider",
 		)
 	}

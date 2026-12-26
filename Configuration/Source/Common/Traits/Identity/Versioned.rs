@@ -11,7 +11,6 @@
 
 /// Trait for objects with version information.
 pub trait Trait {
-
 	/// Returns the version string.
 	fn version(&self) -> &str;
 

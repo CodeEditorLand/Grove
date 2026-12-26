@@ -14,7 +14,6 @@
 /// Asserts the default `CLIArgs` values.
 #[test]
 fn test_cli_args_default() {
-
 	let args = CLIArgs::default();
 
 	assert_eq!(args.mode, "standalone");

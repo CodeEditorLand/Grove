@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// List the entries of the directory at `uri`.
 	pub async fn ReadDirectory(
 		&self,
@@ -19,10 +18,8 @@ impl Struct {
 		let Some(Value) = self
 			.Request(
 				"file:readdir",
-
 				serde_json::json!([Self::Path_Argument(
 					uri,
-
 					"workspace:fsReadDirectory"
 				)?]),
 			)
@@ -71,7 +68,6 @@ impl Struct {
 								"file:readdir: entry array has no string name"
 									.to_string()
 							})?,
-
 						FileType,
 					));
 				},
@@ -92,7 +88,6 @@ impl Struct {
 								"file:readdir: entry object has no string name"
 									.to_string()
 							})?,
-
 						FileType,
 					));
 				},
@@ -113,9 +108,7 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

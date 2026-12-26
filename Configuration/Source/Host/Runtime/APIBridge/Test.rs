@@ -142,15 +142,10 @@ mod Test {
 		let result:Result<()> = bridge
 			.RegisterMethod(
 				"test.method",
-
 				"Test method",
-
 				None,
-
 				None,
-
 				false,
-
 				None,
 			)
 			.await;

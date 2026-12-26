@@ -9,7 +9,6 @@
 //! - An empty report counts as complete.
 
 impl Struct {
-
 	/// Whether every attempted extension activated
 	pub fn IsComplete(&self) -> bool { self.failed.is_empty() }
 }

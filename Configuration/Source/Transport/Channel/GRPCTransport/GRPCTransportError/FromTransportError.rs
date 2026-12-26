@@ -10,7 +10,6 @@
 //! - Maps every tonic transport error to `ConnectionFailed`.
 
 impl From<tonic::transport::Error> for GRPCTransportError {
-
 	fn from(Error:tonic::transport::Error) -> Self {
 		GRPCTransportError::ConnectionFailed(Error.to_string())
 	}

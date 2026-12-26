@@ -10,7 +10,6 @@
 //! - Delegates to `InsertWithTrigger::Struct::insert_with_trigger`.
 
 impl Struct {
-
 	/// Allocates the next handle and inserts a registration record with no
 	/// trigger characters.
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {

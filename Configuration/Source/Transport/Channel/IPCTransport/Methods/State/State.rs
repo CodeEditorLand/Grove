@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Returns the current transport lifecycle state.
 	pub fn State(&self) -> TransportState {
 		TransportState::Decode(self.State.load(Ordering::Acquire))
@@ -26,9 +25,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

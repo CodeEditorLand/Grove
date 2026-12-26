@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Fetch the visible editors from Mountain and cache them.
 	pub async fn VisibleTextEditorsAsync(
 		&self,
@@ -33,7 +32,6 @@ impl Struct {
 			Some(Other) => {
 				return Err(format!(
 					"window:visibleTextEditors: unexpected reply shape {}",
-
 					Other
 				));
 			},

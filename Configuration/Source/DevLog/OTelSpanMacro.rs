@@ -13,15 +13,11 @@
 /// Usage: `otel_span!("grove:activate", StartNano, &[("extension", &ID)]);`
 #[macro_export]
 macro_rules! otel_span {
-
 	($Name:expr, $Start:expr, $Attrs:expr) => {
 		$crate::DevLog::EmitOTLPSpan::Fn(
 			$Name,
-
 			$Start,
-
 			$crate::DevLog::NowNano::Fn(),
-
 			$Attrs,
 		)
 	};
@@ -29,11 +25,8 @@ macro_rules! otel_span {
 	($Name:expr, $Start:expr) => {
 		$crate::DevLog::EmitOTLPSpan::Fn(
 			$Name,
-
 			$Start,
-
 			$crate::DevLog::NowNano::Fn(),
-
 			&[],
 		)
 	};

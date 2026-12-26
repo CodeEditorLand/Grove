@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Load an extension from a path
 	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
@@ -17,7 +16,6 @@ impl Struct {
 		// Validate path
 		G!(Guard(
 			path.exists(),
-
 			anyhow::anyhow!("Extension path does not exist: {:?}", path)
 		));
 
@@ -30,9 +28,7 @@ impl Struct {
 		if self.extensions.contains_key(&extension_id) {
 			dev_log!(
 				"extensions",
-
 				"warn: extension already loaded: {}",
-
 				extension_id
 			);
 
@@ -65,9 +61,7 @@ impl Struct {
 
 			entry_point:path.join(G!(Texted(
 				manifest,
-
 				"main",
-
 				"dist/extension.js"
 			))),
 
@@ -98,9 +92,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"Extension loaded successfully: {}",
-
 			extension_id
 		);
 
@@ -114,11 +106,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to text-editor visible-range changes.
 	pub fn OnDidChangeTextEditorVisibleRanges(&self) -> Disposable {
 		self.Subscribe("onDidChangeTextEditorVisibleRanges")

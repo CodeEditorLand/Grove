@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Deliver one event to every active extension's guest.
 	pub async fn DispatchEventToActive(
 		&self,
@@ -56,9 +55,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

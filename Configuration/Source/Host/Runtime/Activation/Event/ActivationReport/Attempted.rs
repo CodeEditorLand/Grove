@@ -9,7 +9,6 @@
 //! - Counts entries, not unique extensions.
 
 impl Struct {
-
 	/// How many extensions were attempted
 	pub fn Attempted(&self) -> usize {
 		self.activated.len() + self.failed.len()

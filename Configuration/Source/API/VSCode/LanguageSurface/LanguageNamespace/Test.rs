@@ -27,19 +27,16 @@ mod Test {
 
 		assert_eq!(
 			Namespace.Match(&Selector, "file:///tmp/main.rs", "rust"),
-
 			10
 		);
 
 		assert_eq!(
 			Namespace.Match(&Selector, "file:///tmp/main.rs", "python"),
-
 			0
 		);
 
 		assert_eq!(
 			Namespace.Match(&Selector, "untitled:Untitled-1", "rust"),
-
 			0
 		);
 	}
@@ -53,7 +50,6 @@ mod Test {
 
 		assert_eq!(
 			Namespace.GetLanguages(),
-
 			vec!["rust".to_string(), "water".to_string()]
 		);
 	}

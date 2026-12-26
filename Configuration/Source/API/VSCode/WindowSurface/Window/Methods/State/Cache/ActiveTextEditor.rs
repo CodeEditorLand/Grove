@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Read the cached active editor.
 	pub fn ActiveTextEditor(&self) -> Option<serde_json::Value> {
 		self.active_editor.read().ok().and_then(|Cache| Cache.clone())

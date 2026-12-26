@@ -17,7 +17,6 @@ pub(super) fn Fn(
 
 	Parameters:serde_json::Value,
 ) {
-
 	let Notification =
 		serde_json::json!({ "method": Method, "parameters": Parameters });
 

@@ -64,7 +64,6 @@ pub mod Support;
 /// Workspace filesystem namespace.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Optional transport to Mountain.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) transport:
 		Option<Arc<Transport>>,
@@ -73,9 +72,7 @@ pub struct Struct {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};

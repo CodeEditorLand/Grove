@@ -58,7 +58,6 @@ mod Test;
 /// WASM transport for direct module communication
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// WASM runtime
 	pub(in crate::Transport::Channel::WASMTransport) runtime:Arc<WASMRuntime>,
 
@@ -105,15 +104,10 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

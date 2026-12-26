@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove breakpoints from the local registry by id or exact value.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn RemoveLocalBreakpoints(
 		&self,

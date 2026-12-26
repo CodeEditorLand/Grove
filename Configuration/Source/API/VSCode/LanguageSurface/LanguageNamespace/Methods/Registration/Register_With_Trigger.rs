@@ -10,7 +10,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Internal helper: insert a registration (optionally with trigger
 	/// characters) and return a disposable handle.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register_with_trigger(
@@ -34,9 +33,7 @@ impl Struct {
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
-
 			&SelectorStr,
-
 			&TriggerStr,
 		);
 
@@ -44,15 +41,10 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
-
 			ProviderTypeOwned,
-
 			Handle,
-
 			SelectorStr,
-
 			TriggerStr
 		);
 
@@ -94,11 +86,8 @@ impl Struct {
 
 			dev_log!(
 				"extensions",
-
 				"[LanguageNamespace] disposed {} handle={}",
-
 				DisposableType,
-
 				Handle
 			);
 

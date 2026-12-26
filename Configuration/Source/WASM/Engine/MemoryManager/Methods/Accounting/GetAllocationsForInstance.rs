@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get all allocations for an instance
 	pub fn GetAllocationsForInstance(
 		&self,
@@ -29,9 +28,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

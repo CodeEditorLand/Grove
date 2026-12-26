@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send one `authentication:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::ExtensionSurface::AuthenticationNamespace) async fn Request(
 		&self,

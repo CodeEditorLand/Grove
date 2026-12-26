@@ -36,7 +36,6 @@ pub mod Predicates;
 /// Grove error type
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum Enum {
-
 	/// Extension not found error
 	ExtensionNotFound {
 		/// The extension identifier

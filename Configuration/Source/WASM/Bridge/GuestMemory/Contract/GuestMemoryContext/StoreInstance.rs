@@ -11,7 +11,6 @@
 //! - Missing memory or allocator exports are refused.
 
 impl<'a, T:'static> Trait for StoreInstance<'a, T> {
-
 	fn ReadBytes(
 		&mut self,
 
@@ -27,7 +26,6 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				)
 			})?;
@@ -50,7 +48,6 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				)
 			})?;
@@ -65,7 +62,6 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported allocator '{}'",
-
 					allocator_export
 				)
 			})?;
@@ -77,7 +73,6 @@ impl<'a, T:'static> Trait for StoreInstance<'a, T> {
 use anyhow::Result;
 
 use super::Trait;
-
 use crate::WASM::Bridge::GuestMemory::{
 	Store::StoreInstance::Struct as StoreInstance,
 	Support::{

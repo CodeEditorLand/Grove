@@ -11,7 +11,6 @@
 /// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The uri of the workspace folder
 	pub uri:String,
 

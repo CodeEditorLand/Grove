@@ -10,7 +10,6 @@
 
 /// Build a unique instance id from a UUID.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn() -> String {
-
 	format!("instance-{}", uuid::Uuid::new_v4())
 }
 
@@ -20,11 +19,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -11,7 +11,6 @@
 /// Parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or
 /// `HOST=GUEST`) into `(host_path, guest_path)`.
 pub(in crate::CLI::Run) fn Fn(Spec:&str) -> anyhow::Result<(String, String)> {
-
 	let Spec = Spec.trim();
 
 	if Spec.is_empty() {

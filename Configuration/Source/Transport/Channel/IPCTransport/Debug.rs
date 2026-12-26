@@ -9,7 +9,6 @@
 //! - Does not print the open stream.
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("IPCTransport")
@@ -22,5 +21,4 @@ impl std::fmt::Debug for Struct {
 }
 
 use super::Struct;
-
 use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;

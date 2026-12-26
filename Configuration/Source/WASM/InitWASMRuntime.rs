@@ -28,7 +28,6 @@
 ///
 /// Returns an error when the WASM runtime cannot be created.
 pub async fn Fn() -> Result<WASMRuntime> {
-
 	WASMRuntime::new(WASMConfig::default()).await
 }
 

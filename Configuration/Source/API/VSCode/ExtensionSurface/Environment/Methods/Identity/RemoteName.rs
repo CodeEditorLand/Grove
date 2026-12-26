@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the remote authority name, if any.
 	pub fn RemoteName(&self) -> Option<String> {
 		std::env::var("VSCODE_REMOTE_NAME").ok()

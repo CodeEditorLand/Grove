@@ -13,7 +13,6 @@
 /// The severity of a diagnostic
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Not an error, but something to be aware of
 	Hint = 3,
 

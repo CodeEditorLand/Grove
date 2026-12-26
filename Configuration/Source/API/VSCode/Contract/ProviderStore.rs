@@ -34,7 +34,6 @@ pub mod Remove;
 /// removed when `Disposable::dispose()` is called on the returned handle.
 #[derive(Debug, Default)]
 pub struct Struct {
-
 	/// Map from handle to `(provider_type, selector, trigger_characters)`. The
 	/// key is `u64` because a thread-shared `BBTreeMap` needs an inline key
 	/// (only 64- and 128-bit integers have one).

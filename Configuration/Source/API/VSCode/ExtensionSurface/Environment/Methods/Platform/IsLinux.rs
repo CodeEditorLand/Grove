@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Check if running on Linux (compile-time target).
 	pub fn IsLinux(&self) -> bool { cfg!(target_os = "linux") }
 }

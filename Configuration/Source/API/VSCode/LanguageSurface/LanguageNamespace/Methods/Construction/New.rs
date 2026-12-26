@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new LanguageNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {

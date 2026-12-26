@@ -12,7 +12,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show a notification with optional action items, sending the positional
 	/// `[message, severity, actions]` shape Mountain's `notification:show`
 	/// handler reads. The reply is the notification id when the host returned
@@ -29,12 +28,9 @@ impl Struct {
 		match self
 			.Request(
 				"notification:show",
-
 				serde_json::json!([
 					message,
-
 					severity,
-
 					items.unwrap_or_else(|| serde_json::json!([]))
 				]),
 			)

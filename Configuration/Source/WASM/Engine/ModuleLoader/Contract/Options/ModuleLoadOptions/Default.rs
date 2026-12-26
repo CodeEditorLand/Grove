@@ -10,7 +10,6 @@
 //! - Same defaults for every loader.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			cache_dir:None,

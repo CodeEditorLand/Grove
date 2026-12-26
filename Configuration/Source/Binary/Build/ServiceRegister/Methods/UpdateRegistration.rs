@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Update service information: connect, send `grove:updateService` with the
 	/// service id and registration, and deserialize the reply.
 	pub async fn UpdateRegistration(
@@ -28,7 +27,6 @@ impl Struct {
 		let response = connection
 			.SendRequest(
 				"grove:updateService",
-
 				serde_json::to_vec(&serde_json::json!({
 					"registration": registration,
 					"serviceId": service_id
@@ -41,7 +39,6 @@ impl Struct {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no update result for '{}'",
-
 				service_id
 			));
 		}
@@ -52,7 +49,6 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

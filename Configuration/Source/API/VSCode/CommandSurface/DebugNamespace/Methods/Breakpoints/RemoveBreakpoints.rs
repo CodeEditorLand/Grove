@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove breakpoints.
 	pub fn RemoveBreakpoints(
 		&self,
@@ -21,9 +20,7 @@ impl Struct {
 		if self.transport.is_some() {
 			self.Forward(
 				"debug:removeBreakpoints",
-
 				"breakpoints",
-
 				serde_json::json!(Breakpoints),
 			)?;
 		}

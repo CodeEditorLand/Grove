@@ -10,7 +10,6 @@
 //! - Reads compile-time values only.
 
 impl Struct {
-
 	/// Create a new binary configuration
 	pub fn new() -> Self {
 		Self {

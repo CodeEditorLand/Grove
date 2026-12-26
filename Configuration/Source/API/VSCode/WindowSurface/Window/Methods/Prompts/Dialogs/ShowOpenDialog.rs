@@ -10,7 +10,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show an open dialog and return the chosen paths, or an empty list when
 	/// no UI round-trip is available.
 	pub async fn ShowOpenDialog(

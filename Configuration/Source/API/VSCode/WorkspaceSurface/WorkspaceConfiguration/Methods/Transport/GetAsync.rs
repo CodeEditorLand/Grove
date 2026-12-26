@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get a configuration value via Mountain `configuration:get`; returns an
 	/// error on missing transport, serialization, transport or deserialization
 	/// failure.
@@ -38,7 +37,6 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

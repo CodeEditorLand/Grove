@@ -11,7 +11,6 @@
 //!   walked.
 
 impl Enum {
-
 	/// Classify the error a guest call returned
 	///
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]

@@ -17,13 +17,10 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Method:&str,
 ) -> Result<Vec<u8>> {
-
 	let Some(Value) = Args.get(Index) else {
 		return Err(anyhow::anyhow!(
 			"{} needs a byte argument {}",
-
 			Method,
-
 			Index
 		));
 	};
@@ -34,13 +31,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

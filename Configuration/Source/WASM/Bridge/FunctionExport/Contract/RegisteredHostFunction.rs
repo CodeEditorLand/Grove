@@ -12,7 +12,6 @@
 /// Registered host function with metadata
 #[derive(Debug, Clone)]
 pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
-
 	/// Function name
 	pub(in crate::WASM::Bridge::FunctionExport) name:String,
 

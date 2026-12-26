@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send a request to the Spine service
 	///
 	/// Returns `Err` when not connected; otherwise records the request in
@@ -45,7 +44,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

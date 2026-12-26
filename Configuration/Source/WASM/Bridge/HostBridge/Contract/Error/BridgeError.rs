@@ -12,7 +12,6 @@
 /// Host bridge error types
 #[derive(Debug, thiserror::Error)]
 pub enum Enum {
-
 	/// Function not found error
 	#[error("Function not found: {0}")]
 	FunctionNotFound(String),

@@ -10,7 +10,6 @@
 
 /// API method registration
 pub struct Struct {
-
 	/// Method name
 	pub(in crate::Host::Runtime::APIBridge) name:String,
 
@@ -43,13 +42,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

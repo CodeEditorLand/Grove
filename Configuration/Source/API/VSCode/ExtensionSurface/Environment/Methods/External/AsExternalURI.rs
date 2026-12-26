@@ -9,13 +9,11 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Resolve a URI to a form that is accessible externally.
 	pub async fn AsExternalURI(&self, uri:String) -> Result<String, String> {
 		match self
 			.Request(
 				"env:asExternalUri",
-
 				// Mountain's `env:asExternalUri` handler reads argument 0 as
 				// a URI string.
 				serde_json::json!(uri.clone()),
@@ -52,14 +50,11 @@ impl Struct {
 
 						let mut Resolved = format!(
 							"{}://{}{}",
-
 							Object
 								.get("scheme")
 								.and_then(serde_json::Value::as_str)
 								.unwrap_or("file"),
-
 							Authority,
-
 							Path
 						);
 

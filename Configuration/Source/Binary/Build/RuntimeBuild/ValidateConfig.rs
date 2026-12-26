@@ -11,7 +11,6 @@
 //!   runtime, not the host.
 
 impl Struct {
-
 	/// Validate build configuration; fails when `max_extensions` is `0`.
 	pub fn ValidateConfig(config:&HostConfig) -> Result<()> {
 		if config.max_extensions == 0 {
@@ -29,5 +28,4 @@ impl Struct {
 use anyhow::Result;
 
 use super::Struct;
-
 use crate::Host::Configuration::Config::Struct as HostConfig;

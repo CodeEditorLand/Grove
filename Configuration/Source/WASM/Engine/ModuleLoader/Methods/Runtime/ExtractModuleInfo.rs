@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Extract module information from a compiled module
 	pub(in crate::WASM::Engine::ModuleLoader) fn ExtractModuleInfo(
 		&self,
@@ -84,11 +83,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Dispose one live handle and undo the state it created.
 	///
 	/// Returns `false` for an unknown or already-disposed handle.
@@ -41,17 +40,13 @@ impl Struct {
 
 		self.RemoveProviderRegistration(
 			&Record.method,
-
 			&Record.id,
-
 			&Record.extension_id,
 		);
 
 		self.RemoveProviderRegistration(
 			&Record.method,
-
 			handle,
-
 			&Record.extension_id,
 		);
 
@@ -64,13 +59,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

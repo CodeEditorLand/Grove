@@ -14,7 +14,6 @@
 pub(in crate::Host::Runtime::APIBridge) fn Fn(
 	Args:&serde_json::Value,
 ) -> Option<String> {
-
 	match match Args {
 		serde_json::Value::Array(Items) => Items.first()?,
 
@@ -50,13 +49,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

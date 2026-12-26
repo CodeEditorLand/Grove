@@ -15,7 +15,6 @@ pub mod Default;
 /// WASM runtime statistics
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Number of loaded modules
 	pub modules_loaded:usize,
 

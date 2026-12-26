@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an extension for lifecycle management
 	pub async fn RegisterExtension(
 		&self,
@@ -20,15 +19,12 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"extensions",
-
 			"Registering extension for lifecycle management: {}",
-
 			extension_id
 		);
 
 		let _ = self.handlers.insert(
 			extension_id.to_string(),
-
 			LifecycleHandlerInfo {
 				extension_id:extension_id.to_string(),
 				last_state_change:Some(
@@ -61,9 +57,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -19,7 +19,6 @@ mod Test {
 
 		assert_eq!(
 			config.connection_timeout_ms,
-
 			DefaultConnectionTimeoutMilliseconds
 		);
 	}

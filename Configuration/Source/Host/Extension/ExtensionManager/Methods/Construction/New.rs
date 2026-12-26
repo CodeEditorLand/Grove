@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new extension manager
 	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
 		Self {
@@ -30,11 +29,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

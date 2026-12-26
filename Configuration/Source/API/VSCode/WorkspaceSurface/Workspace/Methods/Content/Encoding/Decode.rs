@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Decode `content` to a string.
 	///
 	/// Uses the host's `workspace:decode` round-trip when wired; without a
@@ -29,7 +28,6 @@ impl Struct {
 		match self
 			.Request(
 				"workspace:decode",
-
 				serde_json::json!({
 					"contentBase64": Encoded,
 					"contentLength": content.len(),
@@ -57,7 +55,6 @@ impl Struct {
 			Err(e) => {
 				dev_log!(
 					"workspace",
-
 					"[Decode] host decode unavailable ({}); using local \
 					 codec",
 					e
@@ -72,9 +69,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

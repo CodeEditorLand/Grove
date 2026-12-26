@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Unregister a function
 	pub async fn UnregisterFunction(&self, name:&str) -> Result<bool> {
 		let removed = self.registry.functions.remove(name).is_some();
@@ -19,9 +18,7 @@ impl Struct {
 		} else {
 			dev_log!(
 				"wasm",
-
 				"warn: attempted to unregister non-existent function: {}",
-
 				name
 			);
 		}
@@ -33,11 +30,8 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

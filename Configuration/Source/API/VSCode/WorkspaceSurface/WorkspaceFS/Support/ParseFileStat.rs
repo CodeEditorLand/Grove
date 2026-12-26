@@ -13,7 +13,6 @@
 pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 	Value:&serde_json::Value,
 ) -> FileStat {
-
 	let Object = match Value {
 		serde_json::Value::Object(Object) => Some(Object),
 

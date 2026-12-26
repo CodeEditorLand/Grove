@@ -10,7 +10,6 @@
 //! - Returns an error if the bytes are not a valid JSON `TransportMessage`.
 
 impl Struct {
-
 	/// Deserialize message from bytes.
 	///
 	/// # Errors

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Number of active window-level registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

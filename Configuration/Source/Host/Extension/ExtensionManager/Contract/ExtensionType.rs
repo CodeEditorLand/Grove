@@ -11,7 +11,6 @@
 /// Extension type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// WebAssembly extension
 	WASM,
 

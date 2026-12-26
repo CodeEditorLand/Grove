@@ -11,7 +11,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Internal helper: insert a registration with no trigger characters and
 	/// return a disposable handle. Only the selector's `language` values are
 	/// forwarded to Mountain.

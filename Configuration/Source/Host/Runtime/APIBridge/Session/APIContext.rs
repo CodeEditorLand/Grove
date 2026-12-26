@@ -11,7 +11,6 @@
 /// API context representing an extension's API session
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Extension ID
 	pub extension_id:String,
 
@@ -34,13 +33,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

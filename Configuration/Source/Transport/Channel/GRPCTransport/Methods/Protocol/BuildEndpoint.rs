@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Builds an endpoint from the address string.
 	///
 	/// An address without a URI scheme is treated as plain HTTP so the default
@@ -18,9 +17,7 @@ impl Struct {
 		&self,
 	) -> anyhow::Result<Endpoint> {
 		let Address = if self.Endpoint.contains("://")
-
 			|| self.Endpoint.starts_with("unix:")
-
 		{
 			self.Endpoint.clone()
 		} else {
@@ -46,9 +43,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -71,7 +66,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::GRPCTransport::Generated::{
 	ApiCallRequest,

@@ -11,7 +11,6 @@
 /// Source type of a WASM module
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Module loaded from a file
 	File,
 
@@ -31,11 +30,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Prime the cached window state.
 	pub fn PrimeWindowState(&self, state:serde_json::Value) {
 		if let Ok(mut Cache) = self.window_state.write() {

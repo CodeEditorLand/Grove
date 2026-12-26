@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to breakpoint changes.
 	pub fn OnDidChangeBreakpoints(&self) -> Disposable {
 		self.Subscribe("onDidChangeBreakpoints")

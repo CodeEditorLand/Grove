@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Snapshot the synchronous host functions as `(name, signature, callback)`
 	/// triples so another registry (such as `FunctionExportImpl`) can export
 	/// them to a Wasmtime linker.
@@ -33,15 +32,10 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

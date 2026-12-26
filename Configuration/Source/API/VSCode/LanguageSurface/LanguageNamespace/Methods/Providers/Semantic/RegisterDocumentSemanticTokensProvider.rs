@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register semantic tokens provider
 	pub fn RegisterDocumentSemanticTokensProvider(
 		&self,

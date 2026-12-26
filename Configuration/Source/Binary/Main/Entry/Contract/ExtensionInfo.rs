@@ -11,7 +11,6 @@
 /// Extension info for listing
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Extension name
 	pub name:String,
 

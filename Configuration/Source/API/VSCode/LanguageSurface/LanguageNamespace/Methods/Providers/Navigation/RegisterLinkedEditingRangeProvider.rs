@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register linked editing range provider
 	pub fn RegisterLinkedEditingRangeProvider(
 		&self,

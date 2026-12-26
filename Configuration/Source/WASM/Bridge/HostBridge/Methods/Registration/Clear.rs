@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Clear all registered functions
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
@@ -45,15 +44,10 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

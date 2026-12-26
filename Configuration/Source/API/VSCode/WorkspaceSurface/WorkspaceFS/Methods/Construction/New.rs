@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new filesystem namespace with no transport.
 	pub fn new() -> Self { Self { transport:None } }
 }
@@ -17,9 +16,7 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

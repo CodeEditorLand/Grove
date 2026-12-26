@@ -9,7 +9,6 @@
 //! - Stores the coordinates as given; no clamping or validation.
 
 impl Struct {
-
 	/// Create a new position
 	pub fn new(line:u32, character:u32) -> Self { Self { character, line } }
 }

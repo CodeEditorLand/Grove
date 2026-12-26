@@ -12,7 +12,6 @@
 /// Outcome of delivering one event to one guest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Extension the event was addressed to.
 	pub extension_id:String,
 

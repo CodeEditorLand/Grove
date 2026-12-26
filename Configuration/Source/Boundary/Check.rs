@@ -12,7 +12,6 @@
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Fn(GroveRoot:&Path) -> Result<String, String> {
-
 	Common::Boundary::Check_Named(GroveRoot, "grove", false)
 }
 

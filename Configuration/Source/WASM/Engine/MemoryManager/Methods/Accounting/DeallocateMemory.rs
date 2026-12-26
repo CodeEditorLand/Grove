@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Deallocate memory for a WASM instance
 	pub fn DeallocateMemory(
 		&mut self,
@@ -20,11 +19,8 @@ impl Struct {
 	) -> Result<bool> {
 		dev_log!(
 			"wasm",
-
 			"Deallocating memory {} for instance {}",
-
 			memory_id,
-
 			instance_id
 		);
 
@@ -43,9 +39,7 @@ impl Struct {
 
 				dev_log!(
 					"wasm",
-
 					"Memory deallocated successfully. Remaining usage: {} MB",
-
 					self.CurrentUsageMB()
 				);
 
@@ -55,11 +49,8 @@ impl Struct {
 			None => {
 				dev_log!(
 					"wasm",
-
 					"warn: memory allocation not found: {} for instance {}",
-
 					memory_id,
-
 					instance_id
 				);
 
@@ -75,9 +66,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

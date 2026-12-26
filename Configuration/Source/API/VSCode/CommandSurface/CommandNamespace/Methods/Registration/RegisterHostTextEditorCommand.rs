@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an editor command whose implementation lives in the host
 	/// bridge's extension guest.
 	pub fn RegisterHostTextEditorCommand(

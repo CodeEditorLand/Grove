@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Insert or replace breakpoints in the local registry.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn StoreBreakpoints(
 		&self,
@@ -26,7 +25,6 @@ impl Struct {
 			if let Some(Existing) = Local
 				.iter_mut()
 				.find(|Existing| Self::Breakpoint_Key(*Existing) == Key)
-
 			{
 				*Existing = Breakpoint.clone();
 			} else {

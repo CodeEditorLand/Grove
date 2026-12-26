@@ -19,7 +19,6 @@ pub mod Default;
 /// Command-line arguments for the standalone Grove binary.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Mode of operation
 	pub mode:String,
 

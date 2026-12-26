@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get function statistics
 	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())
@@ -19,11 +18,8 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

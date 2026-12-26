@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Select or build the runtime whose engine matches `options`.
 	///
 	/// Options equal to `ModuleLoadOptions::default()` reuse the loader's
@@ -53,7 +52,6 @@ impl Struct {
 		let runtime = Arc::new(
 			WASMRuntime::NewWithLimits(
 				effective,
-
 				self.runtime.limits().clone(),
 			)
 			.await?,
@@ -78,11 +76,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

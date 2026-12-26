@@ -9,7 +9,6 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
-
 	/// Create WASM runtime error
 	pub fn CreateWASMRuntimeError(reason:impl Into<String>) -> Self {
 		Self::WASMRuntimeError { module_id:None, reason:reason.into() }

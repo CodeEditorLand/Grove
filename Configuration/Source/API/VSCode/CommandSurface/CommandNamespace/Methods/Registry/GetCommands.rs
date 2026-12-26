@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Return the locally registered command ids, sorted.
 	pub fn GetCommands(&self) -> Vec<String> {
 		let mut IDs:Vec<String> = self

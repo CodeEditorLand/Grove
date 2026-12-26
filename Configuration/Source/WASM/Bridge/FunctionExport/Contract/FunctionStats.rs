@@ -12,7 +12,6 @@
 /// Function statistics
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
-
 	/// Number of times called
 	pub call_count:u64,
 

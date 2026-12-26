@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Heartbeat to keep service alive
 	pub async fn SendHeartbeat(service_id:&str) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
@@ -33,7 +32,6 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

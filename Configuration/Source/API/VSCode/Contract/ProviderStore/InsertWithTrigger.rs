@@ -11,7 +11,6 @@
 //! - Does not detect counter wrap; an insert error is ignored.
 
 impl Struct {
-
 	/// Allocates the next handle and inserts a registration record with a
 	/// comma-joined trigger-character list.
 	pub fn insert_with_trigger(
@@ -27,12 +26,9 @@ impl Struct {
 
 		let _ = self.entries.insert(
 			u64::from(Handle),
-
 			(
 				provider_type.to_string(),
-
 				selector.to_string(),
-
 				trigger_characters.to_string(),
 			),
 		);

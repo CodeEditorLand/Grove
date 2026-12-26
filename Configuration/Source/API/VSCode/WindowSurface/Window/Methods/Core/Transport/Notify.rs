@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Forward one notification without blocking the caller.
 	pub(in crate::API::VSCode::WindowSurface::Window) fn Notify(
 		&self,

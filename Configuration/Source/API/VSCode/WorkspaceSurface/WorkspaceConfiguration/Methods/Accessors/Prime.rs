@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Store one value in the cache under the section-qualified key.
 	pub fn Prime(&self, key:String, value:serde_json::Value) {
 		let Full = self.Full_Key(&key);
@@ -23,7 +22,6 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

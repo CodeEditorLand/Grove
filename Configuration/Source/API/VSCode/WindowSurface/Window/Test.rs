@@ -18,7 +18,6 @@ mod Test {
 
 		assert_eq!(
 			Window.ShowQuickPick(vec!["one".to_string()]).await,
-
 			Ok(None)
 		);
 
@@ -26,19 +25,16 @@ mod Test {
 
 		assert_eq!(
 			Window.ShowSaveDialog(serde_json::json!({})).await,
-
 			Ok(None)
 		);
 
 		assert_eq!(
 			Window.ShowOpenDialog(serde_json::json!({})).await,
-
 			Ok(Vec::new())
 		);
 
 		assert_eq!(
 			Window.ShowTextDocument("file:///tmp/water".to_string()).await,
-
 			Ok(None)
 		);
 	}

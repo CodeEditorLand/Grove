@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Load a WASM module from a URL
 	///
 	/// # Errors
@@ -26,10 +25,8 @@ impl Struct {
 
 		G!(Guard(
 			response.status().is_success(),
-
 			anyhow::anyhow!(
 				"Failed to fetch WASM module: HTTP {}",
-
 				response.status()
 			)
 		));
@@ -46,11 +43,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

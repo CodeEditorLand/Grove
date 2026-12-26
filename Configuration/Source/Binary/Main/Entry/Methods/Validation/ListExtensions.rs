@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// List discovered extensions with name, version and path.
 	pub async fn ListExtensions(detailed:bool) -> Result<Vec<ExtensionInfo>> {
 		dev_log!("extensions", "Listing extensions");
@@ -36,7 +35,6 @@ impl Struct {
 			};
 
 			let Ok(JSON) = serde_json::from_str::<serde_json::Value>(&Text)
-
 			else {
 				continue;
 			};
@@ -56,13 +54,9 @@ impl Struct {
 			if detailed {
 				dev_log!(
 					"extensions",
-
 					"Extension: {}@{} ({})",
-
 					Name,
-
 					Version,
-
 					Path.display()
 				);
 			}

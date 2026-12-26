@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Record one extension's subscription to an event built-in.
 	pub(in crate::Host::Runtime::APIBridge) fn RecordSubscription(
 		&self,
@@ -22,9 +21,7 @@ impl Struct {
 
 		let _ = self.event_subscriptions.update_or_insert(
 			event.to_string(),
-
 			vec![Extension.clone()],
-
 			|_, List, Fresh| {
 				let _ = Fresh;
 
@@ -39,13 +36,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

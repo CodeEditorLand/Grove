@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the current breakpoints.
 	pub async fn Breakpoints(&self) -> Result<Vec<serde_json::Value>, String> {
 		match self.Request("debug:breakpoints", serde_json::json!({})).await {

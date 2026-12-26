@@ -10,7 +10,6 @@
 //! - Does not activate or deactivate any extension.
 
 impl Struct {
-
 	/// Enable or disable lazy activation
 	pub fn WithLazyActivation(mut self, enabled:bool) -> Self {
 		self.lazy_activation = enabled;

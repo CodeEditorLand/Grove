@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a dispatcher with the default export names.
 	pub fn new() -> Self {
 		Self {
@@ -34,11 +33,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

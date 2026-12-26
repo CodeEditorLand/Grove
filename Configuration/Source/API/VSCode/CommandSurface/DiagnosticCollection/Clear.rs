@@ -9,7 +9,6 @@
 //! - A no-op without a transport.
 
 impl Struct {
-
 	/// Clear all diagnostics in this collection
 	pub fn clear(&self) {
 		self.fire("diagnostics:clear", serde_json::json!({"name": self.name}));

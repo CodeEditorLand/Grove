@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Stores a lifecycle state.
 	pub(in crate::Transport::Channel::GRPCTransport) fn SetState(
 		&self,
@@ -26,9 +25,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -51,7 +48,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::GRPCTransport::Generated::{
 	ApiCallRequest,

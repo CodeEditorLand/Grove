@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Start heartbeat loop in a spawned background task; failures are logged.
 	pub async fn StartHeartbeatLoop(
 		service_id:&str,
@@ -18,11 +17,8 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"grove",
-
 			"Starting heartbeat loop for service: {} (interval: {}s)",
-
 			service_id,
-
 			interval_sec
 		);
 
@@ -50,7 +46,6 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

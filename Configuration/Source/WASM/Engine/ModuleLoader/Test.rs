@@ -21,13 +21,11 @@ mod Test {
 				Arc::new(
 					WASMRuntime::new(WASMConfig::default()).await.unwrap()
 				),
-
 				WASMConfig::default()
 			)
 			.GetLoadedModules()
 			.await
 			.len(),
-
 			0
 		);
 	}
@@ -48,7 +46,6 @@ mod Test {
 	async fn test_load_from_memory_returns_compiled_module() {
 		let loader = ModuleLoaderImpl::new(
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
-
 			WASMConfig::default(),
 		);
 
@@ -101,17 +98,14 @@ mod Test {
 				Arc::new(
 					WASMRuntime::new(WASMConfig::default()).await.unwrap()
 				),
-
 				WASMConfig::default(),
 			)
 			.LoadFromFileWithOptions(
 				std::path::Path::new("land-test-missing-module.wasm"),
-
 				&ModuleLoadOptions::default(),
 			)
 			.await
 			.is_err(),
-
 			"a missing WASM file must be refused"
 		);
 	}

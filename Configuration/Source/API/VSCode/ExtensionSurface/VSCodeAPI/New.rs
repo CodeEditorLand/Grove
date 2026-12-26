@@ -9,7 +9,6 @@
 //! - Registrations are stored locally only.
 
 impl Struct {
-
 	/// Create a new VS Code API facade (no transport - registrations stored
 	/// locally only)
 	pub fn new() -> Self {
@@ -56,7 +55,6 @@ impl Struct {
 use std::sync::Arc;
 
 use super::Struct;
-
 use crate::API::VSCode::{
 	CommandSurface::{
 		CommandNamespace::Struct as CommandNamespace,

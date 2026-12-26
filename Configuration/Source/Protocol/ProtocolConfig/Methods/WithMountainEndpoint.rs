@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Set mountain endpoint
 	pub fn WithMountainEndpoint(mut self, endpoint:String) -> Self {
 		self.mountain_endpoint = endpoint;

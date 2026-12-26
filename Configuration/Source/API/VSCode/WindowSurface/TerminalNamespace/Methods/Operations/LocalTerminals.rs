@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Snapshot the locally tracked terminals.
 	pub fn LocalTerminals(&self) -> Vec<serde_json::Value> {
 		self.terminals

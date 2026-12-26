@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Run in standalone mode
 	pub(in crate::Binary::Main::Entry) async fn RunStandalone(
 		args:CLIArgs,
@@ -24,11 +23,8 @@ impl Struct {
 		// --max-execution-time and --wasi are live.
 		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
-
 			args.wasi,
-
 			args.memory_limit_mb,
-
 			args.max_execution_time_ms,
 		)
 		.await
@@ -45,11 +41,8 @@ impl Struct {
 					for failure in &report.failed {
 						dev_log!(
 							"extensions",
-
 							"error: extension failed to activate: {}: {:#}",
-
 							failure.extension_id,
-
 							failure.error
 						);
 					}
@@ -62,20 +55,15 @@ impl Struct {
 
 					return Err(anyhow::anyhow!(
 						"{} of {} extension(s) failed to activate: {}",
-
 						report.failed.len(),
-
 						report.Attempted(),
-
 						ids.join(", ")
 					));
 				}
 
 				dev_log!(
 					"extensions",
-
 					"Activated {} extension(s)",
-
 					report.activated.len()
 				);
 			},
@@ -83,7 +71,6 @@ impl Struct {
 			None => {
 				dev_log!(
 					"grove",
-
 					"No extension specified, running in daemon mode"
 				);
 			},

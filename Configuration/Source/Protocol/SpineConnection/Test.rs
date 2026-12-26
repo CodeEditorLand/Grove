@@ -35,7 +35,6 @@ mod Test {
 			})
 			.GetState()
 			.await,
-
 			ConnectionState::Disconnected
 		);
 	}

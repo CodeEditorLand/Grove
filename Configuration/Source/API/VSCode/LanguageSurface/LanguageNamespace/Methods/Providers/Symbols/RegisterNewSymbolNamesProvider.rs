@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a new-symbol-names provider.
 	pub fn RegisterNewSymbolNamesProvider(
 		&self,

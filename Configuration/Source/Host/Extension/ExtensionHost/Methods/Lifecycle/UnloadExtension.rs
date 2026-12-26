@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Unload an extension
 	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
@@ -28,11 +27,8 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

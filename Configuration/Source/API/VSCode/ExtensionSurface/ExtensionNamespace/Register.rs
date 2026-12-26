@@ -10,7 +10,6 @@
 //! - Does not validate the extension id.
 
 impl Struct {
-
 	/// Register (or replace) an extension by its id.
 	pub fn Register(&self, extension:Extension) {
 		if let Ok(mut Map) = self.extensions.write() {
@@ -20,5 +19,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;

@@ -19,7 +19,6 @@ pub mod Methods;
 /// Protocol configuration
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Protocol version
 	pub version:String,
 

@@ -12,7 +12,6 @@
 //! - Does not connect the transport.
 
 impl Struct {
-
 	/// Create a VS Code API facade wired to a Mountain transport.
 	/// Provider registrations will be forwarded to Mountain via
 	/// `SendNoResponse`.
@@ -90,7 +89,6 @@ impl Struct {
 use std::sync::Arc;
 
 use super::Struct;
-
 use crate::{
 	API::VSCode::{
 		CommandSurface::{

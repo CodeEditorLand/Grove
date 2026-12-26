@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Run as a service
 	pub(in crate::Binary::Main::Entry) async fn RunService(
 		args:CLIArgs,
@@ -50,7 +49,6 @@ impl Struct {
 		{
 			dev_log!(
 				"grpc",
-
 				"gRPC feature not enabled, skipping Mountain registration"
 			);
 		}

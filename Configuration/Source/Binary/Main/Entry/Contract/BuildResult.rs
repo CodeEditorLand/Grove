@@ -14,7 +14,6 @@ pub mod Success;
 /// Build result
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Whether build succeeded
 	pub success:bool,
 

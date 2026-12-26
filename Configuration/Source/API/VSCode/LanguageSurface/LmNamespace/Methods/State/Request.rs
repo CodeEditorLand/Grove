@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send one `lm:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::LanguageSurface::LmNamespace) async fn Request(
 		&self,

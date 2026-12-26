@@ -9,7 +9,6 @@
 //! - Does not invoke the callback.
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("Disposable")
 			.field("has_callback", &self.callback.is_some())

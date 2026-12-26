@@ -9,11 +9,9 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Returns the default socket path for the current platform.
 	#[cfg(unix)]
 	pub(in crate::Transport::Channel::IPCTransport) fn DefaultSocketPath()
-
 	-> PathBuf {
 		let mut Path = std::env::temp_dir();
 
@@ -33,9 +31,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send one `debug:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) async fn Request(
 		&self,

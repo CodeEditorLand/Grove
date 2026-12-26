@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Forward one fire-and-forget `commands.*` notification.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Notify(
 		&self,

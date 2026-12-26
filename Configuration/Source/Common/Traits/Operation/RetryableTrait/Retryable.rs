@@ -12,5 +12,4 @@
 impl Retryable for Struct {}
 
 use super::Struct;
-
 use crate::Common::Traits::Operation::Retryable::Trait as Retryable;

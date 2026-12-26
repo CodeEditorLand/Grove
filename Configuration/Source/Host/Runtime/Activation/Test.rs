@@ -16,19 +16,16 @@ mod Test {
 	fn test_activation_event_parsing() {
 		assert_eq!(
 			ActivationEvent::Enum::FromStr("*").unwrap(),
-
 			ActivationEvent::Enum::Star
 		);
 
 		assert_eq!(
 			ActivationEvent::Enum::FromStr("onCommand:test.command").unwrap(),
-
 			ActivationEvent::Enum::Command("test.command".to_string())
 		);
 
 		assert_eq!(
 			ActivationEvent::Enum::FromStr("onLanguage:rust").unwrap(),
-
 			ActivationEvent::Enum::Language("rust".to_string())
 		);
 	}
@@ -39,13 +36,11 @@ mod Test {
 
 		assert_eq!(
 			ActivationEvent::Enum::Command("test".to_string()).ToString(),
-
 			"onCommand:test"
 		);
 
 		assert_eq!(
 			ActivationEvent::Enum::Language("rust".to_string()).ToString(),
-
 			"onLanguage:rust"
 		);
 	}

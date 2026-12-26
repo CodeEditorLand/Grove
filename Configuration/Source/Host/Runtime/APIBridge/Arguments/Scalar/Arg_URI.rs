@@ -16,7 +16,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Method:&str,
 ) -> Result<String> {
-
 	match Args.get(Index) {
 		Some(serde_json::Value::String(URI)) => Ok(URI.clone()),
 
@@ -35,9 +34,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		_ => {
 			Err(anyhow::anyhow!(
 				"{} needs a string or object argument {}",
-
 				Method,
-
 				Index
 			))
 		},
@@ -47,13 +44,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

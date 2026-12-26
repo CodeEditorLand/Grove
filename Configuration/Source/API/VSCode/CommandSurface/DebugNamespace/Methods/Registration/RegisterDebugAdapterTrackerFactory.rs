@@ -9,26 +9,17 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a debug adapter tracker factory for `Type`.
 	pub fn RegisterDebugAdapterTrackerFactory(&self, Type:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register_Type::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"debugAdapterTrackerFactory",
-
 			Type,
-
 			"debug.registerDebugAdapterTrackerFactory",
-
 			"debug.unregisterDebugAdapterTrackerFactory",
-
 			"DebugNamespace",
-
 			"registered debug adapter tracker factory",
-
 			"unregistered debug adapter tracker factory",
 		)
 	}

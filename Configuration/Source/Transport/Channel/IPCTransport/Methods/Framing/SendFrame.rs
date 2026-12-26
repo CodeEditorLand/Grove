@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Writes one request frame and returns the payload of the correlated
 	/// reply frame.
 	#[cfg(any(unix, windows))]
@@ -36,7 +35,6 @@ impl Struct {
 
 		let Body = match tokio::time::timeout(
 			self.Configuration.RequestTimeout,
-
 			Exchange,
 		)
 		.await
@@ -49,7 +47,6 @@ impl Struct {
 		let Response = TransportMessage::FromBytes(&Body).map_err(|Error| {
 			IPCTransportError::ReceiveFailed(format!(
 				"invalid IPC response envelope: {}",
-
 				Error
 			))
 		})?;
@@ -57,7 +54,6 @@ impl Struct {
 		if Response.message_id != CorrelationID {
 			return Err(IPCTransportError::ReceiveFailed(format!(
 				"correlation id mismatch: expected {}, received {}",
-
 				CorrelationID, Response.message_id
 			)));
 		}
@@ -76,9 +72,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

@@ -11,34 +11,23 @@
 //! - Forwards the subscription only; it does not deliver change events.
 
 impl Struct {
-
 	/// Subscribe to extension changes; the returned `Disposable` unregisters
 	/// the listener and forwards the unregistration when wired.
 	pub fn OnDidChange(&self) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"extensions",
-
 			"onDidChange",
-
 			"",
-
 			"extensions.onDidChange",
-
 			"extensions.unregisterOnDidChange",
-
 			"ExtensionNamespace",
-
 			"registered extension change listener",
-
 			"unregistered extension change listener",
 		)
 	}
 }
 
 use super::Struct;
-
 use crate::API::VSCode::Contract::Disposable::Struct as Disposable;

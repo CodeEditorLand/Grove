@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Current window state.
 	pub fn State(&self) -> serde_json::Value {
 		self.window_state.read().map(|Cache| Cache.clone()).unwrap_or_else(

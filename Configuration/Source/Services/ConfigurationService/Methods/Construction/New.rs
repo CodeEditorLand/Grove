@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new configuration service
 	pub fn new(config_path:Option<PathBuf>) -> Self {
 		let mut config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
@@ -49,11 +48,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

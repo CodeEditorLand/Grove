@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show an input box with the full VS Code options object.
 	///
 	/// Sends `quickInput:showInputBox` with one merged options argument
@@ -33,7 +32,6 @@ impl Struct {
 		match self
 			.Request(
 				"quickInput:showInputBox",
-
 				serde_json::Value::Object(Options),
 			)
 			.await?

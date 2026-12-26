@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get WASM runtime statistics
 	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
@@ -43,15 +42,10 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

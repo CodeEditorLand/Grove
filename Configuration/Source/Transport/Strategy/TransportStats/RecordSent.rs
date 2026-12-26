@@ -10,7 +10,6 @@
 //! - Running average only; no histogram.
 
 impl Struct {
-
 	/// Update statistics with a sent message
 	pub fn RecordSent(&mut self, bytes:u64, latency_us:u64) {
 		self.messages_sent += 1;
@@ -21,7 +20,6 @@ impl Struct {
 		if self.messages_sent > 0 {
 			self.avg_latency_us =
 				(self.avg_latency_us * (self.messages_sent - 1) + latency_us)
-
 					/ self.messages_sent;
 		}
 	}

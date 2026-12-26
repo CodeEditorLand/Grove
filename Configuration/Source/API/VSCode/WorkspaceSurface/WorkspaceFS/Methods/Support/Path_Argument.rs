@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Build the positional argument Mountain's `PathExtraction` accepts.
 	///
 	/// `file://` URIs travel as `{ external }` so the host strips the scheme
@@ -39,15 +38,12 @@ impl Struct {
 			let IsPathLike = Prefix.contains('/') || Prefix.contains('\\');
 
 			if !Prefix.is_empty()
-
 				&& !(Prefix.len() == 1
 					&& Prefix.as_bytes()[0].is_ascii_alphabetic())
-
 				&& !IsPathLike
 			{
 				return Err(format!(
 					"{}: URI scheme '{}' has no host file handler",
-
 					method, Prefix
 				));
 			}
@@ -60,9 +56,7 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

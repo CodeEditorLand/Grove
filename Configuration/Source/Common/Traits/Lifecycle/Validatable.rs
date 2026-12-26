@@ -11,7 +11,6 @@
 
 /// Trait for objects that can be validated.
 pub trait Trait {
-
 	/// Validates the object, returning an error if invalid.
 	fn validate(&self) -> anyhow::Result<()>;
 }

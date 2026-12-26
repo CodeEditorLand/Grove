@@ -3,7 +3,6 @@
 /// Asserts the builder methods set the connection timeout and retry count.
 #[test]
 fn Fn() {
-
 	let Configuration = TransportConfig::Struct::default()
 		.WithConnectionTimeout(Duration::from_secs(10))
 		.WithMaximumRetries(5);

@@ -73,7 +73,6 @@ mod Test;
 /// Host Bridge for WASM communication
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Registry of host functions exported to WASM
 	pub(in crate::WASM::Bridge::HostBridge) host_functions:
 		Arc<BBTreeMap<String, HostFunction>>,
@@ -97,7 +96,6 @@ pub struct Struct {
 	/// Pending async response receivers, keyed by callback token
 	pub(in crate::WASM::Bridge::HostBridge) async_receivers: Arc<
 		tokio::sync::Mutex<BBTreeMap<u64, oneshot::Receiver<HostResponse>>>,
-
 	>,
 
 	/// Active async callbacks
@@ -112,15 +110,10 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

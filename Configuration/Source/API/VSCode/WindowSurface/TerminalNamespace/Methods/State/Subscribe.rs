@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register one `terminal.<event>` subscription.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) fn Subscribe(
 		&self,
@@ -20,23 +19,14 @@ impl Struct {
 
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"terminalEvent",
-
 			Event,
-
 			"",
-
 			&Method,
-
 			"terminal.unregisterEvent",
-
 			"TerminalNamespace",
-
 			"subscribed to terminal event",
-
 			"unsubscribed from terminal event",
 		)
 	}

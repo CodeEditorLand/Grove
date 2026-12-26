@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Returns the number of active debug configuration provider
 	/// registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }

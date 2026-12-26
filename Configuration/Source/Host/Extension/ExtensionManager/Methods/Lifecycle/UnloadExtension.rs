@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Unload an extension: refuses an unknown id and decrements
 	/// `stats.total_loaded` for the removed entry.
 	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
@@ -18,7 +17,6 @@ impl Struct {
 		if self.extensions.remove(extension_id).is_none() {
 			return Err(anyhow::anyhow!(
 				"Extension not loaded: {}",
-
 				extension_id
 			));
 		}
@@ -39,11 +37,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -14,7 +14,6 @@
 /// Activation handler for an extension
 #[derive(Debug, Clone)]
 pub(crate) struct ActivationHandler {
-
 	/// Extension ID
 	pub extension_id:String,
 

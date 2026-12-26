@@ -15,7 +15,6 @@
 
 /// Completion item provider
 pub trait Trait: Send + Sync {
-
 	/// Provide completion items at the given position
 	///
 	/// # Arguments

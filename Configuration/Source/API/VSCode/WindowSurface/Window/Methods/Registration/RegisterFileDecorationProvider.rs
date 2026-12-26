@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a file decoration provider.
 	pub fn RegisterFileDecorationProvider(&self, id:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"fileDecorationProvider",
-
 			id,
-
 			"",
-
 			"window.registerFileDecorationProvider",
-
 			"window.unregisterFileDecorationProvider",
-
 			"Window",
-
 			"registered file decoration provider",
-
 			"unregistered file decoration provider",
 		)
 	}

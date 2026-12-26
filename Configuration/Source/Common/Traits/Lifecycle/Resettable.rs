@@ -11,7 +11,6 @@
 
 /// Trait for objects that can be reset to their initial state.
 pub trait Trait {
-
 	/// Resets the object to its initial state.
 	fn reset(&mut self) -> anyhow::Result<()>;
 }

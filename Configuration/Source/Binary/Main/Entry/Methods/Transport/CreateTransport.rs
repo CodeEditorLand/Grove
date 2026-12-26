@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create transport based on arguments
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
@@ -42,9 +41,7 @@ impl Struct {
 				Ok(Transport::WASM(
 					WASMTransportImpl::new(
 						args.wasi,
-
 						args.memory_limit_mb,
-
 						args.max_execution_time_ms,
 					)
 					.await

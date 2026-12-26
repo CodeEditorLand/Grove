@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to terminal shell-execution starts.
 	pub fn OnDidStartTerminalShellExecution(&self) -> Disposable {
 		self.Subscribe("onDidStartTerminalShellExecution")

@@ -11,7 +11,6 @@
 
 /// Trait for objects that can be configured.
 pub trait Trait {
-
 	/// The configuration type.
 	type Config;
 

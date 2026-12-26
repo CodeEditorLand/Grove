@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Extensions subscribed to one event method.
 	pub async fn GetEventSubscriptions(&self, event:&str) -> Vec<String> {
 		self.event_subscriptions
@@ -21,13 +20,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

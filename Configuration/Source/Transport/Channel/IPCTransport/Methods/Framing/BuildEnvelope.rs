@@ -17,7 +17,6 @@ pub(in crate::Transport::Channel::IPCTransport) fn Fn(
 
 	CorrelationID:&str,
 ) -> Result<Vec<u8>, IPCTransportError> {
-
 	let mut Message =
 		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
 
@@ -39,9 +38,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

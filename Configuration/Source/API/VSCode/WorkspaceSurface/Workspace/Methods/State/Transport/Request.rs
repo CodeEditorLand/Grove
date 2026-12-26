@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) async fn Request(
 		&self,
@@ -43,9 +42,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
 	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
 	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(
@@ -37,7 +36,6 @@ impl Struct {
 			.get("contents")
 			.map(serde_json::Value::is_object)
 			.unwrap_or(false)
-
 		{
 			let _ =
 				Object.insert("contents".to_string(), serde_json::json!({}));

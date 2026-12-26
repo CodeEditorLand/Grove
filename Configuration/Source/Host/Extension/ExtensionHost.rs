@@ -85,7 +85,6 @@ mod Test;
 
 /// Main extension host controller
 pub struct Struct {
-
 	/// Host configuration
 	pub(in crate::Host::Extension::ExtensionHost) config:HostConfig,
 
@@ -120,11 +119,8 @@ pub struct Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

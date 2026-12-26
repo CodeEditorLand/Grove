@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register on-type formatting provider
 	pub fn RegisterOnTypeFormattingEditProvider(
 		&self,

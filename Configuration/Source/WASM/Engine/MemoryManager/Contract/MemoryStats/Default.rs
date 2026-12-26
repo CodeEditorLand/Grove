@@ -9,7 +9,6 @@
 //! - Same as `Default` for the counters only.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			allocation_count:0,

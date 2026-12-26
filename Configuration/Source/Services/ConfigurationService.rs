@@ -55,7 +55,6 @@ mod Test;
 
 /// Configuration service
 pub struct Struct {
-
 	/// Service name
 	pub(in crate::Services::ConfigurationService) name:String,
 
@@ -73,7 +72,6 @@ pub struct Struct {
 	/// Watchers
 	pub(in crate::Services::ConfigurationService) watchers: Arc<
 		std::sync::RwLock<BBTreeMap<String, Vec<ConfigurationWatcherCallback>>>,
-
 	>,
 
 	/// Optional Mountain transport for `GetAsync`/`SetAsync`
@@ -91,11 +89,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

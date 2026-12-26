@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Forward one `window:withProgress` notification.
 	pub fn WithProgress(
 		&self,
@@ -18,7 +17,6 @@ impl Struct {
 	) -> Result<(), String> {
 		self.Notify(
 			"window:withProgress",
-
 			serde_json::json!({ "options": options }),
 		);
 

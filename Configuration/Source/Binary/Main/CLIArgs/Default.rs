@@ -12,7 +12,6 @@
 //! - Does not read the process arguments.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Extension:None,

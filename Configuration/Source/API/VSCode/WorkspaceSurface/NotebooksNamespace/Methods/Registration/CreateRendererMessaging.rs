@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create renderer messaging for `ID`.
 	pub fn CreateRendererMessaging(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"notebookRendererMessaging",
-
 			ID,
-
 			"",
-
 			"notebooks.createRendererMessaging",
-
 			"notebooks.disposeRendererMessaging",
-
 			"NotebooksNamespace",
-
 			"created notebook renderer messaging",
-
 			"disposed notebook renderer messaging",
 		)
 	}

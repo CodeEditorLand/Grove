@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// List the active task executions.
 	pub async fn TaskExecutions(
 		&self,

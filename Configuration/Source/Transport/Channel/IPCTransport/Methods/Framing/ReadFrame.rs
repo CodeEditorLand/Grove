@@ -13,13 +13,11 @@
 pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection:&mut IPCConnection,
 ) -> Result<Vec<u8>, IPCTransportError> {
-
 	let mut Header = [0u8; 4];
 
 	Connection.read_exact(&mut Header).await.map_err(|Error| {
 		IPCTransportError::ReceiveFailed(format!(
 			"failed to read frame header: {}",
-
 			Error
 		))
 	})?;
@@ -29,7 +27,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	if Length > MaximumFrameBytes {
 		return Err(IPCTransportError::ReceiveFailed(format!(
 			"frame of {} bytes exceeds maximum {}",
-
 			Length, MaximumFrameBytes
 		)));
 	}
@@ -39,7 +36,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection.read_exact(&mut Body).await.map_err(|Error| {
 		IPCTransportError::ReceiveFailed(format!(
 			"failed to read frame body: {}",
-
 			Error
 		))
 	})?;
@@ -57,9 +53,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

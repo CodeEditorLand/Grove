@@ -21,7 +21,6 @@
 /// Returns an error when an argument is not valid JSON, is a string or a
 /// structured value, or is a number that cannot be represented.
 pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
-
 	args.iter()
 		.map(|bytes| {
 			match {
@@ -74,5 +73,4 @@ pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;

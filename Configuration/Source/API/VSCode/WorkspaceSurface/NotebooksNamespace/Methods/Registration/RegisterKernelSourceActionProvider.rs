@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a kernel source action provider.
 	pub fn RegisterKernelSourceActionProvider(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"notebookKernelSourceActionProvider",
-
 			ID,
-
 			"",
-
 			"notebooks.registerKernelSourceActionProvider",
-
 			"notebooks.unregisterKernelSourceActionProvider",
-
 			"NotebooksNamespace",
-
 			"registered kernel source action provider",
-
 			"unregistered kernel source action provider",
 		)
 	}

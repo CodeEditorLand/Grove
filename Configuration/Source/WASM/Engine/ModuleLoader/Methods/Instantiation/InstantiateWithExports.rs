@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Instantiate a module after exporting `exports` onto a runtime linker.
 	///
 	/// # Errors
@@ -27,7 +26,6 @@ impl Struct {
 	) -> Result<WASMInstance> {
 		dev_log!(
 			"wasm",
-
 			"Instantiating WASM module with exported host functions"
 		);
 
@@ -52,11 +50,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

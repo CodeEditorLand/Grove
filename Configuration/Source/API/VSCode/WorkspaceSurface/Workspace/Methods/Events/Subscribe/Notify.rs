@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Forward one fire-and-forget `workspace:*` notification.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Notify(
 		&self,
@@ -43,9 +42,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

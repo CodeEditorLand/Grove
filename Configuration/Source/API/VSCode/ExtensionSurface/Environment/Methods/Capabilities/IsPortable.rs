@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Whether the application is portable.
 	pub fn IsPortable(&self) -> bool {
 		std::env::var("VSCODE_PORTABLE")

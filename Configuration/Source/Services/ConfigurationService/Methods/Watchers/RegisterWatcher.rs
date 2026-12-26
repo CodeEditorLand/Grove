@@ -9,10 +9,8 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a configuration watcher
 	pub async fn RegisterWatcher<F>(&self, key:String, callback:F)
-
 	where
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
@@ -26,9 +24,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"Registered configuration watcher for: {}",
-
 			key_clone
 		);
 	}
@@ -44,11 +40,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

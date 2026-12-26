@@ -45,7 +45,6 @@ mod Test {
 	/// and defines no memories or tables.
 	const EmptyModule:&[u8] = &[
 		0x00, 0x61, 0x73, 0x6D, // Magic number
-
 		0x01, 0x00, 0x00, 0x00, // Version 1
 	];
 
@@ -54,7 +53,6 @@ mod Test {
 	const OneTableModule:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
-
 		// table section (id 4): 1 table, funcref, min 1, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x01,
 	];
@@ -63,7 +61,6 @@ mod Test {
 	const TableOf8Module:&[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
-
 		// table section (id 4): 1 table, funcref, min 8, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x08,
 	];
@@ -93,7 +90,6 @@ mod Test {
 		// `max_instances = 2` must refuse the third instantiation.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(2, 10, 1024),
 		)
 		.await
@@ -111,7 +107,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"the third instantiation must be refused by the configured limit \
 			 of 2"
 		);
@@ -147,7 +142,6 @@ mod Test {
 
 		let tight = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(10, 1, 1024),
 		)
 		.await
@@ -161,7 +155,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"the second table must be refused by the configured limit of 1"
 		);
 
@@ -186,7 +179,6 @@ mod Test {
 		// elements.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(10, 10, 4),
 		)
 		.await
@@ -198,7 +190,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"a table of 8 elements must be refused by the configured limit of \
 			 4"
 		);
@@ -221,18 +212,14 @@ mod Test {
 
 		assert_eq!(
 			store.get_fuel().unwrap(),
-
 			u64::MAX,
-
 			"a disabled budget must install the maximum fuel allowance"
 		);
 
 		assert!(
 			Instance::new(
 				&mut store,
-
 				&Module::new(runtime.engine(), EmptyModule).unwrap(),
-
 				&[]
 			)
 			.is_ok()
@@ -257,7 +244,6 @@ mod Test {
 				.unwrap()
 				.get_fuel()
 				.unwrap(),
-
 			u64::MAX
 		);
 	}
@@ -285,7 +271,6 @@ mod Test {
 		// The 8-byte header is a valid empty module.
 		let empty_wasm = vec![
 			0x00, 0x61, 0x73, 0x6D, // Magic number
-
 			0x01, 0x00, 0x00, 0x00, // Version 1
 		];
 
@@ -357,7 +342,6 @@ mod Test {
 
 		assert_eq!(
 			Config.wasi_capabilities.preopened_dirs,
-
 			vec![WasiPreopenDir {
 				guest_path:"/guest/data".to_string(),
 				host_path:PathBuf::from("/host/data"),
@@ -367,7 +351,6 @@ mod Test {
 
 		assert_eq!(
 			Config.wasi_capabilities.env,
-
 			vec![("LAND".to_string(), "1".to_string())]
 		);
 

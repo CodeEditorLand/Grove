@@ -15,11 +15,9 @@
 
 /// Check if an API version is supported
 pub fn Fn(version:&str) -> bool {
-
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
 			v >= MinVSCodeAPIVersion::Const.parse::<semver::Version>().unwrap()
-
 				&& v <= MaxVSCodeAPIVersion::Const
 					.parse::<semver::Version>()
 					.unwrap()

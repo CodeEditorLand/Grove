@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Compute a hash of the WASM bytes for caching
 	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(
 		&self,
@@ -26,11 +25,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

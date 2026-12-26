@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Mark matching cached documents clean after a save/save-as.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn MarkDocumentsSaved(
 		&self,
@@ -39,7 +38,6 @@ impl Struct {
 				if let Some(Object) = Document.as_object_mut() {
 					let _ = Object.insert(
 						"isDirty".to_string(),
-
 						serde_json::json!(false),
 					);
 				}
@@ -51,9 +49,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

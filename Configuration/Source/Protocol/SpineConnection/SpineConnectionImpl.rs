@@ -20,7 +20,6 @@ pub mod Methods;
 
 /// Spine connection implementation
 pub struct Struct {
-
 	/// Protocol configuration
 	pub(in crate::Protocol::SpineConnection) config:Arc<RwLock<ProtocolConfig>>,
 
@@ -42,7 +41,6 @@ pub struct Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

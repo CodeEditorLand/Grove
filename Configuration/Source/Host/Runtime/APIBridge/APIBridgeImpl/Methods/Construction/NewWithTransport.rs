@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new API bridge whose built-ins share `transport`.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self::WithAPI(Arc::new(VSCodeAPI::NewWithTransport(transport)))
@@ -19,13 +18,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

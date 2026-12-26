@@ -13,7 +13,6 @@
 /// Options when creating a file
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Overwrite existing file
 	#[serde(rename = "overwrite")]
 	pub overwrite:Option<bool>,
