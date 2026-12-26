@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares `Connect`, `Disconnect`, `GetMetrics`, `GetState`, `New`,
-//!   `SendRequest` and `SetHeartbeatConfig`.
+//!   `NormalizeEndpoint`, `SendRequest` and `SetHeartbeatConfig`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits
@@ -19,6 +19,8 @@ pub mod GetMetrics;
 pub mod GetState;
 
 pub mod New;
+
+pub mod NormalizeEndpoint;
 
 pub mod SendRequest;
 

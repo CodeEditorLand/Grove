@@ -16,9 +16,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Registration = Namespace.CreateWebviewPanel("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.CreateWebviewPanel("water", "Water").dispose();
+		Registration.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

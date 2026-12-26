@@ -84,7 +84,7 @@ pub mod websocket {
 				},
 
 				None => {
-					Mist::WebSocket::Client::Struct::connect(&self.Address)
+					Mist::WebSocket::Client::Struct::Connect(&self.Address)
 						.await
 				},
 			}

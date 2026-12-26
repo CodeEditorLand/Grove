@@ -2,19 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - Query service information from Mountain via SpineConnection.
+//! - Query service information from Mountain via SpineConnection: connect to
+//!   `mountain_address`, send `grove:getServiceInfo` for the service id and
+//!   deserialize the registration; an empty response is refused.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Refuses a connection, serialization, request or deserialization failure.
 
 impl Struct {
 	/// Query service information from Mountain via SpineConnection.
-	pub async fn QueryService(service_id:&str) -> Result<ServiceRegistration> {
+	pub async fn QueryService(
+		service_id:&str,
+
+		mountain_address:&str,
+	) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
 
 		let mut connection = SpineConnectionImpl::new(
-			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string()),
+			ProtocolConfig::new()
+				.WithMountainEndpoint(mountain_address.to_string()),
 		);
 
 		connection.Connect().await.context("query_service: connect")?;

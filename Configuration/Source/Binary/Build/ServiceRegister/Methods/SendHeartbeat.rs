@@ -2,19 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - Heartbeat to keep service alive.
+//! - Heartbeat to keep service alive: connect to `mountain_address` and send
+//!   `grove:heartbeat` with the service id and current timestamp.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Refuses a connection or request failure.
 
 impl Struct {
 	/// Heartbeat to keep service alive
-	pub async fn SendHeartbeat(service_id:&str) -> Result<()> {
+	pub async fn SendHeartbeat(
+		service_id:&str,
+
+		mountain_address:&str,
+	) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
 
 		let mut connection = SpineConnectionImpl::new(
-			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string()),
+			ProtocolConfig::new()
+				.WithMountainEndpoint(mountain_address.to_string()),
 		);
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;

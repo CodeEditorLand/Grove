@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Create transport based on arguments.
+//! - Create transport based on arguments: `grpc`, `ipc` and `wasm` select the
+//!   matching channel; any other value is refused with an error naming the
+//!   known transports instead of silently falling back to the default.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - The transport is built but not connected here.
 
 impl Struct {
 	/// Create transport based on arguments
@@ -49,7 +51,12 @@ impl Struct {
 				))
 			},
 
-			_ => Ok(Transport::default()),
+			Other => {
+				Err(anyhow::anyhow!(
+					"Unknown transport '{}'; known transports: grpc, ipc, wasm",
+					Other
+				))
+			},
 		}
 	}
 }

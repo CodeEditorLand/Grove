@@ -16,9 +16,12 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Registration =
+			Namespace.RegisterAuthenticationProvider("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterAuthenticationProvider("water", "Water").dispose();
+		Registration.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

@@ -2,20 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - Wait for shutdown signal.
+//! - Wait for the Ctrl+C shutdown signal; a listener failure is logged and
+//!   swallowed rather than panicking.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Waits only for Ctrl+C; no other shutdown signal is observed.
 
 impl Struct {
 	/// Wait for shutdown signal
 	pub(in crate::Binary::Main::Entry) async fn WaitForShutdown() {
 		dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
 
-		tokio::signal::ctrl_c().await.expect("Failed to listen for ctrl+c");
+		match tokio::signal::ctrl_c().await {
+			Ok(()) => {
+				dev_log!("lifecycle", "Shutdown signal received");
+			},
 
-		dev_log!("lifecycle", "Shutdown signal received");
+			Err(error) => {
+				dev_log!(
+					"lifecycle",
+					"Failed to listen for the shutdown signal: {}",
+					error
+				);
+			},
+		}
 	}
 }
 

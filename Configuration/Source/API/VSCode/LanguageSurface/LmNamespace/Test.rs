@@ -16,9 +16,12 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Registration =
+			Namespace.RegisterChatModelProvider("water", "Water");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterChatModelProvider("water", "Water").dispose();
+		Registration.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

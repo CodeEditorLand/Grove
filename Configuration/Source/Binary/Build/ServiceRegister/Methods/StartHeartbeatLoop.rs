@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - Start heartbeat loop in a spawned background task; failures are logged.
+//!   Each tick sends `grove:heartbeat` to `mountain_address` for `service_id`.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - The spawned task runs until the process exits; there is no stop handle.
 
 impl Struct {
 	/// Start heartbeat loop in a spawned background task; failures are logged.
@@ -14,6 +15,8 @@ impl Struct {
 		service_id:&str,
 
 		interval_sec:u64,
+
+		mountain_address:&str,
 	) -> Result<()> {
 		dev_log!(
 			"grove",
@@ -24,6 +27,8 @@ impl Struct {
 
 		let service_id_owned = service_id.to_string();
 
+		let mountain_address_owned = mountain_address.to_string();
+
 		tokio::spawn(async move {
 			loop {
 				tokio::time::sleep(tokio::time::Duration::from_secs(
@@ -31,7 +36,12 @@ impl Struct {
 				))
 				.await;
 
-				match Self::SendHeartbeat(&service_id_owned).await {
+				match Self::SendHeartbeat(
+					&service_id_owned,
+					&mountain_address_owned,
+				)
+				.await
+				{
 					Err(e) => {
 						dev_log!("grove", "warn: heartbeat failed: {}", e);
 					},

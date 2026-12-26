@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Call a function in a WASM module.
+//! - Call a function in a WASM module and record both successful calls and
+//!   failures in the per-function and transport statistics.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - A failed call increments the error counters only; it never increments the
+//!   call count or the recorded execution time.
 
 impl Struct {
 	/// Call a function in a WASM module
@@ -35,9 +37,13 @@ impl Struct {
 			.map(|Modules| Modules.contains_key(module_id))
 			.unwrap_or(false);
 
-		G!(Guard(Known, anyhow::anyhow!("Module not found: {}", module_id)));
+		if !Known {
+			self.stats.write().await.RecordError();
 
-		let response = {
+			return Err(anyhow::anyhow!("Module not found: {}", module_id));
+		}
+
+		let outcome:anyhow::Result<Bytes> = (|| {
 			let mut Instances = self.instances.lock().map_err(|_| {
 				anyhow::anyhow!("Module instances lock poisoned")
 			})?;
@@ -80,34 +86,59 @@ impl Struct {
 			)?;
 
 			match Results.into_iter().next() {
-				Some(Value) => UnmarshalReturn(Value)?,
+				Some(Value) => UnmarshalReturn(Value),
 
-				None => Bytes::new(),
+				None => Ok(Bytes::new()),
 			}
-		};
+		})();
 
-		// Update statistics
-		if let Ok(mut Modules) = self.modules.lock() {
-			if let Some(module) = Modules.get_mut(module_id) {
-				module
-					.function_stats
-					.entry(function_name.to_string())
-					.or_default()
-					.RecordCall(start.elapsed().as_micros() as u64);
-			}
+		let ElapsedMicros =
+			start.elapsed().as_micros().min(u128::from(u64::MAX)) as u64;
+
+		match outcome {
+			Ok(response) => {
+				// Update per-function statistics.
+				if let Ok(mut Modules) = self.modules.lock() {
+					if let Some(module) = Modules.get_mut(module_id) {
+						module
+							.function_stats
+							.entry(function_name.to_string())
+							.or_default()
+							.RecordCall(ElapsedMicros);
+					}
+				}
+
+				// Update transport statistics.
+				let mut stats = self.stats.write().await;
+
+				stats.RecordSent(
+					args.iter().map(|b| b.len() as u64).sum(),
+					ElapsedMicros,
+				);
+
+				stats.RecordReceived(response.len() as u64);
+
+				Ok(response)
+			},
+
+			Err(error) => {
+				// Record the failed call on both the per-function counter and
+				// the transport error counter.
+				if let Ok(mut Modules) = self.modules.lock() {
+					if let Some(module) = Modules.get_mut(module_id) {
+						module
+							.function_stats
+							.entry(function_name.to_string())
+							.or_default()
+							.RecordError();
+					}
+				}
+
+				self.stats.write().await.RecordError();
+
+				Err(error)
+			},
 		}
-
-		// Update transport statistics
-		let mut stats = self.stats.write().await;
-
-		stats.RecordSent(
-			args.iter().map(|b| b.len() as u64).sum(),
-			start.elapsed().as_micros() as u64,
-		);
-
-		stats.RecordReceived(response.len() as u64);
-
-		Ok(response)
 	}
 }
 

@@ -6,27 +6,29 @@
 //!   Result<ServiceRegistrationResult>`: connects to `<Address>` and sends
 //!   `grove:registerService` with the registration payload; deserializes the
 //!   reply, refusing an empty reply.
-//! - `Methods::UnregisterFromMountain(<ID>) -> Result<()>` and
-//!   `Methods::SendHeartbeat(<ID>) -> Result<()>`: connect and send
-//!   `grove:unregisterService` / `grove:heartbeat` requests.
-//! - `Methods::QueryService(<ID>) -> Result<ServiceRegistration>`: sends
-//!   `grove:getServiceInfo` and deserializes the response; an empty response is
-//!   refused with an error naming the service id.
-//! - `Methods::ListServices() -> Result<Vec<ServiceRegistration>>`: sends
-//!   `grove:getAllServices`; an empty response yields an empty list.
-//! - `Methods::UpdateRegistration(<ID>, <Registration>) ->
+//! - `Methods::UnregisterFromMountain(<ID>, <Address>) -> Result<()>` and
+//!   `Methods::SendHeartbeat(<ID>, <Address>) -> Result<()>`: connect to
+//!   `<Address>` and send `grove:unregisterService` / `grove:heartbeat`
+//!   requests. The service id is payload data, never the network endpoint.
+//! - `Methods::QueryService(<ID>, <Address>) -> Result<ServiceRegistration>`:
+//!   sends `grove:getServiceInfo` and deserializes the response; an empty
+//!   response is refused with an error naming the service id.
+//! - `Methods::ListServices(<Address>) -> Result<Vec<ServiceRegistration>>`:
+//!   sends `grove:getAllServices`; an empty response yields an empty list.
+//! - `Methods::UpdateRegistration(<ID>, <Address>, <Registration>) ->
 //!   Result<ServiceRegistrationResult>`: sends `grove:updateService` with the
 //!   service id and registration and deserializes the reply.
-//! - `Methods::StartHeartbeatLoop(<ID>, <IntervalSeconds>) -> Result<()>`:
-//!   spawns a background loop that sends a heartbeat every interval and logs
-//!   failures.
+//! - `Methods::StartHeartbeatLoop(<ID>, <IntervalSeconds>, <Address>) ->
+//!   Result<()>`: spawns a background loop that sends a heartbeat to
+//!   `<Address>` every interval and logs failures.
 //! - Refuses a connection, serialization, request or deserialization failure
 //!   when the call returns `Err` (mechanism: `Result` with `anyhow` context).
 //!
 //! ## Limits
 //!
-//! - `AutoReconnect` is accepted but unused; a dropped connection is not
-//!   re-established.
+//! - `AutoReconnect` is recorded in the registration metadata; each request
+//!   dials a fresh transport, so a dropped connection is re-established on the
+//!   next request rather than by a background reconnector.
 //! - Does not retry or stop the heartbeat loop; a failed heartbeat is only
 //!   logged.
 //! - The `grove:*` requests need a Mountain handler; an empty reply is refused

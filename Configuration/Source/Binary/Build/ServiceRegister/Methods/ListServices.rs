@@ -2,20 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - List all registered services from Mountain via SpineConnection.
+//! - List all registered services from Mountain via SpineConnection: connect to
+//!   `mountain_address` and send `grove:getAllServices`; an empty response
+//!   yields an empty list.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Refuses a connection, serialization, request or deserialization failure.
 
 impl Struct {
 	/// List all registered services from Mountain via SpineConnection.
-	pub async fn ListServices() -> Result<Vec<ServiceRegistration>> {
+	pub async fn ListServices(
+		mountain_address:&str,
+	) -> Result<Vec<ServiceRegistration>> {
 		dev_log!("grove", "Listing all registered services");
 
 		let mut connection = SpineConnectionImpl::new(
 			ProtocolConfig::new()
-				.WithMountainEndpoint("grove:list".to_string()),
+				.WithMountainEndpoint(mountain_address.to_string()),
 		);
 
 		connection.Connect().await.context("list_services: connect")?;

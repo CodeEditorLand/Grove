@@ -18,9 +18,11 @@ mod Test {
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 
+		let Registration = Namespace.RegisterDebugConfigurationProvider("node");
+
 		assert_eq!(Namespace.ActiveRegistrationCount(), 1);
 
-		Namespace.RegisterDebugConfigurationProvider("node").dispose();
+		Registration.dispose();
 
 		assert_eq!(Namespace.ActiveRegistrationCount(), 0);
 	}

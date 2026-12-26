@@ -2,15 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - Unregister Grove from Mountain.
+//! - Unregister Grove from Mountain: connect to `mountain_address` and send
+//!   `grove:unregisterService` for the service id.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Refuses a connection or request failure.
 
 impl Struct {
 	/// Unregister Grove from Mountain
-	pub async fn UnregisterFromMountain(service_id:&str) -> Result<()> {
+	pub async fn UnregisterFromMountain(
+		service_id:&str,
+
+		mountain_address:&str,
+	) -> Result<()> {
 		dev_log!(
 			"grove",
 			"Unregistering service from Mountain: {}",
@@ -18,7 +23,8 @@ impl Struct {
 		);
 
 		let mut connection = SpineConnectionImpl::new(
-			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string()),
+			ProtocolConfig::new()
+				.WithMountainEndpoint(mountain_address.to_string()),
 		);
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;

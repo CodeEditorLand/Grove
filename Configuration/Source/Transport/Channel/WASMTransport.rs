@@ -28,9 +28,11 @@
 //!
 //! ## Limits
 //!
-//! - `GetWASMStats` reports the module count as both loaded modules and active
-//!   instances, maps `messages_sent` to `function_calls`, and reports zero
-//!   execution time.
+//! - `GetWASMStats` aggregates the live module and instance registries:
+//!   `modules_loaded` counts loaded modules, `active_instances` counts live
+//!   instances, `function_calls` sums the per-function call counters and
+//!   `total_execution_time_ms` sums their recorded durations. Failed calls
+//!   increment the per-function and transport error counters.
 //! - Only the first result of a multi-value export is unmarshalled; a void
 //!   export returns empty `Bytes`.
 //! - String/structured arguments require the guest to export `memory` and

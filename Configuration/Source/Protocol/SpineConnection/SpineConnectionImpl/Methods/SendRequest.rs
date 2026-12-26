@@ -2,28 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - Send a request to the Spine service.
+//! - Send a request to the Spine service and return its serialized reply.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Without the `websocket` feature the call records a failed request and
+//!   returns an explicit error naming the missing feature.
 
 impl Struct {
 	/// Send a request to the Spine service
 	///
-	/// Returns `Err` when not connected; otherwise records the request in
-	/// `ConnectionMetrics` and returns an empty payload.
+	/// Returns `Err` when not connected; otherwise sends the request over the
+	/// live Mist WebSocket transport and returns the serialized reply.
 	///
 	/// # Arguments
 	///
 	/// * `method` - The method name to call
-	/// * `_payload` - The request payload (not transmitted)
+	/// * `payload` - The request payload, serialized as the first `params`
+	///   entry of the JSON-RPC request
 	pub async fn SendRequest(
 		&self,
 
 		method:&str,
 
-		_payload:Vec<u8>,
+		payload:Vec<u8>,
 	) -> Result<Vec<u8>> {
 		if self.GetState().await != ConnectionState::Connected {
 			return Err(anyhow::anyhow!("Not connected to Spine"));
@@ -31,19 +33,77 @@ impl Struct {
 
 		dev_log!("grpc", "Sending request: {}", method);
 
-		let mut metrics = self.metrics.write().await;
+		self.metrics.write().await.total_requests += 1;
 
-		metrics.total_requests += 1;
+		#[cfg(feature = "websocket")]
+		{
+			let Transport = self.transport.read().await.clone();
 
-		metrics.successful_requests += 1;
+			let Some(Transport) = Transport else {
+				self.metrics.write().await.failed_requests += 1;
 
-		Ok(Vec::new())
+				return Err(anyhow::anyhow!(
+					"Not connected to Spine transport"
+				));
+			};
+
+			let Params:serde_json::Value =
+				match serde_json::from_slice::<serde_json::Value>(&payload) {
+					Ok(Value) if Value.is_array() => Value,
+
+					Ok(Value) => serde_json::json!([Value]),
+
+					Err(_) => {
+						serde_json::json!([String::from_utf8_lossy(&payload)])
+					},
+				};
+
+			let Request = serde_json::json!({
+				"method": method,
+				"params": Params,
+			});
+
+			let RequestBytes = serde_json::to_vec(&Request)
+				.context("Failed to serialize Spine request")?;
+
+			match Transport.send(&RequestBytes).await {
+				Ok(Response) => {
+					self.metrics.write().await.successful_requests += 1;
+
+					Ok(Response)
+				},
+
+				Err(error) => {
+					self.metrics.write().await.failed_requests += 1;
+
+					Err(anyhow::anyhow!(
+						"Spine request '{}' failed: {}",
+						method,
+						error
+					))
+				},
+			}
+		}
+
+		#[cfg(not(feature = "websocket"))]
+		{
+			let _ = (&payload, method);
+
+			self.metrics.write().await.failed_requests += 1;
+
+			Err(anyhow::anyhow!(
+				"Spine transport unavailable: Grove was built without the \
+				 `websocket` feature; rebuild with `--features websocket` and \
+				 point the Mountain endpoint at its Mist WebSocket server \
+				 (ws://127.0.0.1:5051)"
+			))
+		}
 	}
 }
 
 use std::sync::Arc;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use tokio::sync::RwLock;
 
 use crate::{
@@ -58,3 +118,5 @@ use crate::{
 	},
 	dev_log,
 };
+#[cfg(feature = "websocket")]
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;

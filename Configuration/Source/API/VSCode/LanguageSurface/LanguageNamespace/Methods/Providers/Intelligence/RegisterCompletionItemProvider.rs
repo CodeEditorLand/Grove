@@ -1,17 +1,20 @@
-//! # VSCode::LanguageSurface::LanguageNamespace::Methods::Providers::Intelligence::RegisterCompletionItemProvider: Register completion item provider. Always returns `Ok`; `_provider` and `_trigger_characters` are ignored
+//! # VSCode::LanguageSurface::LanguageNamespace::Methods::Providers::Intelligence::RegisterCompletionItemProvider: Register completion item provider
 //!
 //! ## Contract
 //!
-//! - Register completion item provider. Always returns `Ok`; `_provider` and
-//!   `_trigger_characters` are ignored.
+//! - Register completion item provider under a fresh handle, storing and
+//!   forwarding the comma-joined `trigger_characters`; returns a `Disposable`
+//!   that removes the registration and forwards its unregistration.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - The provider object itself is not transported to Mountain; only the
+//!   selector's languages and trigger characters are forwarded. The method is
+//!   `async` but awaits nothing.
 
 impl Struct {
-	/// Register completion item provider.
-	/// Always returns `Ok`; `_provider` and `_trigger_characters` are ignored.
+	/// Register completion item provider under a fresh handle, storing and
+	/// forwarding its trigger characters.
 	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
 		&self,
 

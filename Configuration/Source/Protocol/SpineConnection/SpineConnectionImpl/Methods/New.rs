@@ -29,6 +29,9 @@ impl Struct {
 			metrics:Arc::new(RwLock::new(ConnectionMetrics::default())),
 
 			state:Arc::new(RwLock::new(ConnectionState::Disconnected)),
+
+			#[cfg(feature = "websocket")]
+			transport:Arc::new(RwLock::new(None)),
 		}
 	}
 }

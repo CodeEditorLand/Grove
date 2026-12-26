@@ -104,7 +104,7 @@ mod Test {
 	/// The FunctionExport ABI maps every `ParamType`/`ReturnType` variant to
 	/// its wasmtime value type, with `Void`/`None` producing no result.
 	fn ValTypeNames(Types:&[wasmtime::ValType]) -> Vec<String> {
-		Types.iter().map(|Each| format!("{Each:?}")).collect()
+		Types.iter().map(|Each| format!("{Each:?}").to_uppercase()).collect()
 	}
 
 	#[test]

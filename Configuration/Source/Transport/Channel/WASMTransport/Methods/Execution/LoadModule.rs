@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Load a WASM module: compile it, instantiate it in a fresh store and.
+//! - Load a WASM module: compile it, instantiate it in a fresh store and record
+//!   its metadata and instance atomically.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - A failed metadata or instance insertion rolls back the other registry so a
+//!   module is never listed without its live instance.
 
 impl Struct {
 	/// Load a WASM module: compile it, instantiate it in a fresh store and
@@ -50,13 +52,38 @@ impl Struct {
 				)
 			})?;
 
+		let mut Modules = self
+			.modules
+			.lock()
+			.map_err(|_| anyhow::anyhow!("Module registry lock poisoned"))?;
+
+		// Re-check under the lock: two concurrent loads of the same id must not
+		// both pass the fast-path check above and overwrite one another.
+		if Modules.contains_key(module_id) {
+			return Err(anyhow::anyhow!(
+				"Module already loaded: {}",
+				module_id
+			));
+		}
+
+		let mut Instances = self.instances.lock().map_err(|_| {
+			anyhow::anyhow!("Module instance registry lock poisoned")
+		})?;
+
+		if Instances.contains_key(module_id) {
+			return Err(anyhow::anyhow!(
+				"Module instance already registered: {}",
+				module_id
+			));
+		}
+
 		let loaded_at = std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|d| d.as_secs())
 			.unwrap_or(0);
 
-		if let Ok(mut Modules) = self.modules.lock() {
-			let _ = Modules.insert(
+		if Modules
+			.insert(
 				module_id.to_string(),
 				WASMModuleInfo {
 					function_stats:HashMap::new(),
@@ -65,14 +92,30 @@ impl Struct {
 					name:Some(module_id.to_string()),
 					path:None,
 				},
-			);
+			)
+			.is_some()
+		{
+			return Err(anyhow::anyhow!(
+				"Failed to record metadata for module {}: id already present",
+				module_id
+			));
 		}
 
-		if let Ok(mut Instances) = self.instances.lock() {
-			let _ = Instances.insert(
+		if Instances
+			.insert(
 				module_id.to_string(),
 				ModuleInstance { instance:Instance, store:Store },
-			);
+			)
+			.is_some()
+		{
+			// Roll back the metadata so a failed registration never leaves a
+			// module listed without its live instance.
+			let _ = Modules.remove(module_id);
+
+			return Err(anyhow::anyhow!(
+				"Failed to register instance for module {}",
+				module_id
+			));
 		}
 
 		Ok(())

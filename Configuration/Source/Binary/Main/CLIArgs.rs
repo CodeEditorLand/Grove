@@ -6,8 +6,8 @@
 //!   `grpc_address`, `mountain_address`, `wasi`, `memory_limit_mb`,
 //!   `max_execution_time_ms` and `verbose`.
 //! - `Default`: sets `mode` to `standalone`, `transport` to `wasm`, addresses
-//!   to `127.0.0.1:50051` and `127.0.0.1:50050`, `wasi` true, memory 512 MB,
-//!   execution 30000 ms, `verbose` false and `extension` `None`.
+//!   to `127.0.0.1:50051` and `ws://127.0.0.1:5051`, `wasi` true, memory 512
+//!   MB, execution 30000 ms, `verbose` false and `extension` `None`.
 //!
 //! ## Limits
 //!

@@ -8,18 +8,24 @@
 //!   heartbeat config and zeroed metrics.
 //! - `Methods::Lifecycle::{Connect, Disconnect}` set the state and log;
 //!   `Methods::Accessors::GetState` reads it.
-//! - `Methods::SendRequest` refuses a disconnected state and otherwise records
-//!   metrics and returns an empty payload.
+//! - `Methods::SendRequest` refuses a disconnected state and otherwise sends
+//!   `{"method": <method>, "params": [<payload>]}` over the live Mist WebSocket
+//!   transport (when the `websocket` feature is enabled) and returns the
+//!   serialized reply. `Methods::NormalizeEndpoint` maps a configured endpoint
+//!   onto its WebSocket URL.
 //!
 //! ## Limits
 //!
-//! - `Connect` performs no network I/O; `SendRequest` does not transmit the
-//!   payload.
+//! - The transport is Mountain's Mist WebSocket JSON-RPC server
+//!   (`ws://127.0.0.1:5051` when `TierWebSocket=Mist`). Without the `websocket`
+//!   feature `Connect` returns an explicit error instead of pretending to be
+//!   connected.
 
 pub mod Methods;
 
 /// Spine connection implementation
 pub struct Struct {
+
 	/// Protocol configuration
 	pub(in crate::Protocol::SpineConnection) config:Arc<RwLock<ProtocolConfig>>,
 
@@ -36,6 +42,23 @@ pub struct Struct {
 	/// Connection metrics
 	pub(in crate::Protocol::SpineConnection) metrics:
 		Arc<RwLock<ConnectionMetrics>>,
+
+	/// Live Mist WebSocket transport dialed by `Connect`, when the
+	/// `websocket` feature is enabled.
+	#[cfg(feature = "websocket")]
+	pub(in crate::Protocol::SpineConnection) transport:Arc<
+		RwLock<
+			Option<
+				Arc<
+					crate::Transport::Channel::MistTransport::websocket::MistTransport,
+
+				>,
+
+			>,
+
+		>,
+
+	>,
 }
 
 use std::sync::Arc;

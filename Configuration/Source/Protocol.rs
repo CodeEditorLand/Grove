@@ -8,8 +8,8 @@
 //!   `DefaultMountainEndpoint`, `DefaultConnectionTimeoutMilliseconds`,
 //!   `DefaultHeartbeatIntervalSeconds`, `DefaultMessageBufferSize`).
 //! - `ProtocolConfig::Struct`: `Default` uses version `1.0.0`, endpoint
-//!   `127.0.0.1:50050`, 5000 ms timeout, 30 s heartbeat and 8192-byte buffer;
-//!   TLS and compression disabled.
+//!   `ws://127.0.0.1:5051`, 5000 ms timeout, 30 s heartbeat and 8192-byte
+//!   buffer; TLS and compression disabled.
 //! - `MessageType::Enum`: `AsU32` and `FromU32` map the seven variants to
 //!   `0..=6`; `FromU32` returns `None` outside that range.
 //! - Refuses an unknown numeric message type (mechanism: `Option`).

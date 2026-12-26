@@ -10,14 +10,15 @@
 //!   handle is a no-op.
 //! - `Struct::len() -> usize`: counts the stored registrations by scanning the
 //!   map.
-//! - `MUST` return a distinct handle per insert until the `u32` counter wraps
-//!   (mechanism: `AtomicU32::fetch_add`).
+//! - `MUST` return a handle that is not currently active: a counter wrap skips
+//!   handles that are still registered instead of overwriting their records
+//!   (mechanism: `AtomicU32::fetch_add` + `update_or_insert`).
 //!
 //! ## Limits
 //!
-//! - Does not reclaim or reuse handles and does not detect counter wrap; a
-//!   wrapped handle can collide with an existing entry and the insert error is
-//!   ignored.
+//! - Does not reclaim or reuse handles; only after the `u32` counter wraps may
+//!   a freed handle be allocated again. An allocator failure cannot be reported
+//!   through the `u32` return and leaves the map unchanged.
 //! - A `remove` for a handle that was never inserted silently does nothing.
 
 pub mod Insert;
@@ -27,6 +28,9 @@ pub mod InsertWithTrigger;
 pub mod Len;
 
 pub mod Remove;
+
+#[cfg(test)]
+mod Test;
 
 /// Tracks all active language provider registrations with their handles.
 ///

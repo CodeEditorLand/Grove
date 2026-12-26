@@ -56,6 +56,17 @@ mod Test {
 		assert_eq!(result.compile_time_ms, 1000);
 	}
 
+	/// Asserts an unknown `--Transport` value is refused instead of falling
+	/// back to the default transport.
+	#[tokio::test]
+	async fn test_create_transport_refuses_unknown_transport() {
+		let mut args = CLIArgs::default();
+
+		args.transport = "bogus".to_string();
+
+		assert!(Entry::CreateTransport(&args).await.is_err());
+	}
+
 	use std::path::PathBuf;
 
 	use crate::Binary::Main::{

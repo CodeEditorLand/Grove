@@ -2,11 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Run as a service.
+//! - `RunService(<Args>) -> Result<()>`: creates the transport from the CLI
+//!   arguments, builds the extension host with the CLI limits, registers
+//!   `grove-host` with Mountain when the `websocket` feature is enabled, starts
+//!   the heartbeat loop for the assigned service id, waits for shutdown,
+//!   unregisters the service and shuts the host down.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - A refused or failed Mountain registration is logged and the service keeps
+//!   serving locally; it is not retried by this entry point.
+//! - Without the `websocket` feature Mountain registration is skipped.
 
 impl Struct {
 	/// Run as a service
@@ -15,12 +21,20 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
-		// Placeholder transport; registration opens its own connection.
-		let _transport = Transport::default();
+		let transport = Self::CreateTransport(&args).await?;
 
-		// Register with Mountain (the `grpc` feature gates the registration
-		// path; the former `gRPC` spelling never matched the declared feature)
-		#[cfg(feature = "grpc")]
+		let host = RuntimeBuild::BuildHostWithDefaults(
+			transport,
+			args.wasi,
+			args.memory_limit_mb,
+			args.max_execution_time_ms,
+		)
+		.await
+		.context("Failed to create extension host")?;
+
+		let mut service_id:Option<String> = None;
+
+		#[cfg(feature = "websocket")]
 		{
 			match crate::Binary::Build::ServiceRegister::Struct::RegisterWithMountain(
 				"grove-host",
@@ -31,7 +45,51 @@ impl Struct {
 			)
 			.await
 			{
-				Ok(_) => dev_log!("grove", "Registered with Mountain"),
+				Ok(result) if result.success => {
+					let id = result
+
+						.service_id
+
+						.unwrap_or_else(|| "grove-host".to_string());
+
+					dev_log!("grove", "Registered with Mountain as '{}'", id);
+
+					if let Err(error) =
+						crate::Binary::Build::ServiceRegister::Struct::StartHeartbeatLoop(
+							&id,
+
+							30,
+
+							&args.mountain_address,
+						)
+						.await
+					{
+						dev_log!(
+							"grove",
+
+							"warn: failed to start heartbeat loop: {}",
+
+							error
+						);
+					}
+
+					service_id = Some(id);
+				},
+
+				Ok(result) => {
+					dev_log!(
+						"grove",
+
+						"warn: Mountain refused registration: {}",
+
+						result
+
+							.error
+
+							.unwrap_or_else(|| "registration refused"
+								.to_string())
+					);
+				},
 
 				Err(e) => {
 					dev_log!(
@@ -40,21 +98,43 @@ impl Struct {
 						"warn: failed to register with Mountain: {}",
 
 						e
-					)
+					);
 				},
 			}
 		}
 
-		#[cfg(not(feature = "grpc"))]
+		#[cfg(not(feature = "websocket"))]
 		{
 			dev_log!(
-				"grpc",
-				"gRPC feature not enabled, skipping Mountain registration"
+				"websocket",
+				"websocket feature not enabled, skipping Mountain registration"
 			);
 		}
 
-		// Keep running
+		// Keep running until interrupted.
 		Self::WaitForShutdown().await;
+
+		#[cfg(feature = "websocket")]
+		if let Some(id) = &service_id {
+			if let Err(error) =
+				crate::Binary::Build::ServiceRegister::Struct::UnregisterFromMountain(
+					id,
+
+					&args.mountain_address,
+				)
+				.await
+			{
+				dev_log!(
+					"grove",
+
+					"warn: failed to unregister from Mountain: {}",
+
+					error
+				);
+			}
+		}
+
+		host.shutdown().await?;
 
 		Ok(())
 	}

@@ -113,6 +113,151 @@ mod Test {
 		);
 	}
 
+	/// Asserts `GetWASMStats` aggregates the real per-function call counters
+	/// and recorded durations instead of approximating them from transport
+	/// messages.
+	#[tokio::test]
+	async fn test_get_wasm_stats_aggregates_recorded_calls() {
+		let wasm:&[u8] = &[
+			0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, 0x01, 0x07, 0x01,
+			0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F, 0x03, 0x02, 0x01, 0x00, 0x07,
+			0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, 0x0A, 0x09, 0x01,
+			0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A, 0x0B,
+		];
+
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("m", wasm).await.unwrap();
+
+		for _ in 0..2 {
+			transport
+				.CallWASMFunction(
+					"m",
+					"add",
+					vec![
+						Bytes::from(serde_json::json!(1).to_string()),
+						Bytes::from(serde_json::json!(2).to_string()),
+					],
+				)
+				.await
+				.unwrap();
+		}
+
+		let Recorded = {
+			let Modules = transport.modules.lock().unwrap();
+
+			Modules
+				.get(&"m".to_string())
+				.unwrap()
+				.function_stats
+				.get("add")
+				.cloned()
+				.unwrap()
+		};
+
+		assert_eq!(Recorded.call_count, 2);
+
+		let stats = transport.GetWASMStats().await;
+
+		assert_eq!(stats.modules_loaded, 1);
+
+		assert_eq!(stats.active_instances, 1);
+
+		assert_eq!(stats.function_calls, 2);
+
+		assert_eq!(
+			stats.total_execution_time_ms,
+			Recorded.total_time_us / 1_000
+		);
+	}
+
+	/// Asserts a failed call increments the per-function and transport error
+	/// counters without incrementing the call count.
+	#[tokio::test]
+	async fn test_failed_call_increments_error_counters() {
+		let wasm:&[u8] = &[
+			0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, 0x01, 0x07, 0x01,
+			0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F, 0x03, 0x02, 0x01, 0x00, 0x07,
+			0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, 0x0A, 0x09, 0x01,
+			0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A, 0x0B,
+		];
+
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("m", wasm).await.unwrap();
+
+		assert!(
+			transport.CallWASMFunction("m", "missing", vec![]).await.is_err()
+		);
+
+		let (FailedErrors, FailedCalls) = {
+			let Modules = transport.modules.lock().unwrap();
+
+			let Failed = Modules
+				.get(&"m".to_string())
+				.unwrap()
+				.function_stats
+				.get("missing")
+				.unwrap();
+
+			(Failed.error_count, Failed.call_count)
+		};
+
+		assert_eq!(FailedErrors, 1);
+
+		assert_eq!(FailedCalls, 0);
+
+		{
+			let Stats = transport.stats.read().await;
+
+			assert_eq!(Stats.errors, 1);
+
+			assert_eq!(Stats.messages_sent, 0);
+		}
+
+		let stats = transport.GetWASMStats().await;
+
+		assert_eq!(stats.function_calls, 0);
+	}
+
+	/// Asserts loading the same module id twice is refused and leaves the
+	/// first registration and its statistics intact.
+	#[tokio::test]
+	async fn test_load_module_refuses_duplicate_id_without_overwriting() {
+		let wasm:&[u8] = &[
+			0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, 0x01, 0x07, 0x01,
+			0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F, 0x03, 0x02, 0x01, 0x00, 0x07,
+			0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, 0x0A, 0x09, 0x01,
+			0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A, 0x0B,
+		];
+
+		let transport = WASMTransportImpl::new(true, 512, 30000).await.unwrap();
+
+		transport.LoadModule("m", wasm).await.unwrap();
+
+		transport
+			.CallWASMFunction(
+				"m",
+				"add",
+				vec![
+					Bytes::from(serde_json::json!(1).to_string()),
+					Bytes::from(serde_json::json!(2).to_string()),
+				],
+			)
+			.await
+			.unwrap();
+
+		assert!(transport.LoadModule("m", wasm).await.is_err());
+
+		let stats = transport.GetWASMStats().await;
+
+		assert_eq!(stats.modules_loaded, 1);
+
+		assert_eq!(stats.active_instances, 1);
+
+		assert_eq!(stats.function_calls, 1);
+	}
+
 	use bytes::Bytes;
 
 	use super::*;

@@ -12,6 +12,11 @@ fn Fn() {
 
 		#[cfg(feature = "wasm")]
 		Strategy::Transport::Enum::WASM(_) => {},
+
+		#[cfg(feature = "websocket")]
+		Strategy::Transport::Enum::WebSocket(_) => {
+			panic!("the default transport must not be Mist WebSocket")
+		},
 	}
 }
 

@@ -95,11 +95,11 @@ pub enum Enum {
 		#[command(flatten)]
 		Common:Common::Struct,
 
-		/// Mountain gRPC address
+		/// Mountain Mist WebSocket address
 		#[arg(
 			long = "MountainAddress",
 			short = 'm',
-			default_value = "127.0.0.1:50050",
+			default_value = "ws://127.0.0.1:5051",
 			aliases = ["mountainaddress", "mountain-address"]
 		)]
 		MountainAddress:String,

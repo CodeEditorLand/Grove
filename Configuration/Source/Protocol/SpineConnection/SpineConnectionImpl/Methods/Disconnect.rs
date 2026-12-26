@@ -13,6 +13,15 @@ impl Struct {
 	pub async fn Disconnect(&mut self) -> Result<()> {
 		dev_log!("grpc", "Disconnecting from Spine");
 
+		#[cfg(feature = "websocket")]
+		{
+			let Transport = self.transport.write().await.take();
+
+			if let Some(Transport) = Transport {
+				let _ = Transport.close().await;
+			}
+		}
+
 		*self.state.write().await = ConnectionState::Disconnected;
 		dev_log!("grpc", "Successfully disconnected from Spine");
 
@@ -25,6 +34,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::sync::RwLock;
 
+#[cfg(feature = "websocket")]
+use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
 use crate::{
 	Protocol::{
 		ProtocolConfig::Struct as ProtocolConfig,

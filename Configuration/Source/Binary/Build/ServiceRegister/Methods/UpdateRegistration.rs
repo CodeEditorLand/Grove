@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Update service information: connect, send `grove:updateService` with the.
+//! - Update service information: connect to `mountain_address`, send
+//!   `grove:updateService` with the service id and registration, and
+//!   deserialize the reply; an empty reply is refused.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - Refuses a connection, serialization, request or deserialization failure.
 
 impl Struct {
 	/// Update service information: connect, send `grove:updateService` with the
@@ -14,12 +16,15 @@ impl Struct {
 	pub async fn UpdateRegistration(
 		service_id:&str,
 
+		mountain_address:&str,
+
 		registration:ServiceRegistration,
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!("grove", "Updating service registration: {}", service_id);
 
 		let mut connection = SpineConnectionImpl::new(
-			ProtocolConfig::new().WithMountainEndpoint(service_id.to_string()),
+			ProtocolConfig::new()
+				.WithMountainEndpoint(mountain_address.to_string()),
 		);
 
 		connection.Connect().await.context("Failed to connect to Mountain")?;

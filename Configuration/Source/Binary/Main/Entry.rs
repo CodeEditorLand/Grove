@@ -8,8 +8,10 @@
 //! - `Methods::Modes::RunStandalone`: creates the transport, builds the host
 //!   with the CLI limits, optionally loads and activates an extension, waits
 //!   for Ctrl+C and shuts the host down.
-//! - `Methods::Modes::RunService`: logs registration with Mountain only when
-//!   the `gRPC` feature is enabled, then waits for Ctrl+C.
+//! - `Methods::Modes::RunService`: creates the transport from the CLI
+//!   arguments, builds the host with the CLI limits, registers with Mountain
+//!   when the `websocket` feature is enabled, starts the heartbeat loop, waits
+//!   for Ctrl+C, unregisters and shuts the host down.
 //! - `Methods::Modes::RunValidation`: validates the extension path required by
 //!   `--extension`, failing when the manifest is missing or invalid.
 //! - `Methods::Validation::ValidateExtension(<Path>, <Detailed>) ->
@@ -37,9 +39,10 @@
 //! - `ListExtensions` reports discovery state only: it creates a fresh manager
 //!   (default discovery paths) and marks every entry inactive rather than
 //!   querying a running host's activation state.
-//! - `RunService` does not honour `auto_reconnect` and skips registration
-//!   without the `gRPC` feature.
-//! - `WaitForShutdown` panics if the Ctrl+C listener cannot be installed.
+//! - `RunService` logs and continues when Mountain refuses or fails the
+//!   registration (no retry loop in this entry point) and skips registration
+//!   without the `websocket` feature.
+//! - `WaitForShutdown` logs and swallows a Ctrl+C listener failure.
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 //!
