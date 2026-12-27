@@ -27,7 +27,10 @@ impl Struct {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::Arc};
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
 
 use anyhow::{Context, Result};
 use bbtree::BBTreeMap;

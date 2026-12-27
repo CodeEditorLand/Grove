@@ -42,9 +42,7 @@ pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn Fn(
 
 		"documentPasteEdit" => "document_paste_edit_provider",
 
-		"documentRangeFormatting" => {
-			"document_range_formatting_provider"
-		},
+		"documentRangeFormatting" => "document_range_formatting_provider",
 
 		"documentRangeSemanticTokens" => {
 			"document_range_semantic_tokens_provider"

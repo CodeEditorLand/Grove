@@ -1015,20 +1015,27 @@ impl Struct {
 
 			"window.createTerminal" => {
 				let (Name, Shell) = match args.first() {
-					Some(serde_json::Value::Object(Object)) => (
-						Object
-							.get("name")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("terminal")
-							.to_string(),
-						Object
-							.get("shellPath")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("")
-							.to_string(),
-					),
+					Some(serde_json::Value::Object(Object)) => {
+						(
+							Object
+								.get("name")
+								.and_then(serde_json::Value::as_str)
+								.unwrap_or("terminal")
+								.to_string(),
+							Object
+								.get("shellPath")
+								.and_then(serde_json::Value::as_str)
+								.unwrap_or("")
+								.to_string(),
+						)
+					},
 
-					_ => (Arg_Str_Or(args, 0, "terminal"), Arg_Str_Or(args, 1, "")),
+					_ => {
+						(
+							Arg_Str_Or(args, 0, "terminal"),
+							Arg_Str_Or(args, 1, ""),
+						)
+					},
 				};
 
 				let Disposable = API.terminal.CreateTerminal(&Name, &Shell);

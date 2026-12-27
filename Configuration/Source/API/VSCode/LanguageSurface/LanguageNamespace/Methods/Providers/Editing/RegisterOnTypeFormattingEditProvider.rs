@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Register on-type formatting provider under a fresh handle, storing and
-//!   forwarding the trigger characters; returns a `Disposable` that removes
-//!   the registration and forwards its unregistration.
+//!   forwarding the trigger characters; returns a `Disposable` that removes the
+//!   registration and forwards its unregistration.
 //!
 //! ## Limits
 //!

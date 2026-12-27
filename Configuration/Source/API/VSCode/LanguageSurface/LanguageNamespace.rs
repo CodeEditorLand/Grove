@@ -52,9 +52,9 @@
 //!   selector (with the comma-joined language ids kept as `languages`) and the
 //!   trigger characters as both a `triggerCharacters` array and the
 //!   comma-joined `trigger_characters` string are forwarded.
-//! - Provider registrations use Mountain's snake-case
-//!   `register_*_provider` / `unregister_*_provider` wire names; provider types
-//!   without a mapped wire keep the legacy `register_<ProviderType>` spelling.
+//! - Provider registrations use Mountain's snake-case `register_*_provider` /
+//!   `unregister_*_provider` wire names; provider types without a mapped wire
+//!   keep the legacy `register_<ProviderType>` spelling.
 //! - `RegisterCompletionItemProvider` and
 //!   `RegisterOnTypeFormattingEditProvider` store and forward their trigger
 //!   characters; the provider object itself is still dropped, and

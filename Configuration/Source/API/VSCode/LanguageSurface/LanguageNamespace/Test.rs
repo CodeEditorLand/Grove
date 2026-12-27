@@ -103,10 +103,7 @@ mod Test {
 			Some("on_type_formatting_provider")
 		);
 
-		assert_eq!(
-			Provider_Wire::Fn("references"),
-			Some("reference_provider")
-		);
+		assert_eq!(Provider_Wire::Fn("references"), Some("reference_provider"));
 
 		assert_eq!(
 			Provider_Wire::Fn("workspaceSymbol"),
@@ -122,7 +119,8 @@ mod Test {
 			DocumentSelector::Type as DocumentSelector,
 		},
 		LanguageSurface::LanguageNamespace::{
-			Methods::Registration::Provider_Wire, Struct as LanguageNamespace,
+			Methods::Registration::Provider_Wire,
+			Struct as LanguageNamespace,
 		},
 	};
 }

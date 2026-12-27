@@ -451,7 +451,8 @@ mod Test {
 		);
 
 		assert_eq!(
-			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.one"),
+			Bridge
+				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
 			Some("ext.tree".to_string())
 		);
 
@@ -467,7 +468,10 @@ mod Test {
 		);
 
 		assert_eq!(
-			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.missing"),
+			Bridge.Provider_Owner(
+				"window.registerTreeDataProvider",
+				"views.missing"
+			),
 			None
 		);
 	}
@@ -497,7 +501,8 @@ mod Test {
 		assert!(Response.success, "createTreeView must succeed");
 
 		assert_eq!(
-			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.one"),
+			Bridge
+				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
 			Some("ext.tree".to_string())
 		);
 	}
@@ -518,7 +523,9 @@ mod Test {
 				.Call(APICallRequest {
 					api_method:Method.to_string(),
 
-					arguments:vec![serde_json::json!({ "callback": "provider" })],
+					arguments:vec![
+						serde_json::json!({ "callback": "provider" }),
+					],
 
 					correlation_id:None,
 
@@ -536,7 +543,9 @@ mod Test {
 			let Data = Response.data.expect("handle data");
 
 			assert!(
-				Data.get("handle").and_then(serde_json::Value::as_str).is_some(),
+				Data.get("handle")
+					.and_then(serde_json::Value::as_str)
+					.is_some(),
 				"{} must return a handle",
 				Method
 			);

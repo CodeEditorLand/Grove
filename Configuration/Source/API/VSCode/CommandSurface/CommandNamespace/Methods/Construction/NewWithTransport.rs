@@ -11,11 +11,7 @@
 impl Struct {
 	/// Create a CommandNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self {
-			commands:Arc::new(BBTreeMap::new()),
-
-			transport:Some(transport),
-		}
+		Self { commands:Arc::new(BBTreeMap::new()), transport:Some(transport) }
 	}
 }
 

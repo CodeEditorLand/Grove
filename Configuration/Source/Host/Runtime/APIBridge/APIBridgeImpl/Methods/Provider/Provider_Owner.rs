@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - The alias fallback applies only between the two tree-provider
-//!   registration built-ins; other provider kinds resolve by exact key.
+//! - The alias fallback applies only between the two tree-provider registration
+//!   built-ins; other provider kinds resolve by exact key.
 
 impl Struct {
 	/// Resolve the extension whose provider registration should receive a

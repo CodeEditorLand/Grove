@@ -17,9 +17,9 @@ impl Struct {
 
 		callback:CommandCallback,
 	) -> Result<Command, String> {
-		self.commands
-			.insert(command_id.clone(), Arc::from(callback))
-			.map_err(|_| "Command registry could not store command".to_string())?;
+		self.commands.insert(command_id.clone(), Arc::from(callback)).map_err(
+			|_| "Command registry could not store command".to_string(),
+		)?;
 
 		Ok(Command { id:command_id })
 	}

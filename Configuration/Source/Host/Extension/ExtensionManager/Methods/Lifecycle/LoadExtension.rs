@@ -69,11 +69,7 @@ impl Struct {
 
 			display_name:G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
 
-			entry_point:path.join(G!(Texted(
-				manifest,
-				"main",
-				default_entry
-			))),
+			entry_point:path.join(G!(Texted(manifest, "main", default_entry))),
 
 			extension_type,
 

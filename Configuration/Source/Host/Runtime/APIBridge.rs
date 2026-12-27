@@ -102,7 +102,8 @@
 //! - `Session::EmptyCompletionProvider` is an intentional type-level
 //!   placeholder: `languages.registerCompletionItemProvider` never uses it for
 //!   completion results. Completion requests are routed to the registering
-//!   guest through `InvokeProviderCallback` / `DispatchMountainProviderRequest`.
+//!   guest through `InvokeProviderCallback` /
+//!   `DispatchMountainProviderRequest`.
 //! - Event delivery is host-driven: `EmitEvent` is called by the host when an
 //!   event occurs; the built-ins themselves only record the subscription and
 //!   forward the namespace registration. Without a wired dispatcher,

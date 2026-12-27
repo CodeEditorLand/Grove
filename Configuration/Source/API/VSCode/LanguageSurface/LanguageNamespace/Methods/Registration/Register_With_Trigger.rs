@@ -4,10 +4,10 @@
 //!
 //! - Internal helper: insert a registration (optionally with trigger
 //!   characters) and return a disposable handle.
-//! - Forwards the serialized document selector (not only its language ids),
-//!   the trigger-character array as both `triggerCharacters` and
-//!   `options.triggerCharacters`, and the comma-joined
-//!   `trigger_characters` string Mountain's registration handlers read.
+//! - Forwards the serialized document selector (not only its language ids), the
+//!   trigger-character array as both `triggerCharacters` and
+//!   `options.triggerCharacters`, and the comma-joined `trigger_characters`
+//!   string Mountain's registration handlers read.
 //! - Maps the camelCase provider type to Mountain's snake-case
 //!   `register_*_provider` / `unregister_*_provider` wire names.
 //!
@@ -73,15 +73,19 @@ impl Struct {
 
 		let (RegisterMethod, UnregisterMethod) =
 			match super::Provider_Wire::Fn(&ProviderTypeOwned) {
-				Some(Wire) => (
-					format!("register_{}", Wire),
-					format!("unregister_{}", Wire),
-				),
+				Some(Wire) => {
+					(
+						format!("register_{}", Wire),
+						format!("unregister_{}", Wire),
+					)
+				},
 
-				None => (
-					format!("register_{}", ProviderTypeOwned),
-					format!("unregister_{}", ProviderTypeOwned),
-				),
+				None => {
+					(
+						format!("register_{}", ProviderTypeOwned),
+						format!("unregister_{}", ProviderTypeOwned),
+					)
+				},
 			};
 
 		let Handle = self.store.insert_with_trigger(

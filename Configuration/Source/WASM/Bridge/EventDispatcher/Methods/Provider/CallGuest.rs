@@ -125,8 +125,10 @@ impl Struct {
 									}
 
 									let response_bytes = {
-										let mut context =
-											StoreInstance::new(&mut *store, instance);
+										let mut context = StoreInstance::new(
+											&mut *store,
+											instance,
+										);
 
 										context.ReadBytes(
 											&memory_export,

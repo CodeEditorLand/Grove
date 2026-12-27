@@ -96,17 +96,11 @@ mod Test {
 
 		for ID in ["zeta", "alpha", "middle"] {
 			Commands
-				.RegisterCommand(
-					ID.to_string(),
-					Box::new(|_| Ok(json!(null))),
-				)
+				.RegisterCommand(ID.to_string(), Box::new(|_| Ok(json!(null))))
 				.unwrap();
 		}
 
-		assert_eq!(
-			Commands.GetCommands(),
-			vec!["alpha", "middle", "zeta"]
-		);
+		assert_eq!(Commands.GetCommands(), vec!["alpha", "middle", "zeta"]);
 
 		assert!(Commands.UnregisterCommand("middle"));
 

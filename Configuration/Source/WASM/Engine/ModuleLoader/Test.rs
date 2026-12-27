@@ -115,7 +115,7 @@ mod Test {
 	/// module never pairs with a fresh engine.
 	#[tokio::test]
 	async fn test_cached_module_keeps_compiling_runtime_beyond_option_runtime_cap()
-	{
+	 {
 		let loader = ModuleLoaderImpl::new(
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
 			WASMConfig::default(),

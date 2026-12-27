@@ -53,8 +53,8 @@
 //!   other options select or build a runtime whose engine matches them and
 //!   retain that runtime in the loader for reuse, up to eight distinct option
 //!   runtimes; beyond the cap a new runtime serves the load. When
-//!   `enable_cache` is set, the module cache retains the compiling runtime
-//!   with the module so a cache hit always uses the same engine.
+//!   `enable_cache` is set, the module cache retains the compiling runtime with
+//!   the module so a cache hit always uses the same engine.
 //! - `Methods::Runtime::ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`.
@@ -101,8 +101,8 @@ pub struct Struct {
 	pub(in crate::WASM::Engine::ModuleLoader) loaded_modules:
 		Arc<RwLock<Vec<WASMModule>>>,
 
-	/// Compiled modules keyed by `(options key, content hash)`, paired with the
-	/// runtime whose engine compiled them.
+	/// Compiled modules keyed by `(options key, content hash)`, paired with
+	/// the runtime whose engine compiled them.
 	pub(in crate::WASM::Engine::ModuleLoader) module_cache:
 		Arc<BBTreeMap<String, (Module, Arc<WASMRuntime>)>>,
 
@@ -111,7 +111,10 @@ pub struct Struct {
 		Arc<BBTreeMap<String, Arc<WASMRuntime>>>,
 }
 
-use std::{path::{Path, PathBuf}, sync::Arc};
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
 
 use anyhow::{Context, Result};
 use bbtree::BBTreeMap;
