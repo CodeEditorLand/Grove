@@ -59,6 +59,10 @@ mod Test {
 
 		assert_eq!(compiled.metadata.size, empty_wasm.len());
 
+		// The content hash is computed once per load and reused for the
+		// metadata fingerprint (and for the cache key when caching is on).
+		assert_eq!(compiled.metadata.hash, Some(ComputeHashValue(empty_wasm)));
+
 		assert_eq!(compiled.metadata.source_type, ModuleSourceType::Memory);
 
 		assert_eq!(loader.GetLoadedModules().await.len(), 1);
@@ -193,7 +197,10 @@ mod Test {
 				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
 			},
 			Struct as ModuleLoaderImpl,
-			Support::GenerateModuleID::Fn as GenerateModuleID,
+			Support::{
+				ComputeHashValue::Fn as ComputeHashValue,
+				GenerateModuleID::Fn as GenerateModuleID,
+			},
 		},
 		Runtime::{
 			Contract::WASMConfig::Struct as WASMConfig,

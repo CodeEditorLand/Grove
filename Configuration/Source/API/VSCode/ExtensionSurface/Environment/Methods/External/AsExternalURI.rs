@@ -48,29 +48,14 @@ impl Struct {
 							.and_then(serde_json::Value::as_str)
 							.unwrap_or("");
 
-						let mut Resolved = format!(
-							"{}://{}{}",
-							Object
-								.get("scheme")
-								.and_then(serde_json::Value::as_str)
-								.unwrap_or("file"),
-							Authority,
-							Path
-						);
+						let Scheme = Object
+							.get("scheme")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("file");
 
-						if !Query.is_empty() {
-							Resolved.push('?');
-
-							Resolved.push_str(Query);
-						}
-
-						if !Fragment.is_empty() {
-							Resolved.push('#');
-
-							Resolved.push_str(Fragment);
-						}
-
-						Resolved
+						Hosted::URL::Build::Fn(
+							Scheme, Authority, Path, Query, Fragment,
+						)
 					}))
 			},
 

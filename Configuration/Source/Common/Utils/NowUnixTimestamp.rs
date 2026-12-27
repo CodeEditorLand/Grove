@@ -10,11 +10,6 @@
 //! - Truncates to whole seconds.
 
 /// Returns the current Unix timestamp in seconds.
-pub fn Fn() -> u64 {
-	G!(SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		|> Map(|Each| Each.as_secs())
-		|> Default)
-}
+pub fn Fn() -> u64 { Hosted::Time::Now_Seconds::Fn() }
 
 use std::time::{SystemTime, UNIX_EPOCH};

@@ -11,22 +11,24 @@
 impl Struct {
 	/// Call a guest's request/response callback.
 	///
-	/// The request is written as JSON into guest memory and `on_request` is
-	/// called with `(request_ptr: i32, request_len: i32)`. The returned `i64`
-	/// packs the response pointer in its high 32 bits and the response length
-	/// in its low 32 bits; `0` means the guest produced no response.
+	/// The request is serialised as JSON straight into guest memory and
+	/// `on_request` is called with `(request_ptr: i32, request_len: i32)`. The
+	/// returned `i64` packs the response pointer in its high 32 bits and the
+	/// response length in its low 32 bits; `0` means the guest produced no
+	/// response. `request` is any `Serialize` value (typically a borrowed
+	/// envelope or a `Value`), serialised once with no intermediate `Value`.
 	///
 	/// # Errors
 	///
 	/// Returns an error when no guest is registered, the guest has no
 	/// allocator/memory export, the response read fails, or the response is
 	/// not valid JSON.
-	pub async fn CallGuest(
+	pub async fn CallGuest<R:Serialize + ?Sized>(
 		&self,
 
 		extension_id:&str,
 
-		request:&serde_json::Value,
+		request:&R,
 	) -> Result<Option<serde_json::Value>> {
 		let guest = self.Guest(extension_id).ok_or_else(|| {
 			anyhow::anyhow!(

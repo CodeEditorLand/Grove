@@ -31,15 +31,20 @@ impl Struct {
 		// `WASMRuntime::new` spawns its epoch ticker via
 		// `Handle::try_current()`, so awaiting it here puts the ticker on the
 		// caller's reactor, whose lifetime outlives this constructor.
+		// Read the memory ceiling before the config moves into the runtime;
+		// cloning the whole config (including WASI grant vectors) just to
+		// read one integer back is wasted startup work.
+		let memory_limit_mb = wasm_config.memory_limit_mb;
+
 		let runtime =
-			Arc::new(WASMRuntime::new(wasm_config.clone()).await.map_err(
-				|e| anyhow::anyhow!("Failed to create WASM runtime: {}", e),
-			)?);
+			Arc::new(WASMRuntime::new(wasm_config).await.map_err(|e| {
+				anyhow::anyhow!("Failed to create WASM runtime: {}", e)
+			})?);
 
 		let memory_manager =
 			Arc::new(RwLock::new(MemoryManagerImpl::new(MemoryLimits::new(
-				wasm_config.memory_limit_mb,
-				(wasm_config.memory_limit_mb as f64 * 0.75) as u64,
+				memory_limit_mb,
+				(memory_limit_mb as f64 * 0.75) as u64,
 				100,
 			))));
 

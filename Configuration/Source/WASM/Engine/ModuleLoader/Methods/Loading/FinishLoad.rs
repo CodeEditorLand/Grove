@@ -19,6 +19,8 @@ impl Struct {
 
 		wasm_bytes:&[u8],
 
+		content_hash:String,
+
 		module:Module,
 
 		runtime:Arc<WASMRuntime>,
@@ -44,7 +46,7 @@ impl Struct {
 
 			exported_tables:module_info.exports.tables,
 
-			hash:self.ComputeHash(wasm_bytes),
+			hash:Some(content_hash),
 
 			id:GenerateModuleID(&module_info.name),
 

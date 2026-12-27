@@ -11,13 +11,11 @@
 impl Struct {
 	/// Send a message to WASM
 	pub async fn SendToWASM(&self, message:WASMMessage) -> BridgeResult<()> {
-		let function_name = message.function.clone();
+		dev_log!("wasm", "Sending message to WASM: {}", message.function);
 
 		self.host_to_wasm_tx
 			.send(message)
 			.map_err(|_| BridgeError::BridgeClosed)?;
-
-		dev_log!("wasm", "Message sent to WASM: {}", function_name);
 
 		Ok(())
 	}

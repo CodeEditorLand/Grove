@@ -46,13 +46,13 @@ impl Struct {
 
 				call_count:0,
 
-				description:description.to_string(),
+				description:Cow::Owned(description.to_string()),
 
 				handler,
 
 				is_async,
 
-				name:name.to_string(),
+				name:Cow::Owned(name.to_string()),
 
 				parameters,
 
@@ -68,7 +68,7 @@ impl Struct {
 	}
 }
 
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 use bbtree::BBTreeMap;
 use anyhow::Result;

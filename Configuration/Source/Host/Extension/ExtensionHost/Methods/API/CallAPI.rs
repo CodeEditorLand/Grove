@@ -15,6 +15,22 @@ impl Struct {
 
 		request:APICallRequest,
 	) -> Result<APICallResponse> {
+		// Only the five mutating `workspace.fs.*` built-ins emit host events.
+		// For every other API call, do not deep-clone the argument list just
+		// to hand it to an emitter that ignores it.
+		let Emits = matches!(
+			request.api_method.as_str(),
+			"workspace.fs.createDirectory"
+				| "workspace.fs.writeFile"
+				| "workspace.fs.delete"
+				| "workspace.fs.rename"
+				| "workspace.fs.copy"
+		);
+
+		if !Emits {
+			return self.api_bridge.Call(request).await;
+		}
+
 		let Method = request.api_method.clone();
 
 		let Arguments = request.arguments.clone();

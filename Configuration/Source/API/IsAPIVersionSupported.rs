@@ -5,8 +5,9 @@
 //! - `Fn(<Version>) -> bool`: parses a semantic version and returns whether it
 //!   lies in the inclusive range `MinVSCodeAPIVersion::Const..=
 //!   MaxVSCodeAPIVersion::Const`.
-//! - `MUST` parse the two static bounds once and reuse them on every call
-//!   (mechanism: `LazyLock<Option<(Version, Version)>>`).
+//! - `MUST` hold the two static bounds as compile-time `semver::Version`
+//!   constants, with no runtime parsing or `LazyLock` (mechanism: `const` +
+//!   `semver::Version::new`).
 //! - Refuses an unparsable version, or an unparsable bound constant, by
 //!   returning `false` (fail closed; mechanism: `match` on `parse`).
 //!
@@ -17,26 +18,16 @@
 
 /// Check if an API version is supported
 pub fn Fn(version:&str) -> bool {
-	let Some((Min, Max)) = Bounds.as_ref() else {
-		return false;
-	};
-
 	match version.parse::<semver::Version>() {
-		Ok(v) => v >= *Min && v <= *Max,
+		Ok(v) => v >= Min && v <= Max,
 
 		Err(_) => false,
 	}
 }
 
-/// The inclusive API range, parsed once from the static constants.
-static Bounds:LazyLock<Option<(semver::Version, semver::Version)>> =
-	LazyLock::new(|| {
-		Some((
-			MinVSCodeAPIVersion::Const.parse::<semver::Version>().ok()?,
-			MaxVSCodeAPIVersion::Const.parse::<semver::Version>().ok()?,
-		))
-	});
+/// The inclusive API range, constructed at compile time from the same numeric
+/// bounds as `MinVSCodeAPIVersion::Const` (`1.80.0`) and
+/// `MaxVSCodeAPIVersion::Const` (`1.90.0`).
+const Min:semver::Version = semver::Version::new(1, 80, 0);
 
-use std::sync::LazyLock;
-
-use super::{MaxVSCodeAPIVersion, MinVSCodeAPIVersion};
+const Max:semver::Version = semver::Version::new(1, 90, 0);

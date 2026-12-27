@@ -31,7 +31,7 @@ impl Struct {
 
 		if let Some(Builtin) = Entry.0 {
 			return self
-				.DispatchBuiltin(extension_id, &Builtin, arguments)
+				.DispatchBuiltin(extension_id, Builtin.as_ref(), arguments)
 				.await;
 		}
 

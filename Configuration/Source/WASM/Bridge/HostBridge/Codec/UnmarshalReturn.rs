@@ -18,16 +18,16 @@
 /// or JSON serialization fails.
 pub fn Fn(val:wasmtime::Val) -> Result<Bytes> {
 	match val {
-		wasmtime::Val::I32(i) => Ok(Bytes::from(serde_json::to_string(&i)?)),
+		wasmtime::Val::I32(i) => Ok(Bytes::from(serde_json::to_vec(&i)?)),
 
-		wasmtime::Val::I64(i) => Ok(Bytes::from(serde_json::to_string(&i)?)),
+		wasmtime::Val::I64(i) => Ok(Bytes::from(serde_json::to_vec(&i)?)),
 
 		wasmtime::Val::F32(f) => {
-			Ok(Bytes::from(serde_json::to_string(&f32::from_bits(f))?))
+			Ok(Bytes::from(serde_json::to_vec(&f32::from_bits(f))?))
 		},
 
 		wasmtime::Val::F64(f) => {
-			Ok(Bytes::from(serde_json::to_string(&f64::from_bits(f))?))
+			Ok(Bytes::from(serde_json::to_vec(&f64::from_bits(f))?))
 		},
 
 		_ => Err(anyhow::anyhow!("Unsupported return type")),

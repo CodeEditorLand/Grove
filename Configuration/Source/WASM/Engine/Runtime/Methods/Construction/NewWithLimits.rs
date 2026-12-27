@@ -66,8 +66,11 @@ impl Struct {
 		// reached. The task holds only a `Weak` keepalive and a stop flag, so
 		// it exits when the last runtime handle drops or `shutdown()` is
 		// called; its lifetime is therefore tied to the engine it drives.
-		match tokio::runtime::Handle::try_current() {
-			Ok(handle) => {
+		match (
+			config.max_execution_time_ms != 0,
+			tokio::runtime::Handle::try_current(),
+		) {
+			(true, Ok(handle)) => {
 				let tick_engine = engine.clone();
 
 				let tick_stop = Arc::clone(&epoch_ticker_stop);
@@ -77,6 +80,13 @@ impl Struct {
 				let _ = handle.spawn(async move {
 					let mut ticker = tokio::time::interval(
 						Duration::from_millis(EpochTickMilliseconds),
+					);
+
+					// A suspended process must not burst catch-up ticks on
+					// wake: that would advance the epoch many times at once
+					// and expire deadlines that had not actually elapsed.
+					ticker.set_missed_tick_behavior(
+						tokio::time::MissedTickBehavior::Delay,
 					);
 
 					// `interval` fires immediately once; consume that tick so
@@ -105,7 +115,7 @@ impl Struct {
 				);
 			},
 
-			Err(e) => {
+			(true, Err(e)) => {
 				// No reactor to drive the ticker: degrade gracefully. Fuel
 				// metering still bounds executed instructions.
 				dev_log!(
@@ -113,6 +123,17 @@ impl Struct {
 					"warn: no tokio runtime available for epoch ticker ({}); \
 					 wall-clock bound falls back to fuel only",
 					e
+				);
+			},
+
+			(false, _) => {
+				// No wall-clock budget: `CreateStore` installs `u64::MAX`
+				// epoch ticks, so there is nothing for a ticker to advance.
+				// Skip the timer task entirely (no periodic wakeup per
+				// runtime).
+				dev_log!(
+					"wasm",
+					"max_execution_time_ms is 0; epoch ticker not started"
 				);
 			},
 		}

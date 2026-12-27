@@ -11,8 +11,11 @@
 impl Struct {
 	/// Invoke a provider callback registered by an extension.
 	///
-	/// The request envelope is `{ "kind": "provider", "provider", "id",
-	/// "callback", "args" }` and is sent through [`Self::CallGuest`].
+	/// The request envelope is `{ "args", "callback", "id", "kind":
+	/// "provider", "provider" }` and is sent through [`Self::CallGuest`]. The
+	/// envelope borrows `args` and the caller's strings and is serialised once
+	/// by `CallGuest`, so a provider call allocates no intermediate `Value`
+	/// tree, no key strings and no deep clone of `args`.
 	///
 	/// # Errors
 	///
@@ -30,16 +33,37 @@ impl Struct {
 
 		args:serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
-		let request = serde_json::json!({
-			"args": args,
-			"callback": callback,
-			"id": id,
-			"kind": "provider",
-			"provider": provider,
-		});
+		let Request = RequestEnvelope {
+			args:&args,
 
-		self.CallGuest(extension_id, &request).await
+			callback,
+
+			id,
+
+			kind:"provider",
+
+			provider,
+		};
+
+		self.CallGuest(extension_id, &Request).await
 	}
+}
+
+/// Borrowed wire envelope for one provider callback request.
+///
+/// Field order matches the historical `json!` object byte for byte, so the
+/// guest sees the same request text with one fewer full copy of `args`.
+#[derive(Serialize)]
+struct RequestEnvelope<'a> {
+	args:&'a serde_json::Value,
+
+	callback:&'a str,
+
+	id:&'a str,
+
+	kind:&'static str,
+
+	provider:&'a str,
 }
 
 use std::{

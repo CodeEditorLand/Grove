@@ -27,25 +27,29 @@ impl Struct {
 			wasm_bytes.len()
 		);
 
-		let options = options.clone();
+		// The content hash is needed twice: as the metadata fingerprint of the
+		// loaded module and, when caching is on, as the cache key. Compute it
+		// once here instead of hashing the whole module twice. When caching is
+		// off, skip the cache-key formatting entirely.
+		let content_hash = ComputeHashValue(wasm_bytes);
 
-		let CacheKey = format!(
-			"{}:{}",
-			OptionsKey(&options),
-			ComputeHashValue(wasm_bytes)
-		);
-
-		let Cached = match options.enable_cache {
-			true => self.module_cache.get_cloned(&CacheKey),
+		let CacheKey = match options.enable_cache {
+			true => Some(format!("{}:{}", OptionsKey(options), content_hash)),
 
 			false => None,
+		};
+
+		let Cached = match &CacheKey {
+			Some(key) => self.module_cache.get_cloned(key),
+
+			None => None,
 		};
 
 		let (module, runtime) = match Cached {
 			Some((module, runtime)) => (module, runtime),
 
 			None => {
-				let runtime = self.RuntimeForOptions(&options).await?;
+				let runtime = self.RuntimeForOptions(options).await?;
 
 				let bytes = wasm_bytes.to_vec();
 
@@ -68,19 +72,26 @@ impl Struct {
 					)
 				})??;
 
-				if options.enable_cache {
-					let _ = self.module_cache.insert(
-						CacheKey,
-						(module.clone(), Arc::clone(&runtime)),
-					);
+				if let Some(key) = CacheKey {
+					let _ = self
+						.module_cache
+						.insert(key, (module.clone(), Arc::clone(&runtime)));
 				}
 
 				(module, runtime)
 			},
 		};
 
-		self.FinishLoad(wasm_bytes, module, runtime, options, source_type, path)
-			.await
+		self.FinishLoad(
+			wasm_bytes,
+			content_hash,
+			module,
+			runtime,
+			options.clone(),
+			source_type,
+			path,
+		)
+		.await
 	}
 }
 

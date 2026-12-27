@@ -16,7 +16,7 @@ impl Struct {
 		} else {
 			"SHELL"
 		})
-			.unwrap_or_else(|_| "sh".to_string())
+		.unwrap_or_else(|_| "sh".to_string())
 	}
 }
 

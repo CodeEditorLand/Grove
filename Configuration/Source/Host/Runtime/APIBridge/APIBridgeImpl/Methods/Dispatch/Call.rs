@@ -24,10 +24,14 @@ impl Struct {
 			request.extension_id
 		);
 
-		// Check if method exists
-		let exists = self.api_methods.contains_key(&request.api_method);
+		// One tree lookup decides existence and captures the dispatch entry;
+		// `ExecuteMethod` would otherwise repeat the same read.
+		let Entry =
+			self.api_methods.read(&request.api_method, |_, method_info| {
+				(method_info.builtin.clone(), method_info.handler.clone())
+			});
 
-		if !exists {
+		let Some(Entry) = Entry else {
 			return Ok(APICallResponse {
 				correlation_id:request.correlation_id,
 				data:None,
@@ -37,16 +41,34 @@ impl Struct {
 				)),
 				success:false,
 			});
-		}
+		};
 
 		// Execute the registered handler for the method.
-		let result = self
-			.ExecuteMethod(
-				&request.extension_id,
-				&request.api_method,
-				&request.arguments,
-			)
-			.await;
+		let result = match Entry.0 {
+			Some(Builtin) => {
+				self.DispatchBuiltin(
+					&request.extension_id,
+					Builtin.as_ref(),
+					&request.arguments,
+				)
+				.await
+			},
+
+			None => {
+				match Entry.1 {
+					Some(handler) => {
+						handler(&request.extension_id, &request.arguments)
+					},
+
+					None => {
+						Err(anyhow::anyhow!(
+							"Method '{}' has no handler",
+							request.api_method
+						))
+					},
+				}
+			},
+		};
 
 		let elapsed_us = start.elapsed().as_micros() as u64;
 

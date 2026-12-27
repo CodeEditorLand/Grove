@@ -34,12 +34,21 @@ pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 		);
 	}
 
-	// Validate if option is set
-	if options.validate && !runtime.ValidateModule(wasm_bytes)? {
-		return Err(anyhow::anyhow!("WASM module validation failed"));
-	}
+	// `Module::from_binary` validates the whole binary as part of translation,
+	// so a separate `ValidateModule` pass would decode and type-check the
+	// module twice. Compile once; when the caller asked for validation, keep
+	// the validation-specific error text on failure.
+	match runtime.CompileModule(wasm_bytes) {
+		Ok(module) => Ok(module),
 
-	runtime.CompileModule(wasm_bytes)
+		Err(error) => {
+			if options.validate {
+				Err(anyhow::anyhow!("WASM module validation failed: {}", error))
+			} else {
+				Err(error)
+			}
+		},
+	}
 }
 
 use std::{

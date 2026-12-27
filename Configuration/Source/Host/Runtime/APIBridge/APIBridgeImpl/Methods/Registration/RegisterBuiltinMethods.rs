@@ -11,7 +11,9 @@
 impl Struct {
 	/// Register every built-in method name with the shared dispatcher.
 	pub(in crate::Host::Runtime::APIBridge) fn RegisterBuiltinMethods(&self) {
-		for (Name, Description) in [
+		// Static read-only table: iterating by reference avoids copying the
+		// whole tuple array onto the stack for every bridge construction.
+		const BuiltinMethods:&[(&str, &str)] = &[
 			("api.dispose", "Dispose one or more API handles"),
 			("env.appName", "Product name of the host"),
 			("env.appRoot", "Application root path"),
@@ -640,21 +642,23 @@ impl Struct {
 			("l10n.t", "Translate a message"),
 			("l10n.bundle", "Get the localization bundle"),
 			("l10n.uri", "Get the bundle URI"),
-		] {
+		];
+
+		for &(Name, Description) in BuiltinMethods {
 			let _ = self.api_methods.insert(
 				Name.to_string(),
 				APIMethodInfo {
-					builtin:Some(Name.to_string()),
+					builtin:Some(Cow::Borrowed(Name)),
 
 					call_count:0,
 
-					description:Description.to_string(),
+					description:Cow::Borrowed(Description),
 
 					handler:None,
 
 					is_async:true,
 
-					name:Name.to_string(),
+					name:Cow::Borrowed(Name),
 
 					parameters:None,
 
@@ -669,7 +673,7 @@ impl Struct {
 	}
 }
 
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 use bbtree::BBTreeMap;
 use anyhow::Result;

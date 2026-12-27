@@ -15,6 +15,10 @@ fn Fn() {
 	assert!(!IsAPIVersionSupported::Fn("1.91.0"));
 
 	assert!(!IsAPIVersionSupported::Fn("invalid"));
+
+	assert!(!IsAPIVersionSupported::Fn(""));
+
+	assert!(!IsAPIVersionSupported::Fn("1.85"));
 }
 
 use super::super::*;

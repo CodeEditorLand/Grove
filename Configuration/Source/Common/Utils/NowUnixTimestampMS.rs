@@ -10,11 +10,6 @@
 //! - Truncates to whole milliseconds.
 
 /// Returns the current Unix timestamp in milliseconds.
-pub fn Fn() -> u128 {
-	G!(SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		|> Map(|Each| Each.as_millis())
-		|> Default)
-}
+pub fn Fn() -> u128 { Hosted::Time::Now_Millis::Fn() as u128 }
 
 use std::time::{SystemTime, UNIX_EPOCH};

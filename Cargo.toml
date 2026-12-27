@@ -31,7 +31,7 @@ path = "Configuration/Source/Main.rs"
 [features]
 default = ["grpc", "wasm"]
 grpc = ["tonic", "prost", "tonic-prost"]
-wasm = ["wasmtime", "wasmtime-wasi", "reqwest", "wasmparser"]
+wasm = ["wasmtime", "wasmtime-wasi", "reqwest"]
 websocket = ["Mist/WebSocket"]
 
 [dependencies]
@@ -66,7 +66,6 @@ tonic-prost = { workspace = true, optional = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
-wasmparser = { workspace = true, optional = true }
 wasmtime = { workspace = true, features = [
 	"async",
 	"cache",
@@ -74,7 +73,15 @@ wasmtime = { workspace = true, features = [
 	"runtime",
 	"cranelift",
 ], optional = true }
-wasmtime-wasi = { workspace = true, optional = true }
+# Grove uses only the WASI preview1 surface (`wasmtime_wasi::p1` and the
+# shared context builder). The crate's default features also enable `p2` and
+# `p3`; `p1` already pulls in `p2`, but `p3` alone adds the component-model
+# async and bytes features (`wasmtime/component-model-async`,
+# `wasmtime/component-model-bytes`) that nothing here calls. Keep `p1` and
+# compile the rest out of the native Grove binary.
+wasmtime-wasi = { workspace = true, default-features = false, features = [
+	"p1",
+], optional = true }
 
 [build-dependencies]
 # --- Workspace crates ---

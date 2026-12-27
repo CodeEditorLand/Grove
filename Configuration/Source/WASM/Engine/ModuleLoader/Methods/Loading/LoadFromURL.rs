@@ -19,9 +19,19 @@ impl Struct {
 		dev_log!("wasm", "Loading WASM module from URL: {}", url);
 
 		// Fetch the module
-		let response = reqwest::get(url)
-			.await
-			.context(format!("Failed to fetch WASM module from: {}", url))?;
+		let response =
+			tokio::time::timeout(Duration::from_secs(30), reqwest::get(url))
+				.await
+				.map_err(|_| {
+					anyhow::anyhow!(
+						"Timed out fetching WASM module from: {}",
+						url
+					)
+				})?
+				.context(format!(
+					"Failed to fetch WASM module from: {}",
+					url
+				))?;
 
 		G!(Guard(
 			response.status().is_success(),
@@ -31,7 +41,15 @@ impl Struct {
 			)
 		));
 
-		let wasm_bytes = response.bytes().await?;
+		let wasm_bytes =
+			tokio::time::timeout(Duration::from_secs(30), response.bytes())
+				.await
+				.map_err(|_| {
+					anyhow::anyhow!(
+						"Timed out reading WASM module from: {}",
+						url
+					)
+				})??;
 
 		self.LoadFromMemory(&wasm_bytes, ModuleSourceType::URL).await
 	}
@@ -40,6 +58,7 @@ impl Struct {
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
+	time::Duration,
 };
 
 use anyhow::{Context, Result};

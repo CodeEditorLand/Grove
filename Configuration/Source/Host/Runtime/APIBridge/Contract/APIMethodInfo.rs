@@ -10,11 +10,12 @@
 
 /// API method registration
 pub struct Struct {
-	/// Method name
-	pub(in crate::Host::Runtime::APIBridge) name:String,
+	/// Method name. Built-ins borrow their name from the static dispatch
+	/// table; dynamically registered methods own theirs.
+	pub(in crate::Host::Runtime::APIBridge) name:Cow<'static, str>,
 
-	/// Description
-	pub(in crate::Host::Runtime::APIBridge) description:String,
+	/// Description. Borrowed for built-ins, owned for dynamic registrations.
+	pub(in crate::Host::Runtime::APIBridge) description:Cow<'static, str>,
 
 	/// Parameters schema (JSON Schema)
 	pub(in crate::Host::Runtime::APIBridge) parameters:
@@ -36,10 +37,10 @@ pub struct Struct {
 	pub(in crate::Host::Runtime::APIBridge) handler:Option<APIHandler>,
 
 	/// Built-in dispatch name, if this method is backed by `DispatchBuiltin`.
-	pub(in crate::Host::Runtime::APIBridge) builtin:Option<String>,
+	pub(in crate::Host::Runtime::APIBridge) builtin:Option<Cow<'static, str>>,
 }
 
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 use bbtree::BBTreeMap;
 use anyhow::Result;

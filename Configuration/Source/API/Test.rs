@@ -8,7 +8,8 @@
 //!   `Utils::IsNull::Fn`, plus the camelCase wire names of the JSON-facing API
 //!   types.
 //! - Leaves: `TestAPIVersionConstants`, `TestIsAPIVersionSupported`,
-//!   `TestJSONUtils`, `TestIsNull`, `TestWireCamelCase`.
+//!   `TestJSONUtils`, `TestIsNull`, `TestWireCamelCase`,
+//!   `TestWireCamelCaseSurface`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -31,3 +32,6 @@ mod TestIsNull;
 /// The JSON-facing API types emit the camelCase wire names TypeScript expects
 /// and still accept the old snake_case spellings.
 mod TestWireCamelCase;
+
+/// The remaining renamed document/file DTOs emit camelCase wire keys only.
+mod TestWireCamelCaseSurface;
