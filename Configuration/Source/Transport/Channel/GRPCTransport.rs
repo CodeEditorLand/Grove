@@ -13,7 +13,7 @@
 //!   `Grove.GroveService/ExtensionAPICall` with the raw request bytes in
 //!   `APICallRequest.arguments`, the JSON `method` field (default
 //!   `transport:send`) in `api_method`, and a correlation id taken from the
-//!   JSON request (`correlationId`, `CorrelationID`, `correlation_id` or
+//!   JSON request (`correlationID`, `CorrelationID`, `correlation_id` or
 //!   `CorrelationIdentifier`) or a fresh UUID. It returns
 //!   `APICallResponse.response_data` only when the RPC completed, the response
 //!   echoes the same correlation id, and `success` is true; otherwise it moves

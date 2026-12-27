@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Request) -> String`: reads `correlationId`, `CorrelationId`,
+//! - `Fn(Request) -> String`: reads `correlationID`, `CorrelationID`,
 //!   `correlation_id` and `CorrelationIdentifier` in that order; a non-string
 //!   or absent value is ignored and a fresh UUID is used.
 //!
@@ -18,10 +18,10 @@
 /// request.
 #[derive(serde::Deserialize)]
 struct CorrelationProbe {
-	#[serde(default, rename = "correlationId")]
+	#[serde(default, rename = "correlationID")]
 	correlation_id:Option<String>,
 
-	#[serde(default, rename = "CorrelationId")]
+	#[serde(default, rename = "CorrelationID")]
 	correlation_id_pascal:Option<String>,
 
 	#[serde(default, rename = "correlation_id")]
@@ -34,7 +34,7 @@ struct CorrelationProbe {
 /// Returns the caller-supplied correlation id from a JSON request, or a fresh
 /// UUID when the request carries none.
 ///
-/// Reads `correlationId`, `CorrelationId`, `correlation_id` and
+/// Reads `correlationID`, `CorrelationID`, `correlation_id` and
 /// `CorrelationIdentifier` in that order; a non-string or absent value is
 /// ignored. A generated UUID is used instead of a domain `id` field so two
 /// requests carrying the same handle cannot share a correlation id.
@@ -63,8 +63,8 @@ pub(crate) fn Fn(Request:&[u8]) -> String {
 		.as_ref()
 		.and_then(|Value| {
 			[
-				"correlationId",
-				"CorrelationId",
+				"correlationID",
+				"CorrelationID",
 				"correlation_id",
 				"CorrelationIdentifier",
 			]

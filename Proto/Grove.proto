@@ -241,7 +241,7 @@ message ApiCallRequest {
   bytes Arguments = 3;
 
   // Correlation ID for async calls
-  string CorrelationId = 4;
+  string CorrelationID = 4;
 }
 
 message ApiCallResponse {
@@ -254,7 +254,7 @@ message ApiCallResponse {
   string ErrorMessage = 3;
 
   // Echoes the request correlation ID
-  string CorrelationId = 4;
+  string CorrelationID = 4;
 }
 
 // ===================================================================
@@ -371,7 +371,7 @@ message ExtensionEvent {
   // Event timestamp
   int64 TimestampMs = 4;
 
-  string CorrelationId = 5;
+  string CorrelationID = 5;
 }
 
 // GroveEventStream - streaming endpoint for extension events
