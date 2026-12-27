@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Accessors::Statistics: Returns a snapshot of transport statistics
+//! # Transport::Channel::gRPCTransport::Methods::Accessors::Statistics: Returns a snapshot of transport statistics
 //!
 //! ## Contract
 //!
@@ -26,8 +26,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -45,7 +45,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

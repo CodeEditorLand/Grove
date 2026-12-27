@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::TransportStrategy: strategy implementation
+//! # Transport::Channel::gRPCTransport::TransportStrategy: strategy implementation
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 
 #[async_trait]
 impl TransportStrategy for Struct {
-	type Error = GRPCTransportError;
+	type Error = gRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
 		let _Operation = self.Operation.lock().await;
@@ -33,7 +33,7 @@ impl TransportStrategy for Struct {
 			Err(Error) => {
 				self.SetState(TransportState::Error);
 
-				return Err(GRPCTransportError::ConnectionFailed(
+				return Err(gRPCTransportError::ConnectionFailed(
 					Error.to_string(),
 				));
 			},
@@ -45,7 +45,7 @@ impl TransportStrategy for Struct {
 			Err(Error) => {
 				self.SetState(TransportState::Error);
 
-				return Err(GRPCTransportError::ConnectionFailed(
+				return Err(gRPCTransportError::ConnectionFailed(
 					Error.to_string(),
 				));
 			},
@@ -192,14 +192,14 @@ use tonic::transport::{Channel, Endpoint};
 
 use super::Struct;
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::gRPCTransportError::Enum as gRPCTransportError,
 		Strategy::{
 			Request::{
 				RequestCorrelationID::Fn as RequestCorrelationID,

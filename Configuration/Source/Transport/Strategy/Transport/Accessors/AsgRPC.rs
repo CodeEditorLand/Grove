@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::AsgRPC(&self) -> Option<&GRPCTransport::Struct>`: returns the gRPC
+//! - `Enum::AsgRPC(&self) -> Option<&gRPCTransport::Struct>`: returns the gRPC
 //!   transport when this is the gRPC variant.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 impl Enum {
 	/// Get gRPC transport reference (if applicable)
 	#[cfg(feature = "grpc")]
-	pub fn AsgRPC(&self) -> Option<&GRPCTransport::Struct> {
+	pub fn AsgRPC(&self) -> Option<&gRPCTransport::Struct> {
 		match self {
 			Self::gRPC(Transport) => Some(Transport),
 
@@ -26,7 +26,7 @@ use crate::Transport::{
 	Strategy::Transport::Enum,
 };
 #[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
+use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
 #[cfg(feature = "websocket")]

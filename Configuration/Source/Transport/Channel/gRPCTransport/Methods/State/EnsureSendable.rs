@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::State::EnsureSendable: Refuses a send when the transport has no usable channel
+//! # Transport::Channel::gRPCTransport::Methods::State::EnsureSendable: Refuses a send when the transport has no usable channel
 //!
 //! ## Contract
 //!
@@ -10,11 +10,11 @@
 
 impl Struct {
 	/// Refuses a send when the transport has no usable channel.
-	pub(in crate::Transport::Channel::GRPCTransport) fn EnsureSendable(
+	pub(in crate::Transport::Channel::gRPCTransport) fn EnsureSendable(
 		&self,
-	) -> Result<(), GRPCTransportError> {
+	) -> Result<(), gRPCTransportError> {
 		if !self.IsConnected() || !self.State().IsUsable() {
-			return Err(GRPCTransportError::NotConnected);
+			return Err(gRPCTransportError::NotConnected);
 		}
 
 		Ok(())
@@ -32,8 +32,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -51,7 +51,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

@@ -142,7 +142,7 @@ use crate::{
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{
-			GRPCTransport,
+			gRPCTransport,
 			IPCTransport::Struct as IPCTransport,
 			WASMTransport::Struct as WASMTransportImpl,
 		},

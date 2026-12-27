@@ -16,9 +16,9 @@ impl Default for Enum {
 		#[cfg(feature = "grpc")]
 		{
 			return Self::gRPC(
-				GRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
+				gRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
 					|_| {
-						GRPCTransport::Struct::New("0.0.0.0:50050")
+						gRPCTransport::Struct::New("0.0.0.0:50050")
 							.expect("Failed to create default gRPC transport")
 					},
 				),
@@ -38,7 +38,7 @@ impl Default for Enum {
 use super::Enum;
 use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
 #[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
+use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
 #[cfg(feature = "websocket")]

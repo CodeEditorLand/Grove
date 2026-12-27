@@ -47,7 +47,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(GRPCTransport::Struct::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::Struct::New(&grpc_address)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
@@ -180,7 +180,7 @@ use crate::{
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{
-			GRPCTransport,
+			gRPCTransport,
 			IPCTransport::Struct as IPCTransport,
 			WASMTransport::Struct as WASMTransportImpl,
 		},

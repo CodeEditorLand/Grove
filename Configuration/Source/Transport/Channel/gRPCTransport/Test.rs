@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Test: gRPC transport tests
+//! # Transport::Channel::gRPCTransport::Test: gRPC transport tests
 //!
 //! ## Contract
 //!
@@ -29,7 +29,7 @@ mod Test {
 	}
 
 	use crate::Transport::{
-		Channel::GRPCTransport::Struct,
+		Channel::gRPCTransport::Struct,
 		Strategy::TransportStrategy::Trait as TransportStrategy,
 	};
 }

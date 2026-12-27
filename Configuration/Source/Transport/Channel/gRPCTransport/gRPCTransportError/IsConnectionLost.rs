@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::GRPCTransportError::IsConnectionLost: channel predicate
+//! # Transport::Channel::gRPCTransport::gRPCTransportError::IsConnectionLost: channel predicate
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 
 impl Enum {
 	/// Returns `true` when the error means the channel can no longer be used.
-	pub(in crate::Transport::Channel::GRPCTransport) fn IsConnectionLost(
+	pub(in crate::Transport::Channel::gRPCTransport) fn IsConnectionLost(
 		&self,
 	) -> bool {
 		matches!(self, Self::NotConnected | Self::ConnectionFailed(_))

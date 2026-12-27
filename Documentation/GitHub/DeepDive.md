@@ -125,11 +125,11 @@ graph TB
 | `Configuration/Source/WASM/Limit/`                                        | Default memory limit, execution time and table size                                                                      |
 | `Configuration/Source/Transport/Strategy/Transport.rs`                    | Transport union: `gRPC`, `IPC`, `WASM`, `WebSocket`                                                                      |
 | `Configuration/Source/Transport/Strategy/TransportStrategy.rs`            | Transport strategy trait                                                                                                 |
-| `Configuration/Source/Transport/Channel/GRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
+| `Configuration/Source/Transport/Channel/gRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
 | `Configuration/Source/Transport/Channel/IPCTransport.rs`                  | Unix socket or Windows named pipe transport                                                                              |
 | `Configuration/Source/Transport/Channel/WASMTransport.rs`                 | Direct module calls through the `WASM` runtime                                                                           |
 | `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                        |
-| `Configuration/Source/Transport/Factory/`                                 | `CreateGRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
+| `Configuration/Source/Transport/Factory/`                                 | `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | `Spine` connection state, heartbeat config and metrics                                                                   |
 | `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields                                                |
 | `Configuration/Source/Protocol/MessageType.rs`                            | Protocol message type enum                                                                                               |

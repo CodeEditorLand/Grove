@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Protocol::BuildEndpoint: Builds an endpoint from the address string
+//! # Transport::Channel::gRPCTransport::Methods::Protocol::BuildEndpoint: Builds an endpoint from the address string
 //!
 //! ## Contract
 //!
@@ -13,7 +13,7 @@ impl Struct {
 	///
 	/// An address without a URI scheme is treated as plain HTTP so the default
 	/// `127.0.0.1:50050` form dials like `http://127.0.0.1:50050`.
-	pub(in crate::Transport::Channel::GRPCTransport) fn BuildEndpoint(
+	pub(in crate::Transport::Channel::gRPCTransport) fn BuildEndpoint(
 		&self,
 	) -> anyhow::Result<Endpoint> {
 		let Address = if self.Endpoint.contains("://")
@@ -48,8 +48,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -67,7 +67,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

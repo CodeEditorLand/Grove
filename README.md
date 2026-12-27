@@ -243,7 +243,7 @@ read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
 | Principle                 | Description                                                                                                                             | Key Components                                                                                                                                                                              |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Security First**        | Isolate extensions in `WASMtime` with configurable memory and execution limits; unsafe code is denied at the crate level.               | `WASM::Engine::Runtime`, `WASM::Engine::MemoryManager`, `WASM::Bridge::HostBridge`, `WASM::Bridge::FunctionExport`                                                                          |
-| **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::Channel::GRPCTransport`, `Transport::Channel::IPCTransport`, `Transport::Channel::WASMTransport`, `Transport::Channel::MistTransport` |
+| **Transport Agnosticism** | Multiple communication strategies behind one `TransportStrategy` trait so deployment choice is a configuration flag, not a code change. | `Transport::Strategy::TransportStrategy`, `Transport::Channel::gRPCTransport`, `Transport::Channel::IPCTransport`, `Transport::Channel::WASMTransport`, `Transport::Channel::MistTransport` |
 | **API Surface Parity**    | Implement the `VS Code` extension API (`vscode.d.ts`) so extensions port between [`Cocoon`][Cocoon] 🦋 and [`Grove`][Grove] 🌳.         | `API::VSCode`, `API::Types`, `Host::Runtime::APIBridge::APIBridgeImpl`, `Host::Runtime::Activation::Engine::ActivationEngine`                                                               |
 | **Composability**         | Modular separation of host core, `WASM` runtime, transport layer and protocol handling; each module compiles and tests independently.   | `Host::*`, `WASM::*`, `Transport::*`, `Protocol::*`, `API::*`                                                                                                                               |
 | **Feature-Gated Edges**   | `gRPC`, `WASM` and [`Mist`][Mist] 🌫️ are Cargo features so a standalone or minimal build does not pull unused runtimes.                 | `Cargo.toml`, `Transport::Channel::MistTransport`, `WASM::*`, `DevLog`                                                                                                                      |
@@ -299,7 +299,7 @@ graph LR
         end
         subgraph TRANSPORT["Transport/ - Strategy Pattern"]
             Strategy["Strategy/Transport.rs - TransportStrategy + Enum"]:::transport
-            gRPC["Channel/GRPCTransport.rs"]:::transport
+            gRPC["Channel/gRPCTransport.rs"]:::transport
             IPC["Channel/IPCTransport.rs"]:::transport
             WASMTrans["Channel/WASMTransport.rs"]:::transport
             MistTrans["Channel/MistTransport.rs 💬 websocket feature"]:::transport
@@ -390,11 +390,11 @@ graph LR
 | GuestMemory               | `Configuration/Source/WASM/Bridge/GuestMemory.rs`              | Guest allocator and memory reads/writes.                                                                                                  |
 | Transport Strategy        | `Configuration/Source/Transport/Strategy/Transport.rs`         | Transport union (`gRPC`, `IPC`, `WASM`, `WebSocket`) and default selection.                                                               |
 | Transport Strategy Trait  | `Configuration/Source/Transport/Strategy/TransportStrategy.rs` | `TransportStrategy` trait.                                                                                                                |
-| gRPC Transport            | `Configuration/Source/Transport/Channel/GRPCTransport.rs`      | Lazily connected `tonic` channel; `Grove.GroveService/ExtensionApiCall`.                                                                  |
+| gRPC Transport            | `Configuration/Source/Transport/Channel/gRPCTransport.rs`      | Lazily connected `tonic` channel; `Grove.GroveService/ExtensionApiCall`.                                                                  |
 | IPC Transport             | `Configuration/Source/Transport/Channel/IPCTransport.rs`       | Unix domain socket or `Windows` named pipe transport.                                                                                     |
 | WASM Transport            | `Configuration/Source/Transport/Channel/WASMTransport.rs`      | Direct module calls through the `WASM` runtime.                                                                                           |
 | [Mist][Mist] 🌫️ Transport | `Configuration/Source/Transport/Channel/MistTransport.rs`      | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature) with shared-secret auth and reconnect backoff.                               |
-| Transport Factory         | `Configuration/Source/Transport/Factory/`                      | `CreateDefaultTransport`, `CreateGRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`.                 |
+| Transport Factory         | `Configuration/Source/Transport/Factory/`                      | `CreateDefaultTransport`, `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`.                 |
 | Transport Config          | `Configuration/Source/Transport/TransportConfig/`              | `TransportConfig` defaults and builders (timeouts, keepalive, retries).                                                                   |
 | Protocol                  | `Configuration/Source/Protocol/SpineConnection.rs`             | `SpineConnection`, connection state, heartbeat config and metrics.                                                                        |
 | Protocol Config           | `Configuration/Source/Protocol/ProtocolConfig.rs`              | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields.                                                                |
@@ -465,7 +465,7 @@ Element/Grove/
 │       ├── Transport.rs
 │       │   └── Transport/
 │       │       ├── Strategy/          # Transport, TransportStrategy, TransportType, Request, TransportMessage
-│       │       ├── Channel/           # GRPCTransport, IPCTransport, WASMTransport, MistTransport
+│       │       ├── Channel/           # gRPCTransport, IPCTransport, WASMTransport, MistTransport
 │       │       ├── Factory/           # Create*Transport helpers
 │       │       ├── TransportConfig/   # TransportConfig defaults and builders
 │       │       └── Limit/             # Default connection and request timeouts

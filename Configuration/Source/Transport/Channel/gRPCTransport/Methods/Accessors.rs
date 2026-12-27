@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Accessors: transport accessors
+//! # Transport::Channel::gRPCTransport::Methods::Accessors: transport accessors
 //!
 //! ## Contract
 //!

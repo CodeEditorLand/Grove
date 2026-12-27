@@ -25,7 +25,7 @@ use crate::Transport::{
 	Strategy::Transport::Enum,
 };
 #[cfg(feature = "grpc")]
-use crate::Transport::Channel::GRPCTransport;
+use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
 #[cfg(feature = "websocket")]

@@ -99,7 +99,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/WASM/Bridge/EventDispatcher.rs`                     | Guest `on_event` and `on_request` calls                                              |
 | `Configuration/Source/WASM/Bridge/GuestMemory.rs`                         | Guest allocator and memory access                                                    |
 | `Configuration/Source/Transport/Strategy/Transport.rs`                    | Transport union and default selection                                                |
-| `Configuration/Source/Transport/Channel/`                                 | `GRPCTransport`, `IPCTransport`, `WASMTransport`, `MistTransport`                    |
+| `Configuration/Source/Transport/Channel/`                                 | `gRPCTransport`, `IPCTransport`, `WASMTransport`, `MistTransport`                    |
 | `Configuration/Source/Transport/Factory/`                                 | Transport constructors                                                               |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | Spine connection state and metrics                                                   |
 | `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint and defaults                                                       |

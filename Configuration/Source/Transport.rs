@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the category modules `Channel` (`GRPCTransport`, `IPCTransport`,
+//! - Declares the category modules `Channel` (`gRPCTransport`, `IPCTransport`,
 //!   `WASMTransport` and, under the `websocket` feature, `MistTransport`),
-//!   `Factory` (`CreateDefaultTransport`, `CreateGRPCTransport`,
+//!   `Factory` (`CreateDefaultTransport`, `CreategRPCTransport`,
 //!   `CreateIPCTransport`, `CreateWebSocketTransport`, `CreateWASMTransport`),
 //!   `Limit` (`DefaultConnectionTimeoutMilliseconds`,
 //!   `DefaultRequestTimeoutMilliseconds`) and `TransportConfig`; keeps
@@ -18,7 +18,7 @@
 //!   `self`.
 //! - `Factory::CreateDefaultTransport::Fn() -> Strategy::Transport`: the
 //!   default gRPC transport.
-//! - `Factory::CreateGRPCTransport::Fn(Address: &str) ->
+//! - `Factory::CreategRPCTransport::Fn(Address: &str) ->
 //!   Result<Strategy::Transport>`: builds a gRPC transport for `Address`.
 //! - `Factory::CreateIPCTransport::Fn() -> Result<Strategy::Transport>`: builds
 //!   an IPC transport at the platform default socket or pipe.

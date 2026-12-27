@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport: gRPC over HTTP/2
+//! # Transport::Channel::gRPCTransport: gRPC over HTTP/2
 //!
 //! ## Contract
 //!
@@ -17,7 +17,7 @@
 //!   `CorrelationIdentifier`) or a fresh UUID. It returns
 //!   `APICallResponse.response_data` only when the RPC completed, the response
 //!   echoes the same correlation id, and `success` is true; otherwise it moves
-//!   to `Error` and returns an explicit `GRPCTransportError`. It never reports
+//!   to `Error` and returns an explicit `gRPCTransportError`. It never reports
 //!   an empty success without a reply.
 //! - `SendNoResponse` performs the same RPC, awaits its acknowledgement and
 //!   discards the reply: `Proto/Grove.proto` has no one-way RPC.
@@ -58,7 +58,7 @@
 //! ## Hierarchy
 //!
 //! - `Generated`: the generated tonic bindings.
-//! - `GRPCTransportError`: the error enum and its conversions.
+//! - `gRPCTransportError`: the error enum and its conversions.
 //! - `Methods`: `Accessors`, `Construction`, `Protocol`, `State`.
 //! - `TransportStrategy`: the trait impl.
 //! - `Test`: the transport tests.
@@ -66,7 +66,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod Generated;
 
-pub mod GRPCTransportError;
+pub mod gRPCTransportError;
 
 pub mod Methods;
 
@@ -79,14 +79,14 @@ mod Test;
 #[derive(Clone, Debug)]
 pub struct Struct {
 	/// Connection endpoint address.
-	pub(in crate::Transport::Channel::GRPCTransport) Endpoint:String,
+	pub(in crate::Transport::Channel::gRPCTransport) Endpoint:String,
 
 	/// gRPC channel (lazily connected).
-	pub(in crate::Transport::Channel::GRPCTransport) Channel:
+	pub(in crate::Transport::Channel::gRPCTransport) Channel:
 		Arc<RwLock<Option<Channel>>>,
 
 	/// Transport configuration.
-	pub(in crate::Transport::Channel::GRPCTransport) Configuration:
+	pub(in crate::Transport::Channel::gRPCTransport) Configuration:
 		TransportConfig,
 
 	/// Whether the transport is currently connected.
@@ -97,17 +97,17 @@ pub struct Struct {
 	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
-	pub(in crate::Transport::Channel::GRPCTransport) Connected:Arc<AtomicBool>,
+	pub(in crate::Transport::Channel::gRPCTransport) Connected:Arc<AtomicBool>,
 
 	/// Lifecycle state, stored as a `TransportState` byte.
-	pub(in crate::Transport::Channel::GRPCTransport) State:Arc<AtomicU8>,
+	pub(in crate::Transport::Channel::gRPCTransport) State:Arc<AtomicU8>,
 
 	/// Serialises connect, send and close so state transitions and channel
 	/// replacement cannot interleave.
-	pub(in crate::Transport::Channel::GRPCTransport) Operation:Arc<Mutex<()>>,
+	pub(in crate::Transport::Channel::gRPCTransport) Operation:Arc<Mutex<()>>,
 
 	/// Transport statistics.
-	pub(in crate::Transport::Channel::GRPCTransport) Statistics:
+	pub(in crate::Transport::Channel::gRPCTransport) Statistics:
 		Arc<RwLock<TransportStats>>,
 }
 
@@ -121,7 +121,7 @@ use tokio::sync::{Mutex, RwLock};
 use tonic::transport::{Channel, Endpoint};
 
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the channel children: `GRPCTransport` (feature `grpc`),
+//! - Declares the channel children: `gRPCTransport` (feature `grpc`),
 //!   `IPCTransport`, `WASMTransport` (feature `wasm`) and `MistTransport`
 //!   (feature `websocket`).
 //! - `MUST NOT` define an item in this file; each child owns its contract.
@@ -12,7 +12,7 @@
 //! - Nothing at this level: declaration file; each child owns its contract.
 
 #[cfg(feature = "grpc")]
-pub mod GRPCTransport;
+pub mod gRPCTransport;
 
 pub mod IPCTransport;
 

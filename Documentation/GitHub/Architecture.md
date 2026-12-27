@@ -118,7 +118,7 @@ Configuration/Source/
 |   +-- Limit/, WASMStats/
 +-- Transport/
 |   +-- Strategy/        Transport, TransportStrategy, TransportType, Request, TransportMessage
-|   +-- Channel/         GRPCTransport, IPCTransport, WASMTransport, MistTransport
+|   +-- Channel/         gRPCTransport, IPCTransport, WASMTransport, MistTransport
 |   +-- Factory/, TransportConfig/, Limit/
 +-- Protocol/            SpineConnection, ProtocolConfig, MessageType, Constants, ProtocolError
 +-- Common/              Error, Traits, Config, Utils
@@ -166,11 +166,11 @@ Configuration/Source/
 | `Configuration/Source/WASM/Limit/`                                        | Default memory limit, execution time and table size                                                                      |
 | `Configuration/Source/Transport/Strategy/Transport.rs`                    | Transport union: `gRPC`, `IPC`, `WASM`, `WebSocket`                                                                      |
 | `Configuration/Source/Transport/Strategy/TransportStrategy.rs`            | Transport strategy trait                                                                                                 |
-| `Configuration/Source/Transport/Channel/GRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
+| `Configuration/Source/Transport/Channel/gRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
 | `Configuration/Source/Transport/Channel/IPCTransport.rs`                  | Unix socket or Windows named pipe transport                                                                              |
 | `Configuration/Source/Transport/Channel/WASMTransport.rs`                 | Direct module calls through the `WASM` runtime                                                                           |
 | `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                        |
-| `Configuration/Source/Transport/Factory/`                                 | `CreateGRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
+| `Configuration/Source/Transport/Factory/`                                 | `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | `Spine` connection state, heartbeat config and metrics                                                                   |
 | `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields                                                |
 | `Configuration/Source/Protocol/MessageType.rs`                            | Protocol message type enum                                                                                               |
@@ -194,16 +194,16 @@ Configuration/Source/
 
 ```mermaid
 graph LR
-    CLI["Standalone --Transport"] --> GRPC["GRPCTransport<br/>Grove.GroveService/ExtensionApiCall"]
+    CLI["Standalone --Transport"] --> gRPC["gRPCTransport<br/>Grove.GroveService/ExtensionApiCall"]
     CLI --> IPC["IPCTransport<br/>Unix socket / named pipe"]
     CLI --> WASM["WASMTransport<br/>direct module calls"]
-    DEFAULT["Transport::default()"] -->|"grpc feature"| GRPC
+    DEFAULT["Transport::default()"] -->|"grpc feature"| gRPC
     DEFAULT -->|"no grpc"| IPC
-    FACTORY["Transport::Factory"] --> GRPC
+    FACTORY["Transport::Factory"] --> gRPC
     FACTORY --> IPC
     FACTORY --> WASM
     FACTORY -->|"websocket feature"| MIST["MistTransport<br/>JSON-RPC over WebSocket"]
-    GRPC --> MOUNTAIN["Mountain"]
+    gRPC --> MOUNTAIN["Mountain"]
     IPC --> MOUNTAIN
     MIST --> MOUNTAIN
     WASM --> ENGINE["Wasmtime runtime"]
@@ -224,7 +224,7 @@ graph LR
 ```rust
 pub enum Enum {
     #[cfg(feature = "grpc")]
-    gRPC(GRPCTransport::Struct),
+    gRPC(gRPCTransport::Struct),
     IPC(IPCTransport),
     #[cfg(feature = "wasm")]
     WASM(WASMTransportImpl),
@@ -238,9 +238,9 @@ pub enum Enum {
   feature it builds the platform IPC transport
 - `Standalone --Transport` accepts `grpc`, `ipc` or `wasm`; any other value is
   refused
-- `Transport::Factory` provides `CreateDefaultTransport`, `CreateGRPCTransport`,
+- `Transport::Factory` provides `CreateDefaultTransport`, `CreategRPCTransport`,
   `CreateIPCTransport`, `CreateWASMTransport` and `CreateWebSocketTransport`
-- `GRPCTransport` does not apply `MaximumRetries` or `RetryDelay`; each request
+- `gRPCTransport` does not apply `MaximumRetries` or `RetryDelay`; each request
   is attempted once so a retry cannot duplicate a non-idempotent API call
 - `SendNoResponse` still awaits the unary gRPC acknowledgement because
   `Proto/Grove.proto` has no one-way RPC

@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::State::MarkConnectionLost: Drops the channel and clears the connected flag after a
+//! # Transport::Channel::gRPCTransport::Methods::State::MarkConnectionLost: Drops the channel and clears the connected flag after a
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 impl Struct {
 	/// Drops the channel and clears the connected flag after a
 	/// connection-level failure.
-	pub(in crate::Transport::Channel::GRPCTransport) async fn MarkConnectionLost(
+	pub(in crate::Transport::Channel::gRPCTransport) async fn MarkConnectionLost(
 		&self,
 	) {
 		*self.Channel.write().await = None;
@@ -31,8 +31,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -50,7 +50,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

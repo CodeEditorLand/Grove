@@ -1,4 +1,4 @@
-//! # Transport::Factory::CreateGRPCTransport: build a gRPC transport
+//! # Transport::Factory::CreategRPCTransport: build a gRPC transport
 //!
 //! ## Contract
 //!
@@ -15,14 +15,14 @@
 ///
 /// # Errors
 ///
-/// Propagates any error from `GRPCTransport::Struct::New`; that constructor
+/// Propagates any error from `gRPCTransport::Struct::New`; that constructor
 /// currently never fails.
 pub fn Fn(Address:&str) -> Result<Transport> {
 	#[cfg(feature = "grpc")]
 	{
-		return Ok(Transport::gRPC(GRPCTransport::Struct::New(Address)?));
+		return Ok(Transport::gRPC(gRPCTransport::Struct::New(Address)?));
 
-		use crate::Transport::Channel::GRPCTransport;
+		use crate::Transport::Channel::gRPCTransport;
 	}
 
 	#[cfg(not(feature = "grpc"))]

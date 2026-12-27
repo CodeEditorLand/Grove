@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::State: lifecycle state helpers
+//! # Transport::Channel::gRPCTransport::Methods::State: lifecycle state helpers
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Protocol::SendRequest: Performs one `ExtensionAPICall` RPC and returns the correlated reply
+//! # Transport::Channel::gRPCTransport::Methods::Protocol::SendRequest: Performs one `ExtensionAPICall` RPC and returns the correlated reply
 //!
 //! ## Contract
 //!
@@ -11,17 +11,17 @@
 impl Struct {
 	/// Performs one `ExtensionAPICall` RPC and returns the correlated reply
 	/// bytes.
-	pub(in crate::Transport::Channel::GRPCTransport) async fn SendRequest(
+	pub(in crate::Transport::Channel::gRPCTransport) async fn SendRequest(
 		&self,
 
 		request:&[u8],
-	) -> Result<Vec<u8>, GRPCTransportError> {
+	) -> Result<Vec<u8>, gRPCTransportError> {
 		#[cfg(not(target_arch = "wasm32"))]
 		{
 			let mut Client = GroveServiceClient::new(
 				self.GetChannel()
 					.await
-					.map_err(|_| GRPCTransportError::NotConnected)?,
+					.map_err(|_| gRPCTransportError::NotConnected)?,
 			);
 
 			let CorrelationID = RequestCorrelationID(request);
@@ -44,19 +44,19 @@ impl Struct {
 					.await
 					.map_err(|Status| {
 						if Status.code() == tonic::Code::DeadlineExceeded {
-							GRPCTransportError::Timeout
+							gRPCTransportError::Timeout
 						} else if Status.code() == tonic::Code::Unavailable {
-							GRPCTransportError::ConnectionFailed(
+							gRPCTransportError::ConnectionFailed(
 								Status.to_string(),
 							)
 						} else {
-							GRPCTransportError::ReceiveFailed(
+							gRPCTransportError::ReceiveFailed(
 								Status.to_string(),
 							)
 						}
 					})?;
 
-				Ok::<ApiCallResponse, GRPCTransportError>(Response.into_inner())
+				Ok::<ApiCallResponse, gRPCTransportError>(Response.into_inner())
 			};
 
 			let Response = match tokio::time::timeout(
@@ -67,18 +67,18 @@ impl Struct {
 			{
 				Ok(Result) => Result?,
 
-				Err(_) => return Err(GRPCTransportError::Timeout),
+				Err(_) => return Err(gRPCTransportError::Timeout),
 			};
 
 			if Response.correlation_id != CorrelationID {
-				return Err(GRPCTransportError::ReceiveFailed(format!(
+				return Err(gRPCTransportError::ReceiveFailed(format!(
 					"correlation id mismatch: expected {}, received {}",
 					CorrelationID, Response.correlation_id
 				)));
 			}
 
 			if !Response.success {
-				return Err(GRPCTransportError::Error(
+				return Err(gRPCTransportError::Error(
 					if Response.error_message.is_empty() {
 						"remote call reported failure without a message"
 							.to_string()
@@ -95,7 +95,7 @@ impl Struct {
 		{
 			let _ = request;
 
-			Err(GRPCTransportError::Error(
+			Err(gRPCTransportError::Error(
 				"gRPC transport is not available on wasm32 targets".to_string(),
 			))
 		}
@@ -113,8 +113,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -132,7 +132,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

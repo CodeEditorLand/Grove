@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Construction: transport constructors
+//! # Transport::Channel::gRPCTransport::Methods::Construction: transport constructors
 //!
 //! ## Contract
 //!

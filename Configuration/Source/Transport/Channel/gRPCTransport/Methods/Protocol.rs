@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Protocol: endpoint and RPC helpers
+//! # Transport::Channel::gRPCTransport::Methods::Protocol: endpoint and RPC helpers
 //!
 //! ## Contract
 //!

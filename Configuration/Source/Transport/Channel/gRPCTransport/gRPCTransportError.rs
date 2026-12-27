@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::GRPCTransportError: gRPC errors
+//! # Transport::Channel::gRPCTransport::gRPCTransportError: gRPC errors
 //!
 //! ## Contract
 //!

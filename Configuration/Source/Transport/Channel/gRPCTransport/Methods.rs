@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods: transport methods by category
+//! # Transport::Channel::gRPCTransport::Methods: transport methods by category
 //!
 //! ## Contract
 //!

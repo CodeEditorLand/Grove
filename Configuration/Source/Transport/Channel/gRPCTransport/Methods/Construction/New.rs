@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Methods::Construction::New: Creates a new gRPC transport with the given address
+//! # Transport::Channel::gRPCTransport::Methods::Construction::New: Creates a new gRPC transport with the given address
 //!
 //! ## Contract
 //!
@@ -36,8 +36,8 @@ use tonic::transport::{Channel, Endpoint};
 
 use crate::{
 	Transport::{
-		Channel::GRPCTransport::{
-			GRPCTransportError::Enum as GRPCTransportError,
+		Channel::gRPCTransport::{
+			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
 		},
 		Strategy::{
@@ -55,7 +55,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use crate::Transport::Channel::GRPCTransport::Generated::{
+use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,

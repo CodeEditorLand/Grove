@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::GRPCTransportError::FromTransportError: transport error conversion
+//! # Transport::Channel::gRPCTransport::gRPCTransportError::FromTransportError: transport error conversion
 //!
 //! ## Contract
 //!
@@ -9,10 +9,10 @@
 //!
 //! - Maps every tonic transport error to `ConnectionFailed`.
 
-impl From<tonic::transport::Error> for GRPCTransportError {
+impl From<tonic::transport::Error> for gRPCTransportError {
 	fn from(Error:tonic::transport::Error) -> Self {
-		GRPCTransportError::ConnectionFailed(Error.to_string())
+		gRPCTransportError::ConnectionFailed(Error.to_string())
 	}
 }
 
-use super::Enum as GRPCTransportError;
+use super::Enum as gRPCTransportError;

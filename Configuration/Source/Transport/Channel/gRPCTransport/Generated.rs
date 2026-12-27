@@ -1,4 +1,4 @@
-//! # Transport::Channel::GRPCTransport::Generated: generated tonic bindings
+//! # Transport::Channel::gRPCTransport::Generated: generated tonic bindings
 //!
 //! ## Contract
 //!
