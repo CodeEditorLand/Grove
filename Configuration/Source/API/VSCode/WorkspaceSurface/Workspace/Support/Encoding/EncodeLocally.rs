@@ -22,9 +22,8 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 		"utf16be" | "utf-16be" => Ok(UTF16Bytes(content, true)),
 
 		"base64" => {
-			base64::engine::general_purpose::STANDARD
-				.decode(content.trim())
-				.map_err(|e| format!("workspace.encode: invalid base64: {}", e))
+			G!((base64::engine::general_purpose::STANDARD
+				.decode(content.trim())) |> Context("workspace.encode: invalid base64"))
 		},
 
 		"hex" => HexDecode(content),

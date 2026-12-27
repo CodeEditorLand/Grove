@@ -106,19 +106,16 @@ pub(in crate::CLI::Run) async fn Fn(
 	// so no heartbeat can race the unregistration or outlive this function.
 	heartbeat.Stop().await;
 
-	if let Err(error) = ServiceRegister::Struct::UnregisterFromMountain(
+	G!(ServiceRegister::Struct::UnregisterFromMountain(
 		&service_id,
 		&mountain_address,
 	)
-	.await
-	{
-		crate::dev_log!(
+	.await |> Best_Effort(|error| crate::dev_log!(
 			"grove",
 			"warn: failed to unregister service '{}': {}",
 			service_id,
 			error
-		);
-	}
+		)));
 
 	Ok(())
 }

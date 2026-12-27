@@ -38,8 +38,7 @@ impl Struct {
 			}
 		});
 
-		let Bytes = serde_json::to_vec(&Notification)
-			.map_err(|e| format!("tasks.executeTask serialise: {}", e))?;
+		let Bytes = G!((serde_json::to_vec(&Notification)) |> Context("tasks.executeTask serialise"))?;
 
 		let TransportClone = Arc::clone(Transport);
 

@@ -24,16 +24,13 @@ impl Struct {
 		let msg =
 			serde_json::json!({ "method": method, "parameters": parameters });
 
-		let bytes = serde_json::to_vec(&msg)
-			.map_err(|e| format!("{} serialise: {}", method, e))?;
+		let bytes = G!((serde_json::to_vec(&msg)) |> Spanned("{} serialise: {}", method))?;
 
-		let response = t
+		let response = G!((t
 			.send(&bytes)
-			.await
-			.map_err(|e| format!("{} send: {}", method, e))?;
+			.await) |> Spanned("{} send: {}", method))?;
 
-		let value:serde_json::Value = serde_json::from_slice(&response)
-			.map_err(|e| format!("{} parse: {}", method, e))?;
+		let value:serde_json::Value = G!((serde_json::from_slice(&response)) |> Spanned("{} parse: {}", method))?;
 
 		if value.is_null() { Ok(None) } else { Ok(Some(value)) }
 	}

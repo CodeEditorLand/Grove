@@ -34,23 +34,20 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 		},
 
 		serde_json::Value::String(Text) => {
-			base64::engine::general_purpose::STANDARD
-				.decode(Text)
-				.map_err(|e| format!("{}: invalid base64: {}", method, e))
+			G!((base64::engine::general_purpose::STANDARD
+				.decode(Text)) |> Spanned("{}: invalid base64: {}", method))
 		},
 
 		serde_json::Value::Object(Object) => {
 			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| format!("{}: invalid base64: {}", method, e))
+				G!((base64::engine::general_purpose::STANDARD
+					.decode(Text)) |> Spanned("{}: invalid base64: {}", method))
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| format!("{}: invalid base64: {}", method, e))
+				G!((base64::engine::general_purpose::STANDARD
+					.decode(Text)) |> Spanned("{}: invalid base64: {}", method))
 			} else if let Some(Inner) = Object.get("buffer") {
 				Fn(Inner, method)
 			} else if let Some(Inner) = Object.get("bytes") {
@@ -58,15 +55,13 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| format!("{}: invalid base64: {}", method, e))
+				G!((base64::engine::general_purpose::STANDARD
+					.decode(Text)) |> Spanned("{}: invalid base64: {}", method))
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("content")
 			{
-				base64::engine::general_purpose::STANDARD
-					.decode(Text)
-					.map_err(|e| format!("{}: invalid base64: {}", method, e))
+				G!((base64::engine::general_purpose::STANDARD
+					.decode(Text)) |> Spanned("{}: invalid base64: {}", method))
 			} else {
 				Err(format!(
 					"{}: object reply has no base64/contentBase64/buffer/bytes/data/content field",

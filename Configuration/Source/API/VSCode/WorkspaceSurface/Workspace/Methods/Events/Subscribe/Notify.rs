@@ -24,8 +24,7 @@ impl Struct {
 		let msg =
 			serde_json::json!({ "method": method, "parameters": parameters });
 
-		let bytes = serde_json::to_vec(&msg)
-			.map_err(|e| format!("{} serialise: {}", method, e))?;
+		let bytes = G!((serde_json::to_vec(&msg)) |> Spanned("{} serialise: {}", method))?;
 
 		let t = Arc::clone(t);
 

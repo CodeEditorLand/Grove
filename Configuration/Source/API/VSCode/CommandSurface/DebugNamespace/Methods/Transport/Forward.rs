@@ -37,8 +37,7 @@ impl Struct {
 			"parameters": Parameters,
 		});
 
-		let Bytes = serde_json::to_vec(&Notification)
-			.map_err(|e| format!("{} serialise: {}", Method, e))?;
+		let Bytes = G!((serde_json::to_vec(&Notification)) |> Spanned("{} serialise: {}", Method))?;
 
 		let TransportClone = Arc::clone(Transport);
 
