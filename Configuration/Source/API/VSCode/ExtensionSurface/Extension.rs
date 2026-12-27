@@ -4,7 +4,9 @@
 //!
 //! - `Struct`: extension record with `id` (`publisher.name`), `extension_path`,
 //!   `is_active` and `package_json`, serialized as `id`, `extensionPath`,
-//!   `is_active` and `packageJSON`.
+//!   `isActive` and `packageJSON`.
+//! - `MUST` serialize `is_active` as `isActive` (mechanism: `#[serde(rename =
+//!   "isActive", alias = "is_active")]`).
 //!
 //! ## Limits
 //!
@@ -23,6 +25,7 @@ pub struct Struct {
 	pub extension_path:String,
 
 	/// `true` if the extension is enabled
+	#[serde(rename = "isActive", alias = "is_active")]
 	pub is_active:bool,
 
 	/// The package.json object of the extension

@@ -50,7 +50,10 @@ async fn main() -> anyhow::Result<()> {
 		Ok(()) => Ok(()),
 
 		Err(Cause) => {
-			eprintln!("Error: {}", Cause);
+			let _ = ::std::io::Write::write_fmt(
+				&mut ::std::io::stderr(),
+				::std::format_args!("Error: {}\n", Cause),
+			);
 
 			std::process::exit(1);
 		},

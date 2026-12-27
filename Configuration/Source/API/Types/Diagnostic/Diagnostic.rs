@@ -6,6 +6,9 @@
 //!   related information.
 //! - `Struct::new(<Range>, <Message>) -> Self`: builds a diagnostic with only
 //!   the range and message set and every optional field `None`.
+//! - `MUST` serialize `related_information` under the camelCase
+//!   `relatedInformation` wire name (mechanism: `#[serde(rename =
+//!   "relatedInformation", alias = "related_information")]`).
 //!
 //! ## Limits
 //!
@@ -35,6 +38,7 @@ pub struct Struct {
 	pub tags:Option<Vec<DiagnosticTag>>,
 
 	/// Related diagnostic information
+	#[serde(rename = "relatedInformation", alias = "related_information")]
 	pub related_information:Option<Vec<DiagnosticRelatedInformation>>,
 }
 

@@ -27,7 +27,7 @@ pub(in crate::CLI::Run) async fn Fn(
 		crate::dev_log!("extensions", "Extension manifest is valid");
 
 		if detailed {
-			println!("{:#?}", result);
+			Print(format_args!("{:#?}\n", result));
 		}
 	} else {
 		crate::dev_log!(
@@ -39,6 +39,11 @@ pub(in crate::CLI::Run) async fn Fn(
 	}
 
 	Ok(())
+}
+
+/// Best-effort stdout write: a closed pipe must not abort the CLI.
+fn Print(Arguments:std::fmt::Arguments<'_>) {
+	let _ = std::io::Write::write_fmt(&mut std::io::stdout(), Arguments);
 }
 
 use std::{path::PathBuf, sync::Arc};

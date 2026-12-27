@@ -5,9 +5,10 @@
 //! - Covers `VSCodeAPIVersion::Const`, `MinVSCodeAPIVersion::Const`,
 //!   `MaxVSCodeAPIVersion::Const`, `IsAPIVersionSupported::Fn`,
 //!   `Utils::ToJSONValue::Fn`, `Utils::FromJSONValue::Fn` and
-//!   `Utils::IsNull::Fn`.
+//!   `Utils::IsNull::Fn`, plus the camelCase wire names of the JSON-facing API
+//!   types.
 //! - Leaves: `TestAPIVersionConstants`, `TestIsAPIVersionSupported`,
-//!   `TestJSONUtils`, `TestIsNull`.
+//!   `TestJSONUtils`, `TestIsNull`, `TestWireCamelCase`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -26,3 +27,7 @@ mod TestJSONUtils;
 
 /// `IsNull` recognises JSON null only.
 mod TestIsNull;
+
+/// The JSON-facing API types emit the camelCase wire names TypeScript expects
+/// and still accept the old snake_case spellings.
+mod TestWireCamelCase;

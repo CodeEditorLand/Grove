@@ -1,0 +1,163 @@
+//! # API::Test::TestWireCamelCase: the JSON-facing API types use camelCase wire names
+//!
+//! ## Contract
+//!
+//! - Asserts `CompletionItem` emits `sortText`/`filterText`, `Diagnostic` emits
+//!   `relatedInformation`, `TextEdit` emits `newText` and `Extension` emits
+//!   `isActive`, while each still deserializes the old snake_case spelling.
+
+use crate::API::{
+	Types::{
+		Completion::CompletionItem::Struct as CompletionItem,
+		Diagnostic::Diagnostic::Struct as Diagnostic,
+		Geometry::{
+			Position::Struct as Position,
+			Range::Struct as Range,
+			TextEdit::Struct as TextEdit,
+		},
+	},
+	VSCode::ExtensionSurface::Extension::Struct as Extension,
+};
+
+/// A completion item emits `sortText`/`filterText` and accepts the old keys.
+#[test]
+fn completion_item_emits_camel_case_text_fields() {
+	let Item = CompletionItem {
+		label:"l".to_string(),
+		kind:None,
+		detail:None,
+		documentation:None,
+		preselect:Some(true),
+		sort_text:Some("s".to_string()),
+		filter_text:Some("f".to_string()),
+	};
+
+	let Json = serde_json::to_value(&Item).unwrap();
+
+	assert_eq!(Json["sortText"], "s");
+
+	assert_eq!(Json["filterText"], "f");
+
+	assert_eq!(Json["preselect"], true);
+
+	assert!(Json.get("sort_text").is_none());
+
+	assert!(Json.get("filter_text").is_none());
+
+	let Legacy:CompletionItem = serde_json::from_value(serde_json::json!({
+		"label": "l",
+		"sort_text": "s",
+		"filter_text": "f"
+	}))
+	.unwrap();
+
+	assert_eq!(Legacy.sort_text.as_deref(), Some("s"));
+
+	assert_eq!(Legacy.filter_text.as_deref(), Some("f"));
+}
+
+/// A diagnostic emits `relatedInformation` and accepts the old key.
+#[test]
+fn diagnostic_emits_camel_case_related_information() {
+	let Span = Range {
+		start:Position { line:0, character:0 },
+		end:Position { line:0, character:1 },
+	};
+
+	let Message = Diagnostic {
+		range:Span,
+		severity:None,
+		code:None,
+		source:None,
+		message:"m".to_string(),
+		tags:None,
+		related_information:Some(Vec::new()),
+	};
+
+	let Json = serde_json::to_value(&Message).unwrap();
+
+	assert_eq!(Json["relatedInformation"], serde_json::json!([]));
+
+	assert!(Json.get("related_information").is_none());
+
+	let Legacy:Diagnostic = serde_json::from_value(serde_json::json!({
+		"range": {
+			"start": { "line": 0, "character": 0 },
+			"end": { "line": 0, "character": 1 }
+		},
+		"message": "m",
+		"related_information": []
+	}))
+	.unwrap();
+
+	assert!(Legacy.related_information.is_some());
+}
+
+/// A text edit emits `newText` and accepts the old key.
+#[test]
+fn text_edit_emits_camel_case_new_text() {
+	let Span = Range {
+		start:Position { line:0, character:0 },
+		end:Position { line:0, character:1 },
+	};
+
+	let Edit = TextEdit { range:Span, new_text:"x".to_string() };
+
+	let Json = serde_json::to_value(&Edit).unwrap();
+
+	assert_eq!(Json["newText"], "x");
+
+	assert!(Json.get("new_text").is_none());
+
+	let Legacy:TextEdit = serde_json::from_value(serde_json::json!({
+		"range": {
+			"start": { "line": 0, "character": 0 },
+			"end": { "line": 0, "character": 1 }
+		},
+		"new_text": "x"
+	}))
+	.unwrap();
+
+	assert_eq!(Legacy.new_text, "x");
+}
+
+/// An extension emits `isActive` and accepts the old key.
+#[test]
+fn extension_emits_camel_case_is_active() {
+	let Record = Extension {
+		id:"publisher.name".to_string(),
+		extension_path:"/ext".to_string(),
+		is_active:true,
+		package_json:serde_json::json!({ "name": "x" }),
+	};
+
+	let Json = serde_json::to_value(&Record).unwrap();
+
+	assert_eq!(Json["isActive"], true);
+
+	assert_eq!(Json["extensionPath"], "/ext");
+
+	assert_eq!(Json["packageJSON"], serde_json::json!({ "name": "x" }));
+
+	assert!(Json.get("is_active").is_none());
+
+	let Legacy:Extension = serde_json::from_value(serde_json::json!({
+		"id": "publisher.name",
+		"extensionPath": "/ext",
+		"is_active": true,
+		"packageJSON": {}
+	}))
+	.unwrap();
+
+	assert!(Legacy.is_active);
+
+	let Current:Extension = serde_json::from_value(serde_json::json!({
+		"id": "publisher.name",
+		"extensionPath": "/ext",
+		"isActive": true,
+		"packageJSON": {}
+	}))
+	.unwrap();
+
+	assert!(Current.is_active);
+}

@@ -2,9 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `range` and its replacement `new_text`.
+//! - `Struct`: a `range` and its replacement `new_text`, serialized as `range`
+//!   and `newText`.
 //! - `Struct::new(<Range>, <NewText>) -> Self` and `Struct::replace(<Range>,
 //!   <NewText>) -> Self`: replace the range's text.
+//! - `MUST` serialize `new_text` as `newText` (mechanism: `#[serde(rename =
+//!   "newText", alias = "new_text")]`).
 //! - `Struct::delete(<Range>) -> Self`: replaces the range with an empty
 //!   string.
 //! - `Struct::insert(<Position>, <NewText>) -> Self`: inserts at the position
@@ -29,6 +32,7 @@ pub struct Struct {
 	pub range:Range,
 
 	/// The new text for the provided range
+	#[serde(rename = "newText", alias = "new_text")]
 	pub new_text:String,
 }
 

@@ -6,7 +6,10 @@
 //!   documentation, preselect flag, sort text and filter text.
 //! - `Struct::new(<Label>) -> Self`: builds an item with only the label set and
 //!   every optional field `None`.
-//! - `MUST` serialize the preselect flag under the `preselect` wire name.
+//! - `MUST` serialize the preselect flag under the `preselect` wire name and
+//!   the sort and filter text under the camelCase `sortText` and `filterText`
+//!   wire names (mechanism: `#[serde(rename = ...)]` with the old snake_case
+//!   spelling kept as an alias).
 //!
 //! ## Limits
 //!
@@ -35,9 +38,11 @@ pub struct Struct {
 	pub preselect:Option<bool>,
 
 	/// A string that should be used when comparing this item with other items
+	#[serde(rename = "sortText", alias = "sort_text")]
 	pub sort_text:Option<String>,
 
 	/// A string that should be used when filtering items
+	#[serde(rename = "filterText", alias = "filter_text")]
 	pub filter_text:Option<String>,
 }
 
