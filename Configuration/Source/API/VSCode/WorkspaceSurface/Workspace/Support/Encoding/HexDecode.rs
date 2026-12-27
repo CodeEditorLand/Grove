@@ -3,6 +3,8 @@
 //! ## Contract
 //!
 //! - Decode a hexadecimal string into bytes.
+//! - Delegates decoding to `Hosted::Hex::Decode`; Grove owns only the
+//!   `workspace.encode:` error prefix expected by its callers.
 //!
 //! ## Limits
 //!
@@ -12,32 +14,8 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	content:&str,
 ) -> Result<Vec<u8>, String> {
-	let Digits:Vec<char> = content
-		.chars()
-		.filter(|Character| !Character.is_whitespace())
-		.collect();
-
-	if Digits.len() % 2 != 0 {
-		return Err(
-			"workspace.encode: hex content has an odd number of digits"
-				.to_string(),
-		);
-	}
-
-	let mut Out = Vec::with_capacity(Digits.len() / 2);
-
-	for Pair in Digits.chunks_exact(2) {
-		Out.push(
-			((Pair[0].to_digit(16).ok_or_else(|| {
-				format!("workspace.encode: invalid hex digit '{}'", Pair[0])
-			})? << 4)
-				| Pair[1].to_digit(16).ok_or_else(|| {
-					format!("workspace.encode: invalid hex digit '{}'", Pair[1])
-				})?) as u8,
-		);
-	}
-
-	Ok(Out)
+	Hosted::Hex::Decode::Fn(content)
+		.map_err(|Why| format!("workspace.encode: {Why}"))
 }
 
 use std::sync::{Arc, RwLock};

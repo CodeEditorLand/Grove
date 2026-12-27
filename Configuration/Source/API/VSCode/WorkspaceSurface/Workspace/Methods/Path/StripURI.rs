@@ -16,15 +16,8 @@ impl Struct {
 		let mut Path = uri.strip_prefix("file://").unwrap_or(uri).to_string();
 
 		#[cfg(windows)]
-		if Path.starts_with('/') {
-			let Bytes = Path.as_bytes();
-
-			if Bytes.len() >= 3
-				&& Bytes[1].is_ascii_alphabetic()
-				&& Bytes[2] == b':'
-			{
-				Path.remove(0);
-			}
+		{
+			Path = Hosted::Path::Strip_Drive_Root::Fn(&Path).to_string();
 		}
 
 		Path.trim_end_matches('/').to_string()

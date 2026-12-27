@@ -20,33 +20,33 @@ impl Struct {
 
 		method:&str,
 	) -> Result<serde_json::Value, String> {
-		if uri.starts_with("file:") {
-			let Rest = uri.strip_prefix("file:").unwrap_or("");
+		match Hosted::URL::Scheme::Fn(uri).as_deref() {
+			Some("file") => {
+				let Rest =
+					uri.split_once(':').map(|(_, Tail)| Tail).unwrap_or("");
 
-			return Ok(
-				serde_json::json!({ "external": (if Rest.starts_with("//") {
-				uri.to_string()
-			} else if Rest.starts_with('/') {
-				format!("file://{}", Rest)
-			} else {
-				format!("file:///{}", Rest)
-			}) }),
-			);
-		}
+				return Ok(
+					serde_json::json!({ "external": (if Rest.starts_with("//") {
+					uri.to_string()
+				} else if Rest.starts_with('/') {
+					Hosted::URL::File::Fn(Rest)
+				} else {
+					format!("file:///{}", Rest)
+				}) }),
+				);
+			},
 
-		if let Some((Prefix, _Rest)) = uri.split_once(':') {
-			let IsPathLike = Prefix.contains('/') || Prefix.contains('\\');
+			Some(_) => {
+				let Prefix =
+					uri.split_once(':').map(|(Head, _)| Head).unwrap_or(uri);
 
-			if !Prefix.is_empty()
-				&& !(Prefix.len() == 1
-					&& Prefix.as_bytes()[0].is_ascii_alphabetic())
-				&& !IsPathLike
-			{
 				return Err(format!(
 					"{}: URI scheme '{}' has no host file handler",
 					method, Prefix
 				));
-			}
+			},
+
+			None => {},
 		}
 
 		Ok(serde_json::json!({ "fsPath": uri }))

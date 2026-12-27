@@ -3,6 +3,8 @@
 //! ## Contract
 //!
 //! - Encode bytes as lowercase hexadecimal.
+//! - Delegates to `Hosted::Hex::Fn`, the one lowercase hex encoder; Grove owns
+//!   only this workspace-encoding call site.
 //!
 //! ## Limits
 //!
@@ -12,15 +14,7 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	content:&[u8],
 ) -> String {
-	let mut Out = String::with_capacity(content.len() * 2);
-
-	for Byte in content {
-		let _ = write!(&mut Out, "{:02x}", *Byte);
-	}
-
-	use std::fmt::Write as _;
-
-	Out
+	Hosted::Hex::Fn(content)
 }
 
 use std::sync::{Arc, RwLock};

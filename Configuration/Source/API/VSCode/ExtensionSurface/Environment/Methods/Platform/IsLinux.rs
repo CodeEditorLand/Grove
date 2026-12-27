@@ -10,7 +10,7 @@
 
 impl Struct {
 	/// Check if running on Linux (compile-time target).
-	pub fn IsLinux(&self) -> bool { cfg!(target_os = "linux") }
+	pub fn IsLinux(&self) -> bool { Hosted::Platform::Is_Linux::Const }
 }
 
 use std::sync::Arc;
