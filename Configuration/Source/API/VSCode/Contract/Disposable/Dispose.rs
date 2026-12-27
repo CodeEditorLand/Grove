@@ -17,9 +17,9 @@ impl Struct {
 			return;
 		};
 
-		let Callback = Shared.lock().ok().and_then(|mut Slot| Slot.take());
-
-		if let Some(Callback) = Callback {
+		if let Some(Callback) =
+			Shared.lock().ok().and_then(|mut Slot| Slot.take())
+		{
 			Callback();
 		}
 	}
