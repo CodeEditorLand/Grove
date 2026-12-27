@@ -37,7 +37,6 @@ websocket = ["Mist/WebSocket"]
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
@@ -52,7 +51,6 @@ bbtree = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
-futures = { workspace = true }
 prost = { workspace = true, optional = true }
 reqwest = { workspace = true, features = ["json"], optional = true }
 semver = { workspace = true }
@@ -63,7 +61,6 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true, optional = true }
 tonic-prost = { workspace = true, optional = true }
-tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 # The workspace entry owns `default-features = false` and the full explicit
@@ -90,7 +87,6 @@ wasmtime-wasi = { workspace = true, default-features = false, features = [
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Identity = { workspace = true }
 Lexeme = { workspace = true }
 
