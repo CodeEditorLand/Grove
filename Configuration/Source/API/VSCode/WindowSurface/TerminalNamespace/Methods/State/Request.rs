@@ -21,15 +21,12 @@ impl Struct {
 			return Err(format!("{} requires a transport", Method));
 		};
 
-		serde_json::from_slice(
-			&Transport
+		serde_json::from_slice(&G!((Transport
 				.send(&G!((serde_json::to_vec(&serde_json::json!({
 						"method": Method,
 						"parameters": Parameters,
 					}))) |> Spanned("{} serialise: {}", Method))?)
-				.await
-				.map_err(|e| format!("{} send: {}", Method, e))?,
-		)
+				.await) |> Spanned("{} send: {}", Method))?)
 		.map_err(|e| format!("{} parse: {}", Method, e))
 	}
 }
