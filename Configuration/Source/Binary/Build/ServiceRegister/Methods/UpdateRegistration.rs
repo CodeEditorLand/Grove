@@ -34,7 +34,7 @@ impl Struct {
 				"grove:updateService",
 				serde_json::to_vec(&serde_json::json!({
 					"registration": registration,
-					"serviceId": service_id
+					"serviceID": service_id
 				}))
 				.context("Failed to serialize update payload")?,
 			)

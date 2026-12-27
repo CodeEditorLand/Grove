@@ -27,7 +27,7 @@ impl Struct {
 
 		connection
 			.SendRequest("grove:heartbeat", serde_json::to_vec(
-			&serde_json::json!({ "serviceId": service_id, "timestamp": G!(Since(std::time::SystemTime::now())) }),
+			&serde_json::json!({ "serviceID": service_id, "timestamp": G!(Since(std::time::SystemTime::now())) }),
 		)
 		.context("Failed to serialize heartbeat payload")?)
 			.await

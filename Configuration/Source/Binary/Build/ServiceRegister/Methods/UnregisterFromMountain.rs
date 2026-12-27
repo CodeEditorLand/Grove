@@ -33,7 +33,7 @@ impl Struct {
 			.SendRequest(
 				"grove:unregisterService",
 				serde_json::to_vec(
-					&serde_json::json!({ "serviceId": service_id }),
+					&serde_json::json!({ "serviceID": service_id }),
 				)
 				.context("Failed to serialize unregister payload")?,
 			)

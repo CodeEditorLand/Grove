@@ -30,7 +30,7 @@ impl Struct {
 			.SendRequest(
 				"grove:getServiceInfo",
 				serde_json::to_vec(
-					&serde_json::json!({ "serviceId": service_id }),
+					&serde_json::json!({ "serviceID": service_id }),
 				)
 				.context("query_service: serialise")?,
 			)
