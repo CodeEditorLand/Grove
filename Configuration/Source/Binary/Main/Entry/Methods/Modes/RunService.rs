@@ -142,17 +142,17 @@ impl Struct {
 		#[cfg(feature = "websocket")]
 		if let Some(id) = &service_id {
 			G!(crate::Binary::Build::ServiceRegister::Struct::UnregisterFromMountain(
-					id,
+				id,
 
-					&args.mountain_address,
-				)
-				.await |> Best_Effort(|error| dev_log!(
-					"grove",
+				&args.mountain_address,
+			)
+			.await |> Best_Effort(|error| dev_log!(
+				"grove",
 
-					"warn: failed to unregister from Mountain: {}",
+				"warn: failed to unregister from Mountain: {}",
 
-					error
-				)));
+				error
+			)));
 		}
 
 		host.shutdown().await?;
