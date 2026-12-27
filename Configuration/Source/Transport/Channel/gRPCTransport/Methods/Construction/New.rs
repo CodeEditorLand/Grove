@@ -56,7 +56,7 @@ use crate::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
-	APICallRequest,
-	APICallResponse,
+	ApiCallRequest,
+	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };

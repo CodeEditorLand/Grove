@@ -28,7 +28,7 @@ impl Struct {
 
 			let APIMethod = RequestMethod(request);
 
-			let APIRequest = APICallRequest {
+			let APIRequest = ApiCallRequest {
 				arguments:request.to_vec(),
 
 				api_method:APIMethod,
@@ -56,7 +56,7 @@ impl Struct {
 						}
 					})?;
 
-				Ok::<APICallResponse, gRPCTransportError>(Response.into_inner())
+				Ok::<ApiCallResponse, gRPCTransportError>(Response.into_inner())
 			};
 
 			let Response = match tokio::time::timeout(
@@ -133,7 +133,7 @@ use crate::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
-	APICallRequest,
-	APICallResponse,
+	ApiCallRequest,
+	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
