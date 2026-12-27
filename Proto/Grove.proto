@@ -37,7 +37,7 @@ service GroveService {
 
 
   // API calls from extension to host
-  rpc ExtensionApiCall(ApiCallRequest) returns (ApiCallResponse);
+  rpc ExtensionAPICall(APICallRequest) returns (APICallResponse);
 
 
   // Configuration
@@ -63,7 +63,7 @@ service GroveService {
 
 message ExtensionIdentifier {
   // Extension identifier (e.g., "publisher.extension-name")
-  string Id = 1;
+  string ID = 1;
 
   // Extension version (e.g., "1.0.0")
   string Version = 2;
@@ -82,7 +82,7 @@ message ExtensionMetadata {
   repeated string Contributes = 5;
 
   // Requires VS Code engine
-  bool EnginesVscode = 6;
+  bool EnginesVSCode = 6;
 
   // Minimum VS Code version required
   string MinVSCodeVersion = 7;
@@ -124,11 +124,11 @@ message LoadExtensionResponse {
 
   string Message = 2;
 
-  ExtensionIdentifier ExtensionId = 3;
+  ExtensionIdentifier ExtensionID = 3;
 }
 
 message UnloadExtensionRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 }
 
 // ===================================================================
@@ -151,7 +151,7 @@ message ActivationContext {
 }
 
 message ActivationRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 
   repeated string ActivationEvents = 2;
 
@@ -171,7 +171,7 @@ message ActivationResponse {
 }
 
 message DeactivationRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 }
 
 // ===================================================================
@@ -180,7 +180,7 @@ message DeactivationRequest {
 // ===================================================================
 
 message ExtensionStatusRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 }
 
 message ExtensionStatus {
@@ -231,8 +231,8 @@ message ListExtensionsResponse {
 // Extension-to-host API calls
 // ===================================================================
 
-message ApiCallRequest {
-  ExtensionIdentifier ExtensionId = 1;
+message APICallRequest {
+  ExtensionIdentifier ExtensionID = 1;
 
   // API method being called
   string APIMethod = 2;
@@ -244,7 +244,7 @@ message ApiCallRequest {
   string CorrelationID = 4;
 }
 
-message ApiCallResponse {
+message APICallResponse {
   bool Success = 1;
 
   // Response data (JSON or binary)
@@ -263,7 +263,7 @@ message ApiCallResponse {
 // ===================================================================
 
 message ConfigurationRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 
   // Configuration keys to retrieve (empty = all)
   repeated string Keys = 2;
@@ -274,7 +274,7 @@ message ConfigurationResponse {
 }
 
 message UpdateConfigurationRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 
   map<string, string> Configuration = 2;
 
@@ -288,7 +288,7 @@ message UpdateConfigurationRequest {
 // ===================================================================
 
 message WASMModuleRequest {
-  ExtensionIdentifier ExtensionId = 1;
+  ExtensionIdentifier ExtensionID = 1;
 
   // WASM binary data
   bytes WASMBytes = 2;
@@ -307,7 +307,7 @@ message WASMModuleResponse {
   bool Loaded = 1;
 
   // Unique module identifier
-  string ModuleId = 2;
+  string ModuleID = 2;
 
   // Memory footprint
   uint64 MemoryUsedMb = 3;
@@ -363,7 +363,7 @@ message ExtensionEvent {
 
   EventType Kind = 1;
 
-  ExtensionIdentifier ExtensionId = 2;
+  ExtensionIdentifier ExtensionID = 2;
 
   // Event data (JSON)
   bytes EventData = 3;

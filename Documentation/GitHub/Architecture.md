@@ -166,7 +166,7 @@ Configuration/Source/
 | `Configuration/Source/WASM/Limit/`                                        | Default memory limit, execution time and table size                                                                      |
 | `Configuration/Source/Transport/Strategy/Transport.rs`                    | Transport union: `gRPC`, `IPC`, `WASM`, `WebSocket`                                                                      |
 | `Configuration/Source/Transport/Strategy/TransportStrategy.rs`            | Transport strategy trait                                                                                                 |
-| `Configuration/Source/Transport/Channel/gRPCTransport.rs`                 | `Grove.GroveService/ExtensionApiCall` over `tonic`                                                                       |
+| `Configuration/Source/Transport/Channel/gRPCTransport.rs`                 | `Grove.GroveService/ExtensionAPICall` over `tonic`                                                                       |
 | `Configuration/Source/Transport/Channel/IPCTransport.rs`                  | Unix socket or Windows named pipe transport                                                                              |
 | `Configuration/Source/Transport/Channel/WASMTransport.rs`                 | Direct module calls through the `WASM` runtime                                                                           |
 | `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                        |
@@ -194,7 +194,7 @@ Configuration/Source/
 
 ```mermaid
 graph LR
-    CLI["Standalone --Transport"] --> gRPC["gRPCTransport<br/>Grove.GroveService/ExtensionApiCall"]
+    CLI["Standalone --Transport"] --> gRPC["gRPCTransport<br/>Grove.GroveService/ExtensionAPICall"]
     CLI --> IPC["IPCTransport<br/>Unix socket / named pipe"]
     CLI --> WASM["WASMTransport<br/>direct module calls"]
     DEFAULT["Transport::default()"] -->|"grpc feature"| gRPC
@@ -214,7 +214,7 @@ graph LR
 
 | Strategy            | Feature gate         | Wire                                                                                                                                                                 | Use case                                        |
 | ------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **gRPC**            | `grpc` (default)     | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; correlation id echoed; `success` must be true                                                                  | Remote extension host / [Mountain][Mountain] ⛰️ |
+| **gRPC**            | `grpc` (default)     | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; correlation id echoed; `success` must be true                                                                  | Remote extension host / [Mountain][Mountain] ⛰️ |
 | **IPC**             | Always compiled      | Unix socket `grove-ipc.sock` or Windows named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap; one request in flight | Same-machine communication                      |
 | **WASM**            | `wasm` (default)     | `module_id:function_name:base64_args`; calls a guest export; string and structured arguments need `memory` and `__grove_alloc`                                       | Direct in-process module calls                  |
 | [**Mist**][Mist] 🌫️ | `websocket` (opt-in) | JSON-RPC over the [`Mist`][Mist] `WebSocket`; shared secret from `MountainWebSocketSecret`; 100/200/400/1000/2000 ms reconnect backoff; one retry                    | Event-driven Mountain/Sky traffic               |

@@ -333,7 +333,7 @@ graph LR
         CocoonRef["Node.js extension host, same VS Code API surface"]:::cocoon
     end
 
-    gRPC -->|"Grove.GroveService/ExtensionApiCall"| Endpoint
+    gRPC -->|"Grove.GroveService/ExtensionAPICall"| Endpoint
     IPC -->|"Unix socket / named pipe"| Endpoint
     MistTrans -.->|"WebSocket JSON-RPC"| Endpoint
     APIBridge -.->|"shares API surface"| CocoonRef
@@ -343,7 +343,7 @@ graph LR
 
 | Path                                                              | Protocol / Mechanism                                                                                                                                                                           | Use Case                                                 |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
+| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `IPC`             | Unix domain socket `grove-ipc.sock` or `Windows` named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap                                         | Local single-machine communication                       |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via [`Mist`][Mist] 🌫️ | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature); shared secret from `MountainWebSocketSecret`; reconnect backoff                                                                  | Event-driven, decoupled workflows                        |
 | [Grove][Grove] 🌳 → [Cocoon][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
@@ -390,7 +390,7 @@ graph LR
 | GuestMemory               | `Configuration/Source/WASM/Bridge/GuestMemory.rs`              | Guest allocator and memory reads/writes.                                                                                                  |
 | Transport Strategy        | `Configuration/Source/Transport/Strategy/Transport.rs`         | Transport union (`gRPC`, `IPC`, `WASM`, `WebSocket`) and default selection.                                                               |
 | Transport Strategy Trait  | `Configuration/Source/Transport/Strategy/TransportStrategy.rs` | `TransportStrategy` trait.                                                                                                                |
-| gRPC Transport            | `Configuration/Source/Transport/Channel/gRPCTransport.rs`      | Lazily connected `tonic` channel; `Grove.GroveService/ExtensionApiCall`.                                                                  |
+| gRPC Transport            | `Configuration/Source/Transport/Channel/gRPCTransport.rs`      | Lazily connected `tonic` channel; `Grove.GroveService/ExtensionAPICall`.                                                                  |
 | IPC Transport             | `Configuration/Source/Transport/Channel/IPCTransport.rs`       | Unix domain socket or `Windows` named pipe transport.                                                                                     |
 | WASM Transport            | `Configuration/Source/Transport/Channel/WASMTransport.rs`      | Direct module calls through the `WASM` runtime.                                                                                           |
 | [Mist][Mist] 🌫️ Transport | `Configuration/Source/Transport/Channel/MistTransport.rs`      | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature) with shared-secret auth and reconnect backoff.                               |
@@ -509,7 +509,7 @@ execution environments for the Land 🏞️ editor's extension system:
 | [**Cocoon**][Cocoon] 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision |
 
 [Grove][Grove] 🌳 communicates with [`Mountain`][Mountain] ⛰️ via `gRPC`
-(`Grove.GroveService/ExtensionApiCall`; `Standalone --gRPCAddress` default
+(`Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` default
 `127.0.0.1:50051`, `Transport::default()` gRPC at `127.0.0.1:50050`, Protocol
 endpoint default `127.0.0.1:50050`), `IPC` (Unix socket or `Windows` named
 pipe), or the [`Mist`][Mist] 🌫️ WebSocket transport for event-driven workflows.
@@ -529,7 +529,7 @@ process, distributed via `gRPC`, or integrated with [`Mountain`][Mountain] ⛰
 | [**Common**][Common] 🧑🏻‍🏭     | Supplies shared telemetry (`Common::Telemetry`), DTO/error conventions and workspace vocabulary; [Grove][Grove] 🌳 initializes telemetry at boot.                                                                                     |
 | [**Cocoon**][Cocoon] 🦋     | Sibling `Node.js` host sharing the `VS Code` API surface and activation semantics.                                                                                                                                                    |
 | [**Mist**][Mist] 🌫️         | WebSocket JSON-RPC transport behind the `websocket` feature with shared-secret auth and reconnect backoff.                                                                                                                            |
-| [**Vine**][Vine] 🌿         | Separate gRPC contract between [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋: loopback-only, token-authenticated and optionally TLS-wrapped; [Grove][Grove] 🌳's own gRPC transport uses `Grove.GroveService/ExtensionApiCall`. |
+| [**Vine**][Vine] 🌿         | Separate gRPC contract between [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋: loopback-only, token-authenticated and optionally TLS-wrapped; [Grove][Grove] 🌳's own gRPC transport uses `Grove.GroveService/ExtensionAPICall`. |
 | [**Rest**][Rest] ⛱️         | Owns the compiled `VS Code` tree consumed by [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌; [Grove][Grove] 🌳 implements its own `VS Code` API facade and does not read [Rest][Rest]'s compiled tree.                                     |
 | **WASM extensions**         | Compiled extensions run in the `WASMtime` runtime through `ModuleLoader`, `MemoryManager`, `HostBridge` and `EventDispatcher`.                                                                                                        |
 

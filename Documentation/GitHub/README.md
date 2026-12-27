@@ -130,7 +130,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
   [Cocoon][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
   TLS-wrapped. [Grove][Grove] 🌳's own gRPC transport uses
-  `Grove.GroveService/ExtensionApiCall`.
+  `Grove.GroveService/ExtensionAPICall`.
 - Telemetry is OTLP-only and dev-opt-in; `DevLog` spans are emitted in debug
   builds only.
 
