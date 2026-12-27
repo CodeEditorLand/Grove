@@ -19,12 +19,7 @@ impl Struct {
 
 		args:Vec<serde_json::Value>,
 	) -> Result<T, String> {
-		if let Some(Callback) = self
-			.commands
-			.read()
-			.ok()
-			.and_then(|Commands| Commands.get(&command_id).cloned())
-		{
+		if let Some(Callback) = self.commands.get_cloned(&command_id) {
 			return serde_json::from_value::<T>(Callback(args)?).map_err(|e| {
 				format!(
 					"Command '{}' result does not deserialize: {}",
@@ -54,11 +49,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
 use serde_json;
 

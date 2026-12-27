@@ -47,6 +47,18 @@ impl Struct {
 		// Enable multi-threading if allowed
 		builder.wasm_threads(self.allow_threads);
 
+		// Wasmtime has no switch that lets a guest address host memory: guests
+		// only reach their own linear memory, and a custom memory creator
+		// changes how that linear memory is backed rather than granting host
+		// access. Say so instead of letting the flag look enforced.
+		if self.allow_host_memory {
+			dev_log!(
+				"wasm",
+				"warn: allow_host_memory requested but wasmtime guests cannot \
+				 address host memory; the flag has no effect"
+			);
+		}
+
 		// Enable reference types
 		builder.wasm_reference_types(true);
 

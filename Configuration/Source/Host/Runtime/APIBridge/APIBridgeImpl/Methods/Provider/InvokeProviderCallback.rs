@@ -27,13 +27,7 @@ impl Struct {
 
 		args:serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
-		let Key = format!("{}:{}", provider, id);
-
-		let Some(extension_id) = self
-			.provider_registrations
-			.get_cloned(&Key)
-			.and_then(|Owners| Owners.into_iter().last())
-		else {
+		let Some(extension_id) = self.Provider_Owner(provider, id) else {
 			return Ok(None);
 		};
 

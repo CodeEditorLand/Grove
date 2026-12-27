@@ -38,6 +38,16 @@ impl Struct {
 		// Determine extension type
 		let extension_type = self.DetermineExtensionType(path, &manifest)?;
 
+		// `DetermineExtensionType` classifies a WASM extension by the presence
+		// of `extension.wasm`, so that is its entry point unless the manifest
+		// names another `main`; non-WASM extensions keep the historical
+		// `dist/extension.js` default.
+		let default_entry = match extension_type {
+			ExtensionType::WASM => "extension.wasm",
+
+			_ => "dist/extension.js",
+		};
+
 		// Read the manifest fields before it moves into the info record.
 		let publisher =
 			G!(manifest |> Key("publisher") |> Texted |> Or("") |> Genic);
@@ -62,7 +72,7 @@ impl Struct {
 			entry_point:path.join(G!(Texted(
 				manifest,
 				"main",
-				"dist/extension.js"
+				default_entry
 			))),
 
 			extension_type,
@@ -117,6 +127,7 @@ use crate::{
 			Contract::{
 				ExtensionInfo::Struct as ExtensionInfo,
 				ExtensionState::Enum as ExtensionState,
+				ExtensionType::Enum as ExtensionType,
 			},
 			Struct,
 		},

@@ -1014,9 +1014,22 @@ impl Struct {
 			},
 
 			"window.createTerminal" => {
-				let Name = Arg_Str_Or(args, 0, "terminal");
+				let (Name, Shell) = match args.first() {
+					Some(serde_json::Value::Object(Object)) => (
+						Object
+							.get("name")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("terminal")
+							.to_string(),
+						Object
+							.get("shellPath")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("")
+							.to_string(),
+					),
 
-				let Shell = Arg_Str_Or(args, 1, "");
+					_ => (Arg_Str_Or(args, 0, "terminal"), Arg_Str_Or(args, 1, "")),
+				};
 
 				let Disposable = API.terminal.CreateTerminal(&Name, &Shell);
 
@@ -2045,7 +2058,7 @@ impl Struct {
 			},
 
 			"window.registerUriHandler" => {
-				let ID = Arg_Str(args, 0, method)?;
+				let ID = Arg_Provider_ID(args, method);
 
 				let Disposable = API.window.RegisterURIHandler(&ID);
 
@@ -2121,7 +2134,7 @@ impl Struct {
 			},
 
 			"window.registerFileDecorationProvider" => {
-				let ID = Arg_Str(args, 0, method)?;
+				let ID = Arg_Provider_ID(args, method);
 
 				let Disposable = API.window.RegisterFileDecorationProvider(&ID);
 
@@ -2135,7 +2148,7 @@ impl Struct {
 			},
 
 			"window.createTextEditorDecorationType" => {
-				let ID = Arg_Str(args, 0, method)?;
+				let ID = Arg_Provider_ID(args, method);
 
 				let Disposable = API.window.CreateTextEditorDecorationType(&ID);
 
@@ -2188,7 +2201,7 @@ impl Struct {
 			},
 
 			"window.registerTerminalLinkProvider" => {
-				let ID = Arg_Str(args, 0, method)?;
+				let ID = Arg_Provider_ID(args, method);
 
 				let Disposable = API.terminal.RegisterTerminalLinkProvider(&ID);
 
@@ -2469,12 +2482,18 @@ impl Struct {
 			"languages.registerCompletionItemProvider" => {
 				let Selector = Arg_Selector(args, 0);
 
+				let mut TriggerCharacters = Vec::new();
+
+				for Index in 2..args.len() {
+					TriggerCharacters.extend(Arg_Strings(args, Index));
+				}
+
 				let Disposable = API
 					.languages
 					.RegisterCompletionItemProvider(
 						Selector,
 						EmptyCompletionProvider,
-						Some(Arg_Strings(args, 2)),
+						Some(TriggerCharacters),
 					)
 					.await
 					.map_err(|e| anyhow::anyhow!("{}", e))?;
@@ -2564,10 +2583,16 @@ impl Struct {
 			},
 
 			"languages.registerOnTypeFormattingEditProvider" => {
+				let mut TriggerCharacters = Vec::new();
+
+				for Index in 2..args.len() {
+					TriggerCharacters.extend(Arg_Strings(args, Index));
+				}
+
 				let Disposable =
 					API.languages.RegisterOnTypeFormattingEditProvider(
 						Arg_Selector(args, 0),
-						Vec::new(),
+						TriggerCharacters,
 					);
 
 				Ok(self.Provider_Handle(extension_id, method, args, Disposable))

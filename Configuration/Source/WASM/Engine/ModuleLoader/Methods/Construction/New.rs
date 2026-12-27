@@ -18,22 +18,19 @@ impl Struct {
 
 			loaded_modules:Arc::new(RwLock::new(Vec::new())),
 
-			module_cache:Arc::new(std::sync::Mutex::new(HashMap::new())),
+			module_cache:Arc::new(BBTreeMap::new()),
 
-			option_runtimes:Arc::new(std::sync::Mutex::new(HashMap::new())),
+			option_runtimes:Arc::new(BBTreeMap::new()),
 
 			runtime,
 		}
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::Arc,
-};
+use std::{path::{Path, PathBuf}, sync::Arc};
 
 use anyhow::{Context, Result};
+use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use wasmtime::{Instance, Linker, Module, Store};

@@ -437,6 +437,149 @@ mod Test {
 		);
 	}
 
+	/// A tree provider registered through `window.createTreeView` is still
+	/// resolvable when Mountain asks for `$provideTreeChildren` through the
+	/// `window.registerTreeDataProvider` route, and vice versa.
+	#[test]
+	fn test_provider_owner_falls_back_between_tree_registration_methods() {
+		let Bridge = APIBridgeImpl::new();
+
+		Bridge.RecordProviderRegistration(
+			"ext.tree",
+			"window.createTreeView",
+			"views.one",
+		);
+
+		assert_eq!(
+			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.one"),
+			Some("ext.tree".to_string())
+		);
+
+		Bridge.RecordProviderRegistration(
+			"ext.other",
+			"window.registerTreeDataProvider",
+			"views.two",
+		);
+
+		assert_eq!(
+			Bridge.Provider_Owner("window.createTreeView", "views.two"),
+			Some("ext.other".to_string())
+		);
+
+		assert_eq!(
+			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.missing"),
+			None
+		);
+	}
+
+	/// Creating a tree view through the bridge records a provider route that
+	/// the tree-children callback resolves.
+	#[tokio::test]
+	async fn test_create_tree_view_registers_routable_provider() {
+		let Bridge = APIBridgeImpl::new();
+
+		let Response = Bridge
+			.Call(APICallRequest {
+				api_method:"window.createTreeView".to_string(),
+
+				arguments:vec![
+					serde_json::json!("views.one"),
+					serde_json::json!({ "canSelectMany": true }),
+				],
+
+				correlation_id:None,
+
+				extension_id:"ext.tree".to_string(),
+			})
+			.await
+			.expect("create tree view call");
+
+		assert!(Response.success, "createTreeView must succeed");
+
+		assert_eq!(
+			Bridge.Provider_Owner("window.registerTreeDataProvider", "views.one"),
+			Some("ext.tree".to_string())
+		);
+	}
+
+	/// Provider registrations whose VS Code API takes no id derive a key from
+	/// the provider/options object instead of failing on a missing string.
+	#[tokio::test]
+	async fn test_object_only_provider_registrations_derive_id() {
+		let Bridge = APIBridgeImpl::new();
+
+		for Method in [
+			"window.registerUriHandler",
+			"window.registerFileDecorationProvider",
+			"window.registerTerminalLinkProvider",
+			"window.createTextEditorDecorationType",
+		] {
+			let Response = Bridge
+				.Call(APICallRequest {
+					api_method:Method.to_string(),
+
+					arguments:vec![serde_json::json!({ "callback": "provider" })],
+
+					correlation_id:None,
+
+					extension_id:"ext.provider".to_string(),
+				})
+				.await
+				.expect("provider registration call");
+
+			assert!(
+				Response.success,
+				"{} must succeed with an object argument",
+				Method
+			);
+
+			let Data = Response.data.expect("handle data");
+
+			assert!(
+				Data.get("handle").and_then(serde_json::Value::as_str).is_some(),
+				"{} must return a handle",
+				Method
+			);
+		}
+	}
+
+	/// `window.createTerminal` accepts a `TerminalOptions` object as its first
+	/// argument; its name and shell path must not be replaced by defaults.
+	#[tokio::test]
+	async fn test_create_terminal_reads_options_object() {
+		let Bridge = APIBridgeImpl::new();
+
+		let Response = Bridge
+			.Call(APICallRequest {
+				api_method:"window.createTerminal".to_string(),
+
+				arguments:vec![serde_json::json!({
+					"name": "build",
+					"shellPath": "pwsh",
+				})],
+
+				correlation_id:None,
+
+				extension_id:"ext.terminal".to_string(),
+			})
+			.await
+			.expect("create terminal call");
+
+		assert!(Response.success, "createTerminal must succeed");
+
+		let Data = Response.data.expect("terminal handle data");
+
+		assert_eq!(
+			Data.get("name").and_then(serde_json::Value::as_str),
+			Some("build")
+		);
+
+		assert_eq!(
+			Data.get("shell").and_then(serde_json::Value::as_str),
+			Some("pwsh")
+		);
+	}
+
 	use anyhow::Result;
 
 	use crate::Host::Runtime::APIBridge::{

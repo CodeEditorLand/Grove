@@ -110,6 +110,80 @@ mod Test {
 		);
 	}
 
+	/// Asserts a cached module is returned with the runtime that compiled it
+	/// even after the option-runtime retention cap is reached, so the cached
+	/// module never pairs with a fresh engine.
+	#[tokio::test]
+	async fn test_cached_module_keeps_compiling_runtime_beyond_option_runtime_cap()
+	{
+		let loader = ModuleLoaderImpl::new(
+			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+			WASMConfig::default(),
+		);
+
+		// Fill the retained option-runtime map with the maximum number of
+		// distinct non-default engine configurations.
+		for Index in 0..8 {
+			let options = ModuleLoadOptions {
+				cache_dir:Some(std::path::PathBuf::from(format!(
+					"land-test-cache-{}",
+					Index
+				))),
+
+				enable_cache:false,
+
+				..ModuleLoadOptions::default()
+			};
+
+			loader
+				.LoadFromMemoryWithOptions(
+					b"\0asm\x01\0\0\0",
+					ModuleSourceType::Memory,
+					&options,
+				)
+				.await
+				.expect("a module loads under a distinct option set");
+		}
+
+		let options = ModuleLoadOptions {
+			enable_cache:true,
+
+			optimized:false,
+
+			..ModuleLoadOptions::default()
+		};
+
+		let First = loader
+			.LoadFromMemoryWithOptions(
+				b"\0asm\x01\0\0\0",
+				ModuleSourceType::Memory,
+				&options,
+			)
+			.await
+			.expect("the first load compiles and caches");
+
+		let Second = loader
+			.LoadFromMemoryWithOptions(
+				b"\0asm\x01\0\0\0",
+				ModuleSourceType::Memory,
+				&options,
+			)
+			.await
+			.expect("the second load hits the module cache");
+
+		// The cache hit must carry the runtime that compiled the cached
+		// module; pairing it with a fresh engine fails instantiation.
+		assert!(Arc::ptr_eq(&First.runtime, &Second.runtime));
+
+		assert!(
+			loader
+				.InstantiateCompiled(&Second)
+				.expect("a cached module instantiates against its runtime")
+				.id
+				.starts_with("instance-")
+		);
+	}
+
 	use std::sync::Arc;
 
 	use crate::WASM::Engine::{

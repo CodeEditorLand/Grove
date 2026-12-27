@@ -109,34 +109,43 @@ impl Struct {
 						if response_ptr == 0 || response_len == 0 {
 							Ok(None)
 						} else {
-							if response_len > MaxTransferBytes {
-								return Err(anyhow::anyhow!(
-									"guest response length {} exceeds the {} \
-								 byte ceiling",
-									response_len,
-									MaxTransferBytes
-								));
-							}
+							// Read and parse before freeing, and free the guest
+							// buffer on every path (oversized, unreadable or
+							// invalid JSON included) so a failed callback does
+							// not leak guest memory.
+							let parsed:Result<Option<serde_json::Value>> =
+								(|| {
+									if response_len > MaxTransferBytes {
+										return Err(anyhow::anyhow!(
+											"guest response length {} exceeds \
+											 the {} byte ceiling",
+											response_len,
+											MaxTransferBytes
+										));
+									}
 
-							let response_bytes = {
-								let mut context =
-									StoreInstance::new(&mut *store, instance);
+									let response_bytes = {
+										let mut context =
+											StoreInstance::new(&mut *store, instance);
 
-								context.ReadBytes(
-									&memory_export,
-									response_ptr,
-									response_len,
-								)?
-							};
+										context.ReadBytes(
+											&memory_export,
+											response_ptr,
+											response_len,
+										)?
+									};
 
-							let value:serde_json::Value =
-								serde_json::from_slice(&response_bytes)
-									.map_err(|error| {
-										anyhow::anyhow!(
-											"guest response is not valid JSON: {}",
-											error
-										)
-									})?;
+									let value:serde_json::Value =
+										serde_json::from_slice(&response_bytes)
+											.map_err(|error| {
+												anyhow::anyhow!(
+													"guest response is not valid JSON: {}",
+													error
+												)
+											})?;
+
+									Ok(Some(value))
+								})();
 
 							if let Some(free_func) =
 								instance.get_func(&mut *store, &free_export)
@@ -153,7 +162,7 @@ impl Struct {
 								);
 							}
 
-							Ok(Some(value))
+							parsed
 						}
 					},
 
@@ -174,6 +183,8 @@ impl Struct {
 					},
 				};
 
+				// Always release the request buffer, including when the
+				// response could not be read or parsed.
 				if let Some(free_func) =
 					instance.get_func(&mut *store, &free_export)
 				{

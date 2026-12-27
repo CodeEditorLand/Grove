@@ -17,22 +17,15 @@ impl Struct {
 
 		callback:CommandCallback,
 	) -> Result<Command, String> {
-		let mut Commands = self
-			.commands
-			.write()
-			.map_err(|_| "Command registry poisoned".to_string())?;
-
-		let _ = Commands.insert(command_id.clone(), Arc::from(callback));
+		self.commands
+			.insert(command_id.clone(), Arc::from(callback))
+			.map_err(|_| "Command registry could not store command".to_string())?;
 
 		Ok(Command { id:command_id })
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
 use serde_json;
 

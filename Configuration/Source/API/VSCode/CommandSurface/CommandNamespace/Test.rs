@@ -88,6 +88,33 @@ mod Test {
 		assert_eq!(Error, "boom");
 	}
 
+	/// The local registry lists ids in sorted order and unregisters only the
+	/// named command.
+	#[tokio::test]
+	async fn test_registry_lists_sorted_and_unregisters_one() {
+		let Commands = CommandNamespace::new();
+
+		for ID in ["zeta", "alpha", "middle"] {
+			Commands
+				.RegisterCommand(
+					ID.to_string(),
+					Box::new(|_| Ok(json!(null))),
+				)
+				.unwrap();
+		}
+
+		assert_eq!(
+			Commands.GetCommands(),
+			vec!["alpha", "middle", "zeta"]
+		);
+
+		assert!(Commands.UnregisterCommand("middle"));
+
+		assert!(!Commands.UnregisterCommand("missing"));
+
+		assert_eq!(Commands.GetCommands(), vec!["alpha", "zeta"]);
+	}
+
 	/// An unregistered command with no transport still fails rather than
 	/// pretending it reached the editor.
 	#[tokio::test]

@@ -14,11 +14,7 @@ impl fmt::Debug for Struct {
 			.field("transport", &self.transport)
 			.field(
 				"commands",
-				&self
-					.commands
-					.read()
-					.map(|Commands| Commands.len())
-					.unwrap_or(0),
+				&self.commands.range_cloned::<String, _>(..).count(),
 			)
 			.finish()
 	}

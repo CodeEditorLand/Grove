@@ -99,6 +99,10 @@
 //!   handler or registered as a built-in.
 //! - `workspace.getConfiguration` returns the cached section snapshot as a JSON
 //!   object; live transport refresh is owned by `WorkspaceConfiguration`.
+//! - `Session::EmptyCompletionProvider` is an intentional type-level
+//!   placeholder: `languages.registerCompletionItemProvider` never uses it for
+//!   completion results. Completion requests are routed to the registering
+//!   guest through `InvokeProviderCallback` / `DispatchMountainProviderRequest`.
 //! - Event delivery is host-driven: `EmitEvent` is called by the host when an
 //!   event occurs; the built-ins themselves only record the subscription and
 //!   forward the namespace registration. Without a wired dispatcher,
@@ -136,6 +140,9 @@
 //!   `$provide*`/`$prepare*`/`$resolve*`/`$release*` provider methods listed in
 //!   `Provider_Registration_Of`, not tree/webview/task/debug/notebook/
 //!   comment/test callbacks that Mountain sends without a provider handle.
+//!   `$provideTreeChildren` resolves a registration recorded by either
+//!   `window.registerTreeDataProvider` or `window.createTreeView` under the
+//!   same id/handle.
 //! - The `VSCode` namespace facades (`API/VSCode/{Chat,Testing,SCM,Notebooks,`
 //!   `Webview,Authentication}Namespace.rs`) are id/label/handle-lifecycle
 //!   forwards only: they do not send provider objects, test items/runs/results,

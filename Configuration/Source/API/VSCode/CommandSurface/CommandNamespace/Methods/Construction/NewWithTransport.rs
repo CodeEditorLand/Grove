@@ -12,19 +12,16 @@ impl Struct {
 	/// Create a CommandNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
-			commands:Arc::new(RwLock::new(HashMap::new())),
+			commands:Arc::new(BBTreeMap::new()),
 
 			transport:Some(transport),
 		}
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
+use bbtree::BBTreeMap;
 use serde_json;
 
 use crate::{

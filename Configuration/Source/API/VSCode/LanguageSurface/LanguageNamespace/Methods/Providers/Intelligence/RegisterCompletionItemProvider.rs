@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - Register completion item provider under a fresh handle, storing and
-//!   forwarding the comma-joined `trigger_characters`; returns a `Disposable`
-//!   that removes the registration and forwards its unregistration.
+//!   forwarding the trigger characters (as the comma-joined
+//!   `trigger_characters` string and the `triggerCharacters` array); returns a
+//!   `Disposable` that removes the registration and forwards its
+//!   unregistration.
 //!
 //! ## Limits
 //!
@@ -24,13 +26,10 @@ impl Struct {
 
 		trigger_characters:Option<Vec<String>>,
 	) -> Result<Disposable, String> {
-		let TriggerStr =
-			trigger_characters.map(|Characters| Characters.join(","));
-
 		Ok(self.register_with_trigger(
 			"completion",
 			&selector,
-			TriggerStr.as_deref(),
+			trigger_characters.as_deref(),
 		))
 	}
 }

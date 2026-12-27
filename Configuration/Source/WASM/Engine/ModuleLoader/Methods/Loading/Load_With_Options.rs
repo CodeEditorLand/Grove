@@ -27,11 +27,7 @@ impl Struct {
 			wasm_bytes.len()
 		);
 
-		let bytes = wasm_bytes.to_vec();
-
 		let options = options.clone();
-
-		let runtime = self.RuntimeForOptions(&options).await?;
 
 		let CacheKey = format!(
 			"{}:{}",
@@ -40,20 +36,19 @@ impl Struct {
 		);
 
 		let Cached = match options.enable_cache {
-			true => {
-				self.module_cache
-					.lock()
-					.ok()
-					.and_then(|Cache| Cache.get(&CacheKey).cloned())
-			},
+			true => self.module_cache.get_cloned(&CacheKey),
 
 			false => None,
 		};
 
-		let module = match Cached {
-			Some(module) => module,
+		let (module, runtime) = match Cached {
+			Some((module, runtime)) => (module, runtime),
 
 			None => {
+				let runtime = self.RuntimeForOptions(&options).await?;
+
+				let bytes = wasm_bytes.to_vec();
+
 				let compile_runtime = Arc::clone(&runtime);
 
 				let compile_options = options.clone();
@@ -74,12 +69,13 @@ impl Struct {
 				})??;
 
 				if options.enable_cache {
-					if let Ok(mut Cache) = self.module_cache.lock() {
-						let _ = Cache.insert(CacheKey, module.clone());
-					}
+					let _ = self.module_cache.insert(
+						CacheKey,
+						(module.clone(), Arc::clone(&runtime)),
+					);
 				}
 
-				module
+				(module, runtime)
 			},
 		};
 

@@ -48,15 +48,21 @@
 //!
 //! ## Limits
 //!
-//! - Does not send the provider object to Mountain; the comma-joined `language`
-//!   values of the selector and the comma-joined trigger characters are
-//!   forwarded.
-//! - `RegisterCompletionItemProvider` stores and forwards its trigger
-//!   characters; the provider object itself is still dropped, and it is `async`
-//!   but awaits nothing.
+//! - Does not send the provider object to Mountain; the serialized document
+//!   selector (with the comma-joined language ids kept as `languages`) and the
+//!   trigger characters as both a `triggerCharacters` array and the
+//!   comma-joined `trigger_characters` string are forwarded.
+//! - Provider registrations use Mountain's snake-case
+//!   `register_*_provider` / `unregister_*_provider` wire names; provider types
+//!   without a mapped wire keep the legacy `register_<ProviderType>` spelling.
+//! - `RegisterCompletionItemProvider` and
+//!   `RegisterOnTypeFormattingEditProvider` store and forward their trigger
+//!   characters; the provider object itself is still dropped, and
+//!   `RegisterCompletionItemProvider` is `async` but awaits nothing.
 //! - On disposal the Mountain-side provider is unregistered with a spawned
-//!   `unregister_<provider>` notification when a transport is wired;
-//!   serialization failures for forwarded notifications are discarded.
+//!   `unregister_*_provider` (or legacy `unregister_<ProviderType>`)
+//!   notification when a transport is wired; serialization failures for
+//!   forwarded notifications are discarded.
 //! - Nothing at this level: declaration file; each category owns its items'
 //!   contracts.
 //!

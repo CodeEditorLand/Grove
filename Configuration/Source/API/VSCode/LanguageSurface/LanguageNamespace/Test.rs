@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Covers selector matching scores and the primed language cache.
+//! - Covers selector matching scores, the primed language cache, on-type
+//!   formatting trigger storage and the Mountain provider wire mapping.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -54,11 +55,74 @@ mod Test {
 		);
 	}
 
+	/// On-type formatting keeps every trigger character it was registered
+	/// with instead of dropping the argument.
+	#[test]
+	fn OnTypeFormattingStoresTriggerCharacters() {
+		let Namespace = LanguageNamespace::new();
+
+		let Selector:DocumentSelector = vec![DocumentFilter {
+			language:Some("rust".to_string()),
+
+			scheme:None,
+
+			pattern:None,
+		}];
+
+		let _Disposable = Namespace.RegisterOnTypeFormattingEditProvider(
+			Selector,
+			vec!["}".to_string(), ";".to_string()],
+		);
+
+		let Record = Namespace
+			.store
+			.entries
+			.get_cloned(&0u64)
+			.expect("on-type formatting registration record");
+
+		assert_eq!(Record.0, "onTypeFormatting");
+
+		assert_eq!(Record.1, "rust");
+
+		assert_eq!(Record.2, "},;");
+	}
+
+	/// Provider types map to the snake-case `register_*_provider` wires
+	/// Mountain accepts; unknown types keep the legacy spelling fallback.
+	#[test]
+	fn ProviderWireMapsToMountainRegistrationNames() {
+		assert_eq!(Provider_Wire::Fn("hover"), Some("hover_provider"));
+
+		assert_eq!(
+			Provider_Wire::Fn("completion"),
+			Some("completion_item_provider")
+		);
+
+		assert_eq!(
+			Provider_Wire::Fn("onTypeFormatting"),
+			Some("on_type_formatting_provider")
+		);
+
+		assert_eq!(
+			Provider_Wire::Fn("references"),
+			Some("reference_provider")
+		);
+
+		assert_eq!(
+			Provider_Wire::Fn("workspaceSymbol"),
+			Some("work_space_symbol_provider")
+		);
+
+		assert_eq!(Provider_Wire::Fn("languageConfiguration"), None);
+	}
+
 	use crate::API::VSCode::{
 		Contract::{
 			DocumentFilter::Struct as DocumentFilter,
 			DocumentSelector::Type as DocumentSelector,
 		},
-		LanguageSurface::LanguageNamespace::Struct as LanguageNamespace,
+		LanguageSurface::LanguageNamespace::{
+			Methods::Registration::Provider_Wire, Struct as LanguageNamespace,
+		},
 	};
 }

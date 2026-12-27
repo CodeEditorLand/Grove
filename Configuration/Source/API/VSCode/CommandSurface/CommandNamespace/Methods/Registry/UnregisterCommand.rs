@@ -11,11 +11,7 @@
 impl Struct {
 	/// Remove a locally registered command and forward the unregistration.
 	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
-		let removed = self
-			.commands
-			.write()
-			.map(|mut Commands| Commands.remove(command_id).is_some())
-			.unwrap_or(false);
+		let removed = self.commands.remove(command_id).is_some();
 
 		if removed {
 			self.Notify(
@@ -31,11 +27,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
 use serde_json;
 

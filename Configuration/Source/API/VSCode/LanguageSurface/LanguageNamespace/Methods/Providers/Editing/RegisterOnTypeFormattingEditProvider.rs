@@ -2,22 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - Register on-type formatting provider
+//! - Register on-type formatting provider under a fresh handle, storing and
+//!   forwarding the trigger characters; returns a `Disposable` that removes
+//!   the registration and forwards its unregistration.
 //!
 //! ## Limits
 //!
-//! - See the item contract below for details.
+//! - The provider object itself is not transported to Mountain; only the
+//!   selector filters and trigger characters are forwarded.
 
 impl Struct {
-	/// Register on-type formatting provider
+	/// Register on-type formatting provider, forwarding its trigger
+	/// characters.
 	pub fn RegisterOnTypeFormattingEditProvider(
 		&self,
 
 		selector:DocumentSelector,
 
-		_trigger_characters:Vec<String>,
+		trigger_characters:Vec<String>,
 	) -> Disposable {
-		self.register("onTypeFormatting", &selector)
+		self.register_with_trigger(
+			"onTypeFormatting",
+			&selector,
+			Some(&trigger_characters),
+		)
 	}
 }
 

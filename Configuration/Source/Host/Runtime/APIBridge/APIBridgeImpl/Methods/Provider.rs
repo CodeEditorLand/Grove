@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `DispatchMountainProviderRequest`, `EmitEvent` and
-//!   `InvokeProviderCallback`.
+//! - Declares `DispatchMountainProviderRequest`, `EmitEvent`,
+//!   `InvokeProviderCallback` and `Provider_Owner`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits
@@ -15,3 +15,5 @@ pub mod DispatchMountainProviderRequest;
 pub mod EmitEvent;
 
 pub mod InvokeProviderCallback;
+
+pub mod Provider_Owner;

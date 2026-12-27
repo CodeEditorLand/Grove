@@ -4,6 +4,12 @@
 //!
 //! - Internal helper: insert a registration (optionally with trigger
 //!   characters) and return a disposable handle.
+//! - Forwards the serialized document selector (not only its language ids),
+//!   the trigger-character array as both `triggerCharacters` and
+//!   `options.triggerCharacters`, and the comma-joined
+//!   `trigger_characters` string Mountain's registration handlers read.
+//! - Maps the camelCase provider type to Mountain's snake-case
+//!   `register_*_provider` / `unregister_*_provider` wire names.
 //!
 //! ## Limits
 //!
@@ -19,7 +25,7 @@ impl Struct {
 
 		selector:&DocumentSelector,
 
-		trigger_characters:Option<&str>,
+		trigger_characters:Option<&[String]>,
 	) -> Disposable {
 		let ProviderTypeOwned = provider_type.to_string();
 
@@ -29,7 +35,54 @@ impl Struct {
 			.collect::<Vec<_>>()
 			.join(",");
 
-		let TriggerStr = trigger_characters.unwrap_or("").to_string();
+		let SelectorValue:Vec<serde_json::Value> = selector
+			.iter()
+			.map(|Filter| {
+				let mut Object = serde_json::Map::new();
+
+				if let Some(Language) = &Filter.language {
+					let _ = Object.insert(
+						"language".to_string(),
+						serde_json::json!(Language),
+					);
+				}
+
+				if let Some(Scheme) = &Filter.scheme {
+					let _ = Object.insert(
+						"scheme".to_string(),
+						serde_json::json!(Scheme),
+					);
+				}
+
+				if let Some(Pattern) = &Filter.pattern {
+					let _ = Object.insert(
+						"pattern".to_string(),
+						serde_json::json!(Pattern),
+					);
+				}
+
+				serde_json::Value::Object(Object)
+			})
+			.collect();
+
+		let TriggerChars:Vec<String> = trigger_characters
+			.map(|Characters| Characters.to_vec())
+			.unwrap_or_default();
+
+		let TriggerStr = TriggerChars.join(",");
+
+		let (RegisterMethod, UnregisterMethod) =
+			match super::Provider_Wire::Fn(&ProviderTypeOwned) {
+				Some(Wire) => (
+					format!("register_{}", Wire),
+					format!("unregister_{}", Wire),
+				),
+
+				None => (
+					format!("register_{}", ProviderTypeOwned),
+					format!("unregister_{}", ProviderTypeOwned),
+				),
+			};
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
@@ -52,11 +105,14 @@ impl Struct {
 		match &self.transport {
 			Some(Transport) => {
 				let Notification = serde_json::json!({
-					"method": format!("register_{}", ProviderTypeOwned),
+					"method": RegisterMethod,
 					"parameters": {
 						"extension_id": "grove-extension",
 						"handle": Handle,
-						"language_selector": SelectorStr,
+						"language_selector": SelectorValue,
+						"languages": SelectorStr,
+						"options": { "triggerCharacters": TriggerChars.clone() },
+						"triggerCharacters": TriggerChars.clone(),
 						"trigger_characters": TriggerStr,
 					}
 				});
@@ -93,7 +149,7 @@ impl Struct {
 
 			if let Some(Transport) = &TransportForDispose {
 				let Notification = serde_json::json!({
-					"method": format!("unregister_{}", DisposableType),
+					"method": UnregisterMethod,
 					"parameters": {
 						"extension_id": "grove-extension",
 						"handle": Handle,

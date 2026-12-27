@@ -11,16 +11,13 @@
 impl Struct {
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
-		Self { commands:Arc::new(RwLock::new(HashMap::new())), transport:None }
+		Self { commands:Arc::new(BBTreeMap::new()), transport:None }
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
+use bbtree::BBTreeMap;
 use serde_json;
 
 use crate::{

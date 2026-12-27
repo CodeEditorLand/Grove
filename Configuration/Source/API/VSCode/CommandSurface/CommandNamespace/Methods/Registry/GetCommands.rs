@@ -13,9 +13,9 @@ impl Struct {
 	pub fn GetCommands(&self) -> Vec<String> {
 		let mut IDs:Vec<String> = self
 			.commands
-			.read()
-			.map(|Commands| Commands.keys().cloned().collect())
-			.unwrap_or_default();
+			.range_cloned::<String, _>(..)
+			.map(|(ID, _)| ID)
+			.collect();
 
 		IDs.sort();
 
@@ -23,11 +23,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
 use serde_json;
 

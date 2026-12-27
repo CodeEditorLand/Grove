@@ -43,10 +43,8 @@ impl Struct {
 
 		let key = OptionsKey(options);
 
-		if let Ok(Runtimes) = self.option_runtimes.lock() {
-			if let Some(existing) = Runtimes.get(&key) {
-				return Ok(Arc::clone(existing));
-			}
+		if let Some(existing) = self.option_runtimes.get_cloned(&key) {
+			return Ok(existing);
 		}
 
 		let runtime = Arc::new(
@@ -57,13 +55,13 @@ impl Struct {
 			.await?,
 		);
 
-		if let Ok(mut Runtimes) = self.option_runtimes.lock() {
-			// Bound retained option runtimes so a sequence of distinct
-			// engine-option loads cannot grow the map without limit; beyond
-			// the cap the new runtime still serves this compiled module.
-			if Runtimes.len() < MaxOptionRuntimes {
-				let _ = Runtimes.insert(key, Arc::clone(&runtime));
-			}
+		// Bound retained option runtimes so a sequence of distinct
+		// engine-option loads cannot grow the map without limit; beyond
+		// the cap the new runtime still serves this compiled module.
+		if self.option_runtimes.range_cloned::<String, _>(..).count()
+			< MaxOptionRuntimes
+		{
+			let _ = self.option_runtimes.insert(key, Arc::clone(&runtime));
 		}
 
 		Ok(runtime)

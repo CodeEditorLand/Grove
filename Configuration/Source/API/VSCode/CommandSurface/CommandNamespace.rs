@@ -69,15 +69,12 @@ pub struct Struct {
 
 	/// Locally registered command callbacks shared by clones.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) commands:
-		Arc<RwLock<HashMap<String, Arc<CommandCallback>>>>,
+		Arc<BBTreeMap<String, Arc<CommandCallback>>>,
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::Arc};
 
+use bbtree::BBTreeMap;
 use serde_json;
 
 use crate::{

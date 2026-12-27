@@ -21,6 +21,8 @@
 //! ## Limits
 //!
 //! - `lazy_compilation` is advisory (wasmtime 52 has no lazy compilation).
+//! - `allow_host_memory` is advisory: wasmtime has no guest-to-host-memory
+//!   access switch, so requesting it logs a warning and grants nothing.
 //! - `max_execution_time_ms` is the wall-clock budget enforced by the epoch
 //!   deadline. Fuel is a deterministic instruction-count allowance (most
 //!   WebAssembly instructions consume 1 unit; `nop`/`drop`/`block`/`loop`
