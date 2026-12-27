@@ -12,7 +12,7 @@ impl Struct {
 	/// Whether telemetry is enabled.
 	pub fn IsTelemetryEnabled(&self) -> bool {
 		std::env::var("VSCODE_TELEMETRY_ENABLED")
-			.map(|Value| Value != "0" && !Value.eq_ignore_ascii_case("false"))
+			.map(|Value| Hosted::Text::Flag::Parse(&Value).unwrap_or(true))
 			.unwrap_or(true)
 	}
 }

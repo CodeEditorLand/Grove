@@ -12,7 +12,7 @@ impl Struct {
 	/// Whether this host runs on a mobile device.
 	pub fn IsMobile(&self) -> bool {
 		std::env::var("VSCODE_IS_MOBILE")
-			.map(|Value| Value == "1" || Value.eq_ignore_ascii_case("true"))
+			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(false)
 	}
 }

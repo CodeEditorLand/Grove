@@ -12,7 +12,7 @@ impl Struct {
 	/// Whether this is a fresh install.
 	pub fn IsNewAppInstall(&self) -> bool {
 		std::env::var("VSCODE_NEW_INSTALL")
-			.map(|Value| Value == "1" || Value.eq_ignore_ascii_case("true"))
+			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(false)
 	}
 }

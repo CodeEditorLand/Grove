@@ -22,8 +22,7 @@ impl Struct {
 		};
 
 		for Document in Documents.iter_mut() {
-			let ExistingURI =
-				Document.get("uri").and_then(serde_json::Value::as_str);
+			let ExistingURI = G!(Document |> Key("uri") |> Texted);
 
 			if match uri {
 				Some(URI) => ExistingURI == Some(URI),

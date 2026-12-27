@@ -17,23 +17,22 @@ pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
 	if extensions.is_empty() {
 		crate::dev_log!("extensions", "No extensions loaded");
 	} else {
-		Print(format_args!("Loaded extensions:\n"));
+		Hosted::BestEffort_Stdout!("Loaded extensions:\n");
 
 		for ext in extensions {
 			if detailed {
-				Print(format_args!("  {:#?}\n", ext));
+				Hosted::BestEffort_Stdout!("  {:#?}\n", ext);
 			} else {
-				Print(format_args!("  {} ({})\n", ext.name, ext.version));
+				Hosted::BestEffort_Stdout!(
+					"  {} ({})\n",
+					ext.name,
+					ext.version
+				);
 			}
 		}
 	}
 
 	Ok(())
-}
-
-/// Best-effort stdout write: a closed pipe must not abort the CLI.
-fn Print(Arguments:std::fmt::Arguments<'_>) {
-	let _ = std::io::Write::write_fmt(&mut std::io::stdout(), Arguments);
 }
 
 use std::{path::PathBuf, sync::Arc};

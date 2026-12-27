@@ -578,15 +578,9 @@ mod Test {
 
 		let Data = Response.data.expect("terminal handle data");
 
-		assert_eq!(
-			Data.get("name").and_then(serde_json::Value::as_str),
-			Some("build")
-		);
+		assert_eq!(G!(Data |> Key("name") |> Texted), Some("build"));
 
-		assert_eq!(
-			Data.get("shell").and_then(serde_json::Value::as_str),
-			Some("pwsh")
-		);
+		assert_eq!(G!(Data |> Key("shell") |> Texted), Some("pwsh"));
 	}
 
 	use anyhow::Result;
