@@ -108,12 +108,16 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	G!(ServiceRegister::Struct::UnregisterFromMountain(
 		&service_id,
+
 		&mountain_address,
 	)
 	.await |> Best_Effort(|error| crate::dev_log!(
 			"grove",
+
 			"warn: failed to unregister service '{}': {}",
+
 			service_id,
+
 			error
 		)));
 

@@ -24,11 +24,17 @@ use crate::API::{
 fn completion_item_emits_camel_case_text_fields() {
 	let Item = CompletionItem {
 		label:"l".to_string(),
+
 		kind:None,
+
 		detail:None,
+
 		documentation:None,
+
 		preselect:Some(true),
+
 		sort_text:Some("s".to_string()),
+
 		filter_text:Some("f".to_string()),
 	};
 
@@ -45,9 +51,9 @@ fn completion_item_emits_camel_case_text_fields() {
 	assert!(Json.get("filter_text").is_none());
 
 	let Legacy:CompletionItem = serde_json::from_value(serde_json::json!({
+		"filter_text": "f",
 		"label": "l",
-		"sort_text": "s",
-		"filter_text": "f"
+		"sort_text": "s"
 	}))
 	.unwrap();
 
@@ -61,16 +67,23 @@ fn completion_item_emits_camel_case_text_fields() {
 fn diagnostic_emits_camel_case_related_information() {
 	let Span = Range {
 		start:Position { line:0, character:0 },
+
 		end:Position { line:0, character:1 },
 	};
 
 	let Message = Diagnostic {
 		range:Span,
+
 		severity:None,
+
 		code:None,
+
 		source:None,
+
 		message:"m".to_string(),
+
 		tags:None,
+
 		related_information:Some(Vec::new()),
 	};
 
@@ -81,11 +94,11 @@ fn diagnostic_emits_camel_case_related_information() {
 	assert!(Json.get("related_information").is_none());
 
 	let Legacy:Diagnostic = serde_json::from_value(serde_json::json!({
-		"range": {
-			"start": { "line": 0, "character": 0 },
-			"end": { "line": 0, "character": 1 }
-		},
 		"message": "m",
+		"range": {
+			"end": { "character": 1, "line": 0 },
+			"start": { "character": 0, "line": 0 }
+		},
 		"related_information": []
 	}))
 	.unwrap();
@@ -98,6 +111,7 @@ fn diagnostic_emits_camel_case_related_information() {
 fn text_edit_emits_camel_case_new_text() {
 	let Span = Range {
 		start:Position { line:0, character:0 },
+
 		end:Position { line:0, character:1 },
 	};
 
@@ -110,11 +124,11 @@ fn text_edit_emits_camel_case_new_text() {
 	assert!(Json.get("new_text").is_none());
 
 	let Legacy:TextEdit = serde_json::from_value(serde_json::json!({
+		"new_text": "x",
 		"range": {
-			"start": { "line": 0, "character": 0 },
-			"end": { "line": 0, "character": 1 }
-		},
-		"new_text": "x"
+			"end": { "character": 1, "line": 0 },
+			"start": { "character": 0, "line": 0 }
+		}
 	}))
 	.unwrap();
 
@@ -126,8 +140,11 @@ fn text_edit_emits_camel_case_new_text() {
 fn extension_emits_camel_case_is_active() {
 	let Record = Extension {
 		id:"publisher.name".to_string(),
+
 		extension_path:"/ext".to_string(),
+
 		is_active:true,
+
 		package_json:serde_json::json!({ "name": "x" }),
 	};
 
@@ -142,8 +159,8 @@ fn extension_emits_camel_case_is_active() {
 	assert!(Json.get("is_active").is_none());
 
 	let Legacy:Extension = serde_json::from_value(serde_json::json!({
-		"id": "publisher.name",
 		"extensionPath": "/ext",
+		"id": "publisher.name",
 		"is_active": true,
 		"packageJSON": {}
 	}))
@@ -152,8 +169,8 @@ fn extension_emits_camel_case_is_active() {
 	assert!(Legacy.is_active);
 
 	let Current:Extension = serde_json::from_value(serde_json::json!({
-		"id": "publisher.name",
 		"extensionPath": "/ext",
+		"id": "publisher.name",
 		"isActive": true,
 		"packageJSON": {}
 	}))
