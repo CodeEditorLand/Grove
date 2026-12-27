@@ -343,7 +343,7 @@ graph LR
 
 | Path                                                              | Protocol / Mechanism                                                                                                                                                                           | Use Case                                                 |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; `Standalone --GrpcAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
+| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionApiCall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `IPC`             | Unix domain socket `grove-ipc.sock` or `Windows` named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap                                         | Local single-machine communication                       |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via [`Mist`][Mist] 🌫️ | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature); shared secret from `MountainWebSocketSecret`; reconnect backoff                                                                  | Event-driven, decoupled workflows                        |
 | [Grove][Grove] 🌳 → [Cocoon][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
@@ -509,7 +509,7 @@ execution environments for the Land 🏞️ editor's extension system:
 | [**Cocoon**][Cocoon] 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision |
 
 [Grove][Grove] 🌳 communicates with [`Mountain`][Mountain] ⛰️ via `gRPC`
-(`Grove.GroveService/ExtensionApiCall`; `Standalone --GrpcAddress` default
+(`Grove.GroveService/ExtensionApiCall`; `Standalone --gRPCAddress` default
 `127.0.0.1:50051`, `Transport::default()` gRPC at `127.0.0.1:50050`, Protocol
 endpoint default `127.0.0.1:50050`), `IPC` (Unix socket or `Windows` named
 pipe), or the [`Mist`][Mist] 🌫️ WebSocket transport for event-driven workflows.

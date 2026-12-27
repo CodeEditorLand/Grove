@@ -14,7 +14,7 @@ impl Struct {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
 			&self.transport,
-			"lmMcpProvider",
+			"lmMCPProvider",
 			ID,
 			"",
 			"lm.registerMcpServerDefinitionProvider",

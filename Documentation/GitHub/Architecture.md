@@ -289,11 +289,11 @@ threads and frees buffers through `__grove_free` when the guest exports it.
 ### Host Function Bridge 🌉
 
 ```rust
-let mut WasmConfig = WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
+let mut WASMConfig = WASMConfig::new(memory_limit_mb, max_execution_time_ms, wasi);
 
-WasmConfig.GrantWasiDir(Host, Guest, false);
-WasmConfig.GrantWasiEnv(Key, Value);
-WasmConfig.AllowWasiNetwork();
+WASMConfig.GrantWasiDir(Host, Guest, false);
+WASMConfig.GrantWasiEnv(Key, Value);
+WASMConfig.AllowWasiNetwork();
 ```
 
 - Strings, arrays and objects cross the guest boundary as an `i32` pointer to a
@@ -384,7 +384,7 @@ A bare binary with no verb is refused.
 
 | Verb         | Purpose                                                                                                                | Key flags                                                                                                                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Standalone` | Build one host; with no `--Extension` it stays running until Ctrl+C, with an extension it loads, activates and returns | `--Extension`, `--Transport` (`grpc`, `ipc`, `wasm`), `--GrpcAddress` (default `127.0.0.1:50051`), `--Wasi`, `--MemoryLimitMb` (512), `--MaxExecutionTimeMs` (30000), `--PreopenedDir`, `--PreopenedDirRw`, `--WasiEnv`, `--AllowNetwork`, `--CacheDir`, `--EnableCache` |
+| `Standalone` | Build one host; with no `--Extension` it stays running until Ctrl+C, with an extension it loads, activates and returns | `--Extension`, `--Transport` (`grpc`, `ipc`, `wasm`), `--gRPCAddress` (default `127.0.0.1:50051`), `--Wasi`, `--MemoryLimitMb` (512), `--MaxExecutionTimeMs` (30000), `--PreopenedDir`, `--PreopenedDirRw`, `--WasiEnv`, `--AllowNetwork`, `--CacheDir`, `--EnableCache` |
 | `Service`    | Register with [`Mountain`][Mountain] ⛰️ and keep running                                                               | `--MountainAddress` (default `127.0.0.1:50050`), `--ServiceName`, `--AutoReconnect`                                                                                                                                                                                      |
 | `Validate`   | Validate an extension manifest without activating it                                                                   | `--ManifestPath` (required), `--Detailed`                                                                                                                                                                                                                                |
 | `Build`      | Validate and copy a pre-built `.wasm` module; it does not invoke `rustc` or `cargo`                                    | `--Source`, `--Output`, `--OptLevel` (default `3`), `--Target`                                                                                                                                                                                                           |

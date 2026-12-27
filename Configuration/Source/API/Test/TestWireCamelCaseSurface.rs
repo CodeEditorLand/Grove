@@ -59,13 +59,13 @@ fn text_document_item_emits_camel_case_language_id() {
 		version:1,
 	};
 
-	let Json = serde_json::to_value(&Item).unwrap();
+	let JSON = serde_json::to_value(&Item).unwrap();
 
-	assert_eq!(Json["languageId"], "rust");
+	assert_eq!(JSON["languageId"], "rust");
 
-	assert!(Json.get("language_id").is_none());
+	assert!(JSON.get("language_id").is_none());
 
-	assert_no_snake_case_keys(&Json, "TextDocumentItem");
+	assert_no_snake_case_keys(&JSON, "TextDocumentItem");
 }
 
 /// Create-file options emit `ignoreIfExists` and no snake_case key.
@@ -77,15 +77,15 @@ fn create_file_options_emits_camel_case_ignore_if_exists() {
 		overwrite:Some(false),
 	};
 
-	let Json = serde_json::to_value(&Options).unwrap();
+	let JSON = serde_json::to_value(&Options).unwrap();
 
-	assert_eq!(Json["ignoreIfExists"], true);
+	assert_eq!(JSON["ignoreIfExists"], true);
 
-	assert_eq!(Json["overwrite"], false);
+	assert_eq!(JSON["overwrite"], false);
 
-	assert!(Json.get("ignore_if_exists").is_none());
+	assert!(JSON.get("ignore_if_exists").is_none());
 
-	assert_no_snake_case_keys(&Json, "CreateFileOptions");
+	assert_no_snake_case_keys(&JSON, "CreateFileOptions");
 }
 
 /// Partial-result params emit `partialResultToken`.
@@ -95,13 +95,13 @@ fn partial_result_params_emit_camel_case_token() {
 		partial_result_token:Some("token-1".to_string()),
 	};
 
-	let Json = serde_json::to_value(&Params).unwrap();
+	let JSON = serde_json::to_value(&Params).unwrap();
 
-	assert_eq!(Json["partialResultToken"], "token-1");
+	assert_eq!(JSON["partialResultToken"], "token-1");
 
-	assert!(Json.get("partial_result_token").is_none());
+	assert!(JSON.get("partial_result_token").is_none());
 
-	assert_no_snake_case_keys(&Json, "PartialResultParams");
+	assert_no_snake_case_keys(&JSON, "PartialResultParams");
 }
 
 /// Work-done progress params emit `workDoneToken`.
@@ -110,11 +110,11 @@ fn work_done_progress_params_emit_camel_case_token() {
 	let Params =
 		WorkDoneProgressParams { work_done_token:Some("token-2".to_string()) };
 
-	let Json = serde_json::to_value(&Params).unwrap();
+	let JSON = serde_json::to_value(&Params).unwrap();
 
-	assert_eq!(Json["workDoneToken"], "token-2");
+	assert_eq!(JSON["workDoneToken"], "token-2");
 
-	assert!(Json.get("work_done_token").is_none());
+	assert!(JSON.get("work_done_token").is_none());
 
-	assert_no_snake_case_keys(&Json, "WorkDoneProgressParams");
+	assert_no_snake_case_keys(&JSON, "WorkDoneProgressParams");
 }

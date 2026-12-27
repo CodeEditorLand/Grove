@@ -38,17 +38,17 @@ fn completion_item_emits_camel_case_text_fields() {
 		filter_text:Some("f".to_string()),
 	};
 
-	let Json = serde_json::to_value(&Item).unwrap();
+	let JSON = serde_json::to_value(&Item).unwrap();
 
-	assert_eq!(Json["sortText"], "s");
+	assert_eq!(JSON["sortText"], "s");
 
-	assert_eq!(Json["filterText"], "f");
+	assert_eq!(JSON["filterText"], "f");
 
-	assert_eq!(Json["preselect"], true);
+	assert_eq!(JSON["preselect"], true);
 
-	assert!(Json.get("sort_text").is_none());
+	assert!(JSON.get("sort_text").is_none());
 
-	assert!(Json.get("filter_text").is_none());
+	assert!(JSON.get("filter_text").is_none());
 
 	let Legacy:CompletionItem = serde_json::from_value(serde_json::json!({
 		"filter_text": "f",
@@ -87,11 +87,11 @@ fn diagnostic_emits_camel_case_related_information() {
 		related_information:Some(Vec::new()),
 	};
 
-	let Json = serde_json::to_value(&Message).unwrap();
+	let JSON = serde_json::to_value(&Message).unwrap();
 
-	assert_eq!(Json["relatedInformation"], serde_json::json!([]));
+	assert_eq!(JSON["relatedInformation"], serde_json::json!([]));
 
-	assert!(Json.get("related_information").is_none());
+	assert!(JSON.get("related_information").is_none());
 
 	let Legacy:Diagnostic = serde_json::from_value(serde_json::json!({
 		"message": "m",
@@ -117,11 +117,11 @@ fn text_edit_emits_camel_case_new_text() {
 
 	let Edit = TextEdit { range:Span, new_text:"x".to_string() };
 
-	let Json = serde_json::to_value(&Edit).unwrap();
+	let JSON = serde_json::to_value(&Edit).unwrap();
 
-	assert_eq!(Json["newText"], "x");
+	assert_eq!(JSON["newText"], "x");
 
-	assert!(Json.get("new_text").is_none());
+	assert!(JSON.get("new_text").is_none());
 
 	let Legacy:TextEdit = serde_json::from_value(serde_json::json!({
 		"new_text": "x",
@@ -148,15 +148,15 @@ fn extension_emits_camel_case_is_active() {
 		package_json:serde_json::json!({ "name": "x" }),
 	};
 
-	let Json = serde_json::to_value(&Record).unwrap();
+	let JSON = serde_json::to_value(&Record).unwrap();
 
-	assert_eq!(Json["isActive"], true);
+	assert_eq!(JSON["isActive"], true);
 
-	assert_eq!(Json["extensionPath"], "/ext");
+	assert_eq!(JSON["extensionPath"], "/ext");
 
-	assert_eq!(Json["packageJSON"], serde_json::json!({ "name": "x" }));
+	assert_eq!(JSON["packageJSON"], serde_json::json!({ "name": "x" }));
 
-	assert!(Json.get("is_active").is_none());
+	assert!(JSON.get("is_active").is_none());
 
 	let Legacy:Extension = serde_json::from_value(serde_json::json!({
 		"extensionPath": "/ext",

@@ -23,7 +23,7 @@ impl Struct {
 
 					let mut TotalMicros:u128 = 0;
 
-					for (_Id, Module) in Modules.iter() {
+					for (_ID, Module) in Modules.iter() {
 						for Stats in Module.function_stats.values() {
 							Calls = Calls.saturating_add(Stats.call_count);
 

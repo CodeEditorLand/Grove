@@ -20,7 +20,7 @@ impl Struct {
 			Label,
 			"scm.createSourceControl",
 			"scm.disposeSourceControl",
-			"ScmNamespace",
+			"SCMNamespace",
 			"registered source control",
 			"disposed source control",
 		)
