@@ -66,6 +66,9 @@ tonic-prost = { workspace = true, optional = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
+# The workspace entry owns `default-features = false` and the full explicit
+# feature set (including `threads` for `Config::wasm_threads` and `gc-drc` for
+# `Config::wasm_reference_types`); these member features are additive.
 wasmtime = { workspace = true, features = [
 	"async",
 	"cache",
@@ -74,11 +77,12 @@ wasmtime = { workspace = true, features = [
 	"cranelift",
 ], optional = true }
 # Grove uses only the WASI preview1 surface (`wasmtime_wasi::p1` and the
-# shared context builder). The crate's default features also enable `p2` and
-# `p3`; `p1` already pulls in `p2`, but `p3` alone adds the component-model
-# async and bytes features (`wasmtime/component-model-async`,
-# `wasmtime/component-model-bytes`) that nothing here calls. Keep `p1` and
-# compile the rest out of the native Grove binary.
+# shared context builder). The workspace `wasmtime-wasi` entry disables the
+# crate defaults (p1, p2, p3) and selects `p1`; `p1` already pulls in `p2`,
+# while `p3` alone adds the component-model async and bytes features
+# (`wasmtime/component-model-async`, `wasmtime/component-model-bytes`) that
+# nothing here calls. Keep `p1` and compile the rest out of the native Grove
+# binary.
 wasmtime-wasi = { workspace = true, default-features = false, features = [
 	"p1",
 ], optional = true }
