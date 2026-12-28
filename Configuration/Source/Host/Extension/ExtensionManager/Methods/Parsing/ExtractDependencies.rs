@@ -15,15 +15,7 @@ impl Struct {
 
 		manifest:&serde_json::Value,
 	) -> Vec<String> {
-		G!(manifest
-			|> Key("extensionDependencies")
-			|> Listed
-			|> Map(|arr| {
-				arr.iter()
-					.filter_map(|v| v.as_str().map(|s| s.to_string()))
-					.collect()
-			})
-			|> Default)
+		Hosted::ExtensionCompatibility::Declared_Dependencies_Of(manifest)
 	}
 }
 
