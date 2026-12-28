@@ -1116,7 +1116,8 @@ impl Struct {
 			"window.setStatusBarMessage" => {
 				let Text = Arg_Str(args, 0, method)?;
 
-				let Target = format!("status-{}", Hosted::Identity::UUID::Mint());
+				let Target =
+					format!("status-{}", Hosted::Identity::UUID::Mint());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -2169,7 +2170,8 @@ impl Struct {
 			},
 
 			"window.createQuickPick" => {
-				let ID = format!("quickPick-{}", Hosted::Identity::UUID::Mint());
+				let ID =
+					format!("quickPick-{}", Hosted::Identity::UUID::Mint());
 
 				Ok(self.Handle_Result(
 					extension_id,
