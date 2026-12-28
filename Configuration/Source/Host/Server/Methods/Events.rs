@@ -112,11 +112,7 @@ impl GroveEventStream for HostService {
 }
 
 use crate::{
-	Host::Server::{
-		HostService,
-		Methods::Mapping::MatchesFilter,
-		Struct,
-	},
+	Host::Server::{HostService, Methods::Mapping::MatchesFilter, Struct},
 	Transport::Channel::gRPCTransport::Generated::{
 		ExtensionEvent,
 		ExtensionIdentifier,

@@ -11,8 +11,8 @@
 //! - `ArgumentsOf(<bytes>)`: a JSON array decodes to its items, any other JSON
 //!   value becomes one argument, non-JSON bytes become one string argument, and
 //!   empty bytes decode to no arguments.
-//! - `KindName`, `MatchesFilter`: event-stream filter helpers. Event
-//!   timestamps come from `Hosted::Time::Now_Millis` in the caller.
+//! - `KindName`, `MatchesFilter`: event-stream filter helpers. Event timestamps
+//!   come from `Hosted::Time::Now_Millis` in the caller.
 //!
 //! ## Limits
 //!

@@ -4,8 +4,8 @@
 //!
 //! - Default Mountain Mist WebSocket endpoint: `ws://` plus the generated
 //!   `Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress`
-//!   (`ws://127.0.0.1:5051`), the port Mountain's WebSocket transport serves
-//!   on when `TierWebSocket=Mist`.
+//!   (`ws://127.0.0.1:5051`), the port Mountain's WebSocket transport serves on
+//!   when `TierWebSocket=Mist`.
 //!
 //! ## Limits
 //!
