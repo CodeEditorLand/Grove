@@ -12,7 +12,7 @@ impl Struct {
 	/// Create an Environment wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
-			session_id:format!("grove-{}", uuid::Uuid::new_v4()),
+			session_id:format!("grove-{}", Hosted::Identity::UUID::Mint()),
 
 			transport:Some(transport),
 		}

@@ -52,11 +52,11 @@ impl Struct {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from)
 					.unwrap_or_else(|| {
-						format!("progress-{}", uuid::Uuid::new_v4())
+						format!("progress-{}", Hosted::Identity::UUID::Mint())
 					})
 			},
 
-			_ => format!("progress-{}", uuid::Uuid::new_v4()),
+			_ => format!("progress-{}", Hosted::Identity::UUID::Mint()),
 		};
 
 		Ok(serde_json::json!({

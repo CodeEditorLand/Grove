@@ -12,7 +12,7 @@ impl Struct {
 	/// Create a new Environment instance
 	pub fn new() -> Self {
 		Self {
-			session_id:format!("grove-{}", uuid::Uuid::new_v4()),
+			session_id:format!("grove-{}", Hosted::Identity::UUID::Mint()),
 
 			transport:None,
 		}

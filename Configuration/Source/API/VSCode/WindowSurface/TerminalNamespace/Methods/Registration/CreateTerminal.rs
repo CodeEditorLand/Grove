@@ -14,7 +14,7 @@ impl Struct {
 	pub fn CreateTerminal(&self, Name:&str, Shell:&str) -> Disposable {
 		let Handle = self.store.insert_with_trigger("terminal", Name, Shell);
 
-		let TerminalID = format!("terminal-{}", uuid::Uuid::new_v4());
+		let TerminalID = format!("terminal-{}", Hosted::Identity::UUID::Mint());
 
 		let Terminal = serde_json::json!({
 			"handle": Handle,

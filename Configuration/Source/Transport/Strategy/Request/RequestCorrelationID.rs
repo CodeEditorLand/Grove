@@ -55,7 +55,7 @@ pub(crate) fn Fn(Request:&[u8]) -> String {
 			return Text;
 		}
 
-		return uuid::Uuid::new_v4().to_string();
+		return Hosted::Identity::UUID::Mint();
 	}
 
 	serde_json::from_slice::<serde_json::Value>(Request)
@@ -76,5 +76,5 @@ pub(crate) fn Fn(Request:&[u8]) -> String {
 					.map(|Text| Text.to_string())
 			})
 		})
-		.unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
+		.unwrap_or_else(Hosted::Identity::UUID::Mint)
 }

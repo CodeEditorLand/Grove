@@ -35,7 +35,7 @@ impl Struct {
 				.map(|d| d.as_secs())
 				.unwrap_or(0),
 
-			id:format!("initial-{}", uuid::Uuid::new_v4()),
+			id:format!("initial-{}", Hosted::Identity::UUID::Mint()),
 
 			instance_id:instance_id.to_string(),
 

@@ -13,7 +13,7 @@ impl Struct {
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {
-			message_id:uuid::Uuid::new_v4().to_string(),
+			message_id:Hosted::Identity::UUID::Mint(),
 
 			message_type:message_type.into(),
 

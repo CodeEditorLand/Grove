@@ -23,7 +23,7 @@ impl Struct {
 
 		data:serde_json::Value,
 	) -> String {
-		let Handle = format!("{}-{}", method, uuid::Uuid::new_v4());
+		let Handle = format!("{}-{}", method, Hosted::Identity::UUID::Mint());
 
 		let _ = self.handles.insert(
 			Handle.clone(),

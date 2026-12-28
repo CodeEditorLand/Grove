@@ -110,7 +110,7 @@ impl Struct {
 
 				let Target = format!(
 					"env.createTelemetryLogger-{}",
-					uuid::Uuid::new_v4()
+					Hosted::Identity::UUID::Mint()
 				);
 
 				let Extra = serde_json::json!({
@@ -1116,7 +1116,7 @@ impl Struct {
 			"window.setStatusBarMessage" => {
 				let Text = Arg_Str(args, 0, method)?;
 
-				let Target = format!("status-{}", uuid::Uuid::new_v4());
+				let Target = format!("status-{}", Hosted::Identity::UUID::Mint());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -2169,7 +2169,7 @@ impl Struct {
 			},
 
 			"window.createQuickPick" => {
-				let ID = format!("quickPick-{}", uuid::Uuid::new_v4());
+				let ID = format!("quickPick-{}", Hosted::Identity::UUID::Mint());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -2181,7 +2181,7 @@ impl Struct {
 			},
 
 			"window.createInputBox" => {
-				let ID = format!("inputBox-{}", uuid::Uuid::new_v4());
+				let ID = format!("inputBox-{}", Hosted::Identity::UUID::Mint());
 
 				Ok(self.Handle_Result(
 					extension_id,
@@ -2423,7 +2423,7 @@ impl Struct {
 					}));
 
 				let Target = Name.clone().unwrap_or_else(|| {
-					format!("diagnostics-{}", uuid::Uuid::new_v4())
+					format!("diagnostics-{}", Hosted::Identity::UUID::Mint())
 				});
 
 				Ok(self.Handle_Result(

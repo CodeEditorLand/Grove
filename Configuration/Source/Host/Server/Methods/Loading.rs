@@ -87,7 +87,7 @@ impl Struct {
 		});
 
 		let directory = std::env::temp_dir()
-			.join(format!("grove-host-{}", uuid::Uuid::new_v4()));
+			.join(format!("grove-host-{}", Hosted::Identity::UUID::Mint()));
 
 		tokio::fs::create_dir_all(&directory).await.with_context(|| {
 			format!("failed to create staging directory {:?}", directory)

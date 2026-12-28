@@ -53,7 +53,7 @@ impl Struct {
 				.duration_since(std::time::UNIX_EPOCH)?
 				.as_secs(),
 
-			id:format!("alloc-{}", uuid::Uuid::new_v4()),
+			id:format!("alloc-{}", Hosted::Identity::UUID::Mint()),
 
 			instance_id:instance_id.to_string(),
 

@@ -10,7 +10,7 @@
 
 /// Build a unique instance id from a UUID.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn() -> String {
-	format!("instance-{}", uuid::Uuid::new_v4())
+	format!("instance-{}", Hosted::Identity::UUID::Mint())
 }
 
 use std::{

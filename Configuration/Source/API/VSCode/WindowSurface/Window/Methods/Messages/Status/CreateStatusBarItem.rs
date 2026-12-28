@@ -30,7 +30,7 @@ impl Struct {
 		Ok(reply.unwrap_or_else(|| {
 			serde_json::json!({
 				"alignment": alignment.unwrap_or_else(|| "left".to_string()),
-				"id": format!("status-{}", uuid::Uuid::new_v4()),
+				"id": format!("status-{}", Hosted::Identity::UUID::Mint()),
 				"priority": priority,
 			})
 		}))

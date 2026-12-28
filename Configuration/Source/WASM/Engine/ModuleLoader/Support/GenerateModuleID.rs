@@ -16,7 +16,7 @@ pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 	match name {
 		Some(n) => format!("module-{}", n.to_lowercase().replace(' ', "-")),
 
-		None => format!("module-{}", uuid::Uuid::new_v4()),
+		None => format!("module-{}", Hosted::Identity::UUID::Mint()),
 	}
 }
 
