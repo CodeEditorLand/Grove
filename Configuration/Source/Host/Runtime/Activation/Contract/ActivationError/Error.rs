@@ -10,7 +10,6 @@
 //! - Does not walk beyond the immediate source.
 
 impl std::error::Error for Enum {
-
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
 			#[cfg(feature = "wasm")]

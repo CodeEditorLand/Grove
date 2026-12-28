@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Transition an extension to a new state
 	pub async fn transition(
 		&self,
@@ -20,11 +19,8 @@ impl Struct {
 	) -> Result<LifecycleState> {
 		dev_log!(
 			"lifecycle",
-
 			"Transitioning extension {} with event: {:?}",
-
 			extension_id,
-
 			event
 		);
 
@@ -47,9 +43,7 @@ impl Struct {
 		if !Supported {
 			return Err(anyhow::anyhow!(
 				"Event {:?} is not supported by extension {}",
-
 				event,
-
 				extension_id
 			));
 		}
@@ -64,9 +58,7 @@ impl Struct {
 		// callback rolls the state back to `current_state`.
 		self.PerformStateTransition(
 			extension_id,
-
 			event_clone.clone(),
-
 			new_state,
 		)
 		.await?;
@@ -82,9 +74,7 @@ impl Struct {
 			if let Err(e) = Callback(&event_clone, current_state, new_state) {
 				self.PerformStateTransition(
 					extension_id,
-
 					event_clone.clone(),
-
 					LifecycleState::Error,
 				)
 				.await?;
@@ -144,15 +134,10 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Extension {} transitioned from {:?} to {:?} in {}ms",
-
 			extension_id,
-
 			current_state,
-
 			new_state,
-
 			elapsed_ms
 		);
 
@@ -163,9 +148,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

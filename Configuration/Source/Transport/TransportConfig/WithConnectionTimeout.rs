@@ -10,7 +10,6 @@
 //! - Does not validate the timeout.
 
 impl Struct {
-
 	/// Sets the connection timeout.
 	pub fn WithConnectionTimeout(mut self, Timeout:Duration) -> Self {
 		self.ConnectionTimeout = Timeout;

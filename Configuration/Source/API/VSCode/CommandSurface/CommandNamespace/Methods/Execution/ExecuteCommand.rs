@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Execute a command: runs a locally registered callback when one exists,
 	/// otherwise forwards `commands:execute` to Mountain.
 	/// When neither is available, returns an error so callers can fall back.
@@ -24,7 +23,6 @@ impl Struct {
 			return serde_json::from_value::<T>(Callback(args)?).map_err(|e| {
 				format!(
 					"Command '{}' result does not deserialize: {}",
-
 					command_id, e
 				)
 			});
@@ -33,7 +31,6 @@ impl Struct {
 		let transport = G!(Let_Some(&self.transport, transport, {
 			return Err(format!(
 				"No transport - cannot execute command: {}",
-
 				command_id
 			));
 		}));

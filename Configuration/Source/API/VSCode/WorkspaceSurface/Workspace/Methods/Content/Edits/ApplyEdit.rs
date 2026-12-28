@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Apply a workspace edit.
 	pub async fn ApplyEdit(
 		&self,
@@ -42,9 +41,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

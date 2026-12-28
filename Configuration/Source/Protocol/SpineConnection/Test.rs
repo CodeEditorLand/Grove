@@ -35,7 +35,6 @@ mod Test {
 			})
 			.GetState()
 			.await,
-
 			ConnectionState::Disconnected
 		);
 	}
@@ -45,7 +44,6 @@ mod Test {
 	fn test_normalize_endpoint_maps_schemes() {
 		assert_eq!(
 			SpineConnectionImpl::NormalizeEndpoint("127.0.0.1:5051"),
-
 			"ws://127.0.0.1:5051"
 		);
 
@@ -53,25 +51,21 @@ mod Test {
 			SpineConnectionImpl::NormalizeEndpoint(
 				"  http://127.0.0.1:50050  "
 			),
-
 			"ws://127.0.0.1:50050"
 		);
 
 		assert_eq!(
 			SpineConnectionImpl::NormalizeEndpoint("https://mountain.test:443"),
-
 			"wss://mountain.test:443"
 		);
 
 		assert_eq!(
 			SpineConnectionImpl::NormalizeEndpoint("ws://127.0.0.1:5051"),
-
 			"ws://127.0.0.1:5051"
 		);
 
 		assert_eq!(
 			SpineConnectionImpl::NormalizeEndpoint("wss://mountain.test"),
-
 			"wss://mountain.test"
 		);
 

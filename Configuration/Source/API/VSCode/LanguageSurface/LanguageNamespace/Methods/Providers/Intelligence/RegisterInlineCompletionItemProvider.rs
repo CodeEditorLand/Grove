@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an inline completion item provider.
 	pub fn RegisterInlineCompletionItemProvider(
 		&self,

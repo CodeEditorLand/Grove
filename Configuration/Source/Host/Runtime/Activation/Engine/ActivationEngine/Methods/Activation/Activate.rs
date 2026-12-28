@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Activate an extension
 	pub async fn activate(
 		&self,
@@ -38,9 +37,7 @@ impl Struct {
 		if AlreadyActive {
 			dev_log!(
 				"extensions",
-
 				"warn: extension already active: {}",
-
 				extension_id
 			);
 
@@ -70,24 +67,17 @@ impl Struct {
 		// Run the activation through the extension-type dispatcher.
 		let activation_result = G!(Take_Ok(
 			self.PerformActivation(extension_id, &context).await,
-
 			result,
-
 			error,
-
 			{
 				// A failed activation is still an activation: it is
 				// recorded before the error is returned, so the history is
 				// not a list of successes only.
 				self.RecordActivation(
 					extension_id,
-
 					&extension_info.activation_events,
-
 					start.elapsed().as_millis() as u64,
-
 					false,
-
 					Some(format!("{:#}", error)),
 				)
 				.await;
@@ -109,13 +99,9 @@ impl Struct {
 		let activation_timestamp = self
 			.RecordActivation(
 				extension_id,
-
 				&extension_info.activation_events,
-
 				elapsed_ms,
-
 				activation_result.success,
-
 				activation_result.error.clone(),
 			)
 			.await;
@@ -130,7 +116,6 @@ impl Struct {
 		// Register handler
 		let _ = self.event_handlers.insert(
 			extension_id.to_string(),
-
 			ActivationHandler::ActivationHandler {
 				activation_function:"activate".to_string(),
 				Events:activation_events,
@@ -142,11 +127,8 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"Extension activated in {}ms: {}",
-
 			elapsed_ms,
-
 			extension_id
 		);
 
@@ -163,9 +145,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

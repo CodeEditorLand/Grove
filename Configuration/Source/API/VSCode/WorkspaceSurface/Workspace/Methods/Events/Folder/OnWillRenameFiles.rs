@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to will-rename events.
 	pub fn OnWillRenameFiles(&self) -> Disposable {
 		self.Subscribe("onWillRenameFiles")
@@ -19,9 +18,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

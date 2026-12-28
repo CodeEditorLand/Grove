@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Return the filesystem root of a folder (its URI without the scheme).
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn FolderRoot(
 		Folder:&WorkspaceFolder,
@@ -21,9 +20,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

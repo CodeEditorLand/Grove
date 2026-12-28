@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create custom memory limits
 	pub fn new(
 		max_memory_mb:u64,

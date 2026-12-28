@@ -9,12 +9,10 @@
 //! - A no-op without a transport.
 
 impl Struct {
-
 	/// Dispose the output channel
 	pub fn dispose(&self) {
 		self.Notify(
 			"output:dispose",
-
 			serde_json::json!({ "channel": self.name }),
 		);
 	}

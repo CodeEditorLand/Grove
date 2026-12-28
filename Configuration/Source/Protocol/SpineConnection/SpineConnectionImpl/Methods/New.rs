@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new Spine connection
 	///
 	/// # Arguments
@@ -40,7 +39,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

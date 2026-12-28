@@ -10,7 +10,6 @@
 //! - Returns an error if JSON serialization fails.
 
 impl Struct {
-
 	/// Serialize the message to bytes.
 	///
 	/// # Errors

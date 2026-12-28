@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Return `Path` relative to the first cached workspace folder whose root
 	/// is a prefix of it; otherwise return `Path` unchanged.
 	///
@@ -23,7 +22,6 @@ impl Struct {
 
 			if let Ok(Rest) =
 				std::path::Path::new(Path).strip_prefix(Root.as_str())
-
 			{
 				return Rest.display().to_string();
 			}
@@ -36,9 +34,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

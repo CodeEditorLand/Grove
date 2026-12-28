@@ -10,7 +10,6 @@
 //! - Does not deserialize the values into `Diagnostic`.
 
 impl Struct {
-
 	/// Set diagnostics for a resource from already-serialized JSON values.
 	///
 	/// Used by the API bridge, where the guest's diagnostic objects travel as
@@ -19,7 +18,6 @@ impl Struct {
 	pub fn SetRaw(&self, uri:String, diagnostics:Vec<serde_json::Value>) {
 		self.fire(
 			"diagnostics:set",
-
 			serde_json::json!({"diagnostics": diagnostics, "uri": uri}),
 		);
 	}

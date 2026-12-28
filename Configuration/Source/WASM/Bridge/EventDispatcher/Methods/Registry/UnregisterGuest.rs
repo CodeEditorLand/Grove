@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove the live guest for `extension_id`, dropping its store.
 	pub fn UnregisterGuest(&self, extension_id:&str) -> bool {
 		let removed = match self.guests.lock() {
@@ -21,9 +20,7 @@ impl Struct {
 		if removed {
 			dev_log!(
 				"wasm",
-
 				"Unregistered live WASM guest for extension {}",
-
 				extension_id
 			);
 		}
@@ -38,11 +35,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

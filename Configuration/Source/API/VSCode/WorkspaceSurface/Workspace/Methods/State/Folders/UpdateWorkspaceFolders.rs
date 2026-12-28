@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Update the workspace folders list.
 	pub async fn UpdateWorkspaceFolders(
 		&self,
@@ -23,7 +22,6 @@ impl Struct {
 		let reply = self
 			.Request(
 				"workspace:updateWorkspaceFolders",
-
 				serde_json::json!({
 					"added": added.clone(),
 					"deleteCount": delete_count,
@@ -67,9 +65,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

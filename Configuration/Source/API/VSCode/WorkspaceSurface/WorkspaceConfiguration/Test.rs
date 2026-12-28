@@ -16,7 +16,6 @@ mod Test {
 	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
 		WorkspaceConfiguration::NewWithTransport(
 			section,
-
 			Arc::new(Transport::IPC(IPCTransport::New().unwrap())),
 		)
 	}

@@ -10,7 +10,6 @@
 //! - Panics only if the system clock is before the Unix epoch.
 
 impl Struct {
-
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {

@@ -12,7 +12,6 @@
 /// Host state
 #[derive(Debug, Clone, PartialEq)]
 pub enum Enum {
-
 	/// Host has been created but not initialized
 	Created,
 

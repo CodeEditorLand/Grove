@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Fetch window state from the native host and cache it.
 	///
 	/// Probes `nativeHost:isFullScreen` and `nativeHost:isMaximized`; a

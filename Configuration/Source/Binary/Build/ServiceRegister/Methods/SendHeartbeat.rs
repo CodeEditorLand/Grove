@@ -10,7 +10,6 @@
 //! - Refuses a connection or request failure.
 
 impl Struct {
-
 	/// Heartbeat to keep service alive
 	pub async fn SendHeartbeat(
 		service_id:&str,
@@ -39,7 +38,6 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

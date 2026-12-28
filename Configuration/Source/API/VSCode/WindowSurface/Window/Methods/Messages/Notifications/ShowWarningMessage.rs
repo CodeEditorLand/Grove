@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show a warning message
 	pub async fn ShowWarningMessage(
 		&self,

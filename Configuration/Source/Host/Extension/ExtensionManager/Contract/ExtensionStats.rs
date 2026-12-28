@@ -12,7 +12,6 @@
 /// Extension statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Total number of extensions loaded
 	pub total_loaded:usize,
 

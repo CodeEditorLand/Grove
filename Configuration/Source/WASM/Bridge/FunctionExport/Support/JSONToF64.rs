@@ -12,7 +12,6 @@
 pub(in crate::WASM::Bridge::FunctionExport) fn Fn(
 	value:&serde_json::Value,
 ) -> Result<f64> {
-
 	match value {
 		serde_json::Value::Number(n) => {
 			n.as_f64().ok_or_else(|| anyhow::anyhow!("Invalid number value"))
@@ -23,7 +22,6 @@ pub(in crate::WASM::Bridge::FunctionExport) fn Fn(
 		_ => {
 			Err(anyhow::anyhow!(
 				"expected a JSON number or boolean for f64, got {}",
-
 				value
 			))
 		},

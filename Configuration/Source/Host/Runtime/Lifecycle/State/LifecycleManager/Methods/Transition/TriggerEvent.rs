@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Trigger a lifecycle event for an extension
 	pub async fn TriggerEvent(
 		&self,
@@ -20,11 +19,8 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"Triggering lifecycle event for {}: {:?}",
-
 			extension_id,
-
 			event
 		);
 
@@ -37,9 +33,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

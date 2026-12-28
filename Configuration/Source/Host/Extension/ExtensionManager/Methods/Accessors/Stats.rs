@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get extension manager statistics
 	pub async fn stats(&self) -> ExtensionStats {
 		self.stats.read().await.clone()
@@ -22,11 +21,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

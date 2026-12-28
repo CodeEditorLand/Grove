@@ -12,7 +12,6 @@
 /// Response sent from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-
 	/// Correlating message ID
 	pub message_id:String,
 

@@ -11,7 +11,6 @@
 //!   its edge-case contract live in `Hosted::Glob::Match`.
 
 impl Struct {
-
 	/// Match a `*`/`?` glob pattern against a path.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn GlobMatch(
 		pattern:&str,

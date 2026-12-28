@@ -18,7 +18,6 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	Target:Option<String>,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("wasm", "Building WASM module from: {:?}", source);
 
 	crate::dev_log!("wasm", "Output path: {:?}", output);
@@ -32,7 +31,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		Eliminated
 	}
 	.success()
-
 	{
 		crate::dev_log!("wasm", "WASM module built successfully");
 	} else {

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get all registered extensions
 	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
 		self.handlers.range_cloned::<String, _>(..).map(|(ID, _)| ID).collect()
@@ -19,9 +18,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

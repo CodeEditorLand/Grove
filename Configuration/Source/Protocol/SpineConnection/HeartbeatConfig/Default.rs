@@ -11,7 +11,6 @@
 /// Default heartbeat configuration: enabled, 30-second interval, three
 /// misses.
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self { enabled:true, interval_seconds:30, max_missed:3 }
 	}

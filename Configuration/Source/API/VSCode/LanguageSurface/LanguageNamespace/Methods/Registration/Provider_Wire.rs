@@ -17,7 +17,6 @@
 pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn Fn(
 	ProviderType:&str,
 ) -> Option<&'static str> {
-
 	Some(match ProviderType {
 		"callHierarchy" => "call_hierarchy_provider",
 

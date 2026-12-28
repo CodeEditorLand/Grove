@@ -11,7 +11,6 @@
 //! - Never blocks the caller and does not track delivery.
 
 impl Struct {
-
 	/// Send one `SendNoResponse` JSON notification for this channel when a
 	/// transport is wired; serialization failures are discarded.
 	pub(in crate::API::VSCode::WindowSurface::OutputChannel) fn Notify(

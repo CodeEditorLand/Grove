@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Book the configured initial allocation for an instance.
 	///
 	/// `initial_memory_mb` is the memory the sandbox grants an instance at
@@ -61,11 +60,9 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
-
 			"Reserved configured initial allocation of {} bytes for instance \
 			 {}",
 			bytes,
-
 			instance_id
 		);
 
@@ -79,9 +76,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

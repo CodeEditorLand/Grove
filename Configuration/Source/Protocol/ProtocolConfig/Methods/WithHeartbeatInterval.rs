@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Set heartbeat interval
 	pub fn WithHeartbeatInterval(mut self, interval_sec:u64) -> Self {
 		self.heartbeat_interval_sec = interval_sec;

@@ -20,7 +20,6 @@
 mod Test;
 
 pub struct Struct {
-
 	/// Sends the stop signal; `None` once stopped or dropped.
 	stop:Option<tokio::sync::oneshot::Sender<()>>,
 
@@ -29,7 +28,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Builds a handle from the loop's stop signal and task.
 	pub(in crate::Binary::Build::ServiceRegister) fn new(
 		stop:tokio::sync::oneshot::Sender<()>,
@@ -52,7 +50,6 @@ impl Struct {
 }
 
 impl Drop for Struct {
-
 	fn drop(&mut self) {
 		if let Some(stop) = self.stop.take() {
 			let _ = stop.send(());

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a notebook serializer with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards the disposal.
 	pub fn RegisterNotebookSerializer(
@@ -21,23 +20,14 @@ impl Struct {
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"notebooks",
-
 			ID,
-
 			Label,
-
 			"notebooks.registerNotebookSerializer",
-
 			"notebooks.disposeNotebookSerializer",
-
 			"NotebooksNamespace",
-
 			"registered notebook serializer",
-
 			"disposed notebook serializer",
 		)
 	}

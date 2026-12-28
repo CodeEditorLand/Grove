@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Set the language of a text document.
 	pub fn SetTextDocumentLanguage(
 		&self,

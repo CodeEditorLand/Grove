@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a transition callback for `extension_id`, invoked after each
 	/// successful transition with `(event, previous, next)`; a failing
 	/// callback rolls the transition back and its error is returned.
@@ -36,9 +35,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Set the heartbeat configuration
 	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
 		self.heartbeat_config = config;
@@ -19,7 +18,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

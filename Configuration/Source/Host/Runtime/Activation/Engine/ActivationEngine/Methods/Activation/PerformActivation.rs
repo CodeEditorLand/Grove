@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Perform actual activation - dispatches by extension type.
 	/// WASM extensions are loaded via ModuleLoaderImpl and their exported
 	/// `activate` function is called through a wasmtime typed func.
@@ -33,13 +32,10 @@ impl Struct {
 	) -> Result<ActivationResult> {
 		let extension_info = G!(Take_Some_Or(
 			self.extension_manager.GetExtension(extension_id).await,
-
 			info,
-
 			{
 				return Err(anyhow::anyhow!(
 					"Extension not found: {}",
-
 					extension_id
 				));
 			}
@@ -116,7 +112,6 @@ impl Struct {
 							.instance
 							.get_typed_func::<(), ()>(
 								&mut guest.store,
-
 								"activate",
 							)
 							.map_err(ActivationError::FromExport)?
@@ -132,7 +127,6 @@ impl Struct {
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"activation task did not complete: {}",
-
 						error
 					)
 				})?
@@ -141,17 +135,13 @@ impl Struct {
 				if called {
 					dev_log!(
 						"extensions",
-
 						"WASM activate() called for {}",
-
 						extension_id
 					);
 				} else {
 					dev_log!(
 						"extensions",
-
 						"no activate export in WASM module for {}",
-
 						extension_id
 					);
 				}
@@ -170,9 +160,7 @@ impl Struct {
 			| ExtensionType::Unknown => {
 				dev_log!(
 					"extensions",
-
 					"non-WASM extension activation deferred to host: {}",
-
 					extension_id
 				);
 
@@ -191,9 +179,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

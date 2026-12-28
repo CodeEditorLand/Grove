@@ -16,12 +16,10 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Index:usize,
 ) -> Vec<serde_json::Value> {
-
 	match Args.get(Index) {
 		Some(serde_json::Value::Array(Items)) => Items.clone(),
 
 		Some(serde_json::Value::String(_))
-
 		| Some(serde_json::Value::Object(_)) => vec![Args[Index].clone()],
 
 		_ => Vec::new(),
@@ -31,13 +29,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

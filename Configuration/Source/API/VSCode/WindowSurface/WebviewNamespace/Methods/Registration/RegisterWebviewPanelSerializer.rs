@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a webview panel serializer for `ViewType`.
 	pub fn RegisterWebviewPanelSerializer(&self, ViewType:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"webviewPanelSerializer",
-
 			ViewType,
-
 			"",
-
 			"webview.registerWebviewPanelSerializer",
-
 			"webview.unregisterWebviewPanelSerializer",
-
 			"WebviewNamespace",
-
 			"registered webview panel serializer",
-
 			"unregistered webview panel serializer",
 		)
 	}

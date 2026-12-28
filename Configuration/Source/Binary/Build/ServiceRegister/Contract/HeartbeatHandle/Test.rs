@@ -24,7 +24,6 @@ mod Test {
 
 		HeartbeatHandle::new(
 			StopTx,
-
 			tokio::spawn(async move {
 				let _ = StopRx.await;
 
@@ -36,7 +35,6 @@ mod Test {
 
 		assert!(
 			Finished.load(Ordering::SeqCst),
-
 			"Stop must wait until the loop task has exited"
 		);
 	}
@@ -73,7 +71,6 @@ mod Test {
 			tokio::time::Instant::now() + std::time::Duration::from_secs(2);
 
 		while !Dropped.load(Ordering::SeqCst)
-
 			&& tokio::time::Instant::now() < Deadline
 		{
 			tokio::task::yield_now().await;
@@ -81,7 +78,6 @@ mod Test {
 
 		assert!(
 			Dropped.load(Ordering::SeqCst),
-
 			"dropping the handle must abort the heartbeat task"
 		);
 	}

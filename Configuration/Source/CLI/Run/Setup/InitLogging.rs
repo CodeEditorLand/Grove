@@ -16,7 +16,6 @@
 /// * `verbose` - Verbosity level (0-3).
 /// * `format` - Log format (`"plain"` or `"json"`).
 pub(in crate::CLI::Run) fn Fn(verbose:u8, format:&str) -> anyhow::Result<()> {
-
 	let Level = match verbose {
 		0 => LevelFilter::WARN,
 

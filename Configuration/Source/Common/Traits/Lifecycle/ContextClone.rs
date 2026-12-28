@@ -11,7 +11,6 @@
 
 /// Trait for objects that can be cloned with additional context.
 pub trait Trait {
-
 	/// Clones the object with additional context data.
 	fn CloneWithContext(
 		&self,

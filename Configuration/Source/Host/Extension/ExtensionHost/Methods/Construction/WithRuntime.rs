@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new extension host around an already-built WASM runtime
 	///
 	/// The supplied runtime is the one the host uses, so its
@@ -26,9 +25,7 @@ impl Struct {
 
 		dev_log!(
 			"grove",
-
 			"Using WASM runtime config: {:?}",
-
 			wasm_runtime.config()
 		);
 
@@ -40,7 +37,6 @@ impl Struct {
 		// Create extension manager
 		let extension_manager = Arc::new(ExtensionManagerImpl::new(
 			Arc::clone(&wasm_runtime),
-
 			config.clone(),
 		));
 
@@ -48,7 +44,6 @@ impl Struct {
 		let activation_engine =
 			Arc::new(Activation::Engine::ActivationEngine::Struct::new(
 				Arc::clone(&extension_manager),
-
 				config.clone(),
 			));
 
@@ -80,11 +75,8 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

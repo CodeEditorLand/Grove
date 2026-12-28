@@ -16,7 +16,6 @@ pub mod New;
 /// Text document item
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The text document's uri
 	pub uri:String,
 

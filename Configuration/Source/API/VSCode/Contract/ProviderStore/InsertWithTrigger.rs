@@ -13,7 +13,6 @@
 //!   reported through the `u32` return and leaves the map unchanged.
 
 impl Struct {
-
 	/// Allocates the next handle and inserts a registration record with a
 	/// comma-joined trigger-character list.
 	pub fn insert_with_trigger(
@@ -30,17 +29,13 @@ impl Struct {
 
 			let Record = (
 				provider_type.to_string(),
-
 				selector.to_string(),
-
 				trigger_characters.to_string(),
 			);
 
 			match self.entries.update_or_insert(
 				u64::from(Handle),
-
 				Record,
-
 				|_Key, _Existing, _Replacement| (),
 			) {
 				// A fresh handle was stored.

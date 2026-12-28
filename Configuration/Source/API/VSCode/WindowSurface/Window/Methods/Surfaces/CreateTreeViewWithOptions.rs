@@ -11,7 +11,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a tree view for `view_id` and serialize its options as the
 	/// registration label so the host can apply `showCollapseAll`,
 	/// `canSelectMany`, `dragAndDropController` flags and the like.
@@ -27,23 +26,14 @@ impl Struct {
 
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"treeView",
-
 			view_id,
-
 			&Label,
-
 			"window.createTreeView",
-
 			"window.disposeTreeView",
-
 			"Window",
-
 			"created tree view",
-
 			"disposed tree view",
 		)
 	}

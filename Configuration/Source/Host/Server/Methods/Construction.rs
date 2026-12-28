@@ -12,7 +12,6 @@
 //! - Constructs the adapter only; serving is `Methods::Serve::Fn`.
 
 impl Struct {
-
 	/// Create the gRPC adapter state over a live extension host.
 	pub fn new(host:Arc<ExtensionHostImpl>) -> Self {
 		let (events, _) = tokio::sync::broadcast::channel(256);
@@ -32,7 +31,6 @@ impl Struct {
 }
 
 impl HostService {
-
 	/// Wrap adapter state in the tonic service value.
 	pub fn new(server:Arc<Struct>) -> Self { Self { server } }
 }

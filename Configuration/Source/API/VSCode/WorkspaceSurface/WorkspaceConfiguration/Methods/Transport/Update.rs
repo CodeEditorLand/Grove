@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Update a configuration value via Mountain `configuration:update`
 	/// (fire-and-forget). Returns an error when no transport is wired.
 	pub async fn update(
@@ -45,7 +44,6 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

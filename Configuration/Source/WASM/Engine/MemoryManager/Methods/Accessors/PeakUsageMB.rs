@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get peak memory usage in MB
 	pub fn PeakUsageMB(&self) -> f64 {
 		self.peak_usage.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0)
@@ -22,9 +21,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

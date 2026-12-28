@@ -34,7 +34,6 @@ pub mod Trap;
 /// Why a single extension did not activate
 #[derive(Debug)]
 pub enum Enum {
-
 	/// The guest trapped while its `activate` export was running
 	#[cfg(feature = "wasm")]
 	Trap(wasmtime::Trap),

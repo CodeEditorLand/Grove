@@ -14,7 +14,6 @@ pub mod New;
 /// Text document identifier
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// The text document's uri
 	pub uri:String,
 }

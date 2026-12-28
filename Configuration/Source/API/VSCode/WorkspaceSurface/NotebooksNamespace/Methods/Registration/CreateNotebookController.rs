@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a notebook controller.
 	pub fn CreateNotebookController(&self, ID:&str, Label:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"notebookController",
-
 			ID,
-
 			Label,
-
 			"notebooks.createNotebookController",
-
 			"notebooks.disposeNotebookController",
-
 			"NotebooksNamespace",
-
 			"created notebook controller",
-
 			"disposed notebook controller",
 		)
 	}

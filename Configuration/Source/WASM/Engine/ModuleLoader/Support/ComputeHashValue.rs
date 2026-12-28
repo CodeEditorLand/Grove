@@ -10,7 +10,6 @@
 
 /// Content hash of WASM bytes used as the loader-cache key.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn(wasm_bytes:&[u8]) -> String {
-
 	let mut hasher = DefaultHasher::new();
 
 	wasm_bytes.hash(&mut hasher);
@@ -29,11 +28,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

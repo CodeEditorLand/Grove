@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Retain an event subscription's namespace `Disposable` under its derived
 	/// event id and return the JSON handle object.
 	pub(in crate::Host::Runtime::APIBridge) fn Event_Handle(
@@ -27,13 +26,9 @@ impl Struct {
 
 		self.Handle_Result(
 			extension_id,
-
 			method,
-
 			&ID,
-
 			disposable,
-
 			serde_json::json!({}),
 		)
 	}
@@ -42,13 +37,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

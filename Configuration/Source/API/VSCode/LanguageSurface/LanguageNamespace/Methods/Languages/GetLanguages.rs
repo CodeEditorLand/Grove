@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Read the cached language identifiers.
 	pub fn GetLanguages(&self) -> Vec<String> {
 		self.languages.read().map(|Cache| Cache.clone()).unwrap_or_default()

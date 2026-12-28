@@ -13,19 +13,14 @@ pub type Type = Arc<
 	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 		+ Send
 		+ Sync,
-
 >;
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

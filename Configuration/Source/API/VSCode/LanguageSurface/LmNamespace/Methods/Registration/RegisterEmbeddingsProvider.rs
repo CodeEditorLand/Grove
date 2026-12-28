@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an embeddings provider.
 	pub fn RegisterEmbeddingsProvider(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"lmEmbeddingsProvider",
-
 			ID,
-
 			"",
-
 			"lm.registerEmbeddingsProvider",
-
 			"lm.unregisterEmbeddingsProvider",
-
 			"LmNamespace",
-
 			"registered embeddings provider",
-
 			"unregistered embeddings provider",
 		)
 	}

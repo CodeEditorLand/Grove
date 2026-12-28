@@ -12,7 +12,6 @@
 //! - A zero is raised to one; a value above the ceiling is capped.
 
 impl Struct {
-
 	/// Number of guest activations this host may run at once
 	///
 	/// `max_extensions` is the capacity the manager keeps loaded; it is clamped
@@ -26,5 +25,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

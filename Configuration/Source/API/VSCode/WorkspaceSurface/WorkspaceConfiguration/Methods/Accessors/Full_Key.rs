@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Section-qualified key: `<Section>.<Key>` when a section is set, else
 	/// `<Key>`.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) fn Full_Key(
@@ -30,7 +29,6 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

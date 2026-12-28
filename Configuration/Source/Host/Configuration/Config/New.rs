@@ -9,7 +9,6 @@
 //! - Delegates to `Default`.
 
 impl Struct {
-
 	/// Create a new host configuration
 	pub fn new() -> Self { Self::default() }
 }

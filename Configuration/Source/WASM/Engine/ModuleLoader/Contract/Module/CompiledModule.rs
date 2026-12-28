@@ -14,7 +14,6 @@
 /// travels back to the caller instead of being dropped on the floor: a caller
 /// that instantiates must not pay for a second compile of the same bytes.
 pub struct Struct {
-
 	/// Metadata extracted from the compiled module
 	pub metadata:WASMModule,
 
@@ -35,11 +34,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

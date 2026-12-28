@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Value written to the guest when the callback returns `Err`.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ErrorSentinel(
 		signature:&FunctionSignature,
@@ -33,11 +32,8 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

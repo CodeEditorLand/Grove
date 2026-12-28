@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove a locally registered command and forward the unregistration.
 	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
 		let removed = self.commands.remove(command_id).is_some();
@@ -17,7 +16,6 @@ impl Struct {
 		if removed {
 			self.Notify(
 				"commands:unregisterCommand",
-
 				serde_json::json!({
 					"extension_id": "grove-extension",
 					"id": command_id,

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Deliver one event notification to one guest.
 	///
 	/// # Errors
@@ -29,7 +28,6 @@ impl Struct {
 		let guest = self.Guest(extension_id).ok_or_else(|| {
 			anyhow::anyhow!(
 				"No active WASM guest for extension '{}'",
-
 				extension_id
 			)
 		})?;
@@ -55,7 +53,6 @@ impl Struct {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
 						"guest lock poisoned for extension {}",
-
 						extension_id
 					)
 				})?;
@@ -66,7 +63,6 @@ impl Struct {
 
 				let Some(handler) =
 					instance.get_func(&mut *store, &event_export)
-
 				else {
 					return Ok(EventDispatchResult {
 						delivered:false,
@@ -96,20 +92,15 @@ impl Struct {
 
 					let event_ptr = context.AllocateAndWrite(
 						&allocator_export,
-
 						&memory_export,
-
 						event_bytes,
 					)?;
 
 					(
 						event_ptr,
-
 						context.AllocateAndWrite(
 							&allocator_export,
-
 							&memory_export,
-
 							&payload_json,
 						)?,
 					)
@@ -119,17 +110,12 @@ impl Struct {
 
 				let call_result = handler.call(
 					&mut *store,
-
 					&[
 						Val::I32(event_ptr as i32),
-
 						Val::I32(event_len as i32),
-
 						Val::I32(payload_ptr as i32),
-
 						Val::I32(payload_len as i32),
 					],
-
 					&mut results,
 				);
 
@@ -138,31 +124,24 @@ impl Struct {
 				// the call outcome.
 				if let Some(free_func) =
 					instance.get_func(&mut *store, &free_export)
-
 				{
 					let mut ignored = [Val::I32(0)];
 
 					let _ = free_func.call(
 						&mut *store,
-
 						&[
 							Val::I32(event_ptr as i32),
-
 							Val::I32(event_len as i32),
 						],
-
 						&mut ignored,
 					);
 
 					let _ = free_func.call(
 						&mut *store,
-
 						&[
 							Val::I32(payload_ptr as i32),
-
 							Val::I32(payload_len as i32),
 						],
-
 						&mut ignored,
 					);
 				}
@@ -189,15 +168,10 @@ impl Struct {
 					Err(error) => {
 						dev_log!(
 							"wasm",
-
 							"warn: event '{}' handler '{}' trapped for {}: {}",
-
 							event,
-
 							event_export,
-
 							extension_id,
-
 							error
 						);
 
@@ -231,11 +205,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

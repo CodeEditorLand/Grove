@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove a configuration value
 	pub async fn remove(&self, key:String) -> Result<bool> {
 		dev_log!("config", "Removing configuration value: {}", key);
@@ -38,11 +37,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Creates a WASM transport with the given WASI flag, memory limit and
 	/// execution-time budget, using the default transport configuration.
 	///
@@ -26,12 +25,9 @@ impl Struct {
 		Self::WithConfig(
 			WASMConfig::new(
 				memory_limit_mb,
-
 				max_execution_time_ms,
-
 				enable_wasi,
 			),
-
 			TransportConfig::default(),
 		)
 		.await
@@ -48,15 +44,10 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,11 +9,9 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Convert guest arguments into the callback's JSON byte arguments.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ConvertArgsFromGuest<
 		T:'static,
-
 	>(
 		signature:&FunctionSignature,
 
@@ -32,14 +30,12 @@ impl Struct {
 				ParamType::Ptr
 					if matches!(
 						signature.param_types.get(ParamIndex + 1),
-
 						Some(&ParamType::Length)
 					) =>
 				{
 					Out.push(bytes::Bytes::from(serde_json::to_vec(
 						&String::from_utf8(caller.ReadBytes(
 							DefaultMemoryExport,
-
 							match args.get(Index) {
 								Some(Val::I32(value)) if *value >= 0 => {
 									*value as u32
@@ -48,12 +44,10 @@ impl Struct {
 								_ => {
 									return Err(anyhow::anyhow!(
 										"parameter {} (ptr) is not a non-negative i32",
-
 										Index
 									));
 								},
 							},
-
 							match args.get(Index + 1) {
 								Some(Val::I32(value)) if *value >= 0 => {
 									*value as u32
@@ -71,9 +65,7 @@ impl Struct {
 						.map_err(|error| {
 							anyhow::anyhow!(
 								"parameter {} is not UTF-8: {}",
-
 								Index,
-
 								error
 							)
 						})?,
@@ -92,7 +84,6 @@ impl Struct {
 							_ => {
 								return Err(anyhow::anyhow!(
 									"parameter {} is not i32",
-
 									Index
 								));
 							},
@@ -112,7 +103,6 @@ impl Struct {
 							_ => {
 								return Err(anyhow::anyhow!(
 									"parameter {} is not i64",
-
 									Index
 								));
 							},
@@ -132,7 +122,6 @@ impl Struct {
 							_ => {
 								return Err(anyhow::anyhow!(
 									"parameter {} is not f32",
-
 									Index
 								));
 							},
@@ -152,7 +141,6 @@ impl Struct {
 							_ => {
 								return Err(anyhow::anyhow!(
 									"parameter {} is not f64",
-
 									Index
 								));
 							},
@@ -173,11 +161,8 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

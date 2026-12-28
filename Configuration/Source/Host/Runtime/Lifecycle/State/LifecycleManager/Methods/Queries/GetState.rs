@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the current state of an extension
 	pub async fn GetState(&self, extension_id:&str) -> Option<LifecycleState> {
 		self.states.read(extension_id, |_, state| *state)
@@ -19,9 +18,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

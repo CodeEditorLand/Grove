@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Return the localization bundle for the extension.
 	pub fn Bundle(&self) -> serde_json::Value {
 		if let Ok(Cache) = self.bundle.read() {

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Shutdown the runtime and cleanup resources
 	pub async fn shutdown(&self) -> Result<()> {
 		dev_log!("wasm", "Shutting down WASM runtime");
@@ -22,9 +21,7 @@ impl Struct {
 		if InstanceCount > 0 {
 			dev_log!(
 				"wasm",
-
 				"warn: shutting down with {} active instances",
-
 				InstanceCount
 			);
 		}
@@ -41,11 +38,8 @@ impl Struct {
 				if Freed > 0 {
 					dev_log!(
 						"wasm",
-
 						"Released {} allocation(s) for instance {}",
-
 						Freed,
-
 						ID
 					);
 				}
@@ -71,11 +65,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -89,7 +80,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

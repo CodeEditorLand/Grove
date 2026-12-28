@@ -9,7 +9,6 @@
 //! - Counters only.
 
 impl Struct {
-
 	/// Update statistics with a received message
 	pub fn RecordReceived(&mut self, bytes:u64) {
 		self.messages_received += 1;

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show a quick-pick list of item objects and return the selected item.
 	///
 	/// Sends `quickInput:showQuickPick` with the positional `[items, options]`
@@ -26,10 +25,8 @@ impl Struct {
 		match self
 			.Request(
 				"quickInput:showQuickPick",
-
 				serde_json::json!([
 					items,
-
 					options.unwrap_or_else(|| serde_json::json!({}))
 				]),
 			)

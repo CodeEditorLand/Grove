@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Begin a host progress report and return `{ id }`.
 	///
 	/// Sends `progress:begin` with the positional
@@ -41,7 +40,6 @@ impl Struct {
 		let ID = match self
 			.Request(
 				"progress:begin",
-
 				serde_json::json!([Location, Title, Cancellable]),
 			)
 			.await?

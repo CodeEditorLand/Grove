@@ -9,12 +9,10 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a custom editor provider for `view_type`.
 	pub fn RegisterCustomEditorProvider(&self, view_type:&str) -> Disposable {
 		self.RegisterCustomEditorProviderWithOptions(
 			view_type,
-
 			serde_json::Value::Null,
 		)
 	}

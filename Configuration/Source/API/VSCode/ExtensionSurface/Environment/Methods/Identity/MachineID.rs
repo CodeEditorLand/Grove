@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the machine identifier as a stable digest of the host name.
 	///
 	/// Mirrors Mountain's `Environment::GetMachineID`: the host name is
@@ -22,23 +21,25 @@ impl Struct {
 			hash::{Hash, Hasher},
 		};
 
-		Hosted::Environment::Read::String("VSCODE_MACHINE_ID").unwrap_or_else(|| {
-			let Host = Hosted::Environment::Read::String("COMPUTERNAME")
-				.or_else(|| Hosted::Environment::Read::String("HOSTNAME"))
-				.unwrap_or_default();
+		Hosted::Environment::Read::String("VSCODE_MACHINE_ID").unwrap_or_else(
+			|| {
+				let Host = Hosted::Environment::Read::String("COMPUTERNAME")
+					.or_else(|| Hosted::Environment::Read::String("HOSTNAME"))
+					.unwrap_or_default();
 
-			let Seed = match Host.is_empty() {
-				true => "machine".to_string(),
+				let Seed = match Host.is_empty() {
+					true => "machine".to_string(),
 
-				false => Host.to_lowercase(),
-			};
+					false => Host.to_lowercase(),
+				};
 
-			let mut Hasher = DefaultHasher::new();
+				let mut Hasher = DefaultHasher::new();
 
-			Seed.hash(&mut Hasher);
+				Seed.hash(&mut Hasher);
 
-			format!("grove-{:016x}", Hasher.finish())
-		})
+				format!("grove-{:016x}", Hasher.finish())
+			},
+		)
 	}
 }
 

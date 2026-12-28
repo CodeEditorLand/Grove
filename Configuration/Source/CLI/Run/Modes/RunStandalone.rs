@@ -43,7 +43,6 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	EnableCache:bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
@@ -57,9 +56,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			TransportEnum::WASM(
 				WASMTransportImpl::new(
 					wasi,
-
 					memory_limit_mb,
-
 					max_execution_time_ms,
 				)
 				.await?,
@@ -69,7 +66,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		Other => {
 			anyhow::bail!(
 				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 				Other
 			)
 		},
@@ -117,9 +113,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let host = RuntimeBuild::Struct::BuildHost(
 		transport,
-
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
-
 		HostConfig::default(),
 	)
 	.await?;
@@ -131,9 +125,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			let ext_id = host.LoadExtension(&path).await.map_err(|e| {
 				crate::dev_log!(
 					"extensions",
-
 					"error: failed to load extension: {}",
-
 					e
 				);
 
@@ -142,9 +134,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 			crate::dev_log!(
 				"extensions",
-
 				"Extension loaded successfully with ID: {}",
-
 				ext_id
 			);
 
@@ -156,7 +146,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		None => {
 			crate::dev_log!(
 				"grove",
-
 				"No extension specified, running in daemon mode"
 			);
 

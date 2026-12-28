@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to custom debug-session events.
 	pub fn OnDidReceiveDebugSessionCustomEvent(&self) -> Disposable {
 		self.Subscribe("onDidReceiveDebugSessionCustomEvent")

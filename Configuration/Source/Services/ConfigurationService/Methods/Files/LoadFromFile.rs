@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Load configuration from a file
 	pub async fn LoadFromFile(
 		&self,
@@ -31,7 +30,6 @@ impl Struct {
 
 				Eliminated
 			},
-
 			scope,
 		)
 		.await?;
@@ -57,11 +55,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

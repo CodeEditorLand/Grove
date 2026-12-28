@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Record one call in a function's `FunctionStats` when stats are on.
 	pub(in crate::WASM::Bridge::FunctionExport) fn RecordStats(
 		Stats:&Arc<BBTreeMap<String, RegisteredHostFunction>>,
@@ -51,11 +50,8 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

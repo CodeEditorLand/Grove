@@ -12,7 +12,6 @@
 //! - Does not read the process arguments.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Extension:None,
@@ -29,7 +28,6 @@ impl Default for Struct {
 
 			mountain_address:format!(
 				"ws://{}",
-
 				Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
 			),
 

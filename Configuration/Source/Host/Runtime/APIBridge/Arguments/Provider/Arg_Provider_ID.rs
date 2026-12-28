@@ -21,7 +21,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Method:&str,
 ) -> String {
-
 	if let Ok(ID) = Arg_Str(Args, 0, Method) {
 		return ID;
 	}
@@ -33,7 +32,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				.or_else(|| Object.get("viewId"))
 				.or_else(|| Object.get("viewType"))
 				.and_then(serde_json::Value::as_str)
-
 			{
 				return ID.to_string();
 			}
@@ -42,16 +40,13 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				.get("language")
 				.or_else(|| Object.get("languageId"))
 				.and_then(serde_json::Value::as_str)
-
 			{
 				return Language.to_string();
 			}
 
 			return format!(
 				"{}-{}",
-
 				Method,
-
 				serde_json::to_string(&serde_json::Value::Object(
 					Object.clone()
 				))
@@ -66,7 +61,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 						.get("language")
 						.or_else(|| Object.get("languageId"))
 						.and_then(serde_json::Value::as_str)
-
 					{
 						return Language.to_string();
 					}
@@ -75,9 +69,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 			return format!(
 				"{}-{}",
-
 				Method,
-
 				serde_json::to_string(&serde_json::Value::Array(Items.clone()))
 					.unwrap_or_default()
 			);
@@ -92,13 +84,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

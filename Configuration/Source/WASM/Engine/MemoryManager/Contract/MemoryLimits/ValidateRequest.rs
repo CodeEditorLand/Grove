@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Validate memory request
 	///
 	/// # Errors
@@ -28,15 +27,11 @@ impl Struct {
 		// the ceiling check below, so refuse it instead.
 		let total = G!(Take_Some_Or(
 			current_usage.checked_add(requested_bytes),
-
 			total,
-
 			{
 				return Err(anyhow::anyhow!(
 					"Memory request overflows: {} + {} bytes",
-
 					current_usage,
-
 					requested_bytes
 				));
 			}
@@ -45,11 +40,8 @@ impl Struct {
 		if total > self.MaxMemoryBytes() {
 			return Err(anyhow::anyhow!(
 				"Memory request exceeds limit: {} + {} > {} bytes",
-
 				current_usage,
-
 				requested_bytes,
-
 				self.MaxMemoryBytes()
 			));
 		}

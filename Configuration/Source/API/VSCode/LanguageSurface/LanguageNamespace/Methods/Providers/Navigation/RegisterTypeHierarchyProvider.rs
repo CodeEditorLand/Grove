@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register type hierarchy provider
 	pub fn RegisterTypeHierarchyProvider(
 		&self,

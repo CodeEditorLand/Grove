@@ -145,15 +145,10 @@ mod Test {
 		let result:Result<()> = bridge
 			.RegisterMethod(
 				"test.method",
-
 				"Test method",
-
 				None,
-
 				None,
-
 				false,
-
 				None,
 			)
 			.await;
@@ -211,9 +206,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
-
 			"both owners must be retained, most recent last"
 		);
 
@@ -222,7 +215,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key).unwrap().len(),
-
 			2
 		);
 
@@ -231,7 +223,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -240,7 +231,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -272,9 +262,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&SharedKey),
-
 			Some(vec!["ext.b".to_string()]),
-
 			"the other extension's route under the shared key must survive"
 		);
 
@@ -333,7 +321,6 @@ mod Test {
 				.await
 				.expect("dispose call")
 				.success,
-
 			"dispose must succeed"
 		);
 	}
@@ -354,9 +341,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
-
 			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
-
 			"both owners must be retained, most recent last"
 		);
 
@@ -373,7 +358,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -382,7 +366,6 @@ mod Test {
 				.GetBridgeCommands()
 				.iter()
 				.any(|ID| ID.as_str() == CommandID),
-
 			"the shared command must stay listed while an owner remains"
 		);
 
@@ -401,7 +384,6 @@ mod Test {
 				.GetBridgeCommands()
 				.iter()
 				.any(|ID| ID.as_str() == CommandID),
-
 			"the command must be pruned once its last owner disposes"
 		);
 	}
@@ -429,9 +411,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&SharedCommand.to_string()),
-
 			Some(vec!["ext.b".to_string()]),
-
 			"the other extension's command under the shared id must survive"
 		);
 
@@ -466,40 +446,32 @@ mod Test {
 
 		Bridge.RecordProviderRegistration(
 			"ext.tree",
-
 			"window.createTreeView",
-
 			"views.one",
 		);
 
 		assert_eq!(
 			Bridge
 				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
-
 			Some("ext.tree".to_string())
 		);
 
 		Bridge.RecordProviderRegistration(
 			"ext.other",
-
 			"window.registerTreeDataProvider",
-
 			"views.two",
 		);
 
 		assert_eq!(
 			Bridge.Provider_Owner("window.createTreeView", "views.two"),
-
 			Some("ext.other".to_string())
 		);
 
 		assert_eq!(
 			Bridge.Provider_Owner(
 				"window.registerTreeDataProvider",
-
 				"views.missing"
 			),
-
 			None
 		);
 	}
@@ -531,7 +503,6 @@ mod Test {
 		assert_eq!(
 			Bridge
 				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
-
 			Some("ext.tree".to_string())
 		);
 	}
@@ -544,11 +515,8 @@ mod Test {
 
 		for Method in [
 			"window.registerUriHandler",
-
 			"window.registerFileDecorationProvider",
-
 			"window.registerTerminalLinkProvider",
-
 			"window.createTextEditorDecorationType",
 		] {
 			let Response = Bridge
@@ -568,9 +536,7 @@ mod Test {
 
 			assert!(
 				Response.success,
-
 				"{} must succeed with an object argument",
-
 				Method
 			);
 
@@ -580,9 +546,7 @@ mod Test {
 				Data.get("handle")
 					.and_then(serde_json::Value::as_str)
 					.is_some(),
-
 				"{} must return a handle",
-
 				Method
 			);
 		}

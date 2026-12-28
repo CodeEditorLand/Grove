@@ -16,7 +16,6 @@
 //!   built-ins; other provider kinds resolve by exact key.
 
 impl Struct {
-
 	/// Resolve the extension whose provider registration should receive a
 	/// callback for `provider` and `id`.
 	pub(in crate::Host::Runtime::APIBridge) fn Provider_Owner(
@@ -53,13 +52,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

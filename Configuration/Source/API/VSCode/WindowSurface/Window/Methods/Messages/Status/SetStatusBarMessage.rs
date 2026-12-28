@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Show a status-bar message and return a disposable that clears it.
 	pub fn SetStatusBarMessage(
 		&self,
@@ -20,7 +19,6 @@ impl Struct {
 	) -> Disposable {
 		self.Notify(
 			"window:setStatusBarMessage",
-
 			serde_json::json!({ "text": text, "timeout": timeout_ms }),
 		);
 
@@ -32,9 +30,7 @@ impl Struct {
 			if let Some(Transport) = &transport {
 				Self::Send(
 					Transport,
-
 					"window:clearStatusBarMessage",
-
 					serde_json::json!({ "text": text }),
 				);
 			}

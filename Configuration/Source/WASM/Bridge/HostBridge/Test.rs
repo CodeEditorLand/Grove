@@ -45,7 +45,6 @@ mod Test {
 			bridge
 				.RegisterHostFunction(
 					"echo",
-
 					FunctionSignature {
 						is_async:false,
 
@@ -55,7 +54,6 @@ mod Test {
 
 						return_type:Some(ReturnType::I32),
 					},
-
 					|args| Ok(args[0].clone())
 				)
 				.await
@@ -83,7 +81,6 @@ mod Test {
 		// Test that marshaling works (we don't assert on exact type conversion)
 		let marshaled = MarshalArgs(vec![
 			SerializeToBytes(&42i32).unwrap(),
-
 			SerializeToBytes(&3.14f64).unwrap(),
 		]);
 
@@ -96,9 +93,7 @@ mod Test {
 	fn test_marshal_bool_float_and_refusal() {
 		let Marshaled = MarshalArgs(vec![
 			SerializeToBytes(&true).unwrap(),
-
 			SerializeToBytes(&false).unwrap(),
-
 			SerializeToBytes(&1.5f64).unwrap(),
 		])
 		.unwrap();

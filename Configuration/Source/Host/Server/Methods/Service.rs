@@ -31,16 +31,13 @@
 
 #[tonic::async_trait]
 impl GroveService for HostService {
-
 	async fn load_extension(
 		&self,
 
 		request:tonic::Request<LoadExtensionRequest>,
 	) -> std::result::Result<
 		tonic::Response<LoadExtensionResponse>,
-
 		tonic::Status,
-
 	> {
 		let request = request.into_inner();
 
@@ -109,11 +106,8 @@ impl GroveService for HostService {
 
 		self.server.Publish(
 			EventType::Deactivated,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({ "reason":"unloaded" }),
 		);
 
@@ -148,11 +142,8 @@ impl GroveService for HostService {
 
 				self.server.Publish(
 					kind,
-
 					Some(&IdentifierOf(&id, &identifier.version)),
-
 					"",
-
 					serde_json::json!({
 						"error":result.error,
 						"success":result.success,
@@ -178,11 +169,8 @@ impl GroveService for HostService {
 			Err(error) => {
 				self.server.Publish(
 					EventType::Error,
-
 					Some(&IdentifierOf(&id, &identifier.version)),
-
 					"",
-
 					serde_json::json!({ "error":error.to_string() }),
 				);
 
@@ -224,11 +212,8 @@ impl GroveService for HostService {
 
 		self.server.Publish(
 			EventType::Deactivated,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({}),
 		);
 
@@ -241,9 +226,7 @@ impl GroveService for HostService {
 		request:tonic::Request<ExtensionStatusRequest>,
 	) -> std::result::Result<
 		tonic::Response<ExtensionStatusResponse>,
-
 		tonic::Status,
-
 	> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
 
@@ -269,7 +252,6 @@ impl GroveService for HostService {
 			None => {
 				Err(tonic::Status::not_found(format!(
 					"extension not loaded: {}",
-
 					id
 				)))
 			},
@@ -282,9 +264,7 @@ impl GroveService for HostService {
 		_request:tonic::Request<ListExtensionsRequest>,
 	) -> std::result::Result<
 		tonic::Response<ListExtensionsResponse>,
-
 		tonic::Status,
-
 	> {
 		let manager = self.server.host.ExtensionManager();
 
@@ -328,9 +308,7 @@ impl GroveService for HostService {
 		request:tonic::Request<ConfigurationRequest>,
 	) -> std::result::Result<
 		tonic::Response<ConfigurationResponse>,
-
 		tonic::Status,
-
 	> {
 		let request = request.into_inner();
 
@@ -377,11 +355,8 @@ impl GroveService for HostService {
 
 		self.server.Publish(
 			EventType::ConfigurationChanged,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({}),
 		);
 
@@ -420,7 +395,6 @@ impl GroveService for HostService {
 			Ok(false) => {
 				Err(tonic::Status::not_found(format!(
 					"no WASM module loaded for {}",
-
 					id
 				)))
 			},
@@ -441,7 +415,6 @@ impl GroveService for HostService {
 
 		let healthy = matches!(
 			state,
-
 			HostState::Created | HostState::Ready | HostState::Running
 		);
 

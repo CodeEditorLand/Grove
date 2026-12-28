@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new WASM runtime with an explicit sandbox policy.
 	///
 	/// `limits` is authoritative: [`Self::CreateStore`] installs
@@ -38,11 +37,9 @@ impl Struct {
 		if limits.max_memory_mb != config.memory_limit_mb {
 			dev_log!(
 				"wasm",
-
 				"warn: sandbox ceiling ({} MiB) differs from \
 				 WASMConfig::memory_limit_mb ({} MiB); the sandbox limits win",
 				limits.max_memory_mb,
-
 				config.memory_limit_mb
 			);
 		}
@@ -71,7 +68,6 @@ impl Struct {
 		// called; its lifetime is therefore tied to the engine it drives.
 		match (
 			config.max_execution_time_ms != 0,
-
 			tokio::runtime::Handle::try_current(),
 		) {
 			(true, Ok(handle)) => {
@@ -101,9 +97,7 @@ impl Struct {
 						ticker.tick().await;
 
 						if tick_stop.load(Ordering::Relaxed)
-
 							|| tick_keepalive.upgrade().is_none()
-
 						{
 							dev_log!("wasm", "epoch ticker stopping");
 
@@ -116,9 +110,7 @@ impl Struct {
 
 				dev_log!(
 					"wasm",
-
 					"epoch ticker started ({}ms ticks)",
-
 					EpochTickMilliseconds
 				);
 			},
@@ -128,7 +120,6 @@ impl Struct {
 				// metering still bounds executed instructions.
 				dev_log!(
 					"wasm",
-
 					"warn: no tokio runtime available for epoch ticker ({}); \
 					 wall-clock bound falls back to fuel only",
 					e
@@ -142,7 +133,6 @@ impl Struct {
 				// runtime).
 				dev_log!(
 					"wasm",
-
 					"max_execution_time_ms is 0; epoch ticker not started"
 				);
 			},
@@ -172,11 +162,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -190,7 +177,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

@@ -12,7 +12,6 @@
 /// Service registration information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name
 	pub name:String,
 

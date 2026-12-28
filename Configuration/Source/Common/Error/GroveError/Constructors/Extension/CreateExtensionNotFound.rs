@@ -9,7 +9,6 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
-
 	/// Create extension not found error
 	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
 		Self::ExtensionNotFound {

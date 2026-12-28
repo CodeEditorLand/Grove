@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a configuration service wired to a Mountain transport;
 	/// `GetAsync` and `SetAsync` then forward to Mountain.
 	pub fn NewWithTransport(
@@ -35,11 +34,8 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

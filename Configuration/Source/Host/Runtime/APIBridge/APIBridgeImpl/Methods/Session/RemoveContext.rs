@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Remove an API context
 	pub async fn RemoveContext(&self, context_id:&str) -> Result<bool> {
 		let removed = self.contexts.remove(context_id).is_some();
@@ -35,13 +34,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

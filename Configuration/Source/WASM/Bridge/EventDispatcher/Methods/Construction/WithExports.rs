@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a dispatcher with custom event/request export names.
 	pub fn WithExports(event_export:&str, request_export:&str) -> Self {
 		let mut dispatcher = Self::new();
@@ -28,11 +27,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

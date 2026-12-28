@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get all terminals.
 	pub async fn Terminals(&self) -> Result<Vec<serde_json::Value>, String> {
 		match self.Request("terminal:terminals", serde_json::json!({})).await {

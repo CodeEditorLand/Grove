@@ -18,7 +18,6 @@
 /// request.
 #[derive(serde::Deserialize)]
 struct CorrelationProbe {
-
 	#[serde(default, rename = "correlationID")]
 	correlation_id:Option<String>,
 
@@ -46,14 +45,12 @@ struct CorrelationProbe {
 /// whole-value read so a non-string value on one spelling still lets a later
 /// spelling supply the id.
 pub(crate) fn Fn(Request:&[u8]) -> String {
-
 	if let Ok(Probe) = serde_json::from_slice::<CorrelationProbe>(Request) {
 		if let Some(Text) = Probe
 			.correlation_id
 			.or(Probe.correlation_id_pascal)
 			.or(Probe.correlation_id_snake)
 			.or(Probe.correlation_identifier)
-
 		{
 			return Text;
 		}
