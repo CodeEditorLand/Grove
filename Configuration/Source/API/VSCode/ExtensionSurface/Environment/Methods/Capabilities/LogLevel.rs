@@ -11,7 +11,8 @@
 impl Struct {
 	/// Get the current log level.
 	pub fn LogLevel(&self) -> String {
-		std::env::var("VSCODE_LOG_LEVEL").unwrap_or_else(|_| "info".to_string())
+		Hosted::Environment::Read::String("VSCODE_LOG_LEVEL")
+			.unwrap_or_else(|| "info".to_string())
 	}
 }
 

@@ -11,14 +11,14 @@
 impl Struct {
 	/// Get the display language identifier.
 	pub fn Language(&self) -> String {
-		if let Ok(Language) = std::env::var("VSCODE_LANGUAGE") {
+		if let Some(Language) = Hosted::Environment::Read::String("VSCODE_LANGUAGE") {
 			if !Language.is_empty() {
 				return Language;
 			}
 		}
 
 		for Name in ["LANG", "LC_ALL", "LC_MESSAGES"] {
-			if let Ok(Value) = std::env::var(Name) {
+			if let Some(Value) = Hosted::Environment::Read::String(Name) {
 				let Base = Value
 					.split('.')
 					.next()

@@ -21,9 +21,9 @@ impl Struct {
 			hash::{Hash, Hasher},
 		};
 
-		std::env::var("VSCODE_MACHINE_ID").unwrap_or_else(|_| {
-			let Host = std::env::var("COMPUTERNAME")
-				.or_else(|_| std::env::var("HOSTNAME"))
+		Hosted::Environment::Read::String("VSCODE_MACHINE_ID").unwrap_or_else(|| {
+			let Host = Hosted::Environment::Read::String("COMPUTERNAME")
+				.or_else(|| Hosted::Environment::Read::String("HOSTNAME"))
 				.unwrap_or_default();
 
 			let Seed = match Host.is_empty() {

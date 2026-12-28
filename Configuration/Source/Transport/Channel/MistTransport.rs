@@ -72,7 +72,7 @@ pub mod websocket {
 		async fn Dial(
 			&self,
 		) -> anyhow::Result<Arc<Mist::WebSocket::Client::Struct>> {
-			match std::env::var("MountainWebSocketSecret").ok().and_then(
+			match Hosted::Environment::Read::String("MountainWebSocketSecret").and_then(
 				|Hex| Mist::WebSocket::Secret::Struct::FromHex(&Hex).ok(),
 			) {
 				Some(Secret) => {

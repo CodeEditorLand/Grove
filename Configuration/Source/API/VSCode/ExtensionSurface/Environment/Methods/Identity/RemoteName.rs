@@ -11,7 +11,7 @@
 impl Struct {
 	/// Get the remote authority name, if any.
 	pub fn RemoteName(&self) -> Option<String> {
-		std::env::var("VSCODE_REMOTE_NAME").ok()
+		Hosted::Environment::Read::String("VSCODE_REMOTE_NAME")
 	}
 }
 

@@ -11,8 +11,8 @@
 impl Struct {
 	/// Get the application host kind (`desktop`, `web` or `cli`).
 	pub fn AppHost(&self) -> String {
-		std::env::var("VSCODE_APP_HOST")
-			.unwrap_or_else(|_| "desktop".to_string())
+		Hosted::Environment::Read::String("VSCODE_APP_HOST")
+			.unwrap_or_else(|| "desktop".to_string())
 	}
 }
 

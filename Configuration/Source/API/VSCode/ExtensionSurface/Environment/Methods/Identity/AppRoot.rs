@@ -11,7 +11,7 @@
 impl Struct {
 	/// Get the app root from `VSCODE_APP_ROOT`; `None` when unset.
 	pub fn AppRoot(&self) -> Option<String> {
-		std::env::var("VSCODE_APP_ROOT").ok()
+		Hosted::Environment::Read::String("VSCODE_APP_ROOT")
 	}
 }
 

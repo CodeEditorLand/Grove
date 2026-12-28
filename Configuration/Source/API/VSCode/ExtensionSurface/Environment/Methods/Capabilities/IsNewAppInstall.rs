@@ -11,7 +11,7 @@
 impl Struct {
 	/// Whether this is a fresh install.
 	pub fn IsNewAppInstall(&self) -> bool {
-		std::env::var("VSCODE_NEW_INSTALL")
+		Hosted::Environment::Read::String("VSCODE_NEW_INSTALL")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(false)
 	}

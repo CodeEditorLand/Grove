@@ -14,7 +14,7 @@ impl Struct {
 	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(
 		&self,
 	) -> Option<serde_json::Value> {
-		let Path = std::env::var("VSCODE_L10N_BUNDLE").ok().or_else(|| {
+		let Path = Hosted::Environment::Read::String("VSCODE_L10N_BUNDLE").or_else(|| {
 			self.URI().and_then(|URI| {
 				URI.strip_prefix("file://").map(String::from).or_else(|| {
 					if URI.starts_with("file:") {

@@ -11,8 +11,8 @@
 impl Struct {
 	/// Get the app name from `VSCODE_APP_NAME`; defaults to `"VS Code"`.
 	pub fn AppName(&self) -> String {
-		std::env::var("VSCODE_APP_NAME")
-			.unwrap_or_else(|_| "VS Code".to_string())
+		Hosted::Environment::Read::String("VSCODE_APP_NAME")
+			.unwrap_or_else(|| "VS Code".to_string())
 	}
 }
 

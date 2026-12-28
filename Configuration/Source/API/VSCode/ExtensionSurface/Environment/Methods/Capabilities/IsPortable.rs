@@ -11,7 +11,7 @@
 impl Struct {
 	/// Whether the application is portable.
 	pub fn IsPortable(&self) -> bool {
-		std::env::var("VSCODE_PORTABLE")
+		Hosted::Environment::Read::String("VSCODE_PORTABLE")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(false)
 	}

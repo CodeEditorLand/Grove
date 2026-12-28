@@ -11,7 +11,7 @@
 impl Struct {
 	/// Whether telemetry is enabled.
 	pub fn IsTelemetryEnabled(&self) -> bool {
-		std::env::var("VSCODE_TELEMETRY_ENABLED")
+		Hosted::Environment::Read::String("VSCODE_TELEMETRY_ENABLED")
 			.map(|Value| Hosted::Text::Flag::Parse(&Value).unwrap_or(true))
 			.unwrap_or(true)
 	}

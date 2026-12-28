@@ -11,7 +11,7 @@
 impl Struct {
 	/// The workspace file path from `VSCODE_WORKSPACE_FILE`.
 	pub fn WorkspaceFile(&self) -> Option<String> {
-		std::env::var("VSCODE_WORKSPACE_FILE").ok()
+		Hosted::Environment::Read::String("VSCODE_WORKSPACE_FILE")
 	}
 }
 

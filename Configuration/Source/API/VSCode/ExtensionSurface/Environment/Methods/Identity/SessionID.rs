@@ -11,8 +11,8 @@
 impl Struct {
 	/// Get the current session identifier.
 	pub fn SessionID(&self) -> String {
-		std::env::var("VSCODE_SESSION_ID")
-			.unwrap_or_else(|_| self.session_id.clone())
+		Hosted::Environment::Read::String("VSCODE_SESSION_ID")
+			.unwrap_or_else(|| self.session_id.clone())
 	}
 }
 

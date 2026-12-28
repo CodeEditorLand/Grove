@@ -11,8 +11,8 @@
 impl Struct {
 	/// Get the UI kind (`desktop` or `web`).
 	pub fn UIKind(&self) -> String {
-		std::env::var("VSCODE_UI_KIND")
-			.unwrap_or_else(|_| "desktop".to_string())
+		Hosted::Environment::Read::String("VSCODE_UI_KIND")
+			.unwrap_or_else(|| "desktop".to_string())
 	}
 }
 

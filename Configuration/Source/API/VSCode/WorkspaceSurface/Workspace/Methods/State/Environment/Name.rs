@@ -15,7 +15,7 @@ impl Struct {
 			return Some(Folder.name);
 		}
 
-		std::env::var("VSCODE_WORKSPACE_NAME").ok()
+		Hosted::Environment::Read::String("VSCODE_WORKSPACE_NAME")
 	}
 }
 

@@ -11,12 +11,12 @@
 impl Struct {
 	/// Get the default shell path.
 	pub fn Shell(&self) -> String {
-		std::env::var(if Hosted::Platform::Is_Windows::Const {
+		Hosted::Environment::Read::String(if Hosted::Platform::Is_Windows::Const {
 			"COMSPEC"
 		} else {
 			"SHELL"
 		})
-		.unwrap_or_else(|_| "sh".to_string())
+		.unwrap_or_else(|| "sh".to_string())
 	}
 }
 
