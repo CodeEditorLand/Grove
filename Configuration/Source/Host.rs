@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - Schema index: declares the category modules `Configuration` (`Config`,
-//!   `Concurrency`), `Extension` (`ExtensionHost`, `ExtensionManager`) and
-//!   `Runtime` (`Activation`, `APIBridge`, `Lifecycle`); holds no definition of
-//!   its own.
+//!   `Concurrency`), `Extension` (`ExtensionHost`, `ExtensionManager`),
+//!   `Runtime` (`Activation`, `APIBridge`, `Lifecycle`) and, with the `grpc`
+//!   and `wasm` features on non-wasm32 targets, `Server` (the tonic
+//!   `GroveService` + `GroveEventStream` adapter); holds no definition of its
+//!   own.
 //! - `MUST NOT` hold a definition at the index: every item lives in a child
 //!   module with its own file.
 //!
@@ -21,6 +23,9 @@ pub mod Configuration;
 pub mod Extension;
 
 pub mod Runtime;
+
+#[cfg(all(feature = "grpc", feature = "wasm", not(target_arch = "wasm32")))]
+pub mod Server;
 
 #[cfg(test)]
 mod Test;

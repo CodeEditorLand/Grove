@@ -49,6 +49,47 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			.await
 		},
 
+		#[cfg(all(
+			feature = "grpc",
+			feature = "wasm",
+			not(target_arch = "wasm32")
+		))]
+		Some(Enum::Host {
+			Common,
+			Extension,
+			ListenAddress,
+			Transport,
+			gRPCAddress,
+			Wasi,
+			MemoryLimitMb,
+			MaxExecutionTimeMs,
+			PreopenedDir,
+			PreopenedDirRw,
+			WasiEnv,
+			AllowNetwork,
+			CacheDir,
+			EnableCache,
+		}) => {
+			InitLogging(Common.Verbose, &Common.LogFormat)?;
+
+			RunHost(
+				Extension,
+				ListenAddress,
+				Transport,
+				gRPCAddress,
+				Wasi,
+				MemoryLimitMb,
+				MaxExecutionTimeMs,
+				PreopenedDir,
+				PreopenedDirRw,
+				WasiEnv,
+				AllowNetwork,
+				CacheDir,
+				EnableCache,
+			)
+			.await
+		},
+
 		Some(Enum::Service {
 			Common,
 			MountainAddress,
@@ -80,8 +121,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 		None => {
 			Err(anyhow::anyhow!(
-				"Grove needs a verb: Standalone, Service, Validate, Build or \
-				 List"
+				"Grove needs a verb: Standalone, Service, Host, Validate, Build \
+				 or List"
 			))
 		},
 	}
@@ -89,6 +130,12 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 use std::{path::PathBuf, sync::Arc};
 
+#[cfg(all(
+	feature = "grpc",
+	feature = "wasm",
+	not(target_arch = "wasm32")
+))]
+use crate::CLI::Run::Modes::RunHost::Fn as RunHost;
 use crate::{
 	Binary::{
 		Build::{RuntimeBuild, ServiceRegister},
@@ -117,9 +164,9 @@ use crate::{
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{
-			gRPCTransport,
 			IPCTransport::Struct as IPCTransport,
 			WASMTransport::Struct as WASMTransportImpl,
+			gRPCTransport,
 		},
 		Strategy::Transport::Enum as TransportEnum,
 	},

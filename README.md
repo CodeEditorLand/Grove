@@ -621,6 +621,9 @@ cargo run -p Grove -- Standalone \
 # Service mode connected to Mountain
 cargo run -p Grove -- Service --MountainAddress 127.0.0.1:50050
 
+# gRPC host server exposing GroveService and GroveEventStream
+cargo run -p Grove -- Host --Transport wasm --ListenAddress 127.0.0.1:50051
+
 # Validate an extension manifest
 cargo run -p Grove -- Validate --ManifestPath /path/to/extension/package.json
 
