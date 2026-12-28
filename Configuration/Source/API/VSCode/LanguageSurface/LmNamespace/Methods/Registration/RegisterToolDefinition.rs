@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a language-model tool definition.
 	pub fn RegisterToolDefinition(&self, Name:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"lmToolDefinition",
+
 			Name,
+
 			"",
+
 			"lm.registerToolDefinition",
+
 			"lm.unregisterToolDefinition",
+
 			"LmNamespace",
+
 			"registered tool definition",
+
 			"unregistered tool definition",
 		)
 	}

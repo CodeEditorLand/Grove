@@ -14,6 +14,7 @@ pub mod New;
 
 /// A `Store` paired with the `Instance` whose exports the host is accessing.
 pub struct Struct<'a, T:'static> {
+
 	/// Store owning the guest memory.
 	pub(in crate::WASM::Bridge::GuestMemory) store:&'a mut Store<T>,
 

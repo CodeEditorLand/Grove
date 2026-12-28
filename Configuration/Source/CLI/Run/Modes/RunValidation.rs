@@ -14,9 +14,12 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	detailed:bool,
 ) -> anyhow::Result<()> {
+
 	crate::dev_log!(
 		"extensions",
+
 		"Validating extension manifest: {:?}",
+
 		manifest_path
 	);
 
@@ -32,6 +35,7 @@ pub(in crate::CLI::Run) async fn Fn(
 	} else {
 		crate::dev_log!(
 			"extensions",
+
 			"error: extension manifest validation failed"
 		);
 

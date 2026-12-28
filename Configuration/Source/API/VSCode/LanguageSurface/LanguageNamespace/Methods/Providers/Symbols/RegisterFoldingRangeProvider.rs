@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register folding range provider
 	pub fn RegisterFoldingRangeProvider(
 		&self,

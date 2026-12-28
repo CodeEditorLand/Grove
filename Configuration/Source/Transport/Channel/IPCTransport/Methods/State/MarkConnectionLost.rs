@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Drops the stream and clears the connected flag after a socket, framing
 	/// or correlation failure.
 	pub(in crate::Transport::Channel::IPCTransport) async fn MarkConnectionLost(
@@ -30,7 +31,9 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use bytes::Bytes;
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

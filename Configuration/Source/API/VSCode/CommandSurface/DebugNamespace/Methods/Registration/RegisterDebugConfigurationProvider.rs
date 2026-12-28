@@ -10,19 +10,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a debug configuration provider for `Type`; returns a
 	/// `Disposable` that removes the registration and forwards the
 	/// unregistration.
 	pub fn RegisterDebugConfigurationProvider(&self, Type:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register_Type::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"debug",
+
 			Type,
+
 			"debug.registerDebugConfigurationProvider",
+
 			"debug.unregisterDebugConfigurationProvider",
+
 			"DebugNamespace",
+
 			"registered debug provider",
+
 			"disposed debug provider",
 		)
 	}

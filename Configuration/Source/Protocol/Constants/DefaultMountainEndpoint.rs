@@ -14,11 +14,13 @@
 /// Default Mountain Mist WebSocket endpoint, built once from the generated
 /// `MountainDebugREPL_DefaultAddress` endpoint row.
 pub fn Fn() -> &'static str {
+
 	static Endpoint:std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 	Endpoint.get_or_init(|| {
 		format!(
 			"ws://{}",
+
 			Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
 		)
 	})

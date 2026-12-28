@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a multi-document highlight provider.
 	pub fn RegisterMultiDocumentHighlightProvider(
 		&self,

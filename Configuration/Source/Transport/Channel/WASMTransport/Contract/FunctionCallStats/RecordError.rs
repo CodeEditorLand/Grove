@@ -9,6 +9,7 @@
 //! - Counter only.
 
 impl Struct {
+
 	/// Record a failed function call
 	pub fn RecordError(&mut self) { self.error_count += 1; }
 }

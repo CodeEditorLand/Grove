@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the URI scheme used for this host.
 	pub fn URIScheme(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_URI_SCHEME")

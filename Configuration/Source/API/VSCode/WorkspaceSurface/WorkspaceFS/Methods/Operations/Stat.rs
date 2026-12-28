@@ -9,13 +9,16 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Retrieve metadata about the file at `uri`.
 	pub async fn Stat(&self, uri:&str) -> Result<Option<FileStat>, String> {
 		let Some(Value) = self
 			.Request(
 				"file:stat",
+
 				serde_json::json!([Self::Path_Argument(
 					uri,
+
 					"workspace:fsStat"
 				)?]),
 			)
@@ -31,7 +34,9 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

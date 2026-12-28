@@ -21,11 +21,13 @@ mod Test {
 				Arc::new(
 					WASMRuntime::new(WASMConfig::default()).await.unwrap()
 				),
+
 				WASMConfig::default()
 			)
 			.GetLoadedModules()
 			.await
 			.len(),
+
 			0
 		);
 	}
@@ -46,6 +48,7 @@ mod Test {
 	async fn test_load_from_memory_returns_compiled_module() {
 		let loader = ModuleLoaderImpl::new(
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+
 			WASMConfig::default(),
 		);
 
@@ -102,14 +105,17 @@ mod Test {
 				Arc::new(
 					WASMRuntime::new(WASMConfig::default()).await.unwrap()
 				),
+
 				WASMConfig::default(),
 			)
 			.LoadFromFileWithOptions(
 				std::path::Path::new("land-test-missing-module.wasm"),
+
 				&ModuleLoadOptions::default(),
 			)
 			.await
 			.is_err(),
+
 			"a missing WASM file must be refused"
 		);
 	}
@@ -119,9 +125,11 @@ mod Test {
 	/// module never pairs with a fresh engine.
 	#[tokio::test]
 	async fn test_cached_module_keeps_compiling_runtime_beyond_option_runtime_cap()
+
 	 {
 		let loader = ModuleLoaderImpl::new(
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await.unwrap()),
+
 			WASMConfig::default(),
 		);
 
@@ -131,6 +139,7 @@ mod Test {
 			let options = ModuleLoadOptions {
 				cache_dir:Some(std::path::PathBuf::from(format!(
 					"land-test-cache-{}",
+
 					Index
 				))),
 
@@ -142,7 +151,9 @@ mod Test {
 			loader
 				.LoadFromMemoryWithOptions(
 					b"\0asm\x01\0\0\0",
+
 					ModuleSourceType::Memory,
+
 					&options,
 				)
 				.await
@@ -160,7 +171,9 @@ mod Test {
 		let First = loader
 			.LoadFromMemoryWithOptions(
 				b"\0asm\x01\0\0\0",
+
 				ModuleSourceType::Memory,
+
 				&options,
 			)
 			.await
@@ -169,7 +182,9 @@ mod Test {
 		let Second = loader
 			.LoadFromMemoryWithOptions(
 				b"\0asm\x01\0\0\0",
+
 				ModuleSourceType::Memory,
+
 				&options,
 			)
 			.await

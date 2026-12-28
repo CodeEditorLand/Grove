@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the default shell path.
 	pub fn Shell(&self) -> String {
 		Hosted::Environment::Read::String(if Hosted::Platform::Is_Windows::Const {

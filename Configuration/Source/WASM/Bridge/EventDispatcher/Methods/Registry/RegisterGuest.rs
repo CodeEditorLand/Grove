@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register (or replace) the live guest for `extension_id`.
 	pub fn RegisterGuest(&self, extension_id:&str, guest:WASMInstance) {
 		let Ok(mut Guests) = self.guests.lock() else {
@@ -22,7 +23,9 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"Registered live WASM guest for extension {}",
+
 			extension_id
 		);
 	}
@@ -34,8 +37,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Find the live handle created for `method` with target id `id`.
 	pub(in crate::Host::Runtime::APIBridge) fn Find_Handle(
 		&self,
@@ -21,6 +22,7 @@ impl Struct {
 
 		let _ = self.handles.scan::<String, ()>(.., |Key, Record| {
 			if Found.is_none()
+
 				&& Record.method.as_str() == method
 				&& Record.id.as_str() == id
 			{
@@ -37,9 +39,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

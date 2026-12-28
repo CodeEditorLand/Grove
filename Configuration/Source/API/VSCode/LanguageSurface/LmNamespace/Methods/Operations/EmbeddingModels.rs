@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// List the embedding models available to the host.
 	pub async fn EmbeddingModels(
 		&self,
@@ -30,6 +31,7 @@ impl Struct {
 			Other => {
 				Err(format!(
 					"lm:embeddingModels: unexpected reply shape {}",
+
 					Other
 				))
 			},

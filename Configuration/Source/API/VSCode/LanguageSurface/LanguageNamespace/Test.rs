@@ -28,16 +28,19 @@ mod Test {
 
 		assert_eq!(
 			Namespace.Match(&Selector, "file:///tmp/main.rs", "rust"),
+
 			10
 		);
 
 		assert_eq!(
 			Namespace.Match(&Selector, "file:///tmp/main.rs", "python"),
+
 			0
 		);
 
 		assert_eq!(
 			Namespace.Match(&Selector, "untitled:Untitled-1", "rust"),
+
 			0
 		);
 	}
@@ -51,6 +54,7 @@ mod Test {
 
 		assert_eq!(
 			Namespace.GetLanguages(),
+
 			vec!["rust".to_string(), "water".to_string()]
 		);
 	}
@@ -71,6 +75,7 @@ mod Test {
 
 		let _Disposable = Namespace.RegisterOnTypeFormattingEditProvider(
 			Selector,
+
 			vec!["}".to_string(), ";".to_string()],
 		);
 
@@ -95,11 +100,13 @@ mod Test {
 
 		assert_eq!(
 			Provider_Wire::Fn("completion"),
+
 			Some("completion_item_provider")
 		);
 
 		assert_eq!(
 			Provider_Wire::Fn("onTypeFormatting"),
+
 			Some("on_type_formatting_provider")
 		);
 
@@ -107,6 +114,7 @@ mod Test {
 
 		assert_eq!(
 			Provider_Wire::Fn("workspaceSymbol"),
+
 			Some("work_space_symbol_provider")
 		);
 

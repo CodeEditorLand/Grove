@@ -10,6 +10,7 @@
 //! - Does not include the context chain.
 
 impl fmt::Display for Enum {
+
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			#[cfg(feature = "wasm")]
@@ -21,7 +22,9 @@ impl fmt::Display for Enum {
 			Self::InstantiationTrap(trap) => {
 				write!(
 					formatter,
+
 					"guest trapped during instantiation: {}",
+
 					trap
 				)
 			},

@@ -15,6 +15,7 @@
 /// so guest glue can dispatch it the same way it handles the ext-host
 /// protocol. Unknown methods return `None`.
 pub fn Fn(Method:&str) -> Option<&'static str> {
+
 	Some(match Method {
 		"$provideCompletionItems"
 		| "$resolveCompletionItem"
@@ -153,9 +154,13 @@ pub fn Fn(Method:&str) -> Option<&'static str> {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

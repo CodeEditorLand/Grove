@@ -78,6 +78,7 @@ pub mod websocket {
 				Some(Secret) => {
 					Mist::WebSocket::Client::Struct::ConnectWithSecret(
 						&self.Address,
+
 						&Secret,
 					)
 					.await
@@ -142,7 +143,9 @@ pub mod websocket {
 	/// dropped connection (as opposed to a server-side handler error).
 	fn IsDisconnect(Error:&str) -> bool {
 		Error.contains("connection closed")
+
 			|| Error.contains("send failed")
+
 			|| Error.contains("request cancelled")
 	}
 
@@ -256,6 +259,7 @@ pub mod websocket {
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
+
 	use tokio::sync::Mutex;
 
 	use crate::Transport::Strategy::{

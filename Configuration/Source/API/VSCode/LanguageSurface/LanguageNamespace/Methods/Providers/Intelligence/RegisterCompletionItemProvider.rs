@@ -15,6 +15,7 @@
 //!   `async` but awaits nothing.
 
 impl Struct {
+
 	/// Register completion item provider under a fresh handle, storing and
 	/// forwarding its trigger characters.
 	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
@@ -28,7 +29,9 @@ impl Struct {
 	) -> Result<Disposable, String> {
 		Ok(self.register_with_trigger(
 			"completion",
+
 			&selector,
+
 			trigger_characters.as_deref(),
 		))
 	}

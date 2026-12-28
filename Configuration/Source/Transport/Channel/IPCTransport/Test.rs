@@ -31,6 +31,7 @@ mod Test {
 
 		assert_eq!(
 			Result.unwrap().GetSocketPath(),
+
 			Some(Path::new("/tmp/test.sock"))
 		);
 	}

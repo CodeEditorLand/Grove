@@ -9,12 +9,14 @@
 //! - Serialization failures are discarded.
 
 impl Struct {
+
 	/// Append a line to the channel: logs locally and forwards `output:append`.
 	pub fn AppendLine(&self, line:&str) {
 		dev_log!("output", "[{}] {}", self.name, line);
 
 		self.Notify(
 			"output:append",
+
 			serde_json::json!({ "channel": self.name, "line": line }),
 		);
 	}

@@ -3,6 +3,7 @@
 /// Metadata reports the crate version.
 #[test]
 fn Fn() {
+
 	assert_eq!(Metadata::Struct::new().version(), Version::Const);
 }
 

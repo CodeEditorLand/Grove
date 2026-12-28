@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get a configuration value with a default
 	pub async fn GetWithDefault(&self, key:&str, default:Value) -> Value {
 		self.get(key).await.unwrap_or(default)
@@ -25,8 +26,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

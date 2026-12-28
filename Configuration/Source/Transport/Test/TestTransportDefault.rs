@@ -4,6 +4,7 @@
 /// strategies.
 #[test]
 fn Fn() {
+
 	match Factory::CreateDefaultTransport::Fn() {
 		#[cfg(feature = "grpc")]
 		Strategy::Transport::Enum::gRPC(_) => {},

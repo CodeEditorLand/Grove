@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the active debug session.
 	pub async fn ActiveDebugSession(
 		&self,

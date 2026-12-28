@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register code actions provider
 	pub fn RegisterCodeActionsProvider(
 		&self,

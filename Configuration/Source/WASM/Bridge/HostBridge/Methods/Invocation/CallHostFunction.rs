@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Call a host function from WASM
 	pub async fn CallHostFunction(
 		&self,
@@ -32,13 +33,16 @@ impl Struct {
 				let result = callback(args).map_err(|e| {
 					BridgeError::HostFunctionError(format!(
 						"{}: {}",
+
 						function_name, e
 					))
 				})?;
 
 				dev_log!(
 					"wasm",
+
 					"Host function call completed: {}",
+
 					function_name
 				);
 
@@ -53,13 +57,16 @@ impl Struct {
 
 						dev_log!(
 							"wasm",
+
 							"Async host function call completed: {}",
+
 							function_name
 						);
 
 						Ok(future.await.map_err(|e| {
 							BridgeError::HostFunctionError(format!(
 								"{}: {}",
+
 								function_name, e
 							))
 						})?)
@@ -68,6 +75,7 @@ impl Struct {
 					_ => {
 						Err(BridgeError::FunctionNotFound(format!(
 							"No callback for function: {}",
+
 							function_name
 						)))
 					},
@@ -80,10 +88,15 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

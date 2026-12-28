@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get current memory statistics
 	pub fn stats(&self) -> &MemoryStats { &self.stats }
 }
@@ -19,7 +20,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

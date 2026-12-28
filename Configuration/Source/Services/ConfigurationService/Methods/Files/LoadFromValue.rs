@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load configuration from a value
 	pub async fn LoadFromValue(
 		&self,
@@ -28,6 +29,7 @@ impl Struct {
 					for (key, val) in object {
 						let _ = Config.insert(
 							key,
+
 							ConfigurationValue {
 								modified_at:now,
 								scope,
@@ -59,8 +61,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

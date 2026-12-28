@@ -11,6 +11,7 @@
 //! - Intended for testing; it does not validate the host configuration.
 
 impl Struct {
+
 	/// Build a minimal extension host for testing
 	pub async fn BuildMinimalHost(
 		transport:Transport,
@@ -23,9 +24,11 @@ impl Struct {
 
 		Self::BuildHost(
 			transport,
+
 			Arc::new(
 				WASMRuntime::new(WASMConfig::new(64, 10000, false)).await?,
 			),
+
 			host_config,
 		)
 		.await
@@ -37,6 +40,7 @@ use std::sync::Arc;
 use anyhow::Result;
 
 use super::Struct;
+
 use crate::{
 	Host::{
 		Configuration::Config::Struct as HostConfig,

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Deliver one host event to every subscribed extension's guest.
 	pub async fn EmitEvent(
 		&self,
@@ -25,10 +26,13 @@ impl Struct {
 
 		let Some(Dispatcher) =
 			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone())
+
 		else {
 			dev_log!(
 				"extensions",
+
 				"warn: no event dispatcher wired; event '{}' not delivered",
+
 				event
 			);
 
@@ -63,9 +67,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

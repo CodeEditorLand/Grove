@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get a session for `ProviderID` and `Scopes`.
 	pub async fn GetSession(
 		&self,
@@ -20,6 +21,7 @@ impl Struct {
 		match self
 			.Request(
 				"authentication:getSession",
+
 				serde_json::json!({
 					"providerId": ProviderID,
 					"scopes": Scopes,

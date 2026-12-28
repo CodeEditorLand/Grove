@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Retain a create/register result and build its JSON handle object.
 	///
 	/// The returned object carries the original `id`, a unique `handle`,
@@ -30,9 +31,13 @@ impl Struct {
 	) -> serde_json::Value {
 		let Handle = self.RetainHandle(
 			extension_id,
+
 			method,
+
 			id,
+
 			disposable,
+
 			extra.clone(),
 		);
 
@@ -67,9 +72,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Send one `terminal:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) async fn Request(
 		&self,

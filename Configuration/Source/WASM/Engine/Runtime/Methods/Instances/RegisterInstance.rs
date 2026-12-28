@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register an instance
 	///
 	/// # Errors
@@ -22,7 +23,9 @@ impl Struct {
 		if instances.len() >= self.limits.max_instances {
 			return Err(anyhow::anyhow!(
 				"Maximum number of instances exceeded: {} (limit {})",
+
 				instances.len(),
+
 				self.limits.max_instances
 			));
 		}
@@ -50,8 +53,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -65,6 +71,7 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
+
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

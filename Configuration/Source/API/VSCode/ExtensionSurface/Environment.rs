@@ -83,6 +83,7 @@ mod Test;
 /// Environment namespace
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Optional transport to Mountain for host UI round-trips.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) transport:
 		Option<Arc<Transport>>,

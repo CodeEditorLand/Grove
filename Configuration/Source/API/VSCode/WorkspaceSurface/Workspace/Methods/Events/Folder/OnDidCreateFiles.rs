@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to file-creation events.
 	pub fn OnDidCreateFiles(&self) -> Disposable {
 		self.Subscribe("onDidCreateFiles")
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

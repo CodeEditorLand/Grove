@@ -11,6 +11,7 @@
 //! - Never blocks the caller and does not track delivery.
 
 impl Struct {
+
 	/// Forward a notification to Mountain if a transport is wired.
 	pub(super) fn fire(&self, method:&str, params:serde_json::Value) {
 		match &self.transport {

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether this host runs in a browser.
 	pub fn IsWeb(&self) -> bool { self.UIKind() == "web" }
 }

@@ -10,6 +10,7 @@
 //! - Does not forward notifications.
 
 impl Struct {
+
 	/// Create a new diagnostic collection.
 	///
 	/// # Arguments

@@ -12,6 +12,7 @@
 //!   selector filters and trigger characters are forwarded.
 
 impl Struct {
+
 	/// Register on-type formatting provider, forwarding its trigger
 	/// characters.
 	pub fn RegisterOnTypeFormattingEditProvider(
@@ -23,7 +24,9 @@ impl Struct {
 	) -> Disposable {
 		self.register_with_trigger(
 			"onTypeFormatting",
+
 			&selector,
+
 			Some(&trigger_characters),
 		)
 	}

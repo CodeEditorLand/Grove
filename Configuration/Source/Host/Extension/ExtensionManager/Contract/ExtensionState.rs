@@ -12,6 +12,7 @@
 /// Extension state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Extension is loaded but not activated
 	Loaded,
 

@@ -9,6 +9,7 @@
 //! - Serialization failures are discarded.
 
 impl Struct {
+
 	/// Delete diagnostics for a resource
 	pub fn delete(&self, uri:String) {
 		self.fire("diagnostics:delete", serde_json::json!({"uri": uri}));

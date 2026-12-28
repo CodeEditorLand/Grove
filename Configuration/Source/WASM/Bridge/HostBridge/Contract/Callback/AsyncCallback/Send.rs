@@ -11,6 +11,7 @@
 //! - Single use: the sender is taken on the first `send`.
 
 impl Struct {
+
 	/// Send response through the callback
 	///
 	/// # Errors
@@ -35,6 +36,7 @@ impl Struct {
 use anyhow::Result;
 
 use super::Struct;
+
 use crate::WASM::Bridge::HostBridge::Contract::{
 	Error::BridgeError::Enum as BridgeError,
 	Message::HostResponse::Struct as HostResponse,

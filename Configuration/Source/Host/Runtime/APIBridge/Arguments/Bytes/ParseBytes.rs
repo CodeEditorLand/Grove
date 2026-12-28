@@ -14,6 +14,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Method:&str,
 ) -> Result<Vec<u8>> {
+
 	match Value {
 		serde_json::Value::Array(Items) => {
 			Items
@@ -24,6 +25,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 						.ok_or_else(|| {
 							anyhow::anyhow!(
 								"{}: byte array contains a non-byte value",
+
 								Method
 							)
 						})
@@ -39,12 +41,14 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 		serde_json::Value::Object(Object) => {
 			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
+
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
 					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
 				)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
+
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
 					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
@@ -57,6 +61,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				Fn(Inner, Method)
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("data")
+
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).map_err(
 					|e| anyhow::anyhow!("{}: invalid base64: {}", Method, e),
@@ -64,6 +69,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 			} else {
 				Err(anyhow::anyhow!(
 					"{}: object has no base64/bytes/data/content field",
+
 					Method
 				))
 			}
@@ -72,6 +78,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		_ => {
 			Err(anyhow::anyhow!(
 				"{} needs a byte array, base64 string or object",
+
 				Method
 			))
 		},
@@ -81,9 +88,13 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

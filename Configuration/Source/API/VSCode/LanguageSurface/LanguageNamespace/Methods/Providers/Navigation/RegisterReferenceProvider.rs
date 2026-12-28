@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register reference provider
 	pub fn RegisterReferenceProvider(
 		&self,

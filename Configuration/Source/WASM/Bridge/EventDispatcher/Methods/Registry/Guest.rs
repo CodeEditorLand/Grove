@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Look up the live guest handle for `extension_id`.
 	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(
 		&self,
@@ -28,8 +29,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

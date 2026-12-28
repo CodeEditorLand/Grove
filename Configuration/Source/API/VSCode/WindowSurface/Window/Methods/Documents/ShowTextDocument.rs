@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open the text document at `uri` and return the editor description.
 	pub async fn ShowTextDocument(
 		&self,

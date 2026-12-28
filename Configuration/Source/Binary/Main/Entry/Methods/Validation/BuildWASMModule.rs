@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
 	/// and copy them to the output path.
 	pub async fn BuildWASMModule(
@@ -46,6 +47,7 @@ impl Struct {
 				std::fs::create_dir_all(parent).with_context(|| {
 					format!(
 						"Failed to create WASM output directory: {}",
+
 						parent.display()
 					)
 				})?;

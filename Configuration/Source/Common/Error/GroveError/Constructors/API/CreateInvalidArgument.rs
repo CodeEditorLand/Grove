@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
+
 	/// Create invalid argument error
 	pub fn CreateInvalidArgument(
 		argument_name:impl Into<String>,

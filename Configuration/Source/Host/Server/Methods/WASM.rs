@@ -22,6 +22,7 @@
 //!   instantiate them. Extension activation instantiates through the host.
 
 impl Struct {
+
 	/// Compile and record a WASM module for the request's extension.
 	pub(in crate::Host::Server) async fn LoadWASMModule(
 		&self,
@@ -59,6 +60,7 @@ impl Struct {
 				return WasmModuleResponse {
 					error_message:format!(
 						"failed to create WASM runtime: {}",
+
 						error
 					),
 
@@ -92,6 +94,7 @@ impl Struct {
 
 				self.modules.lock().await.insert(
 					key,
+
 					LoadedModule {
 						exported_functions:exported_functions.clone(),
 

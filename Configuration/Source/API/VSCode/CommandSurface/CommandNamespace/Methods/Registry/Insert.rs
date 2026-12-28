@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Insert a command into the local registry without notifying Mountain.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Insert(
 		&self,

@@ -27,6 +27,7 @@ pub mod NewWithTransport;
 /// VS Code API facade - the main entry point for extensions
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Commands namespace
 	pub commands:Arc<CommandNamespace>,
 

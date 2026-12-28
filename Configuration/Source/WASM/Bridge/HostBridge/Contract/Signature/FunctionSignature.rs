@@ -11,6 +11,7 @@
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// Function name
 	pub name:String,
 

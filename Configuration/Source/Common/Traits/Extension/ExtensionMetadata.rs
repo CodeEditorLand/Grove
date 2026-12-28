@@ -10,6 +10,7 @@
 
 /// Provides metadata from an extension's `package.json` manifest.
 pub trait Trait: Send + Sync {
+
 	/// Returns the extension name.
 	fn name(&self) -> &str;
 

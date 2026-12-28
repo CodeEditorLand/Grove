@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a source-control input box.
 	pub fn InputBox(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"scmInputBox",
+
 			ID,
+
 			"",
+
 			"scm.inputBox",
+
 			"scm.disposeInputBox",
+
 			"SCMNamespace",
+
 			"created scm input box",
+
 			"disposed scm input box",
 		)
 	}

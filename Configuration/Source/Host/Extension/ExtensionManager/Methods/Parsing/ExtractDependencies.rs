@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Extract dependencies from manifest
 	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(
 		&self,
@@ -25,8 +26,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Perform actual state transition
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) async fn PerformStateTransition(
 		&self,
@@ -24,9 +25,13 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Performing state transition for extension {}: {:?} -> {:?}",
+
 			extension_id,
+
 			event,
+
 			new_state
 		);
 
@@ -51,7 +56,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

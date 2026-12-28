@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Check if extension should activate for given event
 	pub(in crate::Host::Runtime::Activation::Engine::ActivationEngine) fn ShouldActivate(
 		&self,
@@ -33,7 +34,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

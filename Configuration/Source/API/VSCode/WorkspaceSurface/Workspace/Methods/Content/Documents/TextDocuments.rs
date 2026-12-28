@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Read the cached open text documents.
 	pub fn TextDocuments(&self) -> Vec<serde_json::Value> {
 		self.documents.read().map(|Cache| Cache.clone()).unwrap_or_default()
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

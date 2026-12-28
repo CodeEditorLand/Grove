@@ -10,6 +10,7 @@
 //! - Same defaults for every manager.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			initial_memory_mb:64,

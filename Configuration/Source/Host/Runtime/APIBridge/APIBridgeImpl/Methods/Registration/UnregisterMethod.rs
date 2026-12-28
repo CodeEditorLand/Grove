@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Unregister an API method
 	pub async fn UnregisterMethod(&self, name:&str) -> Result<bool> {
 		let removed = self.api_methods.remove(name).is_some();
@@ -24,9 +25,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

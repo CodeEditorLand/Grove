@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Shutdown the host and clean up resources
 	pub async fn shutdown(&self) -> Result<()> {
 		dev_log!("lifecycle", "Shutting down extension host");
@@ -21,7 +22,9 @@ impl Struct {
 		if let Err(e) = self.DeactivateAll().await {
 			dev_log!(
 				"lifecycle",
+
 				"error: error deactivating extensions during shutdown: {}",
+
 				e
 			);
 
@@ -34,7 +37,9 @@ impl Struct {
 		if let Err(e) = self.transport.close().await {
 			dev_log!(
 				"lifecycle",
+
 				"error: error closing transport during shutdown: {}",
+
 				e
 			);
 
@@ -67,8 +72,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -19,9 +19,11 @@ pub mod Send;
 /// Callback for async function responses
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Sender for transmitting the response
 	pub(in crate::WASM::Bridge::HostBridge) sender: Arc<
 		tokio::sync::Mutex<Option<tokio::sync::oneshot::Sender<HostResponse>>>,
+
 	>,
 
 	/// Message ID for correlation

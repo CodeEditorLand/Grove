@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a webview view provider for `ViewID`.
 	pub fn RegisterWebviewViewProvider(&self, ViewID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"webviewViewProvider",
+
 			ViewID,
+
 			"",
+
 			"webview.registerWebviewViewProvider",
+
 			"webview.unregisterWebviewViewProvider",
+
 			"WebviewNamespace",
+
 			"registered webview view provider",
+
 			"unregistered webview view provider",
 		)
 	}

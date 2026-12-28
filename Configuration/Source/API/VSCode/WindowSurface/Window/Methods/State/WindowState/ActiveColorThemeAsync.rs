@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Fetch the active color theme from the host and cache it.
 	///
 	/// Reads `themes:getActive` (`{ id, kind, label, type }`); when that is
@@ -85,6 +86,7 @@ impl Struct {
 					.and_then(|Object| Object.get("highContrast"))
 					.and_then(serde_json::Value::as_bool)
 					.unwrap_or(false)
+
 				{
 					("highContrast", 3)
 				} else if Dark {

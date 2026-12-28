@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register an evaluatable expression provider.
 	pub fn RegisterEvaluatableExpressionProvider(
 		&self,

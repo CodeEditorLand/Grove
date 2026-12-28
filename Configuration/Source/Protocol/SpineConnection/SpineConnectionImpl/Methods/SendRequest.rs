@@ -10,6 +10,7 @@
 //!   returns an explicit error naming the missing feature.
 
 impl Struct {
+
 	/// Send a request to the Spine service
 	///
 	/// Returns `Err` when not connected; otherwise sends the request over the
@@ -78,7 +79,9 @@ impl Struct {
 
 					Err(anyhow::anyhow!(
 						"Spine request '{}' failed: {}",
+
 						method,
+
 						error
 					))
 				},
@@ -104,6 +107,7 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -118,5 +122,6 @@ use crate::{
 	},
 	dev_log,
 };
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;

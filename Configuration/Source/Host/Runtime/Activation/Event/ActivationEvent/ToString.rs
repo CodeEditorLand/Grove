@@ -10,6 +10,7 @@
 //! - Does not validate the payload.
 
 impl Enum {
+
 	/// Convert to string representation
 	pub fn ToString(&self) -> String {
 		match self {

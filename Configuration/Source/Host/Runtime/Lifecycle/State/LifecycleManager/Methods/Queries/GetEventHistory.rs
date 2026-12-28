@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get event history
 	pub async fn GetEventHistory(&self) -> Vec<LifecycleEventRecord> {
 		self.event_history.read().await.clone()
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

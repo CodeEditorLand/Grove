@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a color provider.
 	pub fn RegisterColorProvider(
 		&self,

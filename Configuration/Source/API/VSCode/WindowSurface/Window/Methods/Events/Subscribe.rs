@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register one `window.<event>` subscription.
 	pub(in crate::API::VSCode::WindowSurface::Window) fn Subscribe(
 		&self,
@@ -19,14 +20,23 @@ impl Struct {
 
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"windowEvent",
+
 			event,
+
 			"",
+
 			&Method,
+
 			"window.unregisterEvent",
+
 			"Window",
+
 			"subscribed to window event",
+
 			"unsubscribed from window event",
 		)
 	}

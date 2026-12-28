@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Read the system clipboard as text.
 	pub async fn ClipboardReadText(&self) -> Result<Option<String>, String> {
 		match self

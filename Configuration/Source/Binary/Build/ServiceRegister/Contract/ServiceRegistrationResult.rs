@@ -11,6 +11,7 @@
 /// Service registration result
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Registration success
 	pub success:bool,
 

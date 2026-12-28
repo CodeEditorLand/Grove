@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a URI handler.
 	pub fn RegisterURIHandler(&self, handle:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"uriHandler",
+
 			handle,
+
 			"",
+
 			"window.registerUriHandler",
+
 			"window.unregisterUriHandler",
+
 			"Window",
+
 			"registered uri handler",
+
 			"unregistered uri handler",
 		)
 	}

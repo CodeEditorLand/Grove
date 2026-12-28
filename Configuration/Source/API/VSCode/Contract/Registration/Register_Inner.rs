@@ -38,22 +38,31 @@ pub(super) fn Fn(
 
 	Payload:fn(u32, &str, &str) -> serde_json::Value,
 ) -> Disposable {
+
 	let Handle = Store.insert_with_trigger(Kind, Selector, Trigger);
 
 	dev_log!(
 		"extensions",
+
 		"[{}] {} handle={} {}={}",
+
 		Namespace,
+
 		Registered,
+
 		Handle,
+
 		Field,
+
 		Selector
 	);
 
 	if let Some(Transport) = Transport {
 		super::Send::Fn(
 			Transport,
+
 			Register_Method,
+
 			Payload(Handle, Selector, Trigger),
 		);
 	}
@@ -67,16 +76,22 @@ pub(super) fn Fn(
 
 		dev_log!(
 			"extensions",
+
 			"[{}] {} handle={}",
+
 			Namespace,
+
 			Disposed,
+
 			Handle
 		);
 
 		if let Some(Transport) = &TransportForDispose {
 			super::Send::Fn(
 				Transport,
+
 				Dispose_Method,
+
 				serde_json::json!({
 					"extension_id": "grove-extension",
 					"handle": Handle,

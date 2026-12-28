@@ -21,6 +21,7 @@ mod Test {
 				.entries
 				.insert(
 					0u64,
+
 					("existing".to_string(), "rust".to_string(), String::new(),),
 				)
 				.is_ok()
@@ -30,6 +31,7 @@ mod Test {
 
 		assert_eq!(
 			Store.insert_with_trigger("completion", "rust", ","),
+
 			u32::MAX
 		);
 

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Set connection timeout
 	pub fn WithConnectionTimeout(mut self, timeout_ms:u64) -> Self {
 		self.connection_timeout_ms = timeout_ms;

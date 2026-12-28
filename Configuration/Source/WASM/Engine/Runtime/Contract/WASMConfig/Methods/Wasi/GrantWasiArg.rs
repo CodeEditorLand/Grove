@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Grant one argument to WASI guests.
 	pub fn GrantWasiArg(&mut self, arg:impl Into<String>) -> &mut Self {
 		self.wasi_capabilities.args.push(arg.into());
@@ -27,8 +28,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -42,6 +46,7 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
+
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

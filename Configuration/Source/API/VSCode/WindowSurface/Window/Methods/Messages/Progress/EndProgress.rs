@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// End a progress id (`progress:end`).
 	pub fn EndProgress(&self, id:&str) -> Result<(), String> {
 		self.Notify("progress:end", serde_json::json!([id]));
