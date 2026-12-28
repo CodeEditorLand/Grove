@@ -11,8 +11,8 @@
 //! - `ArgumentsOf(<bytes>)`: a JSON array decodes to its items, any other JSON
 //!   value becomes one argument, non-JSON bytes become one string argument, and
 //!   empty bytes decode to no arguments.
-//! - `KindName`, `MatchesFilter`, `NowMilliseconds`: event-stream filter and
-//!   timestamp helpers.
+//! - `KindName`, `MatchesFilter`: event-stream filter helpers. Event
+//!   timestamps come from `Hosted::Time::Now_Millis` in the caller.
 //!
 //! ## Limits
 //!
@@ -184,14 +184,6 @@ pub(in crate::Host::Server) fn MatchesFilter(
 	}
 
 	true
-}
-
-/// Current UNIX time in milliseconds.
-pub(in crate::Host::Server) fn NowMilliseconds() -> i64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|elapsed| elapsed.as_millis() as i64)
-		.unwrap_or(0)
 }
 
 use crate::{

@@ -42,7 +42,7 @@ impl Struct {
 
 			kind:kind as i32,
 
-			timestamp_ms:NowMilliseconds(),
+			timestamp_ms:Hosted::Time::Now_Millis::Fn() as i64,
 
 			..Default::default()
 		};
@@ -114,7 +114,7 @@ impl GroveEventStream for HostService {
 use crate::{
 	Host::Server::{
 		HostService,
-		Methods::Mapping::{MatchesFilter, NowMilliseconds},
+		Methods::Mapping::MatchesFilter,
 		Struct,
 	},
 	Transport::Channel::gRPCTransport::Generated::{
