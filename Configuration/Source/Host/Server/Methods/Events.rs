@@ -20,9 +20,13 @@ impl Struct {
 	/// Broadcast one extension event to the subscribers of `GroveEventStream`.
 	pub(in crate::Host::Server) fn Publish(
 		&self,
+
 		kind:extension_event::EventType,
+
 		identifier:Option<&ExtensionIdentifier>,
+
 		correlation_id:&str,
+
 		data:serde_json::Value,
 	) {
 		if self.events.receiver_count() == 0 {
@@ -62,6 +66,7 @@ impl tonic::codegen::tokio_stream::Stream for EventStream {
 
 	fn poll_next(
 		self: std::pin::Pin<&mut Self>,
+
 		cx:&mut std::task::Context<'_>,
 	) -> std::task::Poll<Option<Self::Item>> {
 		let this = self.get_mut();
@@ -92,6 +97,7 @@ impl GroveEventStream for HostService {
 
 	async fn subscribe_events(
 		&self,
+
 		request:tonic::Request<SubscribeRequest>,
 	) -> std::result::Result<
 		tonic::Response<Self::SubscribeEventsStream>,

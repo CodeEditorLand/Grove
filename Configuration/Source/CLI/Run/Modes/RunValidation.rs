@@ -59,9 +59,9 @@ use crate::{
 	Host::Configuration::Config::Struct as HostConfig,
 	Transport::{
 		Channel::{
-			gRPCTransport,
 			IPCTransport::Struct as IPCTransport,
 			WASMTransport::Struct as WASMTransportImpl,
+			gRPCTransport,
 		},
 		Strategy::Transport::Enum as TransportEnum,
 	},

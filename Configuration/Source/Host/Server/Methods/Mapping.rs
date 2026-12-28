@@ -24,6 +24,7 @@
 /// Build an `ExtensionIdentifier` from an id and version.
 pub(in crate::Host::Server) fn IdentifierOf(
 	id:&str,
+
 	version:&str,
 ) -> ExtensionIdentifier {
 	ExtensionIdentifier { id:id.to_string(), version:version.to_string() }
@@ -150,6 +151,7 @@ pub(in crate::Host::Server) fn KindName(kind:i32) -> &'static str {
 /// Whether `event` passes the subscription filter.
 pub(in crate::Host::Server) fn MatchesFilter(
 	filter:&SubscribeRequest,
+
 	event:&ExtensionEvent,
 ) -> bool {
 	if !filter.extensions.is_empty() {

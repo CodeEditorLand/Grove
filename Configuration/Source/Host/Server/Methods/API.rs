@@ -22,6 +22,7 @@ impl Struct {
 	/// Dispatch one wire `ExtensionAPICall` through the host's API bridge.
 	pub(in crate::Host::Server) async fn CallExtensionAPI(
 		&self,
+
 		request:ApiCallRequest,
 	) -> ApiCallResponse {
 		let extension_id = request
@@ -99,7 +100,9 @@ impl Struct {
 	/// Read the stored configuration for one extension, optionally filtered.
 	pub(in crate::Host::Server) async fn ReadConfiguration(
 		&self,
+
 		extension_id:&str,
+
 		keys:&[String],
 	) -> HashMap<String, String> {
 		let stored = self.configuration.read().await;
@@ -118,8 +121,11 @@ impl Struct {
 	/// Merge or replace the stored configuration for one extension.
 	pub(in crate::Host::Server) async fn WriteConfiguration(
 		&self,
+
 		extension_id:&str,
+
 		values:HashMap<String, String>,
+
 		merge:bool,
 	) {
 		let mut stored = self.configuration.write().await;

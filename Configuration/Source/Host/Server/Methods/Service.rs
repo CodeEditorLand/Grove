@@ -33,6 +33,7 @@
 impl GroveService for HostService {
 	async fn load_extension(
 		&self,
+
 		request:tonic::Request<LoadExtensionRequest>,
 	) -> std::result::Result<
 		tonic::Response<LoadExtensionResponse>,
@@ -80,6 +81,7 @@ impl GroveService for HostService {
 
 	async fn unload_extension(
 		&self,
+
 		request:tonic::Request<UnloadExtensionRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
@@ -114,6 +116,7 @@ impl GroveService for HostService {
 
 	async fn activate_extension(
 		&self,
+
 		request:tonic::Request<ActivationRequest>,
 	) -> std::result::Result<tonic::Response<ActivationResponse>, tonic::Status>
 	{
@@ -142,8 +145,8 @@ impl GroveService for HostService {
 					Some(&IdentifierOf(&id, &identifier.version)),
 					"",
 					serde_json::json!({
-						"success":result.success,
 						"error":result.error,
+						"success":result.success,
 						"timeMs":result.time_ms,
 					}),
 				);
@@ -188,6 +191,7 @@ impl GroveService for HostService {
 
 	async fn deactivate_extension(
 		&self,
+
 		request:tonic::Request<DeactivationRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
@@ -218,6 +222,7 @@ impl GroveService for HostService {
 
 	async fn get_extension_status(
 		&self,
+
 		request:tonic::Request<ExtensionStatusRequest>,
 	) -> std::result::Result<
 		tonic::Response<ExtensionStatusResponse>,
@@ -255,6 +260,7 @@ impl GroveService for HostService {
 
 	async fn list_extensions(
 		&self,
+
 		_request:tonic::Request<ListExtensionsRequest>,
 	) -> std::result::Result<
 		tonic::Response<ListExtensionsResponse>,
@@ -287,6 +293,7 @@ impl GroveService for HostService {
 
 	async fn extension_api_call(
 		&self,
+
 		request:tonic::Request<ApiCallRequest>,
 	) -> std::result::Result<tonic::Response<ApiCallResponse>, tonic::Status>
 	{
@@ -297,6 +304,7 @@ impl GroveService for HostService {
 
 	async fn get_configuration(
 		&self,
+
 		request:tonic::Request<ConfigurationRequest>,
 	) -> std::result::Result<
 		tonic::Response<ConfigurationResponse>,
@@ -326,6 +334,7 @@ impl GroveService for HostService {
 
 	async fn update_configuration(
 		&self,
+
 		request:tonic::Request<UpdateConfigurationRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let request = request.into_inner();
@@ -356,6 +365,7 @@ impl GroveService for HostService {
 
 	async fn load_wasm_module(
 		&self,
+
 		request:tonic::Request<WasmModuleRequest>,
 	) -> std::result::Result<tonic::Response<WasmModuleResponse>, tonic::Status>
 	{
@@ -366,6 +376,7 @@ impl GroveService for HostService {
 
 	async fn unload_wasm_module(
 		&self,
+
 		request:tonic::Request<WasmModuleRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
@@ -394,6 +405,7 @@ impl GroveService for HostService {
 
 	async fn health_check(
 		&self,
+
 		_request:tonic::Request<()>,
 	) -> std::result::Result<tonic::Response<HealthCheckResponse>, tonic::Status>
 	{

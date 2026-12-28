@@ -22,6 +22,7 @@ impl Struct {
 	/// Load an extension from a wire manifest.
 	pub(in crate::Host::Server) async fn LoadExtension(
 		&self,
+
 		manifest:&ExtensionManifest,
 	) -> anyhow::Result<String> {
 		let entry = manifest.entry_point.trim();
@@ -76,13 +77,13 @@ impl Struct {
 		};
 
 		let package = serde_json::json!({
+			"activationEvents":metadata.activation_events.clone(),
+			"description":metadata.description.clone(),
+			"displayName":metadata.display_name.clone(),
+			"main":"extension.wasm",
 			"name":name,
 			"publisher":publisher,
 			"version":version,
-			"displayName":metadata.display_name.clone(),
-			"description":metadata.description.clone(),
-			"activationEvents":metadata.activation_events.clone(),
-			"main":"extension.wasm",
 		});
 
 		let directory = std::env::temp_dir()

@@ -41,8 +41,8 @@ use tonic::transport::{Channel, Endpoint};
 use crate::{
 	Transport::{
 		Channel::gRPCTransport::{
-			gRPCTransportError::Enum as gRPCTransportError,
 			Struct,
+			gRPCTransportError::Enum as gRPCTransportError,
 		},
 		Strategy::{
 			Request::{

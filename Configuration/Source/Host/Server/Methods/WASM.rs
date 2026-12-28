@@ -25,6 +25,7 @@ impl Struct {
 	/// Compile and record a WASM module for the request's extension.
 	pub(in crate::Host::Server) async fn LoadWASMModule(
 		&self,
+
 		request:WasmModuleRequest,
 	) -> WasmModuleResponse {
 		if request.wasm_bytes.is_empty() {
@@ -130,6 +131,7 @@ impl Struct {
 	/// Unload the module previously loaded for `extension_id`.
 	pub(in crate::Host::Server) async fn UnloadWASMModule(
 		&self,
+
 		extension_id:&str,
 	) -> anyhow::Result<bool> {
 		let loaded = self.modules.lock().await.remove(extension_id);

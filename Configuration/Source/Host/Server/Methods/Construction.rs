@@ -18,9 +18,13 @@ impl Struct {
 
 		Self {
 			configuration:Arc::new(RwLock::new(HashMap::new())),
+
 			events,
+
 			host,
+
 			modules:Arc::new(Mutex::new(HashMap::new())),
+
 			started_at:Instant::now(),
 		}
 	}
