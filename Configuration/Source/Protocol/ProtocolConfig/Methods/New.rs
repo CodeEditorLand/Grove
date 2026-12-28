@@ -22,7 +22,7 @@ impl Struct {
 
 			message_buffer_size:DefaultMessageBufferSize,
 
-			mountain_endpoint:DefaultMountainEndpoint.to_string(),
+			mountain_endpoint:DefaultMountainEndpoint().to_string(),
 
 			version:SpineProtocolVersion.to_string(),
 		}
@@ -34,7 +34,7 @@ use crate::Protocol::{
 		DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
 		DefaultHeartbeatIntervalSeconds::Const as DefaultHeartbeatIntervalSeconds,
 		DefaultMessageBufferSize::Const as DefaultMessageBufferSize,
-		DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
+		DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
 		SpineProtocolVersion::Const as SpineProtocolVersion,
 	},
 	ProtocolConfig::Struct,

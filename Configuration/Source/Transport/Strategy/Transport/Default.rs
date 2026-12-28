@@ -16,12 +16,16 @@ impl Default for Enum {
 		#[cfg(feature = "grpc")]
 		{
 			return Self::gRPC(
-				gRPCTransport::Struct::New("127.0.0.1:50050").unwrap_or_else(
-					|_| {
-						gRPCTransport::Struct::New("0.0.0.0:50050")
-							.expect("Failed to create default gRPC transport")
-					},
-				),
+				gRPCTransport::Struct::New(
+					Common::Generated::Endpoint::GroveGRPC_DefaultAddress,
+				)
+				.unwrap_or_else(|_| {
+					gRPCTransport::Struct::New(&format!(
+						"0.0.0.0:{}",
+						Common::Generated::Endpoint::GroveGRPC_DefaultPort
+					))
+					.expect("Failed to create default gRPC transport")
+				}),
 			);
 		}
 

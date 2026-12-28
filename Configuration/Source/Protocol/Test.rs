@@ -15,7 +15,7 @@ mod Test {
 	fn test_protocol_config_default() {
 		let config = ProtocolConfig::default();
 
-		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint);
+		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint());
 
 		assert_eq!(
 			config.connection_timeout_ms,
@@ -49,7 +49,7 @@ mod Test {
 	use crate::Protocol::{
 		Constants::{
 			DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-			DefaultMountainEndpoint::Const as DefaultMountainEndpoint,
+			DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
 		},
 		MessageType::Enum as MessageType,
 		ProtocolConfig::Struct as ProtocolConfig,

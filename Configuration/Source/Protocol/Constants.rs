@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `SpineProtocolVersion::Const`: `1.0.0`.
-//! - `DefaultMountainEndpoint::Const`: `ws://127.0.0.1:5051`.
+//! - `DefaultMountainEndpoint::Fn`: `ws://` plus the generated
+//!   `MountainDebugREPL_DefaultAddress` (`ws://127.0.0.1:5051`).
 //! - `DefaultConnectionTimeoutMilliseconds::Const`: 5000 ms.
 //! - `DefaultHeartbeatIntervalSeconds::Const`: 30 s.
 //! - `DefaultMessageBufferSize::Const`: 8192 bytes.

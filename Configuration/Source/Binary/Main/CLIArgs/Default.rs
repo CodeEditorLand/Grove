@@ -16,7 +16,9 @@ impl Default for Struct {
 		Self {
 			Extension:None,
 
-			grpc_address:"127.0.0.1:50051".to_string(),
+			grpc_address:
+				Common::Generated::Endpoint::MountainGRPC_DefaultAddress
+					.to_string(),
 
 			max_execution_time_ms:30000,
 
@@ -24,7 +26,10 @@ impl Default for Struct {
 
 			mode:"standalone".to_string(),
 
-			mountain_address:"ws://127.0.0.1:5051".to_string(),
+			mountain_address:format!(
+				"ws://{}",
+				Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
+			),
 
 			transport:"wasm".to_string(),
 
