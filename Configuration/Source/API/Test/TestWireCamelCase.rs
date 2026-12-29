@@ -113,6 +113,7 @@ fn text_edit_emits_camel_case_new_text() {
 
 			end:Position { line:0, character:1 },
 		},
+
 		new_text:"x".to_string(),
 	};
 

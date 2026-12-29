@@ -70,6 +70,7 @@ mod Test {
 
 					pattern:None,
 				}];
+
 				Eliminated
 			},
 			vec!["}".to_string(), ";".to_string()],
