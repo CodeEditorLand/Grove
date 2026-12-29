@@ -33,7 +33,6 @@ impl Struct {
 			return;
 		}
 
-
 		let _ = self.events.send(ExtensionEvent {
 			correlation_id:correlation_id.to_string(),
 
@@ -102,9 +101,10 @@ impl GroveEventStream for HostService {
 		tonic::Response<Self::SubscribeEventsStream>,
 		tonic::Status,
 	> {
-
-
-		Ok(tonic::Response::new(EventStream { filter: request.into_inner(), receiver: self.server.events.subscribe() }))
+		Ok(tonic::Response::new(EventStream {
+			filter:request.into_inner(),
+			receiver:self.server.events.subscribe(),
+		}))
 	}
 }
 

@@ -61,15 +61,17 @@ mod Test {
 	fn OnTypeFormattingStoresTriggerCharacters() {
 		let Namespace = LanguageNamespace::new();
 
-
 		let _Disposable = Namespace.RegisterOnTypeFormattingEditProvider(
-			{ let Eliminated: DocumentSelector = vec![DocumentFilter {
-			language:Some("rust".to_string()),
+			{
+				let Eliminated:DocumentSelector = vec![DocumentFilter {
+					language:Some("rust".to_string()),
 
-			scheme:None,
+					scheme:None,
 
-			pattern:None,
-		}]; Eliminated },
+					pattern:None,
+				}];
+				Eliminated
+			},
 			vec!["}".to_string(), ";".to_string()],
 		);
 

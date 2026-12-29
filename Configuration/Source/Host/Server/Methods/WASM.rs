@@ -138,7 +138,6 @@ impl Struct {
 
 		match loaded {
 			Some(loaded) => {
-
 				Ok(loaded.loader.UnloadModule(&loaded.module_id).await?)
 			},
 

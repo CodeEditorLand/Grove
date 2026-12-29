@@ -2497,16 +2497,19 @@ impl Struct {
 					TriggerCharacters.extend(Arg_Strings(args, Index));
 				}
 
-
-				Ok(self.Provider_Handle(extension_id, method, args, API
-					.languages
-					.RegisterCompletionItemProvider(
-						Selector,
-						EmptyCompletionProvider,
-						Some(TriggerCharacters),
-					)
-					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?))
+				Ok(self.Provider_Handle(
+					extension_id,
+					method,
+					args,
+					API.languages
+						.RegisterCompletionItemProvider(
+							Selector,
+							EmptyCompletionProvider,
+							Some(TriggerCharacters),
+						)
+						.await
+						.map_err(|e| anyhow::anyhow!("{}", e))?,
+				))
 			},
 
 			"languages.registerHoverProvider" => {

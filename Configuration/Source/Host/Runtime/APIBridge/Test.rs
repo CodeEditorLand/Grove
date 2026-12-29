@@ -482,22 +482,25 @@ mod Test {
 	async fn test_create_tree_view_registers_routable_provider() {
 		let Bridge = APIBridgeImpl::new();
 
+		assert!(
+			Bridge
+				.Call(APICallRequest {
+					api_method:"window.createTreeView".to_string(),
 
-		assert!(Bridge
-			.Call(APICallRequest {
-				api_method:"window.createTreeView".to_string(),
+					arguments:vec![
+						serde_json::json!("views.one"),
+						serde_json::json!({ "canSelectMany": true }),
+					],
 
-				arguments:vec![
-					serde_json::json!("views.one"),
-					serde_json::json!({ "canSelectMany": true }),
-				],
+					correlation_id:None,
 
-				correlation_id:None,
-
-				extension_id:"ext.tree".to_string(),
-			})
-			.await
-			.expect("create tree view call").success, "createTreeView must succeed");
+					extension_id:"ext.tree".to_string(),
+				})
+				.await
+				.expect("create tree view call")
+				.success,
+			"createTreeView must succeed"
+		);
 
 		assert_eq!(
 			Bridge
@@ -539,9 +542,11 @@ mod Test {
 				Method
 			);
 
-
 			assert!(
-				Response.data.expect("handle data").get("handle")
+				Response
+					.data
+					.expect("handle data")
+					.get("handle")
 					.and_then(serde_json::Value::as_str)
 					.is_some(),
 				"{} must return a handle",

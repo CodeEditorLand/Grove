@@ -31,20 +31,23 @@ impl Struct {
 			.map(|identifier| identifier.id.clone())
 			.unwrap_or_default();
 
+		match self
+			.host
+			.CallAPI(APICallRequest::Struct {
+				api_method:request.api_method.clone(),
 
-		match self.host.CallAPI(APICallRequest::Struct {
-			api_method:request.api_method.clone(),
+				arguments:ArgumentsOf(&request.arguments),
 
-			arguments:ArgumentsOf(&request.arguments),
+				correlation_id:if request.correlation_id.is_empty() {
+					None
+				} else {
+					Some(request.correlation_id.clone())
+				},
 
-			correlation_id:if request.correlation_id.is_empty() {
-				None
-			} else {
-				Some(request.correlation_id.clone())
-			},
-
-			extension_id,
-		}).await {
+				extension_id,
+			})
+			.await
+		{
 			Ok(response) => {
 				let correlation_id = response
 					.correlation_id

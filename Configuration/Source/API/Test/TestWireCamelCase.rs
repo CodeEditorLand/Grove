@@ -65,13 +65,12 @@ fn completion_item_emits_camel_case_text_fields() {
 /// A diagnostic emits `relatedInformation` and accepts the old key.
 #[test]
 fn diagnostic_emits_camel_case_related_information() {
-
 	let Message = Diagnostic {
 		range:Range {
-		start:Position { line:0, character:0 },
+			start:Position { line:0, character:0 },
 
-		end:Position { line:0, character:1 },
-	},
+			end:Position { line:0, character:1 },
+		},
 
 		severity:None,
 
@@ -108,12 +107,14 @@ fn diagnostic_emits_camel_case_related_information() {
 /// A text edit emits `newText` and accepts the old key.
 #[test]
 fn text_edit_emits_camel_case_new_text() {
+	let Edit = TextEdit {
+		range:Range {
+			start:Position { line:0, character:0 },
 
-	let Edit = TextEdit { range:Range {
-		start:Position { line:0, character:0 },
-
-		end:Position { line:0, character:1 },
-	}, new_text:"x".to_string() };
+			end:Position { line:0, character:1 },
+		},
+		new_text:"x".to_string(),
+	};
 
 	let JSON = serde_json::to_value(&Edit).unwrap();
 

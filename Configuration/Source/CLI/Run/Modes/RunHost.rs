@@ -142,8 +142,11 @@ pub(in crate::CLI::Run) async fn Fn(
 		crate::dev_log!("extensions", "Extension activated: {}", ext_id);
 	}
 
-
-	crate::Host::Server::Methods::Serve::Fn(Arc::new(crate::Host::Server::Struct::new(Arc::new(host))), ListenAddress).await
+	crate::Host::Server::Methods::Serve::Fn(
+		Arc::new(crate::Host::Server::Struct::new(Arc::new(host))),
+		ListenAddress,
+	)
+	.await
 }
 
 use std::{path::PathBuf, sync::Arc};
