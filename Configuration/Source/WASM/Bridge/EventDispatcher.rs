@@ -78,10 +78,7 @@ pub struct Struct {
 	pub(in crate::WASM::Bridge::EventDispatcher) memory_export:String,
 }
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Instant,
-};
+use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
 use bbtree::BBTreeMap;

@@ -22,10 +22,7 @@ impl Struct {
 
 		let Execution = serde_json::json!({
 			"id": format!("task-execution-{}", Hosted::Identity::UUID::Mint()),
-			"startedAt": std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|Duration| Duration.as_millis() as u64)
-				.unwrap_or(0),
+			"startedAt": Hosted::Time::Now_Millis::Fn(),
 			"state": "running",
 			"task": Task.clone(),
 		});

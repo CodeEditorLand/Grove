@@ -24,7 +24,7 @@ impl Struct {
 
 		dev_log!("wasm", "Output: {:?}", output);
 
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		let bytes = std::fs::read(&source).with_context(|| {
 			format!("Failed to read WASM source: {}", source.display())
@@ -57,7 +57,7 @@ impl Struct {
 		})?;
 
 		Ok(BuildResult {
-			compile_time_ms:start.elapsed().as_millis() as u64,
+			compile_time_ms:Clock.Uptime().as_millis() as u64,
 
 			output_path:output,
 

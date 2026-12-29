@@ -15,7 +15,7 @@ impl Struct {
 
 		request:APICallRequest,
 	) -> Result<APICallResponse> {
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		dev_log!(
 			"extensions",
@@ -70,7 +70,7 @@ impl Struct {
 			},
 		};
 
-		let elapsed_us = start.elapsed().as_micros() as u64;
+		let elapsed_us = Clock.Uptime().as_micros() as u64;
 
 		// Update statistics
 		let mut stats = self.stats.write().await;

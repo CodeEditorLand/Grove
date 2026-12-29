@@ -34,12 +34,7 @@ impl Struct {
 		self.handlers.update(extension_id, |_, handler| {
 			handler.state = new_state;
 
-			handler.last_state_change = Some(
-				std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|d| d.as_secs())
-					.unwrap_or(0),
-			);
+			handler.last_state_change = Some(Hosted::Time::Now_Seconds::Fn());
 		});
 
 		let _ = self.states.insert(extension_id.to_string(), new_state);

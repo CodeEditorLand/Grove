@@ -36,9 +36,11 @@ impl Struct {
 
 		// Create module wrapper
 		let wasm_module = WASMModule {
-			compiled_at:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)?
-				.as_secs(),
+			compiled_at:Hosted::Time::Unix_Millis::Checked(
+				Hosted::Time::System_Clock::System_Time_Now(),
+			)
+			.map(|Millis| Millis / 1000)
+			.ok_or_else(|| anyhow::anyhow!("system clock is before the Unix epoch"))?,
 
 			exported_functions:module_info.exports.functions,
 

@@ -62,7 +62,7 @@ impl TransportStrategy for Struct {
 	}
 
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-		let Start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
 
@@ -74,7 +74,7 @@ impl TransportStrategy for Struct {
 
 		match self.SendRequest(request).await {
 			Ok(Response) => {
-				let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
+				let LatencyMicroseconds = Clock.Uptime().as_micros() as u64;
 
 				let mut Stats = self.Statistics.write().await;
 
@@ -116,7 +116,7 @@ impl TransportStrategy for Struct {
 	}
 
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
-		let Start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
 
@@ -128,7 +128,7 @@ impl TransportStrategy for Struct {
 
 		match self.SendRequest(data).await {
 			Ok(_Response) => {
-				let LatencyMicroseconds = Start.elapsed().as_micros() as u64;
+				let LatencyMicroseconds = Clock.Uptime().as_micros() as u64;
 
 				let mut Stats = self.Statistics.write().await;
 

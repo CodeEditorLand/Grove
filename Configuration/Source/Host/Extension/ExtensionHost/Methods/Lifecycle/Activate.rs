@@ -21,7 +21,7 @@ impl Struct {
 	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		let result = self
 			.activation_engine
@@ -29,7 +29,7 @@ impl Struct {
 			.await
 			.context("Failed to activate extension")?;
 
-		let elapsed = start.elapsed().as_millis() as u64;
+		let elapsed = Clock.Uptime().as_millis() as u64;
 
 		if result.success {
 			dev_log!(

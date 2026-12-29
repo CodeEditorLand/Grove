@@ -33,7 +33,7 @@ impl TransportStrategy for Struct {
 	}
 
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 
@@ -82,7 +82,7 @@ impl TransportStrategy for Struct {
 		dev_log!(
 			"transport",
 			"WASM transport request completed in {}µs",
-			(start.elapsed().as_micros() as u64)
+			(Clock.Uptime().as_micros() as u64)
 		);
 
 		Ok(response_vec)

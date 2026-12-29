@@ -106,7 +106,7 @@ pub struct Struct {
 	pub(in crate::Host::Extension::ExtensionHost) api_bridge:Arc<APIBridgeImpl>,
 
 	/// When the host was constructed (for `HostStats::uptime_seconds`)
-	pub(in crate::Host::Extension::ExtensionHost) started_at:std::time::Instant,
+	pub(in crate::Host::Extension::ExtensionHost) started_at:Hosted::Time::System_Clock,
 
 	/// Active extensions
 	pub(in crate::Host::Extension::ExtensionHost) active_extensions:

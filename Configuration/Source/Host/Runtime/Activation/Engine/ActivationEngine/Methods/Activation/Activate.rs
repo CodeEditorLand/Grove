@@ -17,7 +17,7 @@ impl Struct {
 	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		// Get extension info
 		let extension_info = self
@@ -76,7 +76,7 @@ impl Struct {
 				self.RecordActivation(
 					extension_id,
 					&extension_info.activation_events,
-					start.elapsed().as_millis() as u64,
+					Clock.Uptime().as_millis() as u64,
 					false,
 					Some(format!("{:#}", error)),
 				)
@@ -93,7 +93,7 @@ impl Struct {
 			}
 		));
 
-		let elapsed_ms = start.elapsed().as_millis() as u64;
+		let elapsed_ms = Clock.Uptime().as_millis() as u64;
 
 		// Record activation, keeping the timestamp for the event handler
 		let activation_timestamp = self

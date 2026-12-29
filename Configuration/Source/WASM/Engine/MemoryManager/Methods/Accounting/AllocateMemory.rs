@@ -14,7 +14,8 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns an error when `ValidateRequest` fails or the allocation count
-	/// has reached `max_memories`.
+	/// has reached `max_memories`, or when the system clock is before the Unix
+	/// epoch.
 	pub fn AllocateMemory(
 		&mut self,
 
@@ -49,9 +50,11 @@ impl Struct {
 
 		// Create allocation record
 		let allocation = MemoryAllocation {
-			allocated_at:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)?
-				.as_secs(),
+			allocated_at:Hosted::Time::Unix_Millis::Checked(
+				Hosted::Time::System_Clock::System_Time_Now(),
+			)
+			.map(|Millis| Millis / 1000)
+			.ok_or_else(|| anyhow::anyhow!("system clock is before the Unix epoch"))?,
 
 			id:format!("alloc-{}", Hosted::Identity::UUID::Mint()),
 

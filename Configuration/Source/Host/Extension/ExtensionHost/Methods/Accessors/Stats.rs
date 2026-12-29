@@ -31,7 +31,7 @@ impl Struct {
 
 			total_activations:extension_stats.total_activated as u64,
 
-			uptime_seconds:self.started_at.elapsed().as_secs(),
+			uptime_seconds:self.started_at.Uptime().as_secs(),
 		}
 	}
 }

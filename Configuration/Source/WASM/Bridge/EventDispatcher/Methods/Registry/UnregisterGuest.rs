@@ -29,10 +29,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Instant,
-};
+use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
 use bbtree::BBTreeMap;

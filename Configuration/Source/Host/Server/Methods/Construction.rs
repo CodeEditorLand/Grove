@@ -25,7 +25,7 @@ impl Struct {
 
 			modules:Arc::new(Mutex::new(HashMap::new())),
 
-			started_at:Instant::now(),
+			started_at:Hosted::Time::System_Clock::New(),
 		}
 	}
 }
@@ -35,7 +35,7 @@ impl HostService {
 	pub fn new(server:Arc<Struct>) -> Self { Self { server } }
 }
 
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::{Mutex, RwLock};
 

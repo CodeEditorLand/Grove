@@ -11,5 +11,3 @@
 
 /// Returns the current Unix timestamp in microseconds.
 pub fn Fn() -> u128 { Hosted::Time::Now_Micros::Fn() }
-
-use std::time::{SystemTime, UNIX_EPOCH};

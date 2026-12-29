@@ -70,7 +70,7 @@ pub struct Struct {
 		Arc<Mutex<HashMap<String, LoadedModule>>>,
 
 	/// When the adapter was constructed.
-	pub(in crate::Host::Server) started_at:Instant,
+	pub(in crate::Host::Server) started_at:Hosted::Time::System_Clock,
 }
 
 /// Tonic service value implementing `GroveService` and `GroveEventStream`.
@@ -79,7 +79,7 @@ pub struct HostService {
 	pub(in crate::Host::Server) server:Arc<Struct>,
 }
 
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::{Mutex, RwLock};
 

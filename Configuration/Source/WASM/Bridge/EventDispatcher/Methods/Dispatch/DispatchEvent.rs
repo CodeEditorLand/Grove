@@ -46,7 +46,7 @@ impl Struct {
 
 		let payload_json = serde_json::to_vec(payload)?;
 
-		let start = Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		let mut result = tokio::task::spawn_blocking(
 			move || -> Result<EventDispatchResult> {
@@ -193,16 +193,13 @@ impl Struct {
 			anyhow::anyhow!("event dispatch task did not complete: {}", error)
 		})??;
 
-		result.duration_ms = start.elapsed().as_millis() as u64;
+		result.duration_ms = Clock.Uptime().as_millis() as u64;
 
 		Ok(result)
 	}
 }
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Instant,
-};
+use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
 use bbtree::BBTreeMap;

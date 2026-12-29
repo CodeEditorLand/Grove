@@ -25,10 +25,7 @@ impl Struct {
 			return;
 		}
 
-		let Now = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|d| d.as_secs())
-			.unwrap_or(0);
+		let Now = Hosted::Time::Now_Seconds::Fn();
 
 		let _ = Stats.update(Key, |_, Entry| {
 			Entry.stats.call_count += 1;

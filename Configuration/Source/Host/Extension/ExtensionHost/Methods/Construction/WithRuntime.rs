@@ -64,7 +64,7 @@ impl Struct {
 			api_bridge,
 			config,
 			extension_manager,
-			started_at:std::time::Instant::now(),
+			started_at:Hosted::Time::System_Clock::New(),
 			state:Arc::new(RwLock::new(HostState::Created)),
 			transport,
 			wasm_runtime,

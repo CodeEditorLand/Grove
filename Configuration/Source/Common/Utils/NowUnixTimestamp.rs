@@ -11,5 +11,3 @@
 
 /// Returns the current Unix timestamp in seconds.
 pub fn Fn() -> u64 { Hosted::Time::Now_Seconds::Fn() }
-
-use std::time::{SystemTime, UNIX_EPOCH};

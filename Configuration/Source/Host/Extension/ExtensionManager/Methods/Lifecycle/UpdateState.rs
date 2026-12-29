@@ -28,8 +28,7 @@ impl Struct {
 				info.state = state;
 
 				if state == ExtensionState::Activated {
-					info.activated_at =
-						Some(G!(Since(std::time::SystemTime::now())));
+					info.activated_at = Some(Hosted::Time::Now_Seconds::Fn());
 
 					Activated = true;
 				} else if state == ExtensionState::Deactivated {

@@ -21,7 +21,7 @@ impl Struct {
 
 		args:Vec<Bytes>,
 	) -> anyhow::Result<Bytes> {
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		dev_log!(
 			"wasm",
@@ -93,7 +93,7 @@ impl Struct {
 		})();
 
 		let ElapsedMicros =
-			start.elapsed().as_micros().min(u128::from(u64::MAX)) as u64;
+			Clock.Uptime().as_micros().min(u128::from(u64::MAX)) as u64;
 
 		match outcome {
 			Ok(response) => {

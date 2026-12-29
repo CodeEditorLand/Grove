@@ -67,7 +67,7 @@ impl Struct {
 
 				      results:&mut [Val]|
 				      -> wasmtime::Result<()> {
-					let start = std::time::Instant::now();
+					let Clock = Hosted::Time::System_Clock::New();
 
 					let args_bytes = match Self::ConvertArgsFromGuest(
 						&Signature,
@@ -89,7 +89,7 @@ impl Struct {
 								&Stats,
 								&StatsKey,
 								StatsEnabled,
-								start.elapsed().as_micros() as u64,
+								Clock.Uptime().as_micros() as u64,
 								true,
 							);
 
@@ -117,7 +117,7 @@ impl Struct {
 								&Stats,
 								&StatsKey,
 								StatsEnabled,
-								start.elapsed().as_micros() as u64,
+								Clock.Uptime().as_micros() as u64,
 								true,
 							);
 
@@ -133,7 +133,7 @@ impl Struct {
 						Signature.return_type.unwrap_or(ReturnType::Void);
 
 					if matches!(return_type, ReturnType::Void) {
-						let duration = start.elapsed();
+						let duration = Clock.Uptime();
 
 						Self::RecordStats(
 							&Stats,
@@ -171,7 +171,7 @@ impl Struct {
 									&Stats,
 									&StatsKey,
 									StatsEnabled,
-									start.elapsed().as_micros() as u64,
+									Clock.Uptime().as_micros() as u64,
 									true,
 								);
 
@@ -203,7 +203,7 @@ impl Struct {
 								&Stats,
 								&StatsKey,
 								StatsEnabled,
-								start.elapsed().as_micros() as u64,
+								Clock.Uptime().as_micros() as u64,
 								true,
 							);
 
@@ -219,7 +219,7 @@ impl Struct {
 						*slot = converted;
 					}
 
-					let duration = start.elapsed();
+					let duration = Clock.Uptime();
 
 					Self::RecordStats(
 						&Stats,

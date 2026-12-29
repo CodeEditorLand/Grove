@@ -24,7 +24,7 @@ impl Struct {
 			event
 		);
 
-		let start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
 
 		// Get current state
 		let current_state =
@@ -80,7 +80,7 @@ impl Struct {
 				.await?;
 
 				let record = LifecycleEventRecord {
-					duration_ms:start.elapsed().as_millis() as u64,
+					duration_ms:Clock.Uptime().as_millis() as u64,
 
 					error:Some(e.to_string()),
 
@@ -94,10 +94,7 @@ impl Struct {
 
 					success:false,
 
-					timestamp:std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|d| d.as_secs())
-						.unwrap_or(0),
+					timestamp:Hosted::Time::Now_Seconds::Fn(),
 				};
 
 				self.event_history.write().await.push(record);
@@ -106,7 +103,7 @@ impl Struct {
 			}
 		}
 
-		let elapsed_ms = start.elapsed().as_millis() as u64;
+		let elapsed_ms = Clock.Uptime().as_millis() as u64;
 
 		// Record event
 		let record = LifecycleEventRecord {
@@ -124,10 +121,7 @@ impl Struct {
 
 			success:true,
 
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
+			timestamp:Hosted::Time::Now_Seconds::Fn(),
 		};
 
 		self.event_history.write().await.push(record);

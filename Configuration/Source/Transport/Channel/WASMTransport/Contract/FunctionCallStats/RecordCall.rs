@@ -16,12 +16,7 @@ impl Struct {
 
 		self.total_time_us += time_us;
 
-		self.last_call_at = Some(
-			std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
-		);
+		self.last_call_at = Some(Hosted::Time::Now_Seconds::Fn());
 	}
 }
 

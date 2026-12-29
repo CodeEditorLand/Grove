@@ -37,10 +37,7 @@ impl Struct {
 
 			success,
 
-			timestamp:std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_secs())
-				.unwrap_or(0),
+			timestamp:Hosted::Time::Now_Seconds::Fn(),
 		};
 
 		let timestamp = record.timestamp;

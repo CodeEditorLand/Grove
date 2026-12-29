@@ -27,12 +27,7 @@ impl Struct {
 			extension_id.to_string(),
 			LifecycleHandlerInfo {
 				extension_id:extension_id.to_string(),
-				last_state_change:Some(
-					std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|d| d.as_secs())
-						.unwrap_or(0),
-				),
+				last_state_change:Some(Hosted::Time::Now_Seconds::Fn()),
 				state:initial_state,
 				supported_events:vec![
 					LifecycleEvent::Initialize,

@@ -92,8 +92,10 @@ impl TransportStrategy for Struct {
 				},
 			};
 
-			let Deadline = std::time::Instant::now()
-				+ self.Configuration.ConnectionTimeout;
+			let Clock = Hosted::Time::System_Clock::New();
+
+			let Deadline =
+				Clock.Uptime() + self.Configuration.ConnectionTimeout;
 
 			loop {
 				match tokio::net::windows::named_pipe::ClientOptions::new()
@@ -123,7 +125,7 @@ impl TransportStrategy for Struct {
 							matches!(Error.raw_os_error(), Some(2) | Some(231));
 
 						if Retryable {
-							if std::time::Instant::now() < Deadline {
+							if Clock.Uptime() < Deadline {
 								tokio::time::sleep(Duration::from_millis(50))
 									.await;
 
@@ -161,7 +163,7 @@ impl TransportStrategy for Struct {
 	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
-			let Start = std::time::Instant::now();
+			let Clock = Hosted::Time::System_Clock::New();
 
 			let _Operation = self.Operation.lock().await;
 
@@ -178,7 +180,7 @@ impl TransportStrategy for Struct {
 			match self.SendFrame(request).await {
 				Ok(Response) => {
 					let LatencyMicroseconds =
-						Start.elapsed().as_micros() as u64;
+						Clock.Uptime().as_micros() as u64;
 
 					let mut Stats = self.Statistics.write().await;
 
@@ -222,7 +224,7 @@ impl TransportStrategy for Struct {
 	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
-			let Start = std::time::Instant::now();
+			let Clock = Hosted::Time::System_Clock::New();
 
 			let _Operation = self.Operation.lock().await;
 
@@ -270,7 +272,7 @@ impl TransportStrategy for Struct {
 			{
 				Ok(Ok(())) => {
 					let LatencyMicroseconds =
-						Start.elapsed().as_micros() as u64;
+						Clock.Uptime().as_micros() as u64;
 
 					self.Statistics
 						.write()

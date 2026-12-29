@@ -19,10 +19,7 @@ impl Struct {
 	) -> Result<()> {
 		match value {
 			Value::Object(object) => {
-				let now = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|d| d.as_secs())
-					.unwrap_or(0);
+				let now = Hosted::Time::Now_Seconds::Fn();
 
 				if let Ok(mut Config) = self.config.write() {
 					for (key, val) in object {

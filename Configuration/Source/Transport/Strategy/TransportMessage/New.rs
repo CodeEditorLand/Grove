@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Panics only if the system clock is before the Unix epoch.
+//! - A clock before the Unix epoch records `0`.
 
 impl Struct {
 	/// Create a new transport message
@@ -21,7 +21,7 @@ impl Struct {
 
 			payload,
 
-			timestamp:G!(Since(std::time::SystemTime::now())),
+			timestamp:Hosted::Time::Now_Seconds::Fn(),
 		}
 	}
 }

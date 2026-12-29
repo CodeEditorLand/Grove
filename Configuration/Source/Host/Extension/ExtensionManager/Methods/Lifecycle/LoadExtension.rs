@@ -75,7 +75,7 @@ impl Struct {
 
 			id:extension_id.clone(),
 
-			loaded_at:G!(Since(std::time::SystemTime::now())),
+			loaded_at:Hosted::Time::Now_Seconds::Fn(),
 
 			manifest,
 
