@@ -2497,7 +2497,8 @@ impl Struct {
 					TriggerCharacters.extend(Arg_Strings(args, Index));
 				}
 
-				let Disposable = API
+
+				Ok(self.Provider_Handle(extension_id, method, args, API
 					.languages
 					.RegisterCompletionItemProvider(
 						Selector,
@@ -2505,9 +2506,7 @@ impl Struct {
 						Some(TriggerCharacters),
 					)
 					.await
-					.map_err(|e| anyhow::anyhow!("{}", e))?;
-
-				Ok(self.Provider_Handle(extension_id, method, args, Disposable))
+					.map_err(|e| anyhow::anyhow!("{}", e))?))
 			},
 
 			"languages.registerHoverProvider" => {

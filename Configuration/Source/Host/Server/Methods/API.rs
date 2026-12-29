@@ -31,7 +31,8 @@ impl Struct {
 			.map(|identifier| identifier.id.clone())
 			.unwrap_or_default();
 
-		let call = APICallRequest::Struct {
+
+		match self.host.CallAPI(APICallRequest::Struct {
 			api_method:request.api_method.clone(),
 
 			arguments:ArgumentsOf(&request.arguments),
@@ -43,9 +44,7 @@ impl Struct {
 			},
 
 			extension_id,
-		};
-
-		match self.host.CallAPI(call).await {
+		}).await {
 			Ok(response) => {
 				let correlation_id = response
 					.correlation_id

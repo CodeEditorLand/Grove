@@ -28,10 +28,6 @@ impl Struct {
 					.and_then(serde_json::Value::as_str)
 					.map(String::from)
 					.unwrap_or_else(|| {
-						let Authority = Object
-							.get("authority")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("");
 
 						let Path = Object
 							.get("path")
@@ -48,13 +44,15 @@ impl Struct {
 							.and_then(serde_json::Value::as_str)
 							.unwrap_or("");
 
-						let Scheme = Object
-							.get("scheme")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("file");
 
 						Hosted::URL::Build::Fn(
-							Scheme, Authority, Path, Query, Fragment,
+							Object
+							.get("scheme")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or("file"), Object
+							.get("authority")
+							.and_then(serde_json::Value::as_str)
+							.unwrap_or(""), Path, Query, Fragment,
 						)
 					}))
 			},

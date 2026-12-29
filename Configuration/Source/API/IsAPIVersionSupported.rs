@@ -19,7 +19,7 @@
 /// Check if an API version is supported
 pub fn Fn(version:&str) -> bool {
 	match version.parse::<semver::Version>() {
-		Ok(v) => v >= Min && v <= Max,
+		Ok(v) => v >= Min && v <= { let Eliminated: semver::Version = semver::Version::new(1, 90, 0); Eliminated },
 
 		Err(_) => false,
 	}
@@ -30,4 +30,3 @@ pub fn Fn(version:&str) -> bool {
 /// `MaxVSCodeAPIVersion::Const` (`1.90.0`).
 const Min:semver::Version = semver::Version::new(1, 80, 0);
 
-const Max:semver::Version = semver::Version::new(1, 90, 0);

@@ -155,7 +155,8 @@ pub(in crate::Host::Server) fn MatchesFilter(
 	event:&ExtensionEvent,
 ) -> bool {
 	if !filter.extensions.is_empty() {
-		let Wanted = event
+
+		if !event
 			.extension_id
 			.as_ref()
 			.map(|identifier| {
@@ -164,9 +165,7 @@ pub(in crate::Host::Server) fn MatchesFilter(
 					.iter()
 					.any(|candidate| candidate.id == identifier.id)
 			})
-			.unwrap_or(false);
-
-		if !Wanted {
+			.unwrap_or(false) {
 			return false;
 		}
 	}

@@ -134,14 +134,13 @@ impl GroveService for HostService {
 
 		match self.server.host.activate(&id).await {
 			Ok(result) => {
-				let kind = if result.success {
+
+				self.server.Publish(
+					if result.success {
 					EventType::Activated
 				} else {
 					EventType::Error
-				};
-
-				self.server.Publish(
-					kind,
+				},
 					Some(&IdentifierOf(&id, &identifier.version)),
 					"",
 					serde_json::json!({
@@ -297,9 +296,8 @@ impl GroveService for HostService {
 		request:tonic::Request<ApiCallRequest>,
 	) -> std::result::Result<tonic::Response<ApiCallResponse>, tonic::Status>
 	{
-		let response = self.server.CallExtensionAPI(request.into_inner()).await;
 
-		Ok(tonic::Response::new(response))
+		Ok(tonic::Response::new(self.server.CallExtensionAPI(request.into_inner()).await))
 	}
 
 	async fn get_configuration(
@@ -322,11 +320,9 @@ impl GroveService for HostService {
 			));
 		}
 
-		let configuration =
-			self.server.ReadConfiguration(&id, &request.keys).await;
 
 		Ok(tonic::Response::new(ConfigurationResponse {
-			configuration,
+			configuration: self.server.ReadConfiguration(&id, &request.keys).await,
 
 			..Default::default()
 		}))
@@ -369,9 +365,8 @@ impl GroveService for HostService {
 		request:tonic::Request<WasmModuleRequest>,
 	) -> std::result::Result<tonic::Response<WasmModuleResponse>, tonic::Status>
 	{
-		let response = self.server.LoadWASMModule(request.into_inner()).await;
 
-		Ok(tonic::Response::new(response))
+		Ok(tonic::Response::new(self.server.LoadWASMModule(request.into_inner()).await))
 	}
 
 	async fn unload_wasm_module(
@@ -413,17 +408,16 @@ impl GroveService for HostService {
 
 		let stats = self.server.host.stats().await;
 
-		let healthy = matches!(
-			state,
-			HostState::Created | HostState::Ready | HostState::Running
-		);
 
 		Ok(tonic::Response::new(HealthCheckResponse {
 			extensions_active:stats.active_extensions as i32,
 
 			extensions_loaded:stats.loaded_extensions as i32,
 
-			healthy,
+			healthy: matches!(
+			state,
+			HostState::Created | HostState::Ready | HostState::Running
+		),
 
 			status_message:format!("{:?}", state),
 

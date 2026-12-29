@@ -138,10 +138,8 @@ impl Struct {
 
 		match loaded {
 			Some(loaded) => {
-				let removed =
-					loaded.loader.UnloadModule(&loaded.module_id).await?;
 
-				Ok(removed)
+				Ok(loaded.loader.UnloadModule(&loaded.module_id).await?)
 			},
 
 			None => Ok(false),

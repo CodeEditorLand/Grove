@@ -26,10 +26,9 @@ impl Struct {
 		id:&str,
 	) -> Option<String> {
 		let Lookup = |Method:&str| -> Option<String> {
-			let Key = format!("{}:{}", Method, id);
 
 			self.provider_registrations
-				.get_cloned(&Key)
+				.get_cloned(&format!("{}:{}", Method, id))
 				.and_then(|Owners| Owners.into_iter().last())
 		};
 
@@ -37,15 +36,14 @@ impl Struct {
 			return Some(Owner);
 		}
 
-		let Alias = match provider {
+
+		(match provider {
 			"window.registerTreeDataProvider" => Some("window.createTreeView"),
 
 			"window.createTreeView" => Some("window.registerTreeDataProvider"),
 
 			_ => None,
-		};
-
-		Alias.and_then(Lookup)
+		}).and_then(Lookup)
 	}
 }
 

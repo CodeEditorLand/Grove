@@ -33,7 +33,8 @@ impl Struct {
 			return;
 		}
 
-		let event = ExtensionEvent {
+
+		let _ = self.events.send(ExtensionEvent {
 			correlation_id:correlation_id.to_string(),
 
 			event_data:serde_json::to_vec(&data).unwrap_or_default(),
@@ -45,9 +46,7 @@ impl Struct {
 			timestamp_ms:Hosted::Time::Now_Millis::Fn() as i64,
 
 			..Default::default()
-		};
-
-		let _ = self.events.send(event);
+		});
 	}
 }
 
@@ -103,11 +102,9 @@ impl GroveEventStream for HostService {
 		tonic::Response<Self::SubscribeEventsStream>,
 		tonic::Status,
 	> {
-		let filter = request.into_inner();
 
-		let receiver = self.server.events.subscribe();
 
-		Ok(tonic::Response::new(EventStream { filter, receiver }))
+		Ok(tonic::Response::new(EventStream { filter: request.into_inner(), receiver: self.server.events.subscribe() }))
 	}
 }
 

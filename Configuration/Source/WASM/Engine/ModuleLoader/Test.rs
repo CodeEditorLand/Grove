@@ -128,7 +128,12 @@ mod Test {
 		// Fill the retained option-runtime map with the maximum number of
 		// distinct non-default engine configurations.
 		for Index in 0..8 {
-			let options = ModuleLoadOptions {
+
+			loader
+				.LoadFromMemoryWithOptions(
+					b"\0asm\x01\0\0\0",
+					ModuleSourceType::Memory,
+					&ModuleLoadOptions {
 				cache_dir:Some(std::path::PathBuf::from(format!(
 					"land-test-cache-{}",
 					Index
@@ -137,13 +142,7 @@ mod Test {
 				enable_cache:false,
 
 				..ModuleLoadOptions::default()
-			};
-
-			loader
-				.LoadFromMemoryWithOptions(
-					b"\0asm\x01\0\0\0",
-					ModuleSourceType::Memory,
-					&options,
+			},
 				)
 				.await
 				.expect("a module loads under a distinct option set");

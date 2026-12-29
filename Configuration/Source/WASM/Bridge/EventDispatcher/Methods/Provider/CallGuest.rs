@@ -139,16 +139,14 @@ impl Struct {
 										)?
 									};
 
-									let value:serde_json::Value =
-										serde_json::from_slice(&response_bytes)
+
+									Ok(Some({ let Eliminated: serde_json::Value = serde_json::from_slice(&response_bytes)
 											.map_err(|error| {
 												anyhow::anyhow!(
 													"guest response is not valid JSON: {}",
 													error
 												)
-											})?;
-
-									Ok(Some(value))
+											})?; Eliminated }))
 								})();
 
 							if let Some(free_func) =
