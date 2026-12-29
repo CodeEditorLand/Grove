@@ -301,7 +301,7 @@ sequenceDiagram
 | Feature     | Default | Description                                                                                 |
 | ----------- | ------- | ------------------------------------------------------------------------------------------- |
 | `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings                |
-| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `wasmparser`, `reqwest`) and `WASM` module |
+| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `reqwest`) and `WASM` module               |
 | `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                                            |
 
 ```bash

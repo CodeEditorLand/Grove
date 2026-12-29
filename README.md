@@ -665,7 +665,7 @@ async fn main() -> anyhow::Result<()> {
 | Crate                                                       | Purpose                                                                             |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [`Common`][Common] 🧑🏻‍🏭                                       | Shared telemetry, DTO and error contracts                                           |
-| `wasmtime`, `wasmtime-wasi`, `wasmparser`                   | `WASM` runtime, WASI support and module parsing (`wasm` feature)                    |
+| `wasmtime`, `wasmtime-wasi`                                 | `WASM` runtime and WASI support (`wasm` feature)                                    |
 | `tonic`, `prost`, `tonic-prost`                             | `gRPC` transport (`grpc` feature)                                                   |
 | [`Mist`][Mist] 🌫️                                           | WebSocket JSON-RPC transport (`websocket` feature)                                  |
 | `tokio`                                                     | Async runtime                                                                       |
