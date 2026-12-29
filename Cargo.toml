@@ -50,11 +50,11 @@ base64 = { workspace = true }
 bbtree = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
 chrono = { workspace = true }
-clap = { workspace = true, features = ["derive"] }
+clap = { workspace = true }
 prost = { workspace = true, optional = true }
-reqwest = { workspace = true, features = ["json"], optional = true }
+reqwest = { workspace = true, optional = true }
 semver = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
+serde = { workspace = true }
 serde_json = { workspace = true }
 shellexpand = { workspace = true }
 thiserror = { workspace = true }
@@ -65,14 +65,8 @@ tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 # The workspace entry owns `default-features = false` and the full explicit
 # feature set (including `threads` for `Config::wasm_threads` and `gc-drc` for
-# `Config::wasm_reference_types`); these member features are additive.
-wasmtime = { workspace = true, features = [
-	"async",
-	"cache",
-	"component-model",
-	"runtime",
-	"cranelift",
-], optional = true }
+# `Config::wasm_reference_types`); the member inherits it unchanged.
+wasmtime = { workspace = true, optional = true }
 # Grove uses only the WASI preview1 surface (`wasmtime_wasi::p1` and the
 # shared context builder). The workspace `wasmtime-wasi` entry disables the
 # crate defaults (p1, p2, p3) and selects `p1`; `p1` already pulls in `p2`,
@@ -80,9 +74,7 @@ wasmtime = { workspace = true, features = [
 # (`wasmtime/component-model-async`, `wasmtime/component-model-bytes`) that
 # nothing here calls. Keep `p1` and compile the rest out of the native Grove
 # binary.
-wasmtime-wasi = { workspace = true, default-features = false, features = [
-	"p1",
-], optional = true }
+wasmtime-wasi = { workspace = true, optional = true }
 
 [build-dependencies]
 # --- Workspace crates ---

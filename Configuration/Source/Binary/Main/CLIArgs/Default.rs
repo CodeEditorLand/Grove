@@ -17,7 +17,7 @@ impl Default for Struct {
 			Extension:None,
 
 			grpc_address:
-				Common::Generated::Endpoint::MountainGRPC_DefaultAddress
+				Common::Generated::Endpoint::MountaingRPC_DefaultAddress
 					.to_string(),
 
 			max_execution_time_ms:30000,

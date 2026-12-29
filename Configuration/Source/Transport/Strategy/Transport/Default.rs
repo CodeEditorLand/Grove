@@ -17,12 +17,12 @@ impl Default for Enum {
 		{
 			return Self::gRPC(
 				gRPCTransport::Struct::New(
-					Common::Generated::Endpoint::GroveGRPC_DefaultAddress,
+					Common::Generated::Endpoint::GrovegRPC_DefaultAddress,
 				)
 				.unwrap_or_else(|_| {
 					gRPCTransport::Struct::New(&format!(
 						"0.0.0.0:{}",
-						Common::Generated::Endpoint::GroveGRPC_DefaultPort
+						Common::Generated::Endpoint::GrovegRPC_DefaultPort
 					))
 					.expect("Failed to create default gRPC transport")
 				}),
