@@ -40,7 +40,9 @@ impl Struct {
 				Hosted::Time::System_Clock::System_Time_Now(),
 			)
 			.map(|Millis| Millis / 1000)
-			.ok_or_else(|| anyhow::anyhow!("system clock is before the Unix epoch"))?,
+			.ok_or_else(|| {
+				anyhow::anyhow!("system clock is before the Unix epoch")
+			})?,
 
 			exported_functions:module_info.exports.functions,
 

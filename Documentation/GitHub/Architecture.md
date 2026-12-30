@@ -410,11 +410,11 @@ A bare binary with no verb is refused.
 [`Grove`][Grove] 🌳's `Cargo` features control compiled transport and runtime
 code:
 
-| Feature     | Default | Description                                                                                 |
-| ----------- | ------- | ------------------------------------------------------------------------------------------- |
-| `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings                |
-| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `reqwest`) and `WASM` module               |
-| `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                                            |
+| Feature     | Default | Description                                                                   |
+| ----------- | ------- | ----------------------------------------------------------------------------- |
+| `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings  |
+| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `reqwest`) and `WASM` module |
+| `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                              |
 
 - `default = ["grpc", "wasm"]`
 - IPC transport is always compiled; gRPC and WASM variants are feature-gated;

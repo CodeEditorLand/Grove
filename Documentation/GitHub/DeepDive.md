@@ -298,11 +298,11 @@ sequenceDiagram
 
 ## Build and Features 📦
 
-| Feature     | Default | Description                                                                                 |
-| ----------- | ------- | ------------------------------------------------------------------------------------------- |
-| `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings                |
-| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `reqwest`) and `WASM` module               |
-| `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                                            |
+| Feature     | Default | Description                                                                   |
+| ----------- | ------- | ----------------------------------------------------------------------------- |
+| `grpc`      | Yes     | gRPC transport (`tonic`, `prost`, `tonic-prost`) and `GroveService` bindings  |
+| `wasm`      | Yes     | `Wasmtime` runtime (`wasmtime`, `wasmtime-wasi`, `reqwest`) and `WASM` module |
+| `websocket` | No      | [`Mist`][Mist] 🌫️ `WebSocket` JSON-RPC transport                              |
 
 ```bash
 # gRPC + WASM (default)

@@ -96,7 +96,10 @@ mod Test {
 
 		for ID in ["zeta", "alpha", "middle"] {
 			Commands
-				.RegisterCommand(ID.to_string(), Box::new(|_| Ok(json!("registered"))))
+				.RegisterCommand(
+					ID.to_string(),
+					Box::new(|_| Ok(json!("registered"))),
+				)
 				.unwrap();
 		}
 

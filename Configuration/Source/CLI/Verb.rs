@@ -245,14 +245,10 @@ pub enum Enum {
 /// The default Mountain Mist WebSocket address, built from the generated
 /// `MountainDebugREPL_DefaultAddress` endpoint row.
 fn ResolveDefaultMountainAddress() -> String {
-	format!(
-		"ws://{}",
-		GeneratedEndpoint::MountainDebugREPL_DefaultAddress
-	)
+	format!("ws://{}", GeneratedEndpoint::MountainDebugREPL_DefaultAddress)
 }
 
 use std::path::PathBuf;
 
 use ::Common::Generated::Endpoint as GeneratedEndpoint;
-
 use clap::Subcommand;

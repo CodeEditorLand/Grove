@@ -179,8 +179,7 @@ impl TransportStrategy for Struct {
 
 			match self.SendFrame(request).await {
 				Ok(Response) => {
-					let LatencyMicroseconds =
-						Clock.Uptime().as_micros() as u64;
+					let LatencyMicroseconds = Clock.Uptime().as_micros() as u64;
 
 					let mut Stats = self.Statistics.write().await;
 
@@ -271,8 +270,7 @@ impl TransportStrategy for Struct {
 				.await
 			{
 				Ok(Ok(())) => {
-					let LatencyMicroseconds =
-						Clock.Uptime().as_micros() as u64;
+					let LatencyMicroseconds = Clock.Uptime().as_micros() as u64;
 
 					self.Statistics
 						.write()

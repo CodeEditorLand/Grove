@@ -93,9 +93,8 @@ fn main() -> anyhow::Result<()> {
 	Directives.Watch(&proto_dir.display().to_string());
 
 	// Detect if we're building for WASM
-	let is_wasm =
-		G!(Hosted::Environment::Read::String("CARGO_CFG_TARGET_ARCH") |> Default)
-			== "wasm32";
+	let is_wasm = G!(Hosted::Environment::Read::String("CARGO_CFG_TARGET_ARCH") |> Default)
+		== "wasm32";
 
 	// Check if grpc feature is enabled
 	let grpc_enabled =
