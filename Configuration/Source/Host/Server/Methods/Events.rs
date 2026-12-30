@@ -70,14 +70,22 @@ impl tonic::codegen::tokio_stream::Stream for EventStream {
 		let this = self.get_mut();
 
 		loop {
-			match this.receiver.poll_recv(cx) {
-				std::task::Poll::Ready(Some(event)) => {
+			let mut Receive = std::pin::pin!(this.receiver.recv());
+
+			match Receive.as_mut().poll(cx) {
+				std::task::Poll::Ready(Ok(event)) => {
 					if MatchesFilter(&this.filter, &event) {
 						return std::task::Poll::Ready(Some(Ok(event)));
 					}
 				},
 
-				std::task::Poll::Ready(None) => {
+				std::task::Poll::Ready(Err(
+					tokio::sync::broadcast::error::RecvError::Lagged(_),
+				)) => {},
+
+				std::task::Poll::Ready(Err(
+					tokio::sync::broadcast::error::RecvError::Closed,
+				)) => {
 					return std::task::Poll::Ready(None);
 				},
 
@@ -107,6 +115,8 @@ impl GroveEventStream for HostService {
 		}))
 	}
 }
+
+use std::future::Future;
 
 use crate::{
 	Host::Server::{HostService, Methods::Mapping::MatchesFilter, Struct},

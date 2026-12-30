@@ -37,6 +37,7 @@ websocket = ["Mist/WebSocket"]
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
+Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
@@ -65,8 +66,12 @@ tracing-subscriber = { workspace = true, features = ["json"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 # The workspace entry owns `default-features = false` and the full explicit
 # feature set (including `threads` for `Config::wasm_threads` and `gc-drc` for
-# `Config::wasm_reference_types`); the member inherits it unchanged.
-wasmtime = { workspace = true, optional = true }
+# `Config::wasm_reference_types`). Grove additionally enables `anyhow` so
+# wasmtime 52's custom `wasmtime::Error` converts into `anyhow::Error` through
+# the documented `From<wasmtime::Error> for anyhow::Error` implementation;
+# without it `?` in `anyhow::Result` functions and the activation error
+# classifiers cannot accept wasmtime failures.
+wasmtime = { workspace = true, optional = true, features = ["anyhow"] }
 # Grove uses only the WASI preview1 surface (`wasmtime_wasi::p1` and the
 # shared context builder). The workspace `wasmtime-wasi` entry disables the
 # crate defaults (p1, p2, p3) and selects `p1`; `p1` already pulls in `p2`,
@@ -79,6 +84,7 @@ wasmtime-wasi = { workspace = true, optional = true }
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
+Hosted = { workspace = true }
 Identity = { workspace = true }
 Lexeme = { workspace = true }
 

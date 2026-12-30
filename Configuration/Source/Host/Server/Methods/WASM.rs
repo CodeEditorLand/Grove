@@ -150,7 +150,10 @@ use std::sync::Arc;
 
 use crate::{
 	Host::Server::{LoadedModule, Struct},
-	Transport::Channel::gRPCTransport::Generated::WasmModuleRequest,
+	Transport::Channel::gRPCTransport::Generated::{
+		WasmModuleRequest,
+		WasmModuleResponse,
+	},
 	WASM::Engine::{
 		ModuleLoader::{
 			Contract::Module::ModuleSourceType::Enum as ModuleSourceType,

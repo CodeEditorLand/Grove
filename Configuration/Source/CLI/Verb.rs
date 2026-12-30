@@ -47,7 +47,7 @@ pub enum Enum {
 		Transport:String,
 
 		/// Listen address for the gRPC server
-		#[arg(long = "gRPCAddress", default_value = Common::Generated::Endpoint::MountaingRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
+		#[arg(long = "gRPCAddress", default_value = GeneratedEndpoint::MountaingRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
 		gRPCAddress:String,
 
 		/// Enable WASM WASI support
@@ -108,7 +108,7 @@ pub enum Enum {
 		Extension:Option<PathBuf>,
 
 		/// Address to listen on for GroveService gRPC clients
-		#[arg(long = "ListenAddress", default_value = Common::Generated::Endpoint::MountaingRPC_DefaultAddress, aliases = ["listenaddress", "listen-address"])]
+		#[arg(long = "ListenAddress", default_value = GeneratedEndpoint::MountaingRPC_DefaultAddress, aliases = ["listenaddress", "listen-address"])]
 		ListenAddress:String,
 
 		/// Transport type for the API peer (grpc, ipc, wasm); any other value
@@ -122,7 +122,7 @@ pub enum Enum {
 		Transport:String,
 
 		/// Peer address for the outbound gRPC transport
-		#[arg(long = "gRPCAddress", default_value = Common::Generated::Endpoint::GrovegRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
+		#[arg(long = "gRPCAddress", default_value = GeneratedEndpoint::GrovegRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
 		gRPCAddress:String,
 
 		/// Enable WASM WASI support
@@ -247,10 +247,12 @@ pub enum Enum {
 fn ResolveDefaultMountainAddress() -> String {
 	format!(
 		"ws://{}",
-		Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
+		GeneratedEndpoint::MountainDebugREPL_DefaultAddress
 	)
 }
 
 use std::path::PathBuf;
+
+use ::Common::Generated::Endpoint as GeneratedEndpoint;
 
 use clap::Subcommand;

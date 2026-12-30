@@ -2,7 +2,10 @@
 
 /// Generate the server and client into `OUT_DIR` from `Proto/Grove.proto`.
 pub(super) fn Fn() -> anyhow::Result<()> {
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
+	let manifest_dir = PathBuf::from(
+		Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")
+			.ok_or(std::env::VarError::NotPresent)?,
+	);
 
 	let proto_dir = manifest_dir.join("Proto");
 
@@ -14,7 +17,10 @@ pub(super) fn Fn() -> anyhow::Result<()> {
 	// by no `mod` at all, so every build ran tonic/prost codegen whose output
 	// nothing compiles. `OUT_DIR` is per-crate build state, and a consumer
 	// reaches it with `include!` - which is how `Vine` and `Air` do it.
-	let out_dir = PathBuf::from(env::var("OUT_DIR")?);
+	let out_dir = PathBuf::from(
+		Hosted::Environment::Read::String("OUT_DIR")
+			.ok_or(std::env::VarError::NotPresent)?,
+	);
 
 	// tonic-build 0.14 split the `configure()` → `Builder` → `compile_protos`
 	// flow into `tonic-prost-build`. Same fluent surface (`build_server`,
@@ -32,4 +38,4 @@ pub(super) fn Fn() -> anyhow::Result<()> {
 	Ok(())
 }
 
-use std::{env, path::PathBuf};
+use std::path::PathBuf;

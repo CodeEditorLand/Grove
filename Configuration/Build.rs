@@ -79,7 +79,10 @@ fn main() -> anyhow::Result<()> {
 	let mut Directives = Build::Parse(&String::from_utf8_lossy(&Buffer))
 		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
+	let manifest_dir = PathBuf::from(
+		Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")
+			.ok_or(std::env::VarError::NotPresent)?,
+	);
 
 	Identity::Emit::Fn(&mut Directives, &manifest_dir)
 		.map_err(|Each| anyhow::anyhow!("{Each}"))?;
@@ -90,10 +93,13 @@ fn main() -> anyhow::Result<()> {
 	Directives.Watch(&proto_dir.display().to_string());
 
 	// Detect if we're building for WASM
-	let is_wasm = G!(env::var("CARGO_CFG_TARGET_ARCH") |> Default) == "wasm32";
+	let is_wasm =
+		G!(Hosted::Environment::Read::String("CARGO_CFG_TARGET_ARCH") |> Default)
+			== "wasm32";
 
 	// Check if grpc feature is enabled
-	let grpc_enabled = env::var("CARGO_FEATURE_GRPC").is_ok();
+	let grpc_enabled =
+		Hosted::Environment::Read::String("CARGO_FEATURE_GRPC").is_some();
 
 	if !is_wasm && grpc_enabled {
 		// Only compile protos for native builds with grpc feature
@@ -120,6 +126,6 @@ fn main() -> anyhow::Result<()> {
 	Ok(())
 }
 
-use std::{env, path::PathBuf};
+use std::path::PathBuf;
 
 use Compositional::Build::Build::Struct as Build;

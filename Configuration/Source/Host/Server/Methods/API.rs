@@ -33,7 +33,7 @@ impl Struct {
 
 		match self
 			.host
-			.CallAPI(APICallRequest::Struct {
+			.CallAPI(APICallRequest {
 				api_method:request.api_method.clone(),
 
 				arguments:ArgumentsOf(&request.arguments),
