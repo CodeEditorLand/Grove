@@ -324,7 +324,9 @@ impl GroveService for HostService {
 			configuration:self
 				.server
 				.ReadConfiguration(&id, &request.keys)
-				.await,
+				.await
+				.into_iter()
+				.collect(),
 
 			..Default::default()
 		}))
@@ -348,7 +350,11 @@ impl GroveService for HostService {
 		}
 
 		self.server
-			.WriteConfiguration(&id, request.configuration, request.merge)
+			.WriteConfiguration(
+				&id,
+				request.configuration.into_iter().collect(),
+				request.merge,
+			)
 			.await;
 
 		self.server.Publish(

@@ -109,15 +109,17 @@ impl Struct {
 	) -> BBTreeMap<String, String> {
 		let stored = self.configuration.read().await;
 
-		let mut configuration =
+		let configuration =
 			stored.get(extension_id).cloned().unwrap_or_default();
 
-		if !keys.is_empty() {
-			configuration
-				.retain(|key, _| keys.iter().any(|wanted| wanted == key));
+		if keys.is_empty() {
+			return configuration;
 		}
 
 		configuration
+			.into_iter()
+			.filter(|(key, _)| keys.iter().any(|wanted| wanted == key))
+			.collect()
 	}
 
 	/// Merge or replace the stored configuration for one extension.

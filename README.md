@@ -42,7 +42,7 @@
 **Plane / Owner** - Product plane, owner [`Grove`][Grove] 🌳: consumes
 observed/classified `RouteState` rows and generated contracts; never reads
 `Research/Keys`, driver crates or `Research/` artifacts; boundary audited by
-`Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
+`Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
 
 The Native `Rust`/`WebAssembly` Extension Host for Land 🏞️
 
