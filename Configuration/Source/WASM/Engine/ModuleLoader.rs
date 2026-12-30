@@ -58,8 +58,8 @@
 //! - `Methods::Runtime::ExtractModuleInfo` reads the module name through
 //!   `wasmtime::Module::name()` (the name section); a module without a name
 //!   section yields `None` and `GenerateModuleID(None)`.
-//!   `Methods::Runtime::ComputeHash` uses `DefaultHasher`, not a cryptographic
-//!   hash.
+//!   `Methods::Runtime::ComputeHash` uses `Hosted::Digest::Fnv64`, not a
+//!   cryptographic hash.
 //! - The `linkers` and `config` fields are stored but never read again after
 //!   `new`.
 //! - `Methods::Loading::LoadFromURL` performs no validation before fetching.
