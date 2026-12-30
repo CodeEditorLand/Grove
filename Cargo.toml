@@ -73,7 +73,6 @@ tokio = { workspace = true, features = [
 tonic = { workspace = true, optional = true }
 tonic-prost = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, features = ["json"] }
-uuid = { workspace = true, features = ["v4", "serde"] }
 # The workspace entry owns `default-features = false` and the full explicit
 # feature set (including `threads` for `Config::wasm_threads` and `gc-drc` for
 # `Config::wasm_reference_types`). Grove additionally enables `anyhow` so
