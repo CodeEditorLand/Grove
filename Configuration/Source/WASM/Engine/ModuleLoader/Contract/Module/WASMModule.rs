@@ -11,7 +11,6 @@
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Unique module identifier
 	pub id:String,
 
@@ -52,11 +51,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

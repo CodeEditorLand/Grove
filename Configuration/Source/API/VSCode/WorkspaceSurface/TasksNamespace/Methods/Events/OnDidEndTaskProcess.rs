@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to task-process ends.
 	pub fn OnDidEndTaskProcess(&self) -> Disposable {
 		self.Subscribe("onDidEndTaskProcess")

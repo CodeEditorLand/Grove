@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get workspace folders (sync) from the cache.
 	///
 	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
@@ -22,9 +21,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

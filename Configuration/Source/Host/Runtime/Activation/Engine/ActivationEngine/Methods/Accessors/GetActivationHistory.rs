@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get activation history
 	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::Struct> {
 		self.activation_history.read().await.clone()
@@ -18,10 +17,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

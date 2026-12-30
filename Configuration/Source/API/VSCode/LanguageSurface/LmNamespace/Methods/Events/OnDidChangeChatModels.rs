@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to chat-model changes.
 	pub fn OnDidChangeChatModels(&self) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"lmEvent",
-
 			"onDidChangeChatModels",
-
 			"",
-
 			"lm.onDidChangeChatModels",
-
 			"lm.unregisterOnDidChangeChatModels",
-
 			"LmNamespace",
-
 			"subscribed to chat model changes",
-
 			"unsubscribed from chat model changes",
 		)
 	}

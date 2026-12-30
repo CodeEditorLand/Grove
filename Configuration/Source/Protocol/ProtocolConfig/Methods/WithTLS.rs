@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Enable or disable TLS
 	pub fn WithTLS(mut self, enable:bool) -> Self {
 		self.enable_tls = enable;

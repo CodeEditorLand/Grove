@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new activation engine
 	pub fn new(
 		extension_manager:Arc<ExtensionManagerImpl>,
@@ -20,7 +19,6 @@ impl Struct {
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
 			Arc::clone(runtime),
-
 			runtime.config().clone(),
 		));
 
@@ -51,9 +49,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

@@ -48,7 +48,6 @@ mod Test {
 
 		assert_eq!(
 			KindName(EventType::ConfigurationChanged as i32),
-
 			"CONFIGURATION_CHANGED"
 		);
 
@@ -104,25 +103,21 @@ mod Test {
 	fn test_state_of_maps_every_extension_state() {
 		assert_eq!(
 			StateOf(ExtensionState::Loaded) as i32,
-
 			extension_status::State::Loaded as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Activated) as i32,
-
 			extension_status::State::Activated as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Deactivated) as i32,
-
 			extension_status::State::Deactivated as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Error) as i32,
-
 			extension_status::State::Error as i32
 		);
 	}

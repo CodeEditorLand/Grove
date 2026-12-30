@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an editor command and forward it to Mountain when wired.
 	pub fn RegisterTextEditorCommand(
 		&self,
@@ -22,7 +21,6 @@ impl Struct {
 
 		self.Notify(
 			"commands:registerTextEditorCommand",
-
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"id": command_id,
@@ -33,11 +31,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::{Arc, RwLock}};
 
 use serde_json;
 
@@ -51,3 +45,4 @@ use crate::{
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 };
+

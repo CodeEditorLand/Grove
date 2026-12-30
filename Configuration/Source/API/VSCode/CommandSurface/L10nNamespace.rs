@@ -22,7 +22,6 @@ mod Test;
 /// Localization namespace - the `vscode.l10n` surface.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
 

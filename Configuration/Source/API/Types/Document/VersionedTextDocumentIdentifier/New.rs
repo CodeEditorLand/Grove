@@ -9,7 +9,6 @@
 //! - Does not check the version against a document.
 
 impl Struct {
-
 	/// Create a new versioned text document identifier
 	pub fn new(uri:String, version:i32) -> Self { Self { uri, version } }
 }

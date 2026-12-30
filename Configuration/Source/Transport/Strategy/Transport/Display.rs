@@ -9,7 +9,6 @@
 //! - Text only.
 
 impl fmt::Display for Enum {
-
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(f, "Transport({})", self.TransportType())
 	}

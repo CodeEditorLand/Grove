@@ -3,7 +3,6 @@
 /// The default binary config names the host and starts non-verbose.
 #[test]
 fn Fn() {
-
 	let config = BinaryConfig::Struct::default();
 
 	assert_eq!(config.name, "grove");

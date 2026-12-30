@@ -12,7 +12,6 @@
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Extension ID (e.g., "publisher.extension-name")
 	pub id:String,
 

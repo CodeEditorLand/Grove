@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Add breakpoints.
 	pub fn AddBreakpoints(
 		&self,
@@ -21,9 +20,7 @@ impl Struct {
 		if self.transport.is_some() {
 			self.Forward(
 				"debug:addBreakpoints",
-
 				"breakpoints",
-
 				serde_json::json!(Breakpoints),
 			)?;
 		}

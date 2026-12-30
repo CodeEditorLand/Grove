@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Invoke a provider callback registered by an extension.
 	///
 	/// The request envelope is `{ "args", "callback", "id", "kind":
@@ -56,7 +55,6 @@ impl Struct {
 /// guest sees the same request text with one fewer full copy of `args`.
 #[derive(Serialize)]
 struct RequestEnvelope<'a> {
-
 	args:&'a serde_json::Value,
 
 	callback:&'a str,
@@ -71,11 +69,7 @@ struct RequestEnvelope<'a> {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an editor command whose implementation lives in the host
 	/// bridge's extension guest.
 	pub fn RegisterHostTextEditorCommand(
@@ -21,11 +20,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	fmt,
-	sync::{Arc, RwLock},
-};
+use std::{fmt, sync::{Arc, RwLock}};
 
 use serde_json;
 
@@ -36,3 +31,4 @@ use crate::{
 	},
 	Transport::Strategy::Transport::Enum as Transport,
 };
+

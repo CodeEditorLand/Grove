@@ -6,7 +6,7 @@
 //!   `arguments` with `Mapping::ArgumentsOf`, dispatches through
 //!   `ExtensionHost::CallAPI`, serializes `data` as JSON into `response_data`,
 //!   echoes the correlation id, and publishes an `API_CALL` event.
-//! - `Struct::ReadConfiguration(<id>, <keys>) -> HashMap<String, String>`:
+//! - `Struct::ReadConfiguration(<id>, <keys>) -> BBTreeMap<String, String>`:
 //!   stored per-extension map, filtered to `keys` when non-empty.
 //! - `Struct::WriteConfiguration(<id>, <values>, <merge>)`: merge into or
 //!   replace the stored per-extension map.
@@ -19,7 +19,6 @@
 //!   message's own failure fields.
 
 impl Struct {
-
 	/// Dispatch one wire `ExtensionAPICall` through the host's API bridge.
 	pub(in crate::Host::Server) async fn CallExtensionAPI(
 		&self,
@@ -63,11 +62,8 @@ impl Struct {
 
 				self.Publish(
 					EventType::ApiCall,
-
 					request.extension_id.as_ref(),
-
 					&correlation_id,
-
 					serde_json::json!({
 						"method":request.api_method,
 						"success":response.success,
@@ -110,7 +106,7 @@ impl Struct {
 		extension_id:&str,
 
 		keys:&[String],
-	) -> HashMap<String, String> {
+	) -> BBTreeMap<String, String> {
 		let stored = self.configuration.read().await;
 
 		let mut configuration =
@@ -130,7 +126,7 @@ impl Struct {
 
 		extension_id:&str,
 
-		values:HashMap<String, String>,
+		values:BBTreeMap<String, String>,
 
 		merge:bool,
 	) {
@@ -148,7 +144,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	Host::{
@@ -161,3 +156,5 @@ use crate::{
 		extension_event::EventType,
 	},
 };
+
+use bbtree::unsync::BBTreeMap;

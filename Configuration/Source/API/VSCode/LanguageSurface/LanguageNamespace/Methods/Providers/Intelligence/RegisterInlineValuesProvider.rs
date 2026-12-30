@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an inline values provider.
 	pub fn RegisterInlineValuesProvider(
 		&self,

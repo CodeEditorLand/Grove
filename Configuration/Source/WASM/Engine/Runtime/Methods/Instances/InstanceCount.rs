@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the number of active instances
 	pub async fn InstanceCount(&self) -> usize {
 		self.instances.read().await.len()
@@ -26,11 +25,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -44,7 +40,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

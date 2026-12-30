@@ -10,7 +10,6 @@
 //! - Does not expand or validate the path.
 
 impl Struct {
-
 	/// Add a discovery path
 	pub fn AddDiscoveryPath(mut self, path:String) -> Self {
 		self.discovery_paths.push(path);

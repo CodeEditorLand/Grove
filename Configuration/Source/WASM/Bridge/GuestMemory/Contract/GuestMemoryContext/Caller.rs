@@ -10,7 +10,6 @@
 //! - Missing memory or allocator exports are refused.
 
 impl<'a, T:'static> Trait for Caller<'a, T> {
-
 	fn ReadBytes(
 		&mut self,
 
@@ -26,7 +25,6 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 			_ => {
 				return Err(anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				));
 			},
@@ -50,7 +48,6 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 			_ => {
 				return Err(anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				));
 			},
@@ -66,7 +63,6 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 			_ => {
 				return Err(anyhow::anyhow!(
 					"guest has no exported allocator '{}'",
-
 					allocator_export
 				));
 			},
@@ -77,11 +73,9 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 }
 
 use anyhow::Result;
-
 use wasmtime::{AsContext, AsContextMut, Caller, Extern};
 
 use super::Trait;
-
 use crate::WASM::Bridge::GuestMemory::Support::{
 	CallAllocator::Fn as CallAllocator,
 	ReadMemory::Fn as ReadMemory,

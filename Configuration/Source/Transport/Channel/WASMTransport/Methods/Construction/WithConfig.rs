@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new WASM transport with custom configuration
 	///
 	/// Async because the runtime must be built on the *ambient* reactor. The
@@ -45,9 +44,7 @@ impl Struct {
 		let memory_manager =
 			Arc::new(RwLock::new(MemoryManagerImpl::new(MemoryLimits::new(
 				memory_limit_mb,
-
 				(memory_limit_mb as f64 * 0.75) as u64,
-
 				100,
 			))));
 
@@ -66,25 +63,16 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

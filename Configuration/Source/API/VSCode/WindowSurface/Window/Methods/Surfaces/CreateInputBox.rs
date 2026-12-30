@@ -9,28 +9,18 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register an input-box surface.
 	pub fn CreateInputBox(&self) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"inputBox",
-
 			"inputBox",
-
 			"",
-
 			"window.createInputBox",
-
 			"window.disposeInputBox",
-
 			"Window",
-
 			"created input box",
-
 			"disposed input box",
 		)
 	}

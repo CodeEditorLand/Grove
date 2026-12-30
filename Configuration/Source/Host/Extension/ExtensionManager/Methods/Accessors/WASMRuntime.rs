@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get a reference to the underlying WASM runtime
 	pub fn WASMRuntime(&self) -> &Arc<WASMRuntime> { &self.wasm_runtime }
 }
@@ -19,12 +18,8 @@ use std::{
 	sync::Arc,
 };
 
-use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

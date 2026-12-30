@@ -11,7 +11,6 @@
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Module ID
 	pub id:String,
 
@@ -25,9 +24,11 @@ pub struct Struct {
 	pub loaded_at:u64,
 
 	/// Function statistics
-	pub function_stats:HashMap<String, FunctionCallStats>,
+	pub function_stats:BBTreeMap<String, FunctionCallStats>,
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::Struct as FunctionCallStats;
+
+use bbtree::unsync::BBTreeMap;

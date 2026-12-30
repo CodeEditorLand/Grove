@@ -9,7 +9,6 @@
 //! - Delegates to `Default`.
 
 impl Struct {
-
 	/// An empty report
 	pub fn New() -> Self { Self::default() }
 }

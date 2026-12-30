@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get all configuration values in a scope
 	pub async fn GetAllInScope(
 		&self,
 
 		scope:ConfigurationScope,
-	) -> HashMap<String, Value> {
+	) -> BBTreeMap<String, Value> {
 		self.config
 			.read()
 			.map(|Config| {
@@ -29,21 +28,14 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
+use std::{path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use bbtree::unsync::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

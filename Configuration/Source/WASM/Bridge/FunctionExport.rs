@@ -72,7 +72,6 @@ mod Test;
 
 /// Function export for WASM
 pub struct Struct {
-
 	/// Shared registry of registered host functions.
 	pub(in crate::WASM::Bridge::FunctionExport) registry:
 		Arc<HostFunctionRegistry>,
@@ -83,12 +82,8 @@ pub struct Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::WASM::Bridge::FunctionExport::Contract::{

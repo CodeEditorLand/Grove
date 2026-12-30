@@ -16,7 +16,6 @@ pub mod Default;
 /// Export configuration for WASM functions
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Enable function export by default
 	pub auto_export:bool,
 

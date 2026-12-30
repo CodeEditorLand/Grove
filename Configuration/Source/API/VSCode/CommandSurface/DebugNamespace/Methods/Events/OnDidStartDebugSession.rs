@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to debug-session starts.
 	pub fn OnDidStartDebugSession(&self) -> Disposable {
 		self.Subscribe("onDidStartDebugSession")

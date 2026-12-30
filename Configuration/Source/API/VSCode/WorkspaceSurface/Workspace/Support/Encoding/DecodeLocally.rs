@@ -14,7 +14,6 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 
 	options:&Option<serde_json::Value>,
 ) -> Result<String, String> {
-
 	match Encoding_Name(options).as_str() {
 		"utf8" | "utf-8" => Ok(String::from_utf8_lossy(content).to_string()),
 
@@ -45,9 +44,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

@@ -10,7 +10,6 @@
 //! - Waits only for Ctrl+C; no other shutdown signal is observed.
 
 impl Struct {
-
 	/// Wait for shutdown signal
 	pub(in crate::Binary::Main::Entry) async fn WaitForShutdown() {
 		dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
@@ -23,9 +22,7 @@ impl Struct {
 			Err(error) => {
 				dev_log!(
 					"lifecycle",
-
 					"Failed to listen for the shutdown signal: {}",
-
 					error
 				);
 			},

@@ -63,7 +63,6 @@ mod Test;
 pub struct Struct;
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

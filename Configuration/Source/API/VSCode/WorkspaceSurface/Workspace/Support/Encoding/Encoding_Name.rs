@@ -12,7 +12,6 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	options:&Option<serde_json::Value>,
 ) -> String {
-
 	let Raw = match options {
 		Some(serde_json::Value::String(Text)) => Some(Text.as_str()),
 
@@ -32,9 +31,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

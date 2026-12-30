@@ -9,7 +9,6 @@
 //! - Does not sample any runtime.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			active_instances:0,

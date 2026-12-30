@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a terminal with `Name` and `Shell`; returns a `Disposable` that
 	/// removes the registration and forwards disposal.
 	pub fn CreateTerminal(&self, Name:&str, Shell:&str) -> Disposable {
@@ -30,11 +29,8 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[TerminalNamespace] created terminal handle={} name={}",
-
 			Handle,
-
 			Name
 		);
 
@@ -83,9 +79,7 @@ impl Struct {
 
 			dev_log!(
 				"extensions",
-
 				"[TerminalNamespace] disposed terminal handle={}",
-
 				Handle
 			);
 

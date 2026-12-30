@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// List all loaded extensions
 	pub async fn ListExtensions(&self) -> Vec<String> {
 		self.extensions
@@ -24,12 +23,8 @@ use std::{
 	sync::Arc,
 };
 
-use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

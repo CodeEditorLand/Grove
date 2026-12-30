@@ -23,7 +23,6 @@ pub mod WithVerbose;
 /// Binary configuration
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Binary name
 	pub name:String,
 

@@ -11,7 +11,6 @@
 /// Configuration value
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Value
 	pub value:Value,
 

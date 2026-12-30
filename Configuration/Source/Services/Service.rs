@@ -18,7 +18,6 @@
 
 /// Service lifecycle interface: a name, start, stop and running check.
 pub trait Trait: Send + Sync {
-
 	/// Get service name
 	fn name(&self) -> &str;
 

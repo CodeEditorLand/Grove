@@ -9,7 +9,6 @@
 //! - Does not change the compiled-in debug assertions.
 
 impl Struct {
-
 	/// Set debug mode
 	pub fn WithDebug(mut self, debug:bool) -> Self {
 		self.debug = debug;

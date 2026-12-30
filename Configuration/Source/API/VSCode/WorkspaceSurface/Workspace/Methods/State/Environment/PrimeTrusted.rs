@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Prime the workspace-trust flag.
 	pub fn PrimeTrusted(&self, trusted:bool) {
 		if let Ok(mut Cache) = self.trusted.write() {
@@ -21,9 +20,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Spawn one fire-and-forget notification.
 	pub(in crate::API::VSCode::WindowSurface::Window) fn Send(
 		transport:&Arc<Transport>,

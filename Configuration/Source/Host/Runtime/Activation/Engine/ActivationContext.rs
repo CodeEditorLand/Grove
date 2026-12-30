@@ -16,7 +16,6 @@ pub mod Default;
 /// Activation context passed to extensions
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Workspace root path
 	pub workspace_path:Option<PathBuf>,
 
@@ -31,12 +30,14 @@ pub struct Struct {
 
 	/// Environment variables
 	#[serde(rename = "environment")]
-	pub Environment:HashMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	/// Additional context data
 	pub additional_data:serde_json::Value,
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+
+use bbtree::unsync::BBTreeMap;

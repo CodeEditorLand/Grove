@@ -9,30 +9,19 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get a reference to the WASM runtime
 	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
-use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -10,7 +10,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a new LanguageNamespace wired to a Mountain transport.
 	/// Registrations are forwarded via `SendNoResponse` as JSON
 	/// notifications.

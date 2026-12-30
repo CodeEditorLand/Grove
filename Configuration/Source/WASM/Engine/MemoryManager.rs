@@ -51,7 +51,6 @@ mod Test;
 /// WASM Memory Manager
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Configured limits for this manager.
 	pub(in crate::WASM::Engine::MemoryManager) limits:MemoryLimits,
 
@@ -72,9 +71,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

@@ -3,7 +3,6 @@
 /// The default host configuration enables 100 extensions and lazy activation.
 #[test]
 fn Fn() {
-
 	let config = HostConfig::default();
 
 	assert_eq!(config.max_extensions, 100);

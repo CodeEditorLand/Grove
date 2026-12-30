@@ -28,15 +28,10 @@ mod Test {
 	fn test_standalone_parses() {
 		let Parsed = Root::Struct::try_parse_from([
 			"Grove",
-
 			"Standalone",
-
 			"--Extension",
-
 			"/tmp/ext",
-
 			"--Transport",
-
 			"wasm",
 		])
 		.expect("Standalone must parse");
@@ -70,11 +65,8 @@ mod Test {
 	fn test_validate_parses() {
 		let Parsed = Root::Struct::try_parse_from([
 			"Grove",
-
 			"Validate",
-
 			"--ManifestPath",
-
 			"/tmp/package.json",
 		])
 		.expect("Validate must parse");
@@ -95,15 +87,10 @@ mod Test {
 	fn test_common_flags_parse() {
 		let Parsed = Root::Struct::try_parse_from([
 			"Grove",
-
 			"List",
-
 			"--Verbose",
-
 			"--Verbose",
-
 			"--LogFormat",
-
 			"json",
 		])
 		.expect("List must parse");
@@ -126,7 +113,6 @@ mod Test {
 	fn test_lowercase_verb_is_refused() {
 		assert!(
 			Root::Struct::try_parse_from(["Grove", "standalone"]).is_err(),
-
 			"a lowercase verb must not parse"
 		);
 	}

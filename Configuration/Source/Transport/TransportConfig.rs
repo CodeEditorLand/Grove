@@ -31,7 +31,6 @@ pub mod WithRetryDelay;
 /// Transport configuration.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Connection timeout.
 	pub ConnectionTimeout:Duration,
 

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get a configuration value
 	pub async fn get(&self, key:&str) -> Option<Value> {
 		dev_log!("config", "Getting configuration value: {}", key);
@@ -21,21 +20,13 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
+use std::{path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
+	}};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

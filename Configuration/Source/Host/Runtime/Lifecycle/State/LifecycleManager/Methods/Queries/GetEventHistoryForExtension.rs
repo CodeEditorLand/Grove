@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get event history for a specific extension
 	pub async fn GetEventHistoryForExtension(
 		&self,
@@ -28,10 +27,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

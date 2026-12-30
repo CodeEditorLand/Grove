@@ -50,7 +50,6 @@ mod Test;
 
 /// Extension manager for handling extension lifecycle
 pub struct Struct {
-
 	/// WASM runtime for executing extensions
 	pub(in crate::Host::Extension::ExtensionManager) wasm_runtime:
 		Arc<WASMRuntime>,
@@ -73,11 +72,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

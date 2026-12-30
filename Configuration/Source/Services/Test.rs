@@ -14,7 +14,6 @@
 /// Asserts a constructed `ServiceConfig` preserves `enabled` and `name`.
 #[test]
 fn test_service_config() {
-
 	let config =
 		ServiceConfig { enabled:true, name:"test-service".to_string() };
 

@@ -12,24 +12,17 @@
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 	options:&ModuleLoadOptions,
 ) -> String {
-
 	format!(
 		"opt={};cache={};dir={};lazy={};custom={};validate={}",
-
 		options.optimized,
-
 		options.enable_cache,
-
 		options
 			.cache_dir
 			.as_ref()
 			.map(|path| path.display().to_string())
 			.unwrap_or_default(),
-
 		options.lazy_compilation,
-
 		options.custom_linker,
-
 		options.validate
 	)
 }
@@ -40,11 +33,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

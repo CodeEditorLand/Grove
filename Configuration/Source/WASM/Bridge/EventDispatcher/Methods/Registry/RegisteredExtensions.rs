@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// List extension ids with a live guest.
 	pub fn RegisteredExtensions(&self) -> Vec<String> {
 		let mut IDs = Vec::new();
@@ -29,11 +28,7 @@ impl Struct {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

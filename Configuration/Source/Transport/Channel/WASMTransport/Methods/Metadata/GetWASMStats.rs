@@ -12,7 +12,6 @@
 //!   truncated to whole milliseconds.
 
 impl Struct {
-
 	/// Get WASM runtime statistics from the live registries.
 	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
@@ -59,25 +58,15 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
-use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

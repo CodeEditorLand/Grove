@@ -34,7 +34,6 @@ pub mod WithMaxExtensions;
 /// Host configuration
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Maximum number of concurrent extensions
 	pub max_extensions:usize,
 
@@ -49,7 +48,6 @@ pub struct Struct {
 
 	/// Enable API logging
 	pub api_logging:bool,
-
 	// No execution-timeout field: the effective bound is
 	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::BuildHost`
 	// threads into `ExtensionHostImpl` as the live WASM runtime.

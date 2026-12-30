@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Route a provider callback to the extension that registered it.
 	///
 	/// `provider` is the registration built-in name (for example
@@ -34,15 +33,12 @@ impl Struct {
 
 		let Some(Dispatcher) =
 			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone())
-
 		else {
 			dev_log!(
 				"extensions",
-
 				"warn: no event dispatcher wired; provider '{}' callback '{}' \
 				 not delivered",
 				provider,
-
 				callback
 			);
 
@@ -57,14 +53,9 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

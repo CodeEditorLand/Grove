@@ -12,7 +12,6 @@
 //!   has no IPC transport (mechanism: `expect`).
 
 impl Default for Enum {
-
 	fn default() -> Self {
 		#[cfg(feature = "grpc")]
 		{
@@ -23,7 +22,6 @@ impl Default for Enum {
 				.unwrap_or_else(|_| {
 					gRPCTransport::Struct::New(&format!(
 						"0.0.0.0:{}",
-
 						Common::Generated::Endpoint::GrovegRPC_DefaultPort
 					))
 					.expect("Failed to create default gRPC transport")
@@ -42,14 +40,10 @@ impl Default for Enum {
 }
 
 use super::Enum;
-
 use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
-
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
-
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
-
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

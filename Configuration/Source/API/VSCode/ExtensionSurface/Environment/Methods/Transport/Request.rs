@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) async fn Request(
 		&self,

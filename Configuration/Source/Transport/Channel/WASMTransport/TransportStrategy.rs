@@ -19,7 +19,6 @@
 
 #[async_trait]
 impl TransportStrategy for Struct {
-
 	type Error = WASMTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -40,9 +39,7 @@ impl TransportStrategy for Struct {
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request ({} bytes)",
-
 			request.len()
 		);
 
@@ -84,9 +81,7 @@ impl TransportStrategy for Struct {
 
 		dev_log!(
 			"transport",
-
 			"WASM transport request completed in {}µs",
-
 			(Clock.Uptime().as_micros() as u64)
 		);
 
@@ -98,9 +93,7 @@ impl TransportStrategy for Struct {
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request without response ({} bytes)",
-
 			data.len()
 		);
 
@@ -133,9 +126,7 @@ impl TransportStrategy for Struct {
 use std::sync::atomic::Ordering;
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bytes::Bytes;
 
 use crate::{
@@ -148,5 +139,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::Struct;

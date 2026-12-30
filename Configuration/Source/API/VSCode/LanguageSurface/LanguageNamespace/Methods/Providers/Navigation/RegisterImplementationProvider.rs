@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register implementation provider
 	pub fn RegisterImplementationProvider(
 		&self,

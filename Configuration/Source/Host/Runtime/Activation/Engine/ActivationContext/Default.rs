@@ -10,7 +10,6 @@
 //! - Does not inspect the workspace or active editor.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			active_editor:false,
@@ -19,7 +18,7 @@ impl Default for Struct {
 
 			current_file:None,
 
-			Environment:HashMap::new(),
+			Environment:BBTreeMap::new(),
 
 			language_id:None,
 
@@ -28,6 +27,7 @@ impl Default for Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use super::Struct;
+
+use bbtree::unsync::BBTreeMap;

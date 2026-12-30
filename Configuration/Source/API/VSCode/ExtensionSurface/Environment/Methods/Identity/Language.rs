@@ -9,12 +9,10 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the display language identifier.
 	pub fn Language(&self) -> String {
 		if let Some(Language) =
 			Hosted::Environment::Read::String("VSCODE_LANGUAGE")
-
 		{
 			if !Language.is_empty() {
 				return Language;
@@ -33,7 +31,6 @@ impl Struct {
 					.replace('_', "-");
 
 				if !Base.is_empty()
-
 					&& Base.as_str() != "C"
 					&& Base.as_str() != "POSIX"
 				{

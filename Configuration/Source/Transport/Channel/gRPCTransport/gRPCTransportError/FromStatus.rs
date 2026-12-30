@@ -9,7 +9,6 @@
 //! - Maps every tonic status to the generic `Error` variant.
 
 impl From<tonic::Status> for gRPCTransportError {
-
 	fn from(Status:tonic::Status) -> Self {
 		gRPCTransportError::Error(Status.to_string())
 	}

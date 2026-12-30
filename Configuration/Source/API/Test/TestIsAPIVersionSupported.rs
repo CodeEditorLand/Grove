@@ -4,7 +4,6 @@
 /// unparsable versions are refused.
 #[test]
 fn Fn() {
-
 	assert!(IsAPIVersionSupported::Fn("1.85.0"));
 
 	assert!(IsAPIVersionSupported::Fn("1.80.0"));

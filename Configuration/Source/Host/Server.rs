@@ -40,7 +40,6 @@ mod Test;
 /// A WASM module loaded through `LoadWASMModule`, with the loader that owns
 /// its metadata and compiled cache.
 pub struct LoadedModule {
-
 	/// Loader that compiled and recorded the module.
 	pub(in crate::Host::Server) loader:ModuleLoaderImpl,
 
@@ -53,7 +52,6 @@ pub struct LoadedModule {
 
 /// Shared state of the Grove gRPC host adapter.
 pub struct Struct {
-
 	/// Live extension host every RPC delegates to.
 	pub(in crate::Host::Server) host:Arc<ExtensionHostImpl>,
 
@@ -64,12 +62,12 @@ pub struct Struct {
 	/// Per-extension configuration maps served by `GetConfiguration` and
 	/// updated by `UpdateConfiguration`.
 	pub(in crate::Host::Server) configuration:
-		Arc<RwLock<HashMap<String, HashMap<String, String>>>>,
+		Arc<RwLock<BBTreeMap<String, BBTreeMap<String, String>>>>,
 
 	/// Modules loaded through `LoadWASMModule`, keyed by extension id (or by
 	/// module id when the request carried no extension id).
 	pub(in crate::Host::Server) modules:
-		Arc<Mutex<HashMap<String, LoadedModule>>>,
+		Arc<Mutex<BBTreeMap<String, LoadedModule>>>,
 
 	/// When the adapter was constructed.
 	pub(in crate::Host::Server) started_at:Hosted::Time::System_Clock,
@@ -77,12 +75,11 @@ pub struct Struct {
 
 /// Tonic service value implementing `GroveService` and `GroveEventStream`.
 pub struct HostService {
-
 	/// Adapter state shared by every RPC handler.
 	pub(in crate::Host::Server) server:Arc<Struct>,
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -91,3 +88,5 @@ use crate::{
 	Transport::Channel::gRPCTransport::Generated::ExtensionEvent,
 	WASM::Engine::ModuleLoader::Struct as ModuleLoaderImpl,
 };
+
+use bbtree::unsync::BBTreeMap;

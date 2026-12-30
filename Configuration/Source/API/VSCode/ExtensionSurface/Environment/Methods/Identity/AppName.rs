@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the app name from `VSCODE_APP_NAME`; defaults to `"VS Code"`.
 	pub fn AppName(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_APP_NAME")

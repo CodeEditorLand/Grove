@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Dispatch one VS Code API call through the host's API bridge.
 	pub async fn CallAPI(
 		&self,
@@ -21,7 +20,6 @@ impl Struct {
 		// to hand it to an emitter that ignores it.
 		let Emits = matches!(
 			request.api_method.as_str(),
-
 			"workspace.fs.createDirectory"
 				| "workspace.fs.writeFile"
 				| "workspace.fs.delete"
@@ -50,11 +48,8 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

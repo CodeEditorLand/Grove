@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Snapshot the cached section values as a JSON object.
 	pub fn Snapshot(&self) -> serde_json::Value {
 		serde_json::Value::Object(
@@ -27,8 +26,6 @@ impl Struct {
 }
 
 use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
 
 use serde_json;
 

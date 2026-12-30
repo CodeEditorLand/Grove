@@ -11,7 +11,6 @@
 
 /// Convert from serde_json::Error
 impl From<serde_json::Error> for Enum {
-
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
 			Self::IOError {

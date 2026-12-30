@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Fetch the tasks known to Mountain.
 	pub async fn FetchTasks(
 		&self,
@@ -19,7 +18,6 @@ impl Struct {
 		match self
 			.Request(
 				"tasks:fetchTasks",
-
 				serde_json::json!({ "filter": Filter }),
 			)
 			.await?
@@ -39,7 +37,6 @@ impl Struct {
 			Other => {
 				Err(format!(
 					"tasks:fetchTasks: unexpected reply shape {}",
-
 					Other
 				))
 			},

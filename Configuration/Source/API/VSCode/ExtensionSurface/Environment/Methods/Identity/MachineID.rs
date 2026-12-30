@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Get the machine identifier as a stable digest of the host name.
 	///
 	/// Mirrors Mountain's `Environment::GetMachineID`: the host name is
@@ -17,10 +16,7 @@ impl Struct {
 	/// and processes without exposing the machine name in clear text. An
 	/// explicit `VSCODE_MACHINE_ID` wins verbatim.
 	pub fn MachineID(&self) -> String {
-		use std::{
-			collections::hash_map::DefaultHasher,
-			hash::{Hash, Hasher},
-		};
+		use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}};
 
 		Hosted::Environment::Read::String("VSCODE_MACHINE_ID").unwrap_or_else(
 			|| {

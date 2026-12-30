@@ -9,7 +9,6 @@
 //! - A no-op without a transport.
 
 impl Struct {
-
 	/// Hide the output channel
 	pub fn hide(&self) {
 		self.Notify("output:hide", serde_json::json!({ "channel": self.name }));

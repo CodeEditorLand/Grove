@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Check if a key exists in the cache (section-qualified key or bare key).
 	pub fn has(&self, key:String) -> bool {
 		let Full = self.Full_Key(&key);
@@ -22,8 +21,6 @@ impl Struct {
 }
 
 use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
 
 use serde_json;
 

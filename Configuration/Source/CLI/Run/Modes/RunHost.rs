@@ -52,7 +52,6 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	EnableCache:bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove gRPC host server...");
 
 	let transport = match transport_type.as_str() {
@@ -66,9 +65,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			TransportEnum::WASM(
 				WASMTransportImpl::new(
 					wasi,
-
 					memory_limit_mb,
-
 					max_execution_time_ms,
 				)
 				.await?,
@@ -78,7 +75,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		Other => {
 			anyhow::bail!(
 				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 				Other
 			)
 		},
@@ -121,9 +117,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let host = RuntimeBuild::Struct::BuildHost(
 		transport,
-
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
-
 		HostConfig::default(),
 	)
 	.await?;
@@ -138,9 +132,7 @@ pub(in crate::CLI::Run) async fn Fn(
 		if !activation.success {
 			anyhow::bail!(
 				"failed to activate extension {}: {}",
-
 				ext_id,
-
 				activation.error.unwrap_or_else(|| {
 					"activation reported failure".to_string()
 				})
@@ -152,7 +144,6 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	crate::Host::Server::Methods::Serve::Fn(
 		Arc::new(crate::Host::Server::Struct::new(Arc::new(host))),
-
 		ListenAddress,
 	)
 	.await

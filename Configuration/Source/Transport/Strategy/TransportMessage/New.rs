@@ -10,7 +10,6 @@
 //! - A clock before the Unix epoch records `0`.
 
 impl Struct {
-
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {

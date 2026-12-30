@@ -79,7 +79,6 @@ mod Test;
 /// gRPC transport for communication with Mountain and other gRPC services.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Connection endpoint address.
 	pub(in crate::Transport::Channel::gRPCTransport) Endpoint:String,
 
@@ -119,9 +118,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -130,7 +127,6 @@ use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
-
 use crate::{
 	Transport::{
 		Strategy::{

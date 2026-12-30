@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Store folders in the cache for `WorkspaceFolders`.
 	pub fn Prime(&self, folders:Vec<WorkspaceFolder>) {
 		if let Ok(mut Cache) = self.folders.write() {
@@ -21,9 +20,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

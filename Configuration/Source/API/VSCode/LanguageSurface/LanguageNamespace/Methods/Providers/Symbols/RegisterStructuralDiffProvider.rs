@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a structural diff provider.
 	pub fn RegisterStructuralDiffProvider(
 		&self,

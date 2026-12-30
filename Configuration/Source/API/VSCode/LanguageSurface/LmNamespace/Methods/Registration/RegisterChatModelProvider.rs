@@ -9,29 +9,19 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Register a language-model chat provider with `ID` and `Label`; returns
 	/// a `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterChatModelProvider(&self, ID:&str, Label:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"lm",
-
 			ID,
-
 			Label,
-
 			"lm.registerLanguageModelChatProvider",
-
 			"lm.unregisterLanguageModelChatProvider",
-
 			"LmNamespace",
-
 			"registered chat model provider",
-
 			"unregistered chat model provider",
 		)
 	}

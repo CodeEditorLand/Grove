@@ -21,7 +21,6 @@ pub mod Version;
 /// Grove library metadata.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Library version string.
 	pub version:&'static str,
 

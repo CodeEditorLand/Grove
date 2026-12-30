@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Subscribe to active color-theme changes.
 	pub fn OnDidChangeActiveColorTheme(&self) -> Disposable {
 		self.Subscribe("onDidChangeActiveColorTheme")

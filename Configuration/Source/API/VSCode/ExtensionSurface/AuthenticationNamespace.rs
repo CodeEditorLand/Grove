@@ -24,7 +24,6 @@ mod Test;
 /// Authentication namespace - the `vscode.authentication` surface.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Active authentication-provider registrations.
 	store:Arc<ProviderStore>,
 

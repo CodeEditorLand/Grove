@@ -14,16 +14,13 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	content:&[u8],
 ) -> String {
-
 	Hosted::Hex::Fn(content)
 }
 
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

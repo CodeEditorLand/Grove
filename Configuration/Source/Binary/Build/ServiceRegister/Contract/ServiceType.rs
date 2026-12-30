@@ -12,7 +12,6 @@
 /// Service type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Extension host service
 	ExtensionHost = 0,
 

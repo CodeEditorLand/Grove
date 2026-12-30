@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Send a message to WASM
 	pub async fn SendToWASM(&self, message:WASMMessage) -> BridgeResult<()> {
 		dev_log!("wasm", "Sending message to WASM: {}", message.function);
@@ -24,16 +23,10 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

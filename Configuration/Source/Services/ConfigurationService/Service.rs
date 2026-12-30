@@ -11,7 +11,6 @@
 //! - Start and stop do no I/O beyond logging and the flag.
 
 impl Service for Struct {
-
 	fn name(&self) -> &str { &self.name }
 
 	async fn start(&self) -> Result<()> {
@@ -37,25 +36,16 @@ impl Service for Struct {
 	async fn IsRunning(&self) -> bool { self.running.load(Ordering::Acquire) }
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{
+use std::{path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use bbtree::unsync::BBTreeMap;
+	}};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use super::Struct;
-
 use crate::{
 	Services::Service::Trait as Service,
 	Transport::Strategy::Transport::Enum as Transport,

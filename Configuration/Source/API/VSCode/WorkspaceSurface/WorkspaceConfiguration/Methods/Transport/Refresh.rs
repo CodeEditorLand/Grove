@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
 	pub async fn Refresh(&self) -> Result<(), String> {
@@ -49,8 +48,6 @@ impl Struct {
 }
 
 use std::sync::{Arc, RwLock};
-
-use bbtree::unsync::BBTreeMap;
 
 use serde_json;
 

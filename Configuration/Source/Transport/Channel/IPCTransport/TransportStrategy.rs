@@ -15,7 +15,6 @@
 
 #[async_trait]
 impl TransportStrategy for Struct {
-
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -45,7 +44,6 @@ impl TransportStrategy for Struct {
 
 			let Stream = match tokio::time::timeout(
 				self.Configuration.ConnectionTimeout,
-
 				tokio::net::UnixStream::connect(&SocketPath),
 			)
 			.await
@@ -57,7 +55,6 @@ impl TransportStrategy for Struct {
 
 					return Err(IPCTransportError::ConnectionFailed(format!(
 						"failed to connect to socket {:?}: {}",
-
 						SocketPath, Error
 					)));
 				},
@@ -76,9 +73,7 @@ impl TransportStrategy for Struct {
 
 			dev_log!(
 				"transport",
-
 				"IPC connection established: {:?}",
-
 				SocketPath
 			);
 		}
@@ -105,7 +100,6 @@ impl TransportStrategy for Struct {
 			loop {
 				match tokio::net::windows::named_pipe::ClientOptions::new()
 					.open(PipeName.as_str())
-
 				{
 					Ok(Client) => {
 						*self.Connection.lock().await = Some(Client);
@@ -115,9 +109,7 @@ impl TransportStrategy for Struct {
 
 						dev_log!(
 							"transport",
-
 							"IPC connection established: {}",
-
 							PipeName
 						);
 
@@ -150,7 +142,6 @@ impl TransportStrategy for Struct {
 						return Err(IPCTransportError::ConnectionFailed(
 							format!(
 								"failed to open named pipe {}: {}",
-
 								PipeName, Error
 							),
 						));
@@ -182,9 +173,7 @@ impl TransportStrategy for Struct {
 
 			dev_log!(
 				"transport",
-
 				"Sending IPC request ({} bytes)",
-
 				request.len()
 			);
 
@@ -244,9 +233,7 @@ impl TransportStrategy for Struct {
 
 			dev_log!(
 				"transport",
-
 				"Sending IPC notification ({} bytes)",
-
 				data.len()
 			);
 
@@ -274,7 +261,6 @@ impl TransportStrategy for Struct {
 					ConnectionGuard
 						.as_mut()
 						.ok_or(IPCTransportError::NotConnected)?,
-
 					&Envelope,
 				)
 				.await
@@ -356,16 +342,13 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
 };
 
 use super::Struct;
-
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{

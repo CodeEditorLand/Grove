@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Fetch the active editor from Mountain and cache it.
 	pub async fn ActiveTextEditorAsync(
 		&self,

@@ -12,7 +12,6 @@
 /// Information about a lifecycle handler
 #[derive(Debug, Clone)]
 pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
-
 	/// Extension ID
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) extension_id:
 		String,

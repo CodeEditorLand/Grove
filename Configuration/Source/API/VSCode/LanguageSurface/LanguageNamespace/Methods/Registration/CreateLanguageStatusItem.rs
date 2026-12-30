@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Create a language status item.
 	pub fn CreateLanguageStatusItem(
 		&self,
@@ -26,23 +25,14 @@ impl Struct {
 
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"languageStatusItem",
-
 			id,
-
 			&Languages,
-
 			"languages.createLanguageStatusItem",
-
 			"languages.disposeLanguageStatusItem",
-
 			"LanguageNamespace",
-
 			"created language status item",
-
 			"disposed language status item",
 		)
 	}

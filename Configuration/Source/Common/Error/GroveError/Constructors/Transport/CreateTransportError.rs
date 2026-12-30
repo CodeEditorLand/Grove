@@ -9,7 +9,6 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl Enum {
-
 	/// Create transport error
 	pub fn CreateTransportError(
 		transport_type:impl Into<String>,

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Key a breakpoint by `id` when present, else by its canonical JSON.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Breakpoint_Key(
 		Breakpoint:&serde_json::Value,

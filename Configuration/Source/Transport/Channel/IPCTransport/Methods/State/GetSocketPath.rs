@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Struct {
-
 	/// Returns the socket path (Unix only).
 	#[cfg(unix)]
 	pub fn GetSocketPath(&self) -> Option<&Path> { self.SocketPath.as_deref() }
@@ -25,9 +24,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

@@ -92,7 +92,6 @@ mod Test;
 /// Window namespace
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Transport for forwarding notifications to Mountain
 	pub(in crate::API::VSCode::WindowSurface::Window) transport:
 		Option<Arc<Transport>>,
