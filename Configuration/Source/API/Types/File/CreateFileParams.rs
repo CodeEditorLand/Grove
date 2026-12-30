@@ -14,6 +14,7 @@
 /// files
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// An array of all files/folders created in this operation
 	pub files:Vec<FileCreate>,
 }

@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to MCP server definition changes.
 	pub fn OnDidChangeMCPServerDefinitions(&self) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"lmEvent",
+
 			"onDidChangeMcpServerDefinitions",
+
 			"",
+
 			"lm.onDidChangeMcpServerDefinitions",
+
 			"lm.unregisterOnDidChangeMcpServerDefinitions",
+
 			"LmNamespace",
+
 			"subscribed to mcp server definition changes",
+
 			"unsubscribed from mcp server definition changes",
 		)
 	}

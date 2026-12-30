@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get configuration paths
 	pub async fn GetConfigPaths(&self) -> HashMap<ConfigurationScope, PathBuf> {
 		self.config_paths
@@ -28,8 +29,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

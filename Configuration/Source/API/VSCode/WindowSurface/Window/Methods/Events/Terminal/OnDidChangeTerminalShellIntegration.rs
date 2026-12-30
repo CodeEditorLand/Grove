@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to terminal shell-integration changes.
 	pub fn OnDidChangeTerminalShellIntegration(&self) -> Disposable {
 		self.Subscribe("onDidChangeTerminalShellIntegration")

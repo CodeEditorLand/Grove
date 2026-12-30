@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Show a terminal handle, updating local state and forwarding
 	/// `terminal:show` when a transport is wired.
 	pub async fn Show(
@@ -26,6 +27,7 @@ impl Struct {
 		if self.transport.is_some() {
 			self.Request(
 				"terminal:show",
+
 				serde_json::json!([handle, preserve_focus]),
 			)
 			.await?;

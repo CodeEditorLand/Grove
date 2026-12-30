@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the UI kind (`desktop` or `web`).
 	pub fn UIKind(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_UI_KIND")

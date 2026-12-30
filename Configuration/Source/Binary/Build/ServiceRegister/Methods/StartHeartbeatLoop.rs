@@ -17,6 +17,7 @@
 //!   cancel a request already sent to Mountain.
 
 impl Struct {
+
 	/// Start heartbeat loop in a spawned background task; failures are logged.
 	///
 	/// # Errors
@@ -32,14 +33,18 @@ impl Struct {
 		if interval_sec == 0 {
 			anyhow::bail!(
 				"Heartbeat interval for service '{}' must be at least 1 second",
+
 				service_id
 			);
 		}
 
 		dev_log!(
 			"grove",
+
 			"Starting heartbeat loop for service: {} (interval: {}s)",
+
 			service_id,
+
 			interval_sec
 		);
 
@@ -96,6 +101,7 @@ impl Struct {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -10,6 +10,7 @@
 //! - Does not validate the retry count.
 
 impl Struct {
+
 	/// Sets the maximum number of retries.
 	pub fn WithMaximumRetries(mut self, MaximumRetries:u32) -> Self {
 		self.MaximumRetries = MaximumRetries;

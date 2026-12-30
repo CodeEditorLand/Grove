@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new TasksNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {

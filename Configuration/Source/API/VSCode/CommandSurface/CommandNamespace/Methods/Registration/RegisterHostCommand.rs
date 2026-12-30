@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a command whose implementation lives in the host bridge's
 	/// extension guest.
 	///

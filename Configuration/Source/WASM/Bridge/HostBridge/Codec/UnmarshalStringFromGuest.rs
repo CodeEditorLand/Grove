@@ -21,6 +21,7 @@ pub fn Fn<C:GuestMemoryContext>(
 
 	context:&mut C,
 ) -> Result<String> {
+
 	match value {
 		wasmtime::Val::I32(pointer) if pointer >= 0 => {
 			context

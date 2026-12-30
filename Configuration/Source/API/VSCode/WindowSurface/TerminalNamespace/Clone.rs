@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Clone for Struct {
+
 	fn clone(&self) -> Self {
 		Self {
 			store:Arc::clone(&self.store),
@@ -25,6 +26,7 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use super::Struct;
+
 use crate::{
 	API::VSCode::Contract::{
 		Disposable::Struct as Disposable,

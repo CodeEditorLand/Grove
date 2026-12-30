@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to notebook-document saves.
 	pub fn OnDidSaveNotebookDocument(&self) -> Disposable {
 		self.Subscribe("onDidSaveNotebookDocument")
@@ -18,7 +19,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

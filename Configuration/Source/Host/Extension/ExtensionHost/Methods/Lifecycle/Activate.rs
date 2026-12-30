@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Activate an extension
 	///
 	/// Returns the result the activation engine produced. A guest that traps
@@ -34,8 +35,11 @@ impl Struct {
 		if result.success {
 			dev_log!(
 				"extensions",
+
 				"Extension activated in {}ms: {}",
+
 				elapsed,
+
 				extension_id
 			);
 
@@ -50,7 +54,9 @@ impl Struct {
 		} else {
 			dev_log!(
 				"extensions",
+
 				"error: extension activation failed: {}",
+
 				extension_id
 			);
 		}
@@ -62,8 +68,11 @@ impl Struct {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

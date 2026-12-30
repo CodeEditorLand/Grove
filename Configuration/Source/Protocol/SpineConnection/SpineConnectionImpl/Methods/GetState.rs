@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get the current connection state
 	pub async fn GetState(&self) -> ConnectionState { *self.state.read().await }
 }
@@ -16,6 +17,7 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

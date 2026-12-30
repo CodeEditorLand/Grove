@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a host function for export to WASM
 	///
 	/// # Errors
@@ -38,6 +39,7 @@ impl Struct {
 		if Count >= self.config.max_functions {
 			return Err(anyhow::anyhow!(
 				"Maximum number of exported functions reached: {}",
+
 				self.config.max_functions
 			));
 		}
@@ -52,6 +54,7 @@ impl Struct {
 
 		let _ = self.registry.functions.insert(
 			name.to_string(),
+
 			RegisteredHostFunction {
 				callback:Some(callback),
 				name:name.to_string(),
@@ -70,8 +73,11 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

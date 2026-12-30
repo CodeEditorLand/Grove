@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// List the MCP server definitions published to the host.
 	pub async fn MCPServerDefinitions(
 		&self,
@@ -33,6 +34,7 @@ impl Struct {
 			Other => {
 				Err(format!(
 					"lm:mcpServerDefinitions: unexpected reply shape {}",
+
 					Other
 				))
 			},

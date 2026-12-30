@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new host bridge
 	pub fn new() -> Self {
 		let (wasm_to_host_tx, wasm_to_host_rx) = mpsc::unbounded_channel();
@@ -43,10 +44,15 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Find the cached workspace folder whose root prefixes `uri`.
 	pub fn GetWorkspaceFolder(&self, uri:&str) -> Option<WorkspaceFolder> {
 		let Candidate = Self::StripURI(uri);
@@ -19,8 +20,10 @@ impl Struct {
 			if Candidate == Root
 				|| Candidate
 					.starts_with(&format!("{}/", Root.trim_end_matches('/')))
+
 				|| Candidate
 					.starts_with(&format!("{}\\", Root.trim_end_matches('/')))
+
 			{
 				return Some(Folder);
 			}
@@ -33,7 +36,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

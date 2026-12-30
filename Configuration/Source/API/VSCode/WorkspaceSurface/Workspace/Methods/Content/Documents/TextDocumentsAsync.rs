@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Fetch the open text documents from Mountain and cache them.
 	pub async fn TextDocumentsAsync(
 		&self,
@@ -32,6 +33,7 @@ impl Struct {
 			Some(Other) => {
 				return Err(format!(
 					"workspace:textDocuments: unexpected reply shape {}",
+
 					Other
 				));
 			},
@@ -46,7 +48,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

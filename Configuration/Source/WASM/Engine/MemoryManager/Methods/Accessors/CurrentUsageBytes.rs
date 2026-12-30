@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Get current memory usage in bytes
 	pub fn CurrentUsageBytes(&self) -> u64 {
 		self.allocations.iter().map(|a| a.size_bytes).sum()
@@ -21,7 +22,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

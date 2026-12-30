@@ -10,6 +10,7 @@
 //! - No validation of the exports.
 
 impl<'a, T:'static> Struct<'a, T> {
+
 	/// Borrow a store and an instance together for guest-memory access.
 	pub fn new(store:&'a mut Store<T>, instance:&'a Instance) -> Self {
 		Self { instance, store }

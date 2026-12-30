@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Read the cached visible editors.
 	pub fn VisibleTextEditors(&self) -> Vec<serde_json::Value> {
 		self.visible_editors

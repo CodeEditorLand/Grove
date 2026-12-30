@@ -11,6 +11,7 @@
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Module ID
 	pub id:String,
 

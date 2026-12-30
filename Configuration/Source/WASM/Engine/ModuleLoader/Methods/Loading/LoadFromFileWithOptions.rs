@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Load a WASM module from a file with explicit load options.
 	///
 	/// The read runs on the async blocking pool and the compile on a blocking
@@ -34,8 +35,11 @@ impl Struct {
 
 		self.Load_With_Options(
 			&wasm_bytes,
+
 			ModuleSourceType::File,
+
 			Some(path.to_path_buf()),
+
 			options,
 		)
 		.await
@@ -48,8 +52,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

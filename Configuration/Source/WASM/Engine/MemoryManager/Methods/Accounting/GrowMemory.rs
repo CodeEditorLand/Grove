@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Grow existing memory allocation
 	///
 	/// # Errors
@@ -26,9 +27,13 @@ impl Struct {
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
+
 			"Growing memory {} for instance {} by {} bytes",
+
 			memory_id,
+
 			instance_id,
+
 			additional_bytes
 		);
 
@@ -61,7 +66,9 @@ impl Struct {
 
 		dev_log!(
 			"wasm",
+
 			"Memory grown successfully. New size: {} bytes",
+
 			NewSize
 		);
 
@@ -75,7 +82,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

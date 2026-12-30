@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new module loader
 	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
 		Self {
@@ -33,9 +34,13 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

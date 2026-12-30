@@ -10,6 +10,7 @@
 
 /// Export names grouped by kind.
 pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
+
 	/// Exported function names.
 	pub(in crate::WASM::Engine::ModuleLoader) functions:Vec<String>,
 
@@ -29,8 +30,11 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
+
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

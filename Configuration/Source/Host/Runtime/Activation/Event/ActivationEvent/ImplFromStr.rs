@@ -10,6 +10,7 @@
 //! - Keeps the `anyhow::Error` error type of the inherent parser.
 
 impl std::str::FromStr for Enum {
+
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }

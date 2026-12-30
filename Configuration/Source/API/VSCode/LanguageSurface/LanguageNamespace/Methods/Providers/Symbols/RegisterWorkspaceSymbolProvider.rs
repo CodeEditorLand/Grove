@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register workspace symbol provider
 	pub fn RegisterWorkspaceSymbolProvider(&self) -> Disposable {
 		self.register("workspaceSymbol", &Vec::new())

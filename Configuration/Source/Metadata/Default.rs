@@ -9,6 +9,7 @@
 //! - Delegates to `New::Struct::new`.
 
 impl Default for Struct {
+
 	fn default() -> Self { Self::new() }
 }
 

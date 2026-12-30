@@ -24,6 +24,7 @@ mod Test;
 /// Chat namespace - the `vscode.chat` surface.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active chat-participant registrations.
 	store:Arc<ProviderStore>,
 

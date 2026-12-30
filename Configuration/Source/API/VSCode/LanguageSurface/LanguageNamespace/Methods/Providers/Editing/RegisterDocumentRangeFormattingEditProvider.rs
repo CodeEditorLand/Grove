@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register document range formatting provider
 	pub fn RegisterDocumentRangeFormattingEditProvider(
 		&self,

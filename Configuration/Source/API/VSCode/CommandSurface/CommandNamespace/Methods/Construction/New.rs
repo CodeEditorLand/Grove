@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
 		Self { commands:Arc::new(BBTreeMap::new()), transport:None }
@@ -18,6 +19,7 @@ impl Struct {
 use std::{fmt, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json;
 
 use crate::{

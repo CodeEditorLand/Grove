@@ -19,6 +19,7 @@
 //!   message's own failure fields.
 
 impl Struct {
+
 	/// Dispatch one wire `ExtensionAPICall` through the host's API bridge.
 	pub(in crate::Host::Server) async fn CallExtensionAPI(
 		&self,
@@ -62,8 +63,11 @@ impl Struct {
 
 				self.Publish(
 					EventType::ApiCall,
+
 					request.extension_id.as_ref(),
+
 					&correlation_id,
+
 					serde_json::json!({
 						"method":request.api_method,
 						"success":response.success,

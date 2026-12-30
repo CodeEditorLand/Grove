@@ -9,5 +9,4 @@
 //!
 //! - Not compiled on `wasm32` targets.
 
-#[allow(missing_docs)]
 include!(concat!(env!("OUT_DIR"), "/grove.rs"));

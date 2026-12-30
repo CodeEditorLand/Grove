@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to notebook-editor selection changes.
 	pub fn OnDidChangeNotebookEditorSelection(&self) -> Disposable {
 		self.Subscribe("onDidChangeNotebookEditorSelection")

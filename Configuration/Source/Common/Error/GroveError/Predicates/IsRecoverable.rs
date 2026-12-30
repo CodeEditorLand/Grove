@@ -10,10 +10,12 @@
 //! - Predicate only; does not retry.
 
 impl Enum {
+
 	/// Check if error is recoverable
 	pub fn IsRecoverable(&self) -> bool {
 		matches!(
 			self,
+
 			Self::Timeout { .. }
 				| Self::TransportError { .. }
 				| Self::ConnectionError { .. }

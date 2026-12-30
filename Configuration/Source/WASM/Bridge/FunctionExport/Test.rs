@@ -20,6 +20,7 @@ mod Test {
 				.GetFunctionNames()
 				.await
 				.len(),
+
 			0
 		);
 	}
@@ -32,6 +33,7 @@ mod Test {
 		let result:anyhow::Result<()> = export
 			.RegisterFunction(
 				"echo",
+
 				FunctionSignature {
 					is_async:false,
 
@@ -41,6 +43,7 @@ mod Test {
 
 					return_type:Some(ReturnType::I32),
 				},
+
 				|args:Vec<bytes::Bytes>| {
 					Ok(args.get(0).cloned().unwrap_or(bytes::Bytes::new()))
 				},
@@ -60,6 +63,7 @@ mod Test {
 		let _:anyhow::Result<()> = export
 			.RegisterFunction(
 				"test",
+
 				FunctionSignature {
 					is_async:false,
 
@@ -69,6 +73,7 @@ mod Test {
 
 					return_type:Some(ReturnType::I32),
 				},
+
 				|_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new()),
 			)
 			.await;
@@ -116,10 +121,15 @@ mod Test {
 
 			param_types:vec![
 				ParamType::I32,
+
 				ParamType::Ptr,
+
 				ParamType::Length,
+
 				ParamType::I64,
+
 				ParamType::F32,
+
 				ParamType::F64,
 			],
 
@@ -131,6 +141,7 @@ mod Test {
 
 		assert_eq!(
 			ValTypeNames(&Params),
+
 			vec!["I32", "I32", "I32", "I64", "F32", "F64",]
 		);
 
@@ -138,11 +149,17 @@ mod Test {
 
 		for (Return, Expected) in [
 			(Some(ReturnType::I32), vec!["I32"]),
+
 			(Some(ReturnType::I64), vec!["I64"]),
+
 			(Some(ReturnType::F32), vec!["F32"]),
+
 			(Some(ReturnType::F64), vec!["F64"]),
+
 			(Some(ReturnType::String), vec!["I32"]),
+
 			(Some(ReturnType::Void), Vec::new()),
+
 			(None, Vec::new()),
 		] {
 			let Signature = FunctionSignature {
@@ -178,6 +195,7 @@ mod Test {
 
 		assert_eq!(
 			JSONToI64(&serde_json::json!(9_000_000_000i64)).unwrap(),
+
 			9_000_000_000
 		);
 

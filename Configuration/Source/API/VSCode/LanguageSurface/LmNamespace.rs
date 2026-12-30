@@ -24,6 +24,7 @@ mod Test;
 /// Language-model namespace - the `vscode.lm` surface.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Active language-model provider registrations.
 	store:Arc<ProviderStore>,
 

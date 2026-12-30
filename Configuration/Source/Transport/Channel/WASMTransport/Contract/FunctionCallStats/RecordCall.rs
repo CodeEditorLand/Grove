@@ -10,6 +10,7 @@
 //! - A clock before the Unix epoch records `0`.
 
 impl Struct {
+
 	/// Record a successful function call
 	pub fn RecordCall(&mut self, time_us:u64) {
 		self.call_count += 1;

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to task starts.
 	pub fn OnDidStartTask(&self) -> Disposable {
 		self.Subscribe("onDidStartTask")

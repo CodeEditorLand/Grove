@@ -10,6 +10,7 @@
 
 /// Convert from std::io::Error
 impl From<std::io::Error> for Enum {
+
 	fn from(err:std::io::Error) -> Self {
 		Self::IOError {
 			operation:"unknown".to_string(),

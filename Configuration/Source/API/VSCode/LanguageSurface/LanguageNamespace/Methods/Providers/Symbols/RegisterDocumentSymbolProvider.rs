@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register document symbol provider
 	pub fn RegisterDocumentSymbolProvider(
 		&self,

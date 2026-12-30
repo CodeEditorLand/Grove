@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Create a webview panel through the webview namespace.
 	pub fn CreateWebviewPanel(&self, id:&str, title:&str) -> Disposable {
 		match &self.transport {

@@ -16,6 +16,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Internal helper: insert a registration (optionally with trigger
 	/// characters) and return a disposable handle.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register_with_trigger(
@@ -43,6 +44,7 @@ impl Struct {
 				if let Some(Language) = &Filter.language {
 					let _ = Object.insert(
 						"language".to_string(),
+
 						serde_json::json!(Language),
 					);
 				}
@@ -50,6 +52,7 @@ impl Struct {
 				if let Some(Scheme) = &Filter.scheme {
 					let _ = Object.insert(
 						"scheme".to_string(),
+
 						serde_json::json!(Scheme),
 					);
 				}
@@ -57,6 +60,7 @@ impl Struct {
 				if let Some(Pattern) = &Filter.pattern {
 					let _ = Object.insert(
 						"pattern".to_string(),
+
 						serde_json::json!(Pattern),
 					);
 				}
@@ -76,6 +80,7 @@ impl Struct {
 				Some(Wire) => {
 					(
 						format!("register_{}", Wire),
+
 						format!("unregister_{}", Wire),
 					)
 				},
@@ -83,6 +88,7 @@ impl Struct {
 				None => {
 					(
 						format!("register_{}", ProviderTypeOwned),
+
 						format!("unregister_{}", ProviderTypeOwned),
 					)
 				},
@@ -90,7 +96,9 @@ impl Struct {
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
+
 			&SelectorStr,
+
 			&TriggerStr,
 		);
 
@@ -98,10 +106,15 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
+
 			ProviderTypeOwned,
+
 			Handle,
+
 			SelectorStr,
+
 			TriggerStr
 		);
 
@@ -146,8 +159,11 @@ impl Struct {
 
 			dev_log!(
 				"extensions",
+
 				"[LanguageNamespace] disposed {} handle={}",
+
 				DisposableType,
+
 				Handle
 			);
 

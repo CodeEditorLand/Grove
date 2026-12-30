@@ -10,6 +10,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Show an input box and return the entered value, or `None` when no UI
 	/// round-trip is available.
 	pub async fn ShowInputBox(

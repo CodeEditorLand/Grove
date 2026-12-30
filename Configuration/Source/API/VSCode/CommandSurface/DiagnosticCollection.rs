@@ -40,6 +40,7 @@ pub mod SetRaw;
 /// a Mountain transport.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The optional name of the diagnostic collection.
 	pub(super) name:Option<String>,
 

@@ -21,13 +21,16 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"test.key".to_string(),
+
 				serde_json::json!("test-value"),
+
 				ConfigurationScope::Global,
 			)
 			.await;
 
 		assert_eq!(
 			service.get("test.key").await,
+
 			Some(serde_json::json!("test-value"))
 		);
 
@@ -42,6 +45,7 @@ mod Test {
 			ConfigurationServiceImpl::new(None)
 				.GetWithDefault("nonexistent.key", default.clone())
 				.await,
+
 			default
 		);
 	}
@@ -53,7 +57,9 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"key1".to_string(),
+
 				serde_json::json!("value1"),
+
 				ConfigurationScope::Global,
 			)
 			.await;
@@ -61,7 +67,9 @@ mod Test {
 		let _:anyhow::Result<()> = service
 			.set(
 				"key2".to_string(),
+
 				serde_json::json!("value2"),
+
 				ConfigurationScope::Workspace,
 			)
 			.await;
@@ -73,6 +81,7 @@ mod Test {
 
 		assert_eq!(
 			global_values.get("key1"),
+
 			Some(&serde_json::json!("value1"))
 		);
 	}

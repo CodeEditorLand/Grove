@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Write `content` to the file at `uri`, replacing its contents.
 	pub async fn WriteFile(
 		&self,
@@ -31,7 +32,9 @@ impl Struct {
 use std::sync::Arc;
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

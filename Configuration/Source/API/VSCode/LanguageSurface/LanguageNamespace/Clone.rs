@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Clone for Struct {
+
 	fn clone(&self) -> Self {
 		Self {
 			languages:Arc::clone(&self.languages),

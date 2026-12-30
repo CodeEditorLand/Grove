@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Subscribe to terminal-close events.
 	pub fn OnDidCloseTerminal(&self) -> Disposable {
 		self.Subscribe("onDidCloseTerminal")

@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a file-system provider for `scheme`.
 	pub fn RegisterFileSystemProvider(&self, scheme:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"fileSystemProvider",
+
 			scheme,
+
 			"",
+
 			"workspace.registerFileSystemProvider",
+
 			"workspace.unregisterFileSystemProvider",
+
 			"Workspace",
+
 			"registered file system provider",
+
 			"unregistered file system provider",
 		)
 	}
@@ -29,7 +39,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

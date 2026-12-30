@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Forward one `method` notification with `Key`/`Value` parameters.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Forward(
 		&self,
@@ -29,6 +30,7 @@ impl Struct {
 
 		let _ = Parameters.insert(
 			"extension_id".to_string(),
+
 			serde_json::json!("grove-extension"),
 		);
 

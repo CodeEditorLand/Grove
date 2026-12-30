@@ -11,6 +11,7 @@
 /// Related diagnostic information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// The location of this related diagnostic information
 	pub location:Location,
 

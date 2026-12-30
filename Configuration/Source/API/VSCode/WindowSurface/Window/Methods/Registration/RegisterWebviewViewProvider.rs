@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a webview view provider for `view_id`.
 	pub fn RegisterWebviewViewProvider(&self, view_id:&str) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"webviewView",
+
 			view_id,
+
 			"",
+
 			"window.registerWebviewViewProvider",
+
 			"window.unregisterWebviewViewProvider",
+
 			"Window",
+
 			"registered webview view provider",
+
 			"unregistered webview view provider",
 		)
 	}

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Whether the application is portable.
 	pub fn IsPortable(&self) -> bool {
 		Hosted::Environment::Read::String("VSCODE_PORTABLE")

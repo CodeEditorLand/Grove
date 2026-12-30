@@ -10,10 +10,12 @@
 //! - Predicate only; does not retry.
 
 impl Enum {
+
 	/// Check if error is transient (can be retried)
 	pub fn IsTransient(&self) -> bool {
 		matches!(
 			self,
+
 			Self::Timeout { .. }
 				| Self::TransportError { .. }
 				| Self::ConnectionError { .. }

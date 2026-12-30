@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register inlay hints provider
 	pub fn RegisterInlayHintsProvider(
 		&self,

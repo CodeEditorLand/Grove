@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Invoke a language-model tool.
 	pub async fn InvokeTool(
 		&self,
@@ -19,6 +20,7 @@ impl Struct {
 	) -> Result<serde_json::Value, String> {
 		self.Request(
 			"lm:invokeTool",
+
 			serde_json::json!({ "input": Input, "name": Name }),
 		)
 		.await

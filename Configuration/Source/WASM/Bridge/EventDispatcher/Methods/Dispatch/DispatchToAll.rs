@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Deliver one event to every registered guest.
 	pub async fn DispatchToAll(
 		&self,
@@ -44,8 +45,11 @@ impl Struct {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

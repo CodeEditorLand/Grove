@@ -12,6 +12,7 @@
 //! - Pure string mapping; it does not parse or validate the host or port.
 
 impl Struct {
+
 	/// Maps a configured Mountain endpoint onto its WebSocket URL.
 	pub(in crate::Protocol::SpineConnection) fn NormalizeEndpoint(
 		Endpoint:&str,

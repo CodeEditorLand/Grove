@@ -10,6 +10,7 @@
 //! - Does not enable any logging itself.
 
 impl Struct {
+
 	/// Set verbose mode
 	pub fn WithVerbose(mut self, verbose:bool) -> Self {
 		self.verbose = verbose;

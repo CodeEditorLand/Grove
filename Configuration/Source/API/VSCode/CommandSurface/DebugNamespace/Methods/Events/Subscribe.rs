@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register one `debug.<event>` subscription.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Subscribe(
 		&self,
@@ -19,14 +20,23 @@ impl Struct {
 
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"debugEvent",
+
 			Event,
+
 			"",
+
 			&Method,
+
 			"debug.unregisterEvent",
+
 			"DebugNamespace",
+
 			"subscribed to debug event",
+
 			"unsubscribed from debug event",
 		)
 	}

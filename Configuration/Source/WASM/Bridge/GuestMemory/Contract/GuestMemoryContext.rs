@@ -22,6 +22,7 @@ pub mod StoreInstance;
 
 /// Host-side access to a guest instance's memory and allocator exports.
 pub trait Trait {
+
 	/// Read `len` bytes at guest offset `ptr`.
 	fn ReadBytes(
 		&mut self,
@@ -60,6 +61,7 @@ pub trait Trait {
 		let size = u32::try_from(bytes.len()).map_err(|_| {
 			anyhow::anyhow!(
 				"guest transfer of {} bytes exceeds the u32 ABI",
+
 				bytes.len()
 			)
 		})?;
@@ -67,7 +69,9 @@ pub trait Trait {
 		if size > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"guest transfer of {} bytes exceeds the {} byte ceiling",
+
 				size,
+
 				MaxTransferBytes
 			));
 		}
@@ -94,6 +98,7 @@ pub trait Trait {
 		let length = u32::try_from(bytes.len()).map_err(|_| {
 			anyhow::anyhow!(
 				"string of {} bytes exceeds the u32 ABI",
+
 				bytes.len()
 			)
 		})?;
@@ -105,7 +110,9 @@ pub trait Trait {
 		if total > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"string of {} bytes exceeds the {} byte ceiling",
+
 				length,
+
 				MaxTransferBytes
 			));
 		}
@@ -135,16 +142,20 @@ pub trait Trait {
 		if length > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"guest string length {} exceeds the {} byte ceiling",
+
 				length,
+
 				MaxTransferBytes
 			));
 		}
 
 		String::from_utf8(self.ReadBytes(
 			memory_export,
+
 			ptr.checked_add(4).ok_or_else(|| {
 				anyhow::anyhow!("guest string pointer overflows")
 			})?,
+
 			length,
 		)?)
 		.map_err(|error| {

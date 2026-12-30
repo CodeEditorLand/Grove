@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Trigger activation for certain events
 	///
 	/// Returns one result per extension the event reached, including the ones
@@ -29,10 +30,12 @@ impl Struct {
 
 		let _ = self.event_handlers.scan::<String, ()>(
 			..,
+
 			|ExtensionID, handler| {
 				// Check if extension should activate on this event
 				if !handler.is_active
 					&& self.ShouldActivate(&activation_event, &handler.Events)
+
 				{
 					Matches.push(ExtensionID.clone());
 				}
@@ -46,8 +49,11 @@ impl Struct {
 		for extension_id in Matches {
 			dev_log!(
 				"extensions",
+
 				"Activating extension {} for event: {}",
+
 				extension_id,
+
 				event
 			);
 
@@ -57,10 +63,13 @@ impl Struct {
 				Err(error) => {
 					dev_log!(
 						"extensions",
+
 						"warn: failed to activate extension {} for event {}: \
 						 {:#}",
 						extension_id,
+
 						event,
+
 						error
 					);
 
@@ -84,7 +93,9 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

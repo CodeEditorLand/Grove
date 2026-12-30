@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Open the notebook document at `uri`.
 	pub async fn OpenNotebookDocument(
 		&self,
@@ -18,6 +19,7 @@ impl Struct {
 		match self
 			.Request(
 				"workspace:openNotebookDocument",
+
 				serde_json::json!({ "uri": uri.clone() }),
 			)
 			.await
@@ -32,7 +34,9 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

@@ -14,6 +14,7 @@
 //!   owner becomes the routed one.
 
 impl Struct {
+
 	/// Remove one extension's provider registration route under `method:id`.
 	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
 		&self,
@@ -50,9 +51,13 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

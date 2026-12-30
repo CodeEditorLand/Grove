@@ -12,6 +12,7 @@
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 	Value:&serde_json::Value,
 ) -> Option<Vec<u8>> {
+
 	match Value {
 		serde_json::Value::Array(Items) => {
 			let Eliminated:Option<Vec<u8>> = Items
@@ -30,10 +31,12 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 
 		serde_json::Value::Object(Object) => {
 			if let Some(serde_json::Value::String(Text)) = Object.get("base64")
+
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).ok()
 			} else if let Some(serde_json::Value::String(Text)) =
 				Object.get("contentBase64")
+
 			{
 				base64::engine::general_purpose::STANDARD.decode(Text).ok()
 			} else if let Some(Inner) = Object.get("bytes") {
@@ -42,6 +45,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 				Fn(Inner)
 			} else if let Some(serde_json::Value::Array(Items)) =
 				Object.get("content")
+
 			{
 				Fn(&serde_json::Value::Array(Items.clone()))
 			} else {
@@ -56,7 +60,9 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

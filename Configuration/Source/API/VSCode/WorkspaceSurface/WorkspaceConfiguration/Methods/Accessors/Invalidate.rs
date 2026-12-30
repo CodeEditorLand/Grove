@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Drop any cached value for `key` (section-qualified and bare) so later
 	/// synchronous reads do not serve a stale value.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) fn Invalidate(
@@ -31,6 +32,7 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json;
 
 use crate::{

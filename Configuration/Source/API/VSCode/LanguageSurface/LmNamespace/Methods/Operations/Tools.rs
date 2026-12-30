@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// List the available language-model tools.
 	pub async fn Tools(&self) -> Result<Vec<serde_json::Value>, String> {
 		match self.Request("lm:tools", serde_json::json!({})).await? {

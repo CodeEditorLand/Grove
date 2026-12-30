@@ -27,6 +27,7 @@ pub(in crate::Host::Server) fn IdentifierOf(
 
 	version:&str,
 ) -> ExtensionIdentifier {
+
 	ExtensionIdentifier { id:id.to_string(), version:version.to_string() }
 }
 
@@ -34,6 +35,7 @@ pub(in crate::Host::Server) fn IdentifierOf(
 pub(in crate::Host::Server) fn StateOf(
 	state:ExtensionState,
 ) -> extension_status::State {
+
 	match state {
 		ExtensionState::Loaded => extension_status::State::Loaded,
 
@@ -49,6 +51,7 @@ pub(in crate::Host::Server) fn StateOf(
 pub(in crate::Host::Server) fn StatusOf(
 	info:&ExtensionInfo,
 ) -> ExtensionStatus {
+
 	ExtensionStatus {
 		activation_time_ms:0,
 
@@ -66,6 +69,7 @@ pub(in crate::Host::Server) fn StatusOf(
 pub(in crate::Host::Server) fn MetadataOf(
 	info:&ExtensionInfo,
 ) -> ExtensionMetadata {
+
 	ExtensionMetadata {
 		activation_events:info.activation_events.clone(),
 
@@ -89,6 +93,7 @@ pub(in crate::Host::Server) fn MetadataOf(
 pub(in crate::Host::Server) fn ManifestOf(
 	info:&ExtensionInfo,
 ) -> ExtensionManifest {
+
 	ExtensionManifest {
 		entry_point:info.entry_point.display().to_string(),
 
@@ -103,6 +108,7 @@ pub(in crate::Host::Server) fn ManifestOf(
 pub(in crate::Host::Server) fn ArgumentsOf(
 	bytes:&[u8],
 ) -> Vec<serde_json::Value> {
+
 	if bytes.is_empty() {
 		return Vec::new();
 	}
@@ -122,6 +128,7 @@ pub(in crate::Host::Server) fn ArgumentsOf(
 
 /// Proto event-kind name used by `SubscribeRequest.EventTypes` filters.
 pub(in crate::Host::Server) fn KindName(kind:i32) -> &'static str {
+
 	match kind {
 		value if value == extension_event::EventType::Activated as i32 => {
 			"ACTIVATED"
@@ -154,6 +161,7 @@ pub(in crate::Host::Server) fn MatchesFilter(
 
 	event:&ExtensionEvent,
 ) -> bool {
+
 	if !filter.extensions.is_empty() {
 		if !event
 			.extension_id
@@ -165,6 +173,7 @@ pub(in crate::Host::Server) fn MatchesFilter(
 					.any(|candidate| candidate.id == identifier.id)
 			})
 			.unwrap_or(false)
+
 		{
 			return false;
 		}
@@ -177,6 +186,7 @@ pub(in crate::Host::Server) fn MatchesFilter(
 			.event_types
 			.iter()
 			.any(|wanted| wanted.eq_ignore_ascii_case(name))
+
 		{
 			return false;
 		}

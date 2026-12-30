@@ -10,6 +10,7 @@
 //! - Does not validate the range.
 
 impl Struct {
+
 	/// Delete the text at the given range
 	pub fn delete(range:Range) -> Self {
 		Self { new_text:String::new(), range }
@@ -17,4 +18,5 @@ impl Struct {
 }
 
 use super::Struct;
+
 use crate::API::Types::Geometry::Range::Struct as Range;

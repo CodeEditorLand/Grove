@@ -10,6 +10,7 @@
 //! - Carries no command, insert text or text-edit payload.
 
 impl Struct {
+
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
 		Self {

@@ -9,18 +9,28 @@
 //! - See the item contract below for details.
 
 impl Struct {
+
 	/// Register a terminal link provider.
 	pub fn RegisterTerminalLinkProvider(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"terminalLinkProvider",
+
 			ID,
+
 			"",
+
 			"terminal.registerTerminalLinkProvider",
+
 			"terminal.unregisterTerminalLinkProvider",
+
 			"TerminalNamespace",
+
 			"registered terminal link provider",
+
 			"unregistered terminal link provider",
 		)
 	}

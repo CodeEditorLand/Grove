@@ -10,6 +10,7 @@
 
 /// API method registration
 pub struct Struct {
+
 	/// Method name. Built-ins borrow their name from the static dispatch
 	/// table; dynamically registered methods own theirs.
 	pub(in crate::Host::Runtime::APIBridge) name:Cow<'static, str>,
@@ -43,9 +44,13 @@ pub struct Struct {
 use std::{borrow::Cow, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{
