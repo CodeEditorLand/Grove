@@ -672,7 +672,7 @@ async fn main() -> anyhow::Result<()> {
 | `serde`, `serde_json`                                       | Manifest, configuration and message serialization                                   |
 | `clap`                                                      | CLI parsing for the [`Grove`][Grove] 🌳 binary                                      |
 | `bbtree`                                                    | Ordered maps for host and extension state                                           |
-| `tracing`, `tracing-subscriber`                             | Structured logging with plain or JSON output                                        |
+| `tracing-subscriber`                                        | Structured logging with plain or JSON output                                        |
 | `Lexeme`, `Composite`, `Compositional`, `Console`, `Hosted` | Workspace substrates for lexemes, assembly, composition, logging and host contracts |
 | `anyhow`, `thiserror`                                       | Error handling                                                                      |
 | `reqwest`                                                   | HTTP client for URL module loading (`wasm` feature)                                 |
