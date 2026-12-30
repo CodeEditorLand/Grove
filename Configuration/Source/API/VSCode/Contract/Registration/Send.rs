@@ -23,11 +23,12 @@ pub(super) fn Fn(
 	if let Ok(Bytes) = serde_json::to_vec(&Notification) {
 		let TransportClone = Arc::clone(Transport);
 
-		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-			Runtime.spawn(async move {
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
-			});
-		}
+			},
+		);
 	}
 }
 

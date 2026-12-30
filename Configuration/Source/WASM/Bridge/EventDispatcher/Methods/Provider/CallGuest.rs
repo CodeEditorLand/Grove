@@ -49,7 +49,8 @@ impl Struct {
 
 		let request_json = serde_json::to_vec(request)?;
 
-		tokio::task::spawn_blocking(
+		Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::Enum::Background,
 			move || -> Result<Option<serde_json::Value>> {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
@@ -211,6 +212,7 @@ impl Struct {
 				response
 			},
 		)
+		.await
 		.await
 		.map_err(|error| {
 			anyhow::anyhow!("guest request task did not complete: {}", error)

@@ -22,9 +22,13 @@ impl Struct {
 					Ok(bytes) => {
 						let t = Arc::clone(t);
 
-						tokio::spawn(async move {
-							let _ = t.SendNoResponse(&bytes).await;
-						});
+						let _ = Hosted::Execution::Spawn::Owned(
+							Hosted::Execution::Lane::Enum::Background,
+							async move {
+								let _ = t.SendNoResponse(&bytes).await;
+							},
+						)
+						.expect("Grove task requires a Tokio runtime");
 					},
 
 					Err(_) => {},

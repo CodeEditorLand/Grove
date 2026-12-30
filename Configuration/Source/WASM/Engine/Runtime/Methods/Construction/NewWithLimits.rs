@@ -68,16 +68,18 @@ impl Struct {
 		// called; its lifetime is therefore tied to the engine it drives.
 		match (
 			config.max_execution_time_ms != 0,
-			tokio::runtime::Handle::try_current(),
+			Hosted::Execution::Runtime::Current(),
 		) {
-			(true, Ok(handle)) => {
+			(true, Some(_handle)) => {
 				let tick_engine = engine.clone();
 
 				let tick_stop = Arc::clone(&epoch_ticker_stop);
 
 				let tick_keepalive = Arc::downgrade(&ticker_keepalive);
 
-				let _ = handle.spawn(async move {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
 					let mut ticker = tokio::time::interval(
 						Duration::from_millis(EpochTickMilliseconds),
 					);
@@ -106,7 +108,8 @@ impl Struct {
 
 						tick_engine.increment_epoch();
 					}
-				});
+					},
+				);
 
 				dev_log!(
 					"wasm",
@@ -115,14 +118,13 @@ impl Struct {
 				);
 			},
 
-			(true, Err(e)) => {
+			(true, None) => {
 				// No reactor to drive the ticker: degrade gracefully. Fuel
 				// metering still bounds executed instructions.
 				dev_log!(
 					"wasm",
-					"warn: no tokio runtime available for epoch ticker ({}); \
-					 wall-clock bound falls back to fuel only",
-					e
+					"warn: no tokio runtime available for epoch ticker; \
+					 wall-clock bound falls back to fuel only"
 				);
 			},
 

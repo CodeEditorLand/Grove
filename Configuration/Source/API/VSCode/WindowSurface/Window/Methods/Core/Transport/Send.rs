@@ -23,11 +23,12 @@ impl Struct {
 		if let Ok(bytes) = serde_json::to_vec(&msg) {
 			let t = Arc::clone(transport);
 
-			if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-				Runtime.spawn(async move {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = t.SendNoResponse(&bytes).await;
-				});
-			}
+				},
+			);
 		}
 	}
 }

@@ -39,11 +39,12 @@ impl Struct {
 
 		let TransportClone = Arc::clone(Transport);
 
-		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-			Runtime.spawn(async move {
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
-			});
-		}
+			},
+		);
 
 		if let Ok(mut Executions) = self.executions.write() {
 			Executions.push(Execution);

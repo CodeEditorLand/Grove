@@ -57,13 +57,17 @@ impl Struct {
 
 				let compile_options = options.clone();
 
-				let module = tokio::task::spawn_blocking(move || {
-					CompileBytesWithOptions(
-						&compile_runtime,
-						&bytes,
-						&compile_options,
-					)
-				})
+				let module = Hosted::Execution::Spawn::Blocking(
+					Hosted::Execution::Lane::Enum::Background,
+					move || {
+						CompileBytesWithOptions(
+							&compile_runtime,
+							&bytes,
+							&compile_options,
+						)
+					},
+				)
+				.await
 				.await
 				.map_err(|error| {
 					anyhow::anyhow!(

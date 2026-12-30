@@ -48,7 +48,8 @@ impl Struct {
 
 		let Clock = Hosted::Time::System_Clock::New();
 
-		let mut result = tokio::task::spawn_blocking(
+		let mut result = Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::Enum::Background,
 			move || -> Result<EventDispatchResult> {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
@@ -188,6 +189,7 @@ impl Struct {
 				}
 			},
 		)
+		.await
 		.await
 		.map_err(|error| {
 			anyhow::anyhow!("event dispatch task did not complete: {}", error)

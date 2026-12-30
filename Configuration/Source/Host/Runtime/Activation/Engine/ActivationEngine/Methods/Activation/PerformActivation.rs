@@ -90,7 +90,8 @@ impl Struct {
 				// The permit lives inside the closure, so it is released
 				// when the guest returns, traps, or the blocking task
 				// unwinds - every exit path, by RAII.
-				let called = tokio::task::spawn_blocking(
+				let called = Hosted::Execution::Spawn::Blocking(
+					Hosted::Execution::Lane::Enum::Background,
 					move || -> Result<bool, ActivationError> {
 						let _permit = permit;
 
@@ -123,6 +124,7 @@ impl Struct {
 						Ok(true)
 					},
 				)
+				.await
 				.await
 				.map_err(|error| {
 					anyhow::anyhow!(

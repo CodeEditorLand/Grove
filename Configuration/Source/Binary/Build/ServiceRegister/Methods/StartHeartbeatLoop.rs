@@ -49,47 +49,51 @@ impl Struct {
 
 		let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
 
-		let task = tokio::spawn(async move {
-			let interval = tokio::time::Duration::from_secs(interval_sec);
-
-			loop {
-				tokio::select! {
-					_ = &mut stop_rx => {
-						dev_log!(
-							"grove",
-
-							"Heartbeat loop stopped for service: {}",
-
-							service_id_owned
-						);
-
-						break;
-					},
-
-					_ = tokio::time::sleep(interval) => {
-						match Self::SendHeartbeat(
-							&service_id_owned,
-
-							&mountain_address_owned,
-						)
-						.await
-						{
-							Err(e) => {
-								dev_log!(
-									"grove",
-
-									"warn: heartbeat failed: {}",
-
-									e
-								);
-							},
-
-							Ok(_) => {},
-						}
-					},
+		let task = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				let interval = tokio::time::Duration::from_secs(interval_sec);
+	
+				loop {
+					tokio::select! {
+						_ = &mut stop_rx => {
+							dev_log!(
+								"grove",
+	
+								"Heartbeat loop stopped for service: {}",
+	
+								service_id_owned
+							);
+	
+							break;
+						},
+	
+						_ = tokio::time::sleep(interval) => {
+							match Self::SendHeartbeat(
+								&service_id_owned,
+	
+								&mountain_address_owned,
+							)
+							.await
+							{
+								Err(e) => {
+									dev_log!(
+										"grove",
+	
+										"warn: heartbeat failed: {}",
+	
+										e
+									);
+								},
+	
+								Ok(_) => {},
+							}
+						},
+					}
 				}
-			}
-		});
+			},
+		)
+		.expect("Grove task requires a Tokio runtime");
 
 		Ok(HeartbeatHandle::new(stop_tx, task))
 	}

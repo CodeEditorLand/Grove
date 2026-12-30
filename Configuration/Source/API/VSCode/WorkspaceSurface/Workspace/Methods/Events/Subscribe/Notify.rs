@@ -28,11 +28,12 @@ impl Struct {
 
 		let t = Arc::clone(t);
 
-		if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-			Runtime.spawn(async move {
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 				let _ = t.SendNoResponse(&bytes).await;
-			});
-		}
+			},
+		);
 
 		Ok(())
 	}
