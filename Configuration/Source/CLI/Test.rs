@@ -26,7 +26,7 @@ mod Test {
 	/// `Standalone` parses its flags with the declared defaults.
 	#[test]
 	fn test_standalone_parses() {
-		let Parsed = Root::Struct::try_parse_from([
+		let Parsed = Root::CLIRootRow::try_parse_from([
 			"Grove",
 			"Standalone",
 			"--Extension",
@@ -37,7 +37,7 @@ mod Test {
 		.expect("Standalone must parse");
 
 		match Parsed.Verb {
-			Some(Enum::Standalone {
+			Some(CLIVerbEnum::Standalone {
 				Extension,
 				Transport,
 				gRPCAddress,
@@ -63,7 +63,7 @@ mod Test {
 	/// `Validate` parses the manifest path.
 	#[test]
 	fn test_validate_parses() {
-		let Parsed = Root::Struct::try_parse_from([
+		let Parsed = Root::CLIRootRow::try_parse_from([
 			"Grove",
 			"Validate",
 			"--ManifestPath",
@@ -72,7 +72,7 @@ mod Test {
 		.expect("Validate must parse");
 
 		match Parsed.Verb {
-			Some(Enum::Validate { ManifestPath, Detailed, .. }) => {
+			Some(CLIVerbEnum::Validate { ManifestPath, Detailed, .. }) => {
 				assert_eq!(ManifestPath, PathBuf::from("/tmp/package.json"));
 
 				assert!(!Detailed);
@@ -85,7 +85,7 @@ mod Test {
 	/// The common flags parse on every verb.
 	#[test]
 	fn test_common_flags_parse() {
-		let Parsed = Root::Struct::try_parse_from([
+		let Parsed = Root::CLIRootRow::try_parse_from([
 			"Grove",
 			"List",
 			"--Verbose",
@@ -96,7 +96,7 @@ mod Test {
 		.expect("List must parse");
 
 		match Parsed.Verb {
-			Some(Enum::List { Common, Detailed }) => {
+			Some(CLIVerbEnum::List { Common, Detailed }) => {
 				assert_eq!(Common.Verbose, 2);
 
 				assert_eq!(Common.LogFormat, "json");
@@ -112,7 +112,7 @@ mod Test {
 	#[test]
 	fn test_lowercase_verb_is_refused() {
 		assert!(
-			Root::Struct::try_parse_from(["Grove", "standalone"]).is_err(),
+			Root::CLIRootRow::try_parse_from(["Grove", "standalone"]).is_err(),
 			"a lowercase verb must not parse"
 		);
 	}
@@ -121,5 +121,5 @@ mod Test {
 
 	use clap::Parser;
 
-	use crate::CLI::{Root, Verb::Enum};
+	use crate::CLI::{Root, Verb::CLIVerbEnum};
 }

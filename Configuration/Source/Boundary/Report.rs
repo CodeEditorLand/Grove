@@ -18,4 +18,4 @@ pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {
 
 use std::path::Path;
 
-use super::Summary::Type as Summary;
+use super::Summary::BoundarySummaryType as Summary;

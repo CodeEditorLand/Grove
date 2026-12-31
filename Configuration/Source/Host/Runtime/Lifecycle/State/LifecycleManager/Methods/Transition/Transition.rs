@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl StateLifecycleManager {
 	/// Transition an extension to a new state
 	pub async fn transition(
 		&self,
@@ -147,12 +147,12 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::Runtime::Lifecycle::{
 		Event::{
-			LifecycleEvent::Enum as LifecycleEvent,
-			LifecycleEventRecord::Struct as LifecycleEventRecord,
+			LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+			LifecycleEventRecord::EventLifecycleEventRecord as LifecycleEventRecord,
 		},
 		State::{
-			LifecycleManager::Struct,
-			LifecycleState::Enum as LifecycleState,
+			LifecycleManager::StateLifecycleManager,
+			LifecycleState::StateLifecycleState as LifecycleState,
 		},
 	},
 	dev_log,

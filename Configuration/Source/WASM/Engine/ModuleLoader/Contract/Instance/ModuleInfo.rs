@@ -9,7 +9,7 @@
 //! - See the item contract below for details.
 
 /// Name, exports and imports extracted from a compiled module.
-pub(in crate::WASM::Engine::ModuleLoader) struct Struct {
+pub(in crate::WASM::Engine::ModuleLoader) struct InstanceModuleInfo {
 	/// Module name from the name section (`wasmtime::Module::name()`), `None`
 	/// when the module carries no name section.
 	pub(in crate::WASM::Engine::ModuleLoader) name:Option<String>,
@@ -33,18 +33,18 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::Contract::{
-				Declaration::ImportDeclaration::Struct as ImportDeclaration,
-				Instance::Exports::Struct as Exports,
+				Declaration::ImportDeclaration::DeclarationImportDeclaration as ImportDeclaration,
+				Instance::Exports::InstanceExports as Exports,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

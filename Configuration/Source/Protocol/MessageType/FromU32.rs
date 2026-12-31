@@ -9,7 +9,7 @@
 //!
 //! - Refuses an unknown numeric message type (mechanism: `Option`).
 
-impl Enum {
+impl ProtocolMessageType {
 	/// Convert from u32
 	pub fn FromU32(value:u32) -> Option<Self> {
 		match value {
@@ -32,4 +32,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::ProtocolMessageType;

@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects that can be cloned with additional context.
-pub trait Trait {
+pub trait LifecycleContextClone {
 	/// Clones the object with additional context data.
 	fn CloneWithContext(
 		&self,

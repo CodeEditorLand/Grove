@@ -194,15 +194,15 @@ mod Test {
 		},
 		Contract::{
 			Message::{
-				HostResponse::Struct as HostResponse,
-				WASMMessage::Struct as WASMMessage,
+				HostResponse::MessageHostResponse as HostResponse,
+				WASMMessage::MessageWASMMessage as WASMMessage,
 			},
 			Signature::{
-				FunctionSignature::Struct as FunctionSignature,
-				ParamType::Enum as ParamType,
-				ReturnType::Enum as ReturnType,
+				FunctionSignature::SignatureFunctionSignature as FunctionSignature,
+				ParamType::SignatureParamType as ParamType,
+				ReturnType::SignatureReturnType as ReturnType,
 			},
 		},
-		Struct as HostBridgeImpl,
+		BridgeHostBridge as HostBridgeImpl,
 	};
 }

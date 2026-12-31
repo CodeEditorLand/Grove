@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Parse extension manifest
 	///
 	/// Async so the read uses the caller's tokio reactor: a nested runtime
@@ -56,9 +56,9 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionManager::Struct,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
+		Extension::ExtensionManager::ExtensionExtensionManager,
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

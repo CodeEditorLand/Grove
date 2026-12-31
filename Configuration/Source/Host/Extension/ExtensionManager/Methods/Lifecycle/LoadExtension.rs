@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Load an extension from a path
 	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
@@ -117,16 +117,16 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionInfo::Struct as ExtensionInfo,
-				ExtensionState::Enum as ExtensionState,
-				ExtensionType::Enum as ExtensionType,
+				ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+				ExtensionState::ContractExtensionState as ExtensionState,
+				ExtensionType::ContractExtensionType as ExtensionType,
 			},
-			Struct,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

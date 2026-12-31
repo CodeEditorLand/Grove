@@ -195,11 +195,11 @@ mod Test {
 	}
 
 	use crate::API::{
-		Types::Geometry::Position::Struct as Position,
+		Types::Geometry::Position::GeometryPosition as Position,
 		VSCode::{
-			Contract::Disposable::Struct as Disposable,
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			WindowSurface::OutputChannel::Struct as OutputChannel,
+			Contract::Disposable::ContractDisposable as Disposable,
+			ExtensionSurface::VSCodeAPI::ExtensionSurfaceVSCodeAPI as VSCodeAPI,
+			WindowSurface::OutputChannel::WindowSurfaceOutputChannel as OutputChannel,
 		},
 	};
 }

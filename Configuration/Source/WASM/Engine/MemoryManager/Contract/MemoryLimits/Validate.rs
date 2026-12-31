@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ContractMemoryLimits {
 	/// Reject a limit set that cannot be honoured as configured.
 	///
 	/// The only internal contradiction a caller can express here is an
@@ -34,4 +34,4 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::Struct;
+use super::ContractMemoryLimits;

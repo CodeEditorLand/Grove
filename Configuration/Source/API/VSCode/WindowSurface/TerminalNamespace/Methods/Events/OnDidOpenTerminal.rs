@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceTerminalNamespace {
 	/// Subscribe to terminal opens.
 	pub fn OnDidOpenTerminal(&self) -> Disposable {
 		self.Subscribe("onDidOpenTerminal")
@@ -22,11 +22,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::TerminalNamespace::Struct,
+		WindowSurface::TerminalNamespace::WindowSurfaceTerminalNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

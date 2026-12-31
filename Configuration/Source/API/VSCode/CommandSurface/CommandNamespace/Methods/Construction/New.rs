@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Create a new CommandNamespace instance
 	pub fn new() -> Self {
 		Self { commands:Arc::new(BBTreeMap::new()), transport:None }
@@ -21,6 +21,6 @@ use bbtree::BBTreeMap;
 use serde_json;
 
 use crate::{
-	API::VSCode::CommandSurface::CommandNamespace::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::CommandSurface::CommandNamespace::CommandSurfaceCommandNamespace,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

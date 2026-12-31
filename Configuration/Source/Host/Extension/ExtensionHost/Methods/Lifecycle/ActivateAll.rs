@@ -8,19 +8,19 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionHost {
 	/// Activate all loaded extensions
 	///
 	/// Every extension is attempted and every outcome is reported: the
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn ActivateAll(&self) -> Result<ActivationReport::Struct> {
+	pub async fn ActivateAll(&self) -> Result<ActivationReport::EventActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.ListExtensions().await;
 
-		let mut report = ActivationReport::Struct::New();
+		let mut report = ActivationReport::EventActivationReport::New();
 
 		for extension_id in extensions {
 			match self.activate(&extension_id).await {
@@ -38,7 +38,7 @@ impl Struct {
 						reason
 					);
 
-					report.failed.push(ActivationReport::Failure::Struct {
+					report.failed.push(ActivationReport::Failure::ActivationReportFailure {
 						error:anyhow::anyhow!(reason),
 						extension_id,
 					});
@@ -52,7 +52,7 @@ impl Struct {
 						error
 					);
 
-					report.failed.push(ActivationReport::Failure::Struct {
+					report.failed.push(ActivationReport::Failure::ActivationReportFailure {
 						error,
 						extension_id,
 					});
@@ -80,17 +80,17 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::Struct,
-			ExtensionManager::Struct as ExtensionManagerImpl,
+			ExtensionHost::ExtensionExtensionHost,
+			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{
 			APIBridge::{
-				APIBridgeImpl::Struct as APIBridgeImpl,
+				APIBridgeImpl::APIBridgeAPIBridgeImpl as APIBridgeImpl,
 				Contract::{
-					APICallRequest::Struct as APICallRequest,
-					APICallResponse::Struct as APICallResponse,
+					APICallRequest::ContractAPICallRequest as APICallRequest,
+					APICallResponse::ContractAPICallResponse as APICallResponse,
 				},
 			},
 			Activation,
@@ -100,12 +100,12 @@ use crate::{
 			},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::{
-		Bridge::EventDispatcher::EventDispatchResult::Struct as EventDispatchResult,
+		Bridge::EventDispatcher::EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		Engine::Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 	dev_log,

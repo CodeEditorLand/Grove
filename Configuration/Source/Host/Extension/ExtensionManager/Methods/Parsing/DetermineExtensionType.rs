@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Determine extension type
 	pub(in crate::Host::Extension::ExtensionManager) fn DetermineExtensionType(
 		&self,
@@ -61,12 +61,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionType::Enum as ExtensionType,
-			Struct,
+			Contract::ExtensionType::ContractExtensionType as ExtensionType,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

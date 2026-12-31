@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Compute a hash of the WASM bytes for caching
 	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(
 		&self,
@@ -31,18 +31,18 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
-				Struct,
+				EngineModuleLoader,
 				Support::ComputeHashValue::Fn as ComputeHashValue,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

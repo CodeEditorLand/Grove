@@ -191,18 +191,18 @@ mod Test {
 	use crate::WASM::Engine::{
 		ModuleLoader::{
 			Contract::{
-				Module::ModuleSourceType::Enum as ModuleSourceType,
-				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+				Module::ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
+				Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 			},
-			Struct as ModuleLoaderImpl,
+			EngineModuleLoader as ModuleLoaderImpl,
 			Support::{
 				ComputeHashValue::Fn as ComputeHashValue,
 				GenerateModuleID::Fn as GenerateModuleID,
 			},
 		},
 		Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	};
 }

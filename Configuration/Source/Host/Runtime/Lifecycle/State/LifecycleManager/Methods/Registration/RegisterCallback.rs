@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl StateLifecycleManager {
 	/// Register a transition callback for `extension_id`, invoked after each
 	/// successful transition with `(event, previous, next)`; a failing
 	/// callback rolls the transition back and its error is returned.
@@ -40,15 +40,15 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::Runtime::Lifecycle::{
 		Event::{
-			LifecycleEvent::Enum as LifecycleEvent,
-			LifecycleEventRecord::Struct as LifecycleEventRecord,
+			LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+			LifecycleEventRecord::EventLifecycleEventRecord as LifecycleEventRecord,
 		},
 		State::{
 			LifecycleManager::{
-				Contract::LifecycleCallback::Type as LifecycleCallback,
-				Struct,
+				Contract::LifecycleCallback::ContractLifecycleCallback as LifecycleCallback,
+				StateLifecycleManager,
 			},
-			LifecycleState::Enum as LifecycleState,
+			LifecycleState::StateLifecycleState as LifecycleState,
 		},
 	},
 	dev_log,

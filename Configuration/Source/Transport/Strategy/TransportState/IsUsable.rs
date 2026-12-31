@@ -8,11 +8,11 @@
 //!
 //! - `pub(crate)` only; predicate only.
 
-impl Enum {
+impl StrategyTransportState {
 	/// Returns `true` when a new send may start from this state.
 	pub(crate) fn IsUsable(self) -> bool {
 		matches!(self, Self::Connected | Self::Reply | Self::Error)
 	}
 }
 
-use super::Enum;
+use super::StrategyTransportState;

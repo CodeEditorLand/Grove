@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Default`.
 
-impl Struct {
+impl TransportConfiguration {
 	/// Creates a new `TransportConfig` with default values.
 	pub fn New() -> Self { Self::default() }
 }
 
-use super::Struct;
+use super::TransportConfiguration;

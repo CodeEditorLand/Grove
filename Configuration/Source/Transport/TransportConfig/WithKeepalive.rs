@@ -9,7 +9,7 @@
 //!
 //! - Does not change the keepalive interval.
 
-impl Struct {
+impl TransportConfiguration {
 	/// Enables or disables keepalive.
 	pub fn WithKeepalive(mut self, Enabled:bool) -> Self {
 		self.KeepaliveEnabled = Enabled;
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::TransportConfiguration;

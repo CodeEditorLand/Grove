@@ -9,7 +9,7 @@
 //!
 //! - Does not forward notifications.
 
-impl Struct {
+impl CommandSurfaceDiagnosticCollection {
 	/// Create a new diagnostic collection.
 	///
 	/// # Arguments
@@ -18,4 +18,4 @@ impl Struct {
 	pub fn new(name:Option<String>) -> Self { Self { name, transport:None } }
 }
 
-use super::Struct;
+use super::CommandSurfaceDiagnosticCollection;

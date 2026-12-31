@@ -13,7 +13,7 @@
 /// Compilation is the expensive half of loading, so the compiled [`Module`]
 /// travels back to the caller instead of being dropped on the floor: a caller
 /// that instantiates must not pay for a second compile of the same bytes.
-pub struct Struct {
+pub struct ModuleCompiledModule {
 	/// Metadata extracted from the compiled module
 	pub metadata:WASMModule,
 
@@ -40,18 +40,18 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::Contract::{
-				Module::WASMModule::Struct as WASMModule,
-				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+				Module::WASMModule::ModuleWASMModule as WASMModule,
+				Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

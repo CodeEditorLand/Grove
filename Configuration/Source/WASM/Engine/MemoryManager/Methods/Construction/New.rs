@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineMemoryManager {
 	/// Create a new memory manager with the given limits
 	pub fn new(limits:MemoryLimits) -> Self {
 		Self {
@@ -35,11 +35,11 @@ use wasmtime::{Memory, MemoryType};
 use crate::{
 	WASM::Engine::MemoryManager::{
 		Contract::{
-			MemoryAllocation::Struct as MemoryAllocation,
-			MemoryLimits::Struct as MemoryLimits,
-			MemoryStats::Struct as MemoryStats,
+			MemoryAllocation::ContractMemoryAllocation as MemoryAllocation,
+			MemoryLimits::ContractMemoryLimits as MemoryLimits,
+			MemoryStats::ContractMemoryStats as MemoryStats,
 		},
-		Struct,
+		EngineMemoryManager,
 	},
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Create a new extension manager
 	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
 		Self {
@@ -35,12 +35,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionStats::Struct as ExtensionStats,
-			Struct,
+			Contract::ExtensionStats::ContractExtensionStats as ExtensionStats,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

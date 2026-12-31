@@ -8,7 +8,7 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-impl Enum {
+impl ErrorGroveErrorEnum {
 	/// Create connection error
 	pub fn CreateConnectionError(
 		endpoint:impl Into<String>,
@@ -19,4 +19,4 @@ impl Enum {
 	}
 }
 
-use crate::Common::Error::GroveError::Enum;
+use crate::Common::Error::GroveError::ErrorGroveErrorEnum;

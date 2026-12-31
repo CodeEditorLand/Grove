@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeFunctionExport {
 	/// Value written to the guest when the callback returns `Err`.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ErrorSentinel(
 		signature:&FunctionSignature,
@@ -37,22 +37,22 @@ use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
-		FunctionExport::Struct,
+		FunctionExport::BridgeFunctionExport,
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
-				Callback::HostFunctionCallback::Type as HostFunctionCallback,
+				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
-					FunctionSignature::Struct as FunctionSignature,
-					ParamType::Enum as ParamType,
-					ReturnType::Enum as ReturnType,
+					FunctionSignature::SignatureFunctionSignature as FunctionSignature,
+					ParamType::SignatureParamType as ParamType,
+					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			Struct as HostBridgeImpl,
-			Struct as HostBridge,
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

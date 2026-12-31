@@ -10,7 +10,7 @@
 //!
 //! - Forwards the subscription only; it does not deliver change events.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Subscribe to extension changes; the returned `Disposable` unregisters
 	/// the listener and forwards the unregistration when wired.
 	pub fn OnDidChange(&self) -> Disposable {
@@ -29,5 +29,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use crate::API::VSCode::Contract::Disposable::Struct as Disposable;
+use super::ExtensionSurfaceExtensionNamespace;
+use crate::API::VSCode::Contract::Disposable::ContractDisposable as Disposable;

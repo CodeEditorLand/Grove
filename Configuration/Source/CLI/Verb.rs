@@ -25,13 +25,13 @@ pub mod Common;
 
 /// The Grove verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum CLIVerbEnum {
 	/// Run Grove in standalone mode
 	#[command(name = "Standalone")]
 	Standalone {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Path to extension directory or manifest
 		#[arg(long = "Extension", short = 'e', alias = "extension")]
@@ -100,7 +100,7 @@ pub enum Enum {
 	Host {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Path to extension directory or manifest to load and activate at
 		/// startup
@@ -169,7 +169,7 @@ pub enum Enum {
 	Service {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Mountain Mist WebSocket address
 		#[arg(
@@ -194,7 +194,7 @@ pub enum Enum {
 	Validate {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Path to the extension manifest
 		#[arg(long = "ManifestPath", aliases = ["manifestpath", "manifest-path"])]
@@ -210,7 +210,7 @@ pub enum Enum {
 	Build {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Source directory
 		#[arg(long = "Source", short = 's', alias = "source")]
@@ -234,7 +234,7 @@ pub enum Enum {
 	List {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::Struct,
+		Common:Common::VerbCommon,
 
 		/// Show detailed information
 		#[arg(long = "Detailed", short = 'd', alias = "detailed")]

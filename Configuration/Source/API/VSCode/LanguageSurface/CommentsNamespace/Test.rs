@@ -30,12 +30,12 @@ mod Test {
 	use crate::{
 		API::VSCode::{
 			Contract::{
-				Disposable::Struct as Disposable,
-				ProviderStore::Struct as ProviderStore,
+				Disposable::ContractDisposable as Disposable,
+				ProviderStore::ContractProviderStore as ProviderStore,
 			},
-			LanguageSurface::CommentsNamespace::Struct as CommentsNamespace,
+			LanguageSurface::CommentsNamespace::LanguageSurfaceCommentsNamespace as CommentsNamespace,
 		},
-		Transport::Strategy::Transport::Enum as Transport,
+		Transport::Strategy::Transport::StrategyTransport as Transport,
 		dev_log,
 	};
 }

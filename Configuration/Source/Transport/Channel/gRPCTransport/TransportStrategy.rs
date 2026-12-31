@@ -13,7 +13,7 @@
 //! - A connection-level failure clears the channel and moves to `Error`.
 
 #[async_trait]
-impl TransportStrategy for Struct {
+impl TransportStrategy for ChannelgRPCTransport {
 	type Error = gRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -190,7 +190,7 @@ use async_trait::async_trait;
 use tokio::sync::{Mutex, RwLock};
 use tonic::transport::{Channel, Endpoint};
 
-use super::Struct;
+use super::ChannelgRPCTransport;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
@@ -199,18 +199,18 @@ use crate::Transport::Channel::gRPCTransport::Generated::{
 };
 use crate::{
 	Transport::{
-		Channel::gRPCTransport::gRPCTransportError::Enum as gRPCTransportError,
+		Channel::gRPCTransport::gRPCTransportError::gRPCTransportgRPCTransportError as gRPCTransportError,
 		Strategy::{
 			Request::{
 				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

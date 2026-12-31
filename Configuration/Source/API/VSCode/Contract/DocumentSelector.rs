@@ -11,6 +11,6 @@
 //!   empty list is a valid selector.
 
 /// A list of document filters, any of which may match.
-pub type Type = Vec<DocumentFilter>;
+pub type ContractDocumentSelector = Vec<DocumentFilter>;
 
-use crate::API::VSCode::Contract::DocumentFilter::Struct as DocumentFilter;
+use crate::API::VSCode::Contract::DocumentFilter::ContractDocumentFilter as DocumentFilter;

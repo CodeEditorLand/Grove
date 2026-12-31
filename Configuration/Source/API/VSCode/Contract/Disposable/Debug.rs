@@ -8,7 +8,7 @@
 //!
 //! - Does not invoke the callback.
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for ContractDisposable {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("Disposable")
 			.field("has_callback", &self.callback.is_some())
@@ -16,4 +16,4 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractDisposable;

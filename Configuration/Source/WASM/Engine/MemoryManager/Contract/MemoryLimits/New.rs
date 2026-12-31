@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ContractMemoryLimits {
 	/// Create custom memory limits
 	pub fn new(
 		max_memory_mb:u64,
@@ -28,4 +28,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractMemoryLimits;

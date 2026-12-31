@@ -13,9 +13,9 @@
 /// # Errors
 ///
 /// Returns the mode's error, or a refusal when no verb was given.
-pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
 	match Verb {
-		Some(Enum::Standalone {
+		Some(CLIVerbEnum::Standalone {
 			Common,
 			Extension,
 			Transport,
@@ -54,7 +54,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			feature = "wasm",
 			not(target_arch = "wasm32")
 		))]
-		Some(Enum::Host {
+		Some(CLIVerbEnum::Host {
 			Common,
 			Extension,
 			ListenAddress,
@@ -90,7 +90,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			.await
 		},
 
-		Some(Enum::Service {
+		Some(CLIVerbEnum::Service {
 			Common,
 			MountainAddress,
 			ServiceName,
@@ -101,19 +101,19 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			RunService(MountainAddress, ServiceName, AutoReconnect).await
 		},
 
-		Some(Enum::Validate { Common, ManifestPath, Detailed }) => {
+		Some(CLIVerbEnum::Validate { Common, ManifestPath, Detailed }) => {
 			InitLogging(Common.Verbose, &Common.LogFormat)?;
 
 			RunValidation(ManifestPath, Detailed).await
 		},
 
-		Some(Enum::Build { Common, Source, Output, OptLevel, Target }) => {
+		Some(CLIVerbEnum::Build { Common, Source, Output, OptLevel, Target }) => {
 			InitLogging(Common.Verbose, &Common.LogFormat)?;
 
 			RunBuild(Source, Output, OptLevel, Target).await
 		},
 
-		Some(Enum::List { Common, Detailed }) => {
+		Some(CLIVerbEnum::List { Common, Detailed }) => {
 			InitLogging(Common.Verbose, &Common.LogFormat)?;
 
 			RunList(Detailed).await
@@ -141,11 +141,11 @@ use crate::{
 		Build::{RuntimeBuild, ServiceRegister},
 		Main::Entry::{
 			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
+				BuildResult::ContractBuildResult as BuildResult,
+				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
+				ValidationResult::ContractValidationResult as ValidationResult,
 			},
-			Struct as Entry,
+			MainEntryRow as Entry,
 		},
 	},
 	CLI::{
@@ -159,19 +159,19 @@ use crate::{
 			},
 			Setup::InitLogging::Fn as InitLogging,
 		},
-		Verb::Enum,
+		Verb::CLIVerbEnum,
 	},
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::Configuration::Config::ConfigurationConfiguration as HostConfig,
 	Transport::{
 		Channel::{
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
+			IPCTransport::ChannelIPCTransport as IPCTransport,
+			WASMTransport::ChannelWASMTransport as WASMTransportImpl,
 			gRPCTransport,
 		},
-		Strategy::Transport::Enum as TransportEnum,
+		Strategy::Transport::StrategyTransport as TransportEnum,
 	},
 	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
+		Contract::WASMConfig::WASMConfiguration as WASMConfig,
+		EngineRuntime as WASMRuntime,
 	},
 };

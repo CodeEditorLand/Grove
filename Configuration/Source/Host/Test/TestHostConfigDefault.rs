@@ -10,4 +10,4 @@ fn Fn() {
 	assert_eq!(config.lazy_activation, true);
 }
 
-use crate::Host::Configuration::Config::Struct as HostConfig;
+use crate::Host::Configuration::Config::ConfigurationConfiguration as HostConfig;

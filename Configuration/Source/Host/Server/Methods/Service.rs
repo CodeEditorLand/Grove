@@ -440,7 +440,7 @@ impl GroveService for HostService {
 
 use crate::{
 	Host::{
-		Extension::ExtensionHost::Contract::HostState::Enum as HostState,
+		Extension::ExtensionHost::Contract::HostState::ContractHostState as HostState,
 		Server::{
 			HostService,
 			Methods::Mapping::{

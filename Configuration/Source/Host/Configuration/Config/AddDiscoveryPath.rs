@@ -9,7 +9,7 @@
 //!
 //! - Does not expand or validate the path.
 
-impl Struct {
+impl ConfigurationConfiguration {
 	/// Add a discovery path
 	pub fn AddDiscoveryPath(mut self, path:String) -> Self {
 		self.discovery_paths.push(path);
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ConfigurationConfiguration;

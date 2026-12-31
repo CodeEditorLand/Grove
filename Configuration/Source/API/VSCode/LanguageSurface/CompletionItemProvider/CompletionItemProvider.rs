@@ -14,7 +14,7 @@
 //! - Has no error channel; failures are not representable in the return type.
 
 /// Completion item provider
-pub trait Trait: Send + Sync {
+pub trait CompletionItemProviderCompletionItemProvider: Send + Sync {
 	/// Provide completion items at the given position
 	///
 	/// # Arguments
@@ -42,9 +42,9 @@ pub trait Trait: Send + Sync {
 
 use crate::API::{
 	Types::{
-		Completion::CompletionItem::Struct as CompletionItem,
-		Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-		Geometry::Position::Struct as Position,
+		Completion::CompletionItem::CompletionCompletionItem as CompletionItem,
+		Document::TextDocumentIdentifier::DocumentTextDocumentIdentifier as TextDocumentIdentifier,
+		Geometry::Position::GeometryPosition as Position,
 	},
-	VSCode::LanguageSurface::CompletionItemProvider::CompletionContext::Struct as CompletionContext,
+	VSCode::LanguageSurface::CompletionItemProvider::CompletionContext::CompletionItemProviderCompletionContext as CompletionContext,
 };

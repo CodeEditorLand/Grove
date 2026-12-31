@@ -46,7 +46,7 @@ pub mod Unregister;
 
 /// Extensions namespace
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ExtensionSurfaceExtensionNamespace {
 	/// Registered extensions keyed by id.
 	pub(super) extensions:Arc<RwLock<BBTreeMap<String, Extension>>>,
 
@@ -63,8 +63,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	API::VSCode::{
-		Contract::ProviderStore::Struct as ProviderStore,
-		ExtensionSurface::Extension::Struct as Extension,
+		Contract::ProviderStore::ContractProviderStore as ProviderStore,
+		ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

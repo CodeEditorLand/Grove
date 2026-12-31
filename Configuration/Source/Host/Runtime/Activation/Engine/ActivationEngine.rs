@@ -37,7 +37,7 @@
 pub mod Methods;
 
 /// Activation engine for managing extension activation
-pub struct Struct {
+pub struct EngineActivationEngine {
 	/// Extension manager
 	extension_manager:Arc<ExtensionManagerImpl>,
 
@@ -61,7 +61,7 @@ pub struct Struct {
 	event_handlers:Arc<BBTreeMap<String, ActivationHandler::ActivationHandler>>,
 
 	/// Activation history
-	activation_history:Arc<RwLock<Vec<ActivationRecord::Struct>>>,
+	activation_history:Arc<RwLock<Vec<ActivationRecord::EventActivationRecord>>>,
 
 	/// Live WASM guests and host-to-guest event/callback delivery.
 	events:Arc<GuestEventDispatcher>,
@@ -75,17 +75,17 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionState::Enum as ExtensionState,
-				ExtensionType::Enum as ExtensionType,
+				ExtensionState::ContractExtensionState as ExtensionState,
+				ExtensionType::ContractExtensionType as ExtensionType,
 			},
-			Struct as ExtensionManagerImpl,
+			ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
 			Contract::{
-				ActivationError::Enum as ActivationError,
+				ActivationError::ContractActivationError as ActivationError,
 				Result::ActivationResult,
 			},
 			Engine::{ActivationContext, ActivationHandler, WildMatch},
@@ -94,10 +94,10 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::Struct as EventDispatchResult,
-			Struct as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+			BridgeEventDispatcher as GuestEventDispatcher,
 		},
-		Engine::ModuleLoader::Struct as ModuleLoaderImpl,
+		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Validate a WASM module without compiling
 	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
 		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
@@ -64,10 +64,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::Struct,
+			Runtime::EngineRuntime,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

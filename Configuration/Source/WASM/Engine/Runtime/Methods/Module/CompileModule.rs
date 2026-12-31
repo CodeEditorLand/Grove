@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Compile a WASM module from bytes
 	///
 	/// # Errors
@@ -60,10 +60,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::Struct,
+			Runtime::EngineRuntime,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

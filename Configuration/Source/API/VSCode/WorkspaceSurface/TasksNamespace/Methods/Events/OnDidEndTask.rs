@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceTasksNamespace {
 	/// Subscribe to task ends.
 	pub fn OnDidEndTask(&self) -> Disposable { self.Subscribe("onDidEndTask") }
 }
@@ -20,11 +20,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WorkspaceSurface::TasksNamespace::Struct,
+		WorkspaceSurface::TasksNamespace::WorkspaceSurfaceTasksNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

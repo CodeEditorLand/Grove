@@ -11,7 +11,7 @@
 
 /// Partial result token
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DocumentPartialResultParams {
 	/// An optional token that a server can use to report partial results
 	#[serde(rename = "partialResultToken")]
 	pub partial_result_token:Option<String>,

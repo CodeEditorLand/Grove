@@ -9,7 +9,7 @@
 //!
 //! - Empty impl; used only by tests.
 
-impl Retryable for Struct {}
+impl Retryable for OperationRetryableTrait {}
 
-use super::Struct;
-use crate::Common::Traits::Operation::Retryable::Trait as Retryable;
+use super::OperationRetryableTrait;
+use crate::Common::Traits::Operation::Retryable::OperationRetryable as Retryable;

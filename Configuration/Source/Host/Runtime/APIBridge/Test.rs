@@ -589,11 +589,11 @@ mod Test {
 	use anyhow::Result;
 
 	use crate::Host::Runtime::APIBridge::{
-		APIBridgeImpl::Struct as APIBridgeImpl,
+		APIBridgeImpl::APIBridgeAPIBridgeImpl as APIBridgeImpl,
 		Contract::{
-			APICallRequest::Struct as APICallRequest,
-			APIMethodInfo::Struct as APIMethodInfo,
+			APICallRequest::ContractAPICallRequest as APICallRequest,
+			APIMethodInfo::ContractAPIMethodInfo as APIMethodInfo,
 		},
-		Session::Selection::Struct as Selection,
+		Session::Selection::SessionSelection as Selection,
 	};
 }

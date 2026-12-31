@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ChannelIPCTransport {
 	/// Creates a new IPC transport with a custom Unix domain socket path.
 	pub fn WithSocketPath<P:AsRef<Path>>(SocketPath:P) -> anyhow::Result<Self> {
 		#[cfg(unix)]
@@ -52,16 +52,16 @@ use tokio::{
 
 use crate::{
 	Transport::{
-		Channel::IPCTransport::Struct,
+		Channel::IPCTransport::ChannelIPCTransport,
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportMessage::StrategyTransportMessage as TransportMessage,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

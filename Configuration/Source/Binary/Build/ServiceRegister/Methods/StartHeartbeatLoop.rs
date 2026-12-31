@@ -16,7 +16,7 @@
 //! - `Stop` waits for an in-flight heartbeat request to finish; it does not
 //!   cancel a request already sent to Mountain.
 
-impl Struct {
+impl BuildServiceRegister {
 	/// Start heartbeat loop in a spawned background task; failures are logged.
 	///
 	/// # Errors
@@ -50,7 +50,7 @@ impl Struct {
 		let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
 
 		let task = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let interval = tokio::time::Duration::from_secs(interval_sec);
 	
@@ -104,12 +104,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
-		Contract::HeartbeatHandle::Struct as HeartbeatHandle,
-		Struct,
+		Contract::HeartbeatHandle::ContractHeartbeatHandle as HeartbeatHandle,
+		BuildServiceRegister,
 	},
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 	},
 	dev_log,
 };

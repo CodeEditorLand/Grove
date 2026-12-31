@@ -29,13 +29,13 @@ mod Test {
 
 	use crate::{
 		API::VSCode::{
-			CommandSurface::TestingNamespace::Struct as TestingNamespace,
+			CommandSurface::TestingNamespace::CommandSurfaceTestingNamespace as TestingNamespace,
 			Contract::{
-				Disposable::Struct as Disposable,
-				ProviderStore::Struct as ProviderStore,
+				Disposable::ContractDisposable as Disposable,
+				ProviderStore::ContractProviderStore as ProviderStore,
 			},
 		},
-		Transport::Strategy::Transport::Enum as Transport,
+		Transport::Strategy::Transport::StrategyTransport as Transport,
 		dev_log,
 	};
 }

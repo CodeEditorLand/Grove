@@ -9,7 +9,7 @@
 //!
 //! - Does not include the context chain.
 
-impl fmt::Display for Enum {
+impl fmt::Display for ContractActivationError {
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			#[cfg(feature = "wasm")]
@@ -37,4 +37,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
+use super::ContractActivationError;

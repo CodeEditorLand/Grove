@@ -11,7 +11,7 @@
 
 /// Information about a lifecycle handler
 #[derive(Debug, Clone)]
-pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
+pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct ContractLifecycleHandlerInfo {
 	/// Extension ID
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) extension_id:
 		String,
@@ -30,6 +30,6 @@ pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) struct Struct {
 }
 
 use crate::Host::Runtime::Lifecycle::{
-	Event::LifecycleEvent::Enum as LifecycleEvent,
-	State::LifecycleState::Enum as LifecycleState,
+	Event::LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+	State::LifecycleState::StateLifecycleState as LifecycleState,
 };

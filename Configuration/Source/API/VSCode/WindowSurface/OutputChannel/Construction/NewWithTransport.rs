@@ -9,7 +9,7 @@
 //!
 //! - Does not connect the transport.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Create a new output channel with a transport for notification forwarding
 	pub fn NewWithTransport(name:String, transport:Arc<Transport>) -> Self {
 		Self { name, transport:Some(transport) }
@@ -19,6 +19,6 @@ impl Struct {
 use std::sync::Arc;
 
 use crate::{
-	API::VSCode::WindowSurface::OutputChannel::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

@@ -11,7 +11,7 @@
 
 /// Memory allocation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractMemoryAllocation {
 	/// Unique allocation identifier
 	pub id:String,
 

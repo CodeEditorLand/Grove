@@ -41,4 +41,4 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 	}
 }
 
-use crate::API::VSCode::WorkspaceSurface::WorkspaceFS::FileStat::Struct as FileStat;
+use crate::API::VSCode::WorkspaceSurface::WorkspaceFS::FileStat::WorkspaceFSFileStat as FileStat;

@@ -3,7 +3,7 @@
 /// Asserts a default `WASMStats` starts with zero modules and instances.
 #[test]
 fn Fn() {
-	let stats = WASMStats::Struct::default();
+	let stats = WASMStats::WASMWASMStats::default();
 
 	assert_eq!(stats.modules_loaded, 0);
 

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWindow {
 	/// Current window state.
 	pub fn State(&self) -> serde_json::Value {
 		self.window_state.read().map(|Cache| Cache.clone()).unwrap_or_else(
@@ -31,16 +31,16 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WindowSurface::{
-			OutputChannel::Struct as OutputChannel,
-			TerminalNamespace::Struct as TerminalNamespace,
-			WebviewNamespace::Struct as WebviewNamespace,
-			Window::Struct,
+			OutputChannel::WindowSurfaceOutputChannel as OutputChannel,
+			TerminalNamespace::WindowSurfaceTerminalNamespace as TerminalNamespace,
+			WebviewNamespace::WindowSurfaceWebviewNamespace as WebviewNamespace,
+			Window::WindowSurfaceWindow,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

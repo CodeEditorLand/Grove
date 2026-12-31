@@ -15,7 +15,7 @@ pub mod Default;
 
 /// Activation context passed to extensions
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct EngineActivationContext {
 	/// Workspace root path
 	pub workspace_path:Option<PathBuf>,
 

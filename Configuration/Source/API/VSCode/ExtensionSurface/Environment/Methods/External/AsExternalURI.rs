@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceEnvironment {
 	/// Resolve a URI to a form that is accessible externally.
 	pub async fn AsExternalURI(&self, uri:String) -> Result<String, String> {
 		match self
@@ -69,7 +69,7 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{
-	API::VSCode::ExtensionSurface::Environment::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -10,7 +10,7 @@
 //!
 //! - Intended for testing; it does not validate the host configuration.
 
-impl Struct {
+impl BuildRuntimeBuild {
 	/// Build a minimal extension host for testing
 	pub async fn BuildMinimalHost(
 		transport:Transport,
@@ -36,16 +36,16 @@ use std::sync::Arc;
 
 use anyhow::Result;
 
-use super::Struct;
+use super::BuildRuntimeBuild;
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionHost::Struct as ExtensionHostImpl,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
+		Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHostImpl,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
+		Contract::WASMConfig::WASMConfiguration as WASMConfig,
+		EngineRuntime as WASMRuntime,
 	},
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Instantiate a compiled module with host exports against the runtime that
 	/// compiled it.
 	///
@@ -62,25 +62,25 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
 					Instance::{
-						Exports::Struct as Exports,
-						WASMInstance::Struct as WASMInstance,
+						Exports::InstanceExports as Exports,
+						WASMInstance::InstanceWASMInstance as WASMInstance,
 					},
-					Module::CompiledModule::Struct as CompiledModule,
+					Module::CompiledModule::ModuleCompiledModule as CompiledModule,
 				},
-				Struct,
+				EngineModuleLoader,
 				Support::GenerateInstanceID::Fn as GenerateInstanceID,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

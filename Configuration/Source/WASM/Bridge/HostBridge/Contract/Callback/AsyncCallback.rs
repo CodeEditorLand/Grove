@@ -18,7 +18,7 @@ pub mod Send;
 
 /// Callback for async function responses
 #[derive(Clone)]
-pub struct Struct {
+pub struct CallbackAsyncCallback {
 	/// Sender for transmitting the response
 	pub(in crate::WASM::Bridge::HostBridge) sender: Arc<
 		tokio::sync::Mutex<Option<tokio::sync::oneshot::Sender<HostResponse>>>,
@@ -30,4 +30,4 @@ pub struct Struct {
 
 use std::sync::Arc;
 
-use crate::WASM::Bridge::HostBridge::Contract::Message::HostResponse::Struct as HostResponse;
+use crate::WASM::Bridge::HostBridge::Contract::Message::HostResponse::MessageHostResponse as HostResponse;

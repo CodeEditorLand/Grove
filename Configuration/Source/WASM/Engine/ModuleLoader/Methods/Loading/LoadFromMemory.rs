@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Load a WASM module from memory
 	///
 	/// The compile runs on a blocking thread for the same reason it does in
@@ -47,24 +47,24 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
 					Module::{
-						CompiledModule::Struct as CompiledModule,
-						ModuleSourceType::Enum as ModuleSourceType,
+						CompiledModule::ModuleCompiledModule as CompiledModule,
+						ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
 					},
-					Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+					Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 				},
-				Struct,
+				EngineModuleLoader,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

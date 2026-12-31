@@ -10,7 +10,7 @@
 //! - Checks only `max_extensions`; execution time is enforced by the WASM
 //!   runtime, not the host.
 
-impl Struct {
+impl BuildRuntimeBuild {
 	/// Validate build configuration; fails when `max_extensions` is `0`.
 	pub fn ValidateConfig(config:&HostConfig) -> Result<()> {
 		if config.max_extensions == 0 {
@@ -27,5 +27,5 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::Struct;
-use crate::Host::Configuration::Config::Struct as HostConfig;
+use super::BuildRuntimeBuild;
+use crate::Host::Configuration::Config::ConfigurationConfiguration as HostConfig;

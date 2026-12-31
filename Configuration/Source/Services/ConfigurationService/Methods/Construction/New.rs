@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Create a new configuration service
 	pub fn new(config_path:Option<PathBuf>) -> Self {
 		let mut config_paths:BBTreeMap<ConfigurationScope, PathBuf> =
@@ -51,11 +51,11 @@ use tokio::sync::RwLock;
 use crate::{
 	Services::{
 		ConfigurationService::{
-			Contract::ConfigurationScope::Enum as ConfigurationScope,
-			Struct,
+			Contract::ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
+			ServicesConfigurationService,
 		},
-		Service::Trait as Service,
+		Service::ServicesService as Service,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

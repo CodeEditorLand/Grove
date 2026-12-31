@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Create a configuration service wired to a Mountain transport;
 	/// `GetAsync` and `SetAsync` then forward to Mountain.
 	pub fn NewWithTransport(
@@ -34,7 +34,7 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::Struct, Service::Trait as Service},
-	Transport::Strategy::Transport::Enum as Transport,
+	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

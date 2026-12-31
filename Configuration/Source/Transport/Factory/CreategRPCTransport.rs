@@ -20,7 +20,7 @@
 pub fn Fn(Address:&str) -> Result<Transport> {
 	#[cfg(feature = "grpc")]
 	{
-		return Ok(Transport::gRPC(gRPCTransport::Struct::New(Address)?));
+		return Ok(Transport::gRPC(gRPCTransport::ChannelgRPCTransport::New(Address)?));
 
 		use crate::Transport::Channel::gRPCTransport;
 	}
@@ -35,4 +35,4 @@ pub fn Fn(Address:&str) -> Result<Transport> {
 
 use anyhow::Result;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

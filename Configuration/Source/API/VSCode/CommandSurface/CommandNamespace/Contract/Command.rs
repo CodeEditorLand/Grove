@@ -10,7 +10,7 @@
 
 /// Command representation
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ContractCommandRow {
 	/// The unique identifier of the command
 	pub id:String,
 }

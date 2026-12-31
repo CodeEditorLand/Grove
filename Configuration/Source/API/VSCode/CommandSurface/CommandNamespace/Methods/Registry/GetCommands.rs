@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Return the locally registered command ids, sorted.
 	pub fn GetCommands(&self) -> Vec<String> {
 		let mut IDs:Vec<String> = self
@@ -29,8 +29,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::Struct as Command,
-		Struct,
+		Contract::Command::ContractCommandRow as Command,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

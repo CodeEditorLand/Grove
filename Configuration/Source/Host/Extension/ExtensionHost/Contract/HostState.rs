@@ -11,7 +11,7 @@
 
 /// Host state
 #[derive(Debug, Clone, PartialEq)]
-pub enum Enum {
+pub enum ContractHostState {
 	/// Host has been created but not initialized
 	Created,
 

@@ -18,7 +18,7 @@
 //! - `contributes` is not projected into `package.json`; the proto carries
 //!   plain strings rather than the structured contribution object.
 
-impl Struct {
+impl HostServer {
 	/// Load an extension from a wire manifest.
 	pub(in crate::Host::Server) async fn LoadExtension(
 		&self,
@@ -117,7 +117,7 @@ impl Struct {
 use anyhow::Context;
 
 use crate::{
-	Host::Server::Struct,
+	Host::Server::HostServer,
 	Transport::Channel::gRPCTransport::Generated::ExtensionManifest,
 	dev_log,
 };

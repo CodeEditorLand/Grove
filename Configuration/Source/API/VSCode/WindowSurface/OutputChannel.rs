@@ -28,7 +28,7 @@ pub mod Output;
 /// A named output channel that logs locally and forwards append/show/hide/
 /// dispose to Mountain.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct WindowSurfaceOutputChannel {
 	/// The name of the output channel
 	pub(super) name:String,
 
@@ -38,4 +38,4 @@ pub struct Struct {
 
 use std::sync::Arc;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

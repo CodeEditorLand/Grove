@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl SpineConnectionSpineConnectionImpl {
 	/// Get the connection metrics
 	pub async fn GetMetrics(&self) -> ConnectionMetrics {
 		self.metrics.read().await.clone()
@@ -22,12 +22,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::Struct as ConnectionMetrics,
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
-			SpineConnectionImpl::Struct,
+			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionState::SpineConnectionConnectionState as ConnectionState,
+			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
+			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,
 		},
 	},
 	dev_log,

@@ -154,13 +154,13 @@ mod Tests {
 	use std::sync::Arc;
 
 	use crate::Host::Runtime::Lifecycle::{
-		Event::LifecycleEvent::Enum as LifecycleEvent,
+		Event::LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
 		State::{
 			LifecycleManager::{
-				Contract::LifecycleCallback::Type as LifecycleCallback,
-				Struct as LifecycleManager,
+				Contract::LifecycleCallback::ContractLifecycleCallback as LifecycleCallback,
+				StateLifecycleManager as LifecycleManager,
 			},
-			LifecycleState::Enum as LifecycleState,
+			LifecycleState::StateLifecycleState as LifecycleState,
 		},
 	};
 }

@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Default`.
 
-impl Struct {
+impl EventActivationReport {
 	/// An empty report
 	pub fn New() -> Self { Self::default() }
 }
 
-use super::Struct;
+use super::EventActivationReport;

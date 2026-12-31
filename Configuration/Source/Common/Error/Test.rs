@@ -56,5 +56,5 @@ mod Test {
 		);
 	}
 
-	use crate::Common::Error::GroveError::Enum as GroveError;
+	use crate::Common::Error::GroveError::ErrorGroveErrorEnum as GroveError;
 }

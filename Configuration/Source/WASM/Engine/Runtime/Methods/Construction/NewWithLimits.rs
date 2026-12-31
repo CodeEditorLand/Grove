@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Create a new WASM runtime with an explicit sandbox policy.
 	///
 	/// `limits` is authoritative: [`Self::CreateStore`] installs
@@ -78,7 +78,7 @@ impl Struct {
 				let tick_keepalive = Arc::downgrade(&ticker_keepalive);
 
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 					let mut ticker = tokio::time::interval(
 						Duration::from_millis(EpochTickMilliseconds),
@@ -189,15 +189,15 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::{
 				Contract::{
 					EpochTickMilliseconds::Const as EpochTickMilliseconds,
-					WASMConfig::Struct as WASMConfig,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct,
+				EngineRuntime,
 			},
 		},
 		Limit::{

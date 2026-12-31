@@ -9,7 +9,7 @@
 //!
 //! - Returns an error if the bytes are not a valid JSON `TransportMessage`.
 
-impl Struct {
+impl StrategyTransportMessage {
 	/// Deserialize message from bytes.
 	///
 	/// # Errors
@@ -20,4 +20,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::StrategyTransportMessage;

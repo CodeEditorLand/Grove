@@ -18,7 +18,7 @@
 //! - A bridge `Err` becomes a `success = false` response, matching the wire
 //!   message's own failure fields.
 
-impl Struct {
+impl HostServer {
 	/// Dispatch one wire `ExtensionAPICall` through the host's API bridge.
 	pub(in crate::Host::Server) async fn CallExtensionAPI(
 		&self,
@@ -149,8 +149,8 @@ impl Struct {
 
 use crate::{
 	Host::{
-		Runtime::APIBridge::Contract::APICallRequest::Struct as APICallRequest,
-		Server::{Methods::Mapping::ArgumentsOf, Struct},
+		Runtime::APIBridge::Contract::APICallRequest::ContractAPICallRequest as APICallRequest,
+		Server::{Methods::Mapping::ArgumentsOf, HostServer},
 	},
 	Transport::Channel::gRPCTransport::Generated::{
 		ApiCallRequest,

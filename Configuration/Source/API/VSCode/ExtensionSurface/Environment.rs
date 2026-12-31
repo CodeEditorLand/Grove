@@ -82,7 +82,7 @@ mod Test;
 
 /// Environment namespace
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ExtensionSurfaceEnvironment {
 	/// Optional transport to Mountain for host UI round-trips.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) transport:
 		Option<Arc<Transport>>,
@@ -95,4 +95,4 @@ use std::sync::Arc;
 
 use serde_json;
 
-use crate::{Transport::Strategy::Transport::Enum as Transport, dev_log};
+use crate::{Transport::Strategy::Transport::StrategyTransport as Transport, dev_log};

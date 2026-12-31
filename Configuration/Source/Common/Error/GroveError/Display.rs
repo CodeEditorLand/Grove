@@ -8,7 +8,7 @@
 //!
 //! - Text only; no structured fields.
 
-impl fmt::Display for Enum {
+impl fmt::Display for ErrorGroveErrorEnum {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::ExtensionNotFound { extension_id, message } => {
@@ -168,4 +168,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
+use super::ErrorGroveErrorEnum;

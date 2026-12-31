@@ -14,4 +14,4 @@ impl From<tonic::Status> for gRPCTransportError {
 	}
 }
 
-use super::Enum as gRPCTransportError;
+use super::gRPCTransportgRPCTransportError as gRPCTransportError;

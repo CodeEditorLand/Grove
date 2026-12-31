@@ -44,5 +44,5 @@ mod Test {
 
 	use std::sync::atomic::Ordering;
 
-	use super::super::Struct as ProviderStore;
+	use super::super::ContractProviderStore as ProviderStore;
 }

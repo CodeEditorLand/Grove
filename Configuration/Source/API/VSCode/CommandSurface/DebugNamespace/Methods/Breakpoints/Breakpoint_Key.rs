@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceDebugNamespace {
 	/// Key a breakpoint by `id` when present, else by its canonical JSON.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Breakpoint_Key(
 		Breakpoint:&serde_json::Value,
@@ -27,12 +27,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DebugNamespace::Struct,
+		CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

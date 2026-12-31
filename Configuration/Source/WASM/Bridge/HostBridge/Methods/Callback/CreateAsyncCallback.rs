@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Create async callback
 	pub async fn CreateAsyncCallback(
 		&self,
@@ -51,11 +51,11 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
-			Contract::Callback::AsyncCallback::Struct as AsyncCallback,
-			Struct,
+			Contract::Callback::AsyncCallback::CallbackAsyncCallback as AsyncCallback,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

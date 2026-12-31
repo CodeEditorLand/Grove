@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Shared load path for memory and file loads with explicit options.
 	pub(in crate::WASM::Engine::ModuleLoader) async fn Load_With_Options(
 		&self,
@@ -58,7 +58,7 @@ impl Struct {
 				let compile_options = options.clone();
 
 				let module = Hosted::Execution::Spawn::Blocking(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					move || {
 						CompileBytesWithOptions(
 							&compile_runtime,
@@ -111,17 +111,17 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
 					Module::{
-						CompiledModule::Struct as CompiledModule,
-						ModuleSourceType::Enum as ModuleSourceType,
+						CompiledModule::ModuleCompiledModule as CompiledModule,
+						ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
 					},
-					Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+					Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 				},
-				Struct,
+				EngineModuleLoader,
 				Support::{
 					CompileBytesWithOptions::Fn as CompileBytesWithOptions,
 					ComputeHashValue::Fn as ComputeHashValue,
@@ -130,10 +130,10 @@ use crate::{
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

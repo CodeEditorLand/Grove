@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Section-qualified key: `<Section>.<Key>` when a section is set, else
 	/// `<Key>`.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) fn Full_Key(
@@ -31,6 +31,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

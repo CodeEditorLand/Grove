@@ -10,7 +10,7 @@
 //!
 //! - Refuses a connection, serialization, request or deserialization failure.
 
-impl Struct {
+impl BuildServiceRegister {
 	/// Update service information: connect, send `grove:updateService` with the
 	/// service id and registration, and deserialize the reply.
 	pub async fn UpdateRegistration(
@@ -59,14 +59,14 @@ use serde::{Deserialize, Serialize};
 use crate::{
 	Binary::Build::ServiceRegister::{
 		Contract::{
-			ServiceRegistration::Struct as ServiceRegistration,
-			ServiceRegistrationResult::Struct as ServiceRegistrationResult,
+			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
+			ServiceRegistrationResult::ContractServiceRegistrationResult as ServiceRegistrationResult,
 		},
-		Struct,
+		BuildServiceRegister,
 	},
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 	},
 	dev_log,
 };

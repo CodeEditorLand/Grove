@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ChannelIPCTransport {
 	/// Refuses a send when the transport has no usable connection.
 	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(
 		&self,
@@ -40,18 +40,18 @@ use tokio::{
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
-			Contract::IPCTransportError::Enum as IPCTransportError,
-			Struct,
+			Contract::IPCTransportError::ContractIPCTransportError as IPCTransportError,
+			ChannelIPCTransport,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportMessage::StrategyTransportMessage as TransportMessage,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

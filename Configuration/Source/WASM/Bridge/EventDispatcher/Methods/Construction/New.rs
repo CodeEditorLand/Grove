@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeEventDispatcher {
 	/// Create a dispatcher with the default export names.
 	pub fn new() -> Self {
 		Self {
@@ -42,7 +42,7 @@ use crate::{
 					DefaultEventExport::Const as DefaultEventExport,
 					DefaultRequestExport::Const as DefaultRequestExport,
 				},
-				Struct,
+				BridgeEventDispatcher,
 			},
 			GuestMemory::{
 				Constants::{
@@ -51,11 +51,11 @@ use crate::{
 					DefaultMemoryExport::Const as DefaultMemoryExport,
 					MaxTransferBytes::Const as MaxTransferBytes,
 				},
-				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-				Store::StoreInstance::Struct as StoreInstance,
+				Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
+				Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			},
 		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
 	},
 	dev_log,
 };

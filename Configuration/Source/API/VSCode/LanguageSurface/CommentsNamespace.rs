@@ -23,7 +23,7 @@ mod Test;
 
 /// Comments namespace - the `vscode.comments` surface.
 #[derive(Debug)]
-pub struct Struct {
+pub struct LanguageSurfaceCommentsNamespace {
 	/// Active comment-controller registrations.
 	store:Arc<ProviderStore>,
 
@@ -37,9 +37,9 @@ use serde_json;
 
 use crate::{
 	API::VSCode::Contract::{
-		Disposable::Struct as Disposable,
-		ProviderStore::Struct as ProviderStore,
+		Disposable::ContractDisposable as Disposable,
+		ProviderStore::ContractProviderStore as ProviderStore,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

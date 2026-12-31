@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl MainEntryRow {
 	/// Validate an extension
 	pub(in crate::Binary::Main::Entry) async fn RunValidation(
 		args:CLIArgs,
@@ -21,7 +21,7 @@ impl Struct {
 
 		let result = Self::ValidateExtension(&path, false).await?;
 
-		if result.is_valid {
+		if result.Body.is_valid {
 			dev_log!("extensions", "Extension validation passed");
 
 			Ok(())
@@ -39,9 +39,9 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
+		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

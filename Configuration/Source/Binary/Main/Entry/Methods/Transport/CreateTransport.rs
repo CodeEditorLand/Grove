@@ -10,7 +10,7 @@
 //!
 //! - The transport is built but not connected here.
 
-impl Struct {
+impl MainEntryRow {
 	/// Create transport based on arguments
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
@@ -23,13 +23,13 @@ impl Struct {
 				use crate::Transport::Channel::gRPCTransport;
 
 				Ok(Transport::gRPC(
-					gRPCTransport::Struct::New(&args.grpc_address)
+					gRPCTransport::ChannelgRPCTransport::New(&args.grpc_address)
 						.context("Failed to create gRPC transport")?,
 				))
 			},
 
 			"ipc" => {
-				use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+				use crate::Transport::Channel::IPCTransport::ChannelIPCTransport as IPCTransport;
 
 				Ok(Transport::IPC(
 					IPCTransport::New()
@@ -38,7 +38,7 @@ impl Struct {
 			},
 
 			"wasm" => {
-				use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+				use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
 
 				Ok(Transport::WASM(
 					WASMTransportImpl::new(
@@ -67,9 +67,9 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
+		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

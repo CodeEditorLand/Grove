@@ -23,7 +23,7 @@ mod Test;
 
 /// Tasks namespace - the `vscode.tasks` surface.
 #[derive(Debug)]
-pub struct Struct {
+pub struct WorkspaceSurfaceTasksNamespace {
 	/// Active task provider registrations.
 	store:Arc<ProviderStore>,
 
@@ -40,9 +40,9 @@ use serde_json;
 
 use crate::{
 	API::VSCode::Contract::{
-		Disposable::Struct as Disposable,
-		ProviderStore::Struct as ProviderStore,
+		Disposable::ContractDisposable as Disposable,
+		ProviderStore::ContractProviderStore as ProviderStore,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

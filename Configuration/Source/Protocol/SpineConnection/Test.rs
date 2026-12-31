@@ -102,11 +102,11 @@ mod Test {
 	}
 
 	use crate::Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
-			SpineConnectionImpl::Struct as SpineConnectionImpl,
+			ConnectionState::SpineConnectionConnectionState as ConnectionState,
+			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
+			SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 		},
 	};
 }

@@ -62,11 +62,11 @@ mod Test {
 	use serde::{Deserialize, Serialize};
 
 	use crate::Common::Traits::{
-		Error::GroveError::Enum as GroveError,
+		Error::GroveError::ErrorGroveErrorEnumType as GroveError,
 		Operation::{
-			Retryable::Trait as Retryable,
-			RetryableTrait::Struct as RetryableTrait,
-			Serializable::Trait as Serializable,
+			Retryable::OperationRetryable as Retryable,
+			RetryableTrait::OperationRetryableTrait as RetryableTrait,
+			Serializable::OperationSerializable as Serializable,
 		},
 	};
 }

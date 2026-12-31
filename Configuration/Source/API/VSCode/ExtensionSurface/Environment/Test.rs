@@ -22,5 +22,5 @@ mod Test {
 		assert!(!Env.Language().is_empty());
 	}
 
-	use crate::API::VSCode::ExtensionSurface::Environment::Struct as Environment;
+	use crate::API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment as Environment;
 }

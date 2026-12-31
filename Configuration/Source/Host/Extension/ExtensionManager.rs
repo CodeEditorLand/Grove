@@ -49,7 +49,7 @@ pub mod Methods;
 mod Test;
 
 /// Extension manager for handling extension lifecycle
-pub struct Struct {
+pub struct ExtensionExtensionManager {
 	/// WASM runtime for executing extensions
 	pub(in crate::Host::Extension::ExtensionManager) wasm_runtime:
 		Arc<WASMRuntime>,
@@ -78,13 +78,13 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::Contract::{
-			ExtensionInfo::Struct as ExtensionInfo,
-			ExtensionState::Enum as ExtensionState,
-			ExtensionStats::Struct as ExtensionStats,
+			ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+			ExtensionState::ContractExtensionState as ExtensionState,
+			ExtensionStats::ContractExtensionStats as ExtensionStats,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

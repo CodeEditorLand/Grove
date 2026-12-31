@@ -15,7 +15,7 @@ mod Test {
 	/// Asserts a new transport keeps the address it was constructed with.
 	#[test]
 	fn TestgRPCTransportCreation() {
-		let Result = Struct::New("127.0.0.1:50050");
+		let Result = ChannelgRPCTransport::New("127.0.0.1:50050");
 
 		assert!(Result.is_ok());
 
@@ -25,11 +25,11 @@ mod Test {
 	/// Asserts a new transport starts disconnected.
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
-		assert!(!Struct::New("127.0.0.1:50050").unwrap().IsConnected());
+		assert!(!ChannelgRPCTransport::New("127.0.0.1:50050").unwrap().IsConnected());
 	}
 
 	use crate::Transport::{
-		Channel::gRPCTransport::Struct,
-		Strategy::TransportStrategy::Trait as TransportStrategy,
+		Channel::gRPCTransport::ChannelgRPCTransport,
+		Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 	};
 }

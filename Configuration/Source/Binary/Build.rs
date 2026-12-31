@@ -18,9 +18,9 @@ mod Test {
 	#[test]
 	fn test_module_exists() {
 		// Test that module can be imported
-		let _ = RuntimeBuild::Struct;
+		let _ = RuntimeBuild::BuildRuntimeBuild;
 
-		let _ = ServiceRegister::Struct;
+		let _ = ServiceRegister::BuildServiceRegister;
 	}
 
 	use super::*;

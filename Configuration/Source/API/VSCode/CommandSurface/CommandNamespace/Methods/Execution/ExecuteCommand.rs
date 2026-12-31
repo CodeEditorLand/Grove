@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Execute a command: runs a locally registered callback when one exists,
 	/// otherwise forwards `commands:execute` to Mountain.
 	/// When neither is available, returns an error so callers can fall back.
@@ -55,8 +55,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::Struct as Command,
-		Struct,
+		Contract::Command::ContractCommandRow as Command,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

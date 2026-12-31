@@ -56,7 +56,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(gRPCTransport::Struct::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(&grpc_address)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
@@ -115,7 +115,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	WASMConfig.cache_dir = CacheDir;
 
-	let host = RuntimeBuild::Struct::BuildHost(
+	let host = RuntimeBuild::BuildRuntimeBuild::BuildHost(
 		transport,
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
 		HostConfig::default(),
@@ -143,7 +143,7 @@ pub(in crate::CLI::Run) async fn Fn(
 	}
 
 	crate::Host::Server::Methods::Serve::Fn(
-		Arc::new(crate::Host::Server::Struct::new(Arc::new(host))),
+		Arc::new(crate::Host::Server::HostServer::new(Arc::new(host))),
 		ListenAddress,
 	)
 	.await
@@ -154,17 +154,17 @@ use std::{path::PathBuf, sync::Arc};
 use crate::{
 	Binary::Build::RuntimeBuild,
 	CLI::Run::Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir,
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::Configuration::Config::ConfigurationConfiguration as HostConfig,
 	Transport::{
 		Channel::{
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
+			IPCTransport::ChannelIPCTransport as IPCTransport,
+			WASMTransport::ChannelWASMTransport as WASMTransportImpl,
 			gRPCTransport,
 		},
-		Strategy::Transport::Enum as TransportEnum,
+		Strategy::Transport::StrategyTransport as TransportEnum,
 	},
 	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
+		Contract::WASMConfig::WASMConfiguration as WASMConfig,
+		EngineRuntime as WASMRuntime,
 	},
 };

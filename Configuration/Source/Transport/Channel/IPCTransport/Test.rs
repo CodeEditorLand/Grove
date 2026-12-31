@@ -47,7 +47,7 @@ mod Test {
 	use std::path::Path;
 
 	use crate::Transport::{
-		Channel::IPCTransport::Struct as IPCTransport,
-		Strategy::TransportStrategy::Trait as TransportStrategy,
+		Channel::IPCTransport::ChannelIPCTransport as IPCTransport,
+		Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 	};
 }

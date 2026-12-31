@@ -8,7 +8,7 @@
 //!
 //! - Does not forward notifications.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Create a new output channel
 	///
 	/// # Arguments
@@ -17,4 +17,4 @@ impl Struct {
 	pub fn new(name:String) -> Self { Self { name, transport:None } }
 }
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
+use crate::API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel;

@@ -10,7 +10,7 @@
 //!
 //! - Does not read the user's settings or discover extensions.
 
-impl Default for Struct {
+impl Default for ConfigurationConfiguration {
 	fn default() -> Self {
 		Self {
 			api_logging:false,
@@ -29,5 +29,5 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::ConfigurationConfiguration;
 use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

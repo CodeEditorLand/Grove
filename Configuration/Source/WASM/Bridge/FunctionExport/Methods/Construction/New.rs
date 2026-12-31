@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeFunctionExport {
 	/// Create a new function export manager
 	pub fn new(bridge:Arc<HostBridge>) -> Self {
 		Self {
@@ -33,26 +33,26 @@ use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
 			Contract::{
-				ExportConfig::Struct as ExportConfig,
-				HostFunctionRegistry::Struct as HostFunctionRegistry,
+				ExportConfig::ExportConfiguration as ExportConfig,
+				HostFunctionRegistry::ContractHostFunctionRegistry as HostFunctionRegistry,
 			},
-			Struct,
+			BridgeFunctionExport,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
-				Callback::HostFunctionCallback::Type as HostFunctionCallback,
+				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
-					FunctionSignature::Struct as FunctionSignature,
-					ParamType::Enum as ParamType,
-					ReturnType::Enum as ReturnType,
+					FunctionSignature::SignatureFunctionSignature as FunctionSignature,
+					ParamType::SignatureParamType as ParamType,
+					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			Struct as HostBridgeImpl,
-			Struct as HostBridge,
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

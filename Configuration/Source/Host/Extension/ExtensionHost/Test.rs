@@ -39,10 +39,10 @@ mod Test {
 	}
 
 	use crate::Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionHost::Contract::{
-			HostState::Enum as HostState,
-			HostStats::Struct as HostStats,
+			HostState::ContractHostState as HostState,
+			HostStats::ContractHostStats as HostStats,
 		},
 	};
 }

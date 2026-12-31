@@ -62,7 +62,7 @@ mod Test;
 
 /// WASM transport for direct module communication
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct ChannelWASMTransport {
 	/// WASM runtime
 	pub(in crate::Transport::Channel::WASMTransport) runtime:Arc<WASMRuntime>,
 
@@ -114,18 +114,18 @@ use tokio::sync::RwLock;
 use crate::{
 	Transport::{
 		Channel::WASMTransport::Contract::{
-			FunctionCallStats::Struct as FunctionCallStats,
-			ModuleInstance::Struct as ModuleInstance,
-			WASMModuleInfo::Struct as WASMModuleInfo,
+			FunctionCallStats::ContractFunctionCallStats as FunctionCallStats,
+			ModuleInstance::ContractModuleInstance as ModuleInstance,
+			WASMModuleInfo::ContractWASMModuleInfo as WASMModuleInfo,
 		},
-		Strategy::TransportStats::Struct as TransportStats,
-		TransportConfig::Struct as TransportConfig,
+		Strategy::TransportStats::StrategyTransportStats as TransportStats,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	WASM::{
-		Bridge::HostBridge::Struct as HostBridgeImpl,
+		Bridge::HostBridge::BridgeHostBridge as HostBridgeImpl,
 		Engine::{
-			MemoryManager::Struct as MemoryManagerImpl,
-			Runtime::Struct as WASMRuntime,
+			MemoryManager::EngineMemoryManager as MemoryManagerImpl,
+			Runtime::EngineRuntime as WASMRuntime,
 		},
 	},
 };

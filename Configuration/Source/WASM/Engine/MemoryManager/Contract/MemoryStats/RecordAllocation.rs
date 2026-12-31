@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ContractMemoryStats {
 	/// Update stats with new allocation
 	pub fn RecordAllocation(&mut self, size_bytes:u64) {
 		self.total_allocated += size_bytes;
@@ -26,4 +26,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractMemoryStats;

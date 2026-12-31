@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceEnvironment {
 	/// Create an Environment wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
@@ -24,7 +24,7 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{
-	API::VSCode::ExtensionSurface::Environment::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

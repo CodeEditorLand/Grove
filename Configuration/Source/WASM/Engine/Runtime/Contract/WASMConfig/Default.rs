@@ -9,7 +9,7 @@
 //!
 //! - Same defaults for every runtime.
 
-impl Default for Struct {
+impl Default for WASMConfiguration {
 	fn default() -> Self {
 		Self {
 			allow_host_memory:false,
@@ -39,9 +39,9 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::WASMConfiguration;
 use crate::WASM::{
-	Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities,
+	Engine::Runtime::Contract::WasiCapabilities::ContractWasiCapabilities as WasiCapabilities,
 	Limit::{
 		DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,
 		DefaultMemoryLimitMB::Const as DefaultMemoryLimitMB,

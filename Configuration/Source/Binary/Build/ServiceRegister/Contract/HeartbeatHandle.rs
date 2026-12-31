@@ -11,6 +11,8 @@
 //!   without `Stop` cannot leave a detached heartbeat loop running.
 //!
 //! ## Limits
+//! - Classification: operational RAII handle (oneshot stop sender + task join
+//!   handle), not a Container row.
 //!
 //! - `Stop` waits for an in-flight heartbeat request to finish; it does not
 //!   cancel a request already sent to Mountain.
@@ -20,7 +22,7 @@
 mod Test;
 
 /// Handle that stops the heartbeat loop and owns its spawned task.
-pub struct Struct {
+pub struct ContractHeartbeatHandle {
 	/// Sends the stop signal; `None` once stopped or dropped.
 	stop:Option<tokio::sync::oneshot::Sender<()>>,
 
@@ -28,7 +30,7 @@ pub struct Struct {
 	task:Option<tokio::task::JoinHandle<()>>,
 }
 
-impl Struct {
+impl ContractHeartbeatHandle {
 	/// Builds a handle from the loop's stop signal and task.
 	pub(in crate::Binary::Build::ServiceRegister) fn new(
 		stop:tokio::sync::oneshot::Sender<()>,
@@ -50,7 +52,7 @@ impl Struct {
 	}
 }
 
-impl Drop for Struct {
+impl Drop for ContractHeartbeatHandle {
 	fn drop(&mut self) {
 		if let Some(stop) = self.stop.take() {
 			let _ = stop.send(());

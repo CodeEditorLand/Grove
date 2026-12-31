@@ -10,7 +10,7 @@
 
 /// Configuration value
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ContractConfigurationValue {
 	/// Value
 	pub value:Value,
 
@@ -23,4 +23,4 @@ pub struct Struct {
 
 use serde_json::Value;
 
-use crate::Services::ConfigurationService::Contract::ConfigurationScope::Enum as ConfigurationScope;
+use crate::Services::ConfigurationService::Contract::ConfigurationScope::ContractConfigurationScope as ConfigurationScope;

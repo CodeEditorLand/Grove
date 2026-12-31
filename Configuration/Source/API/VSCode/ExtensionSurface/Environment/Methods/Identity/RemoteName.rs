@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceEnvironment {
 	/// Get the remote authority name, if any.
 	pub fn RemoteName(&self) -> Option<String> {
 		Hosted::Environment::Read::String("VSCODE_REMOTE_NAME")
@@ -20,7 +20,7 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{
-	API::VSCode::ExtensionSurface::Environment::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Extract module information from a compiled module
 	pub(in crate::WASM::Engine::ModuleLoader) fn ExtractModuleInfo(
 		&self,
@@ -89,27 +89,27 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
 					Declaration::{
-						ImportDeclaration::Struct as ImportDeclaration,
-						ImportKind::Enum as ImportKind,
+						ImportDeclaration::DeclarationImportDeclaration as ImportDeclaration,
+						ImportKind::DeclarationImportKind as ImportKind,
 					},
 					Instance::{
-						Exports::Struct as Exports,
-						ModuleInfo::Struct as ModuleInfo,
+						Exports::InstanceExports as Exports,
+						ModuleInfo::InstanceModuleInfo as ModuleInfo,
 					},
 				},
-				Struct,
+				EngineModuleLoader,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ChannelgRPCTransport {
 	/// Returns a snapshot of transport statistics.
 	pub async fn Statistics(&self) -> TransportStats {
 		self.Statistics.read().await.clone()
@@ -27,20 +27,20 @@ use tonic::transport::{Channel, Endpoint};
 use crate::{
 	Transport::{
 		Channel::gRPCTransport::{
-			Struct,
-			gRPCTransportError::Enum as gRPCTransportError,
+			ChannelgRPCTransport,
+			gRPCTransportError::gRPCTransportgRPCTransportError as gRPCTransportError,
 		},
 		Strategy::{
 			Request::{
 				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

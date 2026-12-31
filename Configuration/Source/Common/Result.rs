@@ -10,4 +10,4 @@
 //! - An alias only; it adds no error variants.
 
 /// Common result type for Grove operations.
-pub type Type<T> = anyhow::Result<T>;
+pub type CommonResultType<T> = anyhow::Result<T>;

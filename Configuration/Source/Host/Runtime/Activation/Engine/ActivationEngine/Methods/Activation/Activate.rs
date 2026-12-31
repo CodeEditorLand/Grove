@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineActivationEngine {
 	/// Activate an extension
 	pub async fn activate(
 		&self,
@@ -51,18 +51,18 @@ impl Struct {
 		}
 
 		// Parse activation events
-		let activation_events:Result<Vec<ActivationEvent::Enum>> =
+		let activation_events:Result<Vec<ActivationEvent::EventActivationEvent>> =
 			extension_info
 				.activation_events
 				.iter()
-				.map(|e| ActivationEvent::Enum::FromStr(e))
+				.map(|e| ActivationEvent::EventActivationEvent::FromStr(e))
 				.collect();
 
 		let activation_events = activation_events
 			.with_context(|| "Failed to parse activation events")?;
 
 		// Create activation context
-		let context = ActivationContext::Struct::default();
+		let context = ActivationContext::EngineActivationContext::default();
 
 		// Run the activation through the extension-type dispatcher.
 		let activation_result = G!(Take_Ok(
@@ -149,22 +149,22 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionState::Enum as ExtensionState,
-				ExtensionType::Enum as ExtensionType,
+				ExtensionState::ContractExtensionState as ExtensionState,
+				ExtensionType::ContractExtensionType as ExtensionType,
 			},
-			Struct as ExtensionManagerImpl,
+			ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
 			Contract::{
-				ActivationError::Enum as ActivationError,
+				ActivationError::ContractActivationError as ActivationError,
 				Result::ActivationResult,
 			},
 			Engine::{
 				ActivationContext,
-				ActivationEngine::Struct,
+				ActivationEngine::EngineActivationEngine,
 				ActivationHandler,
 				WildMatch,
 			},
@@ -173,10 +173,10 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::Struct as EventDispatchResult,
-			Struct as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+			BridgeEventDispatcher as GuestEventDispatcher,
 		},
-		Engine::ModuleLoader::Struct as ModuleLoaderImpl,
+		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},
 	dev_log,
 };

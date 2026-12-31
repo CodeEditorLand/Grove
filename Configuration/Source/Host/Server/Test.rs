@@ -124,7 +124,7 @@ mod Test {
 
 	use crate::{
 		Host::{
-			Extension::ExtensionManager::Contract::ExtensionState::Enum as ExtensionState,
+			Extension::ExtensionManager::Contract::ExtensionState::ContractExtensionState as ExtensionState,
 			Server::Methods::Mapping::{
 				ArgumentsOf,
 				IdentifierOf,

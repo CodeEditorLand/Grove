@@ -11,7 +11,7 @@
 
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct FileFileCreate {
 	/// A file or folder uri
 	pub uri:String,
 
@@ -22,4 +22,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::File::CreateFileOptions::Struct as CreateFileOptions;
+use crate::API::Types::File::CreateFileOptions::FileCreateFileOptions as CreateFileOptions;

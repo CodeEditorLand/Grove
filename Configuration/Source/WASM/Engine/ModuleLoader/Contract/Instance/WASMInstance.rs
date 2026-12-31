@@ -9,7 +9,7 @@
 //! - See the item contract below for details.
 
 /// Module instance with store
-pub struct Struct {
+pub struct InstanceWASMInstance {
 	/// The WASM instance
 	pub instance:Instance,
 
@@ -35,13 +35,13 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::Runtime::{
 			Contract::{
-				StoreData::Struct as StoreData,
-				WASMConfig::Struct as WASMConfig,
+				StoreData::ContractStoreData as StoreData,
+				WASMConfig::WASMConfiguration as WASMConfig,
 			},
-			Struct as WASMRuntime,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 	dev_log,

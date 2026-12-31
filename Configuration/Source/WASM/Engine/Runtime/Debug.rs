@@ -8,10 +8,10 @@
 //!
 //! - Prints the type name only.
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for EngineRuntime {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "WASMRuntime")
 	}
 }
 
-use super::Struct;
+use super::EngineRuntime;

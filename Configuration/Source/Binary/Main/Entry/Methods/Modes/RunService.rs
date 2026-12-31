@@ -18,7 +18,7 @@
 //! - Stopping the heartbeat waits for an in-flight heartbeat request to finish;
 //!   it does not cancel a request already sent to Mountain.
 
-impl Struct {
+impl MainEntryRow {
 	/// Run as a service
 	pub(in crate::Binary::Main::Entry) async fn RunService(
 		args:CLIArgs,
@@ -42,13 +42,13 @@ impl Struct {
 		// unregistering.
 		#[cfg(feature = "websocket")]
 		let mut heartbeat:Option<
-			crate::Binary::Build::ServiceRegister::Contract::HeartbeatHandle::Struct,
+			crate::Binary::Build::ServiceRegister::Contract::HeartbeatHandle::ContractHeartbeatHandle,
 
 		> = None;
 
 		#[cfg(feature = "websocket")]
 		{
-			match crate::Binary::Build::ServiceRegister::Struct::RegisterWithMountain(
+			match crate::Binary::Build::ServiceRegister::BuildServiceRegister::RegisterWithMountain(
 				"grove-host",
 
 				&args.mountain_address,
@@ -66,7 +66,7 @@ impl Struct {
 
 					dev_log!("grove", "Registered with Mountain as '{}'", id);
 
-					match crate::Binary::Build::ServiceRegister::Struct::StartHeartbeatLoop(
+					match crate::Binary::Build::ServiceRegister::BuildServiceRegister::StartHeartbeatLoop(
 						&id,
 
 						30,
@@ -141,7 +141,7 @@ impl Struct {
 
 		#[cfg(feature = "websocket")]
 		if let Some(id) = &service_id {
-			G!(crate::Binary::Build::ServiceRegister::Struct::UnregisterFromMountain(
+			G!(crate::Binary::Build::ServiceRegister::BuildServiceRegister::UnregisterFromMountain(
 				id,
 
 				&args.mountain_address,
@@ -167,9 +167,9 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
+		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

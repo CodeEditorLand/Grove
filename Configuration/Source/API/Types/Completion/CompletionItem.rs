@@ -20,7 +20,7 @@ pub mod New;
 
 /// Completion item
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CompletionCompletionItem {
 	/// The label of this completion item
 	pub label:String,
 
@@ -49,6 +49,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::API::Types::Completion::{
-	CompletionItemDocumentation::Enum as CompletionItemDocumentation,
-	CompletionItemKind::Enum as CompletionItemKind,
+	CompletionItemDocumentation::CompletionCompletionItemDocumentation as CompletionItemDocumentation,
+	CompletionItemKind::CompletionCompletionItemKind as CompletionItemKind,
 };

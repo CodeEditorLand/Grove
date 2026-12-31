@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLmNamespace {
 	/// Register a language-model tool.
 	pub fn RegisterTool(&self, Name:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
@@ -33,11 +33,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::LmNamespace::Struct,
+		LanguageSurface::LmNamespace::LanguageSurfaceLmNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

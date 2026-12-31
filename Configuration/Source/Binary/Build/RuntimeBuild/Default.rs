@@ -8,8 +8,8 @@
 //!
 //! - Carries no state.
 
-impl Default for Struct {
+impl Default for BuildRuntimeBuild {
 	fn default() -> Self { Self }
 }
 
-use super::Struct;
+use super::BuildRuntimeBuild;

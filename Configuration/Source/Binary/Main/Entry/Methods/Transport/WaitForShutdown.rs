@@ -9,7 +9,7 @@
 //!
 //! - Waits only for Ctrl+C; no other shutdown signal is observed.
 
-impl Struct {
+impl MainEntryRow {
 	/// Wait for shutdown signal
 	pub(in crate::Binary::Main::Entry) async fn WaitForShutdown() {
 		dev_log!("lifecycle", "Grove is running. Press Ctrl+C to stop.");
@@ -36,9 +36,9 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
+		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

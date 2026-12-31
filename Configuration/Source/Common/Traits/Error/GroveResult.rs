@@ -9,6 +9,6 @@
 //! - Alias only; `GroveError::Enum` owns the error variants.
 
 /// Result type for Grove operations.
-pub type Type<T> = Result<T, GroveError>;
+pub type ErrorGroveResultTypeType<T> = Result<T, GroveError>;
 
-use super::GroveError::Enum as GroveError;
+use super::GroveError::ErrorGroveErrorEnumType as GroveError;

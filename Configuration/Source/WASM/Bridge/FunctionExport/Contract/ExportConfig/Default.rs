@@ -9,7 +9,7 @@
 //!
 //! - Same defaults for every export manager.
 
-impl Default for Struct {
+impl Default for ExportConfiguration {
 	fn default() -> Self {
 		Self {
 			auto_export:true,
@@ -25,4 +25,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::ExportConfiguration;

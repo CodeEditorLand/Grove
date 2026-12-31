@@ -11,7 +11,7 @@
 //! - The provider object itself is not transported to Mountain; only the
 //!   selector filters and trigger characters are forwarded.
 
-impl Struct {
+impl LanguageSurfaceLanguageNamespace {
 	/// Register on-type formatting provider, forwarding its trigger
 	/// characters.
 	pub fn RegisterOnTypeFormattingEditProvider(
@@ -35,19 +35,19 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		CommandSurface::DiagnosticCollection::CommandSurfaceDiagnosticCollection as DiagnosticCollection,
 		Contract::{
-			Disposable::Struct as Disposable,
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		LanguageSurface::{
-			CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
-			LanguageNamespace::Struct,
+			CompletionItemProvider::CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProvider,
+			LanguageNamespace::LanguageSurfaceLanguageNamespace,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

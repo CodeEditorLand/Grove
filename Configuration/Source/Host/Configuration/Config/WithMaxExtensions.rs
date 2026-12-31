@@ -9,7 +9,7 @@
 //!
 //! - Does not clamp the value; `ActivationConcurrency` clamps on read.
 
-impl Struct {
+impl ConfigurationConfiguration {
 	/// Set maximum number of extensions
 	pub fn WithMaxExtensions(mut self, max:usize) -> Self {
 		self.max_extensions = max;
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ConfigurationConfiguration;

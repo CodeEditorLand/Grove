@@ -60,5 +60,5 @@ mod Test {
 		assert_eq!(Window.ActiveRegistrationCount(), 0);
 	}
 
-	use crate::API::VSCode::WindowSurface::Window::Struct as Window;
+	use crate::API::VSCode::WindowSurface::Window::WindowSurfaceWindow as Window;
 }

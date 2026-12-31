@@ -6,12 +6,14 @@
 //!   metadata.
 //!
 //! ## Limits
+//! - Classification: external serde wire DTO for the gRPC service-registration
+//!   protocol — boundary payload preserved verbatim, not a Container row.
 //!
 //! - Data record only.
 
 /// Service registration information
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractServiceRegistration {
 	/// Service name
 	pub name:String,
 
@@ -33,4 +35,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Binary::Build::ServiceRegister::Contract::ServiceType::Enum as ServiceType;
+use crate::Binary::Build::ServiceRegister::Contract::ServiceType::ContractServiceType as ServiceType;

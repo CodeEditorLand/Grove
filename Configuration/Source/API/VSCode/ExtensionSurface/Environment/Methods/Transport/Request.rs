@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceEnvironment {
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::ExtensionSurface::Environment) async fn Request(
 		&self,
@@ -41,7 +41,7 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{
-	API::VSCode::ExtensionSurface::Environment::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

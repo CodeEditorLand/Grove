@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeFunctionExport {
 	/// Get function statistics
 	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())
@@ -24,24 +24,24 @@ use wasmtime::{Caller, Linker, Val};
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
-			Contract::FunctionStats::Struct as FunctionStats,
-			Struct,
+			Contract::FunctionStats::ContractFunctionStats as FunctionStats,
+			BridgeFunctionExport,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
-				Callback::HostFunctionCallback::Type as HostFunctionCallback,
+				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
-					FunctionSignature::Struct as FunctionSignature,
-					ParamType::Enum as ParamType,
-					ReturnType::Enum as ReturnType,
+					FunctionSignature::SignatureFunctionSignature as FunctionSignature,
+					ParamType::SignatureParamType as ParamType,
+					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			Struct as HostBridgeImpl,
-			Struct as HostBridge,
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

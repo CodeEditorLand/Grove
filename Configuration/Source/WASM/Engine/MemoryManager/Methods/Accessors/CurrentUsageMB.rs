@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineMemoryManager {
 	/// Get current memory usage in MB
 	pub fn CurrentUsageMB(&self) -> f64 {
 		self.CurrentUsageBytes() as f64 / (1024.0 * 1024.0)
@@ -27,11 +27,11 @@ use wasmtime::{Memory, MemoryType};
 use crate::{
 	WASM::Engine::MemoryManager::{
 		Contract::{
-			MemoryAllocation::Struct as MemoryAllocation,
-			MemoryLimits::Struct as MemoryLimits,
-			MemoryStats::Struct as MemoryStats,
+			MemoryAllocation::ContractMemoryAllocation as MemoryAllocation,
+			MemoryLimits::ContractMemoryLimits as MemoryLimits,
+			MemoryStats::ContractMemoryStats as MemoryStats,
 		},
-		Struct,
+		EngineMemoryManager,
 	},
 	dev_log,
 };

@@ -10,7 +10,7 @@
 
 /// Source type of a WASM module
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-pub enum Enum {
+pub enum ModuleModuleSourceType {
 	/// Module loaded from a file
 	File,
 
@@ -36,13 +36,13 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::Runtime::{
 			Contract::{
-				StoreData::Struct as StoreData,
-				WASMConfig::Struct as WASMConfig,
+				StoreData::ContractStoreData as StoreData,
+				WASMConfig::WASMConfiguration as WASMConfig,
 			},
-			Struct as WASMRuntime,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 	dev_log,

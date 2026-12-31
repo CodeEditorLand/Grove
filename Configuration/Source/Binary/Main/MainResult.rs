@@ -10,4 +10,4 @@
 //!   failures are reported.
 
 /// Result type returned by the Grove binary entry point.
-pub type Type<T> = anyhow::Result<T>;
+pub type MainMainResult<T> = anyhow::Result<T>;

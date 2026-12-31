@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WASMConfiguration {
 	/// Grant one host directory to WASI guests.
 	pub fn GrantWasiDir(
 		&mut self,
@@ -66,12 +66,12 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::Contract::{
-				WASMConfig::Struct,
-				WasiPreopenDir::Struct as WasiPreopenDir,
+				WASMConfig::WASMConfiguration,
+				WasiPreopenDir::WasiPreopenDirectory as WasiPreopenDir,
 			},
 		},
 		Limit::{

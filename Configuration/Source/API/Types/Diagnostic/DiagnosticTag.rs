@@ -11,7 +11,7 @@
 
 /// Diagnostic tags
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum DiagnosticDiagnosticTag {
 	/// Unused or unnecessary code
 	Unnecessary = 1,
 
@@ -21,4 +21,4 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
+use crate::API::Types::Diagnostic::Diagnostic::DiagnosticDiagnostic as Diagnostic;

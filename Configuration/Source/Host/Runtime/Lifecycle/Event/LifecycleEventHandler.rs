@@ -15,4 +15,4 @@ type LifecycleEventHandler = fn(&str, LifecycleEvent) -> Result<()>;
 
 use anyhow::Result;
 
-use crate::Host::Runtime::Lifecycle::Event::LifecycleEvent::Enum as LifecycleEvent;
+use crate::Host::Runtime::Lifecycle::Event::LifecycleEvent::EventLifecycleEvent as LifecycleEvent;

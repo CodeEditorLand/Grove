@@ -51,7 +51,7 @@ mod Test {
 			DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
 			DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
 		},
-		MessageType::Enum as MessageType,
-		ProtocolConfig::Struct as ProtocolConfig,
+		MessageType::ProtocolMessageType as MessageType,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 	};
 }

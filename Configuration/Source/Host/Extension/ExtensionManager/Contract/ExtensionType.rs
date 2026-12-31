@@ -10,7 +10,7 @@
 
 /// Extension type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ContractExtensionType {
 	/// WebAssembly extension
 	WASM,
 

@@ -23,7 +23,7 @@ pub mod New;
 
 /// A range in a text document
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct Struct {
+pub struct GeometryRange {
 	/// The range's start position
 	pub start:Position,
 
@@ -33,4 +33,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Geometry::Position::Struct as Position;
+use crate::API::Types::Geometry::Position::GeometryPosition as Position;

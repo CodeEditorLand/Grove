@@ -9,7 +9,7 @@
 //!
 //! - Delegates to `InsertWithTrigger::Struct::insert_with_trigger`.
 
-impl Struct {
+impl ContractProviderStore {
 	/// Allocates the next handle and inserts a registration record with no
 	/// trigger characters.
 	pub fn insert(&self, provider_type:&str, selector:&str) -> u32 {
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractProviderStore;

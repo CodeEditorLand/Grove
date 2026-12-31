@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Create a new host bridge
 	pub fn new() -> Self {
 		let (wasm_to_host_tx, wasm_to_host_rx) = mpsc::unbounded_channel();
@@ -56,9 +56,9 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
-		HostBridge::Struct,
+		HostBridge::BridgeHostBridge,
 	},
 	dev_log,
 };

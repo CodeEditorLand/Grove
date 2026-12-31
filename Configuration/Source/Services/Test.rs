@@ -22,4 +22,4 @@ fn test_service_config() {
 	assert!(config.enabled);
 }
 
-use crate::Services::ServiceConfig::Struct as ServiceConfig;
+use crate::Services::ServiceConfig::ServiceConfiguration as ServiceConfig;

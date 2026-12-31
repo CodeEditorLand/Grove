@@ -10,7 +10,7 @@
 //! - Leaves the path and type name unset (`"unknown"`).
 
 /// Convert from serde_json::Error
-impl From<serde_json::Error> for Enum {
+impl From<serde_json::Error> for ErrorGroveErrorEnum {
 	fn from(err:serde_json::Error) -> Self {
 		if err.is_io() {
 			Self::IOError {
@@ -30,4 +30,4 @@ impl From<serde_json::Error> for Enum {
 	}
 }
 
-use super::Enum;
+use super::ErrorGroveErrorEnum;

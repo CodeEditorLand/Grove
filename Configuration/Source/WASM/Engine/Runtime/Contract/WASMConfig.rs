@@ -36,7 +36,7 @@ pub mod Methods;
 
 /// Configuration for the WASM runtime
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct WASMConfiguration {
 	/// Memory limit in MB for WASM modules
 	pub memory_limit_mb:u64,
 
@@ -79,4 +79,4 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::WASM::Engine::Runtime::Contract::WasiCapabilities::Struct as WasiCapabilities;
+use crate::WASM::Engine::Runtime::Contract::WasiCapabilities::ContractWasiCapabilities as WasiCapabilities;

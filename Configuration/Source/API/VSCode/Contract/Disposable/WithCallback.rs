@@ -9,7 +9,7 @@
 //!
 //! - The callback runs at most once, on `dispose`.
 
-impl Struct {
+impl ContractDisposable {
 	/// Create a disposable with a callback invoked on `dispose()`.
 	pub fn WithCallback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self {
 		Self { callback:Some(Arc::new(Mutex::new(Some(callback)))) }
@@ -18,4 +18,4 @@ impl Struct {
 
 use std::sync::{Arc, Mutex};
 
-use super::Struct;
+use super::ContractDisposable;

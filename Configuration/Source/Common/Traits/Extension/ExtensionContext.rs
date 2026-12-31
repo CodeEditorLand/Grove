@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Provides extension-specific context information.
-pub trait Trait: Send + Sync {
+pub trait ExtensionExtensionContext: Send + Sync {
 	/// Returns the extension ID.
 	fn ExtensionID(&self) -> &str;
 

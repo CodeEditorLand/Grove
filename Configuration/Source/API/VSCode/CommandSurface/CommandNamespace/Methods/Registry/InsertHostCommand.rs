@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Insert a host-routed command marker and forward its registration.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn InsertHostCommand(
 		&self,
@@ -47,9 +47,9 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::Struct as Command,
-		Struct,
+		Contract::Command::ContractCommandRow as Command,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };
 

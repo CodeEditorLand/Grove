@@ -9,7 +9,7 @@
 //! - Without the `websocket` feature the call records a failed request and
 //!   returns an explicit error naming the missing feature.
 
-impl Struct {
+impl SpineConnectionSpineConnectionImpl {
 	/// Send a request to the Spine service
 	///
 	/// Returns `Err` when not connected; otherwise sends the request over the
@@ -108,15 +108,15 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::Struct as ConnectionMetrics,
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
-			SpineConnectionImpl::Struct,
+			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionState::SpineConnectionConnectionState as ConnectionState,
+			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
+			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,
 		},
 	},
 	dev_log,
 };
 #[cfg(feature = "websocket")]
-use crate::Transport::Strategy::TransportStrategy::Trait as TransportStrategy;
+use crate::Transport::Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy;

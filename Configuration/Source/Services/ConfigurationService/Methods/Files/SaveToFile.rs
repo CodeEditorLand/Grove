@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Save configuration to a file
 	pub async fn SaveToFile(
 		&self,
@@ -55,11 +55,11 @@ use tokio::sync::RwLock;
 use crate::{
 	Services::{
 		ConfigurationService::{
-			Contract::ConfigurationScope::Enum as ConfigurationScope,
-			Struct,
+			Contract::ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
+			ServicesConfigurationService,
 		},
-		Service::Trait as Service,
+		Service::ServicesService as Service,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

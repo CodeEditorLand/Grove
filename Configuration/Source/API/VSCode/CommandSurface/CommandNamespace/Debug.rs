@@ -8,7 +8,7 @@
 //!
 //! - Does not print callbacks.
 
-impl fmt::Debug for Struct {
+impl fmt::Debug for CommandSurfaceCommandNamespace {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		f.debug_struct("CommandNamespace")
 			.field("transport", &self.transport)
@@ -22,4 +22,4 @@ impl fmt::Debug for Struct {
 
 use std::fmt;
 
-use super::Struct;
+use super::CommandSurfaceCommandNamespace;

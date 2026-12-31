@@ -10,7 +10,7 @@
 
 /// IPC transport error variants.
 #[derive(Debug, thiserror::Error)]
-pub enum Enum {
+pub enum ContractIPCTransportError {
 	/// Failed to establish IPC connection
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),

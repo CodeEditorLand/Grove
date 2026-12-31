@@ -4,7 +4,7 @@
 #[test]
 fn Fn() {
 	assert_eq!(
-		TransportConfig::Struct::default().ConnectionTimeout.as_millis(),
+		TransportConfig::TransportConfiguration::default().ConnectionTimeout.as_millis(),
 		Limit::DefaultConnectionTimeoutMilliseconds::Const as u128
 	);
 }

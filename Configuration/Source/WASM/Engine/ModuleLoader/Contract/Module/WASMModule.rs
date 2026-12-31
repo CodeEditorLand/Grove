@@ -10,7 +10,7 @@
 
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ModuleWASMModule {
 	/// Unique module identifier
 	pub id:String,
 
@@ -57,18 +57,18 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::Contract::{
-				Declaration::ImportDeclaration::Struct as ImportDeclaration,
-				Module::ModuleSourceType::Enum as ModuleSourceType,
+				Declaration::ImportDeclaration::DeclarationImportDeclaration as ImportDeclaration,
+				Module::ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

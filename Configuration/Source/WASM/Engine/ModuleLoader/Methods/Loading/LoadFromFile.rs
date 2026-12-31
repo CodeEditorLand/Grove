@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Load a WASM module from a file
 	///
 	/// The read, the validation and the cranelift compile all run on a
@@ -38,21 +38,21 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
-					Module::CompiledModule::Struct as CompiledModule,
-					Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+					Module::CompiledModule::ModuleCompiledModule as CompiledModule,
+					Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 				},
-				Struct,
+				EngineModuleLoader,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

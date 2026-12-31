@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeEventDispatcher {
 	/// Invoke a provider callback registered by an extension.
 	///
 	/// The request envelope is `{ "args", "callback", "id", "kind":
@@ -75,7 +75,7 @@ use wasmtime::{Instance, Val};
 use crate::{
 	WASM::{
 		Bridge::{
-			EventDispatcher::Struct,
+			EventDispatcher::BridgeEventDispatcher,
 			GuestMemory::{
 				Constants::{
 					DefaultAllocatorExport::Const as DefaultAllocatorExport,
@@ -83,11 +83,11 @@ use crate::{
 					DefaultMemoryExport::Const as DefaultMemoryExport,
 					MaxTransferBytes::Const as MaxTransferBytes,
 				},
-				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-				Store::StoreInstance::Struct as StoreInstance,
+				Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
+				Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			},
 		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
 	},
 	dev_log,
 };

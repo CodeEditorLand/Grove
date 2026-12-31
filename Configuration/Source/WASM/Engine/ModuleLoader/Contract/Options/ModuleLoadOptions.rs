@@ -15,7 +15,7 @@ pub mod Default;
 
 /// Module loading options
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct OptionsModuleLoadOptions {
 	/// Enable lazy compilation (advisory: wasmtime 52 compiles eagerly)
 	pub lazy_compilation:bool,
 

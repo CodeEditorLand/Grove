@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Await the response delivered through the callback with `token`
 	///
 	/// # Errors
@@ -45,17 +45,17 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
 				Error::{
-					BridgeError::Enum as BridgeError,
-					BridgeResult::Type as BridgeResult,
+					BridgeError::ErrorBridgeError as BridgeError,
+					BridgeResult::ErrorBridgeResult as BridgeResult,
 				},
-				Message::HostResponse::Struct as HostResponse,
+				Message::HostResponse::MessageHostResponse as HostResponse,
 			},
-			Struct,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

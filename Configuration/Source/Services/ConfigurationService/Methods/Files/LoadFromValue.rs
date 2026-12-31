@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Load configuration from a value
 	pub async fn LoadFromValue(
 		&self,
@@ -59,13 +59,13 @@ use crate::{
 	Services::{
 		ConfigurationService::{
 			Contract::{
-				ConfigurationScope::Enum as ConfigurationScope,
-				ConfigurationValue::Struct as ConfigurationValue,
+				ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
+				ConfigurationValue::ContractConfigurationValue as ConfigurationValue,
 			},
-			Struct,
+			ServicesConfigurationService,
 		},
-		Service::Trait as Service,
+		Service::ServicesService as Service,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

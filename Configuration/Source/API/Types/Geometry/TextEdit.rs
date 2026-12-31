@@ -16,6 +16,8 @@
 //! ## Limits
 //!
 //! - Does not apply the edit or check that the range matches the document.
+//! - Classification: external VSCode API DTO (serde `range`/`newText` wire
+//!   shape) — boundary payload preserved verbatim, not a Container row.
 
 pub mod Delete;
 
@@ -27,7 +29,7 @@ pub mod Replace;
 
 /// A text change for a document range.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct GeometryTextEdit {
 	/// The range of the text document to be manipulated
 	pub range:Range,
 
@@ -39,6 +41,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::API::Types::Geometry::{
-	Position::Struct as Position,
-	Range::Struct as Range,
+	Position::GeometryPosition as Position,
+	Range::GeometryRange as Range,
 };

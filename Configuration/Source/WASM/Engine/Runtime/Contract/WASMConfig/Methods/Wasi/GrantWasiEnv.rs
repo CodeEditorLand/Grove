@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WASMConfiguration {
 	/// Grant one environment variable to WASI guests.
 	pub fn GrantWasiEnv(
 		&mut self,
@@ -58,10 +58,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::Contract::WASMConfig::Struct,
+			Runtime::Contract::WASMConfig::WASMConfiguration,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

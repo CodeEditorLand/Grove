@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineMemoryManager {
 	/// Book the configured initial allocation for an instance.
 	///
 	/// `initial_memory_mb` is the memory the sandbox grants an instance at
@@ -79,11 +79,11 @@ use wasmtime::{Memory, MemoryType};
 use crate::{
 	WASM::Engine::MemoryManager::{
 		Contract::{
-			MemoryAllocation::Struct as MemoryAllocation,
-			MemoryLimits::Struct as MemoryLimits,
-			MemoryStats::Struct as MemoryStats,
+			MemoryAllocation::ContractMemoryAllocation as MemoryAllocation,
+			MemoryLimits::ContractMemoryLimits as MemoryLimits,
+			MemoryStats::ContractMemoryStats as MemoryStats,
 		},
-		Struct,
+		EngineMemoryManager,
 	},
 	dev_log,
 };

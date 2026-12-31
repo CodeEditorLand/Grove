@@ -10,7 +10,7 @@
 //! - The `bridge` handle is stored but never used.
 
 /// Host function registry for WASM exports
-pub struct Struct {
+pub struct ContractHostFunctionRegistry {
 	/// Registered host functions
 	pub(in crate::WASM::Bridge::FunctionExport) functions:
 		Arc<BBTreeMap<String, RegisteredHostFunction>>,
@@ -25,8 +25,8 @@ use bbtree::BBTreeMap;
 
 use crate::WASM::Bridge::{
 	FunctionExport::Contract::{
-		FunctionStats::Struct as FunctionStats,
-		RegisteredHostFunction::Struct as RegisteredHostFunction,
+		FunctionStats::ContractFunctionStats as FunctionStats,
+		RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 	},
-	HostBridge::Struct as HostBridge,
+	HostBridge::BridgeHostBridge as HostBridge,
 };

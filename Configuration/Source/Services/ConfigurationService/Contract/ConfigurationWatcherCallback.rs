@@ -10,7 +10,7 @@
 
 /// Shared watcher callback invoked with the key and new value when that key
 /// changes.
-pub(in crate::Services::ConfigurationService) type Type =
+pub(in crate::Services::ConfigurationService) type ContractConfigurationWatcherCallback =
 	Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>;
 
 use std::sync::Arc;

@@ -9,7 +9,7 @@
 //!
 //! - Keeps the `anyhow::Error` error type of the inherent parser.
 
-impl std::str::FromStr for Enum {
+impl std::str::FromStr for EventActivationEvent {
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }
@@ -17,4 +17,4 @@ impl std::str::FromStr for Enum {
 
 use anyhow::Result;
 
-use super::Enum;
+use super::EventActivationEvent;

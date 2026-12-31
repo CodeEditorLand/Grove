@@ -8,7 +8,7 @@
 //!
 //! - Leaves optional fields unset; callers own recovery.
 
-impl Enum {
+impl ErrorGroveErrorEnum {
 	/// Create transport error
 	pub fn CreateTransportError(
 		transport_type:impl Into<String>,
@@ -23,4 +23,4 @@ impl Enum {
 	}
 }
 
-use crate::Common::Error::GroveError::Enum;
+use crate::Common::Error::GroveError::ErrorGroveErrorEnum;

@@ -15,4 +15,4 @@ impl From<tonic::transport::Error> for gRPCTransportError {
 	}
 }
 
-use super::Enum as gRPCTransportError;
+use super::gRPCTransportgRPCTransportError as gRPCTransportError;

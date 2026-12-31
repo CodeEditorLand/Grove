@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Register an editor command whose implementation lives in the host
 	/// bridge's extension guest.
 	pub fn RegisterHostTextEditorCommand(
@@ -26,9 +26,9 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::Struct as Command,
-		Struct,
+		Contract::Command::ContractCommandRow as Command,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };
 

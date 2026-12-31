@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionHost {
 	/// Create a new extension host
 	///
 	/// # Arguments
@@ -43,17 +43,17 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::Struct,
-			ExtensionManager::Struct as ExtensionManagerImpl,
+			ExtensionHost::ExtensionExtensionHost,
+			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{
 			APIBridge::{
-				APIBridgeImpl::Struct as APIBridgeImpl,
+				APIBridgeImpl::APIBridgeAPIBridgeImpl as APIBridgeImpl,
 				Contract::{
-					APICallRequest::Struct as APICallRequest,
-					APICallResponse::Struct as APICallResponse,
+					APICallRequest::ContractAPICallRequest as APICallRequest,
+					APICallResponse::ContractAPICallResponse as APICallResponse,
 				},
 			},
 			Activation,
@@ -63,12 +63,12 @@ use crate::{
 			},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::{
-		Bridge::EventDispatcher::EventDispatchResult::Struct as EventDispatchResult,
+		Bridge::EventDispatcher::EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		Engine::Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 	dev_log,

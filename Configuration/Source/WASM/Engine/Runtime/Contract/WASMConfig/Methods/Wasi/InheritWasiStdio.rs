@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WASMConfiguration {
 	/// Let WASI guests inherit host stdin/stdout/stderr.
 	pub fn InheritWasiStdio(&mut self) -> &mut Self {
 		self.wasi_capabilities.inherit_stdio = true;
@@ -52,10 +52,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::Contract::WASMConfig::Struct,
+			Runtime::Contract::WASMConfig::WASMConfiguration,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

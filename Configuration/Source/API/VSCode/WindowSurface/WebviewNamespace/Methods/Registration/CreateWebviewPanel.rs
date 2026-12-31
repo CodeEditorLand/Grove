@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWebviewNamespace {
 	/// Create a webview panel with `ID` and `Title`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
 	pub fn CreateWebviewPanel(&self, ID:&str, Title:&str) -> Disposable {
@@ -36,7 +36,7 @@ impl Struct {
 				let TransportClone = Arc::clone(Transport);
 
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = TransportClone.SendNoResponse(&Bytes).await;
 					},
@@ -70,7 +70,7 @@ impl Struct {
 					let TransportClone = Arc::clone(Transport);
 
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},
@@ -88,11 +88,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::WebviewNamespace::Struct,
+		WindowSurface::WebviewNamespace::WindowSurfaceWebviewNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

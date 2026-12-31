@@ -11,7 +11,7 @@
 
 /// Outcome of delivering one event to one guest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct EventDispatcherEventDispatchResult {
 	/// Extension the event was addressed to.
 	pub extension_id:String,
 

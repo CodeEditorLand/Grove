@@ -11,6 +11,10 @@
 //! ## Limits
 //!
 //! - Does not parse arguments, start the host or perform exit handling.
+//! - Classification: internal binary configuration row; `BinaryConfigurationKind`
+//!   binds the body and `BinaryConfigurationRow = Common::Notice::Container<
+//!   BinaryConfigurationKind>` is the canonical Container row; body builders
+//!   (`new`/`Default`/`WithVerbose`/`WithDebug`) remain on `Struct`.
 
 pub mod Default;
 
@@ -22,7 +26,7 @@ pub mod WithVerbose;
 
 /// Binary configuration
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct BinaryConfiguration {
 	/// Binary name
 	pub name:String,
 
@@ -35,3 +39,9 @@ pub struct Struct {
 	/// Enable debug mode
 	pub debug:bool,
 }
+
+/// Kind subject for one Grove binary configuration row.
+Common::Notice::Define_Notice_Kind!(BinaryConfigurationKind, "GroveBinaryConfiguration", BinaryConfiguration, Columns = ["name", "version", "verbose", "debug"]);
+
+/// Canonical Container row for one Grove binary configuration.
+pub type BinaryConfigurationRow = Common::Notice::Container<BinaryConfigurationKind>;

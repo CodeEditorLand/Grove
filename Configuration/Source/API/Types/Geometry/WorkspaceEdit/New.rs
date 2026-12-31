@@ -8,13 +8,13 @@
 //!
 //! - Holds no file operations.
 
-impl Struct {
+impl GeometryWorkspaceEdit {
 	/// Create a new workspace edit
 	pub fn new() -> Self {
 		Self { changes:Some(BBTreeMap::new()) }
 	}
 }
 
-use super::Struct;
+use super::GeometryWorkspaceEdit;
 
 use bbtree::unsync::BBTreeMap;

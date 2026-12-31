@@ -28,12 +28,12 @@ pub mod New;
 
 /// The outcome of one activation pass: what activated, what did not.
 #[derive(Debug, Default)]
-pub struct Struct {
+pub struct EventActivationReport {
 	/// Extensions that activated, in the order they were attempted
 	pub activated:Vec<ActivationResult>,
 
 	/// Extensions that did not activate, in the order they were attempted
-	pub failed:Vec<Failure::Struct>,
+	pub failed:Vec<Failure::ActivationReportFailure>,
 }
 
 use crate::Host::Runtime::Activation::Contract::Result::ActivationResult;

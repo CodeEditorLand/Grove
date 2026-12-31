@@ -11,7 +11,7 @@
 
 /// Host function definition
 #[derive(Debug)]
-pub struct Struct {
+pub struct ContractFunction {
 	/// Function name
 	pub name:String,
 
@@ -27,8 +27,8 @@ pub struct Struct {
 
 use super::{
 	Callback::{
-		AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
-		HostFunctionCallback::Type as HostFunctionCallback,
+		AsyncHostFunctionCallback::CallbackAsyncHostFunctionCallback as AsyncHostFunctionCallback,
+		HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 	},
-	Signature::FunctionSignature::Struct as FunctionSignature,
+	Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 };

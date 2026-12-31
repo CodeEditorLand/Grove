@@ -10,7 +10,7 @@
 //!
 //! - Start and stop do no I/O beyond logging and the flag.
 
-impl Service for Struct {
+impl Service for ServicesConfigurationService {
 	fn name(&self) -> &str { &self.name }
 
 	async fn start(&self) -> Result<()> {
@@ -45,9 +45,9 @@ use anyhow::{Context, Result};
 use serde_json::Value;
 use tokio::sync::RwLock;
 
-use super::Struct;
+use super::ServicesConfigurationService;
 use crate::{
-	Services::Service::Trait as Service,
-	Transport::Strategy::Transport::Enum as Transport,
+	Services::Service::ServicesService as Service,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -10,8 +10,8 @@
 
 /// Blanket implementation of `Serializable` for all `Serialize + Deserialize`
 /// types.
-impl<T> Trait for T where T: Serialize + for<'de> Deserialize<'de> {}
+impl<T> OperationSerializable for T where T: Serialize + for<'de> Deserialize<'de> {}
 
 use serde::{Deserialize, Serialize};
 
-use super::Trait;
+use super::OperationSerializable;

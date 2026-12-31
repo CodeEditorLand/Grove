@@ -13,7 +13,7 @@
 //! - Uses `trim_start_matches`, so a repeated prefix is stripped more than
 //!   once.
 
-impl Enum {
+impl EventActivationEvent {
 	/// Parse an activation event from a string
 	pub fn FromStr(event_str:&str) -> Result<Self> {
 		match event_str {
@@ -58,4 +58,4 @@ impl Enum {
 
 use anyhow::Result;
 
-use super::Enum;
+use super::EventActivationEvent;

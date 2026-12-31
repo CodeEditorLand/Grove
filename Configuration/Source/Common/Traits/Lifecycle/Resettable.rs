@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects that can be reset to their initial state.
-pub trait Trait {
+pub trait LifecycleResettable {
 	/// Resets the object to its initial state.
 	fn reset(&mut self) -> anyhow::Result<()>;
 }

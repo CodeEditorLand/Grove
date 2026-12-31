@@ -29,7 +29,7 @@ pub mod IsUsable;
 /// from any non-connecting state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
-pub enum Enum {
+pub enum StrategyTransportState {
 	/// No connection is open.
 	Disconnected,
 

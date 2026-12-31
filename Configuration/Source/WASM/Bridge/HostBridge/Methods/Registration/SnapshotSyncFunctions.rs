@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Snapshot the synchronous host functions as `(name, signature, callback)`
 	/// triples so another registry (such as `FunctionExportImpl`) can export
 	/// them to a Wasmtime linker.
@@ -44,14 +44,14 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
-				Callback::HostFunctionCallback::Type as HostFunctionCallback,
-				Signature::FunctionSignature::Struct as FunctionSignature,
+				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
+				Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 			},
-			Struct,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

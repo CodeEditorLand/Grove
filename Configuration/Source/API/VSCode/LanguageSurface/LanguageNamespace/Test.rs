@@ -117,12 +117,12 @@ mod Test {
 
 	use crate::API::VSCode::{
 		Contract::{
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
 		},
 		LanguageSurface::LanguageNamespace::{
 			Methods::Registration::Provider_Wire,
-			Struct as LanguageNamespace,
+			LanguageSurfaceLanguageNamespace as LanguageNamespace,
 		},
 	};
 }

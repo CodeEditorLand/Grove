@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BuildServiceRegister {
 	/// Register Grove with Mountain: connect to `mountain_address`, send
 	/// `grove:registerService` and deserialize the reply.
 	pub async fn RegisterWithMountain(
@@ -92,15 +92,15 @@ use serde::{Deserialize, Serialize};
 use crate::{
 	Binary::Build::ServiceRegister::{
 		Contract::{
-			ServiceRegistration::Struct as ServiceRegistration,
-			ServiceRegistrationResult::Struct as ServiceRegistrationResult,
-			ServiceType::Enum as ServiceType,
+			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
+			ServiceRegistrationResult::ContractServiceRegistrationResult as ServiceRegistrationResult,
+			ServiceType::ContractServiceType as ServiceType,
 		},
-		Struct,
+		BuildServiceRegister,
 	},
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 	},
 	dev_log,
 };

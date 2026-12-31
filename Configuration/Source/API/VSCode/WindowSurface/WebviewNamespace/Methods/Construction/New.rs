@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWebviewNamespace {
 	/// Create a new WebviewNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }
@@ -22,11 +22,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::WebviewNamespace::Struct,
+		WindowSurface::WebviewNamespace::WindowSurfaceWebviewNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

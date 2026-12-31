@@ -9,7 +9,7 @@
 //!
 //! - Metadata is unvalidated JSON.
 
-impl Struct {
+impl StrategyTransportMessage {
 	/// Set metadata for the message
 	pub fn WithMetadata(mut self, metadata:serde_json::Value) -> Self {
 		self.metadata = Some(metadata);
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::StrategyTransportMessage;

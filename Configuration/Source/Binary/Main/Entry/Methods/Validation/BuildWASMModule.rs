@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl MainEntryRow {
 	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
 	/// and copy them to the output path.
 	pub async fn BuildWASMModule(
@@ -19,7 +19,7 @@ impl Struct {
 		_opt_level:String,
 
 		_target:Option<String>,
-	) -> Result<BuildResult> {
+	) -> Result<BuildResultRow> {
 		dev_log!("wasm", "Building WASM module from: {:?}", source);
 
 		dev_log!("wasm", "Output: {:?}", output);
@@ -30,8 +30,8 @@ impl Struct {
 			format!("Failed to read WASM source: {}", source.display())
 		})?;
 
-		crate::WASM::Engine::Runtime::Struct::new(
-			crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct::default(
+		crate::WASM::Engine::Runtime::EngineRuntime::new(
+			crate::WASM::Engine::Runtime::Contract::WASMConfig::WASMConfiguration::default(
 			),
 		)
 		.await
@@ -56,13 +56,15 @@ impl Struct {
 			format!("Failed to write WASM output: {}", output.display())
 		})?;
 
-		Ok(BuildResult {
+		let ID = output.display().to_string();
+
+		Ok(BuildResultRow::From_Body(ID, BuildResult {
 			compile_time_ms:Clock.Uptime().as_millis() as u64,
 
 			output_path:output,
 
 			success:true,
-		})
+		}))
 	}
 }
 
@@ -72,12 +74,12 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
-			CLIArgs::Struct as CLIArgs,
-			Entry::{Contract::BuildResult::Struct as BuildResult, Struct},
+			CLIArgs::CLIArgument as CLIArgs,
+			Entry::{Contract::BuildResult::{BuildResultRow, ContractBuildResult as BuildResult}, MainEntryRow},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

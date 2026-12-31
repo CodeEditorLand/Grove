@@ -8,9 +8,9 @@
 //!
 //! - Returns the compile-time version; it does not query Cargo at runtime.
 
-impl Struct {
+impl GroveMetadata {
 	/// Returns the Grove library version string.
 	pub fn version(&self) -> &'static str { self.version }
 }
 
-use super::Struct;
+use super::GroveMetadata;

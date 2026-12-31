@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWebviewNamespace {
 	/// Returns the number of active webview-panel registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
@@ -20,11 +20,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::WebviewNamespace::Struct,
+		WindowSurface::WebviewNamespace::WindowSurfaceWebviewNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

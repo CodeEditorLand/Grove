@@ -50,7 +50,7 @@ pub mod Methods;
 mod Tests;
 
 /// Lifecycle manager for extension lifecycle
-pub struct Struct {
+pub struct StateLifecycleManager {
 	/// Event handlers
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) handlers:
 		Arc<BBTreeMap<String, LifecycleHandlerInfo>>,
@@ -77,15 +77,15 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::Runtime::Lifecycle::{
 		Event::{
-			LifecycleEvent::Enum as LifecycleEvent,
-			LifecycleEventRecord::Struct as LifecycleEventRecord,
+			LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+			LifecycleEventRecord::EventLifecycleEventRecord as LifecycleEventRecord,
 		},
 		State::{
 			LifecycleManager::Contract::{
-				LifecycleCallback::Type as LifecycleCallback,
-				LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
+				LifecycleCallback::ContractLifecycleCallback as LifecycleCallback,
+				LifecycleHandlerInfo::ContractLifecycleHandlerInfo as LifecycleHandlerInfo,
 			},
-			LifecycleState::Enum as LifecycleState,
+			LifecycleState::StateLifecycleState as LifecycleState,
 		},
 	},
 	dev_log,

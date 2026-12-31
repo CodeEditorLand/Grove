@@ -10,7 +10,7 @@
 //! - A failed metadata or instance insertion rolls back the other registry so a
 //!   module is never listed without its live instance.
 
-impl Struct {
+impl ChannelWASMTransport {
 	/// Load a WASM module: compile it, instantiate it in a fresh store and
 	/// record its metadata.
 	///
@@ -135,43 +135,43 @@ use crate::{
 	Transport::{
 		Channel::WASMTransport::{
 			Contract::{
-				ModuleInstance::Struct as ModuleInstance,
-				WASMModuleInfo::Struct as WASMModuleInfo,
+				ModuleInstance::ContractModuleInstance as ModuleInstance,
+				WASMModuleInfo::ContractWASMModuleInfo as WASMModuleInfo,
 			},
-			Struct,
+			ChannelWASMTransport,
 		},
 		Strategy::{
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	WASM::{
 		Bridge::{
-			GuestMemory::Store::StoreInstance::Struct as StoreInstance,
+			GuestMemory::Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			HostBridge::{
 				Codec::{
 					MarshalArgsWithGuest::Fn as MarshalArgsWithGuest,
 					UnmarshalReturn::Fn as UnmarshalReturn,
 				},
-				Struct as HostBridgeImpl,
+				BridgeHostBridge as HostBridgeImpl,
 			},
 		},
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
-		WASMStats::Struct as WASMStats,
+		WASMStats::WASMWASMStats as WASMStats,
 	},
 	dev_log,
 };

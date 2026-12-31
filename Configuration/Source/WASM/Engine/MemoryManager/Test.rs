@@ -216,9 +216,9 @@ mod Test {
 
 	use crate::WASM::Engine::MemoryManager::{
 		Contract::{
-			MemoryLimits::Struct as MemoryLimits,
-			MemoryStats::Struct as MemoryStats,
+			MemoryLimits::ContractMemoryLimits as MemoryLimits,
+			MemoryStats::ContractMemoryStats as MemoryStats,
 		},
-		Struct as MemoryManagerImpl,
+		EngineMemoryManager as MemoryManagerImpl,
 	};
 }

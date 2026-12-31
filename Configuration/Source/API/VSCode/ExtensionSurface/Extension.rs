@@ -16,7 +16,7 @@
 /// An extension record: canonical id, extension directory path, active flag
 /// and parsed `package.json` object.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ExtensionSurfaceExtension {
 	/// The canonical extension identifier in the form of `publisher.name`
 	pub id:String,
 

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ContractMemoryLimits {
 	/// Validate memory request
 	///
 	/// # Errors
@@ -52,4 +52,4 @@ impl Struct {
 
 use anyhow::Result;
 
-use super::Struct;
+use super::ContractMemoryLimits;

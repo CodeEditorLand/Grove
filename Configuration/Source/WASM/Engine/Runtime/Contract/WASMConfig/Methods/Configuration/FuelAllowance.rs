@@ -16,7 +16,7 @@
 //! - The multiplication saturates rather than wrapping, so a huge millisecond
 //!   budget yields the maximum allowance instead of a tiny one.
 
-impl Struct {
+impl WASMConfiguration {
 	/// Convert the configured execution budget into a wasmtime fuel allowance.
 	///
 	/// `max_execution_time_ms == 0` disables the budget and returns
@@ -33,5 +33,5 @@ impl Struct {
 
 use crate::WASM::Engine::Runtime::Contract::{
 	FuelUnitsPerMillisecond::Const as FuelUnitsPerMillisecond,
-	WASMConfig::Struct,
+	WASMConfig::WASMConfiguration,
 };

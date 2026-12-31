@@ -85,7 +85,7 @@ pub mod Support;
 mod Test;
 
 /// WASM Module Loader
-pub struct Struct {
+pub struct EngineModuleLoader {
 	/// Runtime used to compile modules and create linkers.
 	pub(in crate::WASM::Engine::ModuleLoader) runtime:Arc<WASMRuntime>,
 
@@ -124,18 +124,18 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::Contract::{
-				Module::WASMModule::Struct as WASMModule,
-				Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+				Module::WASMModule::ModuleWASMModule as WASMModule,
+				Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

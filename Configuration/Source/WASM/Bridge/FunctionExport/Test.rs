@@ -197,10 +197,10 @@ mod Test {
 	use crate::WASM::Bridge::{
 		FunctionExport::{
 			Contract::{
-				ExportConfig::Struct as ExportConfig,
-				FunctionStats::Struct as FunctionStats,
+				ExportConfig::ExportConfiguration as ExportConfig,
+				FunctionStats::ContractFunctionStats as FunctionStats,
 			},
-			Struct as FunctionExportImpl,
+			BridgeFunctionExport as FunctionExportImpl,
 			Support::{
 				JSONToF64::Fn as JSONToF64,
 				JSONToI32::Fn as JSONToI32,
@@ -209,11 +209,11 @@ mod Test {
 		},
 		HostBridge::{
 			Contract::Signature::{
-				FunctionSignature::Struct as FunctionSignature,
-				ParamType::Enum as ParamType,
-				ReturnType::Enum as ReturnType,
+				FunctionSignature::SignatureFunctionSignature as FunctionSignature,
+				ParamType::SignatureParamType as ParamType,
+				ReturnType::SignatureReturnType as ReturnType,
 			},
-			Struct as HostBridgeImpl,
+			BridgeHostBridge as HostBridgeImpl,
 		},
 	};
 }

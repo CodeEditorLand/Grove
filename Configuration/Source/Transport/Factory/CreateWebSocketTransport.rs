@@ -24,6 +24,6 @@ pub fn Fn(Address:&str) -> Result<Transport> {
 
 use anyhow::Result;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport;

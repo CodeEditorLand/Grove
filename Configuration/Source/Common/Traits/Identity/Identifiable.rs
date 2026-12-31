@@ -9,7 +9,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects with a unique identifier.
-pub trait Trait {
+pub trait IdentityIdentifiable {
 	/// Returns the unique identifier.
 	fn id(&self) -> &str;
 }

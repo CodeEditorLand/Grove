@@ -11,7 +11,7 @@
 
 /// Registered host function with metadata
 #[derive(Debug, Clone)]
-pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
+pub(in crate::WASM::Bridge::FunctionExport) struct ContractRegisteredHostFunction {
 	/// Function name
 	pub(in crate::WASM::Bridge::FunctionExport) name:String,
 
@@ -30,9 +30,9 @@ pub(in crate::WASM::Bridge::FunctionExport) struct Struct {
 }
 
 use crate::WASM::Bridge::{
-	FunctionExport::Contract::FunctionStats::Struct as FunctionStats,
+	FunctionExport::Contract::FunctionStats::ContractFunctionStats as FunctionStats,
 	HostBridge::Contract::{
-		Callback::HostFunctionCallback::Type as HostFunctionCallback,
-		Signature::FunctionSignature::Struct as FunctionSignature,
+		Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
+		Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 	},
 };

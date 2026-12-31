@@ -9,7 +9,7 @@
 //!
 //! - Reports `false` when the registry lock is poisoned.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Remove an extension by id; reports whether it was present.
 	pub fn Unregister(&self, extension_id:&str) -> bool {
 		self.extensions
@@ -19,4 +19,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ExtensionSurfaceExtensionNamespace;

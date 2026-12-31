@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl MainEntryRow {
 	/// Run in standalone mode
 	pub(in crate::Binary::Main::Entry) async fn RunStandalone(
 		args:CLIArgs,
@@ -92,9 +92,9 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
-		Main::{CLIArgs::Struct as CLIArgs, Entry::Struct},
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
+		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -8,15 +8,15 @@
 
 use crate::API::{
 	Types::{
-		Completion::CompletionItem::Struct as CompletionItem,
-		Diagnostic::Diagnostic::Struct as Diagnostic,
+		Completion::CompletionItem::CompletionCompletionItem as CompletionItem,
+		Diagnostic::Diagnostic::DiagnosticDiagnostic as Diagnostic,
 		Geometry::{
-			Position::Struct as Position,
-			Range::Struct as Range,
-			TextEdit::Struct as TextEdit,
+			Position::GeometryPosition as Position,
+			Range::GeometryRange as Range,
+			TextEdit::GeometryTextEdit as TextEdit,
 		},
 	},
-	VSCode::ExtensionSurface::Extension::Struct as Extension,
+	VSCode::ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension,
 };
 
 /// A completion item emits `sortText`/`filterText` and accepts the old keys.

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceL10nNamespace {
 	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
 	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
 	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(
@@ -56,6 +56,6 @@ impl Struct {
 use std::sync::{Arc, RwLock};
 
 use crate::{
-	API::VSCode::CommandSurface::L10nNamespace::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::CommandSurface::L10nNamespace::CommandSurfaceL10nNamespace,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

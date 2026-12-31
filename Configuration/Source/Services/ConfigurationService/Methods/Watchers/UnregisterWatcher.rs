@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Unregister a configuration watcher
 	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
 		Ok(self
@@ -29,7 +29,7 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::Struct, Service::Trait as Service},
-	Transport::Strategy::Transport::Enum as Transport,
+	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

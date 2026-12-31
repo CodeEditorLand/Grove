@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceSCMNamespace {
 	/// Create a source-control input box.
 	pub fn InputBox(&self, ID:&str) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
@@ -33,11 +33,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::SCMNamespace::Struct,
+		LanguageSurface::SCMNamespace::LanguageSurfaceSCMNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

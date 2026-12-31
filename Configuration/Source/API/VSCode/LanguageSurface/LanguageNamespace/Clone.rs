@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Clone for Struct {
+impl Clone for LanguageSurfaceLanguageNamespace {
 	fn clone(&self) -> Self {
 		Self {
 			languages:Arc::clone(&self.languages),
@@ -22,4 +22,4 @@ impl Clone for Struct {
 
 use std::sync::Arc;
 
-use super::Struct;
+use super::LanguageSurfaceLanguageNamespace;

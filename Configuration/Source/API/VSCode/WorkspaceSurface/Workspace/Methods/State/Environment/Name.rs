@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspace {
 	/// The workspace name, derived from the first folder or the environment.
 	pub fn Name(&self) -> Option<String> {
 		if let Some(Folder) = self.WorkspaceFolders().into_iter().next() {
@@ -28,16 +28,16 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::Struct,
-			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFS::Struct as WorkspaceFS,
+			Workspace::WorkspaceSurfaceWorkspace,
+			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
+			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

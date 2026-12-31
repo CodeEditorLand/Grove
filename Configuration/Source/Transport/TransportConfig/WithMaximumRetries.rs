@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the retry count.
 
-impl Struct {
+impl TransportConfiguration {
 	/// Sets the maximum number of retries.
 	pub fn WithMaximumRetries(mut self, MaximumRetries:u32) -> Self {
 		self.MaximumRetries = MaximumRetries;
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::TransportConfiguration;

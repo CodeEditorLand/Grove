@@ -16,7 +16,7 @@
 //!   `EmitEvent` path is not tapped.
 //! - The channel capacity is 256 events; slower subscribers lag and skip.
 
-impl Struct {
+impl HostServer {
 	/// Broadcast one extension event to the subscribers of `GroveEventStream`.
 	pub(in crate::Host::Server) fn Publish(
 		&self,
@@ -119,7 +119,7 @@ impl GroveEventStream for HostService {
 use std::future::Future;
 
 use crate::{
-	Host::Server::{HostService, Methods::Mapping::MatchesFilter, Struct},
+	Host::Server::{HostService, Methods::Mapping::MatchesFilter, HostServer},
 	Transport::Channel::gRPCTransport::Generated::{
 		ExtensionEvent,
 		ExtensionIdentifier,

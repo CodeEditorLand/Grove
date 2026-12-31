@@ -9,7 +9,7 @@
 //!
 //! - Same defaults for every loader.
 
-impl Default for Struct {
+impl Default for OptionsModuleLoadOptions {
 	fn default() -> Self {
 		Self {
 			cache_dir:None,
@@ -27,4 +27,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::OptionsModuleLoadOptions;

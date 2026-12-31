@@ -9,7 +9,7 @@
 //!
 //! - Carries no command, insert text or text-edit payload.
 
-impl Struct {
+impl CompletionCompletionItem {
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
 		Self {
@@ -30,4 +30,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::CompletionCompletionItem;

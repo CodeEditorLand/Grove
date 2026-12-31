@@ -11,7 +11,7 @@
 //!
 //! - Does not read the process arguments.
 
-impl Default for Struct {
+impl Default for CLIArgument {
 	fn default() -> Self {
 		Self {
 			Extension:None,
@@ -40,4 +40,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::CLIArgument;

@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects with observable state.
-pub trait Trait {
+pub trait LifecycleStateful {
 	/// The state type.
 	type State: Clone;
 

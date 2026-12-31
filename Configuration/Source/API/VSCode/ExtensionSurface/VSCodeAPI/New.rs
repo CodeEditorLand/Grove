@@ -8,7 +8,7 @@
 //!
 //! - Registrations are stored locally only.
 
-impl Struct {
+impl ExtensionSurfaceVSCodeAPI {
 	/// Create a new VS Code API facade (no transport - registrations stored
 	/// locally only)
 	pub fn new() -> Self {
@@ -54,34 +54,34 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::Struct;
+use super::ExtensionSurfaceVSCodeAPI;
 use crate::API::VSCode::{
 	CommandSurface::{
-		CommandNamespace::Struct as CommandNamespace,
-		DebugNamespace::Struct as DebugNamespace,
-		L10nNamespace::Struct as L10nNamespace,
-		TestingNamespace::Struct as TestingNamespace,
+		CommandNamespace::CommandSurfaceCommandNamespace as CommandNamespace,
+		DebugNamespace::CommandSurfaceDebugNamespace as DebugNamespace,
+		L10nNamespace::CommandSurfaceL10nNamespace as L10nNamespace,
+		TestingNamespace::CommandSurfaceTestingNamespace as TestingNamespace,
 	},
 	ExtensionSurface::{
-		AuthenticationNamespace::Struct as AuthenticationNamespace,
-		Environment::Struct as Environment,
-		ExtensionNamespace::Struct as ExtensionNamespace,
+		AuthenticationNamespace::ExtensionSurfaceAuthenticationNamespace as AuthenticationNamespace,
+		Environment::ExtensionSurfaceEnvironment as Environment,
+		ExtensionNamespace::ExtensionSurfaceExtensionNamespace as ExtensionNamespace,
 	},
 	LanguageSurface::{
-		CommentsNamespace::Struct as CommentsNamespace,
-		LanguageNamespace::Struct as LanguageNamespace,
-		LmNamespace::Struct as LmNamespace,
-		SCMNamespace::Struct as SCMNamespace,
+		CommentsNamespace::LanguageSurfaceCommentsNamespace as CommentsNamespace,
+		LanguageNamespace::LanguageSurfaceLanguageNamespace as LanguageNamespace,
+		LmNamespace::LanguageSurfaceLmNamespace as LmNamespace,
+		SCMNamespace::LanguageSurfaceSCMNamespace as SCMNamespace,
 	},
 	WindowSurface::{
-		ChatNamespace::Struct as ChatNamespace,
-		TerminalNamespace::Struct as TerminalNamespace,
-		WebviewNamespace::Struct as WebviewNamespace,
-		Window::Struct as Window,
+		ChatNamespace::WindowSurfaceChatNamespace as ChatNamespace,
+		TerminalNamespace::WindowSurfaceTerminalNamespace as TerminalNamespace,
+		WebviewNamespace::WindowSurfaceWebviewNamespace as WebviewNamespace,
+		Window::WindowSurfaceWindow as Window,
 	},
 	WorkspaceSurface::{
-		NotebooksNamespace::Struct as NotebooksNamespace,
-		TasksNamespace::Struct as TasksNamespace,
-		Workspace::Struct as Workspace,
+		NotebooksNamespace::WorkspaceSurfaceNotebooksNamespace as NotebooksNamespace,
+		TasksNamespace::WorkspaceSurfaceTasksNamespace as TasksNamespace,
+		Workspace::WorkspaceSurfaceWorkspace as Workspace,
 	},
 };

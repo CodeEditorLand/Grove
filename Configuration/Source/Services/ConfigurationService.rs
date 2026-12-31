@@ -54,7 +54,7 @@ pub mod Service;
 mod Test;
 
 /// Configuration service
-pub struct Struct {
+pub struct ServicesConfigurationService {
 	/// Service name
 	pub(in crate::Services::ConfigurationService) name:String,
 
@@ -91,10 +91,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Services::ConfigurationService::Contract::{
-		ConfigurationScope::Enum as ConfigurationScope,
-		ConfigurationValue::Struct as ConfigurationValue,
-		ConfigurationWatcherCallback::Type as ConfigurationWatcherCallback,
+		ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
+		ConfigurationValue::ContractConfigurationValue as ConfigurationValue,
+		ConfigurationWatcherCallback::ContractConfigurationWatcherCallback as ConfigurationWatcherCallback,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

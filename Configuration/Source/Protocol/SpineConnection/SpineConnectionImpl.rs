@@ -27,7 +27,7 @@
 pub mod Methods;
 
 /// Spine connection implementation
-pub struct Struct {
+pub struct SpineConnectionSpineConnectionImpl {
 
 	/// Protocol configuration
 	pub(in crate::Protocol::SpineConnection) config:Arc<RwLock<ProtocolConfig>>,
@@ -71,11 +71,11 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::Struct as ConnectionMetrics,
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
+			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionState::SpineConnectionConnectionState as ConnectionState,
+			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 		},
 	},
 	dev_log,

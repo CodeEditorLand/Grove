@@ -36,8 +36,8 @@ mod Test {
 		assert_eq!(
 			ExtensionManagerImpl::new(
 				Arc::new(
-					crate::WASM::Engine::Runtime::Struct::new(
-						crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct::default(),
+					crate::WASM::Engine::Runtime::EngineRuntime::new(
+						crate::WASM::Engine::Runtime::Contract::WASMConfig::WASMConfiguration::default(),
 					)
 					.await
 					.unwrap(),
@@ -66,19 +66,19 @@ mod Test {
 
 	use crate::{
 		Host::{
-			Configuration::Config::Struct as HostConfig,
+			Configuration::Config::ConfigurationConfiguration as HostConfig,
 			Extension::ExtensionManager::{
 				Contract::{
-					ExtensionState::Enum as ExtensionState,
-					ExtensionStats::Struct as ExtensionStats,
-					ExtensionType::Enum as ExtensionType,
+					ExtensionState::ContractExtensionState as ExtensionState,
+					ExtensionStats::ContractExtensionStats as ExtensionStats,
+					ExtensionType::ContractExtensionType as ExtensionType,
 				},
-				Struct as ExtensionManagerImpl,
+				ExtensionExtensionManager as ExtensionManagerImpl,
 			},
 		},
 		WASM::Engine::Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	};
 }

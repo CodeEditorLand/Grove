@@ -78,7 +78,7 @@ mod Test;
 
 /// gRPC transport for communication with Mountain and other gRPC services.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct ChannelgRPCTransport {
 	/// Connection endpoint address.
 	pub(in crate::Transport::Channel::gRPCTransport) Endpoint:String,
 
@@ -134,11 +134,11 @@ use crate::{
 				RequestCorrelationID::Fn as RequestCorrelationID,
 				RequestMethod::Fn as RequestMethod,
 			},
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportType::Enum as TransportType,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

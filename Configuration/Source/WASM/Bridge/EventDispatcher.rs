@@ -57,7 +57,7 @@ pub mod EventDispatchResult;
 pub mod Methods;
 
 /// Dispatches host events and provider callbacks into live WASM guests.
-pub struct Struct {
+pub struct BridgeEventDispatcher {
 	/// Live guests keyed by extension id.
 	pub(in crate::WASM::Bridge::EventDispatcher) guests:
 		Arc<Mutex<BBTreeMap<String, Arc<Mutex<WASMInstance>>>>>,
@@ -94,10 +94,10 @@ use crate::{
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 				MaxTransferBytes::Const as MaxTransferBytes,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-			Store::StoreInstance::Struct as StoreInstance,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
+			Store::StoreInstance::StoreStoreInstance as StoreInstance,
 		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
 	},
 	dev_log,
 };

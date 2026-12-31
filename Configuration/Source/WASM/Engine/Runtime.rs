@@ -85,7 +85,7 @@ mod Test;
 
 /// WASM Runtime - manages WASMtime engine and stores
 #[derive(Clone)]
-pub struct Struct {
+pub struct EngineRuntime {
 	/// WASMtime engine driving compilation and stores.
 	pub(in crate::WASM::Engine::Runtime) engine:Engine,
 
@@ -150,8 +150,8 @@ use wasmtime_wasi::{
 
 use crate::WASM::Engine::{
 	MemoryManager::{
-		Contract::MemoryLimits::Struct as MemoryLimits,
-		Struct as MemoryManagerImpl,
+		Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+		EngineMemoryManager as MemoryManagerImpl,
 	},
-	Runtime::Contract::WASMConfig::Struct as WASMConfig,
+	Runtime::Contract::WASMConfig::WASMConfiguration as WASMConfig,
 };

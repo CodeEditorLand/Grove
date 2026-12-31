@@ -8,11 +8,11 @@
 //!
 //! - Never produces a typed trap.
 
-impl Enum {
+impl ContractActivationError {
 	/// Classify the error of fetching the `activate` export
 	pub fn FromExport(error:impl Into<anyhow::Error>) -> Self {
 		Self::Export(error.into())
 	}
 }
 
-use super::Enum;
+use super::ContractActivationError;

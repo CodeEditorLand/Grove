@@ -14,7 +14,7 @@
 //!   moves to `Error`.
 
 #[async_trait]
-impl TransportStrategy for Struct {
+impl TransportStrategy for ChannelIPCTransport {
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -348,13 +348,13 @@ use tokio::{
 	sync::{Mutex, RwLock},
 };
 
-use super::Struct;
+use super::ChannelIPCTransport;
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
 			Contract::{
-				IPCConnection::Type as IPCConnection,
-				IPCTransportError::Enum as IPCTransportError,
+				IPCConnection::ContractIPCConnectionTypeType as IPCConnection,
+				IPCTransportError::ContractIPCTransportError as IPCTransportError,
 			},
 			Methods::Framing::{
 				BuildEnvelope::Fn as BuildEnvelope,
@@ -363,13 +363,13 @@ use crate::{
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportMessage::StrategyTransportMessage as TransportMessage,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

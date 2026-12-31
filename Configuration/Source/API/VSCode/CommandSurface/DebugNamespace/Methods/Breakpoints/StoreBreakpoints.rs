@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceDebugNamespace {
 	/// Insert or replace breakpoints in the local registry.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn StoreBreakpoints(
 		&self,
@@ -40,12 +40,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DebugNamespace::Struct,
+		CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

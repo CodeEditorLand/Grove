@@ -14,7 +14,7 @@ pub mod New;
 
 /// A location inside a resource.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct Struct {
+pub struct GeometryLocation {
 	/// The resource identifier of this location
 	pub uri:String,
 
@@ -24,4 +24,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Geometry::Range::Struct as Range;
+use crate::API::Types::Geometry::Range::GeometryRange as Range;

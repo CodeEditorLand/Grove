@@ -9,7 +9,7 @@
 //!
 //! - Kind only; does not connect.
 
-impl Enum {
+impl StrategyTransport {
 	/// Get the transport type
 	pub fn TransportType(&self) -> TransportType {
 		match self {
@@ -27,5 +27,5 @@ impl Enum {
 	}
 }
 
-use super::Enum;
-use crate::Transport::Strategy::TransportType::Enum as TransportType;
+use super::StrategyTransport;
+use crate::Transport::Strategy::TransportType::StrategyTransportType as TransportType;

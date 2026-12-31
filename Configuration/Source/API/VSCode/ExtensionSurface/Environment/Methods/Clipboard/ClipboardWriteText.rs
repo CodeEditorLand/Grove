@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceEnvironment {
 	/// Write text to the system clipboard.
 	pub async fn ClipboardWriteText(&self, text:String) -> Result<(), String> {
 		if self.transport.is_none() {
@@ -33,7 +33,7 @@ use std::sync::Arc;
 use serde_json;
 
 use crate::{
-	API::VSCode::ExtensionSurface::Environment::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::ExtensionSurface::Environment::ExtensionSurfaceEnvironment,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -12,7 +12,7 @@
 
 /// How completion was triggered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum CompletionItemProviderCompletionTriggerKind {
 	/// Completion was triggered by invoking it explicitly.
 	#[serde(rename = "Invoke")]
 	Invoke = 0,

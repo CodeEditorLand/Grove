@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ServicesConfigurationService {
 	/// Notify watchers of configuration changes
 	pub(in crate::Services::ConfigurationService) async fn NotifyWatchers(
 		&self,
@@ -56,7 +56,7 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::Struct, Service::Trait as Service},
-	Transport::Strategy::Transport::Enum as Transport,
+	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

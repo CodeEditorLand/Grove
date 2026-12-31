@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Call a host function from WASM
 	pub async fn CallHostFunction(
 		&self,
@@ -92,14 +92,14 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::Error::{
-				BridgeError::Enum as BridgeError,
-				BridgeResult::Type as BridgeResult,
+				BridgeError::ErrorBridgeError as BridgeError,
+				BridgeResult::ErrorBridgeResult as BridgeResult,
 			},
-			Struct,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

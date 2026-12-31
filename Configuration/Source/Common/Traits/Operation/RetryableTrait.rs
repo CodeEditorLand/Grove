@@ -12,4 +12,4 @@
 pub mod Retryable;
 
 /// Helper struct for testing `Retryable`.
-pub(crate) struct Struct;
+pub(crate) struct OperationRetryableTrait;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Instantiate a loaded module
 	///
 	/// Synchronous on purpose: every call in the body is synchronous, and a
@@ -63,19 +63,19 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
-				Contract::Instance::WASMInstance::Struct as WASMInstance,
-				Struct,
+				Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
+				EngineModuleLoader,
 				Support::GenerateInstanceID::Fn as GenerateInstanceID,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

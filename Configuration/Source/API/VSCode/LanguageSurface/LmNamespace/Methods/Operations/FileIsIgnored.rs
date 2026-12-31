@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLmNamespace {
 	/// Ask the host whether a file is ignored for language-model purposes.
 	pub async fn FileIsIgnored(&self, URI:&str) -> Result<bool, String> {
 		match self
@@ -44,11 +44,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::LmNamespace::Struct,
+		LanguageSurface::LmNamespace::LanguageSurfaceLmNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

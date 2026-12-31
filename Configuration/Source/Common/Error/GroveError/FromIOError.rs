@@ -9,7 +9,7 @@
 //! - Leaves the path unset.
 
 /// Convert from std::io::Error
-impl From<std::io::Error> for Enum {
+impl From<std::io::Error> for ErrorGroveErrorEnum {
 	fn from(err:std::io::Error) -> Self {
 		Self::IOError {
 			operation:"unknown".to_string(),
@@ -21,4 +21,4 @@ impl From<std::io::Error> for Enum {
 	}
 }
 
-use super::Enum;
+use super::ErrorGroveErrorEnum;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLmNamespace {
 	/// Returns the number of active language-model provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
@@ -20,11 +20,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::LmNamespace::Struct,
+		LanguageSurface::LmNamespace::LanguageSurfaceLmNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

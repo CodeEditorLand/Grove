@@ -8,24 +8,24 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl MainEntryRow {
 	/// List discovered extensions with name, version and path.
-	pub async fn ListExtensions(detailed:bool) -> Result<Vec<ExtensionInfo>> {
+	pub async fn ListExtensions(detailed:bool) -> Result<Vec<BinaryExtensionInfoRow>> {
 		dev_log!("extensions", "Listing extensions");
 
-		let manager = crate::Host::Extension::ExtensionManager::Struct::new(
+		let manager = crate::Host::Extension::ExtensionManager::ExtensionExtensionManager::new(
 			Arc::new(
-				crate::WASM::Engine::Runtime::Struct::new(
-					crate::WASM::Engine::Runtime::Contract::WASMConfig::Struct::default(),
+				crate::WASM::Engine::Runtime::EngineRuntime::new(
+					crate::WASM::Engine::Runtime::Contract::WASMConfig::WASMConfiguration::default(),
 				)
 				.await
 				.context("Failed to create WASM runtime")?,
 			),
 
-			crate::Host::Configuration::Config::Struct::default(),
+			crate::Host::Configuration::Config::ConfigurationConfiguration::default(),
 		);
 
-		let mut Out:Vec<ExtensionInfo> = Vec::new();
+		let mut Out:Vec<BinaryExtensionInfoRow> = Vec::new();
 
 		for Path in manager.DiscoverExtensions().await? {
 			let Manifest = Path.join("package.json");
@@ -61,12 +61,12 @@ impl Struct {
 				);
 			}
 
-			Out.push(ExtensionInfo {
+			Out.push(BinaryExtensionInfoRow::From_Body(Name.clone(), ExtensionInfo {
 				is_active:false,
 				name:Name,
 				path:Path,
 				version:Version,
-			});
+			}));
 		}
 
 		Ok(Out)
@@ -79,12 +79,12 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
-			CLIArgs::Struct as CLIArgs,
-			Entry::{Contract::ExtensionInfo::Struct as ExtensionInfo, Struct},
+			CLIArgs::CLIArgument as CLIArgs,
+			Entry::{Contract::ExtensionInfo::{BinaryExtensionInfoRow, ContractExtensionInfoRow as ExtensionInfo}, MainEntryRow},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -12,7 +12,7 @@
 //!   and the existing record is left untouched. An allocator failure cannot be
 //!   reported through the `u32` return and leaves the map unchanged.
 
-impl Struct {
+impl ContractProviderStore {
 	/// Allocates the next handle and inserts a registration record with a
 	/// comma-joined trigger-character list.
 	pub fn insert_with_trigger(
@@ -54,4 +54,4 @@ impl Struct {
 
 use std::sync::atomic::Ordering;
 
-use super::Struct;
+use super::ContractProviderStore;

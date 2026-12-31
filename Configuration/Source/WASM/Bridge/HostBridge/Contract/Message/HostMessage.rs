@@ -11,7 +11,7 @@
 
 /// Message sent from WASM to host
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct MessageHostMessage {
 	/// Message ID for correlation
 	pub message_id:String,
 

@@ -21,7 +21,7 @@ mod Test;
 
 /// Localization namespace - the `vscode.l10n` surface.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct CommandSurfaceL10nNamespace {
 	/// Optional transport to Mountain for forwarding requests.
 	transport:Option<Arc<Transport>>,
 
@@ -31,4 +31,4 @@ pub struct Struct {
 
 use std::sync::{Arc, RwLock};
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

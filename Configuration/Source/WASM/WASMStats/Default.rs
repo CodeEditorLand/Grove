@@ -8,7 +8,7 @@
 //!
 //! - Does not sample any runtime.
 
-impl Default for Struct {
+impl Default for WASMWASMStats {
 	fn default() -> Self {
 		Self {
 			active_instances:0,
@@ -24,4 +24,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::WASMWASMStats;

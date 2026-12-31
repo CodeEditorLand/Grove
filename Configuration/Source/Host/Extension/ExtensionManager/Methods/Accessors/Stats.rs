@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Get extension manager statistics
 	pub async fn stats(&self) -> ExtensionStats {
 		self.stats.read().await.clone()
@@ -26,12 +26,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionStats::Struct as ExtensionStats,
-			Struct,
+			Contract::ExtensionStats::ContractExtensionStats as ExtensionStats,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

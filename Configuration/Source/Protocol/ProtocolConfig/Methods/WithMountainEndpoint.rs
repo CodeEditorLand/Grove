@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ProtocolConfiguration {
 	/// Set mountain endpoint
 	pub fn WithMountainEndpoint(mut self, endpoint:String) -> Self {
 		self.mountain_endpoint = endpoint;
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use crate::Protocol::ProtocolConfig::Struct;
+use crate::Protocol::ProtocolConfig::ProtocolConfiguration;

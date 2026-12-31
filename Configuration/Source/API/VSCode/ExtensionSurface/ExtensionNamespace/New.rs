@@ -9,7 +9,7 @@
 //!
 //! - Does not discover or load extensions.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self {
 		Self {
@@ -26,5 +26,5 @@ use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Struct;
-use crate::API::VSCode::Contract::ProviderStore::Struct as ProviderStore;
+use super::ExtensionSurfaceExtensionNamespace;
+use crate::API::VSCode::Contract::ProviderStore::ContractProviderStore as ProviderStore;

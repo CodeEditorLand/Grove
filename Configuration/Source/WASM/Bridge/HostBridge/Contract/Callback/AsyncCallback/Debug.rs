@@ -8,7 +8,7 @@
 //!
 //! - Does not print the sender.
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for CallbackAsyncCallback {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("AsyncCallback")
 			.field("message_id", &self.message_id)
@@ -16,4 +16,4 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use super::Struct;
+use super::CallbackAsyncCallback;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl StateLifecycleManager {
 	/// Register an extension for lifecycle management
 	pub async fn RegisterExtension(
 		&self,
@@ -57,15 +57,15 @@ use tokio::sync::RwLock;
 use crate::{
 	Host::Runtime::Lifecycle::{
 		Event::{
-			LifecycleEvent::Enum as LifecycleEvent,
-			LifecycleEventRecord::Struct as LifecycleEventRecord,
+			LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+			LifecycleEventRecord::EventLifecycleEventRecord as LifecycleEventRecord,
 		},
 		State::{
 			LifecycleManager::{
-				Contract::LifecycleHandlerInfo::Struct as LifecycleHandlerInfo,
-				Struct,
+				Contract::LifecycleHandlerInfo::ContractLifecycleHandlerInfo as LifecycleHandlerInfo,
+				StateLifecycleManager,
 			},
-			LifecycleState::Enum as LifecycleState,
+			LifecycleState::StateLifecycleState as LifecycleState,
 		},
 	},
 	dev_log,

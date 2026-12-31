@@ -11,4 +11,4 @@ pub(super) fn Fn(Directives:&mut Build, is_wasm:bool) {
 	}
 }
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;

@@ -84,7 +84,7 @@ pub mod Methods;
 mod Test;
 
 /// Main extension host controller
-pub struct Struct {
+pub struct ExtensionExtensionHost {
 	/// Host configuration
 	pub(in crate::Host::Extension::ExtensionHost) config:HostConfig,
 
@@ -97,7 +97,7 @@ pub struct Struct {
 
 	/// Activation engine
 	pub(in crate::Host::Extension::ExtensionHost) activation_engine:
-		Arc<Activation::Engine::ActivationEngine::Struct>,
+		Arc<Activation::Engine::ActivationEngine::EngineActivationEngine>,
 
 	/// WASM runtime
 	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:Arc<WASMRuntime>,
@@ -126,20 +126,20 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
 			ExtensionHost::Contract::{
-				HostState::Enum as HostState,
-				HostStats::Struct as HostStats,
+				HostState::ContractHostState as HostState,
+				HostStats::ContractHostStats as HostStats,
 			},
-			ExtensionManager::Struct as ExtensionManagerImpl,
+			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{
 			APIBridge::{
-				APIBridgeImpl::Struct as APIBridgeImpl,
+				APIBridgeImpl::APIBridgeAPIBridgeImpl as APIBridgeImpl,
 				Contract::{
-					APICallRequest::Struct as APICallRequest,
-					APICallResponse::Struct as APICallResponse,
+					APICallRequest::ContractAPICallRequest as APICallRequest,
+					APICallResponse::ContractAPICallResponse as APICallResponse,
 				},
 			},
 			Activation,
@@ -149,12 +149,12 @@ use crate::{
 			},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::{
-		Bridge::EventDispatcher::EventDispatchResult::Struct as EventDispatchResult,
+		Bridge::EventDispatcher::EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		Engine::Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 	dev_log,

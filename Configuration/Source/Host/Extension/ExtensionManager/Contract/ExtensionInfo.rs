@@ -11,7 +11,7 @@
 
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractExtensionInfoRowType {
 	/// Extension ID (e.g., "publisher.extension-name")
 	pub id:String,
 
@@ -63,6 +63,6 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::Host::Extension::ExtensionManager::Contract::{
-	ExtensionState::Enum as ExtensionState,
-	ExtensionType::Enum as ExtensionType,
+	ExtensionState::ContractExtensionState as ExtensionState,
+	ExtensionType::ContractExtensionType as ExtensionType,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ChannelIPCTransport {
 	/// Writes one request frame and returns the payload of the correlated
 	/// reply frame.
 	#[cfg(any(unix, windows))]
@@ -82,25 +82,25 @@ use crate::{
 	Transport::{
 		Channel::IPCTransport::{
 			Contract::{
-				IPCConnection::Type as IPCConnection,
-				IPCTransportError::Enum as IPCTransportError,
+				IPCConnection::ContractIPCConnectionTypeType as IPCConnection,
+				IPCTransportError::ContractIPCTransportError as IPCTransportError,
 			},
 			Methods::Framing::{
 				BuildEnvelope::Fn as BuildEnvelope,
 				ReadFrame::Fn as ReadFrame,
 				WriteFrame::Fn as WriteFrame,
 			},
-			Struct,
+			ChannelIPCTransport,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,
-			TransportMessage::Struct as TransportMessage,
-			TransportState::Enum as TransportState,
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportMessage::StrategyTransportMessage as TransportMessage,
+			TransportState::StrategyTransportState as TransportState,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	dev_log,
 };

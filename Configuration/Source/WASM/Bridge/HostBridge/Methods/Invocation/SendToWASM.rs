@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Send a message to WASM
 	pub async fn SendToWASM(&self, message:WASMMessage) -> BridgeResult<()> {
 		dev_log!("wasm", "Sending message to WASM: {}", message.function);
@@ -36,17 +36,17 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
 				Error::{
-					BridgeError::Enum as BridgeError,
-					BridgeResult::Type as BridgeResult,
+					BridgeError::ErrorBridgeError as BridgeError,
+					BridgeResult::ErrorBridgeResult as BridgeResult,
 				},
-				Message::WASMMessage::Struct as WASMMessage,
+				Message::WASMMessage::MessageWASMMessage as WASMMessage,
 			},
-			Struct,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

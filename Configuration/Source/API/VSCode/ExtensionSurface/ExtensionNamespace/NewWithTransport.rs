@@ -9,7 +9,7 @@
 //!
 //! - Does not connect the transport.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Create an ExtensionNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {
@@ -26,8 +26,8 @@ use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Struct;
+use super::ExtensionSurfaceExtensionNamespace;
 use crate::{
-	API::VSCode::Contract::ProviderStore::Struct as ProviderStore,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::Contract::ProviderStore::ContractProviderStore as ProviderStore,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

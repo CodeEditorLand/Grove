@@ -12,7 +12,7 @@
 #[derive(
 	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
 )]
-pub enum Enum {
+pub enum SignatureParamType {
 	/// 32-bit signed integer parameter
 	I32,
 

@@ -8,7 +8,7 @@
 //!
 //! - Text only.
 
-impl fmt::Display for Enum {
+impl fmt::Display for StrategyTransport {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(f, "Transport({})", self.TransportType())
 	}
@@ -16,4 +16,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
+use super::StrategyTransport;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WASMConfiguration {
 	/// Let WASI guests inherit the host process environment.
 	pub fn InheritWasiEnv(&mut self) -> &mut Self {
 		self.wasi_capabilities.inherit_env = true;
@@ -52,10 +52,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::Contract::WASMConfig::Struct,
+			Runtime::Contract::WASMConfig::WASMConfiguration,
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspace {
 	/// Decode `content` to a string.
 	///
 	/// Uses the host's `workspace:decode` round-trip when wired; without a
@@ -75,19 +75,19 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WorkspaceSurface::{
 			Workspace::{
-				Struct,
+				WorkspaceSurfaceWorkspace,
 				Support::Encoding::DecodeLocally::Fn as DecodeLocally,
 			},
-			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFS::Struct as WorkspaceFS,
+			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
+			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

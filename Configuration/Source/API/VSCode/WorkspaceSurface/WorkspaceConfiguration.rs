@@ -50,7 +50,7 @@ mod Test;
 
 /// Workspace configuration
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct WorkspaceSurfaceWorkspaceConfiguration {
 	/// The configuration section name
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) section:
 		Option<String>,
@@ -69,4 +69,4 @@ use std::sync::{Arc, RwLock};
 use bbtree::unsync::BBTreeMap;
 use serde_json;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

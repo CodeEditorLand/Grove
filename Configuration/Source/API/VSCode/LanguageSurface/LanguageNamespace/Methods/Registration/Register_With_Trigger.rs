@@ -15,7 +15,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLanguageNamespace {
 	/// Internal helper: insert a registration (optionally with trigger
 	/// characters) and return a disposable handle.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register_with_trigger(
@@ -126,7 +126,7 @@ impl Struct {
 						let TransportClone = Arc::clone(Transport);
 
 						let _ = Hosted::Execution::Spawn::Owned(
-							Hosted::Execution::Lane::Enum::Background,
+							Hosted::Execution::Lane::ExecutionLane::Background,
 							async move {
 								let _ = TransportClone.SendNoResponse(&Bytes).await;
 							},
@@ -168,7 +168,7 @@ impl Struct {
 					let TransportClone = Arc::clone(Transport);
 
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},
@@ -185,19 +185,19 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		CommandSurface::DiagnosticCollection::CommandSurfaceDiagnosticCollection as DiagnosticCollection,
 		Contract::{
-			Disposable::Struct as Disposable,
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		LanguageSurface::{
-			CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
-			LanguageNamespace::Struct,
+			CompletionItemProvider::CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProvider,
+			LanguageNamespace::LanguageSurfaceLanguageNamespace,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

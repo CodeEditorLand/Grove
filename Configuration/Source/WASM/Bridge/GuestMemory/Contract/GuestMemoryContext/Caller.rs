@@ -9,7 +9,7 @@
 //!
 //! - Missing memory or allocator exports are refused.
 
-impl<'a, T:'static> Trait for Caller<'a, T> {
+impl<'a, T:'static> ContractGuestMemoryContext for Caller<'a, T> {
 	fn ReadBytes(
 		&mut self,
 
@@ -75,7 +75,7 @@ impl<'a, T:'static> Trait for Caller<'a, T> {
 use anyhow::Result;
 use wasmtime::{AsContext, AsContextMut, Caller, Extern};
 
-use super::Trait;
+use super::ContractGuestMemoryContext;
 use crate::WASM::Bridge::GuestMemory::Support::{
 	CallAllocator::Fn as CallAllocator,
 	ReadMemory::Fn as ReadMemory,

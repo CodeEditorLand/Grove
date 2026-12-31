@@ -11,7 +11,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWindow {
 	/// Show a notification with optional action items, sending the positional
 	/// `[message, severity, actions]` shape Mountain's `notification:show`
 	/// handler reads. The reply is the notification id when the host returned
@@ -58,16 +58,16 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WindowSurface::{
-			OutputChannel::Struct as OutputChannel,
-			TerminalNamespace::Struct as TerminalNamespace,
-			WebviewNamespace::Struct as WebviewNamespace,
-			Window::Struct,
+			OutputChannel::WindowSurfaceOutputChannel as OutputChannel,
+			TerminalNamespace::WindowSurfaceTerminalNamespace as TerminalNamespace,
+			WebviewNamespace::WindowSurfaceWebviewNamespace as WebviewNamespace,
+			Window::WindowSurfaceWindow,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

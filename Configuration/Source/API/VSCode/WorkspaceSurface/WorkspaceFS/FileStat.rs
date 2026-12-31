@@ -12,7 +12,7 @@
 
 /// Metadata returned by `workspace.fs.stat`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-pub struct Struct {
+pub struct WorkspaceFSFileStat {
 	/// VS Code `FileType` bits.
 	#[serde(rename = "type")]
 	pub r#type:u32,

@@ -11,7 +11,7 @@
 
 /// Connection metrics for monitoring
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct SpineConnectionConnectionMetrics {
 	/// Total number of requests sent
 	pub total_requests:u64,
 

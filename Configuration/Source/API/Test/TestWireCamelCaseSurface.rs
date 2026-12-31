@@ -15,11 +15,11 @@
 
 use crate::API::Types::{
 	Document::{
-		PartialResultParams::Struct as PartialResultParams,
-		TextDocumentItem::Struct as TextDocumentItem,
-		WorkDoneProgressParams::Struct as WorkDoneProgressParams,
+		PartialResultParams::DocumentPartialResultParams as PartialResultParams,
+		TextDocumentItem::DocumentTextDocumentItem as TextDocumentItem,
+		WorkDoneProgressParams::DocumentWorkDoneProgressParams as WorkDoneProgressParams,
 	},
-	File::CreateFileOptions::Struct as CreateFileOptions,
+	File::CreateFileOptions::FileCreateFileOptions as CreateFileOptions,
 };
 
 /// Recursively asserts that no object key in `Value` uses snake_case.

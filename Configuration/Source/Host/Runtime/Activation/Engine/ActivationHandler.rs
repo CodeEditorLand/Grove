@@ -18,7 +18,7 @@ pub(crate) struct ActivationHandler {
 	pub extension_id:String,
 
 	/// Activation events
-	pub Events:Vec<ActivationEvent::Enum>,
+	pub Events:Vec<ActivationEvent::EventActivationEvent>,
 
 	/// Activation function path
 	pub activation_function:String,

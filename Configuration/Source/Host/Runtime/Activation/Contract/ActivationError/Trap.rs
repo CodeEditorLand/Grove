@@ -10,7 +10,7 @@
 //! - Without the `wasm` feature there is no typed trap; the method answers
 //!   `None`.
 
-impl Enum {
+impl ContractActivationError {
 	/// The trap, when this failure was one
 	#[cfg(feature = "wasm")]
 	pub fn trap(&self) -> Option<&Trap> {
@@ -29,4 +29,4 @@ impl Enum {
 #[cfg(feature = "wasm")]
 use wasmtime::Trap;
 
-use super::Enum;
+use super::ContractActivationError;

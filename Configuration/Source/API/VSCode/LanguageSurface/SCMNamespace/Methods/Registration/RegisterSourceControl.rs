@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceSCMNamespace {
 	/// Register a source control with `ID` and `Label`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
 	pub fn RegisterSourceControl(&self, ID:&str, Label:&str) -> Disposable {
@@ -34,11 +34,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::SCMNamespace::Struct,
+		LanguageSurface::SCMNamespace::LanguageSurfaceSCMNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -9,7 +9,7 @@
 //!
 //! - Predicate only; does not clear the channel.
 
-impl Enum {
+impl gRPCTransportgRPCTransportError {
 	/// Returns `true` when the error means the channel can no longer be used.
 	pub(in crate::Transport::Channel::gRPCTransport) fn IsConnectionLost(
 		&self,
@@ -18,4 +18,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::gRPCTransportgRPCTransportError;

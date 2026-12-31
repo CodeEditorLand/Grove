@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceChatNamespace {
 	/// Returns the number of active chat-participant registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
@@ -20,11 +20,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::ChatNamespace::Struct,
+		WindowSurface::ChatNamespace::WindowSurfaceChatNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

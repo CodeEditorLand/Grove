@@ -39,7 +39,7 @@ mod Test {
 	use std::sync::{Arc, RwLock};
 
 	use crate::{
-		API::VSCode::CommandSurface::L10nNamespace::Struct as L10nNamespace,
-		Transport::Strategy::Transport::Enum as Transport,
+		API::VSCode::CommandSurface::L10nNamespace::CommandSurfaceL10nNamespace as L10nNamespace,
+		Transport::Strategy::Transport::StrategyTransport as Transport,
 	};
 }

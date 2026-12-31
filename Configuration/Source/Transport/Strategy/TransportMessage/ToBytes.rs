@@ -9,7 +9,7 @@
 //!
 //! - Returns an error if JSON serialization fails.
 
-impl Struct {
+impl StrategyTransportMessage {
 	/// Serialize the message to bytes.
 	///
 	/// # Errors
@@ -22,4 +22,4 @@ impl Struct {
 
 use bytes::Bytes;
 
-use super::Struct;
+use super::StrategyTransportMessage;

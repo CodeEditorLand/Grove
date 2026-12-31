@@ -15,7 +15,7 @@
 #[derive(
 	Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq,
 )]
-pub enum Enum {
+pub enum SignatureReturnType {
 	/// 32-bit signed integer return type
 	I32,
 

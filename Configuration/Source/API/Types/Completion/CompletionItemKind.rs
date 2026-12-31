@@ -13,7 +13,7 @@
 
 /// Completion item kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Enum {
+pub enum CompletionCompletionItemKind {
 	/// Text completion
 	Text = 1,
 

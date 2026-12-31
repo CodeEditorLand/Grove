@@ -10,7 +10,7 @@
 
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ContractWASMModuleInfo {
 	/// Module ID
 	pub id:String,
 
@@ -29,6 +29,6 @@ pub struct Struct {
 
 use std::path::PathBuf;
 
-use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::Struct as FunctionCallStats;
+use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::ContractFunctionCallStats as FunctionCallStats;
 
 use bbtree::unsync::BBTreeMap;

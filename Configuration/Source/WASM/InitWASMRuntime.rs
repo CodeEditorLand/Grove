@@ -34,6 +34,6 @@ pub async fn Fn() -> Result<WASMRuntime> {
 use anyhow::Result;
 
 use crate::WASM::Engine::Runtime::{
-	Contract::WASMConfig::Struct as WASMConfig,
-	Struct as WASMRuntime,
+	Contract::WASMConfig::WASMConfiguration as WASMConfig,
+	EngineRuntime as WASMRuntime,
 };

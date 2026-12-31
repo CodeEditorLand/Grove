@@ -296,18 +296,18 @@ use crate::{
 	Transport::{
 		Channel::WASMTransport::{
 			Contract::{
-				FunctionCallStats::Struct as FunctionCallStats,
-				WASMModuleInfo::Struct as WASMModuleInfo,
+				FunctionCallStats::ContractFunctionCallStats as FunctionCallStats,
+				WASMModuleInfo::ContractWASMModuleInfo as WASMModuleInfo,
 			},
-			Struct as WASMTransportImpl,
+			ChannelWASMTransport as WASMTransportImpl,
 		},
-		Strategy::TransportStrategy::Trait as TransportStrategy,
+		Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 	},
 	WASM::Engine::{
-		MemoryManager::Struct as MemoryManagerImpl,
+		MemoryManager::EngineMemoryManager as MemoryManagerImpl,
 		Runtime::{
-			Contract::WASMConfig::Struct as WASMConfig,
-			Struct as WASMRuntime,
+			Contract::WASMConfig::WASMConfiguration as WASMConfig,
+			EngineRuntime as WASMRuntime,
 		},
 	},
 };

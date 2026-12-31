@@ -19,7 +19,7 @@ pub mod RecordSent;
 
 /// Transport statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Struct {
+pub struct StrategyTransportStats {
 	/// Number of messages sent
 	pub messages_sent:u64,
 

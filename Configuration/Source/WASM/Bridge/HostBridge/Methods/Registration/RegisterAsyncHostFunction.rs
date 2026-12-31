@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Register an async host function
 	pub async fn RegisterAsyncHostFunction(
 		&self,
@@ -56,16 +56,16 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
 			Contract::{
-				Callback::AsyncHostFunctionCallback::Type as AsyncHostFunctionCallback,
-				Error::BridgeResult::Type as BridgeResult,
-				Function::Struct as HostFunction,
-				Signature::FunctionSignature::Struct as FunctionSignature,
+				Callback::AsyncHostFunctionCallback::CallbackAsyncHostFunctionCallback as AsyncHostFunctionCallback,
+				Error::BridgeResult::ErrorBridgeResult as BridgeResult,
+				Function::ContractFunction as HostFunction,
+				Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 			},
-			Struct,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

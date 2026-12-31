@@ -25,4 +25,4 @@ fn test_cli_args_default() {
 	assert_eq!(args.memory_limit_mb, 512);
 }
 
-use crate::Binary::Main::CLIArgs::Struct as CLIArgs;
+use crate::Binary::Main::CLIArgs::CLIArgument as CLIArgs;

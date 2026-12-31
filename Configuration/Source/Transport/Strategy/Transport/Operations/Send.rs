@@ -9,7 +9,7 @@
 //!
 //! - Every delegated call returns `anyhow::Result` (mechanism: `Try_Anyhow`).
 
-impl Enum {
+impl StrategyTransport {
 	/// Send a request and receive a response
 	pub async fn send(&self, request:&[u8]) -> anyhow::Result<Vec<u8>> {
 		match self {
@@ -36,15 +36,15 @@ impl Enum {
 }
 
 use crate::Transport::{
-	Channel::IPCTransport::Struct as IPCTransport,
+	Channel::IPCTransport::ChannelIPCTransport as IPCTransport,
 	Strategy::{
-		Transport::Enum,
-		TransportStrategy::Trait as TransportStrategy,
+		Transport::StrategyTransport,
+		TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 	},
 };
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

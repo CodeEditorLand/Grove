@@ -8,9 +8,9 @@
 //!
 //! - Lowercases only; it does not validate the pattern.
 
-impl Struct {
+impl EngineWildMatch {
 	/// Creates a case-insensitive matcher for `pattern`.
 	pub fn new(pattern:&str) -> Self { Self { pattern:pattern.to_lowercase() } }
 }
 
-use super::Struct;
+use super::EngineWildMatch;

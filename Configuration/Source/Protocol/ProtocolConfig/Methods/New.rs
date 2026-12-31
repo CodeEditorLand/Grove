@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ProtocolConfiguration {
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {
@@ -37,5 +37,5 @@ use crate::Protocol::{
 		DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
 		SpineProtocolVersion::Const as SpineProtocolVersion,
 	},
-	ProtocolConfig::Struct,
+	ProtocolConfig::ProtocolConfiguration,
 };

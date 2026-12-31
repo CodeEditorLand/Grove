@@ -85,10 +85,10 @@ mod Test {
 	use std::sync::Arc;
 
 	use crate::{
-		API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct as WorkspaceConfiguration,
+		API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 		Transport::{
-			Channel::IPCTransport::Struct as IPCTransport,
-			Strategy::Transport::Enum as Transport,
+			Channel::IPCTransport::ChannelIPCTransport as IPCTransport,
+			Strategy::Transport::StrategyTransport as Transport,
 		},
 	};
 }

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspace {
 	/// Return `Path` relative to the first cached workspace folder whose root
 	/// is a prefix of it; otherwise return `Path` unchanged.
 	///
@@ -40,16 +40,16 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::Struct,
-			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFS::Struct as WorkspaceFS,
+			Workspace::WorkspaceSurfaceWorkspace,
+			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
+			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

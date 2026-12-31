@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects with version information.
-pub trait Trait {
+pub trait IdentityVersioned {
 	/// Returns the version string.
 	fn version(&self) -> &str;
 

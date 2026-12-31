@@ -11,7 +11,7 @@
 //! - The supplied runtime is the live one; it carries the limits the CLI asked
 //!   for.
 
-impl Struct {
+impl BuildRuntimeBuild {
 	/// Build a Grove extension host with the specified configuration.
 	pub async fn BuildHost(
 		transport:Transport,
@@ -42,13 +42,13 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result};
 
-use super::Struct;
+use super::BuildRuntimeBuild;
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionHost::Struct as ExtensionHostImpl,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
+		Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHostImpl,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

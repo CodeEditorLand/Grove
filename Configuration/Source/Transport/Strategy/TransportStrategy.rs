@@ -16,7 +16,7 @@
 /// All transport implementations must implement this trait to provide
 /// a common interface for connecting, sending, and closing connections.
 #[async_trait]
-pub trait Trait: Send + Sync {
+pub trait StrategyTransportStrategy: Send + Sync {
 	/// Error type for this transport
 	type Error: std::error::Error + Send + Sync + 'static;
 
@@ -41,4 +41,4 @@ pub trait Trait: Send + Sync {
 
 use async_trait::async_trait;
 
-use super::TransportType::Enum as TransportType;
+use super::TransportType::StrategyTransportType as TransportType;

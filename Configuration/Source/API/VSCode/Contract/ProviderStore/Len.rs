@@ -9,7 +9,7 @@
 //!
 //! - Scans the whole map; it is not an O(1) counter.
 
-impl Struct {
+impl ContractProviderStore {
 	/// Returns the number of active registrations.
 	pub fn len(&self) -> usize {
 		let mut Count = 0usize;
@@ -24,4 +24,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractProviderStore;

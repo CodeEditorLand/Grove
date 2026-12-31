@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceDebugNamespace {
 	/// Get the current breakpoints.
 	pub async fn Breakpoints(&self) -> Result<Vec<serde_json::Value>, String> {
 		match self.Request("debug:breakpoints", serde_json::json!({})).await {
@@ -33,12 +33,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DebugNamespace::Struct,
+		CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

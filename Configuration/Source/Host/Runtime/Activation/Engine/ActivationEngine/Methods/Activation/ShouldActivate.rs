@@ -8,20 +8,20 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineActivationEngine {
 	/// Check if extension should activate for given event
 	pub(in crate::Host::Runtime::Activation::Engine::ActivationEngine) fn ShouldActivate(
 		&self,
 
-		activation_event:&ActivationEvent::Enum,
+		activation_event:&ActivationEvent::EventActivationEvent,
 
-		Events:&[ActivationEvent::Enum],
+		Events:&[ActivationEvent::EventActivationEvent],
 	) -> bool {
 		Events.iter().any(|e| {
 			match (e, activation_event) {
-				(ActivationEvent::Enum::Star, _) => true,
-				(ActivationEvent::Enum::Custom(pattern), _) => {
-					WildMatch::Struct::new(pattern)
+				(ActivationEvent::EventActivationEvent::Star, _) => true,
+				(ActivationEvent::EventActivationEvent::Custom(pattern), _) => {
+					WildMatch::EngineWildMatch::new(pattern)
 						.matches(activation_event.ToString().as_str())
 				},
 				_ => e == activation_event,
@@ -37,22 +37,22 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionState::Enum as ExtensionState,
-				ExtensionType::Enum as ExtensionType,
+				ExtensionState::ContractExtensionState as ExtensionState,
+				ExtensionType::ContractExtensionType as ExtensionType,
 			},
-			Struct as ExtensionManagerImpl,
+			ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
 			Contract::{
-				ActivationError::Enum as ActivationError,
+				ActivationError::ContractActivationError as ActivationError,
 				Result::ActivationResult,
 			},
 			Engine::{
 				ActivationContext,
-				ActivationEngine::Struct,
+				ActivationEngine::EngineActivationEngine,
 				ActivationHandler,
 				WildMatch,
 			},
@@ -61,10 +61,10 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::Struct as EventDispatchResult,
-			Struct as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+			BridgeEventDispatcher as GuestEventDispatcher,
 		},
-		Engine::ModuleLoader::Struct as ModuleLoaderImpl,
+		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},
 	dev_log,
 };

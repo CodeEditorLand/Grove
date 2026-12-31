@@ -187,8 +187,8 @@ pub(in crate::Host::Server) fn MatchesFilter(
 
 use crate::{
 	Host::Extension::ExtensionManager::Contract::{
-		ExtensionInfo::Struct as ExtensionInfo,
-		ExtensionState::Enum as ExtensionState,
+		ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+		ExtensionState::ContractExtensionState as ExtensionState,
 	},
 	Transport::Channel::gRPCTransport::Generated::{
 		ExtensionEvent,

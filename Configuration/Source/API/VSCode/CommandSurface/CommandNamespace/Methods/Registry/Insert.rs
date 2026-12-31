@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Insert a command into the local registry without notifying Mountain.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Insert(
 		&self,
@@ -32,10 +32,10 @@ use serde_json;
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
 		Contract::{
-			Command::Struct as Command,
-			CommandCallback::Type as CommandCallback,
+			Command::ContractCommandRow as Command,
+			CommandCallback::ContractCommandCallback as CommandCallback,
 		},
-		Struct,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

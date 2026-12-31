@@ -12,7 +12,7 @@
 pub mod Debug;
 
 /// One instantiated WASM module: the store that owns it and the instance.
-pub struct Struct {
+pub struct ContractModuleInstance {
 	/// Store holding the instance's memory, limits and WASI context.
 	pub store:wasmtime::Store<StoreData>,
 
@@ -22,4 +22,4 @@ pub struct Struct {
 
 use wasmtime::Store;
 
-use crate::WASM::Engine::Runtime::Contract::StoreData::Struct as StoreData;
+use crate::WASM::Engine::Runtime::Contract::StoreData::ContractStoreData as StoreData;

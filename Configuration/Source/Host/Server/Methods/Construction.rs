@@ -11,7 +11,7 @@
 //!
 //! - Constructs the adapter only; serving is `Methods::Serve::Fn`.
 
-impl Struct {
+impl HostServer {
 	/// Create the gRPC adapter state over a live extension host.
 	pub fn new(host:Arc<ExtensionHostImpl>) -> Self {
 		let (events, _) = tokio::sync::broadcast::channel(256);
@@ -32,7 +32,7 @@ impl Struct {
 
 impl HostService {
 	/// Wrap adapter state in the tonic service value.
-	pub fn new(server:Arc<Struct>) -> Self { Self { server } }
+	pub fn new(server:Arc<HostServer>) -> Self { Self { server } }
 }
 
 use std::sync::Arc;
@@ -40,8 +40,8 @@ use std::sync::Arc;
 use tokio::sync::{Mutex, RwLock};
 
 use crate::Host::{
-	Extension::ExtensionHost::Struct as ExtensionHostImpl,
-	Server::{HostService, Struct},
+	Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHostImpl,
+	Server::{HostService, HostServer},
 };
 
 use bbtree::unsync::BBTreeMap;

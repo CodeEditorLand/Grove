@@ -84,9 +84,9 @@ mod Test {
 
 	use crate::Binary::Build::ServiceRegister::{
 		Contract::{
-			ServiceRegistration::Struct as ServiceRegistration,
-			ServiceType::Enum as ServiceType,
+			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
+			ServiceType::ContractServiceType as ServiceType,
 		},
-		Struct as ServiceRegister,
+		BuildServiceRegister as ServiceRegister,
 	};
 }

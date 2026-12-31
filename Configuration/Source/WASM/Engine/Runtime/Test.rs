@@ -458,15 +458,15 @@ mod Test {
 	use wasmtime::{Instance, Module};
 
 	use crate::WASM::Engine::{
-		MemoryManager::Contract::MemoryLimits::Struct as MemoryLimits,
+		MemoryManager::Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
 		Runtime::{
 			Contract::{
 				FuelUnitsPerMillisecond::Const as FuelUnitsPerMillisecond,
-				WASMConfig::Struct as WASMConfig,
-				WasiCapabilities::Struct as WasiCapabilities,
-				WasiPreopenDir::Struct as WasiPreopenDir,
+				WASMConfig::WASMConfiguration as WASMConfig,
+				WasiCapabilities::ContractWasiCapabilities as WasiCapabilities,
+				WasiPreopenDir::WasiPreopenDirectory as WasiPreopenDir,
 			},
-			Struct as WASMRuntime,
+			EngineRuntime as WASMRuntime,
 		},
 	};
 }

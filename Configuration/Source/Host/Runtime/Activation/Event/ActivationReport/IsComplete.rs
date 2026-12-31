@@ -8,9 +8,9 @@
 //!
 //! - An empty report counts as complete.
 
-impl Struct {
+impl EventActivationReport {
 	/// Whether every attempted extension activated
 	pub fn IsComplete(&self) -> bool { self.failed.is_empty() }
 }
 
-use super::Struct;
+use super::EventActivationReport;

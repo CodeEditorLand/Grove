@@ -10,7 +10,7 @@
 //!
 //! - Inspects only the outermost error.
 
-impl Enum {
+impl ContractActivationError {
 	/// Classify the error an instantiation returned
 	pub fn FromInstantiation(error:impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
@@ -38,4 +38,4 @@ impl Enum {
 #[cfg(feature = "wasm")]
 use wasmtime::Trap;
 
-use super::Enum;
+use super::ContractActivationError;

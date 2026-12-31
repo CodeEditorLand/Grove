@@ -35,7 +35,7 @@ pub mod Predicates;
 
 /// Grove error type
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub enum Enum {
+pub enum ErrorGroveErrorEnum {
 	/// Extension not found error
 	ExtensionNotFound {
 		/// The extension identifier
@@ -223,7 +223,7 @@ pub enum Enum {
 
 // Get error code for categorization
 Compositional::Names! {
-	Enum: Enum,
+	Enum: ErrorGroveErrorEnum,
 
 	Get: error_code,
 

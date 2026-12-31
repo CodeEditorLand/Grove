@@ -13,7 +13,7 @@
 //! - Without the `websocket` feature the call moves to `Error` and returns an
 //!   explicit error naming the missing feature.
 
-impl Struct {
+impl SpineConnectionSpineConnectionImpl {
 	/// Dials Mountain's Mist WebSocket transport at the configured endpoint.
 	pub async fn Connect(&mut self) -> Result<()> {
 		let endpoint = { self.config.read().await.mountain_endpoint.clone() };
@@ -83,16 +83,16 @@ use tokio::sync::RwLock;
 #[cfg(feature = "websocket")]
 use crate::Transport::{
 	Channel::MistTransport::websocket::MistTransport,
-	Strategy::TransportStrategy::Trait as TransportStrategy,
+	Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 };
 use crate::{
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::Struct as ConnectionMetrics,
-			ConnectionState::Enum as ConnectionState,
-			HeartbeatConfig::Struct as HeartbeatConfig,
-			SpineConnectionImpl::Struct,
+			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionState::SpineConnectionConnectionState as ConnectionState,
+			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
+			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,
 		},
 	},
 	dev_log,

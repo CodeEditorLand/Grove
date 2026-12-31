@@ -8,7 +8,7 @@
 //!
 //! - Serialization failures are discarded.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Append a string to the channel: logs locally and forwards
 	/// `output:append`.
 	pub fn append(&self, value:&str) {
@@ -21,4 +21,4 @@ impl Struct {
 	}
 }
 
-use crate::{API::VSCode::WindowSurface::OutputChannel::Struct, dev_log};
+use crate::{API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel, dev_log};

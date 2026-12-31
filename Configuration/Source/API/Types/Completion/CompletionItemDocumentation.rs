@@ -14,7 +14,7 @@
 /// Completion item documentation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum Enum {
+pub enum CompletionCompletionItemDocumentation {
 	/// Markdown string
 	String(String),
 
@@ -24,4 +24,4 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Completion::CompletionItemDocumentationValue::Struct as CompletionItemDocumentationValue;
+use crate::API::Types::Completion::CompletionItemDocumentationValue::CompletionCompletionItemDocumentationValue as CompletionItemDocumentationValue;

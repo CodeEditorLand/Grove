@@ -8,8 +8,8 @@
 //!
 //! - Stateless.
 
-impl Default for Struct {
+impl Default for MainEntryRow {
 	fn default() -> Self { Self }
 }
 
-use super::Struct;
+use super::MainEntryRow;

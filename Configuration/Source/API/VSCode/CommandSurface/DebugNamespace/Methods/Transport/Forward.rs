@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceDebugNamespace {
 	/// Forward one `method` notification with `Key`/`Value` parameters.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Forward(
 		&self,
@@ -42,7 +42,7 @@ impl Struct {
 		let TransportClone = Arc::clone(Transport);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},
@@ -58,12 +58,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DebugNamespace::Struct,
+		CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

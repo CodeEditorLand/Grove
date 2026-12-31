@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceTerminalNamespace {
 	/// Create a terminal with `Name` and `Shell`; returns a `Disposable` that
 	/// removes the registration and forwards disposal.
 	pub fn CreateTerminal(&self, Name:&str, Shell:&str) -> Disposable {
@@ -49,7 +49,7 @@ impl Struct {
 				let TransportClone = Arc::clone(Transport);
 
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = TransportClone.SendNoResponse(&Bytes).await;
 					},
@@ -97,7 +97,7 @@ impl Struct {
 					let TransportClone = Arc::clone(Transport);
 
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},
@@ -115,11 +115,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::TerminalNamespace::Struct,
+		WindowSurface::TerminalNamespace::WindowSurfaceTerminalNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -9,7 +9,7 @@
 //!
 //! - Case-insensitive matching; no other aliases.
 
-impl std::str::FromStr for Enum {
+impl std::str::FromStr for StrategyTransportType {
 	type Err = anyhow::Error;
 
 	fn from_str(s:&str) -> Result<Self, Self::Err> {
@@ -27,4 +27,4 @@ impl std::str::FromStr for Enum {
 	}
 }
 
-use super::Enum;
+use super::StrategyTransportType;

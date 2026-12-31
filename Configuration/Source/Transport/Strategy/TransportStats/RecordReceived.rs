@@ -8,7 +8,7 @@
 //!
 //! - Counters only.
 
-impl Struct {
+impl StrategyTransportStats {
 	/// Update statistics with a received message
 	pub fn RecordReceived(&mut self, bytes:u64) {
 		self.messages_received += 1;
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::StrategyTransportStats;

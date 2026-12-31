@@ -24,7 +24,7 @@ pub(super) fn Fn(
 		let TransportClone = Arc::clone(Transport);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},
@@ -34,4 +34,4 @@ pub(super) fn Fn(
 
 use std::sync::Arc;
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

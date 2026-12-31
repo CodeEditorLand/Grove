@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceFS {
 	/// Retrieve metadata about the file at `uri`.
 	pub async fn Stat(&self, uri:&str) -> Result<Option<FileStat>, String> {
 		let Some(Value) = self
@@ -36,10 +36,10 @@ use serde_json;
 
 use crate::{
 	API::VSCode::WorkspaceSurface::WorkspaceFS::{
-		FileStat::Struct as FileStat,
-		Struct,
+		FileStat::WorkspaceFSFileStat as FileStat,
+		WorkspaceSurfaceWorkspaceFS,
 		Support::ParseFileStat::Fn as ParseFileStat,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

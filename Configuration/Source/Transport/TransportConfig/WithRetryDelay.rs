@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the delay.
 
-impl Struct {
+impl TransportConfiguration {
 	/// Sets the retry delay.
 	pub fn WithRetryDelay(mut self, Delay:Duration) -> Self {
 		self.RetryDelay = Delay;
@@ -20,4 +20,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use super::Struct;
+use super::TransportConfiguration;

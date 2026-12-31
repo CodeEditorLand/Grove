@@ -11,7 +11,7 @@
 //!   `FuelUnitsPerMillisecond` for the exact units and policy rate); the epoch
 //!   deadline is the wall-clock bound.
 
-impl Struct {
+impl EngineRuntime {
 	/// Create a new WASM store with limits
 	///
 	/// # Errors
@@ -239,15 +239,15 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::{
 				Contract::{
 					EpochTickMilliseconds::Const as EpochTickMilliseconds,
-					StoreData::Struct as StoreData,
+					StoreData::ContractStoreData as StoreData,
 				},
-				Struct,
+				EngineRuntime,
 			},
 		},
 		Limit::{

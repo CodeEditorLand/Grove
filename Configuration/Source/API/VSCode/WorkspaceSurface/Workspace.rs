@@ -89,14 +89,14 @@ pub mod WorkspaceFolder;
 
 /// Workspace namespace
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct WorkspaceSurfaceWorkspace {
 	/// Optional transport to Mountain for configuration calls.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) transport:
 		Option<Arc<Transport>>,
 
 	/// Cached workspace folders for the synchronous accessor.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) folders:
-		Arc<RwLock<Vec<WorkspaceFolder::Struct>>>,
+		Arc<RwLock<Vec<WorkspaceFolder::WorkspaceWorkspaceFolder>>>,
 
 	/// Active workspace-level registrations (providers and event listeners).
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) store:
@@ -123,15 +123,15 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WorkspaceSurface::{
-			WorkspaceConfiguration::Struct as WorkspaceConfiguration,
-			WorkspaceFS::Struct as WorkspaceFS,
+			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
+			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

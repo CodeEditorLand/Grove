@@ -90,9 +90,9 @@ mod Test {
 
 	use crate::Services::{
 		ConfigurationService::{
-			Contract::ConfigurationScope::Enum as ConfigurationScope,
-			Struct as ConfigurationServiceImpl,
+			Contract::ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
+			ServicesConfigurationService as ConfigurationServiceImpl,
 		},
-		Service::Trait as Service,
+		Service::ServicesService as Service,
 	};
 }

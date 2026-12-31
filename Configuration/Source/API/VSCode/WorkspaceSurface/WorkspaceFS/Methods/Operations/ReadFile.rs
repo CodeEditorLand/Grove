@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceFS {
 	/// Read the entire contents of the file at `uri`.
 	pub async fn ReadFile(&self, uri:&str) -> Result<Vec<u8>, String> {
 		let Some(Value) = self
@@ -36,9 +36,9 @@ use serde_json;
 
 use crate::{
 	API::VSCode::WorkspaceSurface::WorkspaceFS::{
-		Struct,
+		WorkspaceSurfaceWorkspaceFS,
 		Support::ParseBytes::Fn as ParseBytes,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

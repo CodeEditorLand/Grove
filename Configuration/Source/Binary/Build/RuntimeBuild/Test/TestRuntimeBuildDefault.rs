@@ -4,7 +4,7 @@
 #[test]
 fn Fn() {
 	// Just test that it can be created
-	let _ = Struct::default();
+	let _ = BuildRuntimeBuild::default();
 }
 
 use super::super::*;

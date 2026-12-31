@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Create a workspace configuration wired to a Mountain transport.
 	///
 	/// # Arguments
@@ -36,6 +36,6 @@ use bbtree::unsync::BBTreeMap;
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

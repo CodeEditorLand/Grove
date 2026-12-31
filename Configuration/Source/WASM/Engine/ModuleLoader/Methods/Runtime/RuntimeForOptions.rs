@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Select or build the runtime whose engine matches `options`.
 	///
 	/// Options equal to `ModuleLoadOptions::default()` reuse the loader's
@@ -80,22 +80,22 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::Options::{
 					MaxOptionRuntimes::Const as MaxOptionRuntimes,
-					ModuleLoadOptions::Struct as ModuleLoadOptions,
+					ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 				},
-				Struct,
+				EngineModuleLoader,
 				Support::OptionsKey::Fn as OptionsKey,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

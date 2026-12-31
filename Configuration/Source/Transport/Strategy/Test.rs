@@ -102,9 +102,9 @@ mod Test {
 	use bytes::Bytes;
 
 	use crate::Transport::Strategy::{
-		Transport::Enum as Transport,
-		TransportMessage::Struct as TransportMessage,
-		TransportStats::Struct as TransportStats,
-		TransportType::Enum as TransportType,
+		Transport::StrategyTransport as Transport,
+		TransportMessage::StrategyTransportMessage as TransportMessage,
+		TransportStats::StrategyTransportStats as TransportStats,
+		TransportType::StrategyTransportType as TransportType,
 	};
 }

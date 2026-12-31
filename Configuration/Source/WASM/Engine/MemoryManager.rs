@@ -50,7 +50,7 @@ mod Test;
 
 /// WASM Memory Manager
 #[derive(Debug)]
-pub struct Struct {
+pub struct EngineMemoryManager {
 	/// Configured limits for this manager.
 	pub(in crate::WASM::Engine::MemoryManager) limits:MemoryLimits,
 
@@ -76,9 +76,9 @@ use wasmtime::{Memory, MemoryType};
 
 use crate::{
 	WASM::Engine::MemoryManager::Contract::{
-		MemoryAllocation::Struct as MemoryAllocation,
-		MemoryLimits::Struct as MemoryLimits,
-		MemoryStats::Struct as MemoryStats,
+		MemoryAllocation::ContractMemoryAllocation as MemoryAllocation,
+		MemoryLimits::ContractMemoryLimits as MemoryLimits,
+		MemoryStats::ContractMemoryStats as MemoryStats,
 	},
 	dev_log,
 };

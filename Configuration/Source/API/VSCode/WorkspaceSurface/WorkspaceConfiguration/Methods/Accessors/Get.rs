@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Get a configuration value from the cache (sync); refuses a key the cache
 	/// does not hold. Use `Refresh` or `Prime` to fill the cache.
 	pub fn get<T:serde::de::DeserializeOwned>(
@@ -45,6 +45,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

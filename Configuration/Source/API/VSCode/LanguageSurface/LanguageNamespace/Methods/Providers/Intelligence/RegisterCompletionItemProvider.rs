@@ -14,7 +14,7 @@
 //!   selector's languages and trigger characters are forwarded. The method is
 //!   `async` but awaits nothing.
 
-impl Struct {
+impl LanguageSurfaceLanguageNamespace {
 	/// Register completion item provider under a fresh handle, storing and
 	/// forwarding its trigger characters.
 	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
@@ -40,19 +40,19 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		CommandSurface::DiagnosticCollection::CommandSurfaceDiagnosticCollection as DiagnosticCollection,
 		Contract::{
-			Disposable::Struct as Disposable,
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		LanguageSurface::{
-			CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
-			LanguageNamespace::Struct,
+			CompletionItemProvider::CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProvider,
+			LanguageNamespace::LanguageSurfaceLanguageNamespace,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

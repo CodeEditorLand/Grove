@@ -16,7 +16,7 @@
 /// environment, no arguments, no inherited stdio and no network unless the
 /// host grants it here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractWasiCapabilities {
 	/// Host directories mounted into the guest filesystem.
 	pub preopened_dirs:Vec<WasiPreopenDir>,
 
@@ -43,4 +43,4 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::WASM::Engine::Runtime::Contract::WasiPreopenDir::Struct as WasiPreopenDir;
+use crate::WASM::Engine::Runtime::Contract::WasiPreopenDir::WasiPreopenDirectory as WasiPreopenDir;

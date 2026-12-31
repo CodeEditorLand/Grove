@@ -8,9 +8,9 @@
 //!
 //! - `pub(crate)` only; the byte is not a wire format.
 
-impl Enum {
+impl StrategyTransportState {
 	/// Encodes the state as the byte stored in an atomic.
 	pub(crate) fn Encode(self) -> u8 { self as u8 }
 }
 
-use super::Enum;
+use super::StrategyTransportState;

@@ -8,7 +8,7 @@
 //!
 //! - Does not change the compiled-in debug assertions.
 
-impl Struct {
+impl BinaryConfiguration {
 	/// Set debug mode
 	pub fn WithDebug(mut self, debug:bool) -> Self {
 		self.debug = debug;
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::BinaryConfiguration;

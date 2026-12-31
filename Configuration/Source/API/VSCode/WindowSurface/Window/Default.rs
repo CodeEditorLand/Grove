@@ -8,8 +8,8 @@
 //!
 //! - See the item contract below for details.
 
-impl Default for Struct {
+impl Default for WindowSurfaceWindow {
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
+use super::WindowSurfaceWindow;

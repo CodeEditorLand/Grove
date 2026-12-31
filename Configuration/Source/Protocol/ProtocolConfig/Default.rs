@@ -8,8 +8,8 @@
 //!
 //! - Same as `new`.
 
-impl Default for Struct {
+impl Default for ProtocolConfiguration {
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
+use super::ProtocolConfiguration;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeEventDispatcher {
 	/// Deliver one event to every registered guest.
 	pub async fn DispatchToAll(
 		&self,
@@ -51,8 +51,8 @@ use crate::{
 	WASM::{
 		Bridge::{
 			EventDispatcher::{
-				EventDispatchResult::Struct as EventDispatchResult,
-				Struct,
+				EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+				BridgeEventDispatcher,
 			},
 			GuestMemory::{
 				Constants::{
@@ -61,11 +61,11 @@ use crate::{
 					DefaultMemoryExport::Const as DefaultMemoryExport,
 					MaxTransferBytes::Const as MaxTransferBytes,
 				},
-				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-				Store::StoreInstance::Struct as StoreInstance,
+				Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
+				Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			},
 		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
 	},
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Instantiate a compiled module against the runtime that compiled it.
 	///
 	/// # Errors
@@ -56,22 +56,22 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
-					Instance::WASMInstance::Struct as WASMInstance,
-					Module::CompiledModule::Struct as CompiledModule,
+					Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
+					Module::CompiledModule::ModuleCompiledModule as CompiledModule,
 				},
-				Struct,
+				EngineModuleLoader,
 				Support::GenerateInstanceID::Fn as GenerateInstanceID,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

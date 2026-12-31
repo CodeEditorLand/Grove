@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Update a configuration value via Mountain `configuration:update`
 	/// (fire-and-forget). Returns an error when no transport is wired.
 	pub async fn update(
@@ -34,7 +34,7 @@ impl Struct {
 		let t2 = Arc::clone(t);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let _ = t2.SendNoResponse(&bytes).await;
 			},
@@ -50,6 +50,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

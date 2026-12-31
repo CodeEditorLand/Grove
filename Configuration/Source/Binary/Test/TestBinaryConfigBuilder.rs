@@ -4,7 +4,7 @@
 #[test]
 fn Fn() {
 	let config =
-		BinaryConfig::Struct::default().WithVerbose(true).WithDebug(true);
+		BinaryConfig::BinaryConfiguration::default().WithVerbose(true).WithDebug(true);
 
 	assert!(config.verbose);
 

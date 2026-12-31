@@ -8,9 +8,9 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ContractMemoryLimits {
 	/// Convert max memory to bytes
 	pub fn MaxMemoryBytes(&self) -> u64 { self.max_memory_mb * 1024 * 1024 }
 }
 
-use super::Struct;
+use super::ContractMemoryLimits;

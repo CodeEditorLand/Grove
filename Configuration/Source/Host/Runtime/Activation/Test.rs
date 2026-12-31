@@ -15,39 +15,39 @@ mod Test {
 	#[test]
 	fn test_activation_event_parsing() {
 		assert_eq!(
-			ActivationEvent::Enum::FromStr("*").unwrap(),
-			ActivationEvent::Enum::Star
+			ActivationEvent::EventActivationEvent::FromStr("*").unwrap(),
+			ActivationEvent::EventActivationEvent::Star
 		);
 
 		assert_eq!(
-			ActivationEvent::Enum::FromStr("onCommand:test.command").unwrap(),
-			ActivationEvent::Enum::Command("test.command".to_string())
+			ActivationEvent::EventActivationEvent::FromStr("onCommand:test.command").unwrap(),
+			ActivationEvent::EventActivationEvent::Command("test.command".to_string())
 		);
 
 		assert_eq!(
-			ActivationEvent::Enum::FromStr("onLanguage:rust").unwrap(),
-			ActivationEvent::Enum::Language("rust".to_string())
+			ActivationEvent::EventActivationEvent::FromStr("onLanguage:rust").unwrap(),
+			ActivationEvent::EventActivationEvent::Language("rust".to_string())
 		);
 	}
 
 	#[test]
 	fn test_activation_event_to_string() {
-		assert_eq!(ActivationEvent::Enum::Star.ToString(), "*");
+		assert_eq!(ActivationEvent::EventActivationEvent::Star.ToString(), "*");
 
 		assert_eq!(
-			ActivationEvent::Enum::Command("test".to_string()).ToString(),
+			ActivationEvent::EventActivationEvent::Command("test".to_string()).ToString(),
 			"onCommand:test"
 		);
 
 		assert_eq!(
-			ActivationEvent::Enum::Language("rust".to_string()).ToString(),
+			ActivationEvent::EventActivationEvent::Language("rust".to_string()).ToString(),
 			"onLanguage:rust"
 		);
 	}
 
 	#[test]
 	fn test_activation_context_default() {
-		let context = ActivationContext::Struct::default();
+		let context = ActivationContext::EngineActivationContext::default();
 
 		assert!(context.workspace_path.is_none());
 
@@ -58,15 +58,15 @@ mod Test {
 
 	#[test]
 	fn test_wildcard_matching() {
-		assert!(WildMatch::Struct::new("*").matches("anything"));
+		assert!(WildMatch::EngineWildMatch::new("*").matches("anything"));
 
-		let matcher = WildMatch::Struct::new("prefix*");
+		let matcher = WildMatch::EngineWildMatch::new("prefix*");
 
 		assert!(matcher.matches("prefix_suffix"));
 
 		assert!(!matcher.matches("noprefix_suffix"));
 
-		let matcher = WildMatch::Struct::new("*suffix");
+		let matcher = WildMatch::EngineWildMatch::new("*suffix");
 
 		assert!(matcher.matches("prefix_suffix"));
 

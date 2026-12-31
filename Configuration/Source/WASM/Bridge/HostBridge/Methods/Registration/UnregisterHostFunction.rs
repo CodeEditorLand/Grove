@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Unregister a host function
 	pub async fn UnregisterHostFunction(&self, name:&str) -> bool {
 		let removed = self.host_functions.remove(name).is_some();
@@ -36,9 +36,9 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
-		HostBridge::Struct,
+		HostBridge::BridgeHostBridge,
 	},
 	dev_log,
 };

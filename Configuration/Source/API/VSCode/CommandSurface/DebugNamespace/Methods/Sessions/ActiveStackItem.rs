@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceDebugNamespace {
 	/// Get the active debug stack item.
 	pub async fn ActiveStackItem(
 		&self,
@@ -23,12 +23,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DebugNamespace::Struct,
+		CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -9,9 +9,9 @@
 //!
 //! - Counts listeners only, not extensions.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Number of active change-listener registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }
 
-use super::Struct;
+use super::ExtensionSurfaceExtensionNamespace;

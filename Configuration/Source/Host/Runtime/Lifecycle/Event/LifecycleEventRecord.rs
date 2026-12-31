@@ -16,7 +16,7 @@
 
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct EventLifecycleEventRecord {
 	/// Extension ID
 	pub extension_id:String,
 
@@ -45,6 +45,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Host::Runtime::Lifecycle::{
-	Event::LifecycleEvent::Enum as LifecycleEvent,
-	State::LifecycleState::Enum as LifecycleState,
+	Event::LifecycleEvent::EventLifecycleEvent as LifecycleEvent,
+	State::LifecycleState::StateLifecycleState as LifecycleState,
 };

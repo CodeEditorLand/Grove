@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceTestingNamespace {
 	/// Create a test controller (VS Code spelling).
 	pub fn CreateTestController(&self, ID:&str, Label:&str) -> Disposable {
 		self.RegisterTestController(ID, Label)
@@ -21,12 +21,12 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::TestingNamespace::Struct,
+		CommandSurface::TestingNamespace::CommandSurfaceTestingNamespace,
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

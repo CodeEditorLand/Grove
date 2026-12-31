@@ -47,7 +47,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(gRPCTransport::Struct::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(&grpc_address)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
@@ -111,7 +111,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	WASMConfig.cache_dir = CacheDir;
 
-	let host = RuntimeBuild::Struct::BuildHost(
+	let host = RuntimeBuild::BuildRuntimeBuild::BuildHost(
 		transport,
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
 		HostConfig::default(),
@@ -163,11 +163,11 @@ use crate::{
 		Build::{RuntimeBuild, ServiceRegister},
 		Main::Entry::{
 			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
+				BuildResult::ContractBuildResult as BuildResult,
+				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
+				ValidationResult::ContractValidationResult as ValidationResult,
 			},
-			Struct as Entry,
+			MainEntryRow as Entry,
 		},
 	},
 	CLI::{
@@ -175,19 +175,19 @@ use crate::{
 			Modes::KeepRunning::Fn as KeepRunning,
 			Setup::Parse_PreopenedDir::Fn as Parse_PreopenedDir,
 		},
-		Verb::Enum,
+		Verb::CLIVerbEnum,
 	},
-	Host::Configuration::Config::Struct as HostConfig,
+	Host::Configuration::Config::ConfigurationConfiguration as HostConfig,
 	Transport::{
 		Channel::{
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
+			IPCTransport::ChannelIPCTransport as IPCTransport,
+			WASMTransport::ChannelWASMTransport as WASMTransportImpl,
 			gRPCTransport,
 		},
-		Strategy::Transport::Enum as TransportEnum,
+		Strategy::Transport::StrategyTransport as TransportEnum,
 	},
 	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
+		Contract::WASMConfig::WASMConfiguration as WASMConfig,
+		EngineRuntime as WASMRuntime,
 	},
 };

@@ -62,7 +62,7 @@ mod Test;
 
 /// Commands namespace
 #[derive(Clone)]
-pub struct Struct {
+pub struct CommandSurfaceCommandNamespace {
 	/// Optional transport to Mountain for command forwarding.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) transport:
 		Option<Arc<Transport>>,
@@ -79,8 +79,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::Contract::{
-		Command::Struct as Command,
-		CommandCallback::Type as CommandCallback,
+		Command::ContractCommandRow as Command,
+		CommandCallback::ContractCommandCallback as CommandCallback,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

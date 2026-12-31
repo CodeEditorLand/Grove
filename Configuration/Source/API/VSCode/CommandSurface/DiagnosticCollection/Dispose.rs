@@ -9,7 +9,7 @@
 //!
 //! - A no-op without a transport.
 
-impl Struct {
+impl CommandSurfaceDiagnosticCollection {
 	/// Dispose the collection and release Mountain-side resources
 	pub fn dispose(&self) {
 		self.fire(
@@ -19,4 +19,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::CommandSurfaceDiagnosticCollection;

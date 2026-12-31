@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceChatNamespace {
 	/// Create a chat participant (VS Code spelling).
 	pub fn CreateChatParticipant(&self, ID:&str, Label:&str) -> Disposable {
 		self.RegisterChatParticipant(ID, Label)
@@ -22,11 +22,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::ChatNamespace::Struct,
+		WindowSurface::ChatNamespace::WindowSurfaceChatNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

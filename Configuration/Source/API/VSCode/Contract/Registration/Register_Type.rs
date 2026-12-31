@@ -58,8 +58,8 @@ use std::sync::Arc;
 
 use crate::{
 	API::VSCode::Contract::{
-		Disposable::Struct as Disposable,
-		ProviderStore::Struct as ProviderStore,
+		Disposable::ContractDisposable as Disposable,
+		ProviderStore::ContractProviderStore as ProviderStore,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

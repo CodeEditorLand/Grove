@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeEventDispatcher {
 	/// Call a guest's request/response callback.
 	///
 	/// The request is serialised as JSON straight into guest memory and
@@ -50,7 +50,7 @@ impl Struct {
 		let request_json = serde_json::to_vec(request)?;
 
 		Hosted::Execution::Spawn::Blocking(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			move || -> Result<Option<serde_json::Value>> {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
@@ -229,7 +229,7 @@ use wasmtime::{Instance, Val};
 use crate::{
 	WASM::{
 		Bridge::{
-			EventDispatcher::Struct,
+			EventDispatcher::BridgeEventDispatcher,
 			GuestMemory::{
 				Constants::{
 					DefaultAllocatorExport::Const as DefaultAllocatorExport,
@@ -237,11 +237,11 @@ use crate::{
 					DefaultMemoryExport::Const as DefaultMemoryExport,
 					MaxTransferBytes::Const as MaxTransferBytes,
 				},
-				Contract::GuestMemoryContext::Trait as GuestMemoryContext,
-				Store::StoreInstance::Struct as StoreInstance,
+				Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
+				Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			},
 		},
-		Engine::ModuleLoader::Contract::Instance::WASMInstance::Struct as WASMInstance,
+		Engine::ModuleLoader::Contract::Instance::WASMInstance::InstanceWASMInstance as WASMInstance,
 	},
 	dev_log,
 };

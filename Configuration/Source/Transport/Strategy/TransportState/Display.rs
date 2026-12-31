@@ -8,7 +8,7 @@
 //!
 //! - Lowercase names only.
 
-impl fmt::Display for Enum {
+impl fmt::Display for StrategyTransportState {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Disconnected => write!(f, "disconnected"),
@@ -30,4 +30,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
+use super::StrategyTransportState;

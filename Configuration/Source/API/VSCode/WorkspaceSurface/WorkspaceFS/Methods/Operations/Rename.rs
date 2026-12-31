@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceFS {
 	/// Rename `source` to `target`.
 	pub async fn Rename(
 		&self,
@@ -41,7 +41,7 @@ use serde::{Deserialize, Serialize};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceFS::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceFS::WorkspaceSurfaceWorkspaceFS,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

@@ -74,7 +74,7 @@ mod Test {
 	}
 
 	use crate::API::VSCode::WorkspaceSurface::Workspace::{
-		Struct as Workspace,
-		WorkspaceFolder::Struct as WorkspaceFolder,
+		WorkspaceSurfaceWorkspace as Workspace,
+		WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
 	};
 }

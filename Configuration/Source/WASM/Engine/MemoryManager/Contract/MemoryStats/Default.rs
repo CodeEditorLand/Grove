@@ -8,7 +8,7 @@
 //!
 //! - Same as `Default` for the counters only.
 
-impl Default for Struct {
+impl Default for ContractMemoryStats {
 	fn default() -> Self {
 		Self {
 			allocation_count:0,
@@ -26,4 +26,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractMemoryStats;

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLanguageNamespace {
 	/// Fetch the language identifiers from Mountain and cache them.
 	pub async fn GetLanguagesAsync(&self) -> Vec<String> {
 		let Some(Transport) = &self.transport else {
@@ -60,19 +60,19 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		CommandSurface::DiagnosticCollection::CommandSurfaceDiagnosticCollection as DiagnosticCollection,
 		Contract::{
-			Disposable::Struct as Disposable,
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		LanguageSurface::{
-			CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
-			LanguageNamespace::Struct,
+			CompletionItemProvider::CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProvider,
+			LanguageNamespace::LanguageSurfaceLanguageNamespace,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

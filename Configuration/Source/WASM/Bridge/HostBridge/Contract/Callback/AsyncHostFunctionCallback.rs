@@ -10,7 +10,7 @@
 //! - Function pointer only; no captured state.
 
 /// Async host function callback type
-pub type Type = fn(
+pub type CallbackAsyncHostFunctionCallback = fn(
 	Vec<Bytes>,
 ) -> Box<
 	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,

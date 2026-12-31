@@ -72,7 +72,7 @@ mod Test;
 
 /// Host Bridge for WASM communication
 #[derive(Debug)]
-pub struct Struct {
+pub struct BridgeHostBridge {
 	/// Registry of host functions exported to WASM
 	pub(in crate::WASM::Bridge::HostBridge) host_functions:
 		Arc<BBTreeMap<String, HostFunction>>,
@@ -123,14 +123,14 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::Contract::{
-			Callback::AsyncCallback::Struct as AsyncCallback,
-			Function::Struct as HostFunction,
+			Callback::AsyncCallback::CallbackAsyncCallback as AsyncCallback,
+			Function::ContractFunction as HostFunction,
 			Message::{
-				HostResponse::Struct as HostResponse,
-				WASMMessage::Struct as WASMMessage,
+				HostResponse::MessageHostResponse as HostResponse,
+				WASMMessage::MessageWASMMessage as WASMMessage,
 			},
 		},
 	},

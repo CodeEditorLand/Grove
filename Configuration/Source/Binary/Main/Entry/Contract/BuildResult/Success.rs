@@ -8,9 +8,9 @@
 //!
 //! - Predicate only.
 
-impl Struct {
+impl ContractBuildResult {
 	/// Check if build succeeded
 	pub fn success(&self) -> bool { self.success }
 }
 
-use super::Struct;
+use super::ContractBuildResult;

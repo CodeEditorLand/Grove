@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Drop any cached value for `key` (section-qualified and bare) so later
 	/// synchronous reads do not serve a stale value.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) fn Invalidate(
@@ -33,6 +33,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

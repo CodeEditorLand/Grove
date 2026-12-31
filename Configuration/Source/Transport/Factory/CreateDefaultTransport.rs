@@ -11,4 +11,4 @@
 /// Creates the default transport (gRPC to localhost).
 pub fn Fn() -> Transport { Transport::default() }
 
-use crate::Transport::Strategy::Transport::Enum as Transport;
+use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

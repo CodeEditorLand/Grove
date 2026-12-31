@@ -21,7 +21,7 @@
 //! - Loaded modules are only compiled and recorded; the adapter does not
 //!   instantiate them. Extension activation instantiates through the host.
 
-impl Struct {
+impl HostServer {
 	/// Compile and record a WASM module for the request's extension.
 	pub(in crate::Host::Server) async fn LoadWASMModule(
 		&self,
@@ -149,16 +149,16 @@ impl Struct {
 use std::sync::Arc;
 
 use crate::{
-	Host::Server::{LoadedModule, Struct},
+	Host::Server::{LoadedModule, HostServer},
 	Transport::Channel::gRPCTransport::Generated::{
 		WasmModuleRequest,
 		WasmModuleResponse,
 	},
 	WASM::Engine::{
 		ModuleLoader::{
-			Contract::Module::ModuleSourceType::Enum as ModuleSourceType,
-			Struct as ModuleLoaderImpl,
+			Contract::Module::ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
+			EngineModuleLoader as ModuleLoaderImpl,
 		},
-		Runtime::Struct as WASMRuntime,
+		Runtime::EngineRuntime as WASMRuntime,
 	},
 };

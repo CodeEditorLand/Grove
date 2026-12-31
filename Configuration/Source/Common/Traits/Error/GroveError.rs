@@ -12,7 +12,7 @@
 
 /// Grove error type.
 #[derive(Debug, thiserror::Error)]
-pub enum Enum {
+pub enum ErrorGroveErrorEnumType {
 	/// Extension not found.
 	#[error("Extension not found: {0}")]
 	ExtensionNotFound(String),

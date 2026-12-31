@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Create a CommandNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self { commands:Arc::new(BBTreeMap::new()), transport:Some(transport) }
@@ -21,6 +21,6 @@ use bbtree::BBTreeMap;
 use serde_json;
 
 use crate::{
-	API::VSCode::CommandSurface::CommandNamespace::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::CommandSurface::CommandNamespace::CommandSurfaceCommandNamespace,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

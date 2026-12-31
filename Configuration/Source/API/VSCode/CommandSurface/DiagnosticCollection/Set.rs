@@ -8,7 +8,7 @@
 //!
 //! - Serialization failures are discarded.
 
-impl Struct {
+impl CommandSurfaceDiagnosticCollection {
 	/// Set diagnostics for a resource
 	pub fn set(&self, uri:String, diagnostics:Vec<Diagnostic>) {
 		self.fire(
@@ -18,5 +18,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
+use super::CommandSurfaceDiagnosticCollection;
+use crate::API::Types::Diagnostic::Diagnostic::DiagnosticDiagnostic as Diagnostic;

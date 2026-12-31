@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceNotebooksNamespace {
 	/// Register a notebook serializer with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards the disposal.
 	pub fn RegisterNotebookSerializer(
@@ -40,11 +40,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WorkspaceSurface::NotebooksNamespace::Struct,
+		WorkspaceSurface::NotebooksNamespace::WorkspaceSurfaceNotebooksNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

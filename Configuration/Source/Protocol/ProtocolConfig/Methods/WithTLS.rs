@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ProtocolConfiguration {
 	/// Enable or disable TLS
 	pub fn WithTLS(mut self, enable:bool) -> Self {
 		self.enable_tls = enable;
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use crate::Protocol::ProtocolConfig::Struct;
+use crate::Protocol::ProtocolConfig::ProtocolConfiguration;

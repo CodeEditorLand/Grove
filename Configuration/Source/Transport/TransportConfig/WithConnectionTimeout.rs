@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the timeout.
 
-impl Struct {
+impl TransportConfiguration {
 	/// Sets the connection timeout.
 	pub fn WithConnectionTimeout(mut self, Timeout:Duration) -> Self {
 		self.ConnectionTimeout = Timeout;
@@ -20,4 +20,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use super::Struct;
+use super::TransportConfiguration;

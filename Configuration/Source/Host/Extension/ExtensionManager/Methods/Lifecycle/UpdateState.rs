@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Update the state of a loaded extension: refuses an unknown id and
 	/// increments the activation or deactivation counter for the new state.
 	pub async fn UpdateState(
@@ -68,12 +68,12 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionState::Enum as ExtensionState,
-			Struct,
+			Contract::ExtensionState::ContractExtensionState as ExtensionState,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

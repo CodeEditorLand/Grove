@@ -10,7 +10,7 @@
 //!
 //! - Never blocks the caller and does not track delivery.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Send one `SendNoResponse` JSON notification for this channel when a
 	/// transport is wired; serialization failures are discarded.
 	pub(in crate::API::VSCode::WindowSurface::OutputChannel) fn Notify(
@@ -34,7 +34,7 @@ impl Struct {
 		let t = Arc::clone(t);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let _ = t.SendNoResponse(&bytes).await;
 			},
@@ -45,4 +45,4 @@ impl Struct {
 
 use std::sync::Arc;
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
+use crate::API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel;

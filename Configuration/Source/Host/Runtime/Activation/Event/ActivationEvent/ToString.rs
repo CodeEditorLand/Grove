@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the payload.
 
-impl Enum {
+impl EventActivationEvent {
 	/// Convert to string representation
 	pub fn ToString(&self) -> String {
 		match self {
@@ -36,4 +36,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::EventActivationEvent;

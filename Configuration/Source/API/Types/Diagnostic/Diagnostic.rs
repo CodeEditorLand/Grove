@@ -18,7 +18,7 @@ pub mod New;
 
 /// A diagnostic message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DiagnosticDiagnostic {
 	/// The range at which the message applies
 	pub range:Range,
 
@@ -46,10 +46,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::API::Types::{
 	Diagnostic::{
-		DiagnosticCode::Enum as DiagnosticCode,
-		DiagnosticRelatedInformation::Struct as DiagnosticRelatedInformation,
-		DiagnosticSeverity::Enum as DiagnosticSeverity,
-		DiagnosticTag::Enum as DiagnosticTag,
+		DiagnosticCode::DiagnosticDiagnosticCode as DiagnosticCode,
+		DiagnosticRelatedInformation::DiagnosticDiagnosticRelatedInformation as DiagnosticRelatedInformation,
+		DiagnosticSeverity::DiagnosticDiagnosticSeverity as DiagnosticSeverity,
+		DiagnosticTag::DiagnosticDiagnosticTag as DiagnosticTag,
 	},
-	Geometry::Range::Struct as Range,
+	Geometry::Range::GeometryRange as Range,
 };

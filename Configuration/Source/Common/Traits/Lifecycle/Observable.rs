@@ -9,7 +9,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects that can emit events.
-pub trait Trait {
+pub trait LifecycleObservable {
 	/// The event type.
 	type Event;
 

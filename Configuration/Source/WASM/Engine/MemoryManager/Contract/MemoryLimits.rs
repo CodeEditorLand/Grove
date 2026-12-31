@@ -30,7 +30,7 @@ pub mod ValidateRequest;
 
 /// Memory limits for WASM instances
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractMemoryLimits {
 	/// Maximum memory per instance in MB
 	pub max_memory_mb:u64,
 

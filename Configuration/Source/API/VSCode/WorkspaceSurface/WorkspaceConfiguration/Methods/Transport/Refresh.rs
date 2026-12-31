@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
 	pub async fn Refresh(&self) -> Result<(), String> {
@@ -52,6 +52,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

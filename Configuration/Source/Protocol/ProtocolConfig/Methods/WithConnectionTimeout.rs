@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ProtocolConfiguration {
 	/// Set connection timeout
 	pub fn WithConnectionTimeout(mut self, timeout_ms:u64) -> Self {
 		self.connection_timeout_ms = timeout_ms;
@@ -17,4 +17,4 @@ impl Struct {
 	}
 }
 
-use crate::Protocol::ProtocolConfig::Struct;
+use crate::Protocol::ProtocolConfig::ProtocolConfiguration;

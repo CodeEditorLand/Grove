@@ -11,16 +11,16 @@
 //! - Panics if both gRPC constructors fail or, without `grpc`, if the platform
 //!   has no IPC transport (mechanism: `expect`).
 
-impl Default for Enum {
+impl Default for StrategyTransport {
 	fn default() -> Self {
 		#[cfg(feature = "grpc")]
 		{
 			return Self::gRPC(
-				gRPCTransport::Struct::New(
+				gRPCTransport::ChannelgRPCTransport::New(
 					Common::Generated::Endpoint::GrovegRPC_DefaultAddress,
 				)
 				.unwrap_or_else(|_| {
-					gRPCTransport::Struct::New(&format!(
+					gRPCTransport::ChannelgRPCTransport::New(&format!(
 						"0.0.0.0:{}",
 						Common::Generated::Endpoint::GrovegRPC_DefaultPort
 					))
@@ -39,11 +39,11 @@ impl Default for Enum {
 	}
 }
 
-use super::Enum;
-use crate::Transport::Channel::IPCTransport::Struct as IPCTransport;
+use super::StrategyTransport;
+use crate::Transport::Channel::IPCTransport::ChannelIPCTransport as IPCTransport;
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

@@ -64,7 +64,7 @@ mod Test;
 
 /// IPC transport for local process communication.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ChannelIPCTransport {
 	/// Unix domain socket path (macOS/Linux).
 	pub(in crate::Transport::Channel::IPCTransport) SocketPath:Option<PathBuf>,
 
@@ -119,9 +119,9 @@ use tokio::{
 
 use crate::Transport::{
 	Channel::IPCTransport::Contract::{
-		IPCConnection::Type as IPCConnection,
-		IPCTransportError::Enum as IPCTransportError,
+		IPCConnection::ContractIPCConnectionTypeType as IPCConnection,
+		IPCTransportError::ContractIPCTransportError as IPCTransportError,
 	},
-	Strategy::TransportStats::Struct as TransportStats,
-	TransportConfig::Struct as TransportConfig,
+	Strategy::TransportStats::StrategyTransportStats as TransportStats,
+	TransportConfig::TransportConfiguration as TransportConfig,
 };

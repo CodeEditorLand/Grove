@@ -10,7 +10,7 @@
 
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct SignatureFunctionSignature {
 	/// Function name
 	pub name:String,
 
@@ -24,4 +24,4 @@ pub struct Struct {
 	pub is_async:bool,
 }
 
-use super::{ParamType::Enum as ParamType, ReturnType::Enum as ReturnType};
+use super::{ParamType::SignatureParamType as ParamType, ReturnType::SignatureReturnType as ReturnType};

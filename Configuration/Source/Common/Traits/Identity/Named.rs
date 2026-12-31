@@ -9,7 +9,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects with a name.
-pub trait Trait {
+pub trait IdentityNamed {
 	/// Returns the name.
 	fn name(&self) -> &str;
 }

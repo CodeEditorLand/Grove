@@ -127,4 +127,4 @@ fn main() -> anyhow::Result<()> {
 
 use std::path::PathBuf;
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;

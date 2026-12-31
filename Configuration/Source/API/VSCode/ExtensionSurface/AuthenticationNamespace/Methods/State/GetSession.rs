@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionSurfaceAuthenticationNamespace {
 	/// Get a session for `ProviderID` and `Scopes`.
 	pub async fn GetSession(
 		&self,
@@ -41,11 +41,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		ExtensionSurface::AuthenticationNamespace::Struct,
+		ExtensionSurface::AuthenticationNamespace::ExtensionSurfaceAuthenticationNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

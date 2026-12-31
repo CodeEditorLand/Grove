@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineModuleLoader {
 	/// Extract the metadata for a compiled module and record it as loaded
 	///
 	/// Shared by every load entry point so the metadata shape and the
@@ -88,27 +88,27 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
 			ModuleLoader::{
 				Contract::{
-					Instance::Exports::Struct as Exports,
+					Instance::Exports::InstanceExports as Exports,
 					Module::{
-						CompiledModule::Struct as CompiledModule,
-						ModuleSourceType::Enum as ModuleSourceType,
-						WASMModule::Struct as WASMModule,
+						CompiledModule::ModuleCompiledModule as CompiledModule,
+						ModuleSourceType::ModuleModuleSourceType as ModuleSourceType,
+						WASMModule::ModuleWASMModule as WASMModule,
 					},
-					Options::ModuleLoadOptions::Struct as ModuleLoadOptions,
+					Options::ModuleLoadOptions::OptionsModuleLoadOptions as ModuleLoadOptions,
 				},
-				Struct,
+				EngineModuleLoader,
 				Support::GenerateModuleID::Fn as GenerateModuleID,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

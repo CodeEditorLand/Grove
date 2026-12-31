@@ -9,6 +9,6 @@
 //! - Alias only; `BridgeError::Enum` owns the variants.
 
 /// Type-safe result for operations
-pub type Type<T> = Result<T, BridgeError>;
+pub type ErrorBridgeResult<T> = Result<T, BridgeError>;
 
-use super::BridgeError::Enum as BridgeError;
+use super::BridgeError::ErrorBridgeError as BridgeError;

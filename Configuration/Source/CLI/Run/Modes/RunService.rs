@@ -37,7 +37,7 @@ pub(in crate::CLI::Run) async fn Fn(
 	// registration is retried until Mountain accepts it; without it the
 	// refusal is surfaced instead of running unregistered.
 	let registration = loop {
-		match ServiceRegister::Struct::RegisterWithMountain(
+		match ServiceRegister::BuildServiceRegister::RegisterWithMountain(
 			&name,
 			&mountain_address,
 			auto_reconnect,
@@ -93,7 +93,7 @@ pub(in crate::CLI::Run) async fn Fn(
 		service_id
 	);
 
-	let heartbeat = ServiceRegister::Struct::StartHeartbeatLoop(
+	let heartbeat = ServiceRegister::BuildServiceRegister::StartHeartbeatLoop(
 		&service_id,
 		30,
 		&mountain_address,
@@ -106,7 +106,7 @@ pub(in crate::CLI::Run) async fn Fn(
 	// so no heartbeat can race the unregistration or outlive this function.
 	heartbeat.Stop().await;
 
-	G!(ServiceRegister::Struct::UnregisterFromMountain(
+	G!(ServiceRegister::BuildServiceRegister::UnregisterFromMountain(
 		&service_id,
 
 		&mountain_address,
@@ -131,25 +131,25 @@ use crate::{
 		Build::{RuntimeBuild, ServiceRegister},
 		Main::Entry::{
 			Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
+				BuildResult::ContractBuildResult as BuildResult,
+				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
+				ValidationResult::ContractValidationResult as ValidationResult,
 			},
-			Struct as Entry,
+			MainEntryRow as Entry,
 		},
 	},
-	CLI::{Run::Modes::KeepRunning::Fn as KeepRunning, Verb::Enum},
-	Host::Configuration::Config::Struct as HostConfig,
+	CLI::{Run::Modes::KeepRunning::Fn as KeepRunning, Verb::CLIVerbEnum},
+	Host::Configuration::Config::ConfigurationConfiguration as HostConfig,
 	Transport::{
 		Channel::{
-			IPCTransport::Struct as IPCTransport,
-			WASMTransport::Struct as WASMTransportImpl,
+			IPCTransport::ChannelIPCTransport as IPCTransport,
+			WASMTransport::ChannelWASMTransport as WASMTransportImpl,
 			gRPCTransport,
 		},
-		Strategy::Transport::Enum as TransportEnum,
+		Strategy::Transport::StrategyTransport as TransportEnum,
 	},
 	WASM::Engine::Runtime::{
-		Contract::WASMConfig::Struct as WASMConfig,
-		Struct as WASMRuntime,
+		Contract::WASMConfig::WASMConfiguration as WASMConfig,
+		EngineRuntime as WASMRuntime,
 	},
 };

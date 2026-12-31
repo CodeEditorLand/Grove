@@ -18,7 +18,7 @@
 //!   arguments cannot themselves contain one at the encoding layer.
 
 #[async_trait]
-impl TransportStrategy for Struct {
+impl TransportStrategy for ChannelWASMTransport {
 	type Error = WASMTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -131,12 +131,12 @@ use bytes::Bytes;
 
 use crate::{
 	Transport::{
-		Channel::WASMTransport::Contract::WASMTransportError::Enum as WASMTransportError,
+		Channel::WASMTransport::Contract::WASMTransportError::ContractWASMTransportError as WASMTransportError,
 		Strategy::{
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
 	},
 	dev_log,
 };
-use super::Struct;
+use super::ChannelWASMTransport;

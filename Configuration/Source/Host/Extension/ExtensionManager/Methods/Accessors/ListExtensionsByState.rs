@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// List extensions in a specific state
 	pub async fn ListExtensionsByState(
 		&self,
@@ -34,15 +34,15 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionInfo::Struct as ExtensionInfo,
-				ExtensionState::Enum as ExtensionState,
+				ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+				ExtensionState::ContractExtensionState as ExtensionState,
 			},
-			Struct,
+			ExtensionExtensionManager,
 		},
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

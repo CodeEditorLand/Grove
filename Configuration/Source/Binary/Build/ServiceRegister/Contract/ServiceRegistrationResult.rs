@@ -5,12 +5,14 @@
 //! - `Struct`: success flag, service id, message and timestamp.
 //!
 //! ## Limits
+//! - Classification: external serde wire DTO for the gRPC service-registration
+//!   protocol — boundary payload preserved verbatim, not a Container row.
 //!
 //! - Data record only.
 
 /// Service registration result
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractServiceRegistrationResult {
 	/// Registration success
 	pub success:bool,
 

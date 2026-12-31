@@ -9,7 +9,7 @@
 //!
 //! - Does not enable any logging itself.
 
-impl Struct {
+impl BinaryConfiguration {
 	/// Set verbose mode
 	pub fn WithVerbose(mut self, verbose:bool) -> Self {
 		self.verbose = verbose;
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::BinaryConfiguration;

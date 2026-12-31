@@ -8,9 +8,9 @@
 //!
 //! - Numeric value only.
 
-impl Enum {
+impl ProtocolMessageType {
 	/// Convert to u32
 	pub fn AsU32(self) -> u32 { self as u32 }
 }
 
-use super::Enum;
+use super::ProtocolMessageType;

@@ -11,7 +11,7 @@
 
 /// WASM transport errors
 #[derive(Debug, thiserror::Error)]
-pub enum Enum {
+pub enum ContractWASMTransportError {
 	/// Module not found error
 	#[error("Module not found: {0}")]
 	ModuleNotFound(String),

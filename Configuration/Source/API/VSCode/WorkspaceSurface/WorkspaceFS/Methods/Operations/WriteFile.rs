@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WorkspaceSurfaceWorkspaceFS {
 	/// Write `content` to the file at `uri`, replacing its contents.
 	pub async fn WriteFile(
 		&self,
@@ -35,7 +35,7 @@ use serde::{Deserialize, Serialize};
 use serde_json;
 
 use crate::{
-	API::VSCode::WorkspaceSurface::WorkspaceFS::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::VSCode::WorkspaceSurface::WorkspaceFS::WorkspaceSurfaceWorkspaceFS,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

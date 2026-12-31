@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Get the runtime configuration
 	pub fn config(&self) -> &WASMConfig { &self.config }
 }
@@ -48,10 +48,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::{Contract::WASMConfig::Struct as WASMConfig, Struct},
+			Runtime::{Contract::WASMConfig::WASMConfiguration as WASMConfig, EngineRuntime},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

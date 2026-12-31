@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Create a new WASM runtime with the given configuration.
 	///
 	/// The sandbox limits are derived from `config`: the per-instance memory
@@ -69,10 +69,10 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::{Contract::WASMConfig::Struct as WASMConfig, Struct},
+			Runtime::{Contract::WASMConfig::WASMConfiguration as WASMConfig, EngineRuntime},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

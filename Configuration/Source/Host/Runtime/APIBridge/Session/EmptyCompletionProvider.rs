@@ -13,7 +13,7 @@ pub mod CompletionItemProviderTrait;
 /// Placeholder completion provider used by the
 /// `languages.registerCompletionItemProvider` bridge built-in; the provider
 /// object itself is not transported.
-pub(in crate::Host::Runtime::APIBridge) struct Struct;
+pub(in crate::Host::Runtime::APIBridge) struct SessionEmptyCompletionProvider;
 
 use std::sync::Arc;
 
@@ -25,24 +25,24 @@ use tokio::sync::RwLock;
 use crate::{
 	API::{
 		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
+			Completion::CompletionItem::CompletionCompletionItem as CompletionItem,
+			Document::TextDocumentIdentifier::DocumentTextDocumentIdentifier as TextDocumentIdentifier,
+			Geometry::Position::GeometryPosition as Position,
 		},
 		VSCode::{
 			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
+				Disposable::ContractDisposable as Disposable,
+				DocumentSelector::ContractDocumentSelector as DocumentSelector,
 			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
-			LanguageSurface::CompletionItemProvider::CompletionContext::Struct as CompletionContext,
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+			ExtensionSurface::VSCodeAPI::ExtensionSurfaceVSCodeAPI as VSCodeAPI,
+			LanguageSurface::CompletionItemProvider::CompletionContext::CompletionItemProviderCompletionContext as CompletionContext,
+			WorkspaceSurface::Workspace::WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::Struct as EventDispatchResult,
-		Struct as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+		BridgeEventDispatcher as GuestEventDispatcher,
 	},
 	dev_log,
 };

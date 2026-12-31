@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Receive the next message addressed to WASM
 	pub async fn ReceiveToWASM(&self) -> Option<WASMMessage> {
 		self.host_to_wasm_rx.lock().await.recv().await
@@ -30,11 +30,11 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
-			Contract::Message::WASMMessage::Struct as WASMMessage,
-			Struct,
+			Contract::Message::WASMMessage::MessageWASMMessage as WASMMessage,
+			BridgeHostBridge,
 		},
 	},
 	dev_log,

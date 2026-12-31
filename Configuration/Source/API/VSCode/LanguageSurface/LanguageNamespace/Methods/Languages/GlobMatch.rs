@@ -10,7 +10,7 @@
 //! - Grove owns only this VS Code method signature; the matching algorithm and
 //!   its edge-case contract live in `Hosted::Glob::Match`.
 
-impl Struct {
+impl LanguageSurfaceLanguageNamespace {
 	/// Match a `*`/`?` glob pattern against a path.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn GlobMatch(
 		pattern:&str,
@@ -27,19 +27,19 @@ use serde_json;
 
 use crate::{
 	API::VSCode::{
-		CommandSurface::DiagnosticCollection::Struct as DiagnosticCollection,
+		CommandSurface::DiagnosticCollection::CommandSurfaceDiagnosticCollection as DiagnosticCollection,
 		Contract::{
-			Disposable::Struct as Disposable,
-			DocumentFilter::Struct as DocumentFilter,
-			DocumentSelector::Type as DocumentSelector,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			DocumentFilter::ContractDocumentFilter as DocumentFilter,
+			DocumentSelector::ContractDocumentSelector as DocumentSelector,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		LanguageSurface::{
-			CompletionItemProvider::CompletionItemProvider::Trait as CompletionItemProvider,
-			LanguageNamespace::Struct,
+			CompletionItemProvider::CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProvider,
+			LanguageNamespace::LanguageSurfaceLanguageNamespace,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

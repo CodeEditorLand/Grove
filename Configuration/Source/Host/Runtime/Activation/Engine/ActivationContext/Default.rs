@@ -9,7 +9,7 @@
 //!
 //! - Does not inspect the workspace or active editor.
 
-impl Default for Struct {
+impl Default for EngineActivationContext {
 	fn default() -> Self {
 		Self {
 			active_editor:false,
@@ -28,6 +28,6 @@ impl Default for Struct {
 }
 
 
-use super::Struct;
+use super::EngineActivationContext;
 
 use bbtree::unsync::BBTreeMap;

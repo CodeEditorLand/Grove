@@ -9,7 +9,7 @@
 //! - See the item contract below for details.
 
 /// Handler registered for one API method: `(extension_id, args) -> value`.
-pub type Type = Arc<
+pub type ContractAPIHandler = Arc<
 	dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 		+ Send
 		+ Sync,
@@ -25,27 +25,27 @@ use tokio::sync::RwLock;
 use crate::{
 	API::{
 		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
+			Completion::CompletionItem::CompletionCompletionItem as CompletionItem,
+			Document::TextDocumentIdentifier::DocumentTextDocumentIdentifier as TextDocumentIdentifier,
+			Geometry::Position::GeometryPosition as Position,
 		},
 		VSCode::{
 			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
+				Disposable::ContractDisposable as Disposable,
+				DocumentSelector::ContractDocumentSelector as DocumentSelector,
 			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			ExtensionSurface::VSCodeAPI::ExtensionSurfaceVSCodeAPI as VSCodeAPI,
 			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+				CompletionContext::CompletionItemProviderCompletionContext as CompletionContext,
+				CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProviderTrait,
 			},
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+			WorkspaceSurface::Workspace::WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::Struct as EventDispatchResult,
-		Struct as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+		BridgeEventDispatcher as GuestEventDispatcher,
 	},
 	dev_log,
 };

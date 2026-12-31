@@ -9,7 +9,7 @@
 //!
 //! - `pub(crate)` only; unknown bytes fall back to `Disconnected`.
 
-impl Enum {
+impl StrategyTransportState {
 	/// Decodes a state byte; an unknown value reads as `Disconnected`.
 	pub(crate) fn Decode(Value:u8) -> Self {
 		match Value {
@@ -32,4 +32,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::StrategyTransportState;

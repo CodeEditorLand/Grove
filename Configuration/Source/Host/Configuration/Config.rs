@@ -33,7 +33,7 @@ pub mod WithMaxExtensions;
 
 /// Host configuration
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ConfigurationConfiguration {
 	/// Maximum number of concurrent extensions
 	pub max_extensions:usize,
 

@@ -21,7 +21,7 @@ pub mod WithMetadata;
 
 /// Transport message wrapper
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct StrategyTransportMessage {
 	/// Message type identifier
 	pub message_type:String,
 

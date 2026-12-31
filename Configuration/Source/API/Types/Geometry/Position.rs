@@ -35,7 +35,7 @@ pub mod Zero;
 	Serialize,
 	Deserialize,
 )]
-pub struct Struct {
+pub struct GeometryPosition {
 	/// Line position in a document (0-based)
 	pub line:u32,
 

@@ -8,8 +8,8 @@
 //!
 //! - Delegates to `New::Struct::new`.
 
-impl Default for Struct {
+impl Default for GroveMetadata {
 	fn default() -> Self { Self::new() }
 }
 
-use super::Struct;
+use super::GroveMetadata;

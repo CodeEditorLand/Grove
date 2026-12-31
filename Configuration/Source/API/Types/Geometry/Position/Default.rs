@@ -8,8 +8,8 @@
 //!
 //! - Delegates to `Zero::Struct::zero`.
 
-impl Default for Struct {
+impl Default for GeometryPosition {
 	fn default() -> Self { Self::zero() }
 }
 
-use super::Struct;
+use super::GeometryPosition;

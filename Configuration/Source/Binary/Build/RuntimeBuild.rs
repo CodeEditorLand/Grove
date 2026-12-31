@@ -18,6 +18,8 @@
 //!   returns `Err` (mechanism: `Result` with `anyhow` context).
 //!
 //! ## Limits
+//! - Classification: unit marker/namespace for the runtime build methods
+//!   (operational mechanism), not a Container row.
 //!
 //! - `ValidateConfig` checks only `max_extensions`; execution time is enforced
 //!   by the WASM runtime, not the host.
@@ -37,4 +39,4 @@ pub mod ValidateConfig;
 mod Test;
 
 /// Runtime build utilities
-pub struct Struct;
+pub struct BuildRuntimeBuild;

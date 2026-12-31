@@ -11,7 +11,7 @@
 //! - Uses blocking `std::thread::sleep` and attempts `max_retries + 1` times.
 
 /// Trait for operations that can be retried on failure.
-pub trait Trait {
+pub trait OperationRetryable {
 	/// Executes an operation with retry logic.
 	///
 	/// ## Parameters

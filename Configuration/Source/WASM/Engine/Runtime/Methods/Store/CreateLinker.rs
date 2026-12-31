@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineRuntime {
 	/// Create a linker for the runtime.
 	///
 	/// The linker is typed on [`StoreData`] rather than generic over `T`: the
@@ -115,13 +115,13 @@ use crate::{
 	WASM::{
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::{
-				Contract::StoreData::Struct as StoreData,
-				Struct,
-				Struct as WASMRuntime,
+				Contract::StoreData::ContractStoreData as StoreData,
+				EngineRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 		Limit::{

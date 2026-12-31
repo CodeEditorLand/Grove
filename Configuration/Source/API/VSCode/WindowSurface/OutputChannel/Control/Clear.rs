@@ -8,7 +8,7 @@
 //!
 //! - A no-op without a transport.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Clear the output channel
 	pub fn clear(&self) {
 		self.Notify(
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
+use crate::API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel;

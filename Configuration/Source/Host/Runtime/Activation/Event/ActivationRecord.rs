@@ -13,7 +13,7 @@
 
 /// Activation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct EventActivationRecord {
 	/// Extension ID
 	pub extension_id:String,
 

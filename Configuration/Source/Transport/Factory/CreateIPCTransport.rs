@@ -18,12 +18,12 @@
 /// Propagates any error from `IPCTransport::Struct::New`, which fails on
 /// platforms that are neither Unix nor Windows.
 pub fn Fn() -> Result<Transport> {
-	Ok(Transport::IPC(IPCTransport::Struct::New()?))
+	Ok(Transport::IPC(IPCTransport::ChannelIPCTransport::New()?))
 }
 
 use anyhow::Result;
 
 use crate::Transport::{
 	Channel::IPCTransport,
-	Strategy::Transport::Enum as Transport,
+	Strategy::Transport::StrategyTransport as Transport,
 };

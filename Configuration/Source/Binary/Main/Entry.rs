@@ -63,7 +63,7 @@ pub mod Methods;
 mod Test;
 
 /// Grove entry point manager
-pub struct Struct;
+pub struct MainEntryRow;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -71,16 +71,16 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
-			CLIArgs::Struct as CLIArgs,
+			CLIArgs::CLIArgument as CLIArgs,
 			Entry::Contract::{
-				BuildResult::Struct as BuildResult,
-				ExtensionInfo::Struct as ExtensionInfo,
-				ValidationResult::Struct as ValidationResult,
+				BuildResult::ContractBuildResult as BuildResult,
+				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
+				ValidationResult::ContractValidationResult as ValidationResult,
 			},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

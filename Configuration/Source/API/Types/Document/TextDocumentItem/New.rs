@@ -9,7 +9,7 @@
 //!
 //! - Stores the fields as given.
 
-impl Struct {
+impl DocumentTextDocumentItem {
 	/// Create a new text document item
 	pub fn new(
 		uri:String,
@@ -24,4 +24,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::DocumentTextDocumentItem;

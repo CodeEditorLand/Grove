@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl ExtensionExtensionManager {
 	/// Discover extensions in a specific path
 	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(
 		&self,
@@ -71,9 +71,9 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
-		Extension::ExtensionManager::Struct,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
+		Extension::ExtensionManager::ExtensionExtensionManager,
 	},
-	WASM::Engine::Runtime::Struct as WASMRuntime,
+	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,
 	dev_log,
 };

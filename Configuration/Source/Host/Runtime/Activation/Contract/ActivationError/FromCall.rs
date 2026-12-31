@@ -10,7 +10,7 @@
 //! - Inspects only the outermost error; the `anyhow` context chain is not
 //!   walked.
 
-impl Enum {
+impl ContractActivationError {
 	/// Classify the error a guest call returned
 	///
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]
@@ -38,4 +38,4 @@ impl Enum {
 #[cfg(feature = "wasm")]
 use wasmtime::Trap;
 
-use super::Enum;
+use super::ContractActivationError;

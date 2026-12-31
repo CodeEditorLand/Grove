@@ -9,7 +9,7 @@
 //!
 //! - Does not deserialize the values into `Diagnostic`.
 
-impl Struct {
+impl CommandSurfaceDiagnosticCollection {
 	/// Set diagnostics for a resource from already-serialized JSON values.
 	///
 	/// Used by the API bridge, where the guest's diagnostic objects travel as
@@ -23,4 +23,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::CommandSurfaceDiagnosticCollection;

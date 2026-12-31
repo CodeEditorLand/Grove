@@ -9,7 +9,7 @@
 //!
 //! - Matches the exact id string; it does not normalise case.
 
-impl Struct {
+impl ExtensionSurfaceExtensionNamespace {
 	/// Get an extension by id.
 	pub fn GetExtension(&self, extension_id:String) -> Option<Extension> {
 		self.extensions
@@ -19,5 +19,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-use crate::API::VSCode::ExtensionSurface::Extension::Struct as Extension;
+use super::ExtensionSurfaceExtensionNamespace;
+use crate::API::VSCode::ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension;

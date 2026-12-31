@@ -9,7 +9,7 @@
 //!
 //! - A clock before the Unix epoch records `0`.
 
-impl Struct {
+impl StrategyTransportMessage {
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {
@@ -28,4 +28,4 @@ impl Struct {
 
 use bytes::Bytes;
 
-use super::Struct;
+use super::StrategyTransportMessage;

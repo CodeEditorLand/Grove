@@ -11,7 +11,7 @@
 
 /// Extension state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ContractExtensionState {
 	/// Extension is loaded but not activated
 	Loaded,
 

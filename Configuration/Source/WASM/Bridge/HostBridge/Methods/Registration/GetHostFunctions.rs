@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl BridgeHostBridge {
 	/// Get all registered host functions
 	pub async fn GetHostFunctions(&self) -> Vec<String> {
 		let mut Names = Vec::new();
@@ -38,9 +38,9 @@ use crate::{
 				DefaultAllocatorExport::Const as DefaultAllocatorExport,
 				DefaultMemoryExport::Const as DefaultMemoryExport,
 			},
-			Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
-		HostBridge::Struct,
+		HostBridge::BridgeHostBridge,
 	},
 	dev_log,
 };

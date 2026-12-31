@@ -10,7 +10,7 @@
 //! - Provides no implementation; implementors own their behaviour.
 
 /// Trait for objects that can be configured.
-pub trait Trait {
+pub trait LifecycleConfigurable {
 	/// The configuration type.
 	type Config;
 

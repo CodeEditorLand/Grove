@@ -9,10 +9,10 @@
 //!
 //! - Gated on the `grpc` feature.
 
-impl Enum {
+impl StrategyTransport {
 	/// Get gRPC transport reference (if applicable)
 	#[cfg(feature = "grpc")]
-	pub fn AsgRPC(&self) -> Option<&gRPCTransport::Struct> {
+	pub fn AsgRPC(&self) -> Option<&gRPCTransport::ChannelgRPCTransport> {
 		match self {
 			Self::gRPC(Transport) => Some(Transport),
 
@@ -22,12 +22,12 @@ impl Enum {
 }
 
 use crate::Transport::{
-	Channel::IPCTransport::Struct as IPCTransport,
-	Strategy::Transport::Enum,
+	Channel::IPCTransport::ChannelIPCTransport as IPCTransport,
+	Strategy::Transport::StrategyTransport,
 };
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
 #[cfg(feature = "wasm")]
-use crate::Transport::Channel::WASMTransport::Struct as WASMTransportImpl;
+use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

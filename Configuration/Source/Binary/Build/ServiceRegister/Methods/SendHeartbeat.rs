@@ -9,7 +9,7 @@
 //!
 //! - Refuses a connection or request failure.
 
-impl Struct {
+impl BuildServiceRegister {
 	/// Heartbeat to keep service alive
 	pub async fn SendHeartbeat(
 		service_id:&str,
@@ -41,10 +41,10 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Binary::Build::ServiceRegister::Struct,
+	Binary::Build::ServiceRegister::BuildServiceRegister,
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 	},
 	dev_log,
 };

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl EngineActivationEngine {
 	/// Call a provider callback on one activated extension's guest.
 	pub async fn CallProvider(
 		&self,
@@ -36,22 +36,22 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	Host::{
-		Configuration::Config::Struct as HostConfig,
+		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionState::Enum as ExtensionState,
-				ExtensionType::Enum as ExtensionType,
+				ExtensionState::ContractExtensionState as ExtensionState,
+				ExtensionType::ContractExtensionType as ExtensionType,
 			},
-			Struct as ExtensionManagerImpl,
+			ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::Activation::{
 			Contract::{
-				ActivationError::Enum as ActivationError,
+				ActivationError::ContractActivationError as ActivationError,
 				Result::ActivationResult,
 			},
 			Engine::{
 				ActivationContext,
-				ActivationEngine::Struct,
+				ActivationEngine::EngineActivationEngine,
 				ActivationHandler,
 				WildMatch,
 			},
@@ -60,10 +60,10 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::Struct as EventDispatchResult,
-			Struct as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+			BridgeEventDispatcher as GuestEventDispatcher,
 		},
-		Engine::ModuleLoader::Struct as ModuleLoaderImpl,
+		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},
 	dev_log,
 };

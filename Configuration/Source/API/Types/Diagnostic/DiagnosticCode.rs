@@ -13,7 +13,7 @@
 /// Diagnostic code
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum Enum {
+pub enum DiagnosticDiagnosticCode {
 	/// Numeric code
 	Number(i64),
 
@@ -23,4 +23,4 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Diagnostic::Diagnostic::Struct as Diagnostic;
+use crate::API::Types::Diagnostic::Diagnostic::DiagnosticDiagnostic as Diagnostic;

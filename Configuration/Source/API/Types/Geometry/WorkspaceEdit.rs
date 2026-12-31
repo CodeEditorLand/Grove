@@ -18,13 +18,13 @@ pub mod New;
 
 /// Workspace edit
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct GeometryWorkspaceEdit {
 	/// Holds changes to existing resources
 	pub changes:Option<BBTreeMap<String, Vec<TextEdit>>>,
 }
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Geometry::TextEdit::Struct as TextEdit;
+use crate::API::Types::Geometry::TextEdit::GeometryTextEdit as TextEdit;
 
 use bbtree::unsync::BBTreeMap;

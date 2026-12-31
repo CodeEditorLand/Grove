@@ -10,7 +10,7 @@
 
 /// Import declaration for a WASM module
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DeclarationImportDeclaration {
 	/// Module name being imported from
 	pub module:String,
 
@@ -33,15 +33,15 @@ use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{
 	WASM::{
-		Bridge::FunctionExport::Struct as FunctionExportImpl,
+		Bridge::FunctionExport::BridgeFunctionExport as FunctionExportImpl,
 		Engine::{
-			ModuleLoader::Contract::Declaration::ImportKind::Enum as ImportKind,
+			ModuleLoader::Contract::Declaration::ImportKind::DeclarationImportKind as ImportKind,
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
 	},

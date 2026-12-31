@@ -13,7 +13,7 @@
 //! - The list holds each extension once per key: two providers from the same
 //!   extension that derive the same key share one routing entry.
 
-impl Struct {
+impl APIBridgeAPIBridgeImpl {
 	/// Record one extension's provider registration for callback routing.
 	pub(in crate::Host::Runtime::APIBridge) fn RecordProviderRegistration(
 		&self,
@@ -51,28 +51,28 @@ use tokio::sync::RwLock;
 use crate::{
 	API::{
 		Types::{
-			Completion::CompletionItem::Struct as CompletionItem,
-			Document::TextDocumentIdentifier::Struct as TextDocumentIdentifier,
-			Geometry::Position::Struct as Position,
+			Completion::CompletionItem::CompletionCompletionItem as CompletionItem,
+			Document::TextDocumentIdentifier::DocumentTextDocumentIdentifier as TextDocumentIdentifier,
+			Geometry::Position::GeometryPosition as Position,
 		},
 		VSCode::{
 			Contract::{
-				Disposable::Struct as Disposable,
-				DocumentSelector::Type as DocumentSelector,
+				Disposable::ContractDisposable as Disposable,
+				DocumentSelector::ContractDocumentSelector as DocumentSelector,
 			},
-			ExtensionSurface::VSCodeAPI::Struct as VSCodeAPI,
+			ExtensionSurface::VSCodeAPI::ExtensionSurfaceVSCodeAPI as VSCodeAPI,
 			LanguageSurface::CompletionItemProvider::{
-				CompletionContext::Struct as CompletionContext,
-				CompletionItemProvider::Trait as CompletionItemProviderTrait,
+				CompletionContext::CompletionItemProviderCompletionContext as CompletionContext,
+				CompletionItemProvider::CompletionItemProviderCompletionItemProvider as CompletionItemProviderTrait,
 			},
-			WorkspaceSurface::Workspace::WorkspaceFolder::Struct as WorkspaceFolder,
+			WorkspaceSurface::Workspace::WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
 		},
 	},
-	Host::Runtime::APIBridge::APIBridgeImpl::Struct,
-	Transport::Strategy::Transport::Enum as Transport,
+	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::Struct as EventDispatchResult,
-		Struct as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
+		BridgeEventDispatcher as GuestEventDispatcher,
 	},
 	dev_log,
 };

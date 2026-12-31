@@ -13,11 +13,11 @@
 /// The parameters sent in notifications/requests for user-initiated creation of
 /// files
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct FileCreateFileParams {
 	/// An array of all files/folders created in this operation
 	pub files:Vec<FileCreate>,
 }
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::File::FileCreate::Struct as FileCreate;
+use crate::API::Types::File::FileCreate::FileFileCreate as FileCreate;

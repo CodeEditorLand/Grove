@@ -21,7 +21,7 @@ pub mod Caller;
 pub mod StoreInstance;
 
 /// Host-side access to a guest instance's memory and allocator exports.
-pub trait Trait {
+pub trait ContractGuestMemoryContext {
 	/// Read `len` bytes at guest offset `ptr`.
 	fn ReadBytes(
 		&mut self,

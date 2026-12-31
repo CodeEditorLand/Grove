@@ -27,9 +27,11 @@ mod Test {
 		.await
 		.unwrap();
 
-		assert!(!result.is_valid);
+		assert!(result.Validate().is_ok());
 
-		assert!(!result.errors.is_empty());
+		assert!(!result.Body.is_valid);
+
+		assert!(!result.Body.errors.is_empty());
 	}
 
 	#[test]
@@ -43,17 +45,19 @@ mod Test {
 
 	#[test]
 	fn test_build_result() {
-		let result = BuildResult {
+		let result = BuildResultRow::From_Body(String::from("/test/output.wasm"), BuildResult {
 			compile_time_ms:1000,
 
 			output_path:PathBuf::from("/test/output.wasm"),
 
 			success:true,
-		};
+		});
 
-		assert!(result.success());
+		assert!(result.Validate().is_ok());
 
-		assert_eq!(result.compile_time_ms, 1000);
+		assert!(result.Body.success());
+
+		assert_eq!(result.Body.compile_time_ms, 1000);
 	}
 
 	/// Asserts an unknown `--Transport` value is refused instead of falling
@@ -70,10 +74,10 @@ mod Test {
 	use std::path::PathBuf;
 
 	use crate::Binary::Main::{
-		CLIArgs::Struct as CLIArgs,
+		CLIArgs::CLIArgument as CLIArgs,
 		Entry::{
-			Contract::BuildResult::Struct as BuildResult,
-			Struct as Entry,
+			Contract::BuildResult::{BuildResultRow, ContractBuildResult as BuildResult},
+			MainEntryRow as Entry,
 		},
 	};
 }

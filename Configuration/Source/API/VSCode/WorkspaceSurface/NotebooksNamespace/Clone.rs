@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Clone for Struct {
+impl Clone for WorkspaceSurfaceNotebooksNamespace {
 	fn clone(&self) -> Self {
 		Self { store:Arc::clone(&self.store), transport:self.transport.clone() }
 	}
@@ -18,12 +18,12 @@ use std::sync::Arc;
 
 use serde_json;
 
-use super::Struct;
+use super::WorkspaceSurfaceNotebooksNamespace;
 use crate::{
 	API::VSCode::Contract::{
-		Disposable::Struct as Disposable,
-		ProviderStore::Struct as ProviderStore,
+		Disposable::ContractDisposable as Disposable,
+		ProviderStore::ContractProviderStore as ProviderStore,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

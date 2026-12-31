@@ -19,7 +19,7 @@ pub mod RecordError;
 
 /// Statistics for function calls
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractFunctionCallStats {
 	/// Number of calls
 	pub call_count:u64,
 

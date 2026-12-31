@@ -11,7 +11,7 @@
 
 /// One host directory granted to WASI guests.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct WasiPreopenDirectory {
 	/// Host directory that is preopened.
 	pub host_path:PathBuf,
 

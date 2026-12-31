@@ -8,9 +8,9 @@
 //!
 //! - Counter only.
 
-impl Struct {
+impl StrategyTransportStats {
 	/// Record an error
 	pub fn RecordError(&mut self) { self.errors += 1; }
 }
 
-use super::Struct;
+use super::StrategyTransportStats;

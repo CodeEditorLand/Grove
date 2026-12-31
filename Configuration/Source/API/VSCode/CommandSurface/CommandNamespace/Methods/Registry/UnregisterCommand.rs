@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl CommandSurfaceCommandNamespace {
 	/// Remove a locally registered command and forward the unregistration.
 	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
 		let removed = self.commands.remove(command_id).is_some();
@@ -33,8 +33,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::Struct as Command,
-		Struct,
+		Contract::Command::ContractCommandRow as Command,
+		CommandSurfaceCommandNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

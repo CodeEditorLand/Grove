@@ -11,7 +11,7 @@
 
 /// Completion item documentation value object
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct CompletionCompletionItemDocumentationValue {
 	/// The kind of documentation
 	pub kind:String,
 

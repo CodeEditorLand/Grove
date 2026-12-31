@@ -9,7 +9,7 @@
 //!
 //! - Running average only; no histogram.
 
-impl Struct {
+impl StrategyTransportStats {
 	/// Update statistics with a sent message
 	pub fn RecordSent(&mut self, bytes:u64, latency_us:u64) {
 		self.messages_sent += 1;
@@ -25,4 +25,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::StrategyTransportStats;

@@ -40,5 +40,5 @@ use crate::WASM::Bridge::GuestMemory::{
 		DefaultAllocatorExport::Const as DefaultAllocatorExport,
 		DefaultMemoryExport::Const as DefaultMemoryExport,
 	},
-	Contract::GuestMemoryContext::Trait as GuestMemoryContext,
+	Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 };

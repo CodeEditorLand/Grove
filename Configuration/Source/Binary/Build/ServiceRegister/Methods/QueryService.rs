@@ -10,7 +10,7 @@
 //!
 //! - Refuses a connection, serialization, request or deserialization failure.
 
-impl Struct {
+impl BuildServiceRegister {
 	/// Query service information from Mountain via SpineConnection.
 	pub async fn QueryService(
 		service_id:&str,
@@ -55,12 +55,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
-		Contract::ServiceRegistration::Struct as ServiceRegistration,
-		Struct,
+		Contract::ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
+		BuildServiceRegister,
 	},
 	Protocol::{
-		ProtocolConfig::Struct as ProtocolConfig,
-		SpineConnection::SpineConnectionImpl::Struct as SpineConnectionImpl,
+		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
+		SpineConnection::SpineConnectionImpl::SpineConnectionSpineConnectionImpl as SpineConnectionImpl,
 	},
 	dev_log,
 };

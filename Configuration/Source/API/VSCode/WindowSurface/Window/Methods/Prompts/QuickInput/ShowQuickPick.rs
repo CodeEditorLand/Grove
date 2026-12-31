@@ -9,7 +9,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceWindow {
 	/// Show a quick-pick list and return the selected item, or `None` when no
 	/// UI round-trip is available.
 	pub async fn ShowQuickPick(
@@ -61,16 +61,16 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 			Registration,
 		},
 		WindowSurface::{
-			OutputChannel::Struct as OutputChannel,
-			TerminalNamespace::Struct as TerminalNamespace,
-			WebviewNamespace::Struct as WebviewNamespace,
-			Window::Struct,
+			OutputChannel::WindowSurfaceOutputChannel as OutputChannel,
+			TerminalNamespace::WindowSurfaceTerminalNamespace as TerminalNamespace,
+			WebviewNamespace::WindowSurfaceWebviewNamespace as WebviewNamespace,
+			Window::WindowSurfaceWindow,
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

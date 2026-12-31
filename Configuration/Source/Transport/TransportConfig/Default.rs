@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the values against any transport.
 
-impl Default for Struct {
+impl Default for TransportConfiguration {
 	fn default() -> Self {
 		Self {
 			ConnectionTimeout:Duration::from_millis(
@@ -33,7 +33,7 @@ impl Default for Struct {
 
 use std::time::Duration;
 
-use super::Struct;
+use super::TransportConfiguration;
 use crate::Transport::Limit::{
 	DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
 	DefaultRequestTimeoutMilliseconds::Const as DefaultRequestTimeoutMilliseconds,

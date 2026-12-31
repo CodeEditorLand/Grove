@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Empty::Struct::empty` and `Zero::Struct::zero`.
 
-impl Default for Struct {
+impl Default for GeometryRange {
 	fn default() -> Self { Self::empty(Position::zero()) }
 }
 
-use super::Struct;
-use crate::API::Types::Geometry::Position::Struct as Position;
+use super::GeometryRange;
+use crate::API::Types::Geometry::Position::GeometryPosition as Position;

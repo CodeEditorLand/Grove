@@ -17,7 +17,7 @@
 /// WASI context that the `wasi_snapshot_preview1` host functions project from.
 /// They live in one value: `limits` is the limiter projection target, `wasi` is
 /// the WASI one.
-pub struct Struct {
+pub struct ContractStoreData {
 	/// Enforced memory, table and instance ceilings for this store.
 	pub limits:StoreLimits,
 

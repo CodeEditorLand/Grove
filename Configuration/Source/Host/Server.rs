@@ -51,7 +51,7 @@ pub struct LoadedModule {
 }
 
 /// Shared state of the Grove gRPC host adapter.
-pub struct Struct {
+pub struct HostServer {
 	/// Live extension host every RPC delegates to.
 	pub(in crate::Host::Server) host:Arc<ExtensionHostImpl>,
 
@@ -76,7 +76,7 @@ pub struct Struct {
 /// Tonic service value implementing `GroveService` and `GroveEventStream`.
 pub struct HostService {
 	/// Adapter state shared by every RPC handler.
-	pub(in crate::Host::Server) server:Arc<Struct>,
+	pub(in crate::Host::Server) server:Arc<HostServer>,
 }
 
 use std::sync::Arc;
@@ -84,9 +84,9 @@ use std::sync::Arc;
 use tokio::sync::{Mutex, RwLock};
 
 use crate::{
-	Host::Extension::ExtensionHost::Struct as ExtensionHostImpl,
+	Host::Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHostImpl,
 	Transport::Channel::gRPCTransport::Generated::ExtensionEvent,
-	WASM::Engine::ModuleLoader::Struct as ModuleLoaderImpl,
+	WASM::Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 };
 
 use bbtree::unsync::BBTreeMap;

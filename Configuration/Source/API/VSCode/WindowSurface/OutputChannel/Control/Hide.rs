@@ -8,11 +8,11 @@
 //!
 //! - A no-op without a transport.
 
-impl Struct {
+impl WindowSurfaceOutputChannel {
 	/// Hide the output channel
 	pub fn hide(&self) {
 		self.Notify("output:hide", serde_json::json!({ "channel": self.name }));
 	}
 }
 
-use crate::API::VSCode::WindowSurface::OutputChannel::Struct;
+use crate::API::VSCode::WindowSurface::OutputChannel::WindowSurfaceOutputChannel;

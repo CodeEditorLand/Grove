@@ -10,7 +10,7 @@
 
 /// Configuration scope
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Enum {
+pub enum ContractConfigurationScope {
 	/// Global configuration
 	Global,
 

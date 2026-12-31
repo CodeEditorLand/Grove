@@ -39,7 +39,7 @@ pub mod SetRaw;
 /// A set of diagnostics identified by an optional name and optionally wired to
 /// a Mountain transport.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct CommandSurfaceDiagnosticCollection {
 	/// The optional name of the diagnostic collection.
 	pub(super) name:Option<String>,
 
@@ -50,6 +50,6 @@ pub struct Struct {
 use std::sync::Arc;
 
 use crate::{
-	API::Types::Diagnostic::Diagnostic::Struct as Diagnostic,
-	Transport::Strategy::Transport::Enum as Transport,
+	API::Types::Diagnostic::Diagnostic::DiagnosticDiagnostic as Diagnostic,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

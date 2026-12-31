@@ -10,7 +10,7 @@
 //!
 //! - Never blocks the caller and does not track delivery.
 
-impl Struct {
+impl CommandSurfaceDiagnosticCollection {
 	/// Forward a notification to Mountain if a transport is wired.
 	pub(super) fn fire(&self, method:&str, params:serde_json::Value) {
 		match &self.transport {
@@ -23,7 +23,7 @@ impl Struct {
 						let t = Arc::clone(t);
 
 						let _ = Hosted::Execution::Spawn::Owned(
-							Hosted::Execution::Lane::Enum::Background,
+							Hosted::Execution::Lane::ExecutionLane::Background,
 							async move {
 								let _ = t.SendNoResponse(&bytes).await;
 							},
@@ -42,4 +42,4 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::Struct;
+use super::CommandSurfaceDiagnosticCollection;

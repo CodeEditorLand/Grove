@@ -11,7 +11,7 @@
 //! - Execution time is the sum of the recorded per-function call durations,
 //!   truncated to whole milliseconds.
 
-impl Struct {
+impl ChannelWASMTransport {
 	/// Get WASM runtime statistics from the live registries.
 	pub async fn GetWASMStats(&self) -> WASMStats {
 		let memory_manager = self.memory_manager.read().await;
@@ -71,39 +71,39 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Transport::{
-		Channel::WASMTransport::Struct,
+		Channel::WASMTransport::ChannelWASMTransport,
 		Strategy::{
-			TransportStats::Struct as TransportStats,
-			TransportStrategy::Trait as TransportStrategy,
-			TransportType::Enum as TransportType,
+			TransportStats::StrategyTransportStats as TransportStats,
+			TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+			TransportType::StrategyTransportType as TransportType,
 		},
-		TransportConfig::Struct as TransportConfig,
+		TransportConfig::TransportConfiguration as TransportConfig,
 	},
 	WASM::{
 		Bridge::{
-			GuestMemory::Store::StoreInstance::Struct as StoreInstance,
+			GuestMemory::Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			HostBridge::{
 				Codec::{
 					MarshalArgsWithGuest::Fn as MarshalArgsWithGuest,
 					UnmarshalReturn::Fn as UnmarshalReturn,
 				},
-				Struct as HostBridgeImpl,
+				BridgeHostBridge as HostBridgeImpl,
 			},
 		},
 		Engine::{
 			MemoryManager::{
-				Contract::MemoryLimits::Struct as MemoryLimits,
-				Struct as MemoryManagerImpl,
+				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
+				EngineMemoryManager as MemoryManagerImpl,
 			},
 			Runtime::{
 				Contract::{
-					StoreData::Struct as StoreData,
-					WASMConfig::Struct as WASMConfig,
+					StoreData::ContractStoreData as StoreData,
+					WASMConfig::WASMConfiguration as WASMConfig,
 				},
-				Struct as WASMRuntime,
+				EngineRuntime as WASMRuntime,
 			},
 		},
-		WASMStats::Struct as WASMStats,
+		WASMStats::WASMWASMStats as WASMStats,
 	},
 	dev_log,
 };

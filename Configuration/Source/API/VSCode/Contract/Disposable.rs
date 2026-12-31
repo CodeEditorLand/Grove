@@ -33,7 +33,7 @@ pub mod WithCallback;
 ///
 /// Returned by all `register_*_provider` methods. Calling `dispose()` removes
 /// the provider registration from the `LanguageNamespace` store.
-pub struct Struct {
+pub struct ContractDisposable {
 	/// The callback invoked on `dispose`, shared with every clone; `None` for
 	/// a no-op handle.
 	pub(super) callback:

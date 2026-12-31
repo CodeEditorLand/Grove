@@ -87,5 +87,5 @@ mod Test {
 		atomic::{AtomicBool, Ordering},
 	};
 
-	use super::super::Struct as HeartbeatHandle;
+	use super::super::ContractHeartbeatHandle as HeartbeatHandle;
 }

@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl LanguageSurfaceLmNamespace {
 	/// Send one `lm:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::LanguageSurface::LmNamespace) async fn Request(
 		&self,
@@ -38,11 +38,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		LanguageSurface::LmNamespace::Struct,
+		LanguageSurface::LmNamespace::LanguageSurfaceLmNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

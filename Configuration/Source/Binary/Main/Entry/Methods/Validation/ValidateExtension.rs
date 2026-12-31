@@ -8,21 +8,21 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl MainEntryRow {
 	/// Validate an extension manifest at `path`.
 	pub async fn ValidateExtension(
 		path:&PathBuf,
 
 		detailed:bool,
-	) -> Result<ValidationResult> {
+	) -> Result<ValidationResultRow> {
 		dev_log!("extensions", "Validating extension at: {:?}", path);
 
 		// Check if path exists
 		if !path.exists() {
-			return Ok(ValidationResult {
+			return Ok(ValidationResultRow::From_Body(String::from("invalid"), ValidationResult {
 				errors:vec![format!("Path does not exist: {:?}", path)],
 				is_valid:false,
-			});
+			}));
 		}
 
 		let mut errors = Vec::new();
@@ -60,7 +60,9 @@ impl Struct {
 			}
 		}
 
-		Ok(ValidationResult { errors, is_valid })
+		let ID = if is_valid { "valid" } else { "invalid" };
+
+		Ok(ValidationResultRow::From_Body(String::from(ID), ValidationResult { errors, is_valid }))
 	}
 }
 
@@ -70,15 +72,15 @@ use anyhow::{Context, Result};
 
 use crate::{
 	Binary::{
-		Build::RuntimeBuild::Struct as RuntimeBuild,
+		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
-			CLIArgs::Struct as CLIArgs,
+			CLIArgs::CLIArgument as CLIArgs,
 			Entry::{
-				Contract::ValidationResult::Struct as ValidationResult,
-				Struct,
+				Contract::ValidationResult::{ContractValidationResult as ValidationResult, ValidationResultRow},
+				MainEntryRow,
 			},
 		},
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

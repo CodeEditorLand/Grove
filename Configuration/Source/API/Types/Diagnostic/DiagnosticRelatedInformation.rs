@@ -10,7 +10,7 @@
 
 /// Related diagnostic information
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct DiagnosticDiagnosticRelatedInformation {
 	/// The location of this related diagnostic information
 	pub location:Location,
 
@@ -20,4 +20,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::API::Types::Geometry::Location::Struct as Location;
+use crate::API::Types::Geometry::Location::GeometryLocation as Location;

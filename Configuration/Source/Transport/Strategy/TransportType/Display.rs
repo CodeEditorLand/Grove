@@ -8,7 +8,7 @@
 //!
 //! - Lowercase names only.
 
-impl fmt::Display for Enum {
+impl fmt::Display for StrategyTransportType {
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::gRPC => write!(f, "grpc"),
@@ -26,4 +26,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::Enum;
+use super::StrategyTransportType;

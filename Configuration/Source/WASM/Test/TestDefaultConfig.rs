@@ -7,6 +7,6 @@ fn Fn() {
 }
 
 use crate::WASM::{
-	Engine::Runtime::Contract::WASMConfig::Struct as WASMConfig,
+	Engine::Runtime::Contract::WASMConfig::WASMConfiguration as WASMConfig,
 	Limit::DefaultMemoryLimitMB::Const as DefaultMemoryLimitMB,
 };

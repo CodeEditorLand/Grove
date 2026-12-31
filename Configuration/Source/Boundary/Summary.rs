@@ -9,4 +9,4 @@
 //! - Alias only; `Common::Boundary` owns the fields and `Passed`/`Detail`.
 
 /// Product-plane boundary report.
-pub type Type = Common::Boundary::Summary;
+pub type BoundarySummaryType = Common::Boundary::Summary;

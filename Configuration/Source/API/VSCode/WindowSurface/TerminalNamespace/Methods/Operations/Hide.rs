@@ -8,7 +8,7 @@
 //!
 //! - See the item contract below for details.
 
-impl Struct {
+impl WindowSurfaceTerminalNamespace {
 	/// Hide a terminal handle, updating local state and forwarding
 	/// `terminal:hide` when a transport is wired.
 	pub async fn Hide(&self, handle:u32) -> Result<(), String> {
@@ -32,11 +32,11 @@ use serde_json;
 use crate::{
 	API::VSCode::{
 		Contract::{
-			Disposable::Struct as Disposable,
-			ProviderStore::Struct as ProviderStore,
+			Disposable::ContractDisposable as Disposable,
+			ProviderStore::ContractProviderStore as ProviderStore,
 		},
-		WindowSurface::TerminalNamespace::Struct,
+		WindowSurface::TerminalNamespace::WindowSurfaceTerminalNamespace,
 	},
-	Transport::Strategy::Transport::Enum as Transport,
+	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

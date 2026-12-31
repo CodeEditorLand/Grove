@@ -35,7 +35,7 @@ pub mod websocket {
 		Address:String,
 
 		/// Stored client, or `None` before `connect` and after `close`.
-		Client:Arc<Mutex<Option<Arc<Mist::WebSocket::Client::Struct>>>>,
+		Client:Arc<Mutex<Option<Arc<Mist::WebSocket::Client::WebSocketClient>>>>,
 	}
 
 	impl std::fmt::Debug for MistTransport {
@@ -62,7 +62,7 @@ pub mod websocket {
 		/// Returns the stored client if connected, else `None`.
 		async fn GetClient(
 			&self,
-		) -> Option<Arc<Mist::WebSocket::Client::Struct>> {
+		) -> Option<Arc<Mist::WebSocket::Client::WebSocketClient>> {
 			self.Client.lock().await.clone()
 		}
 
@@ -71,13 +71,13 @@ pub mod websocket {
 		/// (inherited from Mountain's environment) when present.
 		async fn Dial(
 			&self,
-		) -> anyhow::Result<Arc<Mist::WebSocket::Client::Struct>> {
+		) -> anyhow::Result<Arc<Mist::WebSocket::Client::WebSocketClient>> {
 			match Hosted::Environment::Read::String("MountainWebSocketSecret")
 				.and_then(|Hex| {
-					Mist::WebSocket::Secret::Struct::FromHex(&Hex).ok()
+					Mist::WebSocket::Secret::WebSocketSecret::FromHex(&Hex).ok()
 				}) {
 				Some(Secret) => {
-					Mist::WebSocket::Client::Struct::ConnectWithSecret(
+					Mist::WebSocket::Client::WebSocketClient::ConnectWithSecret(
 						&self.Address,
 						&Secret,
 					)
@@ -85,7 +85,7 @@ pub mod websocket {
 				},
 
 				None => {
-					Mist::WebSocket::Client::Struct::Connect(&self.Address)
+					Mist::WebSocket::Client::WebSocketClient::Connect(&self.Address)
 						.await
 				},
 			}
@@ -96,7 +96,7 @@ pub mod websocket {
 		/// the last connect error once the attempts are exhausted.
 		async fn Reconnect(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError>
+		) -> Result<Arc<Mist::WebSocket::Client::WebSocketClient>, MistTransportError>
 		{
 			const BackoffMilliseconds:[u64; 5] = [100, 200, 400, 1000, 2000];
 
@@ -128,7 +128,7 @@ pub mod websocket {
 		/// a hard `NotConnected` error rather than an implicit dial.
 		async fn LiveClient(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::Struct>, MistTransportError>
+		) -> Result<Arc<Mist::WebSocket::Client::WebSocketClient>, MistTransportError>
 		{
 			let Client = self
 				.GetClient()
@@ -260,7 +260,7 @@ pub mod websocket {
 	use tokio::sync::Mutex;
 
 	use crate::Transport::Strategy::{
-		TransportStrategy::Trait as TransportStrategy,
-		TransportType::Enum as TransportType,
+		TransportStrategy::StrategyTransportStrategy as TransportStrategy,
+		TransportType::StrategyTransportType as TransportType,
 	};
 }

@@ -38,5 +38,5 @@ mod Test {
 		assert!(Namespace.StopDebugging().is_err());
 	}
 
-	use crate::API::VSCode::CommandSurface::DebugNamespace::Struct as DebugNamespace;
+	use crate::API::VSCode::CommandSurface::DebugNamespace::CommandSurfaceDebugNamespace as DebugNamespace;
 }

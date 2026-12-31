@@ -133,7 +133,7 @@ mod Test {
 	use serde_json::json;
 
 	use crate::API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::CommandCallback::Type as CommandCallback,
-		Struct as CommandNamespace,
+		Contract::CommandCallback::ContractCommandCallback as CommandCallback,
+		CommandSurfaceCommandNamespace as CommandNamespace,
 	};
 }
