@@ -5,8 +5,8 @@
 //! - `Emoji: &str`: the emoji the index card leads with.
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders the emoji, then
 //!   a Markdown link to `Model.URL` labelled with `Model.Name`.
-//! - `MUST` take the name and link from `TemplateCore::Model::Struct`; neither is
-//!   typed into the template.
+//! - `MUST` take the name and link from `TemplateCore::Model::Struct`; neither
+//!   is typed into the template.
 //!
 //! ## Limits
 //!
@@ -16,10 +16,10 @@
 //!   it the model and writes `Land/Element/README.md`.
 
 /// The emoji this Element's index card leads with.
-pub const Emoji:&str = "🌳";
+pub const Emoji: &str = "🌳";
 
 /// Render this Element's index card.
-pub fn Template(Model:&Model) -> impl View + use<'_> {
+pub fn Template(Model: &Model) -> impl View + use<'_> {
 	let cx = Cx::new();
 
 	view! {
@@ -31,5 +31,4 @@ use topcoat::{
 	context::Cx,
 	view::{View, view},
 };
-
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;

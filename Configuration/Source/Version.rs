@@ -10,4 +10,4 @@
 //!   upgrade.
 
 /// Library version string (from `CARGO_PKG_VERSION`).
-pub(crate) const Const:&str = env!("CARGO_PKG_VERSION");
+pub(crate) const Const: &str = env!("CARGO_PKG_VERSION");

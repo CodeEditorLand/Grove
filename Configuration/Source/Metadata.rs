@@ -22,10 +22,10 @@ pub mod Version;
 #[derive(Debug, Clone)]
 pub struct GroveMetadata {
 	/// Library version string.
-	pub version:&'static str,
+	pub version: &'static str,
 
 	/// Build timestamp (embedded at compile time via
 	/// `VERGEN_BUILD_TIMESTAMP`).
 	#[allow(dead_code)]
-	build_timestamp:String,
+	build_timestamp: String,
 }

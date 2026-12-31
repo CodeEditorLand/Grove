@@ -41,8 +41,10 @@
 async fn main() -> anyhow::Result<()> {
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry. No-op
 	// in release builds and when `Capture=false`.
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Grove)
-		.await;
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::TelemetryTier::Grove,
+	)
+	.await;
 
 	let Parsed = CLI::Root::CLIRootRow::parse();
 

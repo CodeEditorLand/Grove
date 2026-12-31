@@ -89,7 +89,8 @@ fn main() -> anyhow::Result<()> {
 
 	let proto_dir = manifest_dir.join("Proto");
 
-	Directives.Watch_Existing(&proto_dir.join("Grove.proto").display().to_string());
+	Directives
+		.Watch_Existing(&proto_dir.join("Grove.proto").display().to_string());
 	Directives.Watch_Existing(&proto_dir.display().to_string());
 
 	// Detect if we're building for WASM
