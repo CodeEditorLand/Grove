@@ -9,15 +9,13 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Load an extension from a path
-	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
+	pub async fn LoadExtension(&self, path: &PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
 
 		// Validate path
 		G!(Guard(
 			path.exists(),
-
 			anyhow::anyhow!("Extension path does not exist: {:?}", path)
 		));
 
@@ -30,9 +28,7 @@ impl ExtensionExtensionManager {
 		if self.extensions.contains_key(&extension_id) {
 			dev_log!(
 				"extensions",
-
 				"warn: extension already loaded: {}",
-
 				extension_id
 			);
 
@@ -60,37 +56,44 @@ impl ExtensionExtensionManager {
 			G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic);
 
 		// Create extension info
-		let extension_info = ExtensionInfoRow::From_Body(format!("Grove.ExtensionInfo/{extension_id}"), ExtensionInfo {
-			activated_at:None,
+		let extension_info = ExtensionInfoRow::From_Body(
+			format!("Grove.ExtensionInfo/{extension_id}"),
+			ExtensionInfo {
+				activated_at: None,
 
-			activation_events:self.ExtractActivationEvents(&manifest),
+				activation_events: self.ExtractActivationEvents(&manifest),
 
-			capabilities:self.ExtractCapabilities(&manifest),
+				capabilities: self.ExtractCapabilities(&manifest),
 
-			dependencies:self.ExtractDependencies(&manifest),
+				dependencies: self.ExtractDependencies(&manifest),
 
-			description:G!(manifest |> Key("description") |> Texted |> Or("") |> Genic),
+				description: G!(manifest |> Key("description") |> Texted |> Or("") |> Genic),
 
-			display_name:G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
+				display_name: G!(manifest |> Key("displayName") |> Texted |> Or("") |> Genic),
 
-			entry_point:path.join(G!(Texted(manifest, "main", default_entry))),
+				entry_point: path.join(G!(Texted(
+					manifest,
+					"main",
+					default_entry
+				))),
 
-			extension_type,
+				extension_type,
 
-			id:extension_id.clone(),
+				id: extension_id.clone(),
 
-			loaded_at:Hosted::Time::Now_Seconds::Fn(),
+				loaded_at: Hosted::Time::Now_Seconds::Fn(),
 
-			manifest,
+				manifest,
 
-			path:path.clone(),
+				path: path.clone(),
 
-			publisher,
+				publisher,
 
-			state:ExtensionState::Loaded,
+				state: ExtensionState::Loaded,
 
-			version,
-		});
+				version,
+			},
+		);
 
 		// Register extension
 		let _ = self.extensions.insert(extension_id.clone(), extension_info);
@@ -102,9 +105,7 @@ impl ExtensionExtensionManager {
 
 		dev_log!(
 			"extensions",
-
 			"Extension loaded successfully: {}",
-
 			extension_id
 		);
 
@@ -118,9 +119,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -128,7 +127,10 @@ use crate::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-			ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
+				ExtensionInfo::{
+					ContractExtensionInfoRowType as ExtensionInfo,
+					ExtensionInfoRow,
+				},
 				ExtensionState::ContractExtensionState as ExtensionState,
 				ExtensionType::ContractExtensionType as ExtensionType,
 			},

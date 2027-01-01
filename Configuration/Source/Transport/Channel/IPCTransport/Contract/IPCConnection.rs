@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractIPCConnectionTypeType`: a Unix domain socket on Unix, a named-pipe client on Windows and
-//!   `()` on other platforms.
+//! - `ContractIPCConnectionTypeType`: a Unix domain socket on Unix, a
+//!   named-pipe client on Windows and `()` on other platforms.
 //!
 //! ## Limits
 //!
@@ -21,4 +21,5 @@ pub(in crate::Transport::Channel::IPCTransport) type ContractIPCConnectionTypeTy
 
 /// Placeholder connection type for unsupported platforms.
 #[cfg(not(any(unix, windows)))]
-pub(in crate::Transport::Channel::IPCTransport) type ContractIPCConnectionTypeType = ();
+pub(in crate::Transport::Channel::IPCTransport) type ContractIPCConnectionTypeType =
+	();

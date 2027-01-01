@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Register multiple host functions
 	///
 	/// # Errors
@@ -19,9 +18,9 @@ impl BridgeFunctionExport {
 	pub async fn RegisterFunctions(
 		&self,
 
-		signatures:Vec<FunctionSignature>,
+		signatures: Vec<FunctionSignature>,
 
-		callbacks:Vec<HostFunctionCallback>,
+		callbacks: Vec<HostFunctionCallback>,
 	) -> Result<()> {
 		if signatures.len() != callbacks.len() {
 			return Err(anyhow::anyhow!(
@@ -42,9 +41,7 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
@@ -55,6 +52,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -63,8 +62,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

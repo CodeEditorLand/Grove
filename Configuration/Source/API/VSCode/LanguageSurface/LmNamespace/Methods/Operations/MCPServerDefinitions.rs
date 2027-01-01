@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
-
 	/// List the MCP server definitions published to the host.
 	pub async fn MCPServerDefinitions(
 		&self,
@@ -34,7 +33,6 @@ impl LanguageSurfaceLmNamespace {
 			Other => {
 				Err(format!(
 					"lm:mcpServerDefinitions: unexpected reply shape {}",
-
 					Other
 				))
 			},

@@ -14,21 +14,20 @@
 /// Activation handler for an extension
 #[derive(Debug, Clone)]
 pub(crate) struct ActivationHandler {
-
 	/// Extension ID
-	pub extension_id:String,
+	pub extension_id: String,
 
 	/// Activation events
-	pub Events:Vec<ActivationEvent::EventActivationEvent>,
+	pub Events: Vec<ActivationEvent::EventActivationEvent>,
 
 	/// Activation function path
-	pub activation_function:String,
+	pub activation_function: String,
 
 	/// Whether extension is currently active
-	pub is_active:bool,
+	pub is_active: bool,
 
 	/// Last activation time
-	pub last_activation:Option<u64>,
+	pub last_activation: Option<u64>,
 }
 
 use crate::Host::Runtime::Activation::Event::ActivationEvent;

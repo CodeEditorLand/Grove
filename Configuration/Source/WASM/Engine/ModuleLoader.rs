@@ -86,13 +86,12 @@ mod Test;
 
 /// WASM Module Loader
 pub struct EngineModuleLoader {
-
 	/// Runtime used to compile modules and create linkers.
-	pub(in crate::WASM::Engine::ModuleLoader) runtime:Arc<WASMRuntime>,
+	pub(in crate::WASM::Engine::ModuleLoader) runtime: Arc<WASMRuntime>,
 
 	/// Runtime configuration retained by the loader; not read by the load
 	/// paths.
-	pub(in crate::WASM::Engine::ModuleLoader) config:WASMConfig,
+	pub(in crate::WASM::Engine::ModuleLoader) config: WASMConfig,
 
 	/// Linker slots reserved by the loader; never read or written after `new`.
 	pub(in crate::WASM::Engine::ModuleLoader) linkers:
@@ -118,13 +117,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

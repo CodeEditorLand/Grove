@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `OperationRetryableTrait`: private helper implementing `Retryable` for the trait-module
-//!   tests.
+//! - `OperationRetryableTrait`: private helper implementing `Retryable` for the
+//!   trait-module tests.
 //!
 //! ## Limits
 //!

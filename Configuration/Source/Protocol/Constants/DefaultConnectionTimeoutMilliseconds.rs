@@ -9,4 +9,4 @@
 //! - See the item contract below for details.
 
 /// Default connection timeout in milliseconds
-pub const Const:u64 = 5000;
+pub const Const: u64 = 5000;

@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::MemoryLimits::ContractMemoryLimits`: `max_memory_mb`, `initial_memory_mb`,
-//!   `max_table_size`, `max_memories`, `max_tables` and `max_instances`;
-//!   `Default` is 512 MB max, 64 MB initial, table size 1024, 10 memories, 10
-//!   tables and 100 instances; `new(max_memory_mb, initial_memory_mb,
-//!   max_instances)` sets those three and keeps the other defaults.
+//! - `Contract::MemoryLimits::ContractMemoryLimits`: `max_memory_mb`,
+//!   `initial_memory_mb`, `max_table_size`, `max_memories`, `max_tables` and
+//!   `max_instances`; `Default` is 512 MB max, 64 MB initial, table size 1024,
+//!   10 memories, 10 tables and 100 instances; `new(max_memory_mb,
+//!   initial_memory_mb, max_instances)` sets those three and keeps the other
+//!   defaults.
 //! - `Contract::MemoryLimits::Validate::Fn() -> Result<()>`: refuses
 //!   `initial_memory_mb > max_memory_mb` (mechanism: `Result`);
 //!   `ValidateRequest::Fn(requested_bytes, current_usage) -> Result<()>`:
@@ -51,19 +52,18 @@ mod Test;
 /// WASM Memory Manager
 #[derive(Debug)]
 pub struct EngineMemoryManager {
-
 	/// Configured limits for this manager.
-	pub(in crate::WASM::Engine::MemoryManager) limits:MemoryLimits,
+	pub(in crate::WASM::Engine::MemoryManager) limits: MemoryLimits,
 
 	/// Active allocation records.
 	pub(in crate::WASM::Engine::MemoryManager) allocations:
 		Vec<MemoryAllocation>,
 
 	/// Running allocation statistics.
-	pub(in crate::WASM::Engine::MemoryManager) stats:Arc<MemoryStats>,
+	pub(in crate::WASM::Engine::MemoryManager) stats: Arc<MemoryStats>,
 
 	/// Peak tracked usage in bytes.
-	pub(in crate::WASM::Engine::MemoryManager) peak_usage:Arc<AtomicU64>,
+	pub(in crate::WASM::Engine::MemoryManager) peak_usage: Arc<AtomicU64>,
 }
 
 use std::sync::{
@@ -72,9 +72,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

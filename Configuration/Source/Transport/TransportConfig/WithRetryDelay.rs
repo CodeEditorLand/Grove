@@ -10,9 +10,8 @@
 //! - Does not validate the delay.
 
 impl TransportConfiguration {
-
 	/// Sets the retry delay.
-	pub fn WithRetryDelay(mut self, Delay:Duration) -> Self {
+	pub fn WithRetryDelay(mut self, Delay: Duration) -> Self {
 		self.RetryDelay = Delay;
 
 		self

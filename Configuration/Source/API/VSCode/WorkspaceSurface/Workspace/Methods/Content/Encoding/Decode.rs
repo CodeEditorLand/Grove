@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Decode `content` to a string.
 	///
 	/// Uses the host's `workspace:decode` round-trip when wired; without a
@@ -18,9 +17,9 @@ impl WorkspaceSurfaceWorkspace {
 	pub async fn Decode(
 		&self,
 
-		content:&[u8],
+		content: &[u8],
 
-		options:Option<serde_json::Value>,
+		options: Option<serde_json::Value>,
 	) -> Result<String, String> {
 		let Options = options.clone();
 
@@ -29,7 +28,6 @@ impl WorkspaceSurfaceWorkspace {
 		match self
 			.Request(
 				"workspace:decode",
-
 				serde_json::json!({
 					"contentBase64": Encoded,
 					"contentLength": content.len(),
@@ -57,7 +55,6 @@ impl WorkspaceSurfaceWorkspace {
 			Err(e) => {
 				dev_log!(
 					"workspace",
-
 					"[Decode] host decode unavailable ({}); using local \
 					 codec",
 					e
@@ -72,9 +69,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -86,8 +81,8 @@ use crate::{
 		},
 		WorkspaceSurface::{
 			Workspace::{
-				WorkspaceSurfaceWorkspace,
 				Support::Encoding::DecodeLocally::Fn as DecodeLocally,
+				WorkspaceSurfaceWorkspace,
 			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,

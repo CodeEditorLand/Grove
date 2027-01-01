@@ -11,7 +11,6 @@
 //!   `None`.
 
 impl ContractActivationError {
-
 	/// The trap, when this failure was one
 	#[cfg(feature = "wasm")]
 	pub fn trap(&self) -> Option<&Trap> {

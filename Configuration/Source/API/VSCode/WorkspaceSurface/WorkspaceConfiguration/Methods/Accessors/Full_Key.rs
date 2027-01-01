@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Section-qualified key: `<Section>.<Key>` when a section is set, else
 	/// `<Key>`.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceConfiguration) fn Full_Key(
 		&self,
 
-		key:&str,
+		key: &str,
 	) -> String {
 		match &self.section {
 			Some(Section) if !Section.is_empty() => {

@@ -22,7 +22,6 @@ mod Test {
 	async fn test_validate_extension_nonexistent() {
 		let result = Entry::ValidateExtension(
 			&PathBuf::from("/nonexistent/path"),
-
 			false,
 		)
 		.await
@@ -46,13 +45,16 @@ mod Test {
 
 	#[test]
 	fn test_build_result() {
-		let result = BuildResultRow::From_Body(String::from("/test/output.wasm"), BuildResult {
-			compile_time_ms:1000,
+		let result = BuildResultRow::From_Body(
+			String::from("/test/output.wasm"),
+			BuildResult {
+				compile_time_ms: 1000,
 
-			output_path:PathBuf::from("/test/output.wasm"),
+				output_path: PathBuf::from("/test/output.wasm"),
 
-			success:true,
-		});
+				success: true,
+			},
+		);
 
 		assert!(result.Validate().is_ok());
 
@@ -77,7 +79,10 @@ mod Test {
 	use crate::Binary::Main::{
 		CLIArgs::CLIArgument as CLIArgs,
 		Entry::{
-			Contract::BuildResult::{BuildResultRow, ContractBuildResult as BuildResult},
+			Contract::BuildResult::{
+				BuildResultRow,
+				ContractBuildResult as BuildResult,
+			},
 			MainEntryRow as Entry,
 		},
 	};

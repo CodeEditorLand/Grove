@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Update the state of a loaded extension: refuses an unknown id and
 	/// increments the activation or deactivation counter for the new state.
 	pub async fn UpdateState(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		state:ExtensionState,
+		state: ExtensionState,
 	) -> Result<()> {
 		let mut Activated = false;
 
@@ -29,7 +28,8 @@ impl ExtensionExtensionManager {
 				info.Body.state = state;
 
 				if state == ExtensionState::Activated {
-					info.Body.activated_at = Some(Hosted::Time::Now_Seconds::Fn());
+					info.Body.activated_at =
+						Some(Hosted::Time::Now_Seconds::Fn());
 
 					Activated = true;
 				} else if state == ExtensionState::Deactivated {
@@ -37,11 +37,9 @@ impl ExtensionExtensionManager {
 				}
 			})
 			.is_none()
-
 		{
 			return Err(anyhow::anyhow!(
 				"Extension not found: {}",
-
 				extension_id
 			));
 		}
@@ -66,9 +64,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -10,18 +10,17 @@
 
 /// Module instance with store
 pub struct InstanceWASMInstance {
-
 	/// The WASM instance
-	pub instance:Instance,
+	pub instance: Instance,
 
 	/// The associated store
-	pub store:Store<StoreData>,
+	pub store: Store<StoreData>,
 
 	/// Instance ID
-	pub id:String,
+	pub id: String,
 
 	/// Module reference
-	pub module:Arc<Module>,
+	pub module: Arc<Module>,
 }
 
 use std::{
@@ -30,11 +29,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

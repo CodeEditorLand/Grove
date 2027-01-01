@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnum`: the closed set of Grove verbs, one variant per command spelling
-//!   (`Standalone`, `Service`, `Host`, `Validate`, `Build`, `List`). `Host`
-//!   exists only with the `grpc` and `wasm` features on non-wasm32 targets.
+//! - `CLIVerbEnum`: the closed set of Grove verbs, one variant per command
+//!   spelling (`Standalone`, `Service`, `Host`, `Validate`, `Build`, `List`).
+//!   `Host` exists only with the `grpc` and `wasm` features on non-wasm32
+//!   targets.
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -26,17 +27,16 @@ pub mod Common;
 /// The Grove verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
-
 	/// Run Grove in standalone mode
 	#[command(name = "Standalone")]
 	Standalone {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Path to extension directory or manifest
 		#[arg(long = "Extension", short = 'e', alias = "extension")]
-		Extension:Option<PathBuf>,
+		Extension: Option<PathBuf>,
 
 		/// Transport type (grpc, ipc, wasm); any other value uses the default
 		#[arg(
@@ -45,49 +45,49 @@ pub enum CLIVerbEnum {
 			default_value = "wcs",
 			alias = "transport"
 		)]
-		Transport:String,
+		Transport: String,
 
 		/// Listen address for the gRPC server
 		#[arg(long = "gRPCAddress", default_value = GeneratedEndpoint::MountaingRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
-		gRPCAddress:String,
+		gRPCAddress: String,
 
 		/// Enable WASM WASI support
 		#[arg(long = "Wasi", alias = "wasi")]
-		Wasi:bool,
+		Wasi: bool,
 
 		/// Memory limit in MB for WASM modules
 		#[arg(long = "MemoryLimitMb", default_value_t = 512, aliases = ["memorylimitmb", "memory-limit-mb"])]
-		MemoryLimitMb:u64,
+		MemoryLimitMb: u64,
 
 		/// Maximum execution time in milliseconds
 		#[arg(long = "MaxExecutionTimeMs", default_value_t = 30000, aliases = ["maxexecutiontimems", "max-execution-time-ms"])]
-		MaxExecutionTimeMs:u64,
+		MaxExecutionTimeMs: u64,
 
 		/// Grant a read-only host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
 		#[arg(long = "PreopenedDir", aliases = ["preopeneddir", "preopened-dir"])]
-		PreopenedDir:Vec<String>,
+		PreopenedDir: Vec<String>,
 
 		/// Grant a read-write host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
 		#[arg(long = "PreopenedDirRw", aliases = ["preopeneddirrw", "preopened-dir-rw"])]
-		PreopenedDirRw:Vec<String>,
+		PreopenedDirRw: Vec<String>,
 
 		/// Grant one environment variable to WASI guests (`KEY=VALUE`)
 		#[arg(long = "WasiEnv", aliases = ["wasienv", "wasi-env"])]
-		WasiEnv:Vec<String>,
+		WasiEnv: Vec<String>,
 
 		/// Allow WASI guests TCP/UDP/name-lookup access
 		#[arg(long = "AllowNetwork", aliases = ["allownetwork", "allow-network"])]
-		AllowNetwork:bool,
+		AllowNetwork: bool,
 
 		/// Directory for wasmtime's compilation cache
 		#[arg(long = "CacheDir", aliases = ["cachedir", "cache-dir"])]
-		CacheDir:Option<PathBuf>,
+		CacheDir: Option<PathBuf>,
 
 		/// Enable wasmtime's compilation cache
 		#[arg(long = "EnableCache", aliases = ["enablecache", "enable-cache"])]
-		EnableCache:bool,
+		EnableCache: bool,
 	},
 
 	/// Run Grove as a gRPC host server exposing GroveService and
@@ -101,16 +101,16 @@ pub enum CLIVerbEnum {
 	Host {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Path to extension directory or manifest to load and activate at
 		/// startup
 		#[arg(long = "Extension", short = 'e', alias = "extension")]
-		Extension:Option<PathBuf>,
+		Extension: Option<PathBuf>,
 
 		/// Address to listen on for GroveService gRPC clients
 		#[arg(long = "ListenAddress", default_value = GeneratedEndpoint::MountaingRPC_DefaultAddress, aliases = ["listenaddress", "listen-address"])]
-		ListenAddress:String,
+		ListenAddress: String,
 
 		/// Transport type for the API peer (grpc, ipc, wasm); any other value
 		/// is refused
@@ -120,49 +120,49 @@ pub enum CLIVerbEnum {
 			default_value = "wcs",
 			alias = "transport"
 		)]
-		Transport:String,
+		Transport: String,
 
 		/// Peer address for the outbound gRPC transport
 		#[arg(long = "gRPCAddress", default_value = GeneratedEndpoint::GrovegRPC_DefaultAddress, aliases = ["grpcaddress", "grpc-address"])]
-		gRPCAddress:String,
+		gRPCAddress: String,
 
 		/// Enable WASM WASI support
 		#[arg(long = "Wasi", alias = "wasi")]
-		Wasi:bool,
+		Wasi: bool,
 
 		/// Memory limit in MB for WASM modules
 		#[arg(long = "MemoryLimitMb", default_value_t = 512, aliases = ["memorylimitmb", "memory-limit-mb"])]
-		MemoryLimitMb:u64,
+		MemoryLimitMb: u64,
 
 		/// Maximum execution time in milliseconds
 		#[arg(long = "MaxExecutionTimeMs", default_value_t = 30000, aliases = ["maxexecutiontimems", "max-execution-time-ms"])]
-		MaxExecutionTimeMs:u64,
+		MaxExecutionTimeMs: u64,
 
 		/// Grant a read-only host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
 		#[arg(long = "PreopenedDir", aliases = ["preopeneddir", "preopened-dir"])]
-		PreopenedDir:Vec<String>,
+		PreopenedDir: Vec<String>,
 
 		/// Grant a read-write host directory to WASI guests (`HOST` or
 		/// `HOST=GUEST`)
 		#[arg(long = "PreopenedDirRw", aliases = ["preopeneddirrw", "preopened-dir-rw"])]
-		PreopenedDirRw:Vec<String>,
+		PreopenedDirRw: Vec<String>,
 
 		/// Grant one environment variable to WASI guests (`KEY=VALUE`)
 		#[arg(long = "WasiEnv", aliases = ["wasienv", "wasi-env"])]
-		WasiEnv:Vec<String>,
+		WasiEnv: Vec<String>,
 
 		/// Allow WASI guests TCP/UDP/name-lookup access
 		#[arg(long = "AllowNetwork", aliases = ["allownetwork", "allow-network"])]
-		AllowNetwork:bool,
+		AllowNetwork: bool,
 
 		/// Directory for wasmtime's compilation cache
 		#[arg(long = "CacheDir", aliases = ["cachedir", "cache-dir"])]
-		CacheDir:Option<PathBuf>,
+		CacheDir: Option<PathBuf>,
 
 		/// Enable wasmtime's compilation cache
 		#[arg(long = "EnableCache", aliases = ["enablecache", "enable-cache"])]
-		EnableCache:bool,
+		EnableCache: bool,
 	},
 
 	/// Run Grove as a service connected to Mountain
@@ -170,7 +170,7 @@ pub enum CLIVerbEnum {
 	Service {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Mountain Mist WebSocket address
 		#[arg(
@@ -179,15 +179,15 @@ pub enum CLIVerbEnum {
 			default_value_t = ResolveDefaultMountainAddress(),
 			aliases = ["mountainaddress", "mountain-address"]
 		)]
-		MountainAddress:String,
+		MountainAddress: String,
 
 		/// Service name identification
 		#[arg(long = "ServiceName", aliases = ["servicename", "service-name"])]
-		ServiceName:Option<String>,
+		ServiceName: Option<String>,
 
 		/// Enable auto-reconnect
 		#[arg(long = "AutoReconnect", aliases = ["autoreconnect", "auto-reconnect"])]
-		AutoReconnect:bool,
+		AutoReconnect: bool,
 	},
 
 	/// Load and validate an extension without activating
@@ -195,15 +195,15 @@ pub enum CLIVerbEnum {
 	Validate {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Path to the extension manifest
 		#[arg(long = "ManifestPath", aliases = ["manifestpath", "manifest-path"])]
-		ManifestPath:PathBuf,
+		ManifestPath: PathBuf,
 
 		/// Detailed validation output
 		#[arg(long = "Detailed", short = 'd', alias = "detailed")]
-		Detailed:bool,
+		Detailed: bool,
 	},
 
 	/// Build a WASM module from Rust source
@@ -211,23 +211,23 @@ pub enum CLIVerbEnum {
 	Build {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Source directory
 		#[arg(long = "Source", short = 's', alias = "source")]
-		Source:PathBuf,
+		Source: PathBuf,
 
 		/// Output path for the WASM module
 		#[arg(long = "Output", short = 'o', alias = "output")]
-		Output:PathBuf,
+		Output: PathBuf,
 
 		/// Optimization level (0-3, s, z)
 		#[arg(long = "OptLevel", default_value = "3", aliases = ["optlevel", "opt-level"])]
-		OptLevel:String,
+		OptLevel: String,
 
 		/// Target triple (e.g., wasm32-wasi)
 		#[arg(long = "Target", alias = "target")]
-		Target:Option<String>,
+		Target: Option<String>,
 	},
 
 	/// List all loaded extensions
@@ -235,11 +235,11 @@ pub enum CLIVerbEnum {
 	List {
 		/// Verbosity and log format
 		#[command(flatten)]
-		Common:Common::VerbCommon,
+		Common: Common::VerbCommon,
 
 		/// Show detailed information
 		#[arg(long = "Detailed", short = 'd', alias = "detailed")]
-		Detailed:bool,
+		Detailed: bool,
 	},
 }
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StrategyTransportState`: the lifecycle states `Disconnected`, `Connecting`, `Connected`,
-//!   `SendPending`, `Reply`, `Error` and `Closed`.
+//! - `StrategyTransportState`: the lifecycle states `Disconnected`,
+//!   `Connecting`, `Connected`, `SendPending`, `Reply`, `Error` and `Closed`.
 //! - `Encode`/`Decode`: encode to and decode from the byte stored in an atomic;
 //!   `IsUsable` accepts `Connected`, `Reply` and `Error`.
 //! - `Display` prints their lower-case names.
@@ -30,7 +30,6 @@ pub mod IsUsable;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum StrategyTransportState {
-
 	/// No connection is open.
 	Disconnected,
 

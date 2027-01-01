@@ -9,33 +9,32 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Shared constructor over one facade.
 	pub(in crate::Host::Runtime::APIBridge) fn WithAPI(
-		api:Arc<VSCodeAPI>,
+		api: Arc<VSCodeAPI>,
 	) -> Self {
 		let bridge = Self {
 			api,
 
-			api_methods:Arc::new(BBTreeMap::new()),
+			api_methods: Arc::new(BBTreeMap::new()),
 
-			contexts:Arc::new(BBTreeMap::new()),
+			contexts: Arc::new(BBTreeMap::new()),
 
-			command_registrations:Arc::new(BBTreeMap::new()),
+			command_registrations: Arc::new(BBTreeMap::new()),
 
-			event_dispatcher:Arc::new(std::sync::RwLock::new(None)),
+			event_dispatcher: Arc::new(std::sync::RwLock::new(None)),
 
-			event_subscriptions:Arc::new(BBTreeMap::new()),
+			event_subscriptions: Arc::new(BBTreeMap::new()),
 
-			handles:Arc::new(BBTreeMap::new()),
+			handles: Arc::new(BBTreeMap::new()),
 
-			provider_registrations:Arc::new(BBTreeMap::new()),
+			provider_registrations: Arc::new(BBTreeMap::new()),
 
-			stats:Arc::new(RwLock::new(APIStats::default())),
+			stats: Arc::new(RwLock::new(APIStats::default())),
 
-			telemetry_events:Arc::new(std::sync::Mutex::new(Vec::new())),
+			telemetry_events: Arc::new(std::sync::Mutex::new(Vec::new())),
 
-			text_editor_command_registrations:Arc::new(BBTreeMap::new()),
+			text_editor_command_registrations: Arc::new(BBTreeMap::new()),
 		};
 
 		bridge.RegisterBuiltinMethods();
@@ -47,13 +46,9 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -82,8 +77,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

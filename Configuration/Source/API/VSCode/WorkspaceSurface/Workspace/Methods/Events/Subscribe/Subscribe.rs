@@ -9,34 +9,24 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Register one `workspace.<event>` subscription.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Subscribe(
 		&self,
 
-		event:&str,
+		event: &str,
 	) -> Disposable {
 		let Method = format!("workspace.{}", event);
 
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"workspaceEvent",
-
 			event,
-
 			"",
-
 			&Method,
-
 			"workspace.unregisterEvent",
-
 			"Workspace",
-
 			"subscribed to workspace event",
-
 			"unsubscribed from workspace event",
 		)
 	}
@@ -45,9 +35,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

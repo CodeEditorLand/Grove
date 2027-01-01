@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Create a new extension host
 	///
 	/// # Arguments
@@ -30,7 +29,7 @@ impl ExtensionExtensionHost {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn new(transport:Transport) -> Result<Self> {
+	pub async fn new(transport: Transport) -> Result<Self> {
 		Self::WithConfig(transport, HostConfig::default()).await
 	}
 }
@@ -38,11 +37,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

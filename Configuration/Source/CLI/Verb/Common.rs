@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VerbCommon`: `Verbose` (a repeatable `-v` count) and `LogFormat` (`plain` or
-//!   `json`, default `plain`).
+//! - `VerbCommon`: `Verbose` (a repeatable `-v` count) and `LogFormat` (`plain`
+//!   or `json`, default `plain`).
 //! - `MUST` write out every long flag explicitly (mechanism: `#[arg(long =
 //!   "...")]`; no `rename_all`).
 //!
@@ -19,14 +19,13 @@
 /// The flags every verb carries: verbosity and log format.
 #[derive(Args, Debug, Clone)]
 pub struct VerbCommon {
-
 	/// Verbosity level (-v, -vv, -vvv)
 	#[arg(long = "Verbose", short = 'v', action = clap::ArgAction::Count, alias = "verbose")]
-	pub Verbose:u8,
+	pub Verbose: u8,
 
 	/// Log format (plain, json)
 	#[arg(long = "LogFormat", default_value = "plain", aliases = ["logformat", "log-format"])]
-	pub LogFormat:String,
+	pub LogFormat: String,
 }
 
 use clap::Args;

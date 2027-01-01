@@ -9,9 +9,8 @@
 //! - Does not check the version against a document.
 
 impl DocumentVersionedTextDocumentIdentifier {
-
 	/// Create a new versioned text document identifier
-	pub fn new(uri:String, version:i32) -> Self { Self { uri, version } }
+	pub fn new(uri: String, version: i32) -> Self { Self { uri, version } }
 }
 
 use super::DocumentVersionedTextDocumentIdentifier;

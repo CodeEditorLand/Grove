@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Prime the cached active editor.
-	pub fn PrimeActiveTextEditor(&self, editor:Option<serde_json::Value>) {
+	pub fn PrimeActiveTextEditor(&self, editor: Option<serde_json::Value>) {
 		if let Ok(mut Cache) = self.active_editor.write() {
 			*Cache = editor;
 		}

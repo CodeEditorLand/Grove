@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Create a tree view for `view_id`.
-	pub fn CreateTreeView(&self, view_id:&str) -> Disposable {
+	pub fn CreateTreeView(&self, view_id: &str) -> Disposable {
 		self.CreateTreeViewWithOptions(view_id, serde_json::Value::Null)
 	}
 }

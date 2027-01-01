@@ -4,8 +4,8 @@
 //!
 //! - Declares the `Config`, `Error`, `Result`, `Traits`, `Utils` and `Version`
 //!   children.
-//! - `Result::CommonResultType<<T>>`: alias for `anyhow::Result<T>`; `Version::Const`:
-//!   `CARGO_PKG_VERSION`.
+//! - `Result::CommonResultType<<T>>`: alias for `anyhow::Result<T>`;
+//!   `Version::Const`: `CARGO_PKG_VERSION`.
 //! - `Config`: default timeout (30000 ms), buffer size (8192 bytes), max
 //!   retries (3), connection timeout (5000 ms), heartbeat interval (30 s) and
 //!   max concurrency (100), one `Const` leaf each.

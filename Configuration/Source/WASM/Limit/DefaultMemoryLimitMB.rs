@@ -10,4 +10,4 @@
 //!   `WASMConfig::default`.
 
 /// Default memory limit in megabytes.
-pub const Const:u64 = 512;
+pub const Const: u64 = 512;

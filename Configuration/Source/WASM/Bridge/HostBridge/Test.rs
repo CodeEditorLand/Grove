@@ -16,13 +16,13 @@ mod Test {
 	#[test]
 	fn test_function_signature_creation() {
 		let signature = FunctionSignature {
-			is_async:false,
+			is_async: false,
 
-			name:"test_func".to_string(),
+			name: "test_func".to_string(),
 
-			param_types:vec![ParamType::I32, ParamType::Ptr],
+			param_types: vec![ParamType::I32, ParamType::Ptr],
 
-			return_type:Some(ReturnType::I32),
+			return_type: Some(ReturnType::I32),
 		};
 
 		assert_eq!(signature.name, "test_func");
@@ -45,17 +45,15 @@ mod Test {
 			bridge
 				.RegisterHostFunction(
 					"echo",
-
 					FunctionSignature {
-						is_async:false,
+						is_async: false,
 
-						name:"echo".to_string(),
+						name: "echo".to_string(),
 
-						param_types:vec![ParamType::I32],
+						param_types: vec![ParamType::I32],
 
-						return_type:Some(ReturnType::I32),
+						return_type: Some(ReturnType::I32),
 					},
-
 					|args| Ok(args[0].clone())
 				)
 				.await
@@ -72,7 +70,7 @@ mod Test {
 
 		let bytes = SerializeToBytes(&data).unwrap();
 
-		let recovered:Vec<i32> = DeserializeFromBytes(&bytes).unwrap();
+		let recovered: Vec<i32> = DeserializeFromBytes(&bytes).unwrap();
 
 		assert_eq!(data, recovered);
 	}
@@ -83,7 +81,6 @@ mod Test {
 		// Test that marshaling works (we don't assert on exact type conversion)
 		let marshaled = MarshalArgs(vec![
 			SerializeToBytes(&42i32).unwrap(),
-
 			SerializeToBytes(&3.14f64).unwrap(),
 		]);
 
@@ -96,9 +93,7 @@ mod Test {
 	fn test_marshal_bool_float_and_refusal() {
 		let Marshaled = MarshalArgs(vec![
 			SerializeToBytes(&true).unwrap(),
-
 			SerializeToBytes(&false).unwrap(),
-
 			SerializeToBytes(&1.5f64).unwrap(),
 		])
 		.unwrap();
@@ -135,8 +130,8 @@ mod Test {
 
 		bridge
 			.SendToWASM(WASMMessage {
-				args:vec![],
-				function:"ping".to_string(),
+				args: vec![],
+				function: "ping".to_string(),
 			})
 			.await
 			.unwrap();
@@ -151,8 +146,8 @@ mod Test {
 
 		bridge
 			.SendFromWASM(WASMMessage {
-				args:vec![],
-				function:"pong".to_string(),
+				args: vec![],
+				function: "pong".to_string(),
 			})
 			.unwrap();
 
@@ -170,10 +165,10 @@ mod Test {
 		let Sender = tokio::spawn(async move {
 			callback
 				.send(HostResponse {
-					data:Some(Bytes::from_static(b"ok")),
-					error:None,
-					message_id:"m1".to_string(),
-					success:true,
+					data: Some(Bytes::from_static(b"ok")),
+					error: None,
+					message_id: "m1".to_string(),
+					success: true,
 				})
 				.await
 				.unwrap();
@@ -191,6 +186,7 @@ mod Test {
 	use bytes::Bytes;
 
 	use crate::WASM::Bridge::HostBridge::{
+		BridgeHostBridge as HostBridgeImpl,
 		Codec::{
 			DeserializeFromBytes::Fn as DeserializeFromBytes,
 			MarshalArgs::Fn as MarshalArgs,
@@ -208,6 +204,5 @@ mod Test {
 				ReturnType::SignatureReturnType as ReturnType,
 			},
 		},
-		BridgeHostBridge as HostBridgeImpl,
 	};
 }

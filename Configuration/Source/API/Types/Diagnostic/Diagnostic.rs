@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DiagnosticDiagnostic`: a message with range, optional severity, code, source, tags and
-//!   related information.
+//! - `DiagnosticDiagnostic`: a message with range, optional severity, code,
+//!   source, tags and related information.
 //! - `Struct::new(<Range>, <Message>) -> Self`: builds a diagnostic with only
 //!   the range and message set and every optional field `None`.
 //! - `MUST` serialize `related_information` under the camelCase
@@ -19,28 +19,27 @@ pub mod New;
 /// A diagnostic message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiagnosticDiagnostic {
-
 	/// The range at which the message applies
-	pub range:Range,
+	pub range: Range,
 
 	/// The diagnostic's severity
-	pub severity:Option<DiagnosticSeverity>,
+	pub severity: Option<DiagnosticSeverity>,
 
 	/// The diagnostic's code
-	pub code:Option<DiagnosticCode>,
+	pub code: Option<DiagnosticCode>,
 
 	/// A human-readable string describing the source of this diagnostic
-	pub source:Option<String>,
+	pub source: Option<String>,
 
 	/// The diagnostic's message
-	pub message:String,
+	pub message: String,
 
 	/// Additional metadata about the diagnostic
-	pub tags:Option<Vec<DiagnosticTag>>,
+	pub tags: Option<Vec<DiagnosticTag>>,
 
 	/// Related diagnostic information
 	#[serde(rename = "relatedInformation", alias = "related_information")]
-	pub related_information:Option<Vec<DiagnosticRelatedInformation>>,
+	pub related_information: Option<Vec<DiagnosticRelatedInformation>>,
 }
 
 use serde::{Deserialize, Serialize};

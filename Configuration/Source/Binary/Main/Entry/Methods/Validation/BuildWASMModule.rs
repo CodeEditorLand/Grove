@@ -9,17 +9,16 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// Build a WASM module: read the source bytes, compile them with Wasmtime,
 	/// and copy them to the output path.
 	pub async fn BuildWASMModule(
-		source:PathBuf,
+		source: PathBuf,
 
-		output:PathBuf,
+		output: PathBuf,
 
-		_opt_level:String,
+		_opt_level: String,
 
-		_target:Option<String>,
+		_target: Option<String>,
 	) -> Result<BuildResultRow> {
 		dev_log!("wasm", "Building WASM module from: {:?}", source);
 
@@ -47,7 +46,6 @@ impl MainEntryRow {
 				std::fs::create_dir_all(parent).with_context(|| {
 					format!(
 						"Failed to create WASM output directory: {}",
-
 						parent.display()
 					)
 				})?;
@@ -60,13 +58,16 @@ impl MainEntryRow {
 
 		let ID = output.display().to_string();
 
-		Ok(BuildResultRow::From_Body(ID, BuildResult {
-			compile_time_ms:Clock.Uptime().as_millis() as u64,
+		Ok(BuildResultRow::From_Body(
+			ID,
+			BuildResult {
+				compile_time_ms: Clock.Uptime().as_millis() as u64,
 
-			output_path:output,
+				output_path: output,
 
-			success:true,
-		}))
+				success: true,
+			},
+		))
 	}
 }
 
@@ -79,7 +80,13 @@ use crate::{
 		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
 			CLIArgs::CLIArgument as CLIArgs,
-			Entry::{Contract::BuildResult::{BuildResultRow, ContractBuildResult as BuildResult}, MainEntryRow},
+			Entry::{
+				Contract::BuildResult::{
+					BuildResultRow,
+					ContractBuildResult as BuildResult,
+				},
+				MainEntryRow,
+			},
 		},
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,

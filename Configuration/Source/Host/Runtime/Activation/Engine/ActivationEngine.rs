@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `EngineActivationEngine`: owns the extension manager, module loader, host config,
-//!   activation bound, permit pool, event handlers, activation history and
-//!   live-guest dispatcher.
+//! - `EngineActivationEngine`: owns the extension manager, module loader, host
+//!   config, activation bound, permit pool, event handlers, activation history
+//!   and live-guest dispatcher.
 //! - `Methods::Construction::New::new(<ExtensionManager>, <Config>) -> Self`:
 //!   builds the engine with the configured activation bound.
 //! - `Methods::Accessors::{MaxConcurrentActivations, Events,
@@ -38,42 +38,40 @@ pub mod Methods;
 
 /// Activation engine for managing extension activation
 pub struct EngineActivationEngine {
-
 	/// Extension manager
-	extension_manager:Arc<ExtensionManagerImpl>,
+	extension_manager: Arc<ExtensionManagerImpl>,
 
 	/// Module loader - used for the WASM activation path
-	module_loader:Arc<ModuleLoaderImpl>,
+	module_loader: Arc<ModuleLoaderImpl>,
 
 	/// Host configuration
-	config:HostConfig,
+	config: HostConfig,
 
 	/// How many guest activations may run at once
-	activation_bound:usize,
+	activation_bound: usize,
 
 	/// Blocking-thread permits for guest activation
 	///
 	/// Each running guest holds one permit for the whole `activate` call, so
 	/// the number of guests occupying blocking threads cannot exceed
 	/// `activation_bound`.
-	activation_slots:Arc<Semaphore>,
+	activation_slots: Arc<Semaphore>,
 
 	/// Event handlers mapping
-	event_handlers:Arc<BBTreeMap<String, ActivationHandler::ActivationHandler>>,
+	event_handlers:
+		Arc<BBTreeMap<String, ActivationHandler::ActivationHandler>>,
 
 	/// Activation history
-	activation_history:Arc<RwLock<Vec<ActivationRecord::ActivationRecordRow>>>,
+	activation_history: Arc<RwLock<Vec<ActivationRecord::ActivationRecordRow>>>,
 
 	/// Live WASM guests and host-to-guest event/callback delivery.
-	events:Arc<GuestEventDispatcher>,
+	events: Arc<GuestEventDispatcher>,
 }
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -97,8 +95,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

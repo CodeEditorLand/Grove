@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Open the text document at `URI`.
 	pub async fn OpenTextDocument(
 		&self,
 
-		uri:String,
+		uri: String,
 	) -> Result<Option<String>, String> {
 		let reply = match self
 			.Request(
 				"workspace:openTextDocument",
-
 				serde_json::json!({ "uri": uri.clone() }),
 			)
 			.await
@@ -75,9 +73,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

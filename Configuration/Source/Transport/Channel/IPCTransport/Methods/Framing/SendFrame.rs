@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ChannelIPCTransport {
-
 	/// Writes one request frame and returns the payload of the correlated
 	/// reply frame.
 	#[cfg(any(unix, windows))]
 	pub(in crate::Transport::Channel::IPCTransport) async fn SendFrame(
 		&self,
 
-		Request:&[u8],
+		Request: &[u8],
 	) -> Result<Vec<u8>, IPCTransportError> {
 		let CorrelationID = RequestCorrelationID(Request);
 
@@ -36,7 +35,6 @@ impl ChannelIPCTransport {
 
 		let Body = match tokio::time::timeout(
 			self.Configuration.RequestTimeout,
-
 			Exchange,
 		)
 		.await
@@ -49,7 +47,6 @@ impl ChannelIPCTransport {
 		let Response = TransportMessage::FromBytes(&Body).map_err(|Error| {
 			IPCTransportError::ReceiveFailed(format!(
 				"invalid IPC response envelope: {}",
-
 				Error
 			))
 		})?;
@@ -57,7 +54,6 @@ impl ChannelIPCTransport {
 		if Response.message_id != CorrelationID {
 			return Err(IPCTransportError::ReceiveFailed(format!(
 				"correlation id mismatch: expected {}, received {}",
-
 				CorrelationID, Response.message_id
 			)));
 		}
@@ -76,9 +72,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
@@ -87,6 +81,7 @@ use tokio::{
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
+			ChannelIPCTransport,
 			Contract::{
 				IPCConnection::ContractIPCConnectionTypeType as IPCConnection,
 				IPCTransportError::ContractIPCTransportError as IPCTransportError,
@@ -96,7 +91,6 @@ use crate::{
 				ReadFrame::Fn as ReadFrame,
 				WriteFrame::Fn as WriteFrame,
 			},
-			ChannelIPCTransport,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,

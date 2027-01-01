@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register code actions provider
 	pub fn RegisterCodeActionsProvider(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 	) -> Disposable {
 		self.register("codeAction", &selector)
 	}

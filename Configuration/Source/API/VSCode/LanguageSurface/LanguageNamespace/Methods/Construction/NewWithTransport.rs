@@ -10,17 +10,16 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Create a new LanguageNamespace wired to a Mountain transport.
 	/// Registrations are forwarded via `SendNoResponse` as JSON
 	/// notifications.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
 		Self {
-			languages:Arc::new(RwLock::new(Vec::new())),
+			languages: Arc::new(RwLock::new(Vec::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:Some(transport),
+			transport: Some(transport),
 		}
 	}
 }

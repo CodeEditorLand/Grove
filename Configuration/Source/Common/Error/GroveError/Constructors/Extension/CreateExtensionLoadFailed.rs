@@ -9,19 +9,18 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create extension load failed error
 	pub fn CreateExtensionLoadFailed(
-		extension_id:impl Into<String>,
+		extension_id: impl Into<String>,
 
-		reason:impl Into<String>,
+		reason: impl Into<String>,
 	) -> Self {
 		Self::ExtensionLoadFailed {
-			extension_id:extension_id.into(),
+			extension_id: extension_id.into(),
 
-			path:None,
+			path: None,
 
-			reason:reason.into(),
+			reason: reason.into(),
 		}
 	}
 }

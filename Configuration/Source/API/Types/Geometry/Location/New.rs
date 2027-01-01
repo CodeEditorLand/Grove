@@ -10,11 +10,9 @@
 //! - Stores the URI as given.
 
 impl GeometryLocation {
-
 	/// Create a new location
-	pub fn new(uri:String, range:Range) -> Self { Self { range, uri } }
+	pub fn new(uri: String, range: Range) -> Self { Self { range, uri } }
 }
 
 use super::GeometryLocation;
-
 use crate::API::Types::Geometry::Range::GeometryRange as Range;

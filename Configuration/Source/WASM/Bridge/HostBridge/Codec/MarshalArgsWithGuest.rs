@@ -30,16 +30,15 @@
 /// Returns an error when an argument is not valid JSON, the guest has no
 /// allocator/memory export, the allocation fails, or the transfer exceeds
 /// `GuestMemory::MaxTransferBytes`.
-pub fn Fn<C:GuestMemoryContext>(
-	args:Vec<Bytes>,
+pub fn Fn<C: GuestMemoryContext>(
+	args: Vec<Bytes>,
 
-	context:&mut C,
+	context: &mut C,
 ) -> Result<Vec<wasmtime::Val>> {
-
 	args.iter()
 		.map(|bytes| {
 			match {
-				let Eliminated:serde_json::Value =
+				let Eliminated: serde_json::Value =
 					serde_json::from_slice(bytes)?;
 
 				Eliminated
@@ -70,9 +69,7 @@ pub fn Fn<C:GuestMemoryContext>(
 					Ok(wasmtime::Val::I32(
 						context.AllocateLengthPrefixedString(
 							DefaultAllocatorExport,
-
 							DefaultMemoryExport,
-
 							&text,
 						)? as i32,
 					))
@@ -84,9 +81,7 @@ pub fn Fn<C:GuestMemoryContext>(
 					Ok(wasmtime::Val::I32(
 						context.AllocateLengthPrefixedString(
 							DefaultAllocatorExport,
-
 							DefaultMemoryExport,
-
 							&text,
 						)? as i32,
 					))
@@ -97,7 +92,6 @@ pub fn Fn<C:GuestMemoryContext>(
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;
 
 use crate::WASM::Bridge::GuestMemory::{

@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ProtocolConfiguration {
-
 	/// Enable or disable compression
-	pub fn WithCompression(mut self, enable:bool) -> Self {
+	pub fn WithCompression(mut self, enable: bool) -> Self {
 		self.enable_compression = enable;
 
 		self

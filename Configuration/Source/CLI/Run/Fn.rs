@@ -13,8 +13,7 @@
 /// # Errors
 ///
 /// Returns the mode's error, or a refusal when no verb was given.
-pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
-
+pub async fn Fn(Verb: Option<CLIVerbEnum>) -> anyhow::Result<()> {
 	match Verb {
 		Some(CLIVerbEnum::Standalone {
 			Common,
@@ -35,27 +34,16 @@ pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
 
 			RunStandalone(
 				Extension,
-
 				Transport,
-
 				gRPCAddress,
-
 				Wasi,
-
 				MemoryLimitMb,
-
 				MaxExecutionTimeMs,
-
 				PreopenedDir,
-
 				PreopenedDirRw,
-
 				WasiEnv,
-
 				AllowNetwork,
-
 				CacheDir,
-
 				EnableCache,
 			)
 			.await
@@ -119,7 +107,13 @@ pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
 			RunValidation(ManifestPath, Detailed).await
 		},
 
-		Some(CLIVerbEnum::Build { Common, Source, Output, OptLevel, Target }) => {
+		Some(CLIVerbEnum::Build {
+			Common,
+			Source,
+			Output,
+			OptLevel,
+			Target,
+		}) => {
 			InitLogging(Common.Verbose, &Common.LogFormat)?;
 
 			RunBuild(Source, Output, OptLevel, Target).await

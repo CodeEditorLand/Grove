@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Get the API bridge
 	pub fn APIBridge(&self) -> &Arc<APIBridgeImpl> { &self.api_bridge }
 }
@@ -17,11 +16,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

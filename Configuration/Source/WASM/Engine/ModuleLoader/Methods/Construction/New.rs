@@ -9,19 +9,18 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Create a new module loader
-	pub fn new(runtime:Arc<WASMRuntime>, config:WASMConfig) -> Self {
+	pub fn new(runtime: Arc<WASMRuntime>, config: WASMConfig) -> Self {
 		Self {
 			config,
 
-			linkers:Arc::new(RwLock::new(Vec::new())),
+			linkers: Arc::new(RwLock::new(Vec::new())),
 
-			loaded_modules:Arc::new(RwLock::new(Vec::new())),
+			loaded_modules: Arc::new(RwLock::new(Vec::new())),
 
-			module_cache:Arc::new(BBTreeMap::new()),
+			module_cache: Arc::new(BBTreeMap::new()),
 
-			option_runtimes:Arc::new(BBTreeMap::new()),
+			option_runtimes: Arc::new(BBTreeMap::new()),
 
 			runtime,
 		}
@@ -34,13 +33,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

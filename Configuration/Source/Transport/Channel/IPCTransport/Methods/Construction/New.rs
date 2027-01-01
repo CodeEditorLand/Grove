@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ChannelIPCTransport {
-
 	/// Creates a new IPC transport using the platform default socket path or
 	/// pipe name.
 	pub fn New() -> anyhow::Result<Self> {
@@ -18,32 +17,32 @@ impl ChannelIPCTransport {
 			let SocketPath = Self::DefaultSocketPath();
 
 			Ok(Self {
-				Configuration:TransportConfig::default(),
-				Connected:Arc::new(AtomicBool::new(false)),
-				Connection:Arc::new(Mutex::new(None)),
-				Operation:Arc::new(Mutex::new(())),
-				PipeName:None,
-				SocketPath:Some(SocketPath),
-				State:Arc::new(AtomicU8::new(
+				Configuration: TransportConfig::default(),
+				Connected: Arc::new(AtomicBool::new(false)),
+				Connection: Arc::new(Mutex::new(None)),
+				Operation: Arc::new(Mutex::new(())),
+				PipeName: None,
+				SocketPath: Some(SocketPath),
+				State: Arc::new(AtomicU8::new(
 					TransportState::Disconnected.Encode(),
 				)),
-				Statistics:Arc::new(RwLock::new(TransportStats::default())),
+				Statistics: Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
 
 		#[cfg(windows)]
 		{
 			Ok(Self {
-				Configuration:TransportConfig::default(),
-				Connected:Arc::new(AtomicBool::new(false)),
-				Connection:Arc::new(Mutex::new(None)),
-				Operation:Arc::new(Mutex::new(())),
-				PipeName:Some(r"\\.\pipe\grove-ipc".to_string()),
-				SocketPath:None,
-				State:Arc::new(AtomicU8::new(
+				Configuration: TransportConfig::default(),
+				Connected: Arc::new(AtomicBool::new(false)),
+				Connection: Arc::new(Mutex::new(None)),
+				Operation: Arc::new(Mutex::new(())),
+				PipeName: Some(r"\\.\pipe\grove-ipc".to_string()),
+				SocketPath: None,
+				State: Arc::new(AtomicU8::new(
 					TransportState::Disconnected.Encode(),
 				)),
-				Statistics:Arc::new(RwLock::new(TransportStats::default())),
+				Statistics: Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
 
@@ -64,9 +63,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

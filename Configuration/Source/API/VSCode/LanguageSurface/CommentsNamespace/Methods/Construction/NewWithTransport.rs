@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceCommentsNamespace {
-
 	/// Create a new CommentsNamespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
 		Self {
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:Some(transport),
+			transport: Some(transport),
 		}
 	}
 }

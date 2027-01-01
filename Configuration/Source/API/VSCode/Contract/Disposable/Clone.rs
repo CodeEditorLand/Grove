@@ -10,10 +10,9 @@
 //! - Not a deep copy of the callback.
 
 impl Clone for ContractDisposable {
-
 	/// Cloning shares the callback, so disposing any clone disposes the
 	/// registration once.
-	fn clone(&self) -> Self { Self { callback:self.callback.clone() } }
+	fn clone(&self) -> Self { Self { callback: self.callback.clone() } }
 }
 
 use super::ContractDisposable;

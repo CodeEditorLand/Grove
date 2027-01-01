@@ -10,7 +10,6 @@
 //!   returns an explicit error naming the missing feature.
 
 impl SpineConnectionSpineConnectionImpl {
-
 	/// Send a request to the Spine service
 	///
 	/// Returns `Err` when not connected; otherwise sends the request over the
@@ -24,9 +23,9 @@ impl SpineConnectionSpineConnectionImpl {
 	pub async fn SendRequest(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		payload:Vec<u8>,
+		payload: Vec<u8>,
 	) -> Result<Vec<u8>> {
 		if self.GetState().await != ConnectionState::Connected {
 			return Err(anyhow::anyhow!("Not connected to Spine"));
@@ -48,7 +47,7 @@ impl SpineConnectionSpineConnectionImpl {
 				));
 			};
 
-			let Params:serde_json::Value =
+			let Params: serde_json::Value =
 				match serde_json::from_slice::<serde_json::Value>(&payload) {
 					Ok(Value) if Value.is_array() => Value,
 
@@ -69,19 +68,17 @@ impl SpineConnectionSpineConnectionImpl {
 
 			match Transport.send(&RequestBytes).await {
 				Ok(Response) => {
-				self.metrics.write().await.Body.successful_requests += 1;
+					self.metrics.write().await.Body.successful_requests += 1;
 
 					Ok(Response)
 				},
 
 				Err(error) => {
-				self.metrics.write().await.Body.failed_requests += 1;
+					self.metrics.write().await.Body.failed_requests += 1;
 
 					Err(anyhow::anyhow!(
 						"Spine request '{}' failed: {}",
-
 						method,
-
 						error
 					))
 				},
@@ -92,7 +89,7 @@ impl SpineConnectionSpineConnectionImpl {
 		{
 			let _ = (&payload, method);
 
-				self.metrics.write().await.Body.failed_requests += 1;
+			self.metrics.write().await.Body.failed_requests += 1;
 
 			Err(anyhow::anyhow!(
 				"Spine transport unavailable: Grove was built without the \
@@ -107,7 +104,6 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -122,6 +118,5 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(feature = "websocket")]
 use crate::Transport::Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy;

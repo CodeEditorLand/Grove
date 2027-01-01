@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Append one entry to the activation history
 	///
 	/// Returns the timestamp the record was stamped with, which the event
@@ -17,29 +16,28 @@ impl EngineActivationEngine {
 	pub(in crate::Host::Runtime::Activation::Engine::ActivationEngine) async fn RecordActivation(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		Events:&[String],
+		Events: &[String],
 
-		duration_ms:u64,
+		duration_ms: u64,
 
-		success:bool,
+		success: bool,
 
-		error:Option<String>,
+		error: Option<String>,
 	) -> u64 {
 		let timestamp = Hosted::Time::Now_Seconds::Fn();
 
 		let record = ActivationRecord::ActivationRecordRow::From_Body(
 			format!("Grove.ActivationRecord/{extension_id}/{timestamp}"),
-
 			ActivationRecord::EventActivationRecord {
 				duration_ms,
 
 				error,
 
-				Events:Events.to_vec(),
+				Events: Events.to_vec(),
 
-				extension_id:extension_id.to_string(),
+				extension_id: extension_id.to_string(),
 
 				success,
 
@@ -56,7 +54,6 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -85,8 +82,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

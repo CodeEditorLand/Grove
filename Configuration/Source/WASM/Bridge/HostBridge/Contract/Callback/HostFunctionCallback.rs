@@ -12,5 +12,4 @@
 pub type CallbackHostFunctionCallback = fn(Vec<Bytes>) -> Result<Bytes>;
 
 use anyhow::Result;
-
 use bytes::Bytes;

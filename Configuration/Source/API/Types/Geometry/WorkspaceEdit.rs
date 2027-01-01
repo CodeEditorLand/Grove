@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GeometryWorkspaceEdit`: optional `changes` mapping each resource URI to its `TextEdit`
-//!   list.
+//! - `GeometryWorkspaceEdit`: optional `changes` mapping each resource URI to
+//!   its `TextEdit` list.
 //! - `Struct::new() -> Self`: starts with an empty `changes` map; `Default`
 //!   uses it.
 //!
@@ -19,13 +19,11 @@ pub mod New;
 /// Workspace edit
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeometryWorkspaceEdit {
-
 	/// Holds changes to existing resources
-	pub changes:Option<BBTreeMap<String, Vec<TextEdit>>>,
+	pub changes: Option<BBTreeMap<String, Vec<TextEdit>>>,
 }
 
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::API::Types::Geometry::TextEdit::GeometryTextEdit as TextEdit;
-
-use bbtree::unsync::BBTreeMap;

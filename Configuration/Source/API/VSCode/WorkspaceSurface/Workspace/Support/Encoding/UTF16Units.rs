@@ -10,11 +10,10 @@
 
 /// UTF-16 decode `content`; a trailing odd byte is ignored.
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
-	content:&[u8],
+	content: &[u8],
 
-	BigEndian:bool,
+	BigEndian: bool,
 ) -> Vec<u16> {
-
 	content
 		.chunks_exact(2)
 		.map(|Chunk| {
@@ -30,9 +29,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

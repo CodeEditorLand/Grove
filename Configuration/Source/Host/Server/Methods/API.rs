@@ -19,12 +19,11 @@
 //!   message's own failure fields.
 
 impl HostServer {
-
 	/// Dispatch one wire `ExtensionAPICall` through the host's API bridge.
 	pub(in crate::Host::Server) async fn CallExtensionAPI(
 		&self,
 
-		request:ApiCallRequest,
+		request: ApiCallRequest,
 	) -> ApiCallResponse {
 		let extension_id = request
 			.extension_id
@@ -35,11 +34,11 @@ impl HostServer {
 		match self
 			.host
 			.CallAPI(APICallRequest {
-				api_method:request.api_method.clone(),
+				api_method: request.api_method.clone(),
 
-				arguments:ArgumentsOf(&request.arguments),
+				arguments: ArgumentsOf(&request.arguments),
 
-				correlation_id:if request.correlation_id.is_empty() {
+				correlation_id: if request.correlation_id.is_empty() {
 					None
 				} else {
 					Some(request.correlation_id.clone())
@@ -63,11 +62,8 @@ impl HostServer {
 
 				self.Publish(
 					EventType::ApiCall,
-
 					request.extension_id.as_ref(),
-
 					&correlation_id,
-
 					serde_json::json!({
 						"method":request.api_method,
 						"success":response.success,
@@ -77,11 +73,11 @@ impl HostServer {
 				ApiCallResponse {
 					correlation_id,
 
-					error_message:response.error.unwrap_or_default(),
+					error_message: response.error.unwrap_or_default(),
 
 					response_data,
 
-					success:response.success,
+					success: response.success,
 
 					..Default::default()
 				}
@@ -89,13 +85,13 @@ impl HostServer {
 
 			Err(error) => {
 				ApiCallResponse {
-					correlation_id:request.correlation_id.clone(),
+					correlation_id: request.correlation_id.clone(),
 
-					error_message:error.to_string(),
+					error_message: error.to_string(),
 
-					response_data:Vec::new(),
+					response_data: Vec::new(),
 
-					success:false,
+					success: false,
 
 					..Default::default()
 				}
@@ -107,9 +103,9 @@ impl HostServer {
 	pub(in crate::Host::Server) async fn ReadConfiguration(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		keys:&[String],
+		keys: &[String],
 	) -> BBTreeMap<String, String> {
 		let stored = self.configuration.read().await;
 
@@ -130,11 +126,11 @@ impl HostServer {
 	pub(in crate::Host::Server) async fn WriteConfiguration(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		values:BBTreeMap<String, String>,
+		values: BBTreeMap<String, String>,
 
-		merge:bool,
+		merge: bool,
 	) {
 		let mut stored = self.configuration.write().await;
 
@@ -150,11 +146,12 @@ impl HostServer {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Host::{
 		Runtime::APIBridge::Contract::APICallRequest::ContractAPICallRequest as APICallRequest,
-		Server::{Methods::Mapping::ArgumentsOf, HostServer},
+		Server::{HostServer, Methods::Mapping::ArgumentsOf},
 	},
 	Transport::Channel::gRPCTransport::Generated::{
 		ApiCallRequest,
@@ -162,5 +159,3 @@ use crate::{
 		extension_event::EventType,
 	},
 };
-
-use bbtree::unsync::BBTreeMap;

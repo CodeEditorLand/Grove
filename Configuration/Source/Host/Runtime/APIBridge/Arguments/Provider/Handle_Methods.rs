@@ -12,25 +12,18 @@
 /// built-in names that implement them (each built-in takes the bridge handle as
 /// its first argument). Empty for handle types without per-object built-ins.
 pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Method:&str,
+	Method: &str,
 ) -> serde_json::Value {
-
-	let (Prefix, Methods):(&str, &[(&str, &str)]) = match Method {
+	let (Prefix, Methods): (&str, &[(&str, &str)]) = match Method {
 		"window.createOutputChannel" => {
 			(
 				"window.outputChannel",
-
 				&[
 					("append", "append"),
-
 					("appendLine", "appendLine"),
-
 					("show", "show"),
-
 					("hide", "hide"),
-
 					("clear", "clear"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -39,14 +32,10 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"window.createTerminal" => {
 			(
 				"window.terminal",
-
 				&[
 					("sendText", "sendText"),
-
 					("show", "show"),
-
 					("hide", "hide"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -55,12 +44,9 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"window.createWebviewPanel" => {
 			(
 				"window.webviewPanel",
-
 				&[
 					("postMessage", "postMessage"),
-
 					("reveal", "reveal"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -73,18 +59,12 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"window.createQuickPick" => {
 			(
 				"window.quickPick",
-
 				&[
 					("setItems", "setItems"),
-
 					("setActiveItems", "setActiveItems"),
-
 					("show", "show"),
-
 					("hide", "hide"),
-
 					("accept", "accept"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -93,16 +73,11 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"window.createInputBox" => {
 			(
 				"window.inputBox",
-
 				&[
 					("setValue", "setValue"),
-
 					("show", "show"),
-
 					("hide", "hide"),
-
 					("accept", "accept"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -111,14 +86,10 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"window.createStatusBarItem" => {
 			(
 				"window.statusBarItem",
-
 				&[
 					("setText", "setText"),
-
 					("show", "show"),
-
 					("hide", "hide"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -127,14 +98,10 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"languages.createDiagnosticCollection" => {
 			(
 				"languages.diagnosticCollection",
-
 				&[
 					("set", "set"),
-
 					("delete", "delete"),
-
 					("clear", "clear"),
-
 					("dispose", "dispose"),
 				],
 			)
@@ -143,16 +110,11 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		"env.createTelemetryLogger" => {
 			(
 				"env.telemetryLogger",
-
 				&[
 					("logUsage", "logUsage"),
-
 					("logError", "logError"),
-
 					("dispose", "dispose"),
-
 					("onDidChangeLogLevel", "onDidChangeLogLevel"),
-
 					("entries", "entries"),
 				],
 			)
@@ -166,7 +128,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 	for (Guest, Builtin) in Methods {
 		let _ = Map.insert(
 			(*Guest).to_string(),
-
 			serde_json::json!(format!("{Prefix}.{Builtin}")),
 		);
 	}
@@ -177,11 +138,8 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -206,8 +164,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

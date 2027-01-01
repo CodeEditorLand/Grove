@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Create a new TerminalNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			terminals:Arc::new(RwLock::new(Vec::new())),
+			terminals: Arc::new(RwLock::new(Vec::new())),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }

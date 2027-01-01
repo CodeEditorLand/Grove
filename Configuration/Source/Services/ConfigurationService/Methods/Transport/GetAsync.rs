@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Read `key` through the transport (`configuration:get`); refuses when
 	/// no transport is wired or the reply does not parse.
 	///
@@ -17,10 +16,10 @@ impl ServicesConfigurationService {
 	///
 	/// Returns `Err` when no transport is wired, serialisation fails, the
 	/// send fails or the reply does not deserialise as `T`.
-	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
+	pub async fn GetAsync<T: serde::de::DeserializeOwned>(
 		&self,
 
-		key:&str,
+		key: &str,
 	) -> Result<T, String> {
 		let Some(Transport) = &self.transport else {
 			return Err("No transport wired".to_string());
@@ -44,19 +43,23 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Services::{
+		ConfigurationService::ServicesConfigurationService,
+		Service::ServicesService as Service,
+	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

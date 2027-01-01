@@ -9,16 +9,15 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Forward one `method` notification with `Key`/`Value` parameters.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Forward(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Key:&str,
+		Key: &str,
 
-		Value:serde_json::Value,
+		Value: serde_json::Value,
 	) -> Result<(), String> {
 		let Some(Transport) = &self.transport else {
 			return Err(format!("{} requires a transport", Method));
@@ -30,7 +29,6 @@ impl CommandSurfaceDebugNamespace {
 
 		let _ = Parameters.insert(
 			"extension_id".to_string(),
-
 			serde_json::json!("grove-extension"),
 		);
 
@@ -45,7 +43,6 @@ impl CommandSurfaceDebugNamespace {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},

@@ -9,13 +9,10 @@
 //! - Holds no file operations.
 
 impl GeometryWorkspaceEdit {
-
 	/// Create a new workspace edit
-	pub fn new() -> Self {
-		Self { changes:Some(BBTreeMap::new()) }
-	}
+	pub fn new() -> Self { Self { changes: Some(BBTreeMap::new()) } }
 }
 
-use super::GeometryWorkspaceEdit;
-
 use bbtree::unsync::BBTreeMap;
+
+use super::GeometryWorkspaceEdit;

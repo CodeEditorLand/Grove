@@ -92,13 +92,12 @@ mod Test;
 /// Window namespace
 #[derive(Debug, Clone)]
 pub struct WindowSurfaceWindow {
-
 	/// Transport for forwarding notifications to Mountain
 	pub(in crate::API::VSCode::WindowSurface::Window) transport:
 		Option<Arc<Transport>>,
 
 	/// Active window-level registrations (event listeners and providers).
-	pub(in crate::API::VSCode::WindowSurface::Window) store:Arc<ProviderStore>,
+	pub(in crate::API::VSCode::WindowSurface::Window) store: Arc<ProviderStore>,
 
 	/// Cached active editor for the synchronous accessor.
 	pub(in crate::API::VSCode::WindowSurface::Window) active_editor:

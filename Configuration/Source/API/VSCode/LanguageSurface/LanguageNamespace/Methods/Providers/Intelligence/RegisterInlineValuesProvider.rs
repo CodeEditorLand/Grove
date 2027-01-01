@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register an inline values provider.
 	pub fn RegisterInlineValuesProvider(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 	) -> Disposable {
 		self.register("inlineValues", &selector)
 	}

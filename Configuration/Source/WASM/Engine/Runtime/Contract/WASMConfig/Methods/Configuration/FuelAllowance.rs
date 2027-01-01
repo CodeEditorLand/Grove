@@ -17,7 +17,6 @@
 //!   budget yields the maximum allowance instead of a tiny one.
 
 impl WASMConfiguration {
-
 	/// Convert the configured execution budget into a wasmtime fuel allowance.
 	///
 	/// `max_execution_time_ms == 0` disables the budget and returns

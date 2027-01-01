@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractGuestMemoryContext`: exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the
-//!   composite helpers `AllocateAndWrite`, `AllocateLengthPrefixedString` and
-//!   `ReadLengthPrefixedString`.
+//! - `ContractGuestMemoryContext`: exposes `ReadBytes`, `WriteBytes` and
+//!   `Allocate`, plus the composite helpers `AllocateAndWrite`,
+//!   `AllocateLengthPrefixedString` and `ReadLengthPrefixedString`.
 //! - `Caller` and `StoreInstance` implement the trait: the former looks exports
 //!   up through `Caller::get_export`, the latter through
 //!   `Instance::get_memory`/`Instance::get_func` over a `Store<T>`.
@@ -22,46 +22,44 @@ pub mod StoreInstance;
 
 /// Host-side access to a guest instance's memory and allocator exports.
 pub trait ContractGuestMemoryContext {
-
 	/// Read `len` bytes at guest offset `ptr`.
 	fn ReadBytes(
 		&mut self,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		ptr:u32,
+		ptr: u32,
 
-		len:u32,
+		len: u32,
 	) -> Result<Vec<u8>>;
 
 	/// Write `bytes` at guest offset `ptr`.
 	fn WriteBytes(
 		&mut self,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		ptr:u32,
+		ptr: u32,
 
-		bytes:&[u8],
+		bytes: &[u8],
 	) -> Result<()>;
 
 	/// Allocate `size` bytes in the guest and return the guest pointer.
-	fn Allocate(&mut self, allocator_export:&str, size:u32) -> Result<u32>;
+	fn Allocate(&mut self, allocator_export: &str, size: u32) -> Result<u32>;
 
 	/// Allocate guest memory and write `bytes` into it.
 	fn AllocateAndWrite(
 		&mut self,
 
-		allocator_export:&str,
+		allocator_export: &str,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		bytes:&[u8],
+		bytes: &[u8],
 	) -> Result<u32> {
 		let size = u32::try_from(bytes.len()).map_err(|_| {
 			anyhow::anyhow!(
 				"guest transfer of {} bytes exceeds the u32 ABI",
-
 				bytes.len()
 			)
 		})?;
@@ -69,9 +67,7 @@ pub trait ContractGuestMemoryContext {
 		if size > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"guest transfer of {} bytes exceeds the {} byte ceiling",
-
 				size,
-
 				MaxTransferBytes
 			));
 		}
@@ -87,18 +83,17 @@ pub trait ContractGuestMemoryContext {
 	fn AllocateLengthPrefixedString(
 		&mut self,
 
-		allocator_export:&str,
+		allocator_export: &str,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		text:&str,
+		text: &str,
 	) -> Result<u32> {
 		let bytes = text.as_bytes();
 
 		let length = u32::try_from(bytes.len()).map_err(|_| {
 			anyhow::anyhow!(
 				"string of {} bytes exceeds the u32 ABI",
-
 				bytes.len()
 			)
 		})?;
@@ -110,9 +105,7 @@ pub trait ContractGuestMemoryContext {
 		if total > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"string of {} bytes exceeds the {} byte ceiling",
-
 				length,
-
 				MaxTransferBytes
 			));
 		}
@@ -130,9 +123,9 @@ pub trait ContractGuestMemoryContext {
 	fn ReadLengthPrefixedString(
 		&mut self,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		ptr:u32,
+		ptr: u32,
 	) -> Result<String> {
 		let header = self.ReadBytes(memory_export, ptr, 4)?;
 
@@ -142,20 +135,16 @@ pub trait ContractGuestMemoryContext {
 		if length > MaxTransferBytes {
 			return Err(anyhow::anyhow!(
 				"guest string length {} exceeds the {} byte ceiling",
-
 				length,
-
 				MaxTransferBytes
 			));
 		}
 
 		String::from_utf8(self.ReadBytes(
 			memory_export,
-
 			ptr.checked_add(4).ok_or_else(|| {
 				anyhow::anyhow!("guest string pointer overflows")
 			})?,
-
 			length,
 		)?)
 		.map_err(|error| {

@@ -9,14 +9,16 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Export all registered functions to a WASMtime linker
 	///
 	/// # Errors
 	///
 	/// Returns an error when a registered function has no callback or
 	/// `Linker::func_new` rejects the function.
-	pub async fn ExportToLinker<T>(&self, linker:&mut Linker<T>) -> Result<()>
+	pub async fn ExportToLinker<T>(
+		&self,
+		linker: &mut Linker<T>,
+	) -> Result<()>
 	where
 		T: Send + 'static, {
 		if !self.config.auto_export {
@@ -35,7 +37,7 @@ impl BridgeFunctionExport {
 
 		dev_log!("wasm", "Exporting {} host functions to linker", Count);
 
-		let Functions:Vec<(String, RegisteredHostFunction)> =
+		let Functions: Vec<(String, RegisteredHostFunction)> =
 			self.registry.functions.range_cloned::<String, _>(..).collect();
 
 		for (name, func) in &Functions {
@@ -51,22 +53,22 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
-			Contract::RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			BridgeFunctionExport,
+			Contract::RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -75,8 +77,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

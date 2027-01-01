@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Whether this is a fresh install.
 	pub fn IsNewAppInstall(&self) -> bool {
 		Hosted::Environment::Read::String("VSCODE_NEW_INSTALL")

@@ -10,4 +10,4 @@
 //! - Read-only table; the owner is `Common::Boundary`.
 
 /// Research/driver crates a product Element must never depend on.
-pub const Const:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub const Const: [&str; 17] = Common::Boundary::FORBIDDEN_DEPS;

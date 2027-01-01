@@ -9,24 +9,21 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Shared load path for memory and file loads with explicit options.
 	pub(in crate::WASM::Engine::ModuleLoader) async fn Load_With_Options(
 		&self,
 
-		wasm_bytes:&[u8],
+		wasm_bytes: &[u8],
 
-		source_type:ModuleSourceType,
+		source_type: ModuleSourceType,
 
-		path:Option<PathBuf>,
+		path: Option<PathBuf>,
 
-		options:&ModuleLoadOptions,
+		options: &ModuleLoadOptions,
 	) -> Result<CompiledModule> {
 		dev_log!(
 			"wasm",
-
 			"Loading WASM module from memory ({} bytes)",
-
 			wasm_bytes.len()
 		);
 
@@ -62,13 +59,10 @@ impl EngineModuleLoader {
 
 				let module = Hosted::Execution::Spawn::Blocking(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					move || {
 						CompileBytesWithOptions(
 							&compile_runtime,
-
 							&bytes,
-
 							&compile_options,
 						)
 					},
@@ -78,7 +72,6 @@ impl EngineModuleLoader {
 				.map_err(|error| {
 					anyhow::anyhow!(
 						"WASM compile task did not complete: {}",
-
 						error
 					)
 				})??;
@@ -95,17 +88,11 @@ impl EngineModuleLoader {
 
 		self.FinishLoad(
 			wasm_bytes,
-
 			content_hash,
-
 			module,
-
 			runtime,
-
 			options.clone(),
-
 			source_type,
-
 			path,
 		)
 		.await
@@ -118,11 +105,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register a color provider.
 	pub fn RegisterColorProvider(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 	) -> Disposable {
 		self.register("color", &selector)
 	}

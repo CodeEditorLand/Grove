@@ -11,13 +11,12 @@
 /// Builds a length-prefixed JSON `TransportMessage` envelope.
 #[cfg(any(unix, windows))]
 pub(in crate::Transport::Channel::IPCTransport) fn Fn(
-	MessageType:&str,
+	MessageType: &str,
 
-	Payload:&[u8],
+	Payload: &[u8],
 
-	CorrelationID:&str,
+	CorrelationID: &str,
 ) -> Result<Vec<u8>, IPCTransportError> {
-
 	let mut Message =
 		TransportMessage::new(MessageType, Bytes::copy_from_slice(Payload));
 
@@ -39,9 +38,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
@@ -50,8 +47,8 @@ use tokio::{
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
-			Contract::IPCTransportError::ContractIPCTransportError as IPCTransportError,
 			ChannelIPCTransport,
+			Contract::IPCTransportError::ContractIPCTransportError as IPCTransportError,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,

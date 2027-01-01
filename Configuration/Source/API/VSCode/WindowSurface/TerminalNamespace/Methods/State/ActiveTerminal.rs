@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Get the active terminal.
 	pub async fn ActiveTerminal(
 		&self,

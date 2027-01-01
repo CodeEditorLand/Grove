@@ -40,12 +40,11 @@ pub mod SetRaw;
 /// a Mountain transport.
 #[derive(Debug, Clone)]
 pub struct CommandSurfaceDiagnosticCollection {
-
 	/// The optional name of the diagnostic collection.
-	pub(super) name:Option<String>,
+	pub(super) name: Option<String>,
 
 	/// Optional transport to Mountain for forwarding diagnostic notifications.
-	pub(super) transport:Option<Arc<Transport>>,
+	pub(super) transport: Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

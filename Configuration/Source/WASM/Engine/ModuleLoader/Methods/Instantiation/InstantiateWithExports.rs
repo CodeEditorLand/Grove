@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Instantiate a module after exporting `exports` onto a runtime linker.
 	///
 	/// # Errors
@@ -19,15 +18,14 @@ impl EngineModuleLoader {
 	pub async fn InstantiateWithExports(
 		&self,
 
-		module:&Module,
+		module: &Module,
 
-		mut store:Store<StoreData>,
+		mut store: Store<StoreData>,
 
-		exports:&FunctionExportImpl,
+		exports: &FunctionExportImpl,
 	) -> Result<WASMInstance> {
 		dev_log!(
 			"wasm",
-
 			"Instantiating WASM module with exported host functions"
 		);
 
@@ -38,9 +36,9 @@ impl EngineModuleLoader {
 		let instance = linker.instantiate(&mut store, module)?;
 
 		Ok(WASMInstance {
-			id:GenerateInstanceID(),
+			id: GenerateInstanceID(),
 			instance,
-			module:Arc::new(module.clone()),
+			module: Arc::new(module.clone()),
 			store,
 		})
 	}
@@ -52,11 +50,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

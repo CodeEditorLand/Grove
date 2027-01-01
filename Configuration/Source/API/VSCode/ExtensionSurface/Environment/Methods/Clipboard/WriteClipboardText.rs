@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Alias for [`Self::ClipboardWriteText`].
-	pub async fn WriteClipboardText(&self, text:String) -> Result<(), String> {
+	pub async fn WriteClipboardText(&self, text: String) -> Result<(), String> {
 		self.ClipboardWriteText(text).await
 	}
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Retryable::OperationRetryable` for the private `RetryableTrait::OperationRetryableTrait`
-//!   helper.
+//! - Implements `Retryable::OperationRetryable` for the private
+//!   `RetryableTrait::OperationRetryableTrait` helper.
 //!
 //! ## Limits
 //!
@@ -12,5 +12,4 @@
 impl Retryable for OperationRetryableTrait {}
 
 use super::OperationRetryableTrait;
-
 use crate::Common::Traits::Operation::Retryable::OperationRetryable as Retryable;

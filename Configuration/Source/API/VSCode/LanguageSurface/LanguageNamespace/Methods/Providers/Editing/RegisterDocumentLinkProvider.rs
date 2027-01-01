@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register a document link provider.
 	pub fn RegisterDocumentLinkProvider(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 	) -> Disposable {
 		self.register("documentLink", &selector)
 	}

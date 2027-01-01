@@ -14,20 +14,19 @@ pub mod Methods;
 
 /// VS Code API bridge for Grove
 pub struct APIBridgeAPIBridgeImpl {
-
 	/// Registered API methods
 	pub(in crate::Host::Runtime::APIBridge) api_methods:
 		Arc<BBTreeMap<String, APIMethodInfo>>,
 
 	/// API call statistics
-	pub(in crate::Host::Runtime::APIBridge) stats:Arc<RwLock<APIStats>>,
+	pub(in crate::Host::Runtime::APIBridge) stats: Arc<RwLock<APIStats>>,
 
 	/// Active API contexts
 	pub(in crate::Host::Runtime::APIBridge) contexts:
 		Arc<BBTreeMap<String, APIContext>>,
 
 	/// VS Code API facade the built-in methods call into
-	pub(in crate::Host::Runtime::APIBridge) api:Arc<VSCodeAPI>,
+	pub(in crate::Host::Runtime::APIBridge) api: Arc<VSCodeAPI>,
 
 	/// Live-guest event dispatcher, when a host wired one.
 	pub(in crate::Host::Runtime::APIBridge) event_dispatcher:
@@ -68,13 +67,9 @@ pub struct APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -109,8 +104,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

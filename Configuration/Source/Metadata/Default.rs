@@ -9,7 +9,6 @@
 //! - Delegates to `New::Struct::new`.
 
 impl Default for GroveMetadata {
-
 	fn default() -> Self { Self::new() }
 }
 

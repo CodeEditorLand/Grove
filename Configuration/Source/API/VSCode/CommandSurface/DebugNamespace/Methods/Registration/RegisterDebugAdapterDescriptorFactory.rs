@@ -9,30 +9,21 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Register a debug adapter descriptor factory for `Type`.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
 
-		Type:&str,
+		Type: &str,
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register_Type::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"debugAdapterDescriptorFactory",
-
 			Type,
-
 			"debug.registerDebugAdapterDescriptorFactory",
-
 			"debug.unregisterDebugAdapterDescriptorFactory",
-
 			"DebugNamespace",
-
 			"registered debug adapter descriptor factory",
-
 			"unregistered debug adapter descriptor factory",
 		)
 	}

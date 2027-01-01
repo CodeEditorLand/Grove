@@ -10,21 +10,20 @@
 
 /// One live handle returned to an extension by a create/register built-in.
 pub(in crate::Host::Runtime::APIBridge) struct SessionBridgeHandle {
-
 	/// Built-in method that created the handle.
-	pub(in crate::Host::Runtime::APIBridge) method:String,
+	pub(in crate::Host::Runtime::APIBridge) method: String,
 
 	/// Extension that owns the handle.
-	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
+	pub(in crate::Host::Runtime::APIBridge) extension_id: String,
 
 	/// The view/provider/command id the handle was created for.
-	pub(in crate::Host::Runtime::APIBridge) id:String,
+	pub(in crate::Host::Runtime::APIBridge) id: String,
 
 	/// Namespace registration to dispose when the handle is disposed.
-	pub(in crate::Host::Runtime::APIBridge) disposable:Disposable,
+	pub(in crate::Host::Runtime::APIBridge) disposable: Disposable,
 
 	/// Creation data exposed to per-object built-ins (name, view id, options).
-	pub(in crate::Host::Runtime::APIBridge) data:serde_json::Value,
+	pub(in crate::Host::Runtime::APIBridge) data: serde_json::Value,
 
 	/// Mutable local state for per-object built-ins (items, visibility,
 	/// value).
@@ -35,11 +34,8 @@ pub(in crate::Host::Runtime::APIBridge) struct SessionBridgeHandle {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -64,8 +60,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

@@ -11,15 +11,14 @@
 //! - Refuses a connection, serialization, request or deserialization failure.
 
 impl BuildServiceRegister {
-
 	/// Update service information: connect, send `grove:updateService` with the
 	/// service id and registration, and deserialize the reply.
 	pub async fn UpdateRegistration(
-		service_id:&str,
+		service_id: &str,
 
-		mountain_address:&str,
+		mountain_address: &str,
 
-		registration:ServiceRegistration,
+		registration: ServiceRegistration,
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!("grove", "Updating service registration: {}", service_id);
 
@@ -33,7 +32,6 @@ impl BuildServiceRegister {
 		let response = connection
 			.SendRequest(
 				"grove:updateService",
-
 				serde_json::to_vec(&serde_json::json!({
 					"registration": registration,
 					"serviceID": service_id
@@ -46,7 +44,6 @@ impl BuildServiceRegister {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no update result for '{}'",
-
 				service_id
 			));
 		}
@@ -57,16 +54,15 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
+		BuildServiceRegister,
 		Contract::{
 			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
 			ServiceRegistrationResult::ContractServiceRegistrationResult as ServiceRegistrationResult,
 		},
-		BuildServiceRegister,
 	},
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

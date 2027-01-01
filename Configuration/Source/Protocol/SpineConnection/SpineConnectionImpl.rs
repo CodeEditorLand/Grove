@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SpineConnectionSpineConnectionImpl`: protocol config, connection state, heartbeat config, last
-//!   heartbeat timestamp and metrics.
+//! - `SpineConnectionSpineConnectionImpl`: protocol config, connection state,
+//!   heartbeat config, last heartbeat timestamp and metrics.
 //! - `Methods::New::new(<Config>) -> Self`: starts `Disconnected` with default
 //!   heartbeat config and zeroed metrics.
 //! - `Methods::Connect` normalizes the endpoint, dials it through the Mist
@@ -67,14 +67,16 @@ pub struct SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-	ConnectionMetrics::{ConnectionMetricsRow, SpineConnectionConnectionMetrics as ConnectionMetrics},
+			ConnectionMetrics::{
+				ConnectionMetricsRow,
+				SpineConnectionConnectionMetrics as ConnectionMetrics,
+			},
 			ConnectionState::SpineConnectionConnectionState as ConnectionState,
 			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 		},

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractExtensionType`: WASM, Native, JavaScript and Unknown extension kinds.
+//! - `ContractExtensionType`: WASM, Native, JavaScript and Unknown extension
+//!   kinds.
 //!
 //! ## Limits
 //!
@@ -11,7 +12,6 @@
 /// Extension type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ContractExtensionType {
-
 	/// WebAssembly extension
 	WASM,
 

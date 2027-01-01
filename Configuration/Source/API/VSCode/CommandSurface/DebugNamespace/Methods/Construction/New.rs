@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Create a new DebugNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {
-			breakpoints:Arc::new(RwLock::new(Vec::new())),
+			breakpoints: Arc::new(RwLock::new(Vec::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }

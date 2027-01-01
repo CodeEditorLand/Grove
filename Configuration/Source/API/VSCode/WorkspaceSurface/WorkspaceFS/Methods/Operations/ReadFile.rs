@@ -9,16 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// Read the entire contents of the file at `uri`.
-	pub async fn ReadFile(&self, uri:&str) -> Result<Vec<u8>, String> {
+	pub async fn ReadFile(&self, uri: &str) -> Result<Vec<u8>, String> {
 		let Some(Value) = self
 			.Request(
 				"file:read",
-
 				serde_json::json!([Self::Path_Argument(
 					uri,
-
 					"workspace:fsReadFile"
 				)?]),
 			)
@@ -34,15 +31,13 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
 	API::VSCode::WorkspaceSurface::WorkspaceFS::{
-		WorkspaceSurfaceWorkspaceFS,
 		Support::ParseBytes::Fn as ParseBytes,
+		WorkspaceSurfaceWorkspaceFS,
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,

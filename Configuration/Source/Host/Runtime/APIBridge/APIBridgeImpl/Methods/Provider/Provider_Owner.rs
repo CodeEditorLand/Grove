@@ -16,17 +16,16 @@
 //!   built-ins; other provider kinds resolve by exact key.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Resolve the extension whose provider registration should receive a
 	/// callback for `provider` and `id`.
 	pub(in crate::Host::Runtime::APIBridge) fn Provider_Owner(
 		&self,
 
-		provider:&str,
+		provider: &str,
 
-		id:&str,
+		id: &str,
 	) -> Option<String> {
-		let Lookup = |Method:&str| -> Option<String> {
+		let Lookup = |Method: &str| -> Option<String> {
 			self.provider_registrations
 				.get_cloned(&format!("{}:{}", Method, id))
 				.and_then(|Owners| Owners.into_iter().last())
@@ -50,11 +49,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -80,8 +76,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

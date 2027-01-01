@@ -9,21 +9,20 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
-
 	/// Create a dispatcher with the default export names.
 	pub fn new() -> Self {
 		Self {
-			allocator_export:DefaultAllocatorExport.to_string(),
+			allocator_export: DefaultAllocatorExport.to_string(),
 
-			event_export:DefaultEventExport.to_string(),
+			event_export: DefaultEventExport.to_string(),
 
-			free_export:DefaultFreeExport.to_string(),
+			free_export: DefaultFreeExport.to_string(),
 
-			guests:Arc::new(Mutex::new(BBTreeMap::new())),
+			guests: Arc::new(Mutex::new(BBTreeMap::new())),
 
-			memory_export:DefaultMemoryExport.to_string(),
+			memory_export: DefaultMemoryExport.to_string(),
 
-			request_export:DefaultRequestExport.to_string(),
+			request_export: DefaultRequestExport.to_string(),
 		}
 	}
 }
@@ -31,22 +30,19 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{
 	WASM::{
 		Bridge::{
 			EventDispatcher::{
+				BridgeEventDispatcher,
 				Constants::{
 					DefaultEventExport::Const as DefaultEventExport,
 					DefaultRequestExport::Const as DefaultRequestExport,
 				},
-				BridgeEventDispatcher,
 			},
 			GuestMemory::{
 				Constants::{

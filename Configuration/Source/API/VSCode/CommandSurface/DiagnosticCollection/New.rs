@@ -10,13 +10,12 @@
 //! - Does not forward notifications.
 
 impl CommandSurfaceDiagnosticCollection {
-
 	/// Create a new diagnostic collection.
 	///
 	/// # Arguments
 	///
 	/// * `name` - Optional name for the collection
-	pub fn new(name:Option<String>) -> Self { Self { name, transport:None } }
+	pub fn new(name: Option<String>) -> Self { Self { name, transport: None } }
 }
 
 use super::CommandSurfaceDiagnosticCollection;

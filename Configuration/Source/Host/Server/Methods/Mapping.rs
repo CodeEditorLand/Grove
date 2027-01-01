@@ -23,19 +23,17 @@
 
 /// Build an `ExtensionIdentifier` from an id and version.
 pub(in crate::Host::Server) fn IdentifierOf(
-	id:&str,
+	id: &str,
 
-	version:&str,
+	version: &str,
 ) -> ExtensionIdentifier {
-
-	ExtensionIdentifier { id:id.to_string(), version:version.to_string() }
+	ExtensionIdentifier { id: id.to_string(), version: version.to_string() }
 }
 
 /// Convert a manager extension state to the wire status enum.
 pub(in crate::Host::Server) fn StateOf(
-	state:ExtensionState,
+	state: ExtensionState,
 ) -> extension_status::State {
-
 	match state {
 		ExtensionState::Loaded => extension_status::State::Loaded,
 
@@ -49,17 +47,16 @@ pub(in crate::Host::Server) fn StateOf(
 
 /// Build the wire status for a loaded extension record.
 pub(in crate::Host::Server) fn StatusOf(
-	info:&ExtensionInfo,
+	info: &ExtensionInfo,
 ) -> ExtensionStatus {
-
 	ExtensionStatus {
-		activation_time_ms:0,
+		activation_time_ms: 0,
 
-		current_state:StateOf(info.state) as i32,
+		current_state: StateOf(info.state) as i32,
 
-		error_message:String::new(),
+		error_message: String::new(),
 
-		transport:"wasm".to_string(),
+		transport: "wasm".to_string(),
 
 		..Default::default()
 	}
@@ -67,23 +64,22 @@ pub(in crate::Host::Server) fn StatusOf(
 
 /// Build the wire metadata for a loaded extension record.
 pub(in crate::Host::Server) fn MetadataOf(
-	info:&ExtensionInfo,
+	info: &ExtensionInfo,
 ) -> ExtensionMetadata {
-
 	ExtensionMetadata {
-		activation_events:info.activation_events.clone(),
+		activation_events: info.activation_events.clone(),
 
-		capabilities:info
+		capabilities: info
 			.capabilities
 			.iter()
 			.map(|capability| (capability.clone(), "true".to_string()))
 			.collect(),
 
-		description:info.description.clone(),
+		description: info.description.clone(),
 
-		display_name:info.display_name.clone(),
+		display_name: info.display_name.clone(),
 
-		identifier:Some(IdentifierOf(&info.id, &info.version)),
+		identifier: Some(IdentifierOf(&info.id, &info.version)),
 
 		..Default::default()
 	}
@@ -91,13 +87,12 @@ pub(in crate::Host::Server) fn MetadataOf(
 
 /// Build the wire manifest for a loaded extension record.
 pub(in crate::Host::Server) fn ManifestOf(
-	info:&ExtensionInfo,
+	info: &ExtensionInfo,
 ) -> ExtensionManifest {
-
 	ExtensionManifest {
-		entry_point:info.entry_point.display().to_string(),
+		entry_point: info.entry_point.display().to_string(),
 
-		metadata:Some(MetadataOf(info)),
+		metadata: Some(MetadataOf(info)),
 
 		..Default::default()
 	}
@@ -106,9 +101,8 @@ pub(in crate::Host::Server) fn ManifestOf(
 /// Decode the `arguments` bytes of an `ExtensionAPICall` into the JSON
 /// argument list the API bridge expects.
 pub(in crate::Host::Server) fn ArgumentsOf(
-	bytes:&[u8],
+	bytes: &[u8],
 ) -> Vec<serde_json::Value> {
-
 	if bytes.is_empty() {
 		return Vec::new();
 	}
@@ -127,8 +121,7 @@ pub(in crate::Host::Server) fn ArgumentsOf(
 }
 
 /// Proto event-kind name used by `SubscribeRequest.EventTypes` filters.
-pub(in crate::Host::Server) fn KindName(kind:i32) -> &'static str {
-
+pub(in crate::Host::Server) fn KindName(kind: i32) -> &'static str {
 	match kind {
 		value if value == extension_event::EventType::Activated as i32 => {
 			"ACTIVATED"
@@ -157,11 +150,10 @@ pub(in crate::Host::Server) fn KindName(kind:i32) -> &'static str {
 
 /// Whether `event` passes the subscription filter.
 pub(in crate::Host::Server) fn MatchesFilter(
-	filter:&SubscribeRequest,
+	filter: &SubscribeRequest,
 
-	event:&ExtensionEvent,
+	event: &ExtensionEvent,
 ) -> bool {
-
 	if !filter.extensions.is_empty() {
 		if !event
 			.extension_id
@@ -173,7 +165,6 @@ pub(in crate::Host::Server) fn MatchesFilter(
 					.any(|candidate| candidate.id == identifier.id)
 			})
 			.unwrap_or(false)
-
 		{
 			return false;
 		}
@@ -186,7 +177,6 @@ pub(in crate::Host::Server) fn MatchesFilter(
 			.event_types
 			.iter()
 			.any(|wanted| wanted.eq_ignore_ascii_case(name))
-
 		{
 			return false;
 		}

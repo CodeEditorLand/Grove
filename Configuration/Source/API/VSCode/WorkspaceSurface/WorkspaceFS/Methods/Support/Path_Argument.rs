@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// Build the positional argument Mountain's `PathExtraction` accepts.
 	///
 	/// `file://` URIs travel as `{ external }` so the host strips the scheme
@@ -17,9 +16,9 @@ impl WorkspaceSurfaceWorkspaceFS {
 	/// and are used verbatim. Other schemes have no `file:*` backend, so they
 	/// are refused explicitly instead of being treated as a relative path.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Path_Argument(
-		uri:&str,
+		uri: &str,
 
-		method:&str,
+		method: &str,
 	) -> Result<serde_json::Value, String> {
 		match Hosted::URL::Scheme::Fn(uri).as_deref() {
 			Some("file") => {
@@ -43,7 +42,6 @@ impl WorkspaceSurfaceWorkspaceFS {
 
 				return Err(format!(
 					"{}: URI scheme '{}' has no host file handler",
-
 					method, Prefix
 				));
 			},
@@ -58,9 +56,7 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

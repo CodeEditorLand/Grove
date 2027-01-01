@@ -20,12 +20,11 @@
 ///
 /// Returns an error when an argument is not valid JSON, is a string or a
 /// structured value, or is a number that cannot be represented.
-pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
-
+pub fn Fn(args: Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 	args.iter()
 		.map(|bytes| {
 			match {
-				let Eliminated:serde_json::Value =
+				let Eliminated: serde_json::Value =
 					serde_json::from_slice(bytes)?;
 
 				Eliminated
@@ -74,5 +73,4 @@ pub fn Fn(args:Vec<Bytes>) -> Result<Vec<wasmtime::Val>> {
 }
 
 use anyhow::Result;
-
 use bytes::Bytes;

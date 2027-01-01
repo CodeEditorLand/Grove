@@ -10,17 +10,15 @@
 
 /// Validate and compile WASM bytes with explicit load options.
 pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
-	runtime:&WASMRuntime,
+	runtime: &WASMRuntime,
 
-	wasm_bytes:&[u8],
+	wasm_bytes: &[u8],
 
-	options:&ModuleLoadOptions,
+	options: &ModuleLoadOptions,
 ) -> Result<Module> {
-
 	if options.lazy_compilation {
 		dev_log!(
 			"wasm",
-
 			"warn: lazy_compilation requested but wasmtime 52 compiles \
 			 eagerly; compiling eagerly"
 		);
@@ -29,11 +27,9 @@ pub(in crate::WASM::Engine::ModuleLoader) fn Fn(
 	if runtime.config().optimized != options.optimized {
 		dev_log!(
 			"wasm",
-
 			"warn: module load optimized={} differs from runtime engine \
 			 optimized={}; the engine setting wins",
 			options.optimized,
-
 			runtime.config().optimized
 		);
 	}
@@ -61,11 +57,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

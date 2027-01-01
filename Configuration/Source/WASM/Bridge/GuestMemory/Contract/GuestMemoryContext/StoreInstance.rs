@@ -2,24 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - Implements `GuestMemoryContext::ContractGuestMemoryContext` for `StoreInstance<'a, T>` by
-//!   resolving exports through `Instance::get_memory`/`Instance::get_func` over
-//!   a `Store<T>`.
+//! - Implements `GuestMemoryContext::ContractGuestMemoryContext` for
+//!   `StoreInstance<'a, T>` by resolving exports through
+//!   `Instance::get_memory`/`Instance::get_func` over a `Store<T>`.
 //!
 //! ## Limits
 //!
 //! - Missing memory or allocator exports are refused.
 
-impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
-
+impl<'a, T: 'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 	fn ReadBytes(
 		&mut self,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		ptr:u32,
+		ptr: u32,
 
-		len:u32,
+		len: u32,
 	) -> Result<Vec<u8>> {
 		let memory = self
 			.instance
@@ -27,7 +26,6 @@ impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				)
 			})?;
@@ -38,11 +36,11 @@ impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 	fn WriteBytes(
 		&mut self,
 
-		memory_export:&str,
+		memory_export: &str,
 
-		ptr:u32,
+		ptr: u32,
 
-		bytes:&[u8],
+		bytes: &[u8],
 	) -> Result<()> {
 		let memory = self
 			.instance
@@ -50,7 +48,6 @@ impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported memory '{}'",
-
 					memory_export
 				)
 			})?;
@@ -58,14 +55,13 @@ impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 		WriteMemory(&mut *self.store, &memory, ptr, bytes)
 	}
 
-	fn Allocate(&mut self, allocator_export:&str, size:u32) -> Result<u32> {
+	fn Allocate(&mut self, allocator_export: &str, size: u32) -> Result<u32> {
 		let allocator = self
 			.instance
 			.get_func(&mut *self.store, allocator_export)
 			.ok_or_else(|| {
 				anyhow::anyhow!(
 					"guest has no exported allocator '{}'",
-
 					allocator_export
 				)
 			})?;
@@ -77,7 +73,6 @@ impl<'a, T:'static> ContractGuestMemoryContext for StoreInstance<'a, T> {
 use anyhow::Result;
 
 use super::ContractGuestMemoryContext;
-
 use crate::WASM::Bridge::GuestMemory::{
 	Store::StoreInstance::StoreStoreInstance as StoreInstance,
 	Support::{

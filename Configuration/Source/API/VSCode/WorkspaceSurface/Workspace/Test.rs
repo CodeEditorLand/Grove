@@ -20,7 +20,6 @@ mod Test {
 
 		assert_eq!(
 			Workspace.OpenTextDocument("file:///tmp/water".to_string()).await,
-
 			Ok(None)
 		);
 	}
@@ -40,16 +39,15 @@ mod Test {
 		let Workspace = Workspace::new();
 
 		Workspace.Prime(vec![WorkspaceFolder {
-			uri:URI,
-			name:"root".to_string(),
-			index:0,
+			uri: URI,
+			name: "root".to_string(),
+			index: 0,
 		}]);
 
 		assert_eq!(
 			Workspace.AsRelativePath(
 				&Root.join("src").join("main.rs").to_string_lossy()
 			),
-
 			std::path::Path::new("src").join("main.rs").display().to_string()
 		);
 	}
@@ -76,7 +74,7 @@ mod Test {
 	}
 
 	use crate::API::VSCode::WorkspaceSurface::Workspace::{
-		WorkspaceSurfaceWorkspace as Workspace,
 		WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+		WorkspaceSurfaceWorkspace as Workspace,
 	};
 }

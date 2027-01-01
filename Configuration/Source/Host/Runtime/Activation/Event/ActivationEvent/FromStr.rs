@@ -14,9 +14,8 @@
 //!   once.
 
 impl EventActivationEvent {
-
 	/// Parse an activation event from a string
-	pub fn FromStr(event_str:&str) -> Result<Self> {
+	pub fn FromStr(event_str: &str) -> Result<Self> {
 		match event_str {
 			"*" => Ok(Self::Star),
 

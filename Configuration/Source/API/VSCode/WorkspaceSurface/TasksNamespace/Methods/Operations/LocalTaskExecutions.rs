@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
-
 	/// Snapshot the locally tracked task executions.
 	pub fn LocalTaskExecutions(&self) -> Vec<serde_json::Value> {
 		self.executions

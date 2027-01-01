@@ -14,9 +14,11 @@
 //! - A shutdown error is logged, not returned: the server has already stopped.
 
 /// Serve the Grove host adapter until Ctrl+C, then shut the host down.
-pub async fn Fn(server:Arc<HostServer>, address:String) -> anyhow::Result<()> {
-
-	let bind:std::net::SocketAddr = address.parse().with_context(|| {
+pub async fn Fn(
+	server: Arc<HostServer>,
+	address: String,
+) -> anyhow::Result<()> {
+	let bind: std::net::SocketAddr = address.parse().with_context(|| {
 		format!("invalid Grove host listen address '{}'", address)
 	})?;
 
@@ -49,7 +51,7 @@ use std::sync::Arc;
 use anyhow::Context;
 
 use crate::{
-	Host::Server::{HostService, HostServer},
+	Host::Server::{HostServer, HostService},
 	Transport::Channel::gRPCTransport::Generated::{
 		grove_event_stream_server::GroveEventStreamServer,
 		grove_service_server::GroveServiceServer,

@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Unregister an instance
-	pub async fn UnregisterInstance(&self, instance_id:&str) -> Result<bool> {
+	pub async fn UnregisterInstance(&self, instance_id: &str) -> Result<bool> {
 		let mut instances = self.instances.write().await;
 
 		let pos = instances.iter().position(|id| id == instance_id);
@@ -34,11 +33,9 @@ impl EngineRuntime {
 				if Freed > 0 {
 					dev_log!(
 						"wasm",
-
 						"Released {} allocation(s) for unregistered instance \
 						 {}",
 						Freed,
-
 						instance_id
 					);
 				}
@@ -61,11 +58,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -79,7 +73,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

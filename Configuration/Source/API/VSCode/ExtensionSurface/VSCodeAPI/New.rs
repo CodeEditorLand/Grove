@@ -9,46 +9,45 @@
 //! - Registrations are stored locally only.
 
 impl ExtensionSurfaceVSCodeAPI {
-
 	/// Create a new VS Code API facade (no transport - registrations stored
 	/// locally only)
 	pub fn new() -> Self {
 		Self {
-			commands:Arc::new(CommandNamespace::new()),
+			commands: Arc::new(CommandNamespace::new()),
 
-			env:Arc::new(Environment::new()),
+			env: Arc::new(Environment::new()),
 
-			extensions:Arc::new(ExtensionNamespace::new()),
+			extensions: Arc::new(ExtensionNamespace::new()),
 
-			languages:Arc::new(LanguageNamespace::new()),
+			languages: Arc::new(LanguageNamespace::new()),
 
-			tasks:Arc::new(TasksNamespace::new()),
+			tasks: Arc::new(TasksNamespace::new()),
 
-			debug:Arc::new(DebugNamespace::new()),
+			debug: Arc::new(DebugNamespace::new()),
 
-			scm:Arc::new(SCMNamespace::new()),
+			scm: Arc::new(SCMNamespace::new()),
 
-			comments:Arc::new(CommentsNamespace::new()),
+			comments: Arc::new(CommentsNamespace::new()),
 
-			notebooks:Arc::new(NotebooksNamespace::new()),
+			notebooks: Arc::new(NotebooksNamespace::new()),
 
-			webview:Arc::new(WebviewNamespace::new()),
+			webview: Arc::new(WebviewNamespace::new()),
 
-			lm:Arc::new(LmNamespace::new()),
+			lm: Arc::new(LmNamespace::new()),
 
-			authentication:Arc::new(AuthenticationNamespace::new()),
+			authentication: Arc::new(AuthenticationNamespace::new()),
 
-			tests:Arc::new(TestingNamespace::new()),
+			tests: Arc::new(TestingNamespace::new()),
 
-			terminal:Arc::new(TerminalNamespace::new()),
+			terminal: Arc::new(TerminalNamespace::new()),
 
-			chat:Arc::new(ChatNamespace::new()),
+			chat: Arc::new(ChatNamespace::new()),
 
-			l10n:Arc::new(L10nNamespace::new()),
+			l10n: Arc::new(L10nNamespace::new()),
 
-			window:Arc::new(Window::new()),
+			window: Arc::new(Window::new()),
 
-			workspace:Arc::new(Workspace::new()),
+			workspace: Arc::new(Workspace::new()),
 		}
 	}
 }
@@ -56,7 +55,6 @@ impl ExtensionSurfaceVSCodeAPI {
 use std::sync::Arc;
 
 use super::ExtensionSurfaceVSCodeAPI;
-
 use crate::API::VSCode::{
 	CommandSurface::{
 		CommandNamespace::CommandSurfaceCommandNamespace as CommandNamespace,

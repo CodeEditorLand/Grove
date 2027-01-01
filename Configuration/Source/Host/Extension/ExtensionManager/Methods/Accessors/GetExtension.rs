@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Get an extension by ID
 	pub async fn GetExtension(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 	) -> Option<ExtensionInfoRow> {
 		self.extensions.get_cloned(extension_id)
 	}
@@ -26,16 +25,17 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
+			Contract::ExtensionInfo::{
+				ContractExtensionInfoRowType as ExtensionInfo,
+				ExtensionInfoRow,
+			},
 			ExtensionExtensionManager,
 		},
 	},

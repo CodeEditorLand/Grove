@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractFunction`: name, signature, optional sync callback and optional async
-//!   callback.
+//! - `ContractFunction`: name, signature, optional sync callback and optional
+//!   async callback.
 //!
 //! ## Limits
 //!
@@ -15,18 +15,17 @@
 /// Host function definition
 #[derive(Debug)]
 pub struct ContractFunction {
-
 	/// Function name
-	pub name:String,
+	pub name: String,
 
 	/// Function signature
-	pub signature:FunctionSignature,
+	pub signature: FunctionSignature,
 
 	/// Synchronous callback - not serializable (skip serde derive)
-	pub callback:Option<HostFunctionCallback>,
+	pub callback: Option<HostFunctionCallback>,
 
 	/// Async callback - not serializable (skip serde derive)
-	pub async_callback:Option<AsyncHostFunctionCallback>,
+	pub async_callback: Option<AsyncHostFunctionCallback>,
 }
 
 use super::{

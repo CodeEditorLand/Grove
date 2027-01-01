@@ -16,12 +16,11 @@
 /// One extension that failed to activate, with the typed reason it failed.
 #[derive(Debug)]
 pub struct ActivationReportFailure {
-
 	/// The extension that failed
-	pub extension_id:String,
+	pub extension_id: String,
 
 	/// The typed reason, downcastable to `ActivationError`
-	pub error:Error,
+	pub error: Error,
 }
 
 use anyhow::Error;

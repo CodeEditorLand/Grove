@@ -9,4 +9,4 @@
 //! - See the item contract below for details.
 
 /// Default message buffer size
-pub const Const:usize = 8192;
+pub const Const: usize = 8192;

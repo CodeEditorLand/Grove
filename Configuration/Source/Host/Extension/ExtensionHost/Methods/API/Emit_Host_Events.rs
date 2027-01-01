@@ -9,23 +9,21 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Emit the workbench events that follow a successful file-system call.
 	pub(in crate::Host::Extension::ExtensionHost) async fn Emit_Host_Events(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		arguments:&[serde_json::Value],
+		arguments: &[serde_json::Value],
 	) {
-		let mut Events:Vec<(&str, serde_json::Value)> = Vec::new();
+		let mut Events: Vec<(&str, serde_json::Value)> = Vec::new();
 
 		match method {
 			"workspace.fs.createDirectory" | "workspace.fs.writeFile" => {
 				if let Some(URI) = arguments.first() {
 					Events.push((
 						"workspace.onDidCreateFiles",
-
 						json!({ "files": [URI] }),
 					));
 				}
@@ -35,7 +33,6 @@ impl ExtensionExtensionHost {
 				if let Some(URI) = arguments.first() {
 					Events.push((
 						"workspace.onDidDeleteFiles",
-
 						json!({ "files": [URI] }),
 					));
 				}
@@ -44,11 +41,9 @@ impl ExtensionExtensionHost {
 			"workspace.fs.rename" => {
 				if let (Some(Old), Some(New)) =
 					(arguments.first(), arguments.get(1))
-
 				{
 					Events.push((
 						"workspace.onDidRenameFiles",
-
 						json!({ "files": [{ "newUri": New, "oldUri": Old }] }),
 					));
 				}
@@ -58,7 +53,6 @@ impl ExtensionExtensionHost {
 				if let Some(Target) = arguments.get(1) {
 					Events.push((
 						"workspace.onDidCreateFiles",
-
 						json!({ "files": [Target] }),
 					));
 				}
@@ -76,11 +70,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

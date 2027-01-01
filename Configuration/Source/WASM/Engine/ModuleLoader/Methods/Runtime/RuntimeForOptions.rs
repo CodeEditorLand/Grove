@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Select or build the runtime whose engine matches `options`.
 	///
 	/// Options equal to `ModuleLoadOptions::default()` reuse the loader's
@@ -17,7 +16,7 @@ impl EngineModuleLoader {
 	pub(in crate::WASM::Engine::ModuleLoader) async fn RuntimeForOptions(
 		&self,
 
-		options:&ModuleLoadOptions,
+		options: &ModuleLoadOptions,
 	) -> Result<Arc<WASMRuntime>> {
 		if options == &ModuleLoadOptions::default() {
 			return Ok(Arc::clone(&self.runtime));
@@ -51,7 +50,6 @@ impl EngineModuleLoader {
 		let runtime = Arc::new(
 			WASMRuntime::NewWithLimits(
 				effective,
-
 				self.runtime.limits().clone(),
 			)
 			.await?,
@@ -61,7 +59,6 @@ impl EngineModuleLoader {
 		// engine-option loads cannot grow the map without limit; beyond
 		// the cap the new runtime still serves this compiled module.
 		if self.option_runtimes.range_cloned::<String, _>(..).count()
-
 			< MaxOptionRuntimes
 		{
 			let _ = self.option_runtimes.insert(key, Arc::clone(&runtime));
@@ -77,11 +74,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

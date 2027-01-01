@@ -23,14 +23,12 @@ use crate::API::Types::{
 };
 
 /// Recursively asserts that no object key in `Value` uses snake_case.
-fn assert_no_snake_case_keys(Value:&serde_json::Value, Path:&str) {
-
+fn assert_no_snake_case_keys(Value: &serde_json::Value, Path: &str) {
 	match Value {
 		serde_json::Value::Object(Object) => {
 			for (Key, Child) in Object {
 				assert!(
 					!Key.contains('_'),
-
 					"wire key `{Key}` at `{Path}` is snake_case"
 				);
 
@@ -51,15 +49,14 @@ fn assert_no_snake_case_keys(Value:&serde_json::Value, Path:&str) {
 /// A text document item emits `languageId` and no snake_case key.
 #[test]
 fn text_document_item_emits_camel_case_language_id() {
-
 	let Item = TextDocumentItem {
-		language_id:"rust".to_string(),
+		language_id: "rust".to_string(),
 
-		text:"fn main() {}".to_string(),
+		text: "fn main() {}".to_string(),
 
-		uri:"file:///a.rs".to_string(),
+		uri: "file:///a.rs".to_string(),
 
-		version:1,
+		version: 1,
 	};
 
 	let JSON = serde_json::to_value(&Item).unwrap();
@@ -74,11 +71,10 @@ fn text_document_item_emits_camel_case_language_id() {
 /// Create-file options emit `ignoreIfExists` and no snake_case key.
 #[test]
 fn create_file_options_emits_camel_case_ignore_if_exists() {
-
 	let Options = CreateFileOptions {
-		ignore_if_exists:Some(true),
+		ignore_if_exists: Some(true),
 
-		overwrite:Some(false),
+		overwrite: Some(false),
 	};
 
 	let JSON = serde_json::to_value(&Options).unwrap();
@@ -95,9 +91,8 @@ fn create_file_options_emits_camel_case_ignore_if_exists() {
 /// Partial-result params emit `partialResultToken`.
 #[test]
 fn partial_result_params_emit_camel_case_token() {
-
 	let Params = PartialResultParams {
-		partial_result_token:Some("token-1".to_string()),
+		partial_result_token: Some("token-1".to_string()),
 	};
 
 	let JSON = serde_json::to_value(&Params).unwrap();
@@ -112,9 +107,8 @@ fn partial_result_params_emit_camel_case_token() {
 /// Work-done progress params emit `workDoneToken`.
 #[test]
 fn work_done_progress_params_emit_camel_case_token() {
-
 	let Params =
-		WorkDoneProgressParams { work_done_token:Some("token-2".to_string()) };
+		WorkDoneProgressParams { work_done_token: Some("token-2".to_string()) };
 
 	let JSON = serde_json::to_value(&Params).unwrap();
 

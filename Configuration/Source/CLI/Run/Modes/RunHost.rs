@@ -5,9 +5,9 @@
 //! - Runs Grove as a gRPC host server: builds the outbound transport and the
 //!   WASM runtime from the CLI's WASI and cache options, builds the extension
 //!   host over them, optionally loads and activates `Extension`, wraps the host
-//!   in `Host::Server::HostServer`, and serves `GroveService` + `GroveEventStream`
-//!   on `ListenAddress` until Ctrl+C; the host is shut down after the server
-//!   stops.
+//!   in `Host::Server::HostServer`, and serves `GroveService` +
+//!   `GroveEventStream` on `ListenAddress` until Ctrl+C; the host is shut down
+//!   after the server stops.
 //! - `transport_type` selects the outbound peer transport (`"grpc"`, `"ipc"`,
 //!   `"wasm"`); `"wasm"` starts connected without an external peer.
 //! - `grpc_address` is the peer endpoint of the outbound gRPC transport, not
@@ -26,38 +26,39 @@
 
 /// Serve Grove as a gRPC host until Ctrl+C.
 pub(in crate::CLI::Run) async fn Fn(
-	Extension:Option<PathBuf>,
+	Extension: Option<PathBuf>,
 
-	ListenAddress:String,
+	ListenAddress: String,
 
-	transport_type:String,
+	transport_type: String,
 
-	grpc_address:String,
+	grpc_address: String,
 
-	wasi:bool,
+	wasi: bool,
 
-	memory_limit_mb:u64,
+	memory_limit_mb: u64,
 
-	max_execution_time_ms:u64,
+	max_execution_time_ms: u64,
 
-	PreopenedDir:Vec<String>,
+	PreopenedDir: Vec<String>,
 
-	PreopenedDirRw:Vec<String>,
+	PreopenedDirRw: Vec<String>,
 
-	WasiEnv:Vec<String>,
+	WasiEnv: Vec<String>,
 
-	AllowNetwork:bool,
+	AllowNetwork: bool,
 
-	CacheDir:Option<PathBuf>,
+	CacheDir: Option<PathBuf>,
 
-	EnableCache:bool,
+	EnableCache: bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove gRPC host server...");
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(
+				&grpc_address,
+			)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
@@ -66,9 +67,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			TransportEnum::WASM(
 				WASMTransportImpl::new(
 					wasi,
-
 					memory_limit_mb,
-
 					max_execution_time_ms,
 				)
 				.await?,
@@ -78,7 +77,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		Other => {
 			anyhow::bail!(
 				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 				Other
 			)
 		},
@@ -121,9 +119,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let host = RuntimeBuild::BuildRuntimeBuild::BuildHost(
 		transport,
-
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
-
 		HostConfig::default(),
 	)
 	.await?;
@@ -138,9 +134,7 @@ pub(in crate::CLI::Run) async fn Fn(
 		if !activation.success {
 			anyhow::bail!(
 				"failed to activate extension {}: {}",
-
 				ext_id,
-
 				activation.error.unwrap_or_else(|| {
 					"activation reported failure".to_string()
 				})
@@ -152,7 +146,6 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	crate::Host::Server::Methods::Serve::Fn(
 		Arc::new(crate::Host::Server::HostServer::new(Arc::new(host))),
-
 		ListenAddress,
 	)
 	.await

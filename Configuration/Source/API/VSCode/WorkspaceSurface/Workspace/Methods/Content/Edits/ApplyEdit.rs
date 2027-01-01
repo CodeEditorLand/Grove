@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Apply a workspace edit.
 	pub async fn ApplyEdit(
 		&self,
 
-		edit:serde_json::Value,
+		edit: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		match self
 			.Request("workspace:applyEdit", serde_json::json!({ "edit": edit }))
@@ -42,9 +41,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

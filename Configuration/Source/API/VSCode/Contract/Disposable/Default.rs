@@ -9,7 +9,6 @@
 //! - Delegates to `New::Struct::new`.
 
 impl Default for ContractDisposable {
-
 	fn default() -> Self { Self::new() }
 }
 

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WASMConfiguration {
-
 	/// Create a new WASM configuration with custom settings
 	pub fn new(
-		memory_limit_mb:u64,
+		memory_limit_mb: u64,
 
-		max_execution_time_ms:u64,
+		max_execution_time_ms: u64,
 
-		enable_wasi:bool,
+		enable_wasi: bool,
 	) -> Self {
 		Self {
 			enable_wasi,
@@ -39,11 +38,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -57,7 +53,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

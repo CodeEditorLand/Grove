@@ -11,21 +11,22 @@
 //! - The transport is built but not connected here.
 
 impl MainEntryRow {
-
 	/// Create transport based on arguments
 	///
 	/// Async because the WASM arm builds a `WASMRuntime` on the ambient
 	/// reactor.
 	pub(in crate::Binary::Main::Entry) async fn CreateTransport(
-		args:&CLIArgs,
+		args: &CLIArgs,
 	) -> Result<Transport> {
 		match args.transport.as_str() {
 			"grpc" => {
 				use crate::Transport::Channel::gRPCTransport;
 
 				Ok(Transport::gRPC(
-					gRPCTransport::ChannelgRPCTransport::New(&args.grpc_address)
-						.context("Failed to create gRPC transport")?,
+					gRPCTransport::ChannelgRPCTransport::New(
+						&args.grpc_address,
+					)
+					.context("Failed to create gRPC transport")?,
 				))
 			},
 
@@ -44,9 +45,7 @@ impl MainEntryRow {
 				Ok(Transport::WASM(
 					WASMTransportImpl::new(
 						args.wasi,
-
 						args.memory_limit_mb,
-
 						args.max_execution_time_ms,
 					)
 					.await
@@ -57,7 +56,6 @@ impl MainEntryRow {
 			Other => {
 				Err(anyhow::anyhow!(
 					"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 					Other
 				))
 			},

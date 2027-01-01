@@ -9,7 +9,6 @@
 //! - Recognises only `serde_json::Value::Null`.
 
 /// Check if a JSON value is null
-pub fn Fn(value:&serde_json::Value) -> bool {
-
+pub fn Fn(value: &serde_json::Value) -> bool {
 	matches!(value, serde_json::Value::Null)
 }

@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
-
 	/// Create a new TasksNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {
-			executions:Arc::new(RwLock::new(Vec::new())),
+			executions: Arc::new(RwLock::new(Vec::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }

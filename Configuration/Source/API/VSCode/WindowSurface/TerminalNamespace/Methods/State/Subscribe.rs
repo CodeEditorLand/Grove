@@ -9,34 +9,24 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Register one `terminal.<event>` subscription.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) fn Subscribe(
 		&self,
 
-		Event:&str,
+		Event: &str,
 	) -> Disposable {
 		let Method = format!("terminal.{}", Event);
 
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"terminalEvent",
-
 			Event,
-
 			"",
-
 			&Method,
-
 			"terminal.unregisterEvent",
-
 			"TerminalNamespace",
-
 			"subscribed to terminal event",
-
 			"unsubscribed from terminal event",
 		)
 	}

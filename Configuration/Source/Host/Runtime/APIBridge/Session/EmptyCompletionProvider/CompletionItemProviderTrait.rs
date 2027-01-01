@@ -9,17 +9,16 @@
 //! - See the item contract below for details.
 
 impl CompletionItemProviderTrait for SessionEmptyCompletionProvider {
-
 	fn ProvideCompletionItems(
 		&self,
 
-		_document:TextDocumentIdentifier,
+		_document: TextDocumentIdentifier,
 
-		_position:Position,
+		_position: Position,
 
-		_context:CompletionContext,
+		_context: CompletionContext,
 
-		_token:Option<String>,
+		_token: Option<String>,
 	) -> Vec<CompletionItem> {
 		Vec::new()
 	}
@@ -28,15 +27,11 @@ impl CompletionItemProviderTrait for SessionEmptyCompletionProvider {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use super::SessionEmptyCompletionProvider;
-
 use crate::{
 	API::{
 		Types::{
@@ -59,8 +54,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

@@ -29,12 +29,11 @@ pub mod Output;
 /// dispose to Mountain.
 #[derive(Debug, Clone)]
 pub struct WindowSurfaceOutputChannel {
-
 	/// The name of the output channel
-	pub(super) name:String,
+	pub(super) name: String,
 
 	/// Transport for forwarding notifications to Mountain
-	pub(super) transport:Option<Arc<Transport>>,
+	pub(super) transport: Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

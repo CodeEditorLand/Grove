@@ -5,8 +5,8 @@
 //! - `Fn::Fn(Verb: Option<Enum>) -> anyhow::Result<()>`: dispatch each parsed
 //!   verb to the mode it names; `None` is refused because every mode needs a
 //!   verb.
-//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
-//!   exhaustive `match`).
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm
+//!   (mechanism: exhaustive `match`).
 //! - `MUST` refuse an unrecognised `--Transport` value naming the known
 //!   transports (`grpc`, `ipc`, `wasm`) instead of falling back to the default.
 //! - Refuses a validation or build result that reports failure (mechanism:
@@ -27,8 +27,8 @@
 //! - Installs the global tracing subscriber once; a second call replaces
 //!   nothing.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
-//! cannot be parsed and then silently ignored.
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new
+//! verb cannot be parsed and then silently ignored.
 //!
 //! Implementation detail: `Setup::{InitLogging, Parse_PreopenedDir}` and
 //! `Modes::{RunStandalone, RunService, RunValidation, RunBuild, RunList,

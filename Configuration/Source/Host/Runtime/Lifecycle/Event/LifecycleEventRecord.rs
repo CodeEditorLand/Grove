@@ -17,30 +17,29 @@
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EventLifecycleEventRecord {
-
 	/// Extension ID
-	pub extension_id:String,
+	pub extension_id: String,
 
 	/// Event that occurred
-	pub event:LifecycleEvent,
+	pub event: LifecycleEvent,
 
 	/// Previous state
-	pub previous_state:LifecycleState,
+	pub previous_state: LifecycleState,
 
 	/// New state
-	pub new_state:LifecycleState,
+	pub new_state: LifecycleState,
 
 	/// Timestamp
-	pub timestamp:u64,
+	pub timestamp: u64,
 
 	/// Duration in milliseconds
-	pub duration_ms:u64,
+	pub duration_ms: u64,
 
 	/// Success flag
-	pub success:bool,
+	pub success: bool,
 
 	/// Error message (if failed)
-	pub error:Option<String>,
+	pub error: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

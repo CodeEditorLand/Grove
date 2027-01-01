@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Activate an extension
 	///
 	/// Returns the result the activation engine produced. A guest that traps
@@ -18,7 +17,7 @@ impl ExtensionExtensionHost {
 	pub async fn activate(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
@@ -35,11 +34,8 @@ impl ExtensionExtensionHost {
 		if result.success {
 			dev_log!(
 				"extensions",
-
 				"Extension activated in {}ms: {}",
-
 				elapsed,
-
 				extension_id
 			);
 
@@ -54,9 +50,7 @@ impl ExtensionExtensionHost {
 		} else {
 			dev_log!(
 				"extensions",
-
 				"error: extension activation failed: {}",
-
 				extension_id
 			);
 		}
@@ -68,18 +62,18 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostState::ContractHostState as HostState, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostState::ContractHostState as HostState,
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

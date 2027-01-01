@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Whether telemetry is enabled.
 	pub fn IsTelemetryEnabled(&self) -> bool {
 		Hosted::Environment::Read::String("VSCODE_TELEMETRY_ENABLED")

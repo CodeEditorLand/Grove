@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Create a linker for the runtime.
 	///
 	/// The linker is typed on [`StoreData`] rather than generic over `T`: the
@@ -29,7 +28,7 @@ impl EngineRuntime {
 	pub fn CreateLinker(
 		&self,
 
-		async_support:bool,
+		async_support: bool,
 	) -> Result<Linker<StoreData>> {
 		let mut linker = Linker::new(&self.engine);
 
@@ -43,32 +42,27 @@ impl EngineRuntime {
 				true => {
 					p1::add_to_linker_async(
 						&mut linker,
-
-						|data:&mut StoreData| &mut data.wasi,
+						|data: &mut StoreData| &mut data.wasi,
 					)
 				},
 
 				false => {
 					p1::add_to_linker_sync(
 						&mut linker,
-
-						|data:&mut StoreData| &mut data.wasi,
+						|data: &mut StoreData| &mut data.wasi,
 					)
 				},
 			})
 			.map_err(|e| {
 				anyhow::anyhow!(
 					"Failed to add WASI preview1 imports to the linker: {}",
-
 					e
 				)
 			})?;
 
 			dev_log!(
 				"wasm",
-
 				"[WASMRuntime] WASI preview1 imports added to linker ({})",
-
 				match async_support {
 					true => "async",
 
@@ -96,11 +90,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -114,7 +105,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

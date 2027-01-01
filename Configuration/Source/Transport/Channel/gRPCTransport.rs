@@ -79,9 +79,8 @@ mod Test;
 /// gRPC transport for communication with Mountain and other gRPC services.
 #[derive(Clone, Debug)]
 pub struct ChannelgRPCTransport {
-
 	/// Connection endpoint address.
-	pub(in crate::Transport::Channel::gRPCTransport) Endpoint:String,
+	pub(in crate::Transport::Channel::gRPCTransport) Endpoint: String,
 
 	/// gRPC channel (lazily connected).
 	pub(in crate::Transport::Channel::gRPCTransport) Channel:
@@ -99,14 +98,14 @@ pub struct ChannelgRPCTransport {
 	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
-	pub(in crate::Transport::Channel::gRPCTransport) Connected:Arc<AtomicBool>,
+	pub(in crate::Transport::Channel::gRPCTransport) Connected: Arc<AtomicBool>,
 
 	/// Lifecycle state, stored as a `TransportState` byte.
-	pub(in crate::Transport::Channel::gRPCTransport) State:Arc<AtomicU8>,
+	pub(in crate::Transport::Channel::gRPCTransport) State: Arc<AtomicU8>,
 
 	/// Serialises connect, send and close so state transitions and channel
 	/// replacement cannot interleave.
-	pub(in crate::Transport::Channel::gRPCTransport) Operation:Arc<Mutex<()>>,
+	pub(in crate::Transport::Channel::gRPCTransport) Operation: Arc<Mutex<()>>,
 
 	/// Transport statistics.
 	pub(in crate::Transport::Channel::gRPCTransport) Statistics:
@@ -119,9 +118,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -130,7 +127,6 @@ use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
-
 use crate::{
 	Transport::{
 		Strategy::{

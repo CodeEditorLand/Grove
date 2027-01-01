@@ -13,9 +13,8 @@
 //!   literal.
 
 impl EngineWildMatch {
-
 	/// Returns whether `text` matches the stored pattern, case-insensitively.
-	pub fn matches(&self, text:&str) -> bool {
+	pub fn matches(&self, text: &str) -> bool {
 		let text = text.to_lowercase();
 
 		// Handle * wildcard

@@ -19,31 +19,30 @@ pub mod Default;
 /// Command-line arguments for the standalone Grove binary.
 #[derive(Debug, Clone)]
 pub struct CLIArgument {
-
 	/// Mode of operation
-	pub mode:String,
+	pub mode: String,
 
 	/// Extension path
-	pub Extension:Option<String>,
+	pub Extension: Option<String>,
 
 	/// Transport type
-	pub transport:String,
+	pub transport: String,
 
 	/// gRPC address
-	pub grpc_address:String,
+	pub grpc_address: String,
 
 	/// Mountain address (for service mode)
-	pub mountain_address:String,
+	pub mountain_address: String,
 
 	/// Enable WASI
-	pub wasi:bool,
+	pub wasi: bool,
 
 	/// Memory limit in MB
-	pub memory_limit_mb:u64,
+	pub memory_limit_mb: u64,
 
 	/// Max execution time in ms
-	pub max_execution_time_ms:u64,
+	pub max_execution_time_ms: u64,
 
 	/// Enable verbose logging
-	pub verbose:bool,
+	pub verbose: bool,
 }

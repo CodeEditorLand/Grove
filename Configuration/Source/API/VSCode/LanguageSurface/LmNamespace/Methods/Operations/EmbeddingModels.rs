@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
-
 	/// List the embedding models available to the host.
 	pub async fn EmbeddingModels(
 		&self,
@@ -31,7 +30,6 @@ impl LanguageSurfaceLmNamespace {
 			Other => {
 				Err(format!(
 					"lm:embeddingModels: unexpected reply shape {}",
-
 					Other
 				))
 			},

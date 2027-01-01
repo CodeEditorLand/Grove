@@ -14,16 +14,15 @@
 //!   owner becomes the routed one.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Remove one extension's provider registration route under `method:id`.
 	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		id:&str,
+		id: &str,
 
-		extension_id:&str,
+		extension_id: &str,
 	) {
 		let Key = format!("{}:{}", method, id);
 
@@ -35,7 +34,7 @@ impl APIBridgeAPIBridgeImpl {
 			return;
 		}
 
-		let Remaining:Vec<String> = Owners
+		let Remaining: Vec<String> = Owners
 			.into_iter()
 			.filter(|Owner| Owner.as_str() != extension_id)
 			.collect();
@@ -51,11 +50,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -81,8 +77,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

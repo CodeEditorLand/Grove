@@ -9,20 +9,17 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// List the entries of the directory at `uri`.
 	pub async fn ReadDirectory(
 		&self,
 
-		uri:&str,
+		uri: &str,
 	) -> Result<Vec<(String, u32)>, String> {
 		let Some(Value) = self
 			.Request(
 				"file:readdir",
-
 				serde_json::json!([Self::Path_Argument(
 					uri,
-
 					"workspace:fsReadDirectory"
 				)?]),
 			)
@@ -71,7 +68,6 @@ impl WorkspaceSurfaceWorkspaceFS {
 								"file:readdir: entry array has no string name"
 									.to_string()
 							})?,
-
 						FileType,
 					));
 				},
@@ -92,7 +88,6 @@ impl WorkspaceSurfaceWorkspaceFS {
 								"file:readdir: entry object has no string name"
 									.to_string()
 							})?,
-
 						FileType,
 					));
 				},
@@ -113,9 +108,7 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

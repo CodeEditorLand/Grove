@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Compile a WASM module from bytes
 	///
 	/// # Errors
 	///
 	/// Returns an error when Wasmtime cannot compile the bytes.
-	pub fn CompileModule(&self, wasm_bytes:&[u8]) -> Result<Module> {
+	pub fn CompileModule(&self, wasm_bytes: &[u8]) -> Result<Module> {
 		dev_log!("wasm", "Compiling WASM module ({} bytes)", wasm_bytes.len());
 
 		dev_log!("wasm", "WASM module compiled successfully");
@@ -36,11 +35,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -54,7 +50,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

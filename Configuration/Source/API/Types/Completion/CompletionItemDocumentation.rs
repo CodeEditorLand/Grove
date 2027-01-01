@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CompletionCompletionItemDocumentation`: untagged documentation value, either a markdown `String` or a
-//!   `Value` object.
+//! - `CompletionCompletionItemDocumentation`: untagged documentation value,
+//!   either a markdown `String` or a `Value` object.
 //! - `MUST` serialize and deserialize as an untagged union of string and value
 //!   object.
 //!
@@ -15,7 +15,6 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CompletionCompletionItemDocumentation {
-
 	/// Markdown string
 	String(String),
 

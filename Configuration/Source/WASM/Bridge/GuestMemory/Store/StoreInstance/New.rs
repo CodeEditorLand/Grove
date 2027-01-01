@@ -9,10 +9,9 @@
 //!
 //! - No validation of the exports.
 
-impl<'a, T:'static> StoreStoreInstance<'a, T> {
-
+impl<'a, T: 'static> StoreStoreInstance<'a, T> {
 	/// Borrow a store and an instance together for guest-memory access.
-	pub fn new(store:&'a mut Store<T>, instance:&'a Instance) -> Self {
+	pub fn new(store: &'a mut Store<T>, instance: &'a Instance) -> Self {
 		Self { instance, store }
 	}
 }

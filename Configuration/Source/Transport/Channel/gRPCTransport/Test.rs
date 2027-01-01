@@ -25,7 +25,11 @@ mod Test {
 	/// Asserts a new transport starts disconnected.
 	#[tokio::test]
 	async fn TestgRPCTransportNotConnected() {
-		assert!(!ChannelgRPCTransport::New("127.0.0.1:50050").unwrap().IsConnected());
+		assert!(
+			!ChannelgRPCTransport::New("127.0.0.1:50050")
+				.unwrap()
+				.IsConnected()
+		);
 	}
 
 	use crate::Transport::{

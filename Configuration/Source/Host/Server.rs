@@ -29,8 +29,9 @@
 //! - Classification: live operational adapter state (`HostServer`), its tonic
 //!   service value (`HostService`) and a loaded-module handle (`LoadedModule`,
 //!   holding the loader that compiled the module) are operational
-//!   stores/mechanisms (broadcast channel, shared maps, module registry, clock),
-//!   not Container rows; they are not `Clone` and own their runtime state.
+//!   stores/mechanisms (broadcast channel, shared maps, module registry,
+//!   clock), not Container rows; they are not `Clone` and own their runtime
+//!   state.
 //!
 //! ## Hierarchy
 //!
@@ -45,22 +46,20 @@ mod Test;
 /// A WASM module loaded through `LoadWASMModule`, with the loader that owns
 /// its metadata and compiled cache.
 pub struct LoadedModule {
-
 	/// Loader that compiled and recorded the module.
-	pub(in crate::Host::Server) loader:ModuleLoaderImpl,
+	pub(in crate::Host::Server) loader: ModuleLoaderImpl,
 
 	/// Module identifier assigned by the loader.
-	pub(in crate::Host::Server) module_id:String,
+	pub(in crate::Host::Server) module_id: String,
 
 	/// Exported functions reported by the loader.
-	pub(in crate::Host::Server) exported_functions:Vec<String>,
+	pub(in crate::Host::Server) exported_functions: Vec<String>,
 }
 
 /// Shared state of the Grove gRPC host adapter.
 pub struct HostServer {
-
 	/// Live extension host every RPC delegates to.
-	pub(in crate::Host::Server) host:Arc<ExtensionHostImpl>,
+	pub(in crate::Host::Server) host: Arc<ExtensionHostImpl>,
 
 	/// Broadcast channel backing `GroveEventStream.SubscribeEvents`.
 	pub(in crate::Host::Server) events:
@@ -77,24 +76,22 @@ pub struct HostServer {
 		Arc<Mutex<BBTreeMap<String, LoadedModule>>>,
 
 	/// When the adapter was constructed.
-	pub(in crate::Host::Server) started_at:Hosted::Time::System_Clock,
+	pub(in crate::Host::Server) started_at: Hosted::Time::System_Clock,
 }
 
 /// Tonic service value implementing `GroveService` and `GroveEventStream`.
 pub struct HostService {
-
 	/// Adapter state shared by every RPC handler.
-	pub(in crate::Host::Server) server:Arc<HostServer>,
+	pub(in crate::Host::Server) server: Arc<HostServer>,
 }
 
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, RwLock};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Host::Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHostImpl,
 	Transport::Channel::gRPCTransport::Generated::ExtensionEvent,
 	WASM::Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 };
-
-use bbtree::unsync::BBTreeMap;

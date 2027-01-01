@@ -9,14 +9,16 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Await the response delivered through the callback with `token`
 	///
 	/// # Errors
 	///
 	/// Returns `BridgeClosed` when the token is unknown or the sender was
 	/// dropped before a response arrived.
-	pub async fn AwaitResponse(&self, token:u64) -> BridgeResult<HostResponse> {
+	pub async fn AwaitResponse(
+		&self,
+		token: u64,
+	) -> BridgeResult<HostResponse> {
 		let Receiver = {
 			let mut Receivers = self.async_receivers.lock().await;
 
@@ -34,13 +36,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -53,6 +51,7 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge,
 			Contract::{
 				Error::{
 					BridgeError::ErrorBridgeError as BridgeError,
@@ -60,7 +59,6 @@ use crate::{
 				},
 				Message::HostResponse::MessageHostResponse as HostResponse,
 			},
-			BridgeHostBridge,
 		},
 	},
 	dev_log,

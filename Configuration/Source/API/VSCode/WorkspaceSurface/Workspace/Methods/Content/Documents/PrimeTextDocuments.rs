@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Prime the cached open text documents.
-	pub fn PrimeTextDocuments(&self, documents:Vec<serde_json::Value>) {
+	pub fn PrimeTextDocuments(&self, documents: Vec<serde_json::Value>) {
 		if let Ok(mut Cache) = self.documents.write() {
 			*Cache = documents;
 		}
@@ -21,9 +20,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

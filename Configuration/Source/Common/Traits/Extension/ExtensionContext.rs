@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ExtensionExtensionContext`: `Send + Sync` accessors for the extension ID, version, publisher,
-//!   display name, description and development-mode flag.
+//! - `ExtensionExtensionContext`: `Send + Sync` accessors for the extension ID,
+//!   version, publisher, display name, description and development-mode flag.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,6 @@
 
 /// Provides extension-specific context information.
 pub trait ExtensionExtensionContext: Send + Sync {
-
 	/// Returns the extension ID.
 	fn ExtensionID(&self) -> &str;
 

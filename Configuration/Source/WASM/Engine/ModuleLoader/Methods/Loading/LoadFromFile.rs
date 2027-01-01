@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Load a WASM module from a file
 	///
 	/// The read, the validation and the cranelift compile all run on a
@@ -22,7 +21,7 @@ impl EngineModuleLoader {
 	///
 	/// Returns an error when the file cannot be read, the blocking task does
 	/// not complete, or validation or compilation fails.
-	pub async fn LoadFromFile(&self, path:&Path) -> Result<CompiledModule> {
+	pub async fn LoadFromFile(&self, path: &Path) -> Result<CompiledModule> {
 		self.LoadFromFileWithOptions(path, &ModuleLoadOptions::default()).await
 	}
 }
@@ -33,11 +32,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CompletionCompletionItemDocumentationValue`: documentation content as a `kind` and a `value` string.
+//! - `CompletionCompletionItemDocumentationValue`: documentation content as a
+//!   `kind` and a `value` string.
 //!
 //! ## Limits
 //!
@@ -12,12 +13,11 @@
 /// Completion item documentation value object
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompletionCompletionItemDocumentationValue {
-
 	/// The kind of documentation
-	pub kind:String,
+	pub kind: String,
 
 	/// The documentation content
-	pub value:String,
+	pub value: String,
 }
 
 use serde::{Deserialize, Serialize};

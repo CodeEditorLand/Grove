@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractConfigurationWatcherCallback`: `Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>`.
+//! - `ContractConfigurationWatcherCallback`: `Arc<RwLock<dyn Fn(String, Value)
+//!   -> Result<()> + Send + Sync>>`.
 //!
 //! ## Limits
 //!
@@ -16,7 +17,5 @@ pub(in crate::Services::ConfigurationService) type ContractConfigurationWatcherC
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;

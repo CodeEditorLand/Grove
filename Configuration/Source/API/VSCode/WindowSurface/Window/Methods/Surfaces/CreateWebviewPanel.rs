@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Create a webview panel through the webview namespace.
-	pub fn CreateWebviewPanel(&self, id:&str, title:&str) -> Disposable {
+	pub fn CreateWebviewPanel(&self, id: &str, title: &str) -> Disposable {
 		match &self.transport {
 			Some(t) => {
 				WebviewNamespace::NewWithTransport(Arc::clone(t))

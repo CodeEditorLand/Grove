@@ -9,22 +9,23 @@
 //! - See the item contract below for details.
 
 impl ChannelIPCTransport {
-
 	/// Creates a new IPC transport with a custom Unix domain socket path.
-	pub fn WithSocketPath<P:AsRef<Path>>(SocketPath:P) -> anyhow::Result<Self> {
+	pub fn WithSocketPath<P: AsRef<Path>>(
+		SocketPath: P,
+	) -> anyhow::Result<Self> {
 		#[cfg(unix)]
 		{
 			Ok(Self {
-				Configuration:TransportConfig::default(),
-				Connected:Arc::new(AtomicBool::new(false)),
-				Connection:Arc::new(Mutex::new(None)),
-				Operation:Arc::new(Mutex::new(())),
-				PipeName:None,
-				SocketPath:Some(SocketPath.as_ref().to_path_buf()),
-				State:Arc::new(AtomicU8::new(
+				Configuration: TransportConfig::default(),
+				Connected: Arc::new(AtomicBool::new(false)),
+				Connection: Arc::new(Mutex::new(None)),
+				Operation: Arc::new(Mutex::new(())),
+				PipeName: None,
+				SocketPath: Some(SocketPath.as_ref().to_path_buf()),
+				State: Arc::new(AtomicU8::new(
 					TransportState::Disconnected.Encode(),
 				)),
-				Statistics:Arc::new(RwLock::new(TransportStats::default())),
+				Statistics: Arc::new(RwLock::new(TransportStats::default())),
 			})
 		}
 
@@ -45,9 +46,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

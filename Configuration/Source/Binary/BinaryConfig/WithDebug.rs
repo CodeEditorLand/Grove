@@ -9,9 +9,8 @@
 //! - Does not change the compiled-in debug assertions.
 
 impl BinaryConfiguration {
-
 	/// Set debug mode
-	pub fn WithDebug(mut self, debug:bool) -> Self {
+	pub fn WithDebug(mut self, debug: bool) -> Self {
 		self.debug = debug;
 
 		self

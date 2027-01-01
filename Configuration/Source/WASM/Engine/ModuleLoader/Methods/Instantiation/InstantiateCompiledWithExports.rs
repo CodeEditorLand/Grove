@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Instantiate a compiled module with host exports against the runtime that
 	/// compiled it.
 	///
@@ -21,9 +20,9 @@ impl EngineModuleLoader {
 	pub async fn InstantiateCompiledWithExports(
 		&self,
 
-		compiled:&CompiledModule,
+		compiled: &CompiledModule,
 
-		exports:&FunctionExportImpl,
+		exports: &FunctionExportImpl,
 	) -> Result<WASMInstance> {
 		if compiled.options.custom_linker {
 			return Err(anyhow::anyhow!(
@@ -43,9 +42,9 @@ impl EngineModuleLoader {
 		let instance = linker.instantiate(&mut store, &compiled.module)?;
 
 		Ok(WASMInstance {
-			id:GenerateInstanceID(),
+			id: GenerateInstanceID(),
 			instance,
-			module:Arc::new(compiled.module.clone()),
+			module: Arc::new(compiled.module.clone()),
 			store,
 		})
 	}
@@ -57,11 +56,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

@@ -9,13 +9,12 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create extension not found error
-	pub fn CreateExtensionNotFound(extension_id:impl Into<String>) -> Self {
+	pub fn CreateExtensionNotFound(extension_id: impl Into<String>) -> Self {
 		Self::ExtensionNotFound {
-			extension_id:extension_id.into(),
+			extension_id: extension_id.into(),
 
-			message:None,
+			message: None,
 		}
 	}
 }

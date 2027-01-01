@@ -9,10 +9,9 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create not implemented error
-	pub fn CreateNotImplemented(feature:impl Into<String>) -> Self {
-		Self::NotImplemented { feature:feature.into() }
+	pub fn CreateNotImplemented(feature: impl Into<String>) -> Self {
+		Self::NotImplemented { feature: feature.into() }
 	}
 }
 

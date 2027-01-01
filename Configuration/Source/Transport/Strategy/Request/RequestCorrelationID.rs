@@ -18,18 +18,17 @@
 /// request.
 #[derive(serde::Deserialize)]
 struct CorrelationProbe {
-
 	#[serde(default, rename = "correlationID")]
-	correlation_id:Option<String>,
+	correlation_id: Option<String>,
 
 	#[serde(default, rename = "CorrelationID")]
-	correlation_id_pascal:Option<String>,
+	correlation_id_pascal: Option<String>,
 
 	#[serde(default, rename = "correlation_id")]
-	correlation_id_snake:Option<String>,
+	correlation_id_snake: Option<String>,
 
 	#[serde(default, rename = "CorrelationIdentifier")]
-	correlation_identifier:Option<String>,
+	correlation_identifier: Option<String>,
 }
 
 /// Returns the caller-supplied correlation id from a JSON request, or a fresh
@@ -45,15 +44,13 @@ struct CorrelationProbe {
 /// duplicate keys or a non-object root) falls back to the original
 /// whole-value read so a non-string value on one spelling still lets a later
 /// spelling supply the id.
-pub(crate) fn Fn(Request:&[u8]) -> String {
-
+pub(crate) fn Fn(Request: &[u8]) -> String {
 	if let Ok(Probe) = serde_json::from_slice::<CorrelationProbe>(Request) {
 		if let Some(Text) = Probe
 			.correlation_id
 			.or(Probe.correlation_id_pascal)
 			.or(Probe.correlation_id_snake)
 			.or(Probe.correlation_identifier)
-
 		{
 			return Text;
 		}

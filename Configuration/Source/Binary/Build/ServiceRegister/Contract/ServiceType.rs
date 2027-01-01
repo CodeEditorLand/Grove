@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractServiceType`: ExtensionHost (0), Configuration (1), Logging, FileSystem,
-//!   Terminal, LanguageServer, DebugAdapter, Custom (99).
+//! - `ContractServiceType`: ExtensionHost (0), Configuration (1), Logging,
+//!   FileSystem, Terminal, LanguageServer, DebugAdapter, Custom (99).
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Service type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ContractServiceType {
-
 	/// Extension host service
 	ExtensionHost = 0,
 

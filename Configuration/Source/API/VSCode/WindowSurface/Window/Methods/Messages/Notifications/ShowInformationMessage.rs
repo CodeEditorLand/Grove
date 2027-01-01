@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show an information message
 	pub async fn ShowInformationMessage(
 		&self,
 
-		message:String,
+		message: String,
 	) -> Result<String, String> {
 		self.ShowMessage("info", &message, None).await
 	}

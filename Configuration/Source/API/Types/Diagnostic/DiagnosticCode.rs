@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DiagnosticDiagnosticCode`: untagged diagnostic code, either a numeric `Number(i64)` or a
-//!   `String`.
+//! - `DiagnosticDiagnosticCode`: untagged diagnostic code, either a numeric
+//!   `Number(i64)` or a `String`.
 //! - `MUST` serialize and deserialize as an untagged number-or-string value.
 //!
 //! ## Limits
@@ -14,7 +14,6 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum DiagnosticDiagnosticCode {
-
 	/// Numeric code
 	Number(i64),
 

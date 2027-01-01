@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Get workspace configuration
 	pub fn GetConfiguration(
 		&self,
 
-		section:Option<String>,
+		section: Option<String>,
 	) -> WorkspaceConfiguration {
 		match &self.transport {
 			Some(t) => {
@@ -29,9 +28,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

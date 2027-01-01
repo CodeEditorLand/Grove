@@ -9,33 +9,31 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Retain one namespace `Disposable` under a fresh handle id.
 	pub(in crate::Host::Runtime::APIBridge) fn RetainHandle(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		method:&str,
+		method: &str,
 
-		id:&str,
+		id: &str,
 
-		disposable:Disposable,
+		disposable: Disposable,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 	) -> String {
 		let Handle = format!("{}-{}", method, Hosted::Identity::UUID::Mint());
 
 		let _ = self.handles.insert(
 			Handle.clone(),
-
 			BridgeHandle {
-				data:data.clone(),
+				data: data.clone(),
 				disposable,
-				extension_id:extension_id.to_string(),
-				id:id.to_string(),
-				method:method.to_string(),
-				state:Arc::new(std::sync::Mutex::new(data)),
+				extension_id: extension_id.to_string(),
+				id: id.to_string(),
+				method: method.to_string(),
+				state: Arc::new(std::sync::Mutex::new(data)),
 			},
 		);
 
@@ -46,11 +44,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -79,8 +74,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

@@ -10,38 +10,36 @@
 //! - Same defaults for every runtime.
 
 impl Default for WASMConfiguration {
-
 	fn default() -> Self {
 		Self {
-			allow_host_memory:false,
+			allow_host_memory: false,
 
-			allow_threads:false,
+			allow_threads: false,
 
-			cache_dir:None,
+			cache_dir: None,
 
-			enable_debug:cfg!(debug_assertions),
+			enable_debug: cfg!(debug_assertions),
 
-			enable_cache:false,
+			enable_cache: false,
 
-			enable_fuel_metering:true,
+			enable_fuel_metering: true,
 
-			enable_wasi:true,
+			enable_wasi: true,
 
-			lazy_compilation:false,
+			lazy_compilation: false,
 
-			max_execution_time_ms:DefaultMaxExecutionTimeMilliseconds,
+			max_execution_time_ms: DefaultMaxExecutionTimeMilliseconds,
 
-			memory_limit_mb:DefaultMemoryLimitMB,
+			memory_limit_mb: DefaultMemoryLimitMB,
 
-			optimized:true,
+			optimized: true,
 
-			wasi_capabilities:WasiCapabilities::default(),
+			wasi_capabilities: WasiCapabilities::default(),
 		}
 	}
 }
 
 use super::WASMConfiguration;
-
 use crate::WASM::{
 	Engine::Runtime::Contract::WasiCapabilities::ContractWasiCapabilities as WasiCapabilities,
 	Limit::{

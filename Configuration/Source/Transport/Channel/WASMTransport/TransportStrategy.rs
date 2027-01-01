@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` sets the
-//!   connected flag, `close` clears it, `send` parses
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`:
+//!   `connect` sets the connected flag, `close` clears it, `send` parses
 //!   `module_id:function_name:<base64_arg>[,<base64_arg>...]` and calls
 //!   `CallWASMFunction` with one `Bytes` argument per comma-separated base64
 //!   segment (a single base64 blob is one argument, as before),
@@ -19,7 +19,6 @@
 
 #[async_trait]
 impl TransportStrategy for ChannelWASMTransport {
-
 	type Error = WASMTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -33,16 +32,14 @@ impl TransportStrategy for ChannelWASMTransport {
 		Ok(())
 	}
 
-	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
+	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request ({} bytes)",
-
 			request.len()
 		);
 
@@ -54,7 +51,7 @@ impl TransportStrategy for ChannelWASMTransport {
 		let request_str = std::str::from_utf8(request)
 			.map_err(|e| WASMTransportError::InvalidRequest(e.to_string()))?;
 
-		let parts:Vec<&str> = request_str.splitn(3, ':').collect();
+		let parts: Vec<&str> = request_str.splitn(3, ':').collect();
 
 		if parts.len() < 3 {
 			return Err(WASMTransportError::InvalidRequest(
@@ -65,7 +62,7 @@ impl TransportStrategy for ChannelWASMTransport {
 		// Decode every base64 argument segment into one `Bytes` argument.
 		use base64::engine::general_purpose::STANDARD;
 
-		let mut args:Vec<Bytes> = Vec::new();
+		let mut args: Vec<Bytes> = Vec::new();
 
 		for segment in parts[2].split(',') {
 			args.push(Bytes::from(STANDARD.decode(segment).map_err(|e| {
@@ -84,23 +81,19 @@ impl TransportStrategy for ChannelWASMTransport {
 
 		dev_log!(
 			"transport",
-
 			"WASM transport request completed in {}µs",
-
 			(Clock.Uptime().as_micros() as u64)
 		);
 
 		Ok(response_vec)
 	}
 
-	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error> {
 		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 
 		dev_log!(
 			"transport",
-
 			"Sending WASM transport request without response ({} bytes)",
-
 			data.len()
 		);
 
@@ -133,9 +126,7 @@ impl TransportStrategy for ChannelWASMTransport {
 use std::sync::atomic::Ordering;
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bytes::Bytes;
 
 use crate::{
@@ -148,5 +139,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::ChannelWASMTransport;

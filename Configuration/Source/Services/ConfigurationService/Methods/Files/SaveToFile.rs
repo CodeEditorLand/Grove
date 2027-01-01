@@ -9,20 +9,18 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Save configuration to a file
 	pub async fn SaveToFile(
 		&self,
 
-		path:&Path,
+		path: &Path,
 
-		scope:ConfigurationScope,
+		scope: ConfigurationScope,
 	) -> Result<()> {
 		dev_log!("config", "Saving configuration to: {:?}", path);
 
 		tokio::fs::write(
 			path,
-
 			serde_json::to_string_pretty(&Value::Object(
 				self.GetAllInScope(scope)
 					.await
@@ -45,15 +43,16 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

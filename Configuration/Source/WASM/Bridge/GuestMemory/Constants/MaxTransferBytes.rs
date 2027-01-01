@@ -9,4 +9,4 @@
 //! - Fixed ceiling; independent of the runtime memory limit.
 
 /// Maximum number of bytes one guest transfer may move.
-pub const Const:u32 = 64 * 1024 * 1024;
+pub const Const: u32 = 64 * 1024 * 1024;

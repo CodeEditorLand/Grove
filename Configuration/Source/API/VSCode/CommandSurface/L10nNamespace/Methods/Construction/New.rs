@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceL10nNamespace {
-
 	/// Create a new L10nNamespace instance (local only).
 	pub fn new() -> Self {
-		Self { bundle:Arc::new(RwLock::new(None)), transport:None }
+		Self { bundle: Arc::new(RwLock::new(None)), transport: None }
 	}
 }
 

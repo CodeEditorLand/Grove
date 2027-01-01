@@ -9,23 +9,16 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Whether `method` is a provider-registration built-in.
 	pub(in crate::Host::Runtime::APIBridge) fn IsProviderRegistration(
-		method:&str,
+		method: &str,
 	) -> bool {
 		method.contains(".register")
-
 			|| method.starts_with("window.create")
-
 			|| method.starts_with("scm.create")
-
 			|| method.starts_with("comments.create")
-
 			|| method.starts_with("notebooks.create")
-
 			|| method.starts_with("tests.create")
-
 			|| method.starts_with("chat.create")
 	}
 }
@@ -33,11 +26,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -63,8 +53,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

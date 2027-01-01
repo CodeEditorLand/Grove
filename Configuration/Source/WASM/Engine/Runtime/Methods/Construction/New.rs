@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Create a new WASM runtime with the given configuration.
 	///
 	/// The sandbox limits are derived from `config`: the per-instance memory
@@ -21,12 +20,12 @@ impl EngineRuntime {
 	///
 	/// Returns an error when the derived limits are invalid or the engine
 	/// cannot be created.
-	pub async fn new(config:WASMConfig) -> Result<Self> {
+	pub async fn new(config: WASMConfig) -> Result<Self> {
 		let limits = MemoryLimits {
 			// Set 75% of max for initial allocation
-			initial_memory_mb:(config.memory_limit_mb as f64 * 0.75) as u64,
+			initial_memory_mb: (config.memory_limit_mb as f64 * 0.75) as u64,
 
-			max_memory_mb:config.memory_limit_mb,
+			max_memory_mb: config.memory_limit_mb,
 
 			..MemoryLimits::default()
 		};
@@ -45,11 +44,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -63,7 +59,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,
@@ -77,7 +72,10 @@ use crate::{
 				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
 				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::{Contract::WASMConfig::WASMConfiguration as WASMConfig, EngineRuntime},
+			Runtime::{
+				Contract::WASMConfig::WASMConfiguration as WASMConfig,
+				EngineRuntime,
+			},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

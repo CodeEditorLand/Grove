@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BridgeHostBridge`: registers synchronous and asynchronous host functions under a
-//!   name, invokes them by name, and tracks async callback tokens.
+//! - `BridgeHostBridge`: registers synchronous and asynchronous host functions
+//!   under a name, invokes them by name, and tracks async callback tokens.
 //! - `Methods::Registration`: `RegisterHostFunction(name, signature, callback)`
 //!   and `RegisterAsyncHostFunction(name, signature, callback)` store the
 //!   callback and signature; inserting a duplicate name overwrites the entry
@@ -27,12 +27,12 @@
 //! - `Codec::MarshalArgsWithGuest(args, context) -> Result<Vec<wasmtime::Val>>`
 //!   marshals strings, arrays and objects as guest pointers to length-prefixed
 //!   UTF-8 JSON buffers allocated through the guest's exported allocator; it
-//!   needs a `GuestMemory::Contract::GuestMemoryContext::ContractGuestMemoryContext` (a `Caller` or
-//!   a `StoreInstance`). `Codec::UnmarshalStringFromGuest(val, context)` reads
-//!   a length-prefixed guest string back out.
-//! - `Contract::Signature::ReturnType::SignatureReturnType::String` is the host-function
-//!   string-return ABI: the exported wrapper returns an `i32` pointer to a
-//!   length-prefixed guest string.
+//!   needs a `GuestMemory::Contract::GuestMemoryContext::ContractGuestMemoryContext`
+//!   (a `Caller` or a `StoreInstance`). `Codec::UnmarshalStringFromGuest(val,
+//!   context)` reads a length-prefixed guest string back out.
+//! - `Contract::Signature::ReturnType::SignatureReturnType::String` is the
+//!   host-function string-return ABI: the exported wrapper returns an `i32`
+//!   pointer to a length-prefixed guest string.
 //!
 //! ## Limits
 //!
@@ -73,7 +73,6 @@ mod Test;
 /// Host Bridge for WASM communication
 #[derive(Debug)]
 pub struct BridgeHostBridge {
-
 	/// Registry of host functions exported to WASM
 	pub(in crate::WASM::Bridge::HostBridge) host_functions:
 		Arc<BBTreeMap<String, HostFunction>>,
@@ -97,7 +96,6 @@ pub struct BridgeHostBridge {
 	/// Pending async response receivers, keyed by callback token
 	pub(in crate::WASM::Bridge::HostBridge) async_receivers: Arc<
 		tokio::sync::Mutex<BBTreeMap<u64, oneshot::Receiver<HostResponse>>>,
-
 	>,
 
 	/// Active async callbacks
@@ -112,15 +110,10 @@ pub struct BridgeHostBridge {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

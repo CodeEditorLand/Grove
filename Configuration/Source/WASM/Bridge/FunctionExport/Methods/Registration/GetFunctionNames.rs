@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Get all registered function names
 	pub async fn GetFunctionNames(&self) -> Vec<String> {
 		self.registry
@@ -23,9 +22,7 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
@@ -36,6 +33,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -44,8 +43,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

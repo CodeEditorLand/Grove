@@ -9,18 +9,16 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show a status-bar message and return a disposable that clears it.
 	pub fn SetStatusBarMessage(
 		&self,
 
-		text:&str,
+		text: &str,
 
-		timeout_ms:Option<u64>,
+		timeout_ms: Option<u64>,
 	) -> Disposable {
 		self.Notify(
 			"window:setStatusBarMessage",
-
 			serde_json::json!({ "text": text, "timeout": timeout_ms }),
 		);
 
@@ -32,9 +30,7 @@ impl WindowSurfaceWindow {
 			if let Some(Transport) = &transport {
 				Self::Send(
 					Transport,
-
 					"window:clearStatusBarMessage",
-
 					serde_json::json!({ "text": text }),
 				);
 			}

@@ -10,19 +10,18 @@
 //! - A clock before the Unix epoch records `0`.
 
 impl StrategyTransportMessage {
-
 	/// Create a new transport message
-	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
+	pub fn new(message_type: impl Into<String>, payload: Bytes) -> Self {
 		Self {
-			message_id:Hosted::Identity::UUID::Mint(),
+			message_id: Hosted::Identity::UUID::Mint(),
 
-			message_type:message_type.into(),
+			message_type: message_type.into(),
 
-			metadata:None,
+			metadata: None,
 
 			payload,
 
-			timestamp:Hosted::Time::Now_Seconds::Fn(),
+			timestamp: Hosted::Time::Now_Seconds::Fn(),
 		}
 	}
 }

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractExtensionInfoRowType`: id, display name, description, version, publisher, path, entry
-//!   point, type, state, activation events, capabilities and dependencies.
+//! - `ContractExtensionInfoRowType`: id, display name, description, version,
+//!   publisher, path, entry point, type, state, activation events, capabilities
+//!   and dependencies.
 //!
 //! ## Limits
 //!
@@ -12,55 +13,75 @@
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractExtensionInfoRowType {
-
 	/// Extension ID (e.g., "publisher.extension-name")
-	pub id:String,
+	pub id: String,
 
 	/// Extension display name
-	pub display_name:String,
+	pub display_name: String,
 
 	/// Extension description
-	pub description:String,
+	pub description: String,
 
 	/// Extension version
-	pub version:String,
+	pub version: String,
 
 	/// Publisher name
-	pub publisher:String,
+	pub publisher: String,
 
 	/// Path to extension directory
-	pub path:PathBuf,
+	pub path: PathBuf,
 
 	/// Entry point file
-	pub entry_point:PathBuf,
+	pub entry_point: PathBuf,
 
 	/// Activation events
-	pub activation_events:Vec<String>,
+	pub activation_events: Vec<String>,
 
 	/// Type of extension (wasm, native, etc.)
-	pub extension_type:ExtensionType,
+	pub extension_type: ExtensionType,
 
 	/// Extension state
-	pub state:ExtensionState,
+	pub state: ExtensionState,
 
 	/// Extension capabilities
-	pub capabilities:Vec<String>,
+	pub capabilities: Vec<String>,
 
 	/// Dependencies
-	pub dependencies:Vec<String>,
+	pub dependencies: Vec<String>,
 
 	/// Extension manifest (JSON)
-	pub manifest:serde_json::Value,
+	pub manifest: serde_json::Value,
 
 	/// Load timestamp
-	pub loaded_at:u64,
+	pub loaded_at: u64,
 
 	/// Activation timestamp
-	pub activated_at:Option<u64>,
+	pub activated_at: Option<u64>,
 }
 
 // Kind subject for one extension discovery record row.
-Common::Define_Notice_Kind!(ExtensionInfoKind, "GroveExtensionInfo", ContractExtensionInfoRowType, Columns = ["id", "display_name", "description", "version", "publisher", "path", "entry_point", "activation_events", "extension_type", "state", "capabilities", "dependencies", "manifest", "loaded_at", "activated_at"]);
+Common::Define_Notice_Kind!(
+	ExtensionInfoKind,
+	"GroveExtensionInfo",
+	ContractExtensionInfoRowType,
+	Columns = [
+		"id",
+		"display_name",
+		"description",
+		"version",
+		"publisher",
+		"path",
+		"entry_point",
+		"activation_events",
+		"extension_type",
+		"state",
+		"capabilities",
+		"dependencies",
+		"manifest",
+		"loaded_at",
+		"activated_at"
+	]
+);
 
 /// Canonical Container row for one extension discovery record.
 pub type ExtensionInfoRow = Common::Notice::Container<ExtensionInfoKind>;

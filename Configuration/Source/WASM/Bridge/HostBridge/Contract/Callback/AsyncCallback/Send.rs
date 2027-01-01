@@ -11,14 +11,13 @@
 //! - Single use: the sender is taken on the first `send`.
 
 impl CallbackAsyncCallback {
-
 	/// Send response through the callback
 	///
 	/// # Errors
 	///
 	/// Returns `BridgeClosed` when the response sender was already taken or
 	/// its receiver has been dropped.
-	pub async fn send(self, response:HostResponse) -> Result<()> {
+	pub async fn send(self, response: HostResponse) -> Result<()> {
 		let mut sender_opt = self.sender.lock().await;
 
 		match sender_opt.take() {
@@ -36,7 +35,6 @@ impl CallbackAsyncCallback {
 use anyhow::Result;
 
 use super::CallbackAsyncCallback;
-
 use crate::WASM::Bridge::HostBridge::Contract::{
 	Error::BridgeError::ErrorBridgeError as BridgeError,
 	Message::HostResponse::MessageHostResponse as HostResponse,

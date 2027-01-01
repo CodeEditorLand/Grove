@@ -10,9 +10,8 @@
 //! - Does not watch any file.
 
 impl ConfigurationConfiguration {
-
 	/// Enable or disable hot reloading
-	pub fn WithHotReload(mut self, enabled:bool) -> Self {
+	pub fn WithHotReload(mut self, enabled: bool) -> Self {
 		self.hot_reload = enabled;
 
 		self

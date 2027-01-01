@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// List extensions in a specific state
 	pub async fn ListExtensionsByState(
 		&self,
 
-		state:ExtensionState,
+		state: ExtensionState,
 	) -> Vec<ExtensionInfoRow> {
 		self.extensions
 			.range_cloned::<String, _>(..)
@@ -30,9 +29,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -40,7 +37,10 @@ use crate::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
+				ExtensionInfo::{
+					ContractExtensionInfoRowType as ExtensionInfo,
+					ExtensionInfoRow,
+				},
 				ExtensionState::ContractExtensionState as ExtensionState,
 			},
 			ExtensionExtensionManager,

@@ -10,9 +10,8 @@
 //! - Does not change the keepalive interval.
 
 impl TransportConfiguration {
-
 	/// Enables or disables keepalive.
-	pub fn WithKeepalive(mut self, Enabled:bool) -> Self {
+	pub fn WithKeepalive(mut self, Enabled: bool) -> Self {
 		self.KeepaliveEnabled = Enabled;
 
 		self

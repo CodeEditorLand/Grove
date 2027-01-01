@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl SpineConnectionSpineConnectionImpl {
-
 	/// Set the heartbeat configuration
-	pub fn SetHeartbeatConfig(&mut self, config:HeartbeatConfig) {
+	pub fn SetHeartbeatConfig(&mut self, config: HeartbeatConfig) {
 		self.heartbeat_config = config;
 	}
 }
@@ -19,7 +18,6 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

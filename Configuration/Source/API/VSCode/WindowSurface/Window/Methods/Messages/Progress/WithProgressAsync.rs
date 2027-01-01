@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Begin a host progress report and return `{ id }`.
 	///
 	/// Sends `progress:begin` with the positional
@@ -19,7 +18,7 @@ impl WindowSurfaceWindow {
 	pub async fn WithProgressAsync(
 		&self,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		let Object = options.as_object();
 
@@ -41,7 +40,6 @@ impl WindowSurfaceWindow {
 		let ID = match self
 			.Request(
 				"progress:begin",
-
 				serde_json::json!([Location, Title, Cancellable]),
 			)
 			.await?

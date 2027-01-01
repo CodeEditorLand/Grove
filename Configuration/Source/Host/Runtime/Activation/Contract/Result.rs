@@ -16,19 +16,18 @@
 /// Extension activation result
 #[derive(Debug, Clone)]
 pub struct ActivationResult {
-
 	/// Extension ID
-	pub extension_id:String,
+	pub extension_id: String,
 
 	/// Activation success
-	pub success:bool,
+	pub success: bool,
 
 	/// Activation time in milliseconds
-	pub time_ms:u64,
+	pub time_ms: u64,
 
 	/// Error message if failed
-	pub error:Option<String>,
+	pub error: Option<String>,
 
 	/// Contributed items
-	pub contributes:Vec<String>,
+	pub contributes: Vec<String>,
 }

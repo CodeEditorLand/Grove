@@ -9,18 +9,17 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Route one provider callback to the extension that registered it.
 	pub async fn InvokeProviderCallback(
 		&self,
 
-		provider:&str,
+		provider: &str,
 
-		id:&str,
+		id: &str,
 
-		callback:&str,
+		callback: &str,
 
-		args:serde_json::Value,
+		args: serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
 		self.api_bridge
 			.InvokeProviderCallback(provider, id, callback, args)
@@ -31,11 +30,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

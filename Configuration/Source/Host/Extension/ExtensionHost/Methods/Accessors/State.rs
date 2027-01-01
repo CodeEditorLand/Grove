@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Get host state
 	pub async fn state(&self) -> HostState { self.state.read().await.clone() }
 }
@@ -17,18 +16,18 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostState::ContractHostState as HostState, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostState::ContractHostState as HostState,
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

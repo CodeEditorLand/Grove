@@ -9,9 +9,10 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// List discovered extensions with name, version and path.
-	pub async fn ListExtensions(detailed:bool) -> Result<Vec<BinaryExtensionInfoRow>> {
+	pub async fn ListExtensions(
+		detailed: bool,
+	) -> Result<Vec<BinaryExtensionInfoRow>> {
 		dev_log!("extensions", "Listing extensions");
 
 		let manager = crate::Host::Extension::ExtensionManager::ExtensionExtensionManager::new(
@@ -26,7 +27,7 @@ impl MainEntryRow {
 			crate::Host::Configuration::Config::ConfigurationConfiguration::default(),
 		);
 
-		let mut Out:Vec<BinaryExtensionInfoRow> = Vec::new();
+		let mut Out: Vec<BinaryExtensionInfoRow> = Vec::new();
 
 		for Path in manager.DiscoverExtensions().await? {
 			let Manifest = Path.join("package.json");
@@ -36,7 +37,6 @@ impl MainEntryRow {
 			};
 
 			let Ok(JSON) = serde_json::from_str::<serde_json::Value>(&Text)
-
 			else {
 				continue;
 			};
@@ -56,23 +56,22 @@ impl MainEntryRow {
 			if detailed {
 				dev_log!(
 					"extensions",
-
 					"Extension: {}@{} ({})",
-
 					Name,
-
 					Version,
-
 					Path.display()
 				);
 			}
 
-			Out.push(BinaryExtensionInfoRow::From_Body(Name.clone(), ExtensionInfo {
-				is_active:false,
-				name:Name,
-				path:Path,
-				version:Version,
-			}));
+			Out.push(BinaryExtensionInfoRow::From_Body(
+				Name.clone(),
+				ExtensionInfo {
+					is_active: false,
+					name: Name,
+					path: Path,
+					version: Version,
+				},
+			));
 		}
 
 		Ok(Out)
@@ -88,7 +87,13 @@ use crate::{
 		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{
 			CLIArgs::CLIArgument as CLIArgs,
-			Entry::{Contract::ExtensionInfo::{BinaryExtensionInfoRow, ContractExtensionInfoRow as ExtensionInfo}, MainEntryRow},
+			Entry::{
+				Contract::ExtensionInfo::{
+					BinaryExtensionInfoRow,
+					ContractExtensionInfoRow as ExtensionInfo,
+				},
+				MainEntryRow,
+			},
 		},
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,

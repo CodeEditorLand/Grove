@@ -14,12 +14,11 @@ pub mod New;
 /// Versioned text document identifier
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct DocumentVersionedTextDocumentIdentifier {
-
 	/// The text document's uri
-	pub uri:String,
+	pub uri: String,
 
 	/// The version number of this document
-	pub version:i32,
+	pub version: i32,
 }
 
 use serde::{Deserialize, Serialize};

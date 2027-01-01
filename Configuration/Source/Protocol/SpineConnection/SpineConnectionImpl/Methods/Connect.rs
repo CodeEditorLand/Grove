@@ -14,7 +14,6 @@
 //!   explicit error naming the missing feature.
 
 impl SpineConnectionSpineConnectionImpl {
-
 	/// Dials Mountain's Mist WebSocket transport at the configured endpoint.
 	pub async fn Connect(&mut self) -> Result<()> {
 		let endpoint = { self.config.read().await.mountain_endpoint.clone() };
@@ -53,9 +52,7 @@ impl SpineConnectionSpineConnectionImpl {
 
 					Err(anyhow::anyhow!(
 						"Failed to connect to Spine at {}: {}",
-
 						url,
-
 						error
 					))
 				},
@@ -81,7 +78,6 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 #[cfg(feature = "websocket")]
@@ -89,7 +85,6 @@ use crate::Transport::{
 	Channel::MistTransport::websocket::MistTransport,
 	Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 };
-
 use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl ChannelIPCTransport {
-
 	/// Stores a lifecycle state.
 	pub(in crate::Transport::Channel::IPCTransport) fn SetState(
 		&self,
 
-		State:TransportState,
+		State: TransportState,
 	) {
 		self.State.store(State.Encode(), Ordering::Release);
 	}
@@ -30,9 +29,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Subscribe to will-delete events.
 	pub fn OnWillDeleteFiles(&self) -> Disposable {
 		self.Subscribe("onWillDeleteFiles")
@@ -19,9 +18,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

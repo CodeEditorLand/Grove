@@ -3,7 +3,6 @@
 /// Asserts the default config carries the default memory limit.
 #[test]
 fn Fn() {
-
 	assert_eq!(WASMConfig::default().memory_limit_mb, DefaultMemoryLimitMB);
 }
 

@@ -10,10 +10,9 @@
 //! - Case-insensitive matching; no other aliases.
 
 impl std::str::FromStr for StrategyTransportType {
-
 	type Err = anyhow::Error;
 
-	fn from_str(s:&str) -> Result<Self, Self::Err> {
+	fn from_str(s: &str) -> Result<Self, Self::Err> {
 		match s.to_lowercase().as_str() {
 			"grpc" => Ok(Self::gRPC),
 

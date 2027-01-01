@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ContractMemoryStats {
-
 	/// Update stats with new allocation
-	pub fn RecordAllocation(&mut self, size_bytes:u64) {
+	pub fn RecordAllocation(&mut self, size_bytes: u64) {
 		self.total_allocated += size_bytes;
 
 		self.allocation_count += 1;

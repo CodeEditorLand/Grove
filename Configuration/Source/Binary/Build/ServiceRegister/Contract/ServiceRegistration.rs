@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractServiceRegistration`: service name, type, version, endpoint, capabilities and
-//!   metadata.
+//! - `ContractServiceRegistration`: service name, type, version, endpoint,
+//!   capabilities and metadata.
 //!
 //! ## Limits
 //! - Classification: external serde wire DTO for the gRPC service-registration
@@ -14,24 +14,23 @@
 /// Service registration information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractServiceRegistration {
-
 	/// Service name
-	pub name:String,
+	pub name: String,
 
 	/// Service type
-	pub service_type:ServiceType,
+	pub service_type: ServiceType,
 
 	/// Service version
-	pub version:String,
+	pub version: String,
 
 	/// Service endpoint
-	pub endpoint:String,
+	pub endpoint: String,
 
 	/// Service capabilities
-	pub capabilities:Vec<String>,
+	pub capabilities: Vec<String>,
 
 	/// Metadata
-	pub metadata:serde_json::Value,
+	pub metadata: serde_json::Value,
 }
 
 use serde::{Deserialize, Serialize};

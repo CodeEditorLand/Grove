@@ -9,4 +9,4 @@
 //! - Callers may override it with a caller-supplied allocator name.
 
 /// Name of the guest allocator export used by default.
-pub const Const:&str = "__grove_alloc";
+pub const Const: &str = "__grove_alloc";

@@ -11,28 +11,24 @@
 /// API call response to an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractAPICallResponse {
-
 	/// Success flag
-	pub success:bool,
+	pub success: bool,
 
 	/// Response data
-	pub data:Option<serde_json::Value>,
+	pub data: Option<serde_json::Value>,
 
 	/// Error message (if failed)
-	pub error:Option<String>,
+	pub error: Option<String>,
 
 	/// Correlation ID (echoed from request)
-	pub correlation_id:Option<String>,
+	pub correlation_id: Option<String>,
 }
 
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -57,8 +53,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

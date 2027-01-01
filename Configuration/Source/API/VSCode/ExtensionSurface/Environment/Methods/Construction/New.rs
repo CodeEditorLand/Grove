@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Create a new Environment instance
 	pub fn new() -> Self {
 		Self {
-			session_id:format!("grove-{}", Hosted::Identity::UUID::Mint()),
+			session_id: format!("grove-{}", Hosted::Identity::UUID::Mint()),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }

@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Commands registered through the bridge, sorted by id.
 	pub fn GetBridgeCommands(&self) -> Vec<String> {
-		let mut IDs:Vec<String> = Vec::new();
+		let mut IDs: Vec<String> = Vec::new();
 
 		let _ = self.command_registrations.scan::<String, ()>(.., |ID, _| {
 			IDs.push(ID.clone());
@@ -22,7 +21,6 @@ impl APIBridgeAPIBridgeImpl {
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
-
 			|ID, _| {
 				IDs.push(ID.clone());
 
@@ -41,11 +39,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -71,8 +66,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

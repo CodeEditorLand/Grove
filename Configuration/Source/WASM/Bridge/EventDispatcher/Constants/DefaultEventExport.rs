@@ -9,4 +9,4 @@
 //! - Default only; `WithExports` can override it.
 
 /// Default export name for host-to-guest event notifications.
-pub const Const:&str = "on_event";
+pub const Const: &str = "on_event";

@@ -9,4 +9,4 @@
 //! - A compile-time constant from Cargo metadata.
 
 /// Grove library version (from `CARGO_PKG_VERSION`).
-pub const Const:&str = env!("CARGO_PKG_VERSION");
+pub const Const: &str = env!("CARGO_PKG_VERSION");

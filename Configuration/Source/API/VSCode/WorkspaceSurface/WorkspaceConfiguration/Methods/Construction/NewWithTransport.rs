@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Create a workspace configuration wired to a Mountain transport.
 	///
 	/// # Arguments
@@ -17,16 +16,16 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 	/// * `section` - Optional section name to retrieve
 	/// * `transport` - Active Mountain transport
 	pub fn NewWithTransport(
-		section:Option<String>,
+		section: Option<String>,
 
-		transport:Arc<Transport>,
+		transport: Arc<Transport>,
 	) -> Self {
 		Self {
-			cache:Arc::new(RwLock::new(BBTreeMap::new())),
+			cache: Arc::new(RwLock::new(BBTreeMap::new())),
 
 			section,
 
-			transport:Some(transport),
+			transport: Some(transport),
 		}
 	}
 }
@@ -34,7 +33,6 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

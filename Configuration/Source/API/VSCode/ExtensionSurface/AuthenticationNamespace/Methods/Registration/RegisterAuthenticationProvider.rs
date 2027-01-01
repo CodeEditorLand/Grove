@@ -9,35 +9,25 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceAuthenticationNamespace {
-
 	/// Register an authentication provider with `ID` and `Label`; returns a
 	/// `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterAuthenticationProvider(
 		&self,
 
-		ID:&str,
+		ID: &str,
 
-		Label:&str,
+		Label: &str,
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"authentication",
-
 			ID,
-
 			Label,
-
 			"authentication.registerAuthenticationProvider",
-
 			"authentication.unregisterAuthenticationProvider",
-
 			"AuthenticationNamespace",
-
 			"registered authentication provider",
-
 			"unregistered authentication provider",
 		)
 	}

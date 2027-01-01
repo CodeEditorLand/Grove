@@ -9,9 +9,8 @@
 //! - Never produces a typed trap.
 
 impl ContractActivationError {
-
 	/// Classify the error of fetching the `activate` export
-	pub fn FromExport(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromExport(error: impl Into<anyhow::Error>) -> Self {
 		Self::Export(error.into())
 	}
 }

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceL10nNamespace {
-
 	/// Return the bundle URI from `VSCODE_L10N_URI`, if set.
 	pub fn URI(&self) -> Option<String> {
 		Hosted::Environment::Read::String("VSCODE_L10N_URI")

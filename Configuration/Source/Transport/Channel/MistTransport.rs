@@ -32,17 +32,18 @@ pub mod websocket {
 	/// established at Mountain boot time.
 	pub struct MistTransport {
 		/// WebSocket endpoint address, for example `ws://127.0.0.1:5051`.
-		Address:String,
+		Address: String,
 
 		/// Stored client, or `None` before `connect` and after `close`.
-		Client:Arc<Mutex<Option<Arc<Mist::WebSocket::Client::WebSocketClient>>>>,
+		Client:
+			Arc<Mutex<Option<Arc<Mist::WebSocket::Client::WebSocketClient>>>>,
 	}
 
 	impl std::fmt::Debug for MistTransport {
 		fn fmt(
 			&self,
 
-			Formatter:&mut std::fmt::Formatter<'_>,
+			Formatter: &mut std::fmt::Formatter<'_>,
 		) -> std::fmt::Result {
 			Formatter
 				.debug_struct("MistTransport")
@@ -55,8 +56,8 @@ pub mod websocket {
 	impl MistTransport {
 		/// Creates a new `MistTransport` targeting `address`
 		/// (e.g. `"ws://127.0.0.1:5051"`).
-		pub fn New(Address:impl Into<String>) -> Self {
-			Self { Address:Address.into(), Client:Arc::new(Mutex::new(None)) }
+		pub fn New(Address: impl Into<String>) -> Self {
+			Self { Address: Address.into(), Client: Arc::new(Mutex::new(None)) }
 		}
 
 		/// Returns the stored client if connected, else `None`.
@@ -71,7 +72,8 @@ pub mod websocket {
 		/// (inherited from Mountain's environment) when present.
 		async fn Dial(
 			&self,
-		) -> anyhow::Result<Arc<Mist::WebSocket::Client::WebSocketClient>> {
+		) -> anyhow::Result<Arc<Mist::WebSocket::Client::WebSocketClient>>
+		{
 			match Hosted::Environment::Read::String("MountainWebSocketSecret")
 				.and_then(|Hex| {
 					Mist::WebSocket::Secret::WebSocketSecret::FromHex(&Hex).ok()
@@ -79,15 +81,16 @@ pub mod websocket {
 				Some(Secret) => {
 					Mist::WebSocket::Client::WebSocketClient::ConnectWithSecret(
 						&self.Address,
-
 						&Secret,
 					)
 					.await
 				},
 
 				None => {
-					Mist::WebSocket::Client::WebSocketClient::Connect(&self.Address)
-						.await
+					Mist::WebSocket::Client::WebSocketClient::Connect(
+						&self.Address,
+					)
+					.await
 				},
 			}
 		}
@@ -97,11 +100,13 @@ pub mod websocket {
 		/// the last connect error once the attempts are exhausted.
 		async fn Reconnect(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::WebSocketClient>, MistTransportError>
-		{
-			const BackoffMilliseconds:[u64; 5] = [100, 200, 400, 1000, 2000];
+		) -> Result<
+			Arc<Mist::WebSocket::Client::WebSocketClient>,
+			MistTransportError,
+		> {
+			const BackoffMilliseconds: [u64; 5] = [100, 200, 400, 1000, 2000];
 
-			let mut LastError:Option<anyhow::Error> = None;
+			let mut LastError: Option<anyhow::Error> = None;
 
 			for Delay in BackoffMilliseconds {
 				tokio::time::sleep(std::time::Duration::from_millis(Delay))
@@ -129,8 +134,10 @@ pub mod websocket {
 		/// a hard `NotConnected` error rather than an implicit dial.
 		async fn LiveClient(
 			&self,
-		) -> Result<Arc<Mist::WebSocket::Client::WebSocketClient>, MistTransportError>
-		{
+		) -> Result<
+			Arc<Mist::WebSocket::Client::WebSocketClient>,
+			MistTransportError,
+		> {
 			let Client = self
 				.GetClient()
 				.await
@@ -142,11 +149,9 @@ pub mod websocket {
 
 	/// Returns `true` when a Mist invoke/notify error string indicates a
 	/// dropped connection (as opposed to a server-side handler error).
-	fn IsDisconnect(Error:&str) -> bool {
+	fn IsDisconnect(Error: &str) -> bool {
 		Error.contains("connection closed")
-
 			|| Error.contains("send failed")
-
 			|| Error.contains("request cancelled")
 	}
 
@@ -185,8 +190,8 @@ pub mod websocket {
 			Ok(())
 		}
 
-		async fn send(&self, Request:&[u8]) -> Result<Vec<u8>, Self::Error> {
-			let Message:serde_json::Value = serde_json::from_slice(Request)?;
+		async fn send(&self, Request: &[u8]) -> Result<Vec<u8>, Self::Error> {
+			let Message: serde_json::Value = serde_json::from_slice(Request)?;
 
 			let Method =
 				G!(Message |> Key("method") |> Texted |> Or("") |> Genic);
@@ -215,8 +220,8 @@ pub mod websocket {
 			Ok(serde_json::to_vec(&Result)?)
 		}
 
-		async fn SendNoResponse(&self, Data:&[u8]) -> Result<(), Self::Error> {
-			let Message:serde_json::Value = serde_json::from_slice(Data)?;
+		async fn SendNoResponse(&self, Data: &[u8]) -> Result<(), Self::Error> {
+			let Message: serde_json::Value = serde_json::from_slice(Data)?;
 
 			let Method =
 				G!(Message |> Key("method") |> Texted |> Or("") |> Genic);
@@ -260,7 +265,6 @@ pub mod websocket {
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
-
 	use tokio::sync::Mutex;
 
 	use crate::Transport::Strategy::{

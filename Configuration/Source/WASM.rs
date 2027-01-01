@@ -10,9 +10,9 @@
 //! - `Limit::DefaultMemoryLimitMB::Const: u64 = 512`,
 //!   `Limit::DefaultMaxExecutionTimeMilliseconds::Const: u64 = 30000` and
 //!   `Limit::DefaultTableSize::Const: u32 = 1024`: the default runtime limits.
-//! - `WASMStats::WASMWASMStats`: counts of loaded modules, active instances, total
-//!   memory, total execution time and function calls; `Default` starts every
-//!   field at zero.
+//! - `WASMStats::WASMWASMStats`: counts of loaded modules, active instances,
+//!   total memory, total execution time and function calls; `Default` starts
+//!   every field at zero.
 //! - `InitWASMRuntime::Fn() -> Result<Engine::Runtime::WASMRuntime>`: async;
 //!   creates a runtime with `WASMConfig::default()`.
 //! - Refuses runtime creation when `WASMRuntime::new` fails (mechanism:

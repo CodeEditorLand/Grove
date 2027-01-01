@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CallbackAsyncHostFunctionCallback`: `fn(Vec<Bytes>) -> Box<dyn Future<Output = Result<Bytes>> + Send +
-//!   Unpin>`.
+//! - `CallbackAsyncHostFunctionCallback`: `fn(Vec<Bytes>) -> Box<dyn
+//!   Future<Output = Result<Bytes>> + Send + Unpin>`.
 //!
 //! ## Limits
 //!
@@ -14,9 +14,7 @@ pub type CallbackAsyncHostFunctionCallback = fn(
 	Vec<Bytes>,
 ) -> Box<
 	dyn std::future::Future<Output = Result<Bytes>> + Send + Unpin,
-
 >;
 
 use anyhow::Result;
-
 use bytes::Bytes;

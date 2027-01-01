@@ -9,4 +9,4 @@
 //! - A compile-time default only.
 
 /// Default heartbeat interval in seconds.
-pub const Const:u64 = 30;
+pub const Const: u64 = 30;

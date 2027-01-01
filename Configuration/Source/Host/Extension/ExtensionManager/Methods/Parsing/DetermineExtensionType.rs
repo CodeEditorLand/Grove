@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Determine extension type
 	pub(in crate::Host::Extension::ExtensionManager) fn DetermineExtensionType(
 		&self,
 
-		path:&Path,
+		path: &Path,
 
-		manifest:&serde_json::Value,
+		manifest: &serde_json::Value,
 	) -> Result<ExtensionType> {
 		// Check for WASM file
 		let wasm_path = path.join("extension.wasm");
@@ -38,9 +37,7 @@ impl ExtensionExtensionManager {
 		match main {
 			Some(main) => {
 				if path.join(main).exists()
-
 					&& (main.ends_with(".js") || main.ends_with(".ts"))
-
 				{
 					return Ok(ExtensionType::JavaScript);
 				}
@@ -59,9 +56,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

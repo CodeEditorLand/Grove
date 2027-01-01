@@ -9,30 +9,29 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Get registered API methods
 	pub async fn GetMethods(&self) -> Vec<APIMethodInfo> {
 		let mut Methods = Vec::new();
 
 		let _ = self.api_methods.scan::<String, ()>(.., |_, m| {
 			Methods.push(APIMethodInfo {
-				builtin:m.builtin.clone(),
+				builtin: m.builtin.clone(),
 
-				call_count:m.call_count,
+				call_count: m.call_count,
 
-				description:m.description.clone(),
+				description: m.description.clone(),
 
-				handler:m.handler.clone(),
+				handler: m.handler.clone(),
 
-				is_async:m.is_async,
+				is_async: m.is_async,
 
-				name:m.name.clone(),
+				name: m.name.clone(),
 
-				parameters:m.parameters.clone(),
+				parameters: m.parameters.clone(),
 
-				returns:m.returns.clone(),
+				returns: m.returns.clone(),
 
-				total_time_us:m.total_time_us,
+				total_time_us: m.total_time_us,
 			});
 
 			std::ops::ControlFlow::Continue(())
@@ -45,11 +44,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -78,8 +74,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

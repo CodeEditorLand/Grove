@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Create a configuration service wired to a Mountain transport;
 	/// `GetAsync` and `SetAsync` then forward to Mountain.
 	pub fn NewWithTransport(
-		config_path:Option<PathBuf>,
+		config_path: Option<PathBuf>,
 
-		transport:Arc<Transport>,
+		transport: Arc<Transport>,
 	) -> Self {
 		let mut Service = Self::new(config_path);
 
@@ -25,19 +24,23 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Services::{
+		ConfigurationService::ServicesConfigurationService,
+		Service::ServicesService as Service,
+	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

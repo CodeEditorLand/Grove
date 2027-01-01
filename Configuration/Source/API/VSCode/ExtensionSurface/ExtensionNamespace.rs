@@ -47,15 +47,14 @@ pub mod Unregister;
 /// Extensions namespace
 #[derive(Debug, Clone)]
 pub struct ExtensionSurfaceExtensionNamespace {
-
 	/// Registered extensions keyed by id.
-	pub(super) extensions:Arc<RwLock<BBTreeMap<String, Extension>>>,
+	pub(super) extensions: Arc<RwLock<BBTreeMap<String, Extension>>>,
 
 	/// Active change-listener registrations.
-	pub(super) store:Arc<ProviderStore>,
+	pub(super) store: Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding subscriptions.
-	pub(super) transport:Option<Arc<Transport>>,
+	pub(super) transport: Option<Arc<Transport>>,
 }
 
 use std::sync::{Arc, RwLock};

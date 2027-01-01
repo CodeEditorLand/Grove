@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ExtensionExtensionMetadata`: `Send + Sync` accessors for the `package.json` metadata fields.
+//! - `ExtensionExtensionMetadata`: `Send + Sync` accessors for the
+//!   `package.json` metadata fields.
 //!
 //! ## Limits
 //!
@@ -10,7 +11,6 @@
 
 /// Provides metadata from an extension's `package.json` manifest.
 pub trait ExtensionExtensionMetadata: Send + Sync {
-
 	/// Returns the extension name.
 	fn name(&self) -> &str;
 

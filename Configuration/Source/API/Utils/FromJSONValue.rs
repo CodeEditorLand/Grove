@@ -10,10 +10,9 @@
 //! - Clones the value before deserializing.
 
 /// Convert a JSON Value to a specific type
-pub fn Fn<T:serde::de::DeserializeOwned>(
-	value:&serde_json::Value,
+pub fn Fn<T: serde::de::DeserializeOwned>(
+	value: &serde_json::Value,
 ) -> Result<T, String> {
-
 	G!(serde_json::from_value(value.clone())
 		|> Context("Failed to deserialize JSON value"))
 }

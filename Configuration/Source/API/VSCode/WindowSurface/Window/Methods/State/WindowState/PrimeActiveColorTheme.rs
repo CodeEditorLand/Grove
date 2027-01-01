@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Prime the cached active color theme.
-	pub fn PrimeActiveColorTheme(&self, theme:serde_json::Value) {
+	pub fn PrimeActiveColorTheme(&self, theme: serde_json::Value) {
 		if let Ok(mut Cache) = self.color_theme.write() {
 			*Cache = theme;
 		}

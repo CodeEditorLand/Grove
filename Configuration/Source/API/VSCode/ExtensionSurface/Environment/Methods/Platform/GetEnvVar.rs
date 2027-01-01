@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Get an environment variable; `None` when unset or not valid Unicode.
-	pub fn GetEnvVar(&self, name:String) -> Option<String> {
+	pub fn GetEnvVar(&self, name: String) -> Option<String> {
 		Hosted::Environment::Read::String(&name)
 	}
 }

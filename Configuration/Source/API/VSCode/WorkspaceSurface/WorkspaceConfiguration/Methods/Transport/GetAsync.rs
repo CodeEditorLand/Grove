@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Get a configuration value via Mountain `configuration:get`; returns an
 	/// error on missing transport, serialization, transport or deserialization
 	/// failure.
-	pub async fn GetAsync<T:serde::de::DeserializeOwned>(
+	pub async fn GetAsync<T: serde::de::DeserializeOwned>(
 		&self,
 
-		key:String,
+		key: String,
 	) -> Result<T, String> {
 		let t = G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());

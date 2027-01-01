@@ -22,18 +22,17 @@
 //!   instantiate them. Extension activation instantiates through the host.
 
 impl HostServer {
-
 	/// Compile and record a WASM module for the request's extension.
 	pub(in crate::Host::Server) async fn LoadWASMModule(
 		&self,
 
-		request:WasmModuleRequest,
+		request: WasmModuleRequest,
 	) -> WasmModuleResponse {
 		if request.wasm_bytes.is_empty() {
 			return WasmModuleResponse {
-				error_message:"LoadWASMModule requires wasm_bytes".to_string(),
+				error_message: "LoadWASMModule requires wasm_bytes".to_string(),
 
-				loaded:false,
+				loaded: false,
 
 				..Default::default()
 			};
@@ -58,13 +57,12 @@ impl HostServer {
 
 			Err(error) => {
 				return WasmModuleResponse {
-					error_message:format!(
+					error_message: format!(
 						"failed to create WASM runtime: {}",
-
 						error
 					),
 
-					loaded:false,
+					loaded: false,
 
 					..Default::default()
 				};
@@ -94,26 +92,25 @@ impl HostServer {
 
 				self.modules.lock().await.insert(
 					key,
-
 					LoadedModule {
-						exported_functions:exported_functions.clone(),
+						exported_functions: exported_functions.clone(),
 
 						loader,
 
-						module_id:metadata.id.clone(),
+						module_id: metadata.id.clone(),
 					},
 				);
 
 				WasmModuleResponse {
-					error_message:String::new(),
+					error_message: String::new(),
 
 					exported_functions,
 
-					loaded:true,
+					loaded: true,
 
 					memory_used_mb,
 
-					module_id:metadata.id.clone(),
+					module_id: metadata.id.clone(),
 
 					..Default::default()
 				}
@@ -121,9 +118,9 @@ impl HostServer {
 
 			Err(error) => {
 				WasmModuleResponse {
-					error_message:error.to_string(),
+					error_message: error.to_string(),
 
-					loaded:false,
+					loaded: false,
 
 					..Default::default()
 				}
@@ -135,7 +132,7 @@ impl HostServer {
 	pub(in crate::Host::Server) async fn UnloadWASMModule(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 	) -> anyhow::Result<bool> {
 		let loaded = self.modules.lock().await.remove(extension_id);
 
@@ -152,7 +149,7 @@ impl HostServer {
 use std::sync::Arc;
 
 use crate::{
-	Host::Server::{LoadedModule, HostServer},
+	Host::Server::{HostServer, LoadedModule},
 	Transport::Channel::gRPCTransport::Generated::{
 		WasmModuleRequest,
 		WasmModuleResponse,

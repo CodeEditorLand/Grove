@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Unload an extension
-	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnloadExtension(&self, extension_id: &str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
 		self.extension_manager
@@ -28,11 +27,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

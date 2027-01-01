@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Key a breakpoint by `id` when present, else by its canonical JSON.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn Breakpoint_Key(
-		Breakpoint:&serde_json::Value,
+		Breakpoint: &serde_json::Value,
 	) -> String {
 		Breakpoint
 			.get("id")

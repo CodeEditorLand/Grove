@@ -9,19 +9,17 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Dispatch one VS Code API call through the host's API bridge.
 	pub async fn CallAPI(
 		&self,
 
-		request:APICallRequest,
+		request: APICallRequest,
 	) -> Result<APICallResponse> {
 		// Only the five mutating `workspace.fs.*` built-ins emit host events.
 		// For every other API call, do not deep-clone the argument list just
 		// to hand it to an emitter that ignores it.
 		let Emits = matches!(
 			request.api_method.as_str(),
-
 			"workspace.fs.createDirectory"
 				| "workspace.fs.writeFile"
 				| "workspace.fs.delete"
@@ -50,11 +48,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

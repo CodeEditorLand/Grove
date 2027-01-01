@@ -10,16 +10,15 @@
 
 /// Name, exports and imports extracted from a compiled module.
 pub(in crate::WASM::Engine::ModuleLoader) struct InstanceModuleInfo {
-
 	/// Module name from the name section (`wasmtime::Module::name()`), `None`
 	/// when the module carries no name section.
-	pub(in crate::WASM::Engine::ModuleLoader) name:Option<String>,
+	pub(in crate::WASM::Engine::ModuleLoader) name: Option<String>,
 
 	/// Export names grouped by kind.
-	pub(in crate::WASM::Engine::ModuleLoader) exports:Exports,
+	pub(in crate::WASM::Engine::ModuleLoader) exports: Exports,
 
 	/// Import declarations.
-	pub(in crate::WASM::Engine::ModuleLoader) imports:Vec<ImportDeclaration>,
+	pub(in crate::WASM::Engine::ModuleLoader) imports: Vec<ImportDeclaration>,
 }
 
 use std::{
@@ -28,11 +27,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

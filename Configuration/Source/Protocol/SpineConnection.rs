@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `SpineConnectionImpl::SpineConnectionSpineConnectionImpl::new(<Config>) -> Self`: starts
-//!   `Disconnected` with default heartbeat config and zeroed metrics.
+//! - `SpineConnectionImpl::SpineConnectionSpineConnectionImpl::new(<Config>) ->
+//!   Self`: starts `Disconnected` with default heartbeat config and zeroed
+//!   metrics.
 //! - `Connect` dials the configured Mountain endpoint through the Mist
 //!   WebSocket transport (when the `websocket` feature is enabled) and moves to
 //!   `Connected`; `Disconnect` closes that transport and moves to

@@ -10,7 +10,6 @@
 
 /// Trait for objects with a unique identifier.
 pub trait IdentityIdentifiable {
-
 	/// Returns the unique identifier.
 	fn id(&self) -> &str;
 }

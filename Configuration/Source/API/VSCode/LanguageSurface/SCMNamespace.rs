@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LanguageSurfaceSCMNamespace`: the namespace state; each method has its own leaf under
-//!   `Methods`.
+//! - `LanguageSurfaceSCMNamespace`: the namespace state; each method has its
+//!   own leaf under `Methods`.
 //! - `Methods`: the namespace methods grouped by category.
 //! - `Clone`/`Debug`/`Default`: the trait impls when present.
 //!
@@ -24,12 +24,11 @@ mod Test;
 /// SCM namespace - the `vscode.scm` surface.
 #[derive(Debug)]
 pub struct LanguageSurfaceSCMNamespace {
-
 	/// Active source-control registrations.
-	store:Arc<ProviderStore>,
+	store: Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding requests.
-	transport:Option<Arc<Transport>>,
+	transport: Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

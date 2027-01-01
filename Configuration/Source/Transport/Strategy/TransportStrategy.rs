@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StrategyTransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`, `IsConnected` and
-//!   `TransportType`, with an associated `Error` type.
+//! - `StrategyTransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`,
+//!   `IsConnected` and `TransportType`, with an associated `Error` type.
 //! - `send` and `SendNoResponse` perform real transport I/O; a strategy never
 //!   returns an empty success without a reply.
 //!
@@ -17,7 +17,6 @@
 /// a common interface for connecting, sending, and closing connections.
 #[async_trait]
 pub trait StrategyTransportStrategy: Send + Sync {
-
 	/// Error type for this transport
 	type Error: std::error::Error + Send + Sync + 'static;
 
@@ -25,10 +24,10 @@ pub trait StrategyTransportStrategy: Send + Sync {
 	async fn connect(&self) -> Result<(), Self::Error>;
 
 	/// Send a request and receive a response
-	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error>;
+	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error>;
 
 	/// Send data without expecting a response (fire and forget)
-	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error>;
+	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error>;
 
 	/// Close the transport connection
 	async fn close(&self) -> Result<(), Self::Error>;

@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Update an API context
-	pub async fn UpdateContext(&self, context:APIContext) -> Result<()> {
+	pub async fn UpdateContext(&self, context: APIContext) -> Result<()> {
 		let _ = self.contexts.insert(context.context_id.clone(), context);
 
 		// Refresh the active context count after the upsert
@@ -34,11 +33,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -67,8 +63,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

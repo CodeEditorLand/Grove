@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
-
 	/// Ask the host whether a file is ignored for language-model purposes.
-	pub async fn FileIsIgnored(&self, URI:&str) -> Result<bool, String> {
+	pub async fn FileIsIgnored(&self, URI: &str) -> Result<bool, String> {
 		match self
 			.Request("lm:fileIsIgnored", serde_json::json!({ "uri": URI }))
 			.await?
@@ -31,7 +30,6 @@ impl LanguageSurfaceLmNamespace {
 			Other => {
 				Err(format!(
 					"lm:fileIsIgnored: unexpected reply shape {}",
-
 					Other
 				))
 			},

@@ -9,22 +9,19 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Shutdown the host and clean up resources
 	pub async fn shutdown(&self) -> Result<()> {
 		dev_log!("lifecycle", "Shutting down extension host");
 
 		*self.state.write().await = HostState::ShuttingDown;
 
-		let mut FirstError:Option<anyhow::Error> = None;
+		let mut FirstError: Option<anyhow::Error> = None;
 
 		// Deactivate all extensions
 		if let Err(e) = self.DeactivateAll().await {
 			dev_log!(
 				"lifecycle",
-
 				"error: error deactivating extensions during shutdown: {}",
-
 				e
 			);
 
@@ -37,9 +34,7 @@ impl ExtensionExtensionHost {
 		if let Err(e) = self.transport.close().await {
 			dev_log!(
 				"lifecycle",
-
 				"error: error closing transport during shutdown: {}",
-
 				e
 			);
 
@@ -72,18 +67,18 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostState::ContractHostState as HostState, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostState::ContractHostState as HostState,
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

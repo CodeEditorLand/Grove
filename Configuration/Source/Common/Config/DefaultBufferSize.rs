@@ -9,4 +9,4 @@
 //! - A compile-time default only.
 
 /// Default buffer size for I/O operations (8 KiB).
-pub const Const:usize = 8192;
+pub const Const: usize = 8192;

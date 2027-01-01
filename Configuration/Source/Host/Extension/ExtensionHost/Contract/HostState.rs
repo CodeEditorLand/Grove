@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractHostState`: Created, Initializing, Ready, Running, ShuttingDown, Terminated
-//!   and Error host states.
+//! - `ContractHostState`: Created, Initializing, Ready, Running, ShuttingDown,
+//!   Terminated and Error host states.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Host state
 #[derive(Debug, Clone, PartialEq)]
 pub enum ContractHostState {
-
 	/// Host has been created but not initialized
 	Created,
 

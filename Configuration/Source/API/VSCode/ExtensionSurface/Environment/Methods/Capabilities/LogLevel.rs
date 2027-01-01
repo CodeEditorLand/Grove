@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Get the current log level.
 	pub fn LogLevel(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_LOG_LEVEL")

@@ -9,4 +9,4 @@
 //! - Optional export; the host does not free allocations itself.
 
 /// Name of the optional guest deallocator export.
-pub const Const:&str = "__grove_free";
+pub const Const: &str = "__grove_free";

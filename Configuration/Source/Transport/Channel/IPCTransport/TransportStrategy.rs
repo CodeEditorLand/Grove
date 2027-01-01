@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` dials the
-//!   existing socket/pipe, `send` writes one request frame and returns the
-//!   correlated reply payload, `SendNoResponse` writes one notification frame,
-//!   `close` drops the stream, `IsConnected` reads the relaxed atomic and
-//!   `TransportType` returns `IPC`.
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`:
+//!   `connect` dials the existing socket/pipe, `send` writes one request frame
+//!   and returns the correlated reply payload, `SendNoResponse` writes one
+//!   notification frame, `close` drops the stream, `IsConnected` reads the
+//!   relaxed atomic and `TransportType` returns `IPC`.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,6 @@
 
 #[async_trait]
 impl TransportStrategy for ChannelIPCTransport {
-
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -45,7 +44,6 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			let Stream = match tokio::time::timeout(
 				self.Configuration.ConnectionTimeout,
-
 				tokio::net::UnixStream::connect(&SocketPath),
 			)
 			.await
@@ -57,7 +55,6 @@ impl TransportStrategy for ChannelIPCTransport {
 
 					return Err(IPCTransportError::ConnectionFailed(format!(
 						"failed to connect to socket {:?}: {}",
-
 						SocketPath, Error
 					)));
 				},
@@ -76,9 +73,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
-
 				"IPC connection established: {:?}",
-
 				SocketPath
 			);
 		}
@@ -105,7 +100,6 @@ impl TransportStrategy for ChannelIPCTransport {
 			loop {
 				match tokio::net::windows::named_pipe::ClientOptions::new()
 					.open(PipeName.as_str())
-
 				{
 					Ok(Client) => {
 						*self.Connection.lock().await = Some(Client);
@@ -115,9 +109,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 						dev_log!(
 							"transport",
-
 							"IPC connection established: {}",
-
 							PipeName
 						);
 
@@ -150,7 +142,6 @@ impl TransportStrategy for ChannelIPCTransport {
 						return Err(IPCTransportError::ConnectionFailed(
 							format!(
 								"failed to open named pipe {}: {}",
-
 								PipeName, Error
 							),
 						));
@@ -169,7 +160,7 @@ impl TransportStrategy for ChannelIPCTransport {
 		Ok(())
 	}
 
-	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
+	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
 			let Clock = Hosted::Time::System_Clock::New();
@@ -182,9 +173,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
-
 				"Sending IPC request ({} bytes)",
-
 				request.len()
 			);
 
@@ -231,7 +220,7 @@ impl TransportStrategy for ChannelIPCTransport {
 		}
 	}
 
-	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
 			let Clock = Hosted::Time::System_Clock::New();
@@ -244,9 +233,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
-
 				"Sending IPC notification ({} bytes)",
-
 				data.len()
 			);
 
@@ -274,7 +261,6 @@ impl TransportStrategy for ChannelIPCTransport {
 					ConnectionGuard
 						.as_mut()
 						.ok_or(IPCTransportError::NotConnected)?,
-
 					&Envelope,
 				)
 				.await
@@ -356,16 +342,13 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
 };
 
 use super::ChannelIPCTransport;
-
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{

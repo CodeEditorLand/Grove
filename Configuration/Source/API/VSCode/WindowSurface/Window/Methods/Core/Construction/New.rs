@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Create a new Window instance
 	pub fn new() -> Self {
 		Self {
-			active_editor:Arc::new(RwLock::new(None)),
+			active_editor: Arc::new(RwLock::new(None)),
 
-			color_theme:Arc::new(RwLock::new(serde_json::json!({
+			color_theme: Arc::new(RwLock::new(serde_json::json!({
 				"id": "Default Dark Modern",
 				"kind": 2,
 				"kindName": "dark",
@@ -24,13 +23,13 @@ impl WindowSurfaceWindow {
 				"type": 2,
 			}))),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 
-			visible_editors:Arc::new(RwLock::new(Vec::new())),
+			visible_editors: Arc::new(RwLock::new(Vec::new())),
 
-			window_state:Arc::new(RwLock::new(serde_json::json!({
+			window_state: Arc::new(RwLock::new(serde_json::json!({
 				"active": true,
 				"focused": true,
 				"isFullScreen": false,

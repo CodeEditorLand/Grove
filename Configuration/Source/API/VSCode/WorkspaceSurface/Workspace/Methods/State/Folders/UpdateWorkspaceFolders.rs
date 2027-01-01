@@ -9,21 +9,19 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Update the workspace folders list.
 	pub async fn UpdateWorkspaceFolders(
 		&self,
 
-		start:Option<u32>,
+		start: Option<u32>,
 
-		delete_count:Option<u32>,
+		delete_count: Option<u32>,
 
-		added:Option<Vec<WorkspaceFolder>>,
+		added: Option<Vec<WorkspaceFolder>>,
 	) -> Result<bool, String> {
 		let reply = self
 			.Request(
 				"workspace:updateWorkspaceFolders",
-
 				serde_json::json!({
 					"added": added.clone(),
 					"deleteCount": delete_count,
@@ -67,9 +65,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -80,7 +76,10 @@ use crate::{
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::{WorkspaceSurfaceWorkspace, WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder},
+			Workspace::{
+				WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+				WorkspaceSurfaceWorkspace,
+			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},

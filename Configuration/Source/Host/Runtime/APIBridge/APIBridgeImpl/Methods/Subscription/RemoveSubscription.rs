@@ -9,19 +9,18 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Remove one extension from an event's subscriber list.
 	pub(in crate::Host::Runtime::APIBridge) fn RemoveSubscription(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		event:&str,
+		event: &str,
 	) {
 		let Subscribers =
 			self.event_subscriptions.get_cloned(event).unwrap_or_default();
 
-		let Remaining:Vec<String> = Subscribers
+		let Remaining: Vec<String> = Subscribers
 			.into_iter()
 			.filter(|Subscriber| Subscriber != extension_id)
 			.collect();
@@ -38,11 +37,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -68,8 +64,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

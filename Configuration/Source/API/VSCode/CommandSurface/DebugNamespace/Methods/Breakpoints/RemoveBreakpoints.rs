@@ -9,21 +9,18 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Remove breakpoints.
 	pub fn RemoveBreakpoints(
 		&self,
 
-		Breakpoints:Vec<serde_json::Value>,
+		Breakpoints: Vec<serde_json::Value>,
 	) -> Result<(), String> {
 		self.RemoveLocalBreakpoints(&Breakpoints);
 
 		if self.transport.is_some() {
 			self.Forward(
 				"debug:removeBreakpoints",
-
 				"breakpoints",
-
 				serde_json::json!(Breakpoints),
 			)?;
 		}

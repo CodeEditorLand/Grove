@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Instantiate a module with a caller-supplied linker.
 	///
 	/// # Errors
@@ -18,20 +17,20 @@ impl EngineModuleLoader {
 	pub fn InstantiateWithLinker(
 		&self,
 
-		module:&Module,
+		module: &Module,
 
-		mut store:Store<StoreData>,
+		mut store: Store<StoreData>,
 
-		linker:Linker<StoreData>,
+		linker: Linker<StoreData>,
 	) -> Result<WASMInstance> {
 		dev_log!("wasm", "Instantiating WASM module with supplied linker");
 
 		let instance = linker.instantiate(&mut store, module)?;
 
 		Ok(WASMInstance {
-			id:GenerateInstanceID(),
+			id: GenerateInstanceID(),
 			instance,
-			module:Arc::new(module.clone()),
+			module: Arc::new(module.clone()),
 			store,
 		})
 	}
@@ -43,11 +42,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

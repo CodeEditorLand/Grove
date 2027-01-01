@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LifecycleStateful`: associated `State: Clone` plus `state`, `SetState` and
-//!   `RestoreState`.
+//! - `LifecycleStateful`: associated `State: Clone` plus `state`, `SetState`
+//!   and `RestoreState`.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,6 @@
 
 /// Trait for objects with observable state.
 pub trait LifecycleStateful {
-
 	/// The state type.
 	type State: Clone;
 
@@ -19,8 +18,8 @@ pub trait LifecycleStateful {
 	fn state(&self) -> Self::State;
 
 	/// Sets the state.
-	fn SetState(&mut self, state:Self::State) -> anyhow::Result<()>;
+	fn SetState(&mut self, state: Self::State) -> anyhow::Result<()>;
 
 	/// Restores the state from a previous snapshot.
-	fn RestoreState(&mut self, state:Self::State) -> anyhow::Result<()>;
+	fn RestoreState(&mut self, state: Self::State) -> anyhow::Result<()>;
 }

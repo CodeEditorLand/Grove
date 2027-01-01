@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Convert a debug source to a URI.
 	pub async fn AsDebugSourceURI(
 		&self,
 
-		Source:serde_json::Value,
+		Source: serde_json::Value,
 	) -> Result<Option<String>, String> {
 		match self
 			.Request(
 				"debug:asDebugSourceUri",
-
 				serde_json::json!({ "source": Source }),
 			)
 			.await?

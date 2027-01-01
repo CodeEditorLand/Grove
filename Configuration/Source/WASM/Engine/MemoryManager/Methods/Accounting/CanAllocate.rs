@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Check if memory can be allocated
-	pub fn CanAllocate(&self, requested_bytes:u64) -> bool {
+	pub fn CanAllocate(&self, requested_bytes: u64) -> bool {
 		let current = self.CurrentUsageBytes();
 
 		// Same overflow hazard as `ValidateRequest`: a wrapped sum would
@@ -30,9 +29,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

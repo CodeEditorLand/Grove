@@ -10,45 +10,41 @@
 
 /// API method registration
 pub struct ContractAPIMethodInfo {
-
 	/// Method name. Built-ins borrow their name from the static dispatch
 	/// table; dynamically registered methods own theirs.
-	pub(in crate::Host::Runtime::APIBridge) name:Cow<'static, str>,
+	pub(in crate::Host::Runtime::APIBridge) name: Cow<'static, str>,
 
 	/// Description. Borrowed for built-ins, owned for dynamic registrations.
-	pub(in crate::Host::Runtime::APIBridge) description:Cow<'static, str>,
+	pub(in crate::Host::Runtime::APIBridge) description: Cow<'static, str>,
 
 	/// Parameters schema (JSON Schema)
 	pub(in crate::Host::Runtime::APIBridge) parameters:
 		Option<serde_json::Value>,
 
 	/// Return type schema (JSON Schema)
-	pub(in crate::Host::Runtime::APIBridge) returns:Option<serde_json::Value>,
+	pub(in crate::Host::Runtime::APIBridge) returns: Option<serde_json::Value>,
 
 	/// Whether this method is async
-	pub(in crate::Host::Runtime::APIBridge) is_async:bool,
+	pub(in crate::Host::Runtime::APIBridge) is_async: bool,
 
 	/// Call count
-	pub(in crate::Host::Runtime::APIBridge) call_count:u64,
+	pub(in crate::Host::Runtime::APIBridge) call_count: u64,
 
 	/// Total execution time in microseconds
-	pub(in crate::Host::Runtime::APIBridge) total_time_us:u64,
+	pub(in crate::Host::Runtime::APIBridge) total_time_us: u64,
 
 	/// Registered handler function
-	pub(in crate::Host::Runtime::APIBridge) handler:Option<APIHandler>,
+	pub(in crate::Host::Runtime::APIBridge) handler: Option<APIHandler>,
 
 	/// Built-in dispatch name, if this method is backed by `DispatchBuiltin`.
-	pub(in crate::Host::Runtime::APIBridge) builtin:Option<Cow<'static, str>>,
+	pub(in crate::Host::Runtime::APIBridge) builtin: Option<Cow<'static, str>>,
 }
 
 use std::{borrow::Cow, sync::Arc};
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -74,8 +70,8 @@ use crate::{
 	Host::Runtime::APIBridge::Contract::APIHandler::ContractAPIHandler as APIHandler,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Notify watchers of configuration changes
 	pub(in crate::Services::ConfigurationService) async fn NotifyWatchers(
 		&self,
 
-		key:String,
+		key: String,
 
-		value:Value,
+		value: Value,
 	) {
 		let Callbacks = self
 			.watchers
@@ -31,7 +30,6 @@ impl ServicesConfigurationService {
 						Err(e) => {
 							dev_log!(
 								"config",
-
 								"warn: configuration watcher callback failed: \
 								 {}",
 								e
@@ -48,19 +46,23 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Services::{
+		ConfigurationService::ServicesConfigurationService,
+		Service::ServicesService as Service,
+	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

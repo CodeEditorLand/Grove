@@ -9,4 +9,4 @@
 //! - A compile-time constant; it does not inspect the installed VS Code build.
 
 /// VS Code API version compatibility
-pub const Const:&str = "1.85.0";
+pub const Const: &str = "1.85.0";

@@ -9,19 +9,18 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Create a new workspace configuration
 	///
 	/// # Arguments
 	///
 	/// * `section` - Optional section name to retrieve
-	pub fn new(section:Option<String>) -> Self {
+	pub fn new(section: Option<String>) -> Self {
 		Self {
-			cache:Arc::new(RwLock::new(BBTreeMap::new())),
+			cache: Arc::new(RwLock::new(BBTreeMap::new())),
 
 			section,
 
-			transport:None,
+			transport: None,
 		}
 	}
 }
@@ -29,7 +28,6 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 use std::sync::{Arc, RwLock};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json;
 
 use crate::{

@@ -10,13 +10,12 @@
 
 /// Extract a URI argument: a string or an object with `uri`/`fsPath`/`path`.
 pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Args:&[serde_json::Value],
+	Args: &[serde_json::Value],
 
-	Index:usize,
+	Index: usize,
 
-	Method:&str,
+	Method: &str,
 ) -> Result<String> {
-
 	match Args.get(Index) {
 		Some(serde_json::Value::String(URI)) => Ok(URI.clone()),
 
@@ -35,9 +34,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 		_ => {
 			Err(anyhow::anyhow!(
 				"{} needs a string or object argument {}",
-
 				Method,
-
 				Index
 			))
 		},
@@ -47,11 +44,8 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -76,8 +70,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

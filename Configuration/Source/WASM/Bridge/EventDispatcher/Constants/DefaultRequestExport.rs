@@ -9,4 +9,4 @@
 //! - Default only; `WithExports` can override it.
 
 /// Default export name for host-to-guest request/response callbacks.
-pub const Const:&str = "on_request";
+pub const Const: &str = "on_request";

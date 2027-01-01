@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ChannelgRPCTransport {
-
 	/// Drops the channel and clears the connected flag after a
 	/// connection-level failure.
 	pub(in crate::Transport::Channel::gRPCTransport) async fn MarkConnectionLost(
@@ -27,9 +26,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -52,7 +49,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,

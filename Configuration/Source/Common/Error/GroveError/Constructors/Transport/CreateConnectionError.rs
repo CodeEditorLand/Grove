@@ -9,14 +9,16 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create connection error
 	pub fn CreateConnectionError(
-		endpoint:impl Into<String>,
+		endpoint: impl Into<String>,
 
-		reason:impl Into<String>,
+		reason: impl Into<String>,
 	) -> Self {
-		Self::ConnectionError { endpoint:endpoint.into(), reason:reason.into() }
+		Self::ConnectionError {
+			endpoint: endpoint.into(),
+			reason: reason.into(),
+		}
 	}
 }
 

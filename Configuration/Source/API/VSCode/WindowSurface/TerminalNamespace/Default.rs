@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Default for WindowSurfaceTerminalNamespace {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -18,7 +17,6 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use super::WindowSurfaceTerminalNamespace;
-
 use crate::{
 	API::VSCode::Contract::{
 		Disposable::ContractDisposable as Disposable,

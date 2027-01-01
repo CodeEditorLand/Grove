@@ -10,13 +10,12 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show an open dialog and return the chosen paths, or an empty list when
 	/// no UI round-trip is available.
 	pub async fn ShowOpenDialog(
 		&self,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<Vec<String>, String> {
 		match self.Request("dialog:showOpenDialog", options).await? {
 			Some(serde_json::Value::Array(Items)) => {

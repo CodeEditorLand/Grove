@@ -17,9 +17,8 @@
 /// request.
 #[derive(serde::Deserialize)]
 struct MethodProbe {
-
 	#[serde(default)]
-	method:Option<String>,
+	method: Option<String>,
 }
 
 /// Returns the JSON `method` field of a request, or `transport:send` when the
@@ -29,8 +28,7 @@ struct MethodProbe {
 /// rejects (malformed JSON, non-string `method`, duplicate keys or a
 /// non-object root) falls back to the original whole-value read so the
 /// accepted inputs and the default stay identical.
-pub(crate) fn Fn(Request:&[u8]) -> String {
-
+pub(crate) fn Fn(Request: &[u8]) -> String {
 	if let Ok(Probe) = serde_json::from_slice::<MethodProbe>(Request) {
 		return Probe.method.unwrap_or_else(|| "transport:send".to_string());
 	}

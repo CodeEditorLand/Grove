@@ -9,16 +9,14 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Unload an extension: refuses an unknown id and decrements
 	/// `stats.total_loaded` for the removed entry.
-	pub async fn UnloadExtension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnloadExtension(&self, extension_id: &str) -> Result<()> {
 		dev_log!("extensions", "Unloading extension: {}", extension_id);
 
 		if self.extensions.remove(extension_id).is_none() {
 			return Err(anyhow::anyhow!(
 				"Extension not loaded: {}",
-
 				extension_id
 			));
 		}
@@ -39,9 +37,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

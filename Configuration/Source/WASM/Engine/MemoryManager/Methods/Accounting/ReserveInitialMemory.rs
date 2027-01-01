@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Book the configured initial allocation for an instance.
 	///
 	/// `initial_memory_mb` is the memory the sandbox grants an instance at
@@ -23,7 +22,7 @@ impl EngineMemoryManager {
 	///
 	/// Returns the number of bytes reserved (0 when the configured initial
 	/// allocation is 0).
-	pub fn ReserveInitialMemory(&mut self, instance_id:&str) -> u64 {
+	pub fn ReserveInitialMemory(&mut self, instance_id: &str) -> u64 {
 		let bytes = self.limits.InitialMemoryBytes();
 
 		if bytes == 0 {
@@ -31,19 +30,19 @@ impl EngineMemoryManager {
 		}
 
 		let allocation = MemoryAllocation {
-			allocated_at:Hosted::Time::Now_Seconds::Fn(),
+			allocated_at: Hosted::Time::Now_Seconds::Fn(),
 
-			id:format!("initial-{}", Hosted::Identity::UUID::Mint()),
+			id: format!("initial-{}", Hosted::Identity::UUID::Mint()),
 
-			instance_id:instance_id.to_string(),
+			instance_id: instance_id.to_string(),
 
-			is_shared:false,
+			is_shared: false,
 
-			max_size_bytes:self.limits.MaxMemoryBytes().saturating_sub(bytes),
+			max_size_bytes: self.limits.MaxMemoryBytes().saturating_sub(bytes),
 
-			memory_type:"initial".to_string(),
+			memory_type: "initial".to_string(),
 
-			size_bytes:bytes,
+			size_bytes: bytes,
 		};
 
 		self.allocations.push(allocation);
@@ -58,11 +57,9 @@ impl EngineMemoryManager {
 
 		dev_log!(
 			"wasm",
-
 			"Reserved configured initial allocation of {} bytes for instance \
 			 {}",
 			bytes,
-
 			instance_id
 		);
 
@@ -76,9 +73,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

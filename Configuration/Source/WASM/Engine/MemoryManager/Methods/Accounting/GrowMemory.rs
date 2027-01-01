@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Grow existing memory allocation
 	///
 	/// # Errors
@@ -19,21 +18,17 @@ impl EngineMemoryManager {
 	pub fn GrowMemory(
 		&mut self,
 
-		instance_id:&str,
+		instance_id: &str,
 
-		memory_id:&str,
+		memory_id: &str,
 
-		additional_bytes:u64,
+		additional_bytes: u64,
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
-
 			"Growing memory {} for instance {} by {} bytes",
-
 			memory_id,
-
 			instance_id,
-
 			additional_bytes
 		);
 
@@ -66,9 +61,7 @@ impl EngineMemoryManager {
 
 		dev_log!(
 			"wasm",
-
 			"Memory grown successfully. New size: {} bytes",
-
 			NewSize
 		);
 
@@ -82,9 +75,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

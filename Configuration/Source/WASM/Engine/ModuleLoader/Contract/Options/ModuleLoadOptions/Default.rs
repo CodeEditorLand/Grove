@@ -10,20 +10,19 @@
 //! - Same defaults for every loader.
 
 impl Default for OptionsModuleLoadOptions {
-
 	fn default() -> Self {
 		Self {
-			cache_dir:None,
+			cache_dir: None,
 
-			custom_linker:false,
+			custom_linker: false,
 
-			enable_cache:true,
+			enable_cache: true,
 
-			lazy_compilation:false,
+			lazy_compilation: false,
 
-			optimized:true,
+			optimized: true,
 
-			validate:true,
+			validate: true,
 		}
 	}
 }

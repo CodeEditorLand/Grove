@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CommandSurfaceTestingNamespace`: the namespace state; each method has its own leaf under
-//!   `Methods`.
+//! - `CommandSurfaceTestingNamespace`: the namespace state; each method has its
+//!   own leaf under `Methods`.
 //! - `Methods`: the namespace methods grouped by category.
 //! - `Clone`/`Debug`/`Default`: the trait impls when present.
 //!
@@ -24,12 +24,11 @@ mod Test;
 /// Testing namespace - the `vscode.tests` surface.
 #[derive(Debug)]
 pub struct CommandSurfaceTestingNamespace {
-
 	/// Active test-controller registrations.
-	store:Arc<ProviderStore>,
+	store: Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding requests.
-	transport:Option<Arc<Transport>>,
+	transport: Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

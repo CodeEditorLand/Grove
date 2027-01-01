@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl ChannelgRPCTransport {
-
 	/// Performs one `ExtensionAPICall` RPC and returns the correlated reply
 	/// bytes.
 	pub(in crate::Transport::Channel::gRPCTransport) async fn SendRequest(
 		&self,
 
-		request:&[u8],
+		request: &[u8],
 	) -> Result<Vec<u8>, gRPCTransportError> {
 		#[cfg(not(target_arch = "wasm32"))]
 		{
@@ -30,13 +29,13 @@ impl ChannelgRPCTransport {
 			let APIMethod = RequestMethod(request);
 
 			let APIRequest = ApiCallRequest {
-				arguments:request.to_vec(),
+				arguments: request.to_vec(),
 
-				api_method:APIMethod,
+				api_method: APIMethod,
 
-				correlation_id:CorrelationID.clone(),
+				correlation_id: CorrelationID.clone(),
 
-				extension_id:None,
+				extension_id: None,
 			};
 
 			let Call = async {
@@ -62,7 +61,6 @@ impl ChannelgRPCTransport {
 
 			let Response = match tokio::time::timeout(
 				self.Configuration.RequestTimeout,
-
 				Call,
 			)
 			.await
@@ -75,7 +73,6 @@ impl ChannelgRPCTransport {
 			if Response.correlation_id != CorrelationID {
 				return Err(gRPCTransportError::ReceiveFailed(format!(
 					"correlation id mismatch: expected {}, received {}",
-
 					CorrelationID, Response.correlation_id
 				)));
 			}
@@ -111,9 +108,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -136,7 +131,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,

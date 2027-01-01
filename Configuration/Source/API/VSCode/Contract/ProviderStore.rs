@@ -38,14 +38,13 @@ mod Test;
 /// removed when `Disposable::dispose()` is called on the returned handle.
 #[derive(Debug, Default)]
 pub struct ContractProviderStore {
-
 	/// Map from handle to `(provider_type, selector, trigger_characters)`. The
 	/// key is `u64` because a thread-shared `BBTreeMap` needs an inline key
 	/// (only 64- and 128-bit integers have one).
-	pub entries:BBTreeMap<u64, (String, String, String)>,
+	pub entries: BBTreeMap<u64, (String, String, String)>,
 
 	/// Monotonically increasing handle counter.
-	pub next_handle:AtomicU32,
+	pub next_handle: AtomicU32,
 }
 
 use std::sync::atomic::AtomicU32;

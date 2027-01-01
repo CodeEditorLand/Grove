@@ -19,12 +19,11 @@
 //!   plain strings rather than the structured contribution object.
 
 impl HostServer {
-
 	/// Load an extension from a wire manifest.
 	pub(in crate::Host::Server) async fn LoadExtension(
 		&self,
 
-		manifest:&ExtensionManifest,
+		manifest: &ExtensionManifest,
 	) -> anyhow::Result<String> {
 		let entry = manifest.entry_point.trim();
 
@@ -57,14 +56,12 @@ impl HostServer {
 		if manifest.binary_data.is_empty() {
 			anyhow::bail!(
 				"LoadExtension requires binary_data when entry_point '{}' does not exist",
-
 				entry
 			);
 		}
 
 		let (publisher, name) = match identifier.id.split_once('.') {
 			Some((publisher, name))
-
 				if !publisher.is_empty() && !name.is_empty() =>
 			{
 				(publisher.to_string(), name.to_string())
@@ -102,7 +99,6 @@ impl HostServer {
 
 		tokio::fs::write(
 			directory.join("extension.wasm"),
-
 			&manifest.binary_data,
 		)
 		.await
@@ -110,9 +106,7 @@ impl HostServer {
 
 		dev_log!(
 			"extensions",
-
 			"Staged extension manifest and binary in {:?}",
-
 			directory
 		);
 

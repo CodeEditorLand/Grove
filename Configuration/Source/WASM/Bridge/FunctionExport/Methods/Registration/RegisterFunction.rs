@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Register a host function for export to WASM
 	///
 	/// # Errors
@@ -19,11 +18,11 @@ impl BridgeFunctionExport {
 	pub async fn RegisterFunction(
 		&self,
 
-		name:&str,
+		name: &str,
 
-		signature:FunctionSignature,
+		signature: FunctionSignature,
 
-		callback:HostFunctionCallback,
+		callback: HostFunctionCallback,
 	) -> Result<()> {
 		dev_log!("wasm", "Registering host function for export: {}", name);
 
@@ -39,7 +38,6 @@ impl BridgeFunctionExport {
 		if Count >= self.config.max_functions {
 			return Err(anyhow::anyhow!(
 				"Maximum number of exported functions reached: {}",
-
 				self.config.max_functions
 			));
 		}
@@ -54,17 +52,15 @@ impl BridgeFunctionExport {
 
 		let _ = self.registry.functions.insert(
 			name.to_string(),
-
 			RegisteredHostFunction {
-				callback:Some(callback),
-				name:name.to_string(),
+				callback: Some(callback),
+				name: name.to_string(),
 				registered_at,
 				signature,
-			stats:FunctionStatsRow::From_Body(
-				format!("Grove.FunctionStats/{name}"),
-
-				FunctionStats::default(),
-			),
+				stats: FunctionStatsRow::From_Body(
+					format!("Grove.FunctionStats/{name}"),
+					FunctionStats::default(),
+				),
 			},
 		);
 
@@ -77,25 +73,28 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
+			BridgeFunctionExport,
 			Contract::{
-			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
+				FunctionStats::{
+					ContractFunctionStats as FunctionStats,
+					FunctionStatsRow,
+				},
 				RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			},
-			BridgeFunctionExport,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -104,8 +103,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

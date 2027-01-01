@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `WASMConfiguration`: memory limit, max execution time, WASI, debug, threads,
-//!   host-memory, fuel, lazy-compilation, cache and optimization flags, plus
-//!   the WASI capability grants.
+//! - `WASMConfiguration`: memory limit, max execution time, WASI, debug,
+//!   threads, host-memory, fuel, lazy-compilation, cache and optimization
+//!   flags, plus the WASI capability grants.
 //! - `Default` uses `DefaultMemoryLimitMB`,
 //!   `DefaultMaxExecutionTimeMilliseconds`, WASI on, fuel on, threads and host
 //!   memory off, debug from `cfg!(debug_assertions)`.
@@ -37,43 +37,42 @@ pub mod Methods;
 /// Configuration for the WASM runtime
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WASMConfiguration {
-
 	/// Memory limit in MB for WASM modules
-	pub memory_limit_mb:u64,
+	pub memory_limit_mb: u64,
 
 	/// Maximum execution time in milliseconds
-	pub max_execution_time_ms:u64,
+	pub max_execution_time_ms: u64,
 
 	/// Enable WASI (WebAssembly System Interface)
-	pub enable_wasi:bool,
+	pub enable_wasi: bool,
 
 	/// Enable debugging support
-	pub enable_debug:bool,
+	pub enable_debug: bool,
 
 	/// Allow WASM modules to spawn threads
-	pub allow_threads:bool,
+	pub allow_threads: bool,
 
 	/// Allow WASM modules to access host memory
-	pub allow_host_memory:bool,
+	pub allow_host_memory: bool,
 
 	/// Enable fuel metering for execution limits
-	pub enable_fuel_metering:bool,
+	pub enable_fuel_metering: bool,
 
 	/// WASI preview1 capability grants; denied by default.
-	pub wasi_capabilities:WasiCapabilities,
+	pub wasi_capabilities: WasiCapabilities,
 
 	/// Request lazy compilation (advisory: wasmtime 52 compiles eagerly).
-	pub lazy_compilation:bool,
+	pub lazy_compilation: bool,
 
 	/// Enable the engine-wide wasmtime compilation cache.
-	pub enable_cache:bool,
+	pub enable_cache: bool,
 
 	/// Directory for the wasmtime compilation cache. A relative path is
 	/// resolved against the process working directory.
-	pub cache_dir:Option<PathBuf>,
+	pub cache_dir: Option<PathBuf>,
 
 	/// Optimize compiled code; `false` compiles at `OptLevel::None`.
-	pub optimized:bool,
+	pub optimized: bool,
 }
 
 use std::path::PathBuf;

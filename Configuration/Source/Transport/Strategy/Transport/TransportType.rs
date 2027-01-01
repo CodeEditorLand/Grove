@@ -10,7 +10,6 @@
 //! - Kind only; does not connect.
 
 impl StrategyTransport {
-
 	/// Get the transport type
 	pub fn TransportType(&self) -> TransportType {
 		match self {
@@ -29,5 +28,4 @@ impl StrategyTransport {
 }
 
 use super::StrategyTransport;
-
 use crate::Transport::Strategy::TransportType::StrategyTransportType as TransportType;

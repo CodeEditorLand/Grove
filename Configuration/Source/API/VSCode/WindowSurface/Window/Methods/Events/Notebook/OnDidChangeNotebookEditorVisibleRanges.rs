@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Subscribe to notebook-editor visible-range changes.
 	pub fn OnDidChangeNotebookEditorVisibleRanges(&self) -> Disposable {
 		self.Subscribe("onDidChangeNotebookEditorVisibleRanges")

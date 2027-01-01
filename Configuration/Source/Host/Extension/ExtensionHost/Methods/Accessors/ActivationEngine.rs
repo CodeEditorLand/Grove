@@ -9,11 +9,11 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Get the activation engine
 	pub fn ActivationEngine(
 		&self,
-	) -> &Arc<Activation::Engine::ActivationEngine::EngineActivationEngine> {
+	) -> &Arc<Activation::Engine::ActivationEngine::EngineActivationEngine>
+	{
 		&self.activation_engine
 	}
 }
@@ -21,11 +21,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

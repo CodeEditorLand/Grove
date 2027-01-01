@@ -19,9 +19,7 @@ mod Test {
 	async fn test_heartbeat_loop_stops_promptly_through_handle() {
 		let Handle = ServiceRegister::StartHeartbeatLoop(
 			"test-service",
-
 			3600,
-
 			"ws://127.0.0.1:5051",
 		)
 		.await
@@ -38,9 +36,7 @@ mod Test {
 		assert!(
 			ServiceRegister::StartHeartbeatLoop(
 				"test-service",
-
 				0,
-
 				"ws://127.0.0.1:5051",
 			)
 			.await
@@ -68,17 +64,17 @@ mod Test {
 	#[tokio::test]
 	async fn test_service_registration_creation() {
 		let registration = ServiceRegistration {
-			capabilities:vec!["test-capability".to_string()],
+			capabilities: vec!["test-capability".to_string()],
 
-			endpoint:"127.0.0.1:50050".to_string(),
+			endpoint: "127.0.0.1:50050".to_string(),
 
-			metadata:serde_json::Value::Null,
+			metadata: serde_json::Value::Null,
 
-			name:"test-service".to_string(),
+			name: "test-service".to_string(),
 
-			service_type:ServiceType::ExtensionHost,
+			service_type: ServiceType::ExtensionHost,
 
-			version:"1.0.0".to_string(),
+			version: "1.0.0".to_string(),
 		};
 
 		assert_eq!(registration.name, "test-service");
@@ -87,10 +83,10 @@ mod Test {
 	}
 
 	use crate::Binary::Build::ServiceRegister::{
+		BuildServiceRegister as ServiceRegister,
 		Contract::{
 			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
 			ServiceType::ContractServiceType as ServiceType,
 		},
-		BuildServiceRegister as ServiceRegister,
 	};
 }

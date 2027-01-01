@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
-
 	/// Get all registered extensions
 	pub async fn GetRegisteredExtensions(&self) -> Vec<String> {
 		self.handlers.range_cloned::<String, _>(..).map(|(ID, _)| ID).collect()
@@ -19,7 +18,6 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

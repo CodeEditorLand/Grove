@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TransportConfiguration`: connection and request timeouts, maximum retries, retry delay,
-//!   keepalive flag and keepalive interval.
+//! - `TransportConfiguration`: connection and request timeouts, maximum
+//!   retries, retry delay, keepalive flag and keepalive interval.
 //! - `Default`: installs the two `Limit` timeout constants, 3 retries, a 1 s
 //!   retry delay, keepalive on and a 30 s keepalive interval.
 //! - `New`, `WithConnectionTimeout`, `WithRequestTimeout`,
@@ -31,24 +31,23 @@ pub mod WithRetryDelay;
 /// Transport configuration.
 #[derive(Debug, Clone)]
 pub struct TransportConfiguration {
-
 	/// Connection timeout.
-	pub ConnectionTimeout:Duration,
+	pub ConnectionTimeout: Duration,
 
 	/// Request timeout.
-	pub RequestTimeout:Duration,
+	pub RequestTimeout: Duration,
 
 	/// Maximum number of retries.
-	pub MaximumRetries:u32,
+	pub MaximumRetries: u32,
 
 	/// Delay between retries.
-	pub RetryDelay:Duration,
+	pub RetryDelay: Duration,
 
 	/// Whether keepalive is enabled.
-	pub KeepaliveEnabled:bool,
+	pub KeepaliveEnabled: bool,
 
 	/// Keepalive interval.
-	pub KeepaliveInterval:Duration,
+	pub KeepaliveInterval: Duration,
 }
 
 use std::time::Duration;

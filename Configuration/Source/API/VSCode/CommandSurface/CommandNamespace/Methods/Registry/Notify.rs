@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
-
 	/// Forward one fire-and-forget `commands.*` notification.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Notify(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		parameters:serde_json::Value,
+		parameters: serde_json::Value,
 	) {
 		let Some(Transport) = &self.transport else {
 			return;
@@ -35,7 +34,6 @@ impl CommandSurfaceCommandNamespace {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},
@@ -43,7 +41,10 @@ impl CommandSurfaceCommandNamespace {
 	}
 }
 
-use std::{fmt, sync::{Arc, RwLock}};
+use std::{
+	fmt,
+	sync::{Arc, RwLock},
+};
 
 use serde_json;
 
@@ -51,4 +52,3 @@ use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::CommandSurfaceCommandNamespace,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 };
-

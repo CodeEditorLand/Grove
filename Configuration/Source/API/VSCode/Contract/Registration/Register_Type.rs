@@ -14,48 +14,36 @@
 /// Insert a type-only registration, forward its creation and return its
 /// disposer.
 pub fn Fn(
-	Store:&Arc<ProviderStore>,
+	Store: &Arc<ProviderStore>,
 
-	Transport:&Option<Arc<Transport>>,
+	Transport: &Option<Arc<Transport>>,
 
-	Kind:&str,
+	Kind: &str,
 
-	Type:&str,
+	Type: &str,
 
-	Register_Method:&str,
+	Register_Method: &str,
 
-	Dispose_Method:&'static str,
+	Dispose_Method: &'static str,
 
-	Namespace:&'static str,
+	Namespace: &'static str,
 
-	Registered:&str,
+	Registered: &str,
 
-	Disposed:&'static str,
+	Disposed: &'static str,
 ) -> Disposable {
-
 	super::Register_Inner::Fn(
 		Store,
-
 		Transport,
-
 		Kind,
-
 		Type,
-
 		"",
-
 		"type",
-
 		Register_Method,
-
 		Dispose_Method,
-
 		Namespace,
-
 		Registered,
-
 		Disposed,
-
 		|Handle, Type, _Label| {
 			serde_json::json!({
 				"extension_id": "grove-extension",

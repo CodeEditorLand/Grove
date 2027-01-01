@@ -15,9 +15,8 @@
 /// Map a LanguageNamespace provider type to Mountain's snake-case registration
 /// wire (without the `register_` prefix).
 pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn Fn(
-	ProviderType:&str,
+	ProviderType: &str,
 ) -> Option<&'static str> {
-
 	Some(match ProviderType {
 		"callHierarchy" => "call_hierarchy_provider",
 

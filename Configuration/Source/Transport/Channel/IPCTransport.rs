@@ -65,12 +65,11 @@ mod Test;
 /// IPC transport for local process communication.
 #[derive(Clone)]
 pub struct ChannelIPCTransport {
-
 	/// Unix domain socket path (macOS/Linux).
-	pub(in crate::Transport::Channel::IPCTransport) SocketPath:Option<PathBuf>,
+	pub(in crate::Transport::Channel::IPCTransport) SocketPath: Option<PathBuf>,
 
 	/// Named pipe identifier (Windows).
-	pub(in crate::Transport::Channel::IPCTransport) PipeName:Option<String>,
+	pub(in crate::Transport::Channel::IPCTransport) PipeName: Option<String>,
 
 	/// Transport configuration.
 	pub(in crate::Transport::Channel::IPCTransport) Configuration:
@@ -84,10 +83,10 @@ pub struct ChannelIPCTransport {
 	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
-	pub(in crate::Transport::Channel::IPCTransport) Connected:Arc<AtomicBool>,
+	pub(in crate::Transport::Channel::IPCTransport) Connected: Arc<AtomicBool>,
 
 	/// Lifecycle state, stored as a `TransportState` byte.
-	pub(in crate::Transport::Channel::IPCTransport) State:Arc<AtomicU8>,
+	pub(in crate::Transport::Channel::IPCTransport) State: Arc<AtomicU8>,
 
 	/// Open stream, or `None` before `connect` and after `close` or a failure.
 	pub(in crate::Transport::Channel::IPCTransport) Connection:
@@ -95,7 +94,7 @@ pub struct ChannelIPCTransport {
 
 	/// Serialises connect, send and close so state transitions and stream
 	/// replacement cannot interleave.
-	pub(in crate::Transport::Channel::IPCTransport) Operation:Arc<Mutex<()>>,
+	pub(in crate::Transport::Channel::IPCTransport) Operation: Arc<Mutex<()>>,
 
 	/// Transport statistics.
 	pub(in crate::Transport::Channel::IPCTransport) Statistics:
@@ -112,9 +111,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

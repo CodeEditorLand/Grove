@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DocumentTextDocumentItem`: a document `uri`, `language_id`, `version` and `text`.
+//! - `DocumentTextDocumentItem`: a document `uri`, `language_id`, `version` and
+//!   `text`.
 //! - `Struct::new(<URI>, <LanguageID>, <Version>, <Text>) -> Self`: builds the
 //!   item.
 //! - `MUST` serialize `language_id` under `languageId`.
@@ -16,19 +17,18 @@ pub mod New;
 /// Text document item
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct DocumentTextDocumentItem {
-
 	/// The text document's uri
-	pub uri:String,
+	pub uri: String,
 
 	/// The text document's language identifier
 	#[serde(rename = "languageId")]
-	pub language_id:String,
+	pub language_id: String,
 
 	/// The version number of this document
-	pub version:i32,
+	pub version: i32,
 
 	/// The content of the opened text document
-	pub text:String,
+	pub text: String,
 }
 
 use serde::{Deserialize, Serialize};

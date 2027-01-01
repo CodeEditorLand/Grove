@@ -21,7 +21,6 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"math.add".to_string(),
-
 				Box::new(|args| {
 					let B = args
 						.get(1)
@@ -38,7 +37,7 @@ mod Test {
 			)
 			.unwrap();
 
-		let Result:u64 = Commands
+		let Result: u64 = Commands
 			.ExecuteCommand("math.add".to_string(), vec![json!(2), json!(3)])
 			.await
 			.unwrap();
@@ -55,12 +54,11 @@ mod Test {
 			.clone()
 			.RegisterCommand(
 				"echo".to_string(),
-
 				Box::new(|args| Ok(json!(args))),
 			)
 			.unwrap();
 
-		let Result:serde_json::Value = Commands
+		let Result: serde_json::Value = Commands
 			.ExecuteCommand("echo".to_string(), vec![json!("hi")])
 			.await
 			.unwrap();
@@ -76,7 +74,6 @@ mod Test {
 		Commands
 			.RegisterCommand(
 				"fail".to_string(),
-
 				Box::new(|_| Err("boom".to_string())),
 			)
 			.unwrap();
@@ -101,7 +98,6 @@ mod Test {
 			Commands
 				.RegisterCommand(
 					ID.to_string(),
-
 					Box::new(|_| Ok(json!("registered"))),
 				)
 				.unwrap();
@@ -137,7 +133,7 @@ mod Test {
 	use serde_json::json;
 
 	use crate::API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::CommandCallback::ContractCommandCallback as CommandCallback,
 		CommandSurfaceCommandNamespace as CommandNamespace,
+		Contract::CommandCallback::ContractCommandCallback as CommandCallback,
 	};
 }

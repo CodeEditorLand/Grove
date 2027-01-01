@@ -17,11 +17,10 @@
 /// fresh handle is minted so the registration still has a unique key and the
 /// returned handle can route callbacks back to the guest.
 pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Args:&[serde_json::Value],
+	Args: &[serde_json::Value],
 
-	Method:&str,
+	Method: &str,
 ) -> String {
-
 	if let Ok(ID) = Arg_Str(Args, 0, Method) {
 		return ID;
 	}
@@ -33,7 +32,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				.or_else(|| Object.get("viewId"))
 				.or_else(|| Object.get("viewType"))
 				.and_then(serde_json::Value::as_str)
-
 			{
 				return ID.to_string();
 			}
@@ -42,16 +40,13 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 				.get("language")
 				.or_else(|| Object.get("languageId"))
 				.and_then(serde_json::Value::as_str)
-
 			{
 				return Language.to_string();
 			}
 
 			return format!(
 				"{}-{}",
-
 				Method,
-
 				serde_json::to_string(&serde_json::Value::Object(
 					Object.clone()
 				))
@@ -66,7 +61,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 						.get("language")
 						.or_else(|| Object.get("languageId"))
 						.and_then(serde_json::Value::as_str)
-
 					{
 						return Language.to_string();
 					}
@@ -75,9 +69,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 			return format!(
 				"{}-{}",
-
 				Method,
-
 				serde_json::to_string(&serde_json::Value::Array(Items.clone()))
 					.unwrap_or_default()
 			);
@@ -92,11 +84,8 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -122,8 +111,8 @@ use crate::{
 	Host::Runtime::APIBridge::Arguments::Scalar::Arg_Str::Fn as Arg_Str,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

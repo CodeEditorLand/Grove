@@ -10,15 +10,14 @@
 
 /// Build a WASM module from Rust source.
 pub(in crate::CLI::Run) async fn Fn(
-	source:PathBuf,
+	source: PathBuf,
 
-	output:PathBuf,
+	output: PathBuf,
 
-	opt_level:String,
+	opt_level: String,
 
-	Target:Option<String>,
+	Target: Option<String>,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("wasm", "Building WASM module from: {:?}", source);
 
 	crate::dev_log!("wasm", "Output path: {:?}", output);

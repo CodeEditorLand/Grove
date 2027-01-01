@@ -12,7 +12,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show a notification with optional action items, sending the positional
 	/// `[message, severity, actions]` shape Mountain's `notification:show`
 	/// handler reads. The reply is the notification id when the host returned
@@ -20,21 +19,18 @@ impl WindowSurfaceWindow {
 	pub async fn ShowMessage(
 		&self,
 
-		severity:&str,
+		severity: &str,
 
-		message:&str,
+		message: &str,
 
-		items:Option<serde_json::Value>,
+		items: Option<serde_json::Value>,
 	) -> Result<String, String> {
 		match self
 			.Request(
 				"notification:show",
-
 				serde_json::json!([
 					message,
-
 					severity,
-
 					items.unwrap_or_else(|| serde_json::json!([]))
 				]),
 			)

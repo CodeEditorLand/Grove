@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Add one activation's measured time to `stats.total_activation_time_ms`.
-	pub async fn RecordActivationTime(&self, millis:u64) {
+	pub async fn RecordActivationTime(&self, millis: u64) {
 		let mut Stats = self.stats.write().await;
 
 		Stats.Body.total_activation_time_ms =
@@ -25,9 +24,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

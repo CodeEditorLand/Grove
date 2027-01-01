@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Create a new extension host with custom configuration
 	///
 	/// Convenience constructor: the WASM runtime is built from
@@ -17,15 +16,13 @@ impl ExtensionExtensionHost {
 	/// (memory limit, execution time, WASI) must use [`Self::WithRuntime`] or
 	/// go through `RuntimeBuild`, which builds the runtime from those values.
 	pub async fn WithConfig(
-		transport:Transport,
+		transport: Transport,
 
-		config:HostConfig,
+		config: HostConfig,
 	) -> Result<Self> {
 		Self::WithRuntime(
 			transport,
-
 			Arc::new(WASMRuntime::new(WASMConfig::default()).await?),
-
 			config,
 		)
 		.await
@@ -35,11 +32,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

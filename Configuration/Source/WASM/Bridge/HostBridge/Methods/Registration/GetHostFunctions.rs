@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Get all registered host functions
 	pub async fn GetHostFunctions(&self) -> Vec<String> {
 		let mut Names = Vec::new();
@@ -27,13 +26,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

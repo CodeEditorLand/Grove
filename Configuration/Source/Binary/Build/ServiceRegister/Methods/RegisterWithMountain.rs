@@ -9,23 +9,19 @@
 //! - See the item contract below for details.
 
 impl BuildServiceRegister {
-
 	/// Register Grove with Mountain: connect to `mountain_address`, send
 	/// `grove:registerService` and deserialize the reply.
 	pub async fn RegisterWithMountain(
-		service_name:&str,
+		service_name: &str,
 
-		mountain_address:&str,
+		mountain_address: &str,
 
-		auto_reconnect:bool,
+		auto_reconnect: bool,
 	) -> Result<ServiceRegistrationResult> {
 		dev_log!(
 			"grove",
-
 			"Registering service '{}' with Mountain at {}",
-
 			service_name,
-
 			mountain_address
 		);
 
@@ -41,27 +37,25 @@ impl BuildServiceRegister {
 
 		// Prepare registration information
 		let registration = ServiceRegistration {
-			capabilities:vec![
+			capabilities: vec![
 				"wasm-runtime".to_string(),
-
 				"native-rust".to_string(),
-
 				"cocoon-compatible".to_string(),
 			],
 
-			endpoint:mountain_address.to_string(),
+			endpoint: mountain_address.to_string(),
 
-			metadata:serde_json::json!({
+			metadata: serde_json::json!({
 				"auto_reconnect": auto_reconnect,
 				"features": ["wasm", "native", "ipc"],
 				"host_type": "grove"
 			}),
 
-			name:service_name.to_string(),
+			name: service_name.to_string(),
 
-			service_type:ServiceType::ExtensionHost,
+			service_type: ServiceType::ExtensionHost,
 
-			version:env!("CARGO_PKG_VERSION").to_string(),
+			version: env!("CARGO_PKG_VERSION").to_string(),
 		};
 
 		dev_log!("grove", "Service registration: {:?}", registration);
@@ -69,7 +63,6 @@ impl BuildServiceRegister {
 		let response = connection
 			.SendRequest(
 				"grove:registerService",
-
 				serde_json::to_vec(&registration)
 					.context("Failed to serialize registration payload")?,
 			)
@@ -79,12 +72,11 @@ impl BuildServiceRegister {
 		if response.is_empty() {
 			return Err(anyhow::anyhow!(
 				"Mountain returned no registration result for '{}'",
-
 				service_name
 			));
 		}
 
-		let result:ServiceRegistrationResult =
+		let result: ServiceRegistrationResult =
 			serde_json::from_slice(&response)
 				.context("Failed to deserialize registration result")?;
 
@@ -95,17 +87,16 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
+		BuildServiceRegister,
 		Contract::{
 			ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
 			ServiceRegistrationResult::ContractServiceRegistrationResult as ServiceRegistrationResult,
 			ServiceType::ContractServiceType as ServiceType,
 		},
-		BuildServiceRegister,
 	},
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

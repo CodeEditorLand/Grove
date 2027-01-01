@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Open the notebook document at `uri` and return the editor description.
 	pub async fn ShowNotebookDocument(
 		&self,
 
-		uri:String,
+		uri: String,
 	) -> Result<Option<serde_json::Value>, String> {
 		match self
 			.Request(
 				"window:showNotebookDocument",
-
 				serde_json::json!({ "uri": uri.clone() }),
 			)
 			.await

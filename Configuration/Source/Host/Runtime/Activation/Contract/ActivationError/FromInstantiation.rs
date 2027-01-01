@@ -11,9 +11,8 @@
 //! - Inspects only the outermost error.
 
 impl ContractActivationError {
-
 	/// Classify the error an instantiation returned
-	pub fn FromInstantiation(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromInstantiation(error: impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
 		#[cfg(feature = "wasm")]

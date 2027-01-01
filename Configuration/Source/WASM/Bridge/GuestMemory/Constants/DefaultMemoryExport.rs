@@ -9,4 +9,4 @@
 //! - Callers may override it with a caller-supplied export name.
 
 /// Name of the guest memory export used by default.
-pub const Const:&str = "memory";
+pub const Const: &str = "memory";

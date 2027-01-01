@@ -10,4 +10,4 @@
 //!   `WASMConfig::default`.
 
 /// Default maximum execution time in milliseconds
-pub const Const:u64 = 30000;
+pub const Const: u64 = 30000;

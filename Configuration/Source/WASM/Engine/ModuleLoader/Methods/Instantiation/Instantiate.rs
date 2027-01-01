@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Instantiate a loaded module
 	///
 	/// Synchronous on purpose: every call in the body is synchronous, and a
@@ -24,9 +23,9 @@ impl EngineModuleLoader {
 	pub fn instantiate(
 		&self,
 
-		module:&Module,
+		module: &Module,
 
-		mut store:Store<StoreData>,
+		mut store: Store<StoreData>,
 	) -> Result<WASMInstance> {
 		dev_log!("wasm", "Instantiating WASM module");
 
@@ -44,9 +43,9 @@ impl EngineModuleLoader {
 		dev_log!("wasm", "WASM module instantiated: {}", instance_id);
 
 		Ok(WASMInstance {
-			id:instance_id,
+			id: instance_id,
 			instance,
-			module:Arc::new(module.clone()),
+			module: Arc::new(module.clone()),
 			store,
 		})
 	}
@@ -58,11 +57,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

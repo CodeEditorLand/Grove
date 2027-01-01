@@ -14,9 +14,8 @@ pub mod New;
 /// Text document identifier
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct DocumentTextDocumentIdentifier {
-
 	/// The text document's uri
-	pub uri:String,
+	pub uri: String,
 }
 
 use serde::{Deserialize, Serialize};

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Get host statistics
 	pub async fn stats(&self) -> HostStatsRow {
 		let active_extensions = self.active_extensions.read().await.len();
@@ -21,21 +20,22 @@ impl ExtensionExtensionHost {
 
 		HostStatsRow::From_Body(
 			String::from("Grove.HostStats"),
-
 			HostStats {
 				active_extensions,
 
-				api_calls:self.api_bridge.stats().await.total_calls,
+				api_calls: self.api_bridge.stats().await.total_calls,
 
-				errors:extension_stats.Body.errors,
+				errors: extension_stats.Body.errors,
 
 				loaded_extensions,
 
-				total_activation_time_ms:extension_stats.Body.total_activation_time_ms,
+				total_activation_time_ms: extension_stats
+					.Body
+					.total_activation_time_ms,
 
-				total_activations:extension_stats.Body.total_activated as u64,
+				total_activations: extension_stats.Body.total_activated as u64,
 
-				uptime_seconds:self.started_at.Uptime().as_secs(),
+				uptime_seconds: self.started_at.Uptime().as_secs(),
 			},
 		)
 	}
@@ -44,11 +44,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -56,7 +53,10 @@ use crate::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
 			ExtensionHost::{
-				Contract::HostStats::{ContractHostStats as HostStats, HostStatsRow},
+				Contract::HostStats::{
+					ContractHostStats as HostStats,
+					HostStatsRow,
+				},
 				ExtensionExtensionHost,
 			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,

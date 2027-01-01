@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Check if running on Linux (compile-time target).
 	pub fn IsLinux(&self) -> bool { Hosted::Platform::Is_Linux::Const }
 }

@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
-
 	/// Fetch the tasks known to Mountain.
 	pub async fn FetchTasks(
 		&self,
 
-		Filter:Option<serde_json::Value>,
+		Filter: Option<serde_json::Value>,
 	) -> Result<Vec<serde_json::Value>, String> {
 		match self
 			.Request(
 				"tasks:fetchTasks",
-
 				serde_json::json!({ "filter": Filter }),
 			)
 			.await?
@@ -39,7 +37,6 @@ impl WorkspaceSurfaceTasksNamespace {
 			Other => {
 				Err(format!(
 					"tasks:fetchTasks: unexpected reply shape {}",
-
 					Other
 				))
 			},

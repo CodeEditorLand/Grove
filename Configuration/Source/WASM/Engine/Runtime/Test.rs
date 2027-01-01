@@ -46,38 +46,35 @@ mod Test {
 
 	/// A valid module with no sections at all: instantiates with no imports
 	/// and defines no memories or tables.
-	const EmptyModule:&[u8] = &[
+	const EmptyModule: &[u8] = &[
 		0x00, 0x61, 0x73, 0x6D, // Magic number
-
 		0x01, 0x00, 0x00, 0x00, // Version 1
 	];
 
 	/// `(module (table 1 funcref))`: one table section declaring a single
 	/// funcref table with minimum size 1 and no maximum.
-	const OneTableModule:&[u8] = &[
+	const OneTableModule: &[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
-
 		// table section (id 4): 1 table, funcref, min 1, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x01,
 	];
 
 	/// `(module (table 8 funcref))`: one table whose minimum size is 8.
-	const TableOf8Module:&[u8] = &[
+	const TableOf8Module: &[u8] = &[
 		// header: magic number + version 1
 		0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
-
 		// table section (id 4): 1 table, funcref, min 8, no max
 		0x04, 0x04, 0x01, 0x70, 0x00, 0x08,
 	];
 
 	/// The default limits with the named ceilings overridden.
 	fn SandboxLimits(
-		max_instances:usize,
+		max_instances: usize,
 
-		max_tables:usize,
+		max_tables: usize,
 
-		max_table_size:u32,
+		max_table_size: u32,
 	) -> MemoryLimits {
 		MemoryLimits {
 			max_instances,
@@ -96,7 +93,6 @@ mod Test {
 		// `max_instances = 2` must refuse the third instantiation.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(2, 10, 1024),
 		)
 		.await
@@ -114,7 +110,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"the third instantiation must be refused by the configured limit \
 			 of 2"
 		);
@@ -150,7 +145,6 @@ mod Test {
 
 		let tight = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(10, 1, 1024),
 		)
 		.await
@@ -164,7 +158,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"the second table must be refused by the configured limit of 1"
 		);
 
@@ -189,7 +182,6 @@ mod Test {
 		// elements.
 		let runtime = WASMRuntime::NewWithLimits(
 			WASMConfig::default(),
-
 			SandboxLimits(10, 10, 4),
 		)
 		.await
@@ -201,7 +193,6 @@ mod Test {
 
 		assert!(
 			Instance::new(&mut store, &module, &[]).is_err(),
-
 			"a table of 8 elements must be refused by the configured limit of \
 			 4"
 		);
@@ -216,7 +207,7 @@ mod Test {
 		// instruction) and the epoch deadline is not zero (which Wasmtime
 		// traps on immediately), so a guest runs instead of trapping at once.
 		let config =
-			WASMConfig { max_execution_time_ms:0, ..WASMConfig::default() };
+			WASMConfig { max_execution_time_ms: 0, ..WASMConfig::default() };
 
 		let runtime = WASMRuntime::new(config).await.unwrap();
 
@@ -224,18 +215,14 @@ mod Test {
 
 		assert_eq!(
 			store.get_fuel().unwrap(),
-
 			u64::MAX,
-
 			"a disabled budget must install the maximum fuel allowance"
 		);
 
 		assert!(
 			Instance::new(
 				&mut store,
-
 				&Module::new(runtime.engine(), EmptyModule).unwrap(),
-
 				&[]
 			)
 			.is_ok()
@@ -248,7 +235,7 @@ mod Test {
 		// `ms * 1000` cannot be expressed for u64::MAX; the conversion must
 		// saturate rather than wrap to a tiny allowance.
 		let config = WASMConfig {
-			max_execution_time_ms:u64::MAX,
+			max_execution_time_ms: u64::MAX,
 			..WASMConfig::default()
 		};
 
@@ -260,7 +247,6 @@ mod Test {
 				.unwrap()
 				.get_fuel()
 				.unwrap(),
-
 			u64::MAX
 		);
 	}
@@ -276,22 +262,20 @@ mod Test {
 		assert_eq!(FuelUnitsPerMillisecond, 10_000_000);
 
 		assert_eq!(
-			WASMConfig { max_execution_time_ms:1, ..WASMConfig::default() }
+			WASMConfig { max_execution_time_ms: 1, ..WASMConfig::default() }
 				.FuelAllowance(),
-
 			FuelUnitsPerMillisecond
 		);
 
 		assert_eq!(
-			WASMConfig { max_execution_time_ms:2, ..WASMConfig::default() }
+			WASMConfig { max_execution_time_ms: 2, ..WASMConfig::default() }
 				.FuelAllowance(),
-
 			2 * FuelUnitsPerMillisecond
 		);
 
 		// A zero budget is unlimited, never zero fuel (which traps at once).
 		let Unlimited =
-			WASMConfig { max_execution_time_ms:0, ..WASMConfig::default() };
+			WASMConfig { max_execution_time_ms: 0, ..WASMConfig::default() };
 
 		assert_eq!(Unlimited.FuelAllowance(), u64::MAX);
 	}
@@ -303,7 +287,7 @@ mod Test {
 		let Largest = u64::MAX / FuelUnitsPerMillisecond;
 
 		let AtLimit = WASMConfig {
-			max_execution_time_ms:Largest,
+			max_execution_time_ms: Largest,
 			..WASMConfig::default()
 		};
 
@@ -313,11 +297,10 @@ mod Test {
 
 		assert_eq!(
 			WASMConfig {
-				max_execution_time_ms:Largest + 1,
+				max_execution_time_ms: Largest + 1,
 				..WASMConfig::default()
 			}
 			.FuelAllowance(),
-
 			u64::MAX
 		);
 
@@ -329,9 +312,7 @@ mod Test {
 				.unwrap()
 				.get_fuel()
 				.unwrap(),
-
 			Largest * FuelUnitsPerMillisecond,
-
 			"the store must install the configured fuel allowance"
 		);
 	}
@@ -342,7 +323,7 @@ mod Test {
 	async fn test_store_installs_proportional_fuel_allowance() {
 		assert_eq!(
 			WASMRuntime::new(WASMConfig {
-				max_execution_time_ms:2,
+				max_execution_time_ms: 2,
 				..WASMConfig::default()
 			})
 			.await
@@ -351,7 +332,6 @@ mod Test {
 			.unwrap()
 			.get_fuel()
 			.unwrap(),
-
 			2 * FuelUnitsPerMillisecond
 		);
 	}
@@ -379,7 +359,6 @@ mod Test {
 		// The 8-byte header is a valid empty module.
 		let empty_wasm = vec![
 			0x00, 0x61, 0x73, 0x6D, // Magic number
-
 			0x01, 0x00, 0x00, 0x00, // Version 1
 		];
 
@@ -451,17 +430,15 @@ mod Test {
 
 		assert_eq!(
 			Config.wasi_capabilities.preopened_dirs,
-
 			vec![WasiPreopenDir {
-				guest_path:"/guest/data".to_string(),
-				host_path:PathBuf::from("/host/data"),
-				read_write:true,
+				guest_path: "/guest/data".to_string(),
+				host_path: PathBuf::from("/host/data"),
+				read_write: true,
 			}]
 		);
 
 		assert_eq!(
 			Config.wasi_capabilities.env,
-
 			vec![("LAND".to_string(), "1".to_string())]
 		);
 

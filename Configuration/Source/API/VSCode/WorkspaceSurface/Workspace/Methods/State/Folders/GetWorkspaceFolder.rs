@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Find the cached workspace folder whose root prefixes `uri`.
-	pub fn GetWorkspaceFolder(&self, uri:&str) -> Option<WorkspaceFolder> {
+	pub fn GetWorkspaceFolder(&self, uri: &str) -> Option<WorkspaceFolder> {
 		let Candidate = Self::StripURI(uri);
 
 		for Folder in self.WorkspaceFolders() {
@@ -20,10 +19,8 @@ impl WorkspaceSurfaceWorkspace {
 			if Candidate == Root
 				|| Candidate
 					.starts_with(&format!("{}/", Root.trim_end_matches('/')))
-
 				|| Candidate
 					.starts_with(&format!("{}\\", Root.trim_end_matches('/')))
-
 			{
 				return Some(Folder);
 			}
@@ -36,9 +33,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -49,7 +44,10 @@ use crate::{
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::{WorkspaceSurfaceWorkspace, WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder},
+			Workspace::{
+				WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+				WorkspaceSurfaceWorkspace,
+			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},

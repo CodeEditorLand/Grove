@@ -24,4 +24,4 @@
 /// Wasmtime charges one unit per executed WebAssembly instruction (with a few
 /// zero-cost structural operators and variable per-byte/per-element costs), so
 /// this is an instruction-budget rate, not a nanoseconds conversion.
-pub(in crate::WASM::Engine::Runtime) const Const:u64 = 10_000_000;
+pub(in crate::WASM::Engine::Runtime) const Const: u64 = 10_000_000;

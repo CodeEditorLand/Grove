@@ -10,7 +10,6 @@
 //! - Returns an empty list when the registry lock is poisoned.
 
 impl ExtensionSurfaceExtensionNamespace {
-
 	/// Get all registered extensions, in id order.
 	pub fn all(&self) -> Vec<Extension> {
 		self.extensions
@@ -21,5 +20,4 @@ impl ExtensionSurfaceExtensionNamespace {
 }
 
 use super::ExtensionSurfaceExtensionNamespace;
-
 use crate::API::VSCode::ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension;

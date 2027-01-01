@@ -10,15 +10,14 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show a quick-pick list and return the selected item, or `None` when no
 	/// UI round-trip is available.
 	pub async fn ShowQuickPick(
 		&self,
 
-		items:Vec<String>,
+		items: Vec<String>,
 	) -> Result<Option<String>, String> {
-		let Values:Vec<serde_json::Value> =
+		let Values: Vec<serde_json::Value> =
 			items.into_iter().map(serde_json::Value::String).collect();
 
 		match self.ShowQuickPickItems(Values, None).await? {

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Load a WASM module from a file with explicit load options.
 	///
 	/// The read runs on the async blocking pool and the compile on a blocking
@@ -23,9 +22,9 @@ impl EngineModuleLoader {
 	pub async fn LoadFromFileWithOptions(
 		&self,
 
-		path:&Path,
+		path: &Path,
 
-		options:&ModuleLoadOptions,
+		options: &ModuleLoadOptions,
 	) -> Result<CompiledModule> {
 		dev_log!("wasm", "Loading WASM module from file: {:?}", path);
 
@@ -35,11 +34,8 @@ impl EngineModuleLoader {
 
 		self.Load_With_Options(
 			&wasm_bytes,
-
 			ModuleSourceType::File,
-
 			Some(path.to_path_buf()),
-
 			options,
 		)
 		.await
@@ -52,11 +48,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

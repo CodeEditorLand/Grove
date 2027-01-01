@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkspaceWorkspaceFolder`: URI, name and ordinal index of one workspace folder.
+//! - `WorkspaceWorkspaceFolder`: URI, name and ordinal index of one workspace
+//!   folder.
 //!
 //! ## Limits
 //!
@@ -11,15 +12,14 @@
 /// A workspace folder entry with URI, name and ordinal index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceWorkspaceFolder {
-
 	/// The uri of the workspace folder
-	pub uri:String,
+	pub uri: String,
 
 	/// The name of the workspace folder
-	pub name:String,
+	pub name: String,
 
 	/// The ordinal number of the workspace folder
-	pub index:u32,
+	pub index: u32,
 }
 
 use serde::{Deserialize, Serialize};

@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::WASMConfig::WASMConfiguration`: memory limit, max execution time, WASI,
-//!   debug, threads, host-memory and fuel flags; `Default` uses
+//! - `Contract::WASMConfig::WASMConfiguration`: memory limit, max execution
+//!   time, WASI, debug, threads, host-memory and fuel flags; `Default` uses
 //!   `DefaultMemoryLimitMB`, `DefaultMaxExecutionTimeMilliseconds`, WASI on,
 //!   fuel on, threads and host memory off, debug from `cfg!(debug_assertions)`.
-//! - `Contract::WasiCapabilities::ContractWasiCapabilities`: the deny-by-default WASI preview1
-//!   grants; preopened directories, environment variables, arguments, stdio
-//!   inheritance, host env/args inheritance and network access are all
-//!   off/empty by default. `GrantWasiDir`, `GrantWasiEnv`, `GrantWasiArg`,
-//!   `InheritWasiEnv`, `InheritWasiArgs`, `InheritWasiStdio` and
-//!   `AllowWasiNetwork` add grants.
+//! - `Contract::WasiCapabilities::ContractWasiCapabilities`: the
+//!   deny-by-default WASI preview1 grants; preopened directories, environment
+//!   variables, arguments, stdio inheritance, host env/args inheritance and
+//!   network access are all off/empty by default. `GrantWasiDir`,
+//!   `GrantWasiEnv`, `GrantWasiArg`, `InheritWasiEnv`, `InheritWasiArgs`,
+//!   `InheritWasiStdio` and `AllowWasiNetwork` add grants.
 //! - `WASMConfig::lazy_compilation` is advisory (wasmtime 52 has no lazy
 //!   compilation); `optimized` selects `OptLevel::Speed` or `OptLevel::None`;
 //!   `enable_cache`/`cache_dir` install wasmtime's engine-wide compilation
@@ -86,12 +86,11 @@ mod Test;
 /// WASM Runtime - manages WASMtime engine and stores
 #[derive(Clone)]
 pub struct EngineRuntime {
-
 	/// WASMtime engine driving compilation and stores.
-	pub(in crate::WASM::Engine::Runtime) engine:Engine,
+	pub(in crate::WASM::Engine::Runtime) engine: Engine,
 
 	/// Configuration used to build the engine and stores.
-	pub(in crate::WASM::Engine::Runtime) config:WASMConfig,
+	pub(in crate::WASM::Engine::Runtime) config: WASMConfig,
 
 	/// The sandbox policy this runtime enforces.
 	///
@@ -99,23 +98,23 @@ pub struct EngineRuntime {
 	/// `memory_manager` lock: [`Self::CreateStore`] is synchronous and must
 	/// install these values into the store's `StoreLimits` without awaiting a
 	/// tokio `RwLock`.
-	pub(in crate::WASM::Engine::Runtime) limits:MemoryLimits,
+	pub(in crate::WASM::Engine::Runtime) limits: MemoryLimits,
 
 	/// Memory manager shared with transports and callers.
 	pub(in crate::WASM::Engine::Runtime) memory_manager:
 		Arc<RwLock<MemoryManagerImpl>>,
 
 	/// Registered instance ids.
-	pub(in crate::WASM::Engine::Runtime) instances:Arc<RwLock<Vec<String>>>,
+	pub(in crate::WASM::Engine::Runtime) instances: Arc<RwLock<Vec<String>>>,
 
 	/// Shared stop flag set by `shutdown()` so the epoch ticker exits promptly
 	/// instead of lingering until the runtime is dropped.
-	pub(in crate::WASM::Engine::Runtime) epoch_ticker_stop:Arc<AtomicBool>,
+	pub(in crate::WASM::Engine::Runtime) epoch_ticker_stop: Arc<AtomicBool>,
 
 	/// Keepalive held only by this runtime. The ticker holds a `Weak` to it,
 	/// so the ticker's lifetime ends together with the last handle to this
 	/// runtime (and therefore with the engine it drives).
-	pub(in crate::WASM::Engine::Runtime) ticker_keepalive:Arc<()>,
+	pub(in crate::WASM::Engine::Runtime) ticker_keepalive: Arc<()>,
 }
 
 use std::{
@@ -128,11 +127,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -146,7 +142,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

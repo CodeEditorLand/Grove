@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Return the filesystem root of a folder (its URI without the scheme).
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn FolderRoot(
-		Folder:&WorkspaceFolder,
+		Folder: &WorkspaceFolder,
 	) -> String {
 		Self::StripURI(&Folder.uri)
 	}
@@ -21,9 +20,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -34,7 +31,10 @@ use crate::{
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::{WorkspaceSurfaceWorkspace, WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder},
+			Workspace::{
+				WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+				WorkspaceSurfaceWorkspace,
+			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},

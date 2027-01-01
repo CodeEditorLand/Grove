@@ -9,19 +9,17 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Find files matching `Include` and excluding `Exclude`.
 	pub async fn FindFiles(
 		&self,
 
-		include:Option<String>,
+		include: Option<String>,
 
-		exclude:Option<String>,
+		exclude: Option<String>,
 	) -> Result<Vec<String>, String> {
 		let reply = match self
 			.Request(
 				"workspace:findFiles",
-
 				serde_json::json!({ "exclude": exclude, "include": include }),
 			)
 			.await
@@ -84,9 +82,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

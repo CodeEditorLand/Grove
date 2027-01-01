@@ -24,19 +24,16 @@
 /// Returns an error when the WASM runtime cannot be created.
 #[cfg(feature = "wasm")]
 pub async fn Fn(
-	EnableWASI:bool,
+	EnableWASI: bool,
 
-	MemoryLimitMegabytes:u64,
+	MemoryLimitMegabytes: u64,
 
-	MaxExecutionTimeMilliseconds:u64,
+	MaxExecutionTimeMilliseconds: u64,
 ) -> Result<Transport> {
-
 	Ok(Transport::WASM(
 		WASMTransport::ChannelWASMTransport::new(
 			EnableWASI,
-
 			MemoryLimitMegabytes,
-
 			MaxExecutionTimeMilliseconds,
 		)
 		.await?,
@@ -46,6 +43,5 @@ pub async fn Fn(
 use anyhow::Result;
 
 use crate::Transport::Strategy::Transport::StrategyTransport as Transport;
-
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport;

@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register diagnostic collection
 	pub fn CreateDiagnosticCollection(
 		&self,
 
-		name:Option<String>,
+		name: Option<String>,
 	) -> DiagnosticCollection {
 		match &self.transport {
 			Some(t) => {

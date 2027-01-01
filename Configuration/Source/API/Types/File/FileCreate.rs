@@ -12,13 +12,12 @@
 /// Information to create a file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileFileCreate {
-
 	/// A file or folder uri
-	pub uri:String,
+	pub uri: String,
 
 	/// Additional options
 	#[serde(rename = "options")]
-	pub options:Option<CreateFileOptions>,
+	pub options: Option<CreateFileOptions>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Show a terminal handle, updating local state and forwarding
 	/// `terminal:show` when a transport is wired.
 	pub async fn Show(
 		&self,
 
-		handle:u32,
+		handle: u32,
 
-		preserve_focus:bool,
+		preserve_focus: bool,
 	) -> Result<(), String> {
 		self.UpdateLocalTerminal(handle, |Object| {
 			let _ =
@@ -27,7 +26,6 @@ impl WindowSurfaceTerminalNamespace {
 		if self.transport.is_some() {
 			self.Request(
 				"terminal:show",
-
 				serde_json::json!([handle, preserve_focus]),
 			)
 			.await?;

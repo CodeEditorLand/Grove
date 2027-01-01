@@ -3,17 +3,16 @@
 /// The activation result carries its identity, contributes and success flag.
 #[test]
 fn Fn() {
-
 	let result = ActivationResult {
-		contributes:vec!["command.test".to_string()],
+		contributes: vec!["command.test".to_string()],
 
-		error:None,
+		error: None,
 
-		extension_id:"test.ext".to_string(),
+		extension_id: "test.ext".to_string(),
 
-		success:true,
+		success: true,
 
-		time_ms:100,
+		time_ms: 100,
 	};
 
 	assert_eq!(result.extension_id, "test.ext");

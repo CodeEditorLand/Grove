@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DiagnosticDiagnosticRelatedInformation`: a related `location` paired with its `message`.
+//! - `DiagnosticDiagnosticRelatedInformation`: a related `location` paired with
+//!   its `message`.
 //!
 //! ## Limits
 //!
@@ -11,12 +12,11 @@
 /// Related diagnostic information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiagnosticDiagnosticRelatedInformation {
-
 	/// The location of this related diagnostic information
-	pub location:Location,
+	pub location: Location,
 
 	/// The message of this related diagnostic information
-	pub message:String,
+	pub message: String,
 }
 
 use serde::{Deserialize, Serialize};

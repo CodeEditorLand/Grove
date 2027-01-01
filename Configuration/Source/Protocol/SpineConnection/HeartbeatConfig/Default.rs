@@ -11,9 +11,8 @@
 /// Default heartbeat configuration: enabled, 30-second interval, three
 /// misses.
 impl Default for HeartbeatConfiguration {
-
 	fn default() -> Self {
-		Self { enabled:true, interval_seconds:30, max_missed:3 }
+		Self { enabled: true, interval_seconds: 30, max_missed: 3 }
 	}
 }
 

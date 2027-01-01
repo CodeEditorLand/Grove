@@ -10,9 +10,8 @@
 //! - Does not validate the timeout.
 
 impl TransportConfiguration {
-
 	/// Sets the request timeout.
-	pub fn WithRequestTimeout(mut self, Timeout:Duration) -> Self {
+	pub fn WithRequestTimeout(mut self, Timeout: Duration) -> Self {
 		self.RequestTimeout = Timeout;
 
 		self

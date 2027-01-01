@@ -11,10 +11,11 @@
 //! ## Limits
 //!
 //! - Does not parse arguments, start the host or perform exit handling.
-//! - Classification: internal binary configuration row; `BinaryConfigurationKind`
-//!   binds the body and `BinaryConfigurationRow = Common::Notice::Container<
-//!   BinaryConfigurationKind>` is the canonical Container row; body builders
-//!   (`new`/`Default`/`WithVerbose`/`WithDebug`) remain on `BinaryConfiguration`.
+//! - Classification: internal binary configuration row;
+//!   `BinaryConfigurationKind` binds the body and `BinaryConfigurationRow =
+//!   Common::Notice::Container< BinaryConfigurationKind>` is the canonical
+//!   Container row; body builders (`new`/`Default`/`WithVerbose`/`WithDebug`)
+//!   remain on `BinaryConfiguration`.
 
 pub mod Default;
 
@@ -27,22 +28,27 @@ pub mod WithVerbose;
 /// Binary configuration
 #[derive(Debug, Clone)]
 pub struct BinaryConfiguration {
-
 	/// Binary name
-	pub name:String,
+	pub name: String,
 
 	/// Binary version
-	pub version:String,
+	pub version: String,
 
 	/// Enable verbose output
-	pub verbose:bool,
+	pub verbose: bool,
 
 	/// Enable debug mode
-	pub debug:bool,
+	pub debug: bool,
 }
 
 // Kind subject for one Grove binary configuration row.
-Common::Define_Notice_Kind!(BinaryConfigurationKind, "GroveBinaryConfiguration", BinaryConfiguration, Columns = ["name", "version", "verbose", "debug"]);
+Common::Define_Notice_Kind!(
+	BinaryConfigurationKind,
+	"GroveBinaryConfiguration",
+	BinaryConfiguration,
+	Columns = ["name", "version", "verbose", "debug"]
+);
 
 /// Canonical Container row for one Grove binary configuration.
-pub type BinaryConfigurationRow = Common::Notice::Container<BinaryConfigurationKind>;
+pub type BinaryConfigurationRow =
+	Common::Notice::Container<BinaryConfigurationKind>;

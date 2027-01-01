@@ -17,13 +17,12 @@
 //!   build.
 
 /// Check if an API version is supported
-pub fn Fn(version:&str) -> bool {
-
+pub fn Fn(version: &str) -> bool {
 	match version.parse::<semver::Version>() {
 		Ok(v) => {
 			v >= Min
 				&& v <= {
-					let Eliminated:semver::Version =
+					let Eliminated: semver::Version =
 						semver::Version::new(1, 90, 0);
 
 					Eliminated
@@ -37,4 +36,4 @@ pub fn Fn(version:&str) -> bool {
 /// The inclusive API range, constructed at compile time from the same numeric
 /// bounds as `MinVSCodeAPIVersion::Const` (`1.80.0`) and
 /// `MaxVSCodeAPIVersion::Const` (`1.90.0`).
-const Min:semver::Version = semver::Version::new(1, 80, 0);
+const Min: semver::Version = semver::Version::new(1, 80, 0);

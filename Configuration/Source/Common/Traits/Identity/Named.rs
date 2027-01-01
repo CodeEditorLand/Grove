@@ -10,7 +10,6 @@
 
 /// Trait for objects with a name.
 pub trait IdentityNamed {
-
 	/// Returns the name.
 	fn name(&self) -> &str;
 }

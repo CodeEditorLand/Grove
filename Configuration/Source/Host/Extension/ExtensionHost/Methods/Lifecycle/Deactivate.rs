@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Deactivate an extension
-	pub async fn deactivate(&self, extension_id:&str) -> Result<()> {
+	pub async fn deactivate(&self, extension_id: &str) -> Result<()> {
 		dev_log!("extensions", "Deactivating extension: {}", extension_id);
 
 		self.activation_engine
@@ -31,11 +30,8 @@ impl ExtensionExtensionHost {
 
 		dev_log!(
 			"extensions",
-
 			"Removed {} API bridge records for deactivated extension {}",
-
 			Removed,
-
 			extension_id
 		);
 
@@ -48,11 +44,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

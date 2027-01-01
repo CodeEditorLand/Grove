@@ -9,16 +9,15 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Deliver one event to every active extension's guest.
 	pub async fn DispatchEventToActive(
 		&self,
 
-		event:&str,
+		event: &str,
 
-		payload:&serde_json::Value,
+		payload: &serde_json::Value,
 	) -> Vec<EventDispatchResult> {
-		let mut Active:Vec<String> = Vec::new();
+		let mut Active: Vec<String> = Vec::new();
 
 		let _ = self.event_handlers.scan::<String, ()>(.., |ID, Handler| {
 			if Handler.is_active {
@@ -37,13 +36,13 @@ impl EngineActivationEngine {
 
 				Err(error) => {
 					Results.push(EventDispatchResult {
-						delivered:false,
-						duration_ms:0,
-						error:Some(error.to_string()),
-						event:event.to_string(),
+						delivered: false,
+						duration_ms: 0,
+						error: Some(error.to_string()),
+						event: event.to_string(),
 						extension_id,
-						handler:None,
-						status:None,
+						handler: None,
+						status: None,
 					});
 				},
 			}
@@ -56,7 +55,6 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -85,8 +83,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

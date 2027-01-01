@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Unload a module
-	pub async fn UnloadModule(&self, id:&str) -> Result<bool> {
+	pub async fn UnloadModule(&self, id: &str) -> Result<bool> {
 		let mut loaded = self.loaded_modules.write().await;
 
 		let pos = loaded.iter().position(|m| m.id == id);
@@ -36,11 +35,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

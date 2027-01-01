@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::GuestMemoryContext::ContractGuestMemoryContext`: the host-side view of a guest
-//!   instance's exports. It exposes `ReadBytes`, `WriteBytes` and `Allocate`,
-//!   plus the composite helpers `AllocateAndWrite`,
+//! - `Contract::GuestMemoryContext::ContractGuestMemoryContext`: the host-side
+//!   view of a guest instance's exports. It exposes `ReadBytes`, `WriteBytes`
+//!   and `Allocate`, plus the composite helpers `AllocateAndWrite`,
 //!   `AllocateLengthPrefixedString` and `ReadLengthPrefixedString`.
 //! - `Caller<T>` and `StoreInstance<T>` implement the trait: the former looks
 //!   exports up through `Caller::get_export`, the latter through

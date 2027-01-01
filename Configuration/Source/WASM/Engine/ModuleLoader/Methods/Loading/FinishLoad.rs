@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Extract the metadata for a compiled module and record it as loaded
 	///
 	/// Shared by every load entry point so the metadata shape and the
@@ -18,26 +17,26 @@ impl EngineModuleLoader {
 	pub(in crate::WASM::Engine::ModuleLoader) async fn FinishLoad(
 		&self,
 
-		wasm_bytes:&[u8],
+		wasm_bytes: &[u8],
 
-		content_hash:String,
+		content_hash: String,
 
-		module:Module,
+		module: Module,
 
-		runtime:Arc<WASMRuntime>,
+		runtime: Arc<WASMRuntime>,
 
-		options:ModuleLoadOptions,
+		options: ModuleLoadOptions,
 
-		source_type:ModuleSourceType,
+		source_type: ModuleSourceType,
 
-		path:Option<PathBuf>,
+		path: Option<PathBuf>,
 	) -> Result<CompiledModule> {
 		// Extract module information
 		let module_info = self.ExtractModuleInfo(&module);
 
 		// Create module wrapper
 		let wasm_module = WASMModule {
-			compiled_at:Hosted::Time::Unix_Millis::Checked(
+			compiled_at: Hosted::Time::Unix_Millis::Checked(
 				Hosted::Time::System_Clock::System_Time_Now(),
 			)
 			.map(|Millis| Millis / 1000)
@@ -45,23 +44,23 @@ impl EngineModuleLoader {
 				anyhow::anyhow!("system clock is before the Unix epoch")
 			})?,
 
-			exported_functions:module_info.exports.functions,
+			exported_functions: module_info.exports.functions,
 
-			exported_memories:module_info.exports.memories,
+			exported_memories: module_info.exports.memories,
 
-			exported_tables:module_info.exports.tables,
+			exported_tables: module_info.exports.tables,
 
-			hash:Some(content_hash),
+			hash: Some(content_hash),
 
-			id:GenerateModuleID(&module_info.name),
+			id: GenerateModuleID(&module_info.name),
 
-			imports:module_info.imports,
+			imports: module_info.imports,
 
-			name:module_info.name,
+			name: module_info.name,
 
 			path,
 
-			size:wasm_bytes.len(),
+			size: wasm_bytes.len(),
 
 			source_type,
 		};
@@ -73,7 +72,7 @@ impl EngineModuleLoader {
 
 		dev_log!("wasm", "WASM module loaded successfully: {}", wasm_module.id);
 
-		Ok(CompiledModule { metadata:wasm_module, module, options, runtime })
+		Ok(CompiledModule { metadata: wasm_module, module, options, runtime })
 	}
 }
 
@@ -83,11 +82,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

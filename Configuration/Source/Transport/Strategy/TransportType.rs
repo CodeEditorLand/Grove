@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StrategyTransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown` variants.
+//! - `StrategyTransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and
+//!   `Unknown` variants.
 //! - `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or `unknown`;
 //!   `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws` and refuses
 //!   anything else (mechanism: `Result`).
@@ -18,7 +19,6 @@ pub mod FromStr;
 /// Transport type enumeration
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StrategyTransportType {
-
 	/// gRPC transport
 	gRPC,
 

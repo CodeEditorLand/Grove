@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceL10nNamespace {
-
 	/// Prime the cached localization bundle.
-	pub fn PrimeBundle(&self, bundle:serde_json::Value) {
+	pub fn PrimeBundle(&self, bundle: serde_json::Value) {
 		if let Ok(mut Cache) = self.bundle.write() {
 			*Cache = Some(bundle);
 		}

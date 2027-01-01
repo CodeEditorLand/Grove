@@ -9,16 +9,15 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Score `selector` against `uri` and `language`; 0 means no match.
 	pub fn Match(
 		&self,
 
-		selector:&DocumentSelector,
+		selector: &DocumentSelector,
 
-		uri:&str,
+		uri: &str,
 
-		language:&str,
+		language: &str,
 	) -> u32 {
 		let Scheme = uri.split(':').next().unwrap_or("");
 

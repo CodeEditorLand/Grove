@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show an error message
 	pub async fn ShowErrorMessage(
 		&self,
 
-		message:String,
+		message: String,
 	) -> Result<String, String> {
 		self.ShowMessage("error", &message, None).await
 	}

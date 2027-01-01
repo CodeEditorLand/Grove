@@ -9,17 +9,16 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Purge every subscription, provider registration, command and retained
 	/// handle owned by `extension_id`, disposing the handles.
 	///
 	/// Called by `ExtensionHost::deactivate` so a deactivated extension no
 	/// longer receives events and its provider callbacks are no longer routed.
 	/// Returns the number of records removed.
-	pub fn RemoveExtension(&self, extension_id:&str) -> usize {
+	pub fn RemoveExtension(&self, extension_id: &str) -> usize {
 		let mut Removed = 0usize;
 
-		let mut EventKeys:Vec<String> = Vec::new();
+		let mut EventKeys: Vec<String> = Vec::new();
 
 		let _ = self.event_subscriptions.scan::<String, ()>(.., |Event, _| {
 			EventKeys.push(Event.clone());
@@ -32,7 +31,7 @@ impl APIBridgeAPIBridgeImpl {
 				self.event_subscriptions.get_cloned(&Event).unwrap_or_default();
 
 			if Subscribers.iter().any(|ID| ID == extension_id) {
-				let Remaining:Vec<String> = Subscribers
+				let Remaining: Vec<String> = Subscribers
 					.into_iter()
 					.filter(|ID| ID != extension_id)
 					.collect();
@@ -47,11 +46,10 @@ impl APIBridgeAPIBridgeImpl {
 			}
 		}
 
-		let mut ProviderKeys:Vec<String> = Vec::new();
+		let mut ProviderKeys: Vec<String> = Vec::new();
 
 		let _ = self.provider_registrations.scan::<String, ()>(
 			..,
-
 			|Key, Owners| {
 				if Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
 					ProviderKeys.push(Key.clone());
@@ -64,7 +62,7 @@ impl APIBridgeAPIBridgeImpl {
 		for Key in ProviderKeys {
 			// Prune only this extension from the key's owner list; providers
 			// other extensions registered under the same key stay routable.
-			let Remaining:Vec<String> = self
+			let Remaining: Vec<String> = self
 				.provider_registrations
 				.get_cloned(&Key)
 				.unwrap_or_default()
@@ -81,7 +79,7 @@ impl APIBridgeAPIBridgeImpl {
 			Removed += 1;
 		}
 
-		let mut CommandIDs:Vec<String> = Vec::new();
+		let mut CommandIDs: Vec<String> = Vec::new();
 
 		let _ =
 			self.command_registrations.scan::<String, ()>(.., |ID, Owners| {
@@ -95,7 +93,7 @@ impl APIBridgeAPIBridgeImpl {
 		for ID in CommandIDs {
 			// Prune only this extension; another extension that registered the
 			// same command id stays routable and keeps its local marker.
-			let Remaining:Vec<String> = self
+			let Remaining: Vec<String> = self
 				.command_registrations
 				.get_cloned(&ID)
 				.unwrap_or_default()
@@ -114,11 +112,10 @@ impl APIBridgeAPIBridgeImpl {
 			Removed += 1;
 		}
 
-		let mut TextIDs:Vec<String> = Vec::new();
+		let mut TextIDs: Vec<String> = Vec::new();
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
-
 			|ID, Owners| {
 				if Owners.iter().any(|Owner| Owner.as_str() == extension_id) {
 					TextIDs.push(ID.clone());
@@ -129,7 +126,7 @@ impl APIBridgeAPIBridgeImpl {
 		);
 
 		for ID in TextIDs {
-			let Remaining:Vec<String> = self
+			let Remaining: Vec<String> = self
 				.text_editor_command_registrations
 				.get_cloned(&ID)
 				.unwrap_or_default()
@@ -150,7 +147,7 @@ impl APIBridgeAPIBridgeImpl {
 			Removed += 1;
 		}
 
-		let mut HandleKeys:Vec<String> = Vec::new();
+		let mut HandleKeys: Vec<String> = Vec::new();
 
 		let _ = self.handles.scan::<String, ()>(.., |Handle, Record| {
 			if Record.extension_id.as_str() == extension_id {
@@ -173,11 +170,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -203,8 +197,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Clear all registered functions
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
 
-		let mut Names:Vec<String> = Vec::new();
+		let mut Names: Vec<String> = Vec::new();
 
 		let _ = self.registry.functions.scan::<String, ()>(.., |Name, _| {
 			Names.push(Name.clone());
@@ -31,9 +30,7 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
@@ -44,6 +41,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -52,8 +51,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

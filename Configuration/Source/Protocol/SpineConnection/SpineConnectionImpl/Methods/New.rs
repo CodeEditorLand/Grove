@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl SpineConnectionSpineConnectionImpl {
-
 	/// Create a new Spine connection
 	///
 	/// # Arguments
@@ -19,24 +18,23 @@ impl SpineConnectionSpineConnectionImpl {
 	/// # Returns
 	///
 	/// A new SpineConnectionImpl instance
-	pub fn new(config:ProtocolConfig) -> Self {
+	pub fn new(config: ProtocolConfig) -> Self {
 		Self {
-			config:Arc::new(RwLock::new(config)),
+			config: Arc::new(RwLock::new(config)),
 
-			heartbeat_config:HeartbeatConfig::default(),
+			heartbeat_config: HeartbeatConfig::default(),
 
-			last_heartbeat:Arc::new(RwLock::new(chrono::Utc::now())),
+			last_heartbeat: Arc::new(RwLock::new(chrono::Utc::now())),
 
-			metrics:Arc::new(RwLock::new(ConnectionMetricsRow::From_Body(
+			metrics: Arc::new(RwLock::new(ConnectionMetricsRow::From_Body(
 				String::from("Grove.ConnectionMetrics"),
-
 				ConnectionMetrics::default(),
 			))),
 
-			state:Arc::new(RwLock::new(ConnectionState::Disconnected)),
+			state: Arc::new(RwLock::new(ConnectionState::Disconnected)),
 
 			#[cfg(feature = "websocket")]
-			transport:Arc::new(RwLock::new(None)),
+			transport: Arc::new(RwLock::new(None)),
 		}
 	}
 }
@@ -44,14 +42,16 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::{ConnectionMetricsRow, SpineConnectionConnectionMetrics as ConnectionMetrics},
+			ConnectionMetrics::{
+				ConnectionMetricsRow,
+				SpineConnectionConnectionMetrics as ConnectionMetrics,
+			},
 			ConnectionState::SpineConnectionConnectionState as ConnectionState,
 			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,

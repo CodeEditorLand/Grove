@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Retain a create/register result and build its JSON handle object.
 	///
 	/// The returned object carries the original `id`, a unique `handle`,
@@ -19,25 +18,21 @@ impl APIBridgeAPIBridgeImpl {
 	pub(in crate::Host::Runtime::APIBridge) fn Handle_Result(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		method:&str,
+		method: &str,
 
-		id:&str,
+		id: &str,
 
-		disposable:Disposable,
+		disposable: Disposable,
 
-		extra:serde_json::Value,
+		extra: serde_json::Value,
 	) -> serde_json::Value {
 		let Handle = self.RetainHandle(
 			extension_id,
-
 			method,
-
 			id,
-
 			disposable,
-
 			extra.clone(),
 		);
 
@@ -72,11 +67,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -105,8 +97,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

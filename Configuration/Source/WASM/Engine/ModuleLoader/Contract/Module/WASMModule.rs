@@ -11,39 +11,38 @@
 /// WASM module wrapper with metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModuleWASMModule {
-
 	/// Unique module identifier
-	pub id:String,
+	pub id: String,
 
 	/// Module name (if available from name section)
-	pub name:Option<String>,
+	pub name: Option<String>,
 
 	/// Path to the module file (if loaded from disk)
-	pub path:Option<PathBuf>,
+	pub path: Option<PathBuf>,
 
 	/// Module source type
-	pub source_type:ModuleSourceType,
+	pub source_type: ModuleSourceType,
 
 	/// Module size in bytes
-	pub size:usize,
+	pub size: usize,
 
 	/// Exported functions
-	pub exported_functions:Vec<String>,
+	pub exported_functions: Vec<String>,
 
 	/// Exported memories
-	pub exported_memories:Vec<String>,
+	pub exported_memories: Vec<String>,
 
 	/// Exported tables
-	pub exported_tables:Vec<String>,
+	pub exported_tables: Vec<String>,
 
 	/// Import declarations
-	pub imports:Vec<ImportDeclaration>,
+	pub imports: Vec<ImportDeclaration>,
 
 	/// Compilation timestamp
-	pub compiled_at:u64,
+	pub compiled_at: u64,
 
 	/// Module hash (for caching)
-	pub hash:Option<String>,
+	pub hash: Option<String>,
 }
 
 use std::{
@@ -52,11 +51,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

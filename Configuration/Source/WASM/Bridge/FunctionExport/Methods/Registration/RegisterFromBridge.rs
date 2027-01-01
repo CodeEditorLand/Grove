@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Copy the bridge's synchronous host functions into this export registry.
 	///
 	/// # Errors
@@ -18,7 +17,7 @@ impl BridgeFunctionExport {
 	pub async fn RegisterFromBridge(
 		&self,
 
-		bridge:&HostBridgeImpl,
+		bridge: &HostBridgeImpl,
 	) -> Result<usize> {
 		let mut Count = 0usize;
 
@@ -35,9 +34,7 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
@@ -48,6 +45,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -56,8 +55,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

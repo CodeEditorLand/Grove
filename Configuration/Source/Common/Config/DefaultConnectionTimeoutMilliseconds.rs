@@ -9,4 +9,4 @@
 //! - A compile-time default only.
 
 /// Default connection timeout in milliseconds.
-pub const Const:u64 = 5000;
+pub const Const: u64 = 5000;

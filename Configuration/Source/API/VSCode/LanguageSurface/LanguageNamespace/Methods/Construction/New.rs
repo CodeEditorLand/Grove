@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Create a new LanguageNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self {
-			languages:Arc::new(RwLock::new(Vec::new())),
+			languages: Arc::new(RwLock::new(Vec::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }

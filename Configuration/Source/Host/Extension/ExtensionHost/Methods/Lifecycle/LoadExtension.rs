@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Load an extension from a path
-	pub async fn LoadExtension(&self, path:&PathBuf) -> Result<String> {
+	pub async fn LoadExtension(&self, path: &PathBuf) -> Result<String> {
 		dev_log!("extensions", "Loading extension from: {:?}", path);
 
 		let extension_id = self
@@ -31,18 +30,18 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostState::ContractHostState as HostState, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostState::ContractHostState as HostState,
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

@@ -9,16 +9,14 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Set language configuration
-	pub fn SetLanguageConfiguration(&self, language:String) -> Disposable {
+	pub fn SetLanguageConfiguration(&self, language: String) -> Disposable {
 		self.register(
 			"languageConfiguration",
-
 			&vec![DocumentFilter {
-				language:Some(language),
-				scheme:None,
-				pattern:None,
+				language: Some(language),
+				scheme: None,
+				pattern: None,
 			}],
 		)
 	}

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl Clone for CommandSurfaceDebugNamespace {
-
 	fn clone(&self) -> Self {
 		Self {
-			breakpoints:Arc::clone(&self.breakpoints),
+			breakpoints: Arc::clone(&self.breakpoints),
 
-			store:Arc::clone(&self.store),
+			store: Arc::clone(&self.store),
 
-			transport:self.transport.clone(),
+			transport: self.transport.clone(),
 		}
 	}
 }

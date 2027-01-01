@@ -10,18 +10,17 @@
 
 /// Export names grouped by kind.
 pub(in crate::WASM::Engine::ModuleLoader) struct InstanceExports {
-
 	/// Exported function names.
-	pub(in crate::WASM::Engine::ModuleLoader) functions:Vec<String>,
+	pub(in crate::WASM::Engine::ModuleLoader) functions: Vec<String>,
 
 	/// Exported memory names.
-	pub(in crate::WASM::Engine::ModuleLoader) memories:Vec<String>,
+	pub(in crate::WASM::Engine::ModuleLoader) memories: Vec<String>,
 
 	/// Exported table names.
-	pub(in crate::WASM::Engine::ModuleLoader) tables:Vec<String>,
+	pub(in crate::WASM::Engine::ModuleLoader) tables: Vec<String>,
 
 	/// Exported global names.
-	pub(in crate::WASM::Engine::ModuleLoader) Globals:Vec<String>,
+	pub(in crate::WASM::Engine::ModuleLoader) Globals: Vec<String>,
 }
 
 use std::{
@@ -30,11 +29,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

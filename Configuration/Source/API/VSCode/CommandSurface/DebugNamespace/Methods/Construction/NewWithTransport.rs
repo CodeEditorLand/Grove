@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Create a new DebugNamespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
 		Self {
-			breakpoints:Arc::new(RwLock::new(Vec::new())),
+			breakpoints: Arc::new(RwLock::new(Vec::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:Some(transport),
+			transport: Some(transport),
 		}
 	}
 }

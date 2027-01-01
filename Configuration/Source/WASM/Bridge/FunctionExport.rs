@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `BridgeFunctionExport` and `Contract::HostFunctionRegistry::ContractHostFunctionRegistry`: register host
-//!   functions by name with a `FunctionSignature` and a `HostFunctionCallback`,
-//!   keep them in a `BBTreeMap`, and track `FunctionStats` per entry.
+//! - `BridgeFunctionExport` and
+//!   `Contract::HostFunctionRegistry::ContractHostFunctionRegistry`: register
+//!   host functions by name with a `FunctionSignature` and a
+//!   `HostFunctionCallback`, keep them in a `BBTreeMap`, and track
+//!   `FunctionStats` per entry.
 //! - `Methods::Registration::RegisterFunction(name, signature, callback) ->
 //!   Result<()>`: refuses once `max_functions` functions are registered
 //!   (mechanism: `Result`).
@@ -72,21 +74,18 @@ mod Test;
 
 /// Function export for WASM
 pub struct BridgeFunctionExport {
-
 	/// Shared registry of registered host functions.
 	pub(in crate::WASM::Bridge::FunctionExport) registry:
 		Arc<HostFunctionRegistry>,
 
 	/// Export policy: function limit and name prefix.
-	pub(in crate::WASM::Bridge::FunctionExport) config:ExportConfig,
+	pub(in crate::WASM::Bridge::FunctionExport) config: ExportConfig,
 }
 
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::WASM::Bridge::FunctionExport::Contract::{

@@ -9,17 +9,16 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Create a new memory manager with the given limits
-	pub fn new(limits:MemoryLimits) -> Self {
+	pub fn new(limits: MemoryLimits) -> Self {
 		Self {
-			allocations:Vec::new(),
+			allocations: Vec::new(),
 
 			limits,
 
-			peak_usage:Arc::new(AtomicU64::new(0)),
+			peak_usage: Arc::new(AtomicU64::new(0)),
 
-			stats:Arc::new(MemoryStats::default()),
+			stats: Arc::new(MemoryStats::default()),
 		}
 	}
 }
@@ -30,9 +29,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

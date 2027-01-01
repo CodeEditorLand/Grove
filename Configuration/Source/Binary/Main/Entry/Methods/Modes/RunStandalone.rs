@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// Run in standalone mode
 	pub(in crate::Binary::Main::Entry) async fn RunStandalone(
-		args:CLIArgs,
+		args: CLIArgs,
 	) -> Result<()> {
 		dev_log!("grove", "Starting Grove in standalone mode");
 
@@ -24,11 +23,8 @@ impl MainEntryRow {
 		// --max-execution-time and --wasi are live.
 		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
-
 			args.wasi,
-
 			args.memory_limit_mb,
-
 			args.max_execution_time_ms,
 		)
 		.await
@@ -45,16 +41,13 @@ impl MainEntryRow {
 					for failure in &report.failed {
 						dev_log!(
 							"extensions",
-
 							"error: extension failed to activate: {}: {:#}",
-
 							failure.extension_id,
-
 							failure.error
 						);
 					}
 
-					let ids:Vec<&str> = report
+					let ids: Vec<&str> = report
 						.failed
 						.iter()
 						.map(|failure| failure.extension_id.as_str())
@@ -62,20 +55,15 @@ impl MainEntryRow {
 
 					return Err(anyhow::anyhow!(
 						"{} of {} extension(s) failed to activate: {}",
-
 						report.failed.len(),
-
 						ActivationReport::Attempted::Fn(&report),
-
 						ids.join(", ")
 					));
 				}
 
 				dev_log!(
 					"extensions",
-
 					"Activated {} extension(s)",
-
 					report.activated.len()
 				);
 			},
@@ -83,7 +71,6 @@ impl MainEntryRow {
 			None => {
 				dev_log!(
 					"grove",
-
 					"No extension specified, running in daemon mode"
 				);
 			},

@@ -9,14 +9,15 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Activate all loaded extensions
 	///
 	/// Every extension is attempted and every outcome is reported: the
 	/// returned report carries the ones that activated and the ones that did
 	/// not, each failure with its typed reason. A caller that needs a non-zero
 	/// exit on failure inspects `is_complete` instead of counting log lines.
-	pub async fn ActivateAll(&self) -> Result<ActivationReport::EventActivationReport> {
+	pub async fn ActivateAll(
+		&self,
+	) -> Result<ActivationReport::EventActivationReport> {
 		dev_log!("extensions", "Activating all extensions");
 
 		let extensions = self.extension_manager.ListExtensions().await;
@@ -34,46 +35,41 @@ impl ExtensionExtensionHost {
 
 					dev_log!(
 						"extensions",
-
 						"error: failed to activate {}: {}",
-
 						extension_id,
-
 						reason
 					);
 
-					report.failed.push(ActivationReport::Failure::ActivationReportFailure {
-						error:anyhow::anyhow!(reason),
-						extension_id,
-					});
+					report.failed.push(
+						ActivationReport::Failure::ActivationReportFailure {
+							error: anyhow::anyhow!(reason),
+							extension_id,
+						},
+					);
 				},
 
 				Err(error) => {
 					dev_log!(
 						"extensions",
-
 						"error: failed to activate {}: {:#}",
-
 						extension_id,
-
 						error
 					);
 
-					report.failed.push(ActivationReport::Failure::ActivationReportFailure {
-						error,
-						extension_id,
-					});
+					report.failed.push(
+						ActivationReport::Failure::ActivationReportFailure {
+							error,
+							extension_id,
+						},
+					);
 				},
 			}
 		}
 
 		dev_log!(
 			"extensions",
-
 			"warn: activated {} extensions, {} failed",
-
 			report.activated.len(),
-
 			report.failed.len()
 		);
 
@@ -84,11 +80,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

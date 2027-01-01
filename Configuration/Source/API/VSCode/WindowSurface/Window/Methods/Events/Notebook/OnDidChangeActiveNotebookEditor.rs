@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Subscribe to active notebook-editor changes.
 	pub fn OnDidChangeActiveNotebookEditor(&self) -> Disposable {
 		self.Subscribe("onDidChangeActiveNotebookEditor")

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Snapshot the synchronous host functions as `(name, signature, callback)`
 	/// triples so another registry (such as `FunctionExportImpl`) can export
 	/// them to a Wasmtime linker.
@@ -33,13 +32,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -52,11 +47,11 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 			},
-			BridgeHostBridge,
 		},
 	},
 	dev_log,

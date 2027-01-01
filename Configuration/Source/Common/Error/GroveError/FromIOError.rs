@@ -10,14 +10,13 @@
 
 /// Convert from std::io::Error
 impl From<std::io::Error> for ErrorGroveErrorEnum {
-
-	fn from(err:std::io::Error) -> Self {
+	fn from(err: std::io::Error) -> Self {
 		Self::IOError {
-			operation:"unknown".to_string(),
+			operation: "unknown".to_string(),
 
-			path:None,
+			path: None,
 
-			reason:err.to_string(),
+			reason: err.to_string(),
 		}
 	}
 }

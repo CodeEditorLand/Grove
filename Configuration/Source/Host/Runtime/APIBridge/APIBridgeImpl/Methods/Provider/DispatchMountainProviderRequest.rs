@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
 	/// reverse request to the guest that registered the matching provider.
 	///
@@ -26,9 +25,9 @@ impl APIBridgeAPIBridgeImpl {
 	pub async fn DispatchMountainProviderRequest(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		args:&serde_json::Value,
+		args: &serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
 		let Some(provider) = Provider_Registration_Of(method) else {
 			return Ok(None);
@@ -40,11 +39,8 @@ impl APIBridgeAPIBridgeImpl {
 
 		self.InvokeProviderCallback(
 			provider,
-
 			&handle,
-
 			method,
-
 			Provider_Request_Arguments(args),
 		)
 		.await
@@ -54,11 +50,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -91,8 +84,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

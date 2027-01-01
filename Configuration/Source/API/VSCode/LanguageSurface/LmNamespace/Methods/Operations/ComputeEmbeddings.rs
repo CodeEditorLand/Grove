@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
-
 	/// Compute embeddings through the host.
 	pub async fn ComputeEmbeddings(
 		&self,
 
-		Input:serde_json::Value,
+		Input: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		match self
 			.Request(
 				"lm:computeEmbeddings",
-
 				serde_json::json!({ "input": Input }),
 			)
 			.await?

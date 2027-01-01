@@ -9,21 +9,20 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Extract module information from a compiled module
 	pub(in crate::WASM::Engine::ModuleLoader) fn ExtractModuleInfo(
 		&self,
 
-		module:&Module,
+		module: &Module,
 	) -> ModuleInfo {
 		let mut exports = Exports {
-			functions:Vec::new(),
+			functions: Vec::new(),
 
-			Globals:Vec::new(),
+			Globals: Vec::new(),
 
-			memories:Vec::new(),
+			memories: Vec::new(),
 
-			tables:Vec::new(),
+			tables: Vec::new(),
 		};
 
 		let mut imports = Vec::new();
@@ -52,7 +51,7 @@ impl EngineModuleLoader {
 
 		for import in module.imports() {
 			imports.push(ImportDeclaration {
-				kind:match import.ty() {
+				kind: match import.ty() {
 					wasmtime::ExternType::Func(_) => ImportKind::Function,
 
 					wasmtime::ExternType::Memory(_) => ImportKind::Memory,
@@ -63,8 +62,8 @@ impl EngineModuleLoader {
 
 					_ => ImportKind::Tag,
 				},
-				module:import.module().to_string(),
-				name:import.name().to_string(),
+				module: import.module().to_string(),
+				name: import.name().to_string(),
 			});
 		}
 
@@ -73,7 +72,7 @@ impl EngineModuleLoader {
 
 			imports,
 
-			name:module.name().map(str::to_string),
+			name: module.name().map(str::to_string),
 		}
 	}
 }
@@ -84,11 +83,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

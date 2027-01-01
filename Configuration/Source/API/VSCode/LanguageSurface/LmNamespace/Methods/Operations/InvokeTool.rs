@@ -9,18 +9,16 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
-
 	/// Invoke a language-model tool.
 	pub async fn InvokeTool(
 		&self,
 
-		Name:&str,
+		Name: &str,
 
-		Input:serde_json::Value,
+		Input: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		self.Request(
 			"lm:invokeTool",
-
 			serde_json::json!({ "input": Input, "name": Name }),
 		)
 		.await

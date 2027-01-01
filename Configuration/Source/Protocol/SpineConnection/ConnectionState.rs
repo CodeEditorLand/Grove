@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SpineConnectionConnectionState`: `Disconnected`, `Connecting`, `Connected` and `Error`.
+//! - `SpineConnectionConnectionState`: `Disconnected`, `Connecting`,
+//!   `Connected` and `Error`.
 //!
 //! ## Limits
 //!
@@ -11,7 +12,6 @@
 /// Connection state for Spine connection
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SpineConnectionConnectionState {
-
 	/// Disconnected from Spine
 	Disconnected,
 

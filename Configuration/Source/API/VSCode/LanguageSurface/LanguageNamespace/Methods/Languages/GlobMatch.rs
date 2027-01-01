@@ -11,12 +11,11 @@
 //!   its edge-case contract live in `Hosted::Glob::Match`.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Match a `*`/`?` glob pattern against a path.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn GlobMatch(
-		pattern:&str,
+		pattern: &str,
 
-		path:&str,
+		path: &str,
 	) -> bool {
 		Hosted::Glob::Match::Fn(pattern, path)
 	}

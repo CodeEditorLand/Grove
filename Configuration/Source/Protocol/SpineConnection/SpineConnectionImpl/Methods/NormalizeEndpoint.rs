@@ -12,10 +12,9 @@
 //! - Pure string mapping; it does not parse or validate the host or port.
 
 impl SpineConnectionSpineConnectionImpl {
-
 	/// Maps a configured Mountain endpoint onto its WebSocket URL.
 	pub(in crate::Protocol::SpineConnection) fn NormalizeEndpoint(
-		Endpoint:&str,
+		Endpoint: &str,
 	) -> String {
 		let Trimmed = Endpoint.trim();
 

@@ -13,10 +13,9 @@
 #[cfg(test)]
 mod Test {
 	/// Build a configuration with a wired but disconnected IPC transport.
-	fn Disconnected(section:Option<String>) -> WorkspaceConfiguration {
+	fn Disconnected(section: Option<String>) -> WorkspaceConfiguration {
 		WorkspaceConfiguration::NewWithTransport(
 			section,
-
 			Arc::new(Transport::IPC(IPCTransport::New().unwrap())),
 		)
 	}

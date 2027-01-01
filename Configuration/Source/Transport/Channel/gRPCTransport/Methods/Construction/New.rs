@@ -9,19 +9,18 @@
 //! - See the item contract below for details.
 
 impl ChannelgRPCTransport {
-
 	/// Creates a new gRPC transport with the given address.
-	pub fn New(Address:&str) -> anyhow::Result<Self> {
+	pub fn New(Address: &str) -> anyhow::Result<Self> {
 		Ok(Self {
-			Channel:Arc::new(RwLock::new(None)),
-			Configuration:TransportConfig::default(),
-			Connected:Arc::new(AtomicBool::new(false)),
-			Endpoint:Address.to_string(),
-			Operation:Arc::new(Mutex::new(())),
-			State:Arc::new(AtomicU8::new(
+			Channel: Arc::new(RwLock::new(None)),
+			Configuration: TransportConfig::default(),
+			Connected: Arc::new(AtomicBool::new(false)),
+			Endpoint: Address.to_string(),
+			Operation: Arc::new(Mutex::new(())),
+			State: Arc::new(AtomicU8::new(
 				TransportState::Disconnected.Encode(),
 			)),
-			Statistics:Arc::new(RwLock::new(TransportStats::default())),
+			Statistics: Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
 }
@@ -32,9 +31,7 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use crate::{
@@ -57,7 +54,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,

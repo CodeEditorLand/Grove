@@ -9,62 +9,56 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Register a custom API method
 	pub async fn RegisterMethod(
 		&self,
 
-		name:&str,
+		name: &str,
 
-		description:&str,
+		description: &str,
 
-		parameters:Option<serde_json::Value>,
+		parameters: Option<serde_json::Value>,
 
-		returns:Option<serde_json::Value>,
+		returns: Option<serde_json::Value>,
 
-		is_async:bool,
+		is_async: bool,
 
-		handler:Option<
+		handler: Option<
 			Arc<
 				dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 					+ Send
 					+ Sync,
-
 			>,
-
 		>,
 	) -> Result<()> {
 		if self.api_methods.contains_key(name) {
 			dev_log!(
 				"extensions",
-
 				"warn: API method already registered: {}",
-
 				name
 			);
 		}
 
 		let _ = self.api_methods.insert(
 			name.to_string(),
-
 			APIMethodInfo {
-				builtin:None,
+				builtin: None,
 
-				call_count:0,
+				call_count: 0,
 
-				description:Cow::Owned(description.to_string()),
+				description: Cow::Owned(description.to_string()),
 
 				handler,
 
 				is_async,
 
-				name:Cow::Owned(name.to_string()),
+				name: Cow::Owned(name.to_string()),
 
 				parameters,
 
 				returns,
 
-				total_time_us:0,
+				total_time_us: 0,
 			},
 		);
 
@@ -77,11 +71,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::{borrow::Cow, sync::Arc};
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -110,8 +101,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

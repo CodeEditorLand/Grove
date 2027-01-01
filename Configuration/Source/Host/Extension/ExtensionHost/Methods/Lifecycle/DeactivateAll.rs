@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Deactivate all active extensions
 	pub async fn DeactivateAll(&self) -> Result<()> {
 		dev_log!("extensions", "Deactivating all extensions");
@@ -21,11 +20,8 @@ impl ExtensionExtensionHost {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"error: failed to deactivate {}: {}",
-
 						extension_id,
-
 						e
 					);
 				},
@@ -43,18 +39,18 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostState::ContractHostState as HostState, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostState::ContractHostState as HostState,
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

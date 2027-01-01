@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Activate an extension
 	pub async fn activate(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
@@ -38,29 +37,28 @@ impl EngineActivationEngine {
 		if AlreadyActive {
 			dev_log!(
 				"extensions",
-
 				"warn: extension already active: {}",
-
 				extension_id
 			);
 
 			return Ok(ActivationResult {
-				contributes:Vec::new(),
-				error:None,
-				extension_id:extension_id.to_string(),
-				success:true,
-				time_ms:0,
+				contributes: Vec::new(),
+				error: None,
+				extension_id: extension_id.to_string(),
+				success: true,
+				time_ms: 0,
 			});
 		}
 
 		// Parse activation events
-		let activation_events:Result<Vec<ActivationEvent::EventActivationEvent>> =
-			extension_info
-				.Body
-				.activation_events
-				.iter()
-				.map(|e| ActivationEvent::EventActivationEvent::FromStr(e))
-				.collect();
+		let activation_events: Result<
+			Vec<ActivationEvent::EventActivationEvent>,
+		> = extension_info
+			.Body
+			.activation_events
+			.iter()
+			.map(|e| ActivationEvent::EventActivationEvent::FromStr(e))
+			.collect();
 
 		let activation_events = activation_events
 			.with_context(|| "Failed to parse activation events")?;
@@ -71,24 +69,17 @@ impl EngineActivationEngine {
 		// Run the activation through the extension-type dispatcher.
 		let activation_result = G!(Take_Ok(
 			self.PerformActivation(extension_id, &context).await,
-
 			result,
-
 			error,
-
 			{
 				// A failed activation is still an activation: it is
 				// recorded before the error is returned, so the history is
 				// not a list of successes only.
 				self.RecordActivation(
 					extension_id,
-
 					&extension_info.Body.activation_events,
-
 					Clock.Uptime().as_millis() as u64,
-
 					false,
-
 					Some(format!("{:#}", error)),
 				)
 				.await;
@@ -110,13 +101,9 @@ impl EngineActivationEngine {
 		let activation_timestamp = self
 			.RecordActivation(
 				extension_id,
-
-					&extension_info.Body.activation_events,
-
+				&extension_info.Body.activation_events,
 				elapsed_ms,
-
 				activation_result.success,
-
 				activation_result.error.clone(),
 			)
 			.await;
@@ -131,32 +118,28 @@ impl EngineActivationEngine {
 		// Register handler
 		let _ = self.event_handlers.insert(
 			extension_id.to_string(),
-
 			ActivationHandler::ActivationHandler {
-				activation_function:"activate".to_string(),
-				Events:activation_events,
-				extension_id:extension_id.to_string(),
-				is_active:true,
-				last_activation:Some(activation_timestamp),
+				activation_function: "activate".to_string(),
+				Events: activation_events,
+				extension_id: extension_id.to_string(),
+				is_active: true,
+				last_activation: Some(activation_timestamp),
 			},
 		);
 
 		dev_log!(
 			"extensions",
-
 			"Extension activated in {}ms: {}",
-
 			elapsed_ms,
-
 			extension_id
 		);
 
 		Ok(ActivationResult {
-					contributes:extension_info.Body.capabilities.clone(),
-			error:activation_result.error,
-			extension_id:extension_id.to_string(),
-			success:activation_result.success,
-			time_ms:elapsed_ms,
+			contributes: extension_info.Body.capabilities.clone(),
+			error: activation_result.error,
+			extension_id: extension_id.to_string(),
+			success: activation_result.success,
+			time_ms: elapsed_ms,
 		})
 	}
 }
@@ -164,7 +147,6 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -193,8 +175,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

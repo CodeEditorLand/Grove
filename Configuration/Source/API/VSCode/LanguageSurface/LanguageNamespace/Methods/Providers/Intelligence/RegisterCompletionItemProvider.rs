@@ -15,23 +15,20 @@
 //!   `async` but awaits nothing.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register completion item provider under a fresh handle, storing and
 	/// forwarding its trigger characters.
-	pub async fn RegisterCompletionItemProvider<T:CompletionItemProvider>(
+	pub async fn RegisterCompletionItemProvider<T: CompletionItemProvider>(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 
-		_provider:T,
+		_provider: T,
 
-		trigger_characters:Option<Vec<String>>,
+		trigger_characters: Option<Vec<String>>,
 	) -> Result<Disposable, String> {
 		Ok(self.register_with_trigger(
 			"completion",
-
 			&selector,
-
 			trigger_characters.as_deref(),
 		))
 	}

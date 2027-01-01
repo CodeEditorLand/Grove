@@ -9,17 +9,16 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Export a single function to the linker with the ABI its signature
 	/// declares.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ExportSingleFunction<T>(
 		&self,
 
-		linker:&mut Linker<T>,
+		linker: &mut Linker<T>,
 
-		name:&str,
+		name: &str,
 
-		func:&RegisteredHostFunction,
+		func: &RegisteredHostFunction,
 	) -> Result<()>
 	where
 		T: Send + 'static, {
@@ -60,24 +59,19 @@ impl BridgeFunctionExport {
 		linker
 			.func_new(
 				"_host", // Module name for host functions
-
 				&func_name,
-
 				WASMType,
+				move |mut caller: Caller<'_, T>,
 
-				move |mut caller:Caller<'_, T>,
+				      args: &[Val],
 
-				      args:&[Val],
-
-				      results:&mut [Val]|
+				      results: &mut [Val]|
 				      -> wasmtime::Result<()> {
 					let Clock = Hosted::Time::System_Clock::New();
 
 					let args_bytes = match Self::ConvertArgsFromGuest(
 						&Signature,
-
 						&mut caller,
-
 						args,
 					) {
 						Ok(bytes) => bytes,
@@ -85,23 +79,17 @@ impl BridgeFunctionExport {
 						Err(error) => {
 							dev_log!(
 								"wasm",
-
 								"warn: argument conversion failed for \
 								 function '{}': {}",
 								func_name_for_logging,
-
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
-
 								&StatsKey,
-
 								StatsEnabled,
-
 								Clock.Uptime().as_micros() as u64,
-
 								true,
 							);
 
@@ -119,23 +107,17 @@ impl BridgeFunctionExport {
 						Err(error) => {
 							dev_log!(
 								"wasm",
-
 								"[FunctionExport] Host function '{}' returned \
 								 error: {}",
 								func_name_for_logging,
-
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
-
 								&StatsKey,
-
 								StatsEnabled,
-
 								Clock.Uptime().as_micros() as u64,
-
 								true,
 							);
 
@@ -155,59 +137,46 @@ impl BridgeFunctionExport {
 
 						Self::RecordStats(
 							&Stats,
-
 							&StatsKey,
-
 							StatsEnabled,
-
 							duration.as_micros() as u64,
-
 							false,
 						);
 
 						dev_log!(
 							"wasm",
-
 							"[FunctionExport] Host function '{}' executed \
 							 successfully in {}µs",
 							func_name_for_logging,
-
 							duration.as_micros()
 						);
 
 						return Ok(());
 					}
 
-					let response:serde_json::Value =
+					let response: serde_json::Value =
 						match serde_json::from_slice(&response_bytes) {
 							Ok(value) => value,
 
 							Err(error) => {
 								dev_log!(
 									"wasm",
-
 									"warn: error deserializing response for \
 								 function '{}': {}",
 									func_name_for_logging,
-
 									error
 								);
 
 								Self::RecordStats(
 									&Stats,
-
 									&StatsKey,
-
 									StatsEnabled,
-
 									Clock.Uptime().as_micros() as u64,
-
 									true,
 								);
 
 								return Err(wasmtime::Error::msg(format!(
 									"host function '{}' returned invalid JSON: {}",
-
 									func_name_for_logging, error
 								)));
 							},
@@ -215,11 +184,8 @@ impl BridgeFunctionExport {
 
 					let converted = match Self::ConvertReturnForGuest(
 						&return_type,
-
 						&response,
-
 						&mut caller,
-
 						AllocatorExport.as_deref(),
 					) {
 						Ok(value) => value,
@@ -227,23 +193,17 @@ impl BridgeFunctionExport {
 						Err(error) => {
 							dev_log!(
 								"wasm",
-
 								"warn: return conversion failed for function \
 								 '{}': {}",
 								func_name_for_logging,
-
 								error
 							);
 
 							Self::RecordStats(
 								&Stats,
-
 								&StatsKey,
-
 								StatsEnabled,
-
 								Clock.Uptime().as_micros() as u64,
-
 								true,
 							);
 
@@ -263,23 +223,17 @@ impl BridgeFunctionExport {
 
 					Self::RecordStats(
 						&Stats,
-
 						&StatsKey,
-
 						StatsEnabled,
-
 						duration.as_micros() as u64,
-
 						false,
 					);
 
 					dev_log!(
 						"wasm",
-
 						"[FunctionExport] Host function '{}' executed \
 						 successfully in {}µs",
 						func_name_for_logging,
-
 						duration.as_micros()
 					);
 
@@ -289,11 +243,9 @@ impl BridgeFunctionExport {
 			.map_err(|e| {
 				dev_log!(
 					"wasm",
-
 					"warn: [FunctionExport] failed to wrap host function \
 					 '{}': {}",
 					func_name_for_debug,
-
 					e
 				);
 
@@ -302,9 +254,7 @@ impl BridgeFunctionExport {
 
 		dev_log!(
 			"wasm",
-
 			"[FunctionExport] Host function '{}' registered successfully",
-
 			func_name_for_debug
 		);
 
@@ -315,22 +265,22 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
-			Contract::RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			BridgeFunctionExport,
+			Contract::RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -339,8 +289,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

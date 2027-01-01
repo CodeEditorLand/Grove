@@ -71,7 +71,6 @@ mod Test;
 /// Debug namespace - the `vscode.debug` surface.
 #[derive(Debug)]
 pub struct CommandSurfaceDebugNamespace {
-
 	/// Active debug configuration provider registrations.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) store:
 		Arc<ProviderStore>,

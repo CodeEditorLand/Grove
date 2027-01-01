@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Subscribe to text-editor selection changes.
 	pub fn OnDidChangeTextEditorSelection(&self) -> Disposable {
 		self.Subscribe("onDidChangeTextEditorSelection")

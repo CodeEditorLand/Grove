@@ -22,21 +22,20 @@ use crate::API::{
 /// A completion item emits `sortText`/`filterText` and accepts the old keys.
 #[test]
 fn completion_item_emits_camel_case_text_fields() {
-
 	let Item = CompletionItem {
-		label:"l".to_string(),
+		label: "l".to_string(),
 
-		kind:None,
+		kind: None,
 
-		detail:None,
+		detail: None,
 
-		documentation:None,
+		documentation: None,
 
-		preselect:Some(true),
+		preselect: Some(true),
 
-		sort_text:Some("s".to_string()),
+		sort_text: Some("s".to_string()),
 
-		filter_text:Some("f".to_string()),
+		filter_text: Some("f".to_string()),
 	};
 
 	let JSON = serde_json::to_value(&Item).unwrap();
@@ -51,7 +50,7 @@ fn completion_item_emits_camel_case_text_fields() {
 
 	assert!(JSON.get("filter_text").is_none());
 
-	let Legacy:CompletionItem = serde_json::from_value(serde_json::json!({
+	let Legacy: CompletionItem = serde_json::from_value(serde_json::json!({
 		"filter_text": "f",
 		"label": "l",
 		"sort_text": "s"
@@ -66,25 +65,24 @@ fn completion_item_emits_camel_case_text_fields() {
 /// A diagnostic emits `relatedInformation` and accepts the old key.
 #[test]
 fn diagnostic_emits_camel_case_related_information() {
-
 	let Message = Diagnostic {
-		range:Range {
-			start:Position { line:0, character:0 },
+		range: Range {
+			start: Position { line: 0, character: 0 },
 
-			end:Position { line:0, character:1 },
+			end: Position { line: 0, character: 1 },
 		},
 
-		severity:None,
+		severity: None,
 
-		code:None,
+		code: None,
 
-		source:None,
+		source: None,
 
-		message:"m".to_string(),
+		message: "m".to_string(),
 
-		tags:None,
+		tags: None,
 
-		related_information:Some(Vec::new()),
+		related_information: Some(Vec::new()),
 	};
 
 	let JSON = serde_json::to_value(&Message).unwrap();
@@ -93,7 +91,7 @@ fn diagnostic_emits_camel_case_related_information() {
 
 	assert!(JSON.get("related_information").is_none());
 
-	let Legacy:Diagnostic = serde_json::from_value(serde_json::json!({
+	let Legacy: Diagnostic = serde_json::from_value(serde_json::json!({
 		"message": "m",
 		"range": {
 			"end": { "character": 1, "line": 0 },
@@ -109,15 +107,14 @@ fn diagnostic_emits_camel_case_related_information() {
 /// A text edit emits `newText` and accepts the old key.
 #[test]
 fn text_edit_emits_camel_case_new_text() {
-
 	let Edit = TextEdit {
-		range:Range {
-			start:Position { line:0, character:0 },
+		range: Range {
+			start: Position { line: 0, character: 0 },
 
-			end:Position { line:0, character:1 },
+			end: Position { line: 0, character: 1 },
 		},
 
-		new_text:"x".to_string(),
+		new_text: "x".to_string(),
 	};
 
 	let JSON = serde_json::to_value(&Edit).unwrap();
@@ -126,7 +123,7 @@ fn text_edit_emits_camel_case_new_text() {
 
 	assert!(JSON.get("new_text").is_none());
 
-	let Legacy:TextEdit = serde_json::from_value(serde_json::json!({
+	let Legacy: TextEdit = serde_json::from_value(serde_json::json!({
 		"new_text": "x",
 		"range": {
 			"end": { "character": 1, "line": 0 },
@@ -141,15 +138,14 @@ fn text_edit_emits_camel_case_new_text() {
 /// An extension emits `isActive` and accepts the old key.
 #[test]
 fn extension_emits_camel_case_is_active() {
-
 	let Record = Extension {
-		id:"publisher.name".to_string(),
+		id: "publisher.name".to_string(),
 
-		extension_path:"/ext".to_string(),
+		extension_path: "/ext".to_string(),
 
-		is_active:true,
+		is_active: true,
 
-		package_json:serde_json::json!({ "name": "x" }),
+		package_json: serde_json::json!({ "name": "x" }),
 	};
 
 	let JSON = serde_json::to_value(&Record).unwrap();
@@ -162,7 +158,7 @@ fn extension_emits_camel_case_is_active() {
 
 	assert!(JSON.get("is_active").is_none());
 
-	let Legacy:Extension = serde_json::from_value(serde_json::json!({
+	let Legacy: Extension = serde_json::from_value(serde_json::json!({
 		"extensionPath": "/ext",
 		"id": "publisher.name",
 		"is_active": true,
@@ -172,7 +168,7 @@ fn extension_emits_camel_case_is_active() {
 
 	assert!(Legacy.is_active);
 
-	let Current:Extension = serde_json::from_value(serde_json::json!({
+	let Current: Extension = serde_json::from_value(serde_json::json!({
 		"extensionPath": "/ext",
 		"id": "publisher.name",
 		"isActive": true,

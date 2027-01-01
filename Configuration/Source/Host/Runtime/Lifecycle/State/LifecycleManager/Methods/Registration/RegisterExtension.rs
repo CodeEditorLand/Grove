@@ -9,31 +9,27 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
-
 	/// Register an extension for lifecycle management
 	pub async fn RegisterExtension(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		initial_state:LifecycleState,
+		initial_state: LifecycleState,
 	) -> Result<()> {
 		dev_log!(
 			"extensions",
-
 			"Registering extension for lifecycle management: {}",
-
 			extension_id
 		);
 
 		let _ = self.handlers.insert(
 			extension_id.to_string(),
-
 			LifecycleHandlerInfo {
-				extension_id:extension_id.to_string(),
-				last_state_change:Some(Hosted::Time::Now_Seconds::Fn()),
-				state:initial_state,
-				supported_events:vec![
+				extension_id: extension_id.to_string(),
+				last_state_change: Some(Hosted::Time::Now_Seconds::Fn()),
+				state: initial_state,
+				supported_events: vec![
 					LifecycleEvent::Initialize,
 					LifecycleEvent::Start,
 					LifecycleEvent::Stop,
@@ -56,7 +52,6 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

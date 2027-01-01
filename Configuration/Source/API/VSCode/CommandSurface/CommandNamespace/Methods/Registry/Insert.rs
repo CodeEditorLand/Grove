@@ -9,20 +9,19 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
-
 	/// Insert a command into the local registry without notifying Mountain.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn Insert(
 		&self,
 
-		command_id:String,
+		command_id: String,
 
-		callback:CommandCallback,
+		callback: CommandCallback,
 	) -> Result<Command, String> {
 		self.commands.insert(command_id.clone(), Arc::from(callback)).map_err(
 			|_| "Command registry could not store command".to_string(),
 		)?;
 
-		Ok(Command { id:command_id })
+		Ok(Command { id: command_id })
 	}
 }
 
@@ -32,11 +31,11 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
+		CommandSurfaceCommandNamespace,
 		Contract::{
 			Command::ContractCommandRow as Command,
 			CommandCallback::ContractCommandCallback as CommandCallback,
 		},
-		CommandSurfaceCommandNamespace,
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

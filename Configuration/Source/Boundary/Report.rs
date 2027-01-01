@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(GroveRoot) -> Result<Summary::BoundarySummaryType, String>`: scans the Grove tree
-//!   through `Common::Boundary::Report_With(GroveRoot, false)` (no silent-null
-//!   scan).
+//! - `Fn(GroveRoot) -> Result<Summary::BoundarySummaryType, String>`: scans the
+//!   Grove tree through `Common::Boundary::Report_With(GroveRoot, false)` (no
+//!   silent-null scan).
 //!
 //! ## Limits
 //!
@@ -12,8 +12,7 @@
 //!   are stripped.
 
 /// Builds the boundary report for `GroveRoot`.
-pub fn Fn(GroveRoot:&Path) -> Result<Summary, String> {
-
+pub fn Fn(GroveRoot: &Path) -> Result<Summary, String> {
 	Common::Boundary::Report_With(GroveRoot, false)
 }
 

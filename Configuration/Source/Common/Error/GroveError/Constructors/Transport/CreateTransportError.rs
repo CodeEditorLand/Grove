@@ -9,17 +9,16 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create transport error
 	pub fn CreateTransportError(
-		transport_type:impl Into<String>,
+		transport_type: impl Into<String>,
 
-		reason:impl Into<String>,
+		reason: impl Into<String>,
 	) -> Self {
 		Self::TransportError {
-			reason:reason.into(),
+			reason: reason.into(),
 
-			transport_type:transport_type.into(),
+			transport_type: transport_type.into(),
 		}
 	}
 }

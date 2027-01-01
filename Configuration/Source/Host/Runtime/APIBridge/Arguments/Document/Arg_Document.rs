@@ -10,11 +10,10 @@
 
 /// Extract a URI and language id from a document argument.
 pub(in crate::Host::Runtime::APIBridge) fn Fn(
-	Args:&[serde_json::Value],
+	Args: &[serde_json::Value],
 
-	Index:usize,
+	Index: usize,
 ) -> (String, String) {
-
 	match Args.get(Index) {
 		Some(serde_json::Value::String(URI)) => (URI.clone(), String::new()),
 
@@ -39,7 +38,6 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 			(
 				URI,
-
 				Object
 					.get("languageId")
 					.or_else(|| Object.get("language"))
@@ -56,11 +54,8 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -85,8 +80,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

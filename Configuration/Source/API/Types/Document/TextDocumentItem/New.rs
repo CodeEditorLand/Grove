@@ -10,16 +10,15 @@
 //! - Stores the fields as given.
 
 impl DocumentTextDocumentItem {
-
 	/// Create a new text document item
 	pub fn new(
-		uri:String,
+		uri: String,
 
-		language_id:String,
+		language_id: String,
 
-		version:i32,
+		version: i32,
 
-		text:String,
+		text: String,
 	) -> Self {
 		Self { language_id, text, uri, version }
 	}

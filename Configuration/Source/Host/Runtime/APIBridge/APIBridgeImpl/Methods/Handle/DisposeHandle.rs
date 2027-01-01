@@ -9,11 +9,10 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Dispose one live handle and undo the state it created.
 	///
 	/// Returns `false` for an unknown or already-disposed handle.
-	pub fn DisposeHandle(&self, handle:&str) -> bool {
+	pub fn DisposeHandle(&self, handle: &str) -> bool {
 		let Some(Record) = self.handles.remove(handle) else {
 			return false;
 		};
@@ -25,7 +24,7 @@ impl APIBridgeAPIBridgeImpl {
 					.get_cloned(&Record.id)
 					.unwrap_or_default();
 
-				let Remaining:Vec<String> = Owners
+				let Remaining: Vec<String> = Owners
 					.into_iter()
 					.filter(|Owner| Owner.as_str() != Record.extension_id)
 					.collect();
@@ -49,7 +48,7 @@ impl APIBridgeAPIBridgeImpl {
 					.get_cloned(&Record.id)
 					.unwrap_or_default();
 
-				let Remaining:Vec<String> = Owners
+				let Remaining: Vec<String> = Owners
 					.into_iter()
 					.filter(|Owner| Owner.as_str() != Record.extension_id)
 					.collect();
@@ -76,17 +75,13 @@ impl APIBridgeAPIBridgeImpl {
 
 		self.RemoveProviderRegistration(
 			&Record.method,
-
 			&Record.id,
-
 			&Record.extension_id,
 		);
 
 		self.RemoveProviderRegistration(
 			&Record.method,
-
 			handle,
-
 			&Record.extension_id,
 		);
 
@@ -99,11 +94,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -129,8 +121,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

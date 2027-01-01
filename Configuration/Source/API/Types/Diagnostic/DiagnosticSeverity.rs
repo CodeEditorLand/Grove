@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DiagnosticDiagnosticSeverity`: the severity codes, `Error = 0`, `Warning = 1`, `Information = 2`,
-//!   `Hint = 3`.
+//! - `DiagnosticDiagnosticSeverity`: the severity codes, `Error = 0`, `Warning
+//!   = 1`, `Information = 2`, `Hint = 3`.
 //! - `MUST` serialize and deserialize as variant name strings.
 //!
 //! ## Limits
@@ -13,7 +13,6 @@
 /// The severity of a diagnostic
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DiagnosticDiagnosticSeverity {
-
 	/// Not an error, but something to be aware of
 	Hint = 3,
 

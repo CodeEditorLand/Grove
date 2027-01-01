@@ -10,20 +10,19 @@
 //! - Same defaults for every manager.
 
 impl Default for ContractMemoryLimits {
-
 	fn default() -> Self {
 		Self {
-			initial_memory_mb:64,
+			initial_memory_mb: 64,
 
-			max_instances:100,
+			max_instances: 100,
 
-			max_memories:10,
+			max_memories: 10,
 
-			max_memory_mb:512,
+			max_memory_mb: 512,
 
-			max_table_size:1024,
+			max_table_size: 1024,
 
-			max_tables:10,
+			max_tables: 10,
 		}
 	}
 }

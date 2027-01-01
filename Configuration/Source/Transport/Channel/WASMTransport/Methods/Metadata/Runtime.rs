@@ -9,24 +9,22 @@
 //! - See the item contract below for details.
 
 impl ChannelWASMTransport {
-
 	/// Get a reference to the WASM runtime
 	pub fn runtime(&self) -> &Arc<WASMRuntime> { &self.runtime }
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -43,11 +41,11 @@ use crate::{
 		Bridge::{
 			GuestMemory::Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			HostBridge::{
+				BridgeHostBridge as HostBridgeImpl,
 				Codec::{
 					MarshalArgsWithGuest::Fn as MarshalArgsWithGuest,
 					UnmarshalReturn::Fn as UnmarshalReturn,
 				},
-				BridgeHostBridge as HostBridgeImpl,
 			},
 		},
 		Engine::{

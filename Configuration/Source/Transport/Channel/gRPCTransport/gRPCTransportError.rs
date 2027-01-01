@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `gRPCTransportgRPCTransportError`: connection, send, receive, not-connected, timeout and generic gRPC
-//!   failures.
+//! - `gRPCTransportgRPCTransportError`: connection, send, receive,
+//!   not-connected, timeout and generic gRPC failures.
 //! - `IsConnectionLost`: true for `NotConnected` and `ConnectionFailed`.
-//! - `FromTransportError` / `FromStatus`: map tonic errors into `gRPCTransportgRPCTransportError`.
+//! - `FromTransportError` / `FromStatus`: map tonic errors into
+//!   `gRPCTransportgRPCTransportError`.
 //!
 //! ## Limits
 //!
@@ -20,7 +21,6 @@ pub mod IsConnectionLost;
 /// gRPC transport error variants.
 #[derive(Debug, thiserror::Error)]
 pub enum gRPCTransportgRPCTransportError {
-
 	/// Failed to establish connection to gRPC server
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),

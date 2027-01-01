@@ -11,39 +11,29 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Register a custom editor provider for `view_type` and serialize its
 	/// options (`webviewOptions`, `supportsMultipleEditorsPerDocument`) as the
 	/// registration label.
 	pub fn RegisterCustomEditorProviderWithOptions(
 		&self,
 
-		view_type:&str,
+		view_type: &str,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Disposable {
 		let Label =
 			if options.is_null() { String::new() } else { options.to_string() };
 
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"customEditorProvider",
-
 			view_type,
-
 			&Label,
-
 			"window.registerCustomEditorProvider",
-
 			"window.unregisterCustomEditorProvider",
-
 			"Window",
-
 			"registered custom editor provider",
-
 			"unregistered custom editor provider",
 		)
 	}

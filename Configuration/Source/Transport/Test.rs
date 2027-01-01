@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Covers `TransportConfig::TransportConfiguration::default`, the `With*` builders and
-//!   `Factory::CreateDefaultTransport::Fn`.
+//! - Covers `TransportConfig::TransportConfiguration::default`, the `With*`
+//!   builders and `Factory::CreateDefaultTransport::Fn`.
 //! - Leaves: `TestTransportConfigDefault`, `TestTransportConfigBuilder`,
 //!   `TestTransportDefault`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.

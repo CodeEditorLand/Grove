@@ -9,17 +9,16 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create activation failed error
 	pub fn CreateActivationFailed(
-		extension_id:impl Into<String>,
+		extension_id: impl Into<String>,
 
-		reason:impl Into<String>,
+		reason: impl Into<String>,
 	) -> Self {
 		Self::ActivationFailed {
-			extension_id:extension_id.into(),
+			extension_id: extension_id.into(),
 
-			reason:reason.into(),
+			reason: reason.into(),
 		}
 	}
 }

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Parse extension manifest
 	///
 	/// Async so the read uses the caller's tokio reactor: a nested runtime
@@ -18,7 +17,7 @@ impl ExtensionExtensionManager {
 	pub(in crate::Host::Extension::ExtensionManager) async fn ParseManifest(
 		&self,
 
-		path:&Path,
+		path: &Path,
 	) -> Result<serde_json::Value> {
 		let manifest_path = path.join("package.json");
 
@@ -37,7 +36,7 @@ impl ExtensionExtensionManager {
 		};
 
 		Ok({
-			let Eliminated:serde_json::Value =
+			let Eliminated: serde_json::Value =
 				serde_json::from_str(&manifest_content)
 					.context("Failed to parse manifest")?;
 
@@ -52,9 +51,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

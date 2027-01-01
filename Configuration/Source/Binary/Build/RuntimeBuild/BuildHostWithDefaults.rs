@@ -12,33 +12,28 @@
 //! - Refuses a failed runtime creation as `Err`.
 
 impl BuildRuntimeBuild {
-
 	/// Build a Grove extension host with default WASM configuration
 	pub async fn BuildHostWithDefaults(
-		transport:Transport,
+		transport: Transport,
 
-		wasi:bool,
+		wasi: bool,
 
-		memory_limit_mb:u64,
+		memory_limit_mb: u64,
 
-		max_execution_time_ms:u64,
+		max_execution_time_ms: u64,
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building Grove extension host with defaults");
 
 		Self::BuildHost(
 			transport,
-
 			Arc::new(
 				WASMRuntime::new(WASMConfig::new(
 					memory_limit_mb,
-
 					max_execution_time_ms,
-
 					wasi,
 				))
 				.await?,
 			),
-
 			HostConfig::default(),
 		)
 		.await
@@ -50,7 +45,6 @@ use std::sync::Arc;
 use anyhow::Result;
 
 use super::BuildRuntimeBuild;
-
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,

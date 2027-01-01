@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` dials the
-//!   endpoint, `send` issues one `ExtensionAPICall` RPC and returns the
-//!   correlated reply, `SendNoResponse` performs the same RPC and discards the
-//!   reply, `close` drops the channel, `IsConnected` reads the relaxed atomic
-//!   and `TransportType` returns `gRPC`.
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`:
+//!   `connect` dials the endpoint, `send` issues one `ExtensionAPICall` RPC and
+//!   returns the correlated reply, `SendNoResponse` performs the same RPC and
+//!   discards the reply, `close` drops the channel, `IsConnected` reads the
+//!   relaxed atomic and `TransportType` returns `gRPC`.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,6 @@
 
 #[async_trait]
 impl TransportStrategy for ChannelgRPCTransport {
-
 	type Error = gRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -62,7 +61,7 @@ impl TransportStrategy for ChannelgRPCTransport {
 		Ok(())
 	}
 
-	async fn send(&self, request:&[u8]) -> Result<Vec<u8>, Self::Error> {
+	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
@@ -89,9 +88,7 @@ impl TransportStrategy for ChannelgRPCTransport {
 
 				dev_log!(
 					"grpc",
-
 					"gRPC request completed in {}µs",
-
 					LatencyMicroseconds
 				);
 
@@ -118,7 +115,7 @@ impl TransportStrategy for ChannelgRPCTransport {
 		}
 	}
 
-	async fn SendNoResponse(&self, data:&[u8]) -> Result<(), Self::Error> {
+	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
@@ -190,20 +187,16 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
-
 use tokio::sync::{Mutex, RwLock};
-
 use tonic::transport::{Channel, Endpoint};
 
 use super::ChannelgRPCTransport;
-
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
-
 use crate::{
 	Transport::{
 		Channel::gRPCTransport::gRPCTransportError::gRPCTransportgRPCTransportError as gRPCTransportError,

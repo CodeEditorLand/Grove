@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// The workspace file path from `VSCODE_WORKSPACE_FILE`.
 	pub fn WorkspaceFile(&self) -> Option<String> {
 		Hosted::Environment::Read::String("VSCODE_WORKSPACE_FILE")
@@ -19,9 +18,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Services::Service::ServicesService` for `Struct`: `name` returns the
-//!   configured name, `start`/`stop` flip the running flag and `IsRunning`
-//!   reads it.
+//! - Implements `Services::Service::ServicesService` for `Struct`: `name`
+//!   returns the configured name, `start`/`stop` flip the running flag and
+//!   `IsRunning` reads it.
 //!
 //! ## Limits
 //!
 //! - Start and stop do no I/O beyond logging and the flag.
 
 impl Service for ServicesConfigurationService {
-
 	fn name(&self) -> &str { &self.name }
 
 	async fn start(&self) -> Result<()> {
@@ -37,19 +36,19 @@ impl Service for ServicesConfigurationService {
 	async fn IsRunning(&self) -> bool { self.running.load(Ordering::Acquire) }
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use super::ServicesConfigurationService;
-
 use crate::{
 	Services::Service::ServicesService as Service,
 	Transport::Strategy::Transport::StrategyTransport as Transport,

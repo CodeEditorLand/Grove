@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WindowSurfaceWebviewNamespace`: the namespace state; each method has its own leaf under
-//!   `Methods`.
+//! - `WindowSurfaceWebviewNamespace`: the namespace state; each method has its
+//!   own leaf under `Methods`.
 //! - `Methods`: the namespace methods grouped by category.
 //! - `Clone`/`Debug`/`Default`: the trait impls when present.
 //!
@@ -24,12 +24,11 @@ mod Test;
 /// Webview namespace - the `vscode.window.createWebviewPanel` surface.
 #[derive(Debug)]
 pub struct WindowSurfaceWebviewNamespace {
-
 	/// Active webview-panel registrations.
-	store:Arc<ProviderStore>,
+	store: Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding requests.
-	transport:Option<Arc<Transport>>,
+	transport: Option<Arc<Transport>>,
 }
 
 use std::sync::Arc;

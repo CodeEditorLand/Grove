@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Wire or clear the live-guest event dispatcher.
 	pub fn SetEventDispatcher(
 		&self,
 
-		dispatcher:Option<Arc<GuestEventDispatcher>>,
+		dispatcher: Option<Arc<GuestEventDispatcher>>,
 	) {
 		if let Ok(mut Slot) = self.event_dispatcher.write() {
 			*Slot = dispatcher;
@@ -25,11 +24,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -55,8 +51,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

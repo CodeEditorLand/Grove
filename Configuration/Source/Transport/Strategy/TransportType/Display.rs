@@ -9,8 +9,7 @@
 //! - Lowercase names only.
 
 impl fmt::Display for StrategyTransportType {
-
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::gRPC => write!(f, "grpc"),
 

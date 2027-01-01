@@ -11,10 +11,9 @@
 
 /// Trait for objects with version information.
 pub trait IdentityVersioned {
-
 	/// Returns the version string.
 	fn version(&self) -> &str;
 
 	/// Returns `true` if this version is compatible with the given version.
-	fn IsCompatibleWith(&self, other_version:&str) -> bool;
+	fn IsCompatibleWith(&self, other_version: &str) -> bool;
 }

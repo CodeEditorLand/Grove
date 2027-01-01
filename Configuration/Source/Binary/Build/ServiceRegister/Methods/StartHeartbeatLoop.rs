@@ -17,34 +17,29 @@
 //!   cancel a request already sent to Mountain.
 
 impl BuildServiceRegister {
-
 	/// Start heartbeat loop in a spawned background task; failures are logged.
 	///
 	/// # Errors
 	///
 	/// Returns an error when `interval_sec` is zero.
 	pub async fn StartHeartbeatLoop(
-		service_id:&str,
+		service_id: &str,
 
-		interval_sec:u64,
+		interval_sec: u64,
 
-		mountain_address:&str,
+		mountain_address: &str,
 	) -> Result<HeartbeatHandle> {
 		if interval_sec == 0 {
 			anyhow::bail!(
 				"Heartbeat interval for service '{}' must be at least 1 second",
-
 				service_id
 			);
 		}
 
 		dev_log!(
 			"grove",
-
 			"Starting heartbeat loop for service: {} (interval: {}s)",
-
 			service_id,
-
 			interval_sec
 		);
 
@@ -56,7 +51,6 @@ impl BuildServiceRegister {
 
 		let task = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let interval = tokio::time::Duration::from_secs(interval_sec);
 
@@ -106,13 +100,12 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
-		Contract::HeartbeatHandle::ContractHeartbeatHandle as HeartbeatHandle,
 		BuildServiceRegister,
+		Contract::HeartbeatHandle::ContractHeartbeatHandle as HeartbeatHandle,
 	},
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

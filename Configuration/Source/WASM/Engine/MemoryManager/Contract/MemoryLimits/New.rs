@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ContractMemoryLimits {
-
 	/// Create custom memory limits
 	pub fn new(
-		max_memory_mb:u64,
+		max_memory_mb: u64,
 
-		initial_memory_mb:u64,
+		initial_memory_mb: u64,
 
-		max_instances:usize,
+		max_instances: usize,
 	) -> Self {
 		Self {
 			initial_memory_mb,

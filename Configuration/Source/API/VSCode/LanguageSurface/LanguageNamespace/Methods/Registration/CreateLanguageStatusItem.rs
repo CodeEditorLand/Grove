@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Create a language status item.
 	pub fn CreateLanguageStatusItem(
 		&self,
 
-		id:&str,
+		id: &str,
 
-		selector:&DocumentSelector,
+		selector: &DocumentSelector,
 	) -> Disposable {
 		let Languages = selector
 			.iter()
@@ -26,23 +25,14 @@ impl LanguageSurfaceLanguageNamespace {
 
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"languageStatusItem",
-
 			id,
-
 			&Languages,
-
 			"languages.createLanguageStatusItem",
-
 			"languages.disposeLanguageStatusItem",
-
 			"LanguageNamespace",
-
 			"created language status item",
-
 			"disposed language status item",
 		)
 	}

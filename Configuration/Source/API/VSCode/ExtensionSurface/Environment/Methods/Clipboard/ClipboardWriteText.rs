@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Write text to the system clipboard.
-	pub async fn ClipboardWriteText(&self, text:String) -> Result<(), String> {
+	pub async fn ClipboardWriteText(&self, text: String) -> Result<(), String> {
 		if self.transport.is_none() {
 			return Err("nativeHost:writeClipboardText requires a transport"
 				.to_string());
@@ -19,7 +18,6 @@ impl ExtensionSurfaceEnvironment {
 
 		self.Request(
 			"nativeHost:writeClipboardText",
-
 			// Mountain's `ClipboardText::Write` reads argument 0 as a string,
 			// so the text itself is the parameter value.
 			serde_json::json!(text),

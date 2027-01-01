@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Update one local terminal record by its provider handle.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) fn UpdateLocalTerminal(
 		&self,
 
-		handle:u32,
+		handle: u32,
 
-		update:impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
+		update: impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
 	) {
 		let Ok(mut Terminals) = self.terminals.write() else {
 			return;

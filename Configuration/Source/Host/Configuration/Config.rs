@@ -34,22 +34,20 @@ pub mod WithMaxExtensions;
 /// Host configuration
 #[derive(Debug, Clone)]
 pub struct ConfigurationConfiguration {
-
 	/// Maximum number of concurrent extensions
-	pub max_extensions:usize,
+	pub max_extensions: usize,
 
 	/// Enable lazy activation
-	pub lazy_activation:bool,
+	pub lazy_activation: bool,
 
 	/// Enable hot reloading
-	pub hot_reload:bool,
+	pub hot_reload: bool,
 
 	/// Extension discovery paths
-	pub discovery_paths:Vec<String>,
+	pub discovery_paths: Vec<String>,
 
 	/// Enable API logging
-	pub api_logging:bool,
-
+	pub api_logging: bool,
 	// No execution-timeout field: the effective bound is
 	// `WASMConfig::max_execution_time_ms`, which `RuntimeBuild::BuildHost`
 	// threads into `ExtensionHostImpl` as the live WASM runtime.

@@ -9,25 +9,22 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// Copy `source` to `target`.
 	pub async fn Copy(
 		&self,
 
-		source:&str,
+		source: &str,
 
-		target:&str,
+		target: &str,
 
-		options:Option<serde_json::Value>,
+		options: Option<serde_json::Value>,
 	) -> Result<(), String> {
 		let _ = options;
 
 		self.Request(
 			"file:copy",
-
 			serde_json::json!([
 				Self::Path_Argument(source, "workspace:fsCopy")?,
-
 				Self::Path_Argument(target, "workspace:fsCopy")?
 			]),
 		)
@@ -40,9 +37,7 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

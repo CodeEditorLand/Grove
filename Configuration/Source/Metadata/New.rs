@@ -10,17 +10,15 @@
 //! - Reads compile-time environment values only.
 
 impl GroveMetadata {
-
 	/// Creates a new `Struct` with the current build information.
 	pub fn new() -> Self {
 		Self {
-			build_timestamp:env!("VERGEN_BUILD_TIMESTAMP").to_string(),
+			build_timestamp: env!("VERGEN_BUILD_TIMESTAMP").to_string(),
 
-			version:Version,
+			version: Version,
 		}
 	}
 }
 
 use super::GroveMetadata;
-
 use crate::Version::Const as Version;

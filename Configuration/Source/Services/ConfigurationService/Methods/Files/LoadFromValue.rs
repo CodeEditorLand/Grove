@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Load configuration from a value
 	pub async fn LoadFromValue(
 		&self,
 
-		value:Value,
+		value: Value,
 
-		scope:ConfigurationScope,
+		scope: ConfigurationScope,
 	) -> Result<()> {
 		match value {
 			Value::Object(object) => {
@@ -26,11 +25,10 @@ impl ServicesConfigurationService {
 					for (key, val) in object {
 						let Row = ConfigurationValueRow::From_Body(
 							format!("Grove.ConfigurationValue/{key}"),
-
 							ConfigurationValue {
-								modified_at:now,
+								modified_at: now,
 								scope,
-								value:val,
+								value: val,
 							},
 						);
 
@@ -50,15 +48,16 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -66,7 +65,10 @@ use crate::{
 		ConfigurationService::{
 			Contract::{
 				ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
-			ConfigurationValue::{ConfigurationValueRow, ContractConfigurationValue as ConfigurationValue},
+				ConfigurationValue::{
+					ConfigurationValueRow,
+					ContractConfigurationValue as ConfigurationValue,
+				},
 			},
 			ServicesConfigurationService,
 		},

@@ -121,7 +121,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
   monitor. [Grove][Grove] 🌳 is an extension host that [Mountain][Mountain] ⛰️
   and the CLI can drive; it is not a store.
 - [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
-  and [Sky][Sky] 🌌. [Grove][Grove] 🌳 implements its own VS Code API facade and
+  and [`Sky`][Sky] 🌌. [Grove][Grove] 🌳 implements its own VS Code API facade and
   does not read [`Rest`][Rest] ⛱️'s compiled tree.
 - [Cocoon][Cocoon] 🦋 remains the Node.js host for npm-based extensions.
   [Grove][Grove] 🌳 is the separate Rust/WASM host; the two share the VS Code

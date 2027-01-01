@@ -21,7 +21,6 @@ pub(crate) mod New;
 
 /// Simple wildcard matching for flexible activation events
 pub(crate) struct EngineWildMatch {
-
 	/// Lowercased match pattern
-	pub(super) pattern:String,
+	pub(super) pattern: String,
 }

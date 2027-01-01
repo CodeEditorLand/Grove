@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Deliver one host event to every active WASM guest.
 	pub async fn DispatchEvent(
 		&self,
 
-		event:&str,
+		event: &str,
 
-		payload:&serde_json::Value,
+		payload: &serde_json::Value,
 	) -> Vec<EventDispatchResult> {
 		self.activation_engine.DispatchEventToActive(event, payload).await
 	}
@@ -25,11 +24,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -27,60 +27,59 @@ pub mod NewWithTransport;
 /// VS Code API facade - the main entry point for extensions
 #[derive(Debug, Clone)]
 pub struct ExtensionSurfaceVSCodeAPI {
-
 	/// Commands namespace
-	pub commands:Arc<CommandNamespace>,
+	pub commands: Arc<CommandNamespace>,
 
 	/// Window namespace
-	pub window:Arc<Window>,
+	pub window: Arc<Window>,
 
 	/// Workspace namespace
-	pub workspace:Arc<Workspace>,
+	pub workspace: Arc<Workspace>,
 
 	/// Languages namespace
-	pub languages:Arc<LanguageNamespace>,
+	pub languages: Arc<LanguageNamespace>,
 
 	/// Extensions namespace
-	pub extensions:Arc<ExtensionNamespace>,
+	pub extensions: Arc<ExtensionNamespace>,
 
 	/// Environment namespace
-	pub env:Arc<Environment>,
+	pub env: Arc<Environment>,
 
 	/// Tasks namespace
-	pub tasks:Arc<TasksNamespace>,
+	pub tasks: Arc<TasksNamespace>,
 
 	/// Debug namespace
-	pub debug:Arc<DebugNamespace>,
+	pub debug: Arc<DebugNamespace>,
 
 	/// SCM namespace
-	pub scm:Arc<SCMNamespace>,
+	pub scm: Arc<SCMNamespace>,
 
 	/// Comments namespace
-	pub comments:Arc<CommentsNamespace>,
+	pub comments: Arc<CommentsNamespace>,
 
 	/// Notebooks namespace
-	pub notebooks:Arc<NotebooksNamespace>,
+	pub notebooks: Arc<NotebooksNamespace>,
 
 	/// Webview namespace
-	pub webview:Arc<WebviewNamespace>,
+	pub webview: Arc<WebviewNamespace>,
 
 	/// Language-model namespace
-	pub lm:Arc<LmNamespace>,
+	pub lm: Arc<LmNamespace>,
 
 	/// Authentication namespace
-	pub authentication:Arc<AuthenticationNamespace>,
+	pub authentication: Arc<AuthenticationNamespace>,
 
 	/// Testing namespace
-	pub tests:Arc<TestingNamespace>,
+	pub tests: Arc<TestingNamespace>,
 
 	/// Terminal namespace
-	pub terminal:Arc<TerminalNamespace>,
+	pub terminal: Arc<TerminalNamespace>,
 
 	/// Chat namespace
-	pub chat:Arc<ChatNamespace>,
+	pub chat: Arc<ChatNamespace>,
 
 	/// Localization namespace
-	pub l10n:Arc<L10nNamespace>,
+	pub l10n: Arc<L10nNamespace>,
 }
 
 use std::sync::Arc;

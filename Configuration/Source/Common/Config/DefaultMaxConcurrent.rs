@@ -9,4 +9,4 @@
 //! - A compile-time default only.
 
 /// Default maximum concurrent operations.
-pub const Const:usize = 100;
+pub const Const: usize = 100;

@@ -19,13 +19,12 @@
 
 /// Run Grove as a service connected to Mountain.
 pub(in crate::CLI::Run) async fn Fn(
-	mountain_address:String,
+	mountain_address: String,
 
-	service_name:Option<String>,
+	service_name: Option<String>,
 
-	auto_reconnect:bool,
+	auto_reconnect: bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove as service...");
 
 	let name = service_name.unwrap_or_else(|| "grove-host".to_string());
@@ -40,9 +39,7 @@ pub(in crate::CLI::Run) async fn Fn(
 	let registration = loop {
 		match ServiceRegister::BuildServiceRegister::RegisterWithMountain(
 			&name,
-
 			&mountain_address,
-
 			auto_reconnect,
 		)
 		.await
@@ -57,20 +54,15 @@ pub(in crate::CLI::Run) async fn Fn(
 				if !auto_reconnect {
 					anyhow::bail!(
 						"Mountain refused registration for '{}': {}",
-
 						name,
-
 						message
 					);
 				}
 
 				crate::dev_log!(
 					"grove",
-
 					"warn: registration refused for '{}' ({}); retrying in 5s",
-
 					name,
-
 					message
 				);
 			},
@@ -82,9 +74,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 				crate::dev_log!(
 					"grove",
-
 					"warn: registration failed ({}); retrying in 5s",
-
 					error
 				);
 			},
@@ -98,19 +88,14 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	crate::dev_log!(
 		"grove",
-
 		"Registered service '{}' as '{}'",
-
 		name,
-
 		service_id
 	);
 
 	let heartbeat = ServiceRegister::BuildServiceRegister::StartHeartbeatLoop(
 		&service_id,
-
 		30,
-
 		&mountain_address,
 	)
 	.await?;

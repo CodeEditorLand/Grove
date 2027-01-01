@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Get the active debug session.
 	pub async fn ActiveDebugSession(
 		&self,

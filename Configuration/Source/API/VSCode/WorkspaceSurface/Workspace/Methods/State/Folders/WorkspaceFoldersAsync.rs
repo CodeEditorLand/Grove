@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Get workspace folders by querying Mountain via the transport.
 	///
 	/// Falls back to an empty vec on any transport or parse error.
@@ -27,7 +26,6 @@ impl WorkspaceSurfaceWorkspace {
 		match t.send(&bytes).await {
 			Ok(response) => {
 				match serde_json::from_slice::<Vec<WorkspaceFolder>>(&response)
-
 				{
 					Ok(Folders) => {
 						self.Prime(Folders.clone());
@@ -38,9 +36,7 @@ impl WorkspaceSurfaceWorkspace {
 					Err(e) => {
 						dev_log!(
 							"workspace",
-
 							"[WorkspaceFoldersAsync] parse error: {}",
-
 							e
 						);
 
@@ -61,9 +57,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -74,7 +68,10 @@ use crate::{
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::{WorkspaceSurfaceWorkspace, WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder},
+			Workspace::{
+				WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+				WorkspaceSurfaceWorkspace,
+			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},

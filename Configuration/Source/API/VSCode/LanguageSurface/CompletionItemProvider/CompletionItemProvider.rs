@@ -15,7 +15,6 @@
 
 /// Completion item provider
 pub trait CompletionItemProviderCompletionItemProvider: Send + Sync {
-
 	/// Provide completion items at the given position
 	///
 	/// # Arguments
@@ -31,13 +30,13 @@ pub trait CompletionItemProviderCompletionItemProvider: Send + Sync {
 	fn ProvideCompletionItems(
 		&self,
 
-		document:TextDocumentIdentifier,
+		document: TextDocumentIdentifier,
 
-		position:Position,
+		position: Position,
 
-		context:CompletionContext,
+		context: CompletionContext,
 
-		token:Option<String>,
+		token: Option<String>,
 	) -> Vec<CompletionItem>;
 }
 

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// Write `content` to the file at `uri`, replacing its contents.
 	pub async fn WriteFile(
 		&self,
 
-		uri:&str,
+		uri: &str,
 
-		content:&[u8],
+		content: &[u8],
 	) -> Result<(), String> {
 		self.Request(
 			"file:write",
@@ -32,9 +31,7 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

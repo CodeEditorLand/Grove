@@ -9,19 +9,15 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWebviewNamespace {
-
 	/// Create a webview panel with `ID` and `Title`; returns a `Disposable`
 	/// that removes the registration and forwards the disposal.
-	pub fn CreateWebviewPanel(&self, ID:&str, Title:&str) -> Disposable {
+	pub fn CreateWebviewPanel(&self, ID: &str, Title: &str) -> Disposable {
 		let Handle = self.store.insert_with_trigger("webview", ID, Title);
 
 		dev_log!(
 			"extensions",
-
 			"[WebviewNamespace] created webview panel handle={} id={}",
-
 			Handle,
-
 			ID
 		);
 
@@ -41,7 +37,6 @@ impl WindowSurfaceWebviewNamespace {
 
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					async move {
 						let _ = TransportClone.SendNoResponse(&Bytes).await;
 					},
@@ -58,9 +53,7 @@ impl WindowSurfaceWebviewNamespace {
 
 			dev_log!(
 				"extensions",
-
 				"[WebviewNamespace] disposed webview panel handle={}",
-
 				Handle
 			);
 
@@ -78,7 +71,6 @@ impl WindowSurfaceWebviewNamespace {
 
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
-
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},

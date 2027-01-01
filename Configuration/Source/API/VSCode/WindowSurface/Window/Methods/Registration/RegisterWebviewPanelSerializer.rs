@@ -9,28 +9,21 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Register a webview panel serializer for `view_type`.
-	pub fn RegisterWebviewPanelSerializer(&self, view_type:&str) -> Disposable {
+	pub fn RegisterWebviewPanelSerializer(
+		&self,
+		view_type: &str,
+	) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
-
 			&self.transport,
-
 			"webviewSerializer",
-
 			view_type,
-
 			"",
-
 			"window.registerWebviewPanelSerializer",
-
 			"window.unregisterWebviewPanelSerializer",
-
 			"Window",
-
 			"registered webview panel serializer",
-
 			"unregistered webview panel serializer",
 		)
 	}

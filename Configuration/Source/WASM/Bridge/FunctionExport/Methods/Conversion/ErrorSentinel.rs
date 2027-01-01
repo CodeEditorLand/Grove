@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Value written to the guest when the callback returns `Err`.
 	pub(in crate::WASM::Bridge::FunctionExport) fn ErrorSentinel(
-		signature:&FunctionSignature,
+		signature: &FunctionSignature,
 	) -> Val {
 		match signature.return_type.unwrap_or(ReturnType::Void) {
 			ReturnType::I32 => Val::I32(-1),
@@ -33,9 +32,7 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
@@ -46,6 +43,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -54,8 +53,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

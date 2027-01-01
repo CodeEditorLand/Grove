@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceCommentsNamespace {
-
 	/// Create a new CommentsNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self { store: Arc::new(ProviderStore::default()), transport: None }
 	}
 }
 

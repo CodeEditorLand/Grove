@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SignatureFunctionSignature`: name, parameter types, optional return type and async flag.
+//! - `SignatureFunctionSignature`: name, parameter types, optional return type
+//!   and async flag.
 //!
 //! ## Limits
 //!
@@ -11,18 +12,20 @@
 /// Function signature information
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SignatureFunctionSignature {
-
 	/// Function name
-	pub name:String,
+	pub name: String,
 
 	/// Parameter types
-	pub param_types:Vec<ParamType>,
+	pub param_types: Vec<ParamType>,
 
 	/// Return type
-	pub return_type:Option<ReturnType>,
+	pub return_type: Option<ReturnType>,
 
 	/// Whether this is an async function
-	pub is_async:bool,
+	pub is_async: bool,
 }
 
-use super::{ParamType::SignatureParamType as ParamType, ReturnType::SignatureReturnType as ReturnType};
+use super::{
+	ParamType::SignatureParamType as ParamType,
+	ReturnType::SignatureReturnType as ReturnType,
+};

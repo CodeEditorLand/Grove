@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// Validate an extension
 	pub(in crate::Binary::Main::Entry) async fn RunValidation(
-		args:CLIArgs,
+		args: CLIArgs,
 	) -> Result<()> {
 		dev_log!("extensions", "Validating extension");
 

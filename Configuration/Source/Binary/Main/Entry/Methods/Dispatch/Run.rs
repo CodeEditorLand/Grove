@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// Main entry point for the Grove binary
-	pub async fn run(args:CLIArgs) -> Result<()> {
+	pub async fn run(args: CLIArgs) -> Result<()> {
 		dev_log!("lifecycle", "Starting Grove v{}", env!("CARGO_PKG_VERSION"));
 
 		dev_log!("lifecycle", "Mode: {}", args.mode);

@@ -9,4 +9,4 @@
 //! - See the item contract below for details.
 
 /// Protocol version
-pub const Const:&str = "1.0.0";
+pub const Const: &str = "1.0.0";

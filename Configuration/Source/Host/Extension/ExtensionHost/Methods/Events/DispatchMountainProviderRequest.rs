@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
-
 	/// Dispatch one Mountain provider reverse request to the guest that
 	/// registered the matching provider.
 	///
@@ -19,9 +18,9 @@ impl ExtensionExtensionHost {
 	pub async fn DispatchMountainProviderRequest(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		args:&serde_json::Value,
+		args: &serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
 		self.api_bridge.DispatchMountainProviderRequest(method, args).await
 	}
@@ -30,11 +29,8 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

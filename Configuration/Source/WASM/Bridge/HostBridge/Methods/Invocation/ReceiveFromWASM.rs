@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Receive a message from WASM (blocking)
 	pub async fn ReceiveFromWASM(&mut self) -> Option<WASMMessage> {
 		self.wasm_to_host_rx.lock().await.recv().await
@@ -19,13 +18,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -38,8 +33,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
-			Contract::Message::WASMMessage::MessageWASMMessage as WASMMessage,
 			BridgeHostBridge,
+			Contract::Message::WASMMessage::MessageWASMMessage as WASMMessage,
 		},
 	},
 	dev_log,

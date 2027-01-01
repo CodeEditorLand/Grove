@@ -14,7 +14,6 @@
 /// Lifecycle event types
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EventLifecycleEvent {
-
 	/// Extension is being initialized
 	Initialize,
 

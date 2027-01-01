@@ -9,16 +9,14 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Forward one `window:withProgress` notification.
 	pub fn WithProgress(
 		&self,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<(), String> {
 		self.Notify(
 			"window:withProgress",
-
 			serde_json::json!({ "options": options }),
 		);
 

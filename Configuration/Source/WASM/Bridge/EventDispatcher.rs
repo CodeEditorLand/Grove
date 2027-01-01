@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `BridgeEventDispatcher`: owns the live `WASMInstance`s of activated extensions, keyed by
-//!   extension id. `Methods::Registry::RegisterGuest(extension_id, guest)`
-//!   stores or replaces one; `UnregisterGuest(extension_id)` drops it;
-//!   `RegisteredExtensions()` lists the registered ids.
+//! - `BridgeEventDispatcher`: owns the live `WASMInstance`s of activated
+//!   extensions, keyed by extension id.
+//!   `Methods::Registry::RegisterGuest(extension_id, guest)` stores or replaces
+//!   one; `UnregisterGuest(extension_id)` drops it; `RegisteredExtensions()`
+//!   lists the registered ids.
 //! - `Methods::Dispatch::DispatchEvent(extension_id, event, payload) ->
 //!   Result<EventDispatchResult>` writes the event name and JSON payload into
 //!   guest memory through the guest's `__grove_alloc`/`memory` exports and
@@ -58,35 +59,31 @@ pub mod Methods;
 
 /// Dispatches host events and provider callbacks into live WASM guests.
 pub struct BridgeEventDispatcher {
-
 	/// Live guests keyed by extension id.
 	pub(in crate::WASM::Bridge::EventDispatcher) guests:
 		Arc<Mutex<BBTreeMap<String, Arc<Mutex<WASMInstance>>>>>,
 
 	/// Guest export called for events.
-	pub(in crate::WASM::Bridge::EventDispatcher) event_export:String,
+	pub(in crate::WASM::Bridge::EventDispatcher) event_export: String,
 
 	/// Guest export called for request/response callbacks.
-	pub(in crate::WASM::Bridge::EventDispatcher) request_export:String,
+	pub(in crate::WASM::Bridge::EventDispatcher) request_export: String,
 
 	/// Guest allocator export.
-	pub(in crate::WASM::Bridge::EventDispatcher) allocator_export:String,
+	pub(in crate::WASM::Bridge::EventDispatcher) allocator_export: String,
 
 	/// Guest optional free export.
-	pub(in crate::WASM::Bridge::EventDispatcher) free_export:String,
+	pub(in crate::WASM::Bridge::EventDispatcher) free_export: String,
 
 	/// Guest memory export.
-	pub(in crate::WASM::Bridge::EventDispatcher) memory_export:String,
+	pub(in crate::WASM::Bridge::EventDispatcher) memory_export: String,
 }
 
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

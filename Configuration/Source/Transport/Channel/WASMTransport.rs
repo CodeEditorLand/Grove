@@ -63,16 +63,16 @@ mod Test;
 /// WASM transport for direct module communication
 #[derive(Clone, Debug)]
 pub struct ChannelWASMTransport {
-
 	/// WASM runtime
-	pub(in crate::Transport::Channel::WASMTransport) runtime:Arc<WASMRuntime>,
+	pub(in crate::Transport::Channel::WASMTransport) runtime: Arc<WASMRuntime>,
 
 	/// Memory manager
 	pub(in crate::Transport::Channel::WASMTransport) memory_manager:
 		Arc<RwLock<MemoryManagerImpl>>,
 
 	/// Host bridge for communication
-	pub(in crate::Transport::Channel::WASMTransport) bridge:Arc<HostBridgeImpl>,
+	pub(in crate::Transport::Channel::WASMTransport) bridge:
+		Arc<HostBridgeImpl>,
 
 	/// Loaded modules, keyed by module id.
 	pub(in crate::Transport::Channel::WASMTransport) modules:
@@ -83,7 +83,7 @@ pub struct ChannelWASMTransport {
 		Arc<std::sync::Mutex<BBTreeMap<String, ModuleInstance>>>,
 
 	/// Transport configuration
-	pub(in crate::Transport::Channel::WASMTransport) config:TransportConfig,
+	pub(in crate::Transport::Channel::WASMTransport) config: TransportConfig,
 
 	/// Connection state
 	///
@@ -93,28 +93,26 @@ pub struct ChannelWASMTransport {
 	/// `SendNoResponse` are async). An atomic removes the lock, the panic,
 	/// and the false `NotConnected` that a non-blocking `try_read` would
 	/// report under contention.
-	pub(in crate::Transport::Channel::WASMTransport) connected:Arc<AtomicBool>,
+	pub(in crate::Transport::Channel::WASMTransport) connected: Arc<AtomicBool>,
 
 	/// Transport statistics
 	pub(in crate::Transport::Channel::WASMTransport) stats:
 		Arc<RwLock<TransportStats>>,
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

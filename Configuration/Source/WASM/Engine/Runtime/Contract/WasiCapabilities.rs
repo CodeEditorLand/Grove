@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractWasiCapabilities`: deny-by-default WASI preview1 grants: preopened directories,
-//!   environment variables, arguments, stdio inheritance, host env/args
-//!   inheritance and network access.
+//! - `ContractWasiCapabilities`: deny-by-default WASI preview1 grants:
+//!   preopened directories, environment variables, arguments, stdio
+//!   inheritance, host env/args inheritance and network access.
 //!
 //! ## Limits
 //!
@@ -17,27 +17,26 @@
 /// host grants it here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContractWasiCapabilities {
-
 	/// Host directories mounted into the guest filesystem.
-	pub preopened_dirs:Vec<WasiPreopenDir>,
+	pub preopened_dirs: Vec<WasiPreopenDir>,
 
 	/// Environment variables granted to the guest.
-	pub env:Vec<(String, String)>,
+	pub env: Vec<(String, String)>,
 
 	/// Arguments granted to the guest.
-	pub args:Vec<String>,
+	pub args: Vec<String>,
 
 	/// Inherit the host process environment.
-	pub inherit_env:bool,
+	pub inherit_env: bool,
 
 	/// Inherit the host process arguments.
-	pub inherit_args:bool,
+	pub inherit_args: bool,
 
 	/// Inherit host stdin/stdout/stderr.
-	pub inherit_stdio:bool,
+	pub inherit_stdio: bool,
 
 	/// Allow WASI sockets (TCP, UDP and IP name lookup).
-	pub allow_network:bool,
+	pub allow_network: bool,
 }
 
 use std::path::PathBuf;

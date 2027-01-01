@@ -9,19 +9,17 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Create a status-bar item, forwarding the request when wired.
 	pub async fn CreateStatusBarItem(
 		&self,
 
-		alignment:Option<String>,
+		alignment: Option<String>,
 
-		priority:Option<f64>,
+		priority: Option<f64>,
 	) -> Result<serde_json::Value, String> {
 		let reply = self
 			.Request(
 				"window:createStatusBarItem",
-
 				serde_json::json!({
 					"alignment": alignment.clone(),
 					"priority": priority,

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Call a host function from WASM
 	pub async fn CallHostFunction(
 		&self,
 
-		function_name:&str,
+		function_name: &str,
 
-		args:Vec<Bytes>,
+		args: Vec<Bytes>,
 	) -> BridgeResult<Bytes> {
 		dev_log!("wasm", "Calling host function: {}", function_name);
 
@@ -33,16 +32,13 @@ impl BridgeHostBridge {
 				let result = callback(args).map_err(|e| {
 					BridgeError::HostFunctionError(format!(
 						"{}: {}",
-
 						function_name, e
 					))
 				})?;
 
 				dev_log!(
 					"wasm",
-
 					"Host function call completed: {}",
-
 					function_name
 				);
 
@@ -57,16 +53,13 @@ impl BridgeHostBridge {
 
 						dev_log!(
 							"wasm",
-
 							"Async host function call completed: {}",
-
 							function_name
 						);
 
 						Ok(future.await.map_err(|e| {
 							BridgeError::HostFunctionError(format!(
 								"{}: {}",
-
 								function_name, e
 							))
 						})?)
@@ -75,7 +68,6 @@ impl BridgeHostBridge {
 					_ => {
 						Err(BridgeError::FunctionNotFound(format!(
 							"No callback for function: {}",
-
 							function_name
 						)))
 					},
@@ -88,13 +80,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -107,11 +95,11 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge,
 			Contract::Error::{
 				BridgeError::ErrorBridgeError as BridgeError,
 				BridgeResult::ErrorBridgeResult as BridgeResult,
 			},
-			BridgeHostBridge,
 		},
 	},
 	dev_log,

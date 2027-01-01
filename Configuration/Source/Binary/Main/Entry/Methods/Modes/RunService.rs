@@ -19,10 +19,9 @@
 //!   it does not cancel a request already sent to Mountain.
 
 impl MainEntryRow {
-
 	/// Run as a service
 	pub(in crate::Binary::Main::Entry) async fn RunService(
-		args:CLIArgs,
+		args: CLIArgs,
 	) -> Result<()> {
 		dev_log!("grove", "Starting Grove as service");
 
@@ -30,17 +29,14 @@ impl MainEntryRow {
 
 		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
-
 			args.wasi,
-
 			args.memory_limit_mb,
-
 			args.max_execution_time_ms,
 		)
 		.await
 		.context("Failed to create extension host")?;
 
-		let mut service_id:Option<String> = None;
+		let mut service_id: Option<String> = None;
 
 		// Retained so shutdown can stop the heartbeat loop before
 		// unregistering.
@@ -126,7 +122,6 @@ impl MainEntryRow {
 		{
 			dev_log!(
 				"websocket",
-
 				"websocket feature not enabled, skipping Mountain registration"
 			);
 		}

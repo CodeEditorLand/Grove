@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractHostFunctionRegistry`: registered host functions keyed by name, plus the associated
-//!   host bridge handle.
+//! - `ContractHostFunctionRegistry`: registered host functions keyed by name,
+//!   plus the associated host bridge handle.
 //!
 //! ## Limits
 //!
@@ -11,13 +11,12 @@
 
 /// Host function registry for WASM exports
 pub struct ContractHostFunctionRegistry {
-
 	/// Registered host functions
 	pub(in crate::WASM::Bridge::FunctionExport) functions:
 		Arc<BBTreeMap<String, RegisteredHostFunction>>,
 
 	/// Associated host bridge
-	pub(in crate::WASM::Bridge::FunctionExport) bridge:Arc<HostBridge>,
+	pub(in crate::WASM::Bridge::FunctionExport) bridge: Arc<HostBridge>,
 }
 
 use std::sync::Arc;

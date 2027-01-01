@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl Default for APIBridgeAPIBridgeImpl {
-
 	fn default() -> Self { Self::new() }
 }
 

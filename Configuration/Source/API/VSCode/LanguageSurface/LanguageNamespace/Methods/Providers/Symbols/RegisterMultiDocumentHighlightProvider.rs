@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Register a multi-document highlight provider.
 	pub fn RegisterMultiDocumentHighlightProvider(
 		&self,
 
-		selector:DocumentSelector,
+		selector: DocumentSelector,
 	) -> Disposable {
 		self.register("multiDocumentHighlight", &selector)
 	}

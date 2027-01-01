@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceL10nNamespace {
-
 	/// Create a new L10nNamespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { bundle:Arc::new(RwLock::new(None)), transport:Some(transport) }
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
+		Self { bundle: Arc::new(RwLock::new(None)), transport: Some(transport) }
 	}
 }
 

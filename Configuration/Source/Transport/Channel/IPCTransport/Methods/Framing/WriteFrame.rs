@@ -11,17 +11,14 @@
 /// Writes a 4-byte big-endian length header followed by the frame body.
 #[cfg(any(unix, windows))]
 pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
-	Connection:&mut IPCConnection,
+	Connection: &mut IPCConnection,
 
-	Payload:&[u8],
+	Payload: &[u8],
 ) -> Result<(), IPCTransportError> {
-
 	if Payload.len() > MaximumFrameBytes {
 		return Err(IPCTransportError::SendFailed(format!(
 			"frame of {} bytes exceeds maximum {}",
-
 			Payload.len(),
-
 			MaximumFrameBytes
 		)));
 	}
@@ -40,7 +37,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 		.map_err(|Error| {
 			IPCTransportError::SendFailed(format!(
 				"failed to write frame header: {}",
-
 				Error
 			))
 		})?;
@@ -48,7 +44,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection.write_all(Payload).await.map_err(|Error| {
 		IPCTransportError::SendFailed(format!(
 			"failed to write frame body: {}",
-
 			Error
 		))
 	})?;
@@ -56,7 +51,6 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection.flush().await.map_err(|Error| {
 		IPCTransportError::SendFailed(format!(
 			"failed to flush frame: {}",
-
 			Error
 		))
 	})?;
@@ -74,9 +68,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
@@ -85,12 +77,12 @@ use tokio::{
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
+			ChannelIPCTransport,
 			Contract::{
 				IPCConnection::ContractIPCConnectionTypeType as IPCConnection,
 				IPCTransportError::ContractIPCTransportError as IPCTransportError,
 				MaximumFrameBytes::Const as MaximumFrameBytes,
 			},
-			ChannelIPCTransport,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,

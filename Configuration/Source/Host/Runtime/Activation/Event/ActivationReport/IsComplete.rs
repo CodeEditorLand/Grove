@@ -9,6 +9,6 @@
 //! - An empty report counts as complete.
 
 /// Whether every attempted extension activated
-pub fn Fn(Report:&EventActivationReport) -> bool { Report.failed.is_empty() }
+pub fn Fn(Report: &EventActivationReport) -> bool { Report.failed.is_empty() }
 
 use super::EventActivationReport;

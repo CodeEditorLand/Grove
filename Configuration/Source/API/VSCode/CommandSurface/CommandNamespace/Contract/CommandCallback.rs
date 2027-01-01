@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractCommandCallback`: `Box<dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value,
-//!   String> + Send + Sync>`.
+//! - `ContractCommandCallback`: `Box<dyn Fn(Vec<serde_json::Value>) ->
+//!   Result<serde_json::Value, String> + Send + Sync>`.
 //!
 //! ## Limits
 //!
@@ -14,5 +14,4 @@ pub type ContractCommandCallback = Box<
 	dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String>
 		+ Send
 		+ Sync,
-
 >;

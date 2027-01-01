@@ -24,7 +24,6 @@ mod Test {
 	fn test_host_stats_default() {
 		let stats = HostStatsRow::From_Body(
 			String::from("Grove.HostStats"),
-
 			HostStats::default(),
 		);
 

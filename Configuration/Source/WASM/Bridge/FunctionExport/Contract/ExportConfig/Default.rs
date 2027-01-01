@@ -10,18 +10,17 @@
 //! - Same defaults for every export manager.
 
 impl Default for ExportConfiguration {
-
 	fn default() -> Self {
 		Self {
-			auto_export:true,
+			auto_export: true,
 
-			enable_stats:true,
+			enable_stats: true,
 
-			guest_allocator:Some("__grove_alloc".to_string()),
+			guest_allocator: Some("__grove_alloc".to_string()),
 
-			max_functions:1000,
+			max_functions: 1000,
 
-			name_prefix:Some("host_".to_string()),
+			name_prefix: Some("host_".to_string()),
 		}
 	}
 }

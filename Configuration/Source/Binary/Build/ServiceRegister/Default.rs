@@ -9,7 +9,6 @@
 //! - Stateless.
 
 impl Default for BuildServiceRegister {
-
 	fn default() -> Self { Self }
 }
 

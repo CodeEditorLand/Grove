@@ -9,20 +9,19 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Load configuration from a file
 	pub async fn LoadFromFile(
 		&self,
 
-		path:&Path,
+		path: &Path,
 
-		scope:ConfigurationScope,
+		scope: ConfigurationScope,
 	) -> Result<()> {
 		dev_log!("config", "Loading configuration from: {:?}", path);
 
 		self.LoadFromValue(
 			{
-				let Eliminated:Value = serde_json::from_str(
+				let Eliminated: Value = serde_json::from_str(
 					&tokio::fs::read_to_string(path)
 						.await
 						.context("Failed to read configuration file")?,
@@ -31,7 +30,6 @@ impl ServicesConfigurationService {
 
 				Eliminated
 			},
-
 			scope,
 		)
 		.await?;
@@ -47,15 +45,16 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{

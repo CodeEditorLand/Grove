@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ErrorGroveErrorEnumType`: thiserror error covering extension, activation, transport, WASM,
-//!   API, configuration, I/O, serialization, timeout, argument and
-//!   implementation failures.
+//! - `ErrorGroveErrorEnumType`: thiserror error covering extension, activation,
+//!   transport, WASM, API, configuration, I/O, serialization, timeout, argument
+//!   and implementation failures.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// Grove error type.
 #[derive(Debug, thiserror::Error)]
 pub enum ErrorGroveErrorEnumType {
-
 	/// Extension not found.
 	#[error("Extension not found: {0}")]
 	ExtensionNotFound(String),

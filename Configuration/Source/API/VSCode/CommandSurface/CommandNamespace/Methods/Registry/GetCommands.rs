@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
-
 	/// Return the locally registered command ids, sorted.
 	pub fn GetCommands(&self) -> Vec<String> {
-		let mut IDs:Vec<String> = self
+		let mut IDs: Vec<String> = self
 			.commands
 			.range_cloned::<String, _>(..)
 			.map(|(ID, _)| ID)
@@ -30,8 +29,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::ContractCommandRow as Command,
 		CommandSurfaceCommandNamespace,
+		Contract::Command::ContractCommandRow as Command,
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

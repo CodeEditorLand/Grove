@@ -14,9 +14,8 @@
 /// files
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileCreateFileParams {
-
 	/// An array of all files/folders created in this operation
-	pub files:Vec<FileCreate>,
+	pub files: Vec<FileCreate>,
 }
 
 use serde::{Deserialize, Serialize};

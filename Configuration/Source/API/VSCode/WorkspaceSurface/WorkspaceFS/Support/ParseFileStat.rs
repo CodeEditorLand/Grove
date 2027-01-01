@@ -11,16 +11,15 @@
 
 /// Parse a `FileStat` reply, filling missing fields with zero.
 pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
-	Value:&serde_json::Value,
+	Value: &serde_json::Value,
 ) -> FileStat {
-
 	let Object = match Value {
 		serde_json::Value::Object(Object) => Some(Object),
 
 		_ => None,
 	};
 
-	let Field = |Names:&[&str]| -> u64 {
+	let Field = |Names: &[&str]| -> u64 {
 		Object
 			.and_then(|Object| {
 				Names
@@ -32,13 +31,13 @@ pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) fn Fn(
 	};
 
 	FileStat {
-		ctime:Field(&["ctime", "creationTime"]),
+		ctime: Field(&["ctime", "creationTime"]),
 
-		mtime:Field(&["mtime", "modificationTime"]),
+		mtime: Field(&["mtime", "modificationTime"]),
 
-		r#type:Field(&["type", "fileType"]) as u32,
+		r#type: Field(&["type", "fileType"]) as u32,
 
-		size:Field(&["size"]),
+		size: Field(&["size"]),
 	}
 }
 

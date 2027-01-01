@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractDocumentSelector`: a `Vec` of `DocumentFilter`s; a consumer matches when any filter
-//!   matches.
+//! - `ContractDocumentSelector`: a `Vec` of `DocumentFilter`s; a consumer
+//!   matches when any filter matches.
 //!
 //! ## Limits
 //!

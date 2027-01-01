@@ -9,10 +9,9 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create WASM runtime error
-	pub fn CreateWASMRuntimeError(reason:impl Into<String>) -> Self {
-		Self::WASMRuntimeError { module_id:None, reason:reason.into() }
+	pub fn CreateWASMRuntimeError(reason: impl Into<String>) -> Self {
+		Self::WASMRuntimeError { module_id: None, reason: reason.into() }
 	}
 }
 

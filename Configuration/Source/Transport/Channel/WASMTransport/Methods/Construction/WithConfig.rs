@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ChannelWASMTransport {
-
 	/// Create a new WASM transport with custom configuration
 	///
 	/// Async because the runtime must be built on the *ambient* reactor. The
@@ -25,9 +24,9 @@ impl ChannelWASMTransport {
 	///
 	/// Returns an error when the WASM runtime cannot be created.
 	pub async fn WithConfig(
-		wasm_config:WASMConfig,
+		wasm_config: WASMConfig,
 
-		transport_config:TransportConfig,
+		transport_config: TransportConfig,
 	) -> anyhow::Result<Self> {
 		// `WASMRuntime::new` spawns its epoch ticker via
 		// `Handle::try_current()`, so awaiting it here puts the ticker on the
@@ -45,42 +44,38 @@ impl ChannelWASMTransport {
 		let memory_manager =
 			Arc::new(RwLock::new(MemoryManagerImpl::new(MemoryLimits::new(
 				memory_limit_mb,
-
 				(memory_limit_mb as f64 * 0.75) as u64,
-
 				100,
 			))));
 
 		Ok(Self {
-			bridge:Arc::new(HostBridgeImpl::new()),
-			config:transport_config,
-			connected:Arc::new(AtomicBool::new(true)),
-			instances:Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
+			bridge: Arc::new(HostBridgeImpl::new()),
+			config: transport_config,
+			connected: Arc::new(AtomicBool::new(true)),
+			instances: Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
 			memory_manager,
-			modules:Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
+			modules: Arc::new(std::sync::Mutex::new(BBTreeMap::new())),
 			runtime, /* WASM transport is
 			          * always "connected"
 			          * locally */
-			stats:Arc::new(RwLock::new(TransportStats::default())),
+			stats: Arc::new(RwLock::new(TransportStats::default())),
 		})
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bbtree::unsync::BBTreeMap;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -97,11 +92,11 @@ use crate::{
 		Bridge::{
 			GuestMemory::Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			HostBridge::{
+				BridgeHostBridge as HostBridgeImpl,
 				Codec::{
 					MarshalArgsWithGuest::Fn as MarshalArgsWithGuest,
 					UnmarshalReturn::Fn as UnmarshalReturn,
 				},
-				BridgeHostBridge as HostBridgeImpl,
 			},
 		},
 		Engine::{

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Send one `debug:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) async fn Request(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 	) -> Result<Option<serde_json::Value>, String> {
 		let Some(Transport) = &self.transport else {
 			return Err(format!("{} requires a transport", Method));
@@ -33,7 +32,7 @@ impl CommandSurfaceDebugNamespace {
 			.send(&Bytes)
 			.await) |> Spanned("{} send: {}", Method))?;
 
-		let Value:serde_json::Value = G!((serde_json::from_slice(&Response)) |> Spanned("{} parse: {}", Method))?;
+		let Value: serde_json::Value = G!((serde_json::from_slice(&Response)) |> Spanned("{} parse: {}", Method))?;
 
 		if Value.is_null() { Ok(None) } else { Ok(Some(Value)) }
 	}

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WASMConfiguration {
-
 	/// Grant one environment variable to WASI guests.
 	pub fn GrantWasiEnv(
 		&mut self,
 
-		key:impl Into<String>,
+		key: impl Into<String>,
 
-		value:impl Into<String>,
+		value: impl Into<String>,
 	) -> &mut Self {
 		self.wasi_capabilities.env.push((key.into(), value.into()));
 
@@ -34,11 +33,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -52,7 +48,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

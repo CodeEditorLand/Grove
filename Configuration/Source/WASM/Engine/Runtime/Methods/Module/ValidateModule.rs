@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Validate a WASM module without compiling
-	pub fn ValidateModule(&self, wasm_bytes:&[u8]) -> Result<bool> {
+	pub fn ValidateModule(&self, wasm_bytes: &[u8]) -> Result<bool> {
 		dev_log!("wasm", "Validating WASM module ({} bytes)", wasm_bytes.len());
 
 		match Module::validate(&self.engine, wasm_bytes) {
@@ -40,11 +39,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -58,7 +54,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

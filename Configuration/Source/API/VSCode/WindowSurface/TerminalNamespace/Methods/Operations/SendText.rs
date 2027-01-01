@@ -9,10 +9,13 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Send text to a terminal handle, updating local state and forwarding
 	/// `terminal:sendText` when a transport is wired.
-	pub async fn SendText(&self, handle:u32, text:&str) -> Result<(), String> {
+	pub async fn SendText(
+		&self,
+		handle: u32,
+		text: &str,
+	) -> Result<(), String> {
 		let Text = text.to_string();
 
 		self.UpdateLocalTerminal(handle, |Object| {
@@ -23,7 +26,6 @@ impl WindowSurfaceTerminalNamespace {
 		if self.transport.is_some() {
 			self.Request(
 				"terminal:sendText",
-
 				serde_json::json!([handle, text]),
 			)
 			.await?;

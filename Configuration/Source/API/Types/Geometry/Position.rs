@@ -37,10 +37,10 @@ pub mod Zero;
 )]
 pub struct GeometryPosition {
 	/// Line position in a document (0-based)
-	pub line:u32,
+	pub line: u32,
 
 	/// Character offset on a line in a document (0-based)
-	pub character:u32,
+	pub character: u32,
 }
 
 use serde::{Deserialize, Serialize};

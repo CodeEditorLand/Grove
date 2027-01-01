@@ -11,16 +11,15 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Internal helper: insert a registration with no trigger characters and
 	/// return a disposable handle. Only the selector's `language` values are
 	/// forwarded to Mountain.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register(
 		&self,
 
-		provider_type:&str,
+		provider_type: &str,
 
-		selector:&DocumentSelector,
+		selector: &DocumentSelector,
 	) -> Disposable {
 		self.register_with_trigger(provider_type, selector, None)
 	}

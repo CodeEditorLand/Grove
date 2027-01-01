@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
-
 	/// Read the system clipboard as text.
 	pub async fn ClipboardReadText(&self) -> Result<Option<String>, String> {
 		match self

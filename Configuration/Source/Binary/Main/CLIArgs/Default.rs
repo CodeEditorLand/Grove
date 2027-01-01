@@ -12,32 +12,30 @@
 //! - Does not read the process arguments.
 
 impl Default for CLIArgument {
-
 	fn default() -> Self {
 		Self {
-			Extension:None,
+			Extension: None,
 
 			grpc_address:
 				Common::Generated::Endpoint::MountaingRPC_DefaultAddress
 					.to_string(),
 
-			max_execution_time_ms:30000,
+			max_execution_time_ms: 30000,
 
-			memory_limit_mb:512,
+			memory_limit_mb: 512,
 
-			mode:"standalone".to_string(),
+			mode: "standalone".to_string(),
 
-			mountain_address:format!(
+			mountain_address: format!(
 				"ws://{}",
-
 				Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
 			),
 
-			transport:"wasm".to_string(),
+			transport: "wasm".to_string(),
 
-			verbose:false,
+			verbose: false,
 
-			wasi:true,
+			wasi: true,
 		}
 	}
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProtocolMessageType`: `Heartbeat` (0), `Register` (1), `Unregister` (2), `Event` (3),
-//!   `Request` (4), `Response` (5) and `Error` (6).
+//! - `ProtocolMessageType`: `Heartbeat` (0), `Register` (1), `Unregister` (2),
+//!   `Event` (3), `Request` (4), `Response` (5) and `Error` (6).
 //! - `AsU32` and `FromU32` map the seven variants to `0..=6`; `FromU32` returns
 //!   `None` outside that range.
 //!
@@ -18,7 +18,6 @@ pub mod FromU32;
 /// Message types for Spine protocol
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProtocolMessageType {
-
 	/// Heartbeat message
 	Heartbeat = 0,
 

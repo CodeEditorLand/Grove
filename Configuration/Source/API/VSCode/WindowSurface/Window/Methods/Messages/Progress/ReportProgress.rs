@@ -9,25 +9,21 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Report progress for a progress id (`progress:report`).
 	pub fn ReportProgress(
 		&self,
 
-		id:&str,
+		id: &str,
 
-		increment:Option<f64>,
+		increment: Option<f64>,
 
-		message:Option<String>,
+		message: Option<String>,
 	) -> Result<(), String> {
 		self.Notify(
 			"progress:report",
-
 			serde_json::json!([
 				id,
-
 				increment.unwrap_or(0.0),
-
 				message.unwrap_or_default(),
 			]),
 		);

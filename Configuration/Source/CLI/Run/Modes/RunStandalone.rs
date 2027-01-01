@@ -19,36 +19,37 @@
 /// * `memory_limit_mb` - Memory limit in MB for WASM modules.
 /// * `max_execution_time_ms` - Maximum execution time in milliseconds.
 pub(in crate::CLI::Run) async fn Fn(
-	Extension:Option<PathBuf>,
+	Extension: Option<PathBuf>,
 
-	transport_type:String,
+	transport_type: String,
 
-	grpc_address:String,
+	grpc_address: String,
 
-	wasi:bool,
+	wasi: bool,
 
-	memory_limit_mb:u64,
+	memory_limit_mb: u64,
 
-	max_execution_time_ms:u64,
+	max_execution_time_ms: u64,
 
-	PreopenedDir:Vec<String>,
+	PreopenedDir: Vec<String>,
 
-	PreopenedDirRw:Vec<String>,
+	PreopenedDirRw: Vec<String>,
 
-	WasiEnv:Vec<String>,
+	WasiEnv: Vec<String>,
 
-	AllowNetwork:bool,
+	AllowNetwork: bool,
 
-	CacheDir:Option<PathBuf>,
+	CacheDir: Option<PathBuf>,
 
-	EnableCache:bool,
+	EnableCache: bool,
 ) -> anyhow::Result<()> {
-
 	crate::dev_log!("grove", "Starting Grove in standalone mode...");
 
 	let transport = match transport_type.as_str() {
 		"grpc" => {
-			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(&grpc_address)?)
+			TransportEnum::gRPC(gRPCTransport::ChannelgRPCTransport::New(
+				&grpc_address,
+			)?)
 		},
 
 		"ipc" => TransportEnum::IPC(IPCTransport::New()?),
@@ -57,9 +58,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			TransportEnum::WASM(
 				WASMTransportImpl::new(
 					wasi,
-
 					memory_limit_mb,
-
 					max_execution_time_ms,
 				)
 				.await?,
@@ -69,7 +68,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		Other => {
 			anyhow::bail!(
 				"Unknown transport '{}'; known transports: grpc, ipc, wasm",
-
 				Other
 			)
 		},
@@ -117,9 +115,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	let host = RuntimeBuild::BuildRuntimeBuild::BuildHost(
 		transport,
-
 		Arc::new(WASMRuntime::new(WASMConfig).await?),
-
 		HostConfig::default(),
 	)
 	.await?;
@@ -131,9 +127,7 @@ pub(in crate::CLI::Run) async fn Fn(
 			let ext_id = host.LoadExtension(&path).await.map_err(|e| {
 				crate::dev_log!(
 					"extensions",
-
 					"error: failed to load extension: {}",
-
 					e
 				);
 
@@ -142,9 +136,7 @@ pub(in crate::CLI::Run) async fn Fn(
 
 			crate::dev_log!(
 				"extensions",
-
 				"Extension loaded successfully with ID: {}",
-
 				ext_id
 			);
 
@@ -156,7 +148,6 @@ pub(in crate::CLI::Run) async fn Fn(
 		None => {
 			crate::dev_log!(
 				"grove",
-
 				"No extension specified, running in daemon mode"
 			);
 

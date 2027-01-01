@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
-
 	/// Prime the cached language identifiers.
-	pub fn PrimeLanguages(&self, languages:Vec<String>) {
+	pub fn PrimeLanguages(&self, languages: Vec<String>) {
 		if let Ok(mut Cache) = self.languages.write() {
 			*Cache = languages;
 		}

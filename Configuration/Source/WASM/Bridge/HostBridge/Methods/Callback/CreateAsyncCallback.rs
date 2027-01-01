@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Create async callback
 	pub async fn CreateAsyncCallback(
 		&self,
 
-		message_id:String,
+		message_id: String,
 	) -> (AsyncCallback, u64) {
 		let token = self
 			.next_callback_token
@@ -24,9 +23,9 @@ impl BridgeHostBridge {
 
 		// Create callback with Arc-wrapped sender
 		let callback = AsyncCallback {
-			message_id:message_id.clone(),
+			message_id: message_id.clone(),
 
-			sender:Arc::new(tokio::sync::Mutex::new(Some(tx))),
+			sender: Arc::new(tokio::sync::Mutex::new(Some(tx))),
 		};
 
 		let _ = self.async_callbacks.insert(token, callback.clone());
@@ -40,13 +39,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -59,8 +54,8 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
-			Contract::Callback::AsyncCallback::CallbackAsyncCallback as AsyncCallback,
 			BridgeHostBridge,
+			Contract::Callback::AsyncCallback::CallbackAsyncCallback as AsyncCallback,
 		},
 	},
 	dev_log,

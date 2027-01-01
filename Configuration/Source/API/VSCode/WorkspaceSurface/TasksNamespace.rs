@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkspaceSurfaceTasksNamespace`: the namespace state; each method has its own leaf under
-//!   `Methods`.
+//! - `WorkspaceSurfaceTasksNamespace`: the namespace state; each method has its
+//!   own leaf under `Methods`.
 //! - `Methods`: the namespace methods grouped by category.
 //! - `Clone`/`Debug`/`Default`: the trait impls when present.
 //!
@@ -24,15 +24,14 @@ mod Test;
 /// Tasks namespace - the `vscode.tasks` surface.
 #[derive(Debug)]
 pub struct WorkspaceSurfaceTasksNamespace {
-
 	/// Active task provider registrations.
-	store:Arc<ProviderStore>,
+	store: Arc<ProviderStore>,
 
 	/// Optional transport to Mountain for forwarding requests.
-	transport:Option<Arc<Transport>>,
+	transport: Option<Arc<Transport>>,
 
 	/// Locally tracked task executions started through this namespace.
-	executions:Arc<RwLock<Vec<serde_json::Value>>>,
+	executions: Arc<RwLock<Vec<serde_json::Value>>>,
 }
 
 use std::sync::{Arc, RwLock};

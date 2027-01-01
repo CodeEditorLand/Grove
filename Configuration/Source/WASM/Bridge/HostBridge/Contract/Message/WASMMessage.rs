@@ -11,12 +11,11 @@
 /// Message from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MessageWASMMessage {
-
 	/// Target function in WASM
-	pub function:String,
+	pub function: String,
 
 	/// Arguments
-	pub args:Vec<Bytes>,
+	pub args: Vec<Bytes>,
 }
 
 use bytes::Bytes;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CompletionItemProviderCompletionContext`: the `trigger_kind` and optional `trigger_character` that caused
-//!   a completion request.
+//! - `CompletionItemProviderCompletionContext`: the `trigger_kind` and optional
+//!   `trigger_character` that caused a completion request.
 //! - `MUST` serialize the fields under `triggerKind` and `triggerCharacter`.
 //!
 //! ## Limits
@@ -13,14 +13,13 @@
 /// Completion context
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompletionItemProviderCompletionContext {
-
 	/// How the completion was triggered
 	#[serde(rename = "triggerKind")]
-	pub trigger_kind:CompletionTriggerKind,
+	pub trigger_kind: CompletionTriggerKind,
 
 	/// The character that triggered the completion
 	#[serde(rename = "triggerCharacter")]
-	pub trigger_character:Option<String>,
+	pub trigger_character: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

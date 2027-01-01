@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GeometryTextEdit`: a `range` and its replacement `new_text`, serialized as `range`
-//!   and `newText`.
+//! - `GeometryTextEdit`: a `range` and its replacement `new_text`, serialized
+//!   as `range` and `newText`.
 //! - `Struct::new(<Range>, <NewText>) -> Self` and `Struct::replace(<Range>,
 //!   <NewText>) -> Self`: replace the range's text.
 //! - `MUST` serialize `new_text` as `newText` (mechanism: `#[serde(rename =
@@ -30,13 +30,12 @@ pub mod Replace;
 /// A text change for a document range.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeometryTextEdit {
-
 	/// The range of the text document to be manipulated
-	pub range:Range,
+	pub range: Range,
 
 	/// The new text for the provided range
 	#[serde(rename = "newText", alias = "new_text")]
-	pub new_text:String,
+	pub new_text: String,
 }
 
 use serde::{Deserialize, Serialize};

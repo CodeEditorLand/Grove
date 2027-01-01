@@ -10,11 +10,10 @@
 
 /// Encode text with the requested local codec.
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
-	content:&str,
+	content: &str,
 
-	options:&Option<serde_json::Value>,
+	options: &Option<serde_json::Value>,
 ) -> Result<Vec<u8>, String> {
-
 	match Encoding_Name(options).as_str() {
 		"utf8" | "utf-8" => Ok(content.as_bytes().to_vec()),
 
@@ -42,9 +41,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

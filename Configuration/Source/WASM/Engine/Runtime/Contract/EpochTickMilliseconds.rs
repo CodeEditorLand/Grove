@@ -13,4 +13,4 @@
 /// Wasmtime's epoch-interruption deadline. The configured
 /// `max_execution_time_ms` is converted into a count of these ticks. This is a
 /// mechanism parameter (the resolution of the bound), not a limit default.
-pub(in crate::WASM::Engine::Runtime) const Const:u64 = 100;
+pub(in crate::WASM::Engine::Runtime) const Const: u64 = 100;

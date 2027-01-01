@@ -9,10 +9,9 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceTestingNamespace {
-
 	/// Create a new TestingNamespace instance (local storage only).
 	pub fn new() -> Self {
-		Self { store:Arc::new(ProviderStore::default()), transport:None }
+		Self { store: Arc::new(ProviderStore::default()), transport: None }
 	}
 }
 

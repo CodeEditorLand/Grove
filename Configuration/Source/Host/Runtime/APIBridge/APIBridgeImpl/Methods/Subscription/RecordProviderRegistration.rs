@@ -14,16 +14,15 @@
 //!   extension that derive the same key share one routing entry.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Record one extension's provider registration for callback routing.
 	pub(in crate::Host::Runtime::APIBridge) fn RecordProviderRegistration(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		method:&str,
+		method: &str,
 
-		id:&str,
+		id: &str,
 	) {
 		let Key = format!("{}:{}", method, id);
 
@@ -45,11 +44,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -75,8 +71,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

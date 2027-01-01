@@ -85,12 +85,11 @@ mod Test;
 
 /// Main extension host controller
 pub struct ExtensionExtensionHost {
-
 	/// Host configuration
-	pub(in crate::Host::Extension::ExtensionHost) config:HostConfig,
+	pub(in crate::Host::Extension::ExtensionHost) config: HostConfig,
 
 	/// Transport for communication
-	pub(in crate::Host::Extension::ExtensionHost) transport:Arc<Transport>,
+	pub(in crate::Host::Extension::ExtensionHost) transport: Arc<Transport>,
 
 	/// Extension manager
 	pub(in crate::Host::Extension::ExtensionHost) extension_manager:
@@ -101,10 +100,12 @@ pub struct ExtensionExtensionHost {
 		Arc<Activation::Engine::ActivationEngine::EngineActivationEngine>,
 
 	/// WASM runtime
-	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:Arc<WASMRuntime>,
+	pub(in crate::Host::Extension::ExtensionHost) wasm_runtime:
+		Arc<WASMRuntime>,
 
 	/// VS Code API bridge the host dispatches API calls through
-	pub(in crate::Host::Extension::ExtensionHost) api_bridge:Arc<APIBridgeImpl>,
+	pub(in crate::Host::Extension::ExtensionHost) api_bridge:
+		Arc<APIBridgeImpl>,
 
 	/// When the host was constructed (for `HostStats::uptime_seconds`)
 	pub(in crate::Host::Extension::ExtensionHost) started_at:
@@ -115,17 +116,14 @@ pub struct ExtensionExtensionHost {
 		Arc<RwLock<Vec<String>>>,
 
 	/// Host state
-	pub(in crate::Host::Extension::ExtensionHost) state:Arc<RwLock<HostState>>,
+	pub(in crate::Host::Extension::ExtensionHost) state: Arc<RwLock<HostState>>,
 }
 
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::json;
-
 use tokio::sync::RwLock;
 
 use crate::{

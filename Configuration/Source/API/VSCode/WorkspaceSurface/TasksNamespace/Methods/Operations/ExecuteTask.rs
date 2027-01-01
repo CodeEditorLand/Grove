@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
-
 	/// Ask Mountain to execute `Task`; refuses when no transport is wired.
 	///
 	/// # Errors
 	///
 	/// Returns `Err` when no transport is wired or the request cannot be
 	/// serialised.
-	pub fn ExecuteTask(&self, Task:serde_json::Value) -> Result<(), String> {
+	pub fn ExecuteTask(&self, Task: serde_json::Value) -> Result<(), String> {
 		let Some(Transport) = &self.transport else {
 			return Err("tasks.executeTask requires a transport".to_string());
 		};
@@ -42,7 +41,6 @@ impl WorkspaceSurfaceTasksNamespace {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},

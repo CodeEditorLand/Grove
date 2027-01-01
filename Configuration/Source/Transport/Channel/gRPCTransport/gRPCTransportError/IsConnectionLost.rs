@@ -10,7 +10,6 @@
 //! - Predicate only; does not clear the channel.
 
 impl gRPCTransportgRPCTransportError {
-
 	/// Returns `true` when the error means the channel can no longer be used.
 	pub(in crate::Transport::Channel::gRPCTransport) fn IsConnectionLost(
 		&self,

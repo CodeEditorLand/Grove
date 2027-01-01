@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractExtensionState`: Discovered, Loading, Loaded, Activating, Active, Deactivating,
-//!   Inactive, Failed and Unloaded extension states.
+//! - `ContractExtensionState`: Discovered, Loading, Loaded, Activating, Active,
+//!   Deactivating, Inactive, Failed and Unloaded extension states.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Extension state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ContractExtensionState {
-
 	/// Extension is loaded but not activated
 	Loaded,
 

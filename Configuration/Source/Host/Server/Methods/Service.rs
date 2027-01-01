@@ -31,16 +31,13 @@
 
 #[tonic::async_trait]
 impl GroveService for HostService {
-
 	async fn load_extension(
 		&self,
 
-		request:tonic::Request<LoadExtensionRequest>,
+		request: tonic::Request<LoadExtensionRequest>,
 	) -> std::result::Result<
 		tonic::Response<LoadExtensionResponse>,
-
 		tonic::Status,
-
 	> {
 		let request = request.into_inner();
 
@@ -58,11 +55,11 @@ impl GroveService for HostService {
 				dev_log!("grpc", "LoadExtension loaded {}", id);
 
 				Ok(tonic::Response::new(LoadExtensionResponse {
-					extension_id:Some(IdentifierOf(&id, &version)),
+					extension_id: Some(IdentifierOf(&id, &version)),
 
-					message:format!("loaded {}", id),
+					message: format!("loaded {}", id),
 
-					success:true,
+					success: true,
 
 					..Default::default()
 				}))
@@ -70,11 +67,11 @@ impl GroveService for HostService {
 
 			Err(error) => {
 				Ok(tonic::Response::new(LoadExtensionResponse {
-					extension_id:None,
+					extension_id: None,
 
-					message:error.to_string(),
+					message: error.to_string(),
 
-					success:false,
+					success: false,
 
 					..Default::default()
 				}))
@@ -85,7 +82,7 @@ impl GroveService for HostService {
 	async fn unload_extension(
 		&self,
 
-		request:tonic::Request<UnloadExtensionRequest>,
+		request: tonic::Request<UnloadExtensionRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
 
@@ -109,11 +106,8 @@ impl GroveService for HostService {
 
 		self.server.Publish(
 			EventType::Deactivated,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({ "reason":"unloaded" }),
 		);
 
@@ -123,7 +117,7 @@ impl GroveService for HostService {
 	async fn activate_extension(
 		&self,
 
-		request:tonic::Request<ActivationRequest>,
+		request: tonic::Request<ActivationRequest>,
 	) -> std::result::Result<tonic::Response<ActivationResponse>, tonic::Status>
 	{
 		let request = request.into_inner();
@@ -146,11 +140,8 @@ impl GroveService for HostService {
 					} else {
 						EventType::Error
 					},
-
 					Some(&IdentifierOf(&id, &identifier.version)),
-
 					"",
-
 					serde_json::json!({
 						"error":result.error,
 						"success":result.success,
@@ -159,15 +150,15 @@ impl GroveService for HostService {
 				);
 
 				Ok(tonic::Response::new(ActivationResponse {
-					activated:result.success,
+					activated: result.success,
 
-					message:result.error.clone().unwrap_or_else(|| {
+					message: result.error.clone().unwrap_or_else(|| {
 						format!("activated {}", result.extension_id)
 					}),
 
-					activation_time_ms:result.time_ms as i64,
+					activation_time_ms: result.time_ms as i64,
 
-					api_subscriptions:result.contributes.clone(),
+					api_subscriptions: result.contributes.clone(),
 
 					..Default::default()
 				}))
@@ -176,22 +167,19 @@ impl GroveService for HostService {
 			Err(error) => {
 				self.server.Publish(
 					EventType::Error,
-
 					Some(&IdentifierOf(&id, &identifier.version)),
-
 					"",
-
 					serde_json::json!({ "error":error.to_string() }),
 				);
 
 				Ok(tonic::Response::new(ActivationResponse {
-					activated:false,
+					activated: false,
 
-					message:error.to_string(),
+					message: error.to_string(),
 
-					activation_time_ms:0,
+					activation_time_ms: 0,
 
-					api_subscriptions:Vec::new(),
+					api_subscriptions: Vec::new(),
 
 					..Default::default()
 				}))
@@ -202,7 +190,7 @@ impl GroveService for HostService {
 	async fn deactivate_extension(
 		&self,
 
-		request:tonic::Request<DeactivationRequest>,
+		request: tonic::Request<DeactivationRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
 
@@ -222,11 +210,8 @@ impl GroveService for HostService {
 
 		self.server.Publish(
 			EventType::Deactivated,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({}),
 		);
 
@@ -236,12 +221,10 @@ impl GroveService for HostService {
 	async fn get_extension_status(
 		&self,
 
-		request:tonic::Request<ExtensionStatusRequest>,
+		request: tonic::Request<ExtensionStatusRequest>,
 	) -> std::result::Result<
 		tonic::Response<ExtensionStatusResponse>,
-
 		tonic::Status,
-
 	> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
 
@@ -256,9 +239,9 @@ impl GroveService for HostService {
 		match self.server.host.ExtensionManager().GetExtension(&id).await {
 			Some(info) => {
 				Ok(tonic::Response::new(ExtensionStatusResponse {
-					metadata:Some(MetadataOf(&info.Body)),
+					metadata: Some(MetadataOf(&info.Body)),
 
-					status:Some(StatusOf(&info.Body)),
+					status: Some(StatusOf(&info.Body)),
 
 					..Default::default()
 				}))
@@ -267,7 +250,6 @@ impl GroveService for HostService {
 			None => {
 				Err(tonic::Status::not_found(format!(
 					"extension not loaded: {}",
-
 					id
 				)))
 			},
@@ -277,12 +259,10 @@ impl GroveService for HostService {
 	async fn list_extensions(
 		&self,
 
-		_request:tonic::Request<ListExtensionsRequest>,
+		_request: tonic::Request<ListExtensionsRequest>,
 	) -> std::result::Result<
 		tonic::Response<ListExtensionsResponse>,
-
 		tonic::Status,
-
 	> {
 		let manager = self.server.host.ExtensionManager();
 
@@ -312,7 +292,7 @@ impl GroveService for HostService {
 	async fn extension_api_call(
 		&self,
 
-		request:tonic::Request<ApiCallRequest>,
+		request: tonic::Request<ApiCallRequest>,
 	) -> std::result::Result<tonic::Response<ApiCallResponse>, tonic::Status>
 	{
 		Ok(tonic::Response::new(
@@ -323,12 +303,10 @@ impl GroveService for HostService {
 	async fn get_configuration(
 		&self,
 
-		request:tonic::Request<ConfigurationRequest>,
+		request: tonic::Request<ConfigurationRequest>,
 	) -> std::result::Result<
 		tonic::Response<ConfigurationResponse>,
-
 		tonic::Status,
-
 	> {
 		let request = request.into_inner();
 
@@ -343,7 +321,7 @@ impl GroveService for HostService {
 		}
 
 		Ok(tonic::Response::new(ConfigurationResponse {
-			configuration:self
+			configuration: self
 				.server
 				.ReadConfiguration(&id, &request.keys)
 				.await
@@ -357,7 +335,7 @@ impl GroveService for HostService {
 	async fn update_configuration(
 		&self,
 
-		request:tonic::Request<UpdateConfigurationRequest>,
+		request: tonic::Request<UpdateConfigurationRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let request = request.into_inner();
 
@@ -374,20 +352,15 @@ impl GroveService for HostService {
 		self.server
 			.WriteConfiguration(
 				&id,
-
 				request.configuration.into_iter().collect(),
-
 				request.merge,
 			)
 			.await;
 
 		self.server.Publish(
 			EventType::ConfigurationChanged,
-
 			Some(&IdentifierOf(&id, &identifier.version)),
-
 			"",
-
 			serde_json::json!({}),
 		);
 
@@ -397,7 +370,7 @@ impl GroveService for HostService {
 	async fn load_wasm_module(
 		&self,
 
-		request:tonic::Request<WasmModuleRequest>,
+		request: tonic::Request<WasmModuleRequest>,
 	) -> std::result::Result<tonic::Response<WasmModuleResponse>, tonic::Status>
 	{
 		Ok(tonic::Response::new(
@@ -408,7 +381,7 @@ impl GroveService for HostService {
 	async fn unload_wasm_module(
 		&self,
 
-		request:tonic::Request<WasmModuleRequest>,
+		request: tonic::Request<WasmModuleRequest>,
 	) -> std::result::Result<tonic::Response<()>, tonic::Status> {
 		let identifier = request.into_inner().extension_id.unwrap_or_default();
 
@@ -426,7 +399,6 @@ impl GroveService for HostService {
 			Ok(false) => {
 				Err(tonic::Status::not_found(format!(
 					"no WASM module loaded for {}",
-
 					id
 				)))
 			},
@@ -438,7 +410,7 @@ impl GroveService for HostService {
 	async fn health_check(
 		&self,
 
-		_request:tonic::Request<()>,
+		_request: tonic::Request<()>,
 	) -> std::result::Result<tonic::Response<HealthCheckResponse>, tonic::Status>
 	{
 		let state = self.server.host.state().await;
@@ -446,21 +418,20 @@ impl GroveService for HostService {
 		let stats = self.server.host.stats().await;
 
 		Ok(tonic::Response::new(HealthCheckResponse {
-			extensions_active:stats.Body.active_extensions as i32,
+			extensions_active: stats.Body.active_extensions as i32,
 
-			extensions_loaded:stats.Body.loaded_extensions as i32,
+			extensions_loaded: stats.Body.loaded_extensions as i32,
 
-			healthy:matches!(
+			healthy: matches!(
 				state,
-
 				HostState::Created | HostState::Ready | HostState::Running
 			),
 
-			status_message:format!("{:?}", state),
+			status_message: format!("{:?}", state),
 
-			uptime_seconds:stats.Body.uptime_seconds,
+			uptime_seconds: stats.Body.uptime_seconds,
 
-			version:env!("CARGO_PKG_VERSION").to_string(),
+			version: env!("CARGO_PKG_VERSION").to_string(),
 
 			..Default::default()
 		}))

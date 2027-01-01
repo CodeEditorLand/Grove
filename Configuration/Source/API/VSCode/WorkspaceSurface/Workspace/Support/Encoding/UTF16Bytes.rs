@@ -10,11 +10,10 @@
 
 /// UTF-16 encode `content` in little- or big-endian order without a BOM.
 pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
-	content:&str,
+	content: &str,
 
-	BigEndian:bool,
+	BigEndian: bool,
 ) -> Vec<u8> {
-
 	let mut Out = Vec::with_capacity(content.len() * 2);
 
 	for Unit in content.encode_utf16() {
@@ -29,9 +28,7 @@ pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn Fn(
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Open the text document at `uri` with editor options.
 	///
 	/// Sends `window:showTextDocument` with `{ uri, options }`; when the host
@@ -18,14 +17,13 @@ impl WindowSurfaceWindow {
 	pub async fn ShowTextDocumentWithOptions(
 		&self,
 
-		uri:String,
+		uri: String,
 
-		options:Option<serde_json::Value>,
+		options: Option<serde_json::Value>,
 	) -> Result<Option<serde_json::Value>, String> {
 		match self
 			.Request(
 				"window:showTextDocument",
-
 				serde_json::json!({
 					"options": options.clone(),
 					"uri": uri.clone(),

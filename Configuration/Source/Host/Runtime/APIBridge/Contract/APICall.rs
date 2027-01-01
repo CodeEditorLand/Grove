@@ -10,28 +10,24 @@
 
 /// VS Code API call representation
 pub struct ContractAPICall {
-
 	/// Extension ID
-	pub(in crate::Host::Runtime::APIBridge) extension_id:String,
+	pub(in crate::Host::Runtime::APIBridge) extension_id: String,
 
 	/// API method
-	pub(in crate::Host::Runtime::APIBridge) api_method:String,
+	pub(in crate::Host::Runtime::APIBridge) api_method: String,
 
 	/// Arguments
-	pub(in crate::Host::Runtime::APIBridge) arguments:Vec<serde_json::Value>,
+	pub(in crate::Host::Runtime::APIBridge) arguments: Vec<serde_json::Value>,
 
 	/// Timestamp
-	pub(in crate::Host::Runtime::APIBridge) timestamp:u64,
+	pub(in crate::Host::Runtime::APIBridge) timestamp: u64,
 }
 
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -56,8 +52,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

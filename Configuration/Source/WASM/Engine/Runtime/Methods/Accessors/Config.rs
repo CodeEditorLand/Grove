@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Get the runtime configuration
 	pub fn config(&self) -> &WASMConfig { &self.config }
 }
@@ -24,11 +23,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -42,7 +38,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,
@@ -56,7 +51,10 @@ use crate::{
 				Contract::MemoryLimits::ContractMemoryLimits as MemoryLimits,
 				EngineMemoryManager as MemoryManagerImpl,
 			},
-			Runtime::{Contract::WASMConfig::WASMConfiguration as WASMConfig, EngineRuntime},
+			Runtime::{
+				Contract::WASMConfig::WASMConfiguration as WASMConfig,
+				EngineRuntime,
+			},
 		},
 		Limit::{
 			DefaultMaxExecutionTimeMilliseconds::Const as DefaultMaxExecutionTimeMilliseconds,

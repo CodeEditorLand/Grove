@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
-
 	/// Invoke a provider callback registered by an extension.
 	///
 	/// The request envelope is `{ "args", "callback", "id", "kind":
@@ -24,24 +23,24 @@ impl BridgeEventDispatcher {
 	pub async fn CallProvider(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		provider:&str,
+		provider: &str,
 
-		id:&str,
+		id: &str,
 
-		callback:&str,
+		callback: &str,
 
-		args:serde_json::Value,
+		args: serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
 		let Request = RequestEnvelope {
-			args:&args,
+			args: &args,
 
 			callback,
 
 			id,
 
-			kind:"provider",
+			kind: "provider",
 
 			provider,
 		};
@@ -56,24 +55,21 @@ impl BridgeEventDispatcher {
 /// guest sees the same request text with one fewer full copy of `args`.
 #[derive(Serialize)]
 struct RequestEnvelope<'a> {
+	args: &'a serde_json::Value,
 
-	args:&'a serde_json::Value,
+	callback: &'a str,
 
-	callback:&'a str,
+	id: &'a str,
 
-	id:&'a str,
+	kind: &'static str,
 
-	kind:&'static str,
-
-	provider:&'a str,
+	provider: &'a str,
 }
 
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

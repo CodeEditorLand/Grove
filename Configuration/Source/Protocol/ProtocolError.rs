@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProtocolProtocolError`: connection, serialization, deserialization, invalid-message,
-//!   timeout and protocol failures.
+//! - `ProtocolProtocolError`: connection, serialization, deserialization,
+//!   invalid-message, timeout and protocol failures.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Protocol error types
 #[derive(Debug, thiserror::Error)]
 pub enum ProtocolProtocolError {
-
 	/// Connection error
 	#[error("Connection error: {0}")]
 	ConnectionError(String),

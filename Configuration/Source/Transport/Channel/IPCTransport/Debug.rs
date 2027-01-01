@@ -9,8 +9,7 @@
 //! - Does not print the open stream.
 
 impl std::fmt::Debug for ChannelIPCTransport {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("IPCTransport")
 			.field("SocketPath", &self.SocketPath)
@@ -22,5 +21,4 @@ impl std::fmt::Debug for ChannelIPCTransport {
 }
 
 use super::ChannelIPCTransport;
-
 use crate::Transport::Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy;

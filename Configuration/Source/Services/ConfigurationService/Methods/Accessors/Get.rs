@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
-
 	/// Get a configuration value
-	pub async fn get(&self, key:&str) -> Option<Value> {
+	pub async fn get(&self, key: &str) -> Option<Value> {
 		dev_log!("config", "Getting configuration value: {}", key);
 
 		self.config
@@ -21,19 +20,23 @@ impl ServicesConfigurationService {
 	}
 }
 
-use std::{path::{Path, PathBuf}, sync::{
+use std::{
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use anyhow::{Context, Result};
-
 use serde_json::Value;
-
 use tokio::sync::RwLock;
 
 use crate::{
-	Services::{ConfigurationService::ServicesConfigurationService, Service::ServicesService as Service},
+	Services::{
+		ConfigurationService::ServicesConfigurationService,
+		Service::ServicesService as Service,
+	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

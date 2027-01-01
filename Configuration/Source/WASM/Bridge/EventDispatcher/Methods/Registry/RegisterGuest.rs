@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
-
 	/// Register (or replace) the live guest for `extension_id`.
-	pub fn RegisterGuest(&self, extension_id:&str, guest:WASMInstance) {
+	pub fn RegisterGuest(&self, extension_id: &str, guest: WASMInstance) {
 		let Ok(mut Guests) = self.guests.lock() else {
 			dev_log!("wasm", "warn: guest registry lock poisoned");
 
@@ -23,9 +22,7 @@ impl BridgeEventDispatcher {
 
 		dev_log!(
 			"wasm",
-
 			"Registered live WASM guest for extension {}",
-
 			extension_id
 		);
 	}
@@ -34,9 +31,7 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

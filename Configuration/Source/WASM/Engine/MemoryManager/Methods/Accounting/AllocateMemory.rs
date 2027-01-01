@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Allocate memory for a WASM instance
 	///
 	/// # Errors
@@ -20,21 +19,17 @@ impl EngineMemoryManager {
 	pub fn AllocateMemory(
 		&mut self,
 
-		instance_id:&str,
+		instance_id: &str,
 
-		memory_type:&str,
+		memory_type: &str,
 
-		requested_bytes:u64,
+		requested_bytes: u64,
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
-
 			"Allocating {} bytes for instance {} (type: {})",
-
 			requested_bytes,
-
 			instance_id,
-
 			memory_type
 		);
 
@@ -49,14 +44,13 @@ impl EngineMemoryManager {
 		if self.allocations.len() >= self.limits.max_memories {
 			return Err(anyhow::anyhow!(
 				"Maximum number of memory allocations reached: {}",
-
 				self.limits.max_memories
 			));
 		}
 
 		// Create allocation record
 		let allocation = MemoryAllocation {
-			allocated_at:Hosted::Time::Unix_Millis::Checked(
+			allocated_at: Hosted::Time::Unix_Millis::Checked(
 				Hosted::Time::System_Clock::System_Time_Now(),
 			)
 			.map(|Millis| Millis / 1000)
@@ -64,23 +58,23 @@ impl EngineMemoryManager {
 				anyhow::anyhow!("system clock is before the Unix epoch")
 			})?,
 
-			id:format!("alloc-{}", Hosted::Identity::UUID::Mint()),
+			id: format!("alloc-{}", Hosted::Identity::UUID::Mint()),
 
-			instance_id:instance_id.to_string(),
+			instance_id: instance_id.to_string(),
 
-			is_shared:false,
+			is_shared: false,
 
 			// `ValidateRequest` guarantees the sum fits, but `current_usage`
 			// can already exceed the ceiling through the configured initial
 			// reservation, so saturate rather than underflow.
-			max_size_bytes:self
+			max_size_bytes: self
 				.limits
 				.MaxMemoryBytes()
 				.saturating_sub(current_usage),
 
-			memory_type:memory_type.to_string(),
+			memory_type: memory_type.to_string(),
 
-			size_bytes:requested_bytes,
+			size_bytes: requested_bytes,
 		};
 
 		self.allocations.push(allocation);
@@ -97,9 +91,7 @@ impl EngineMemoryManager {
 
 		dev_log!(
 			"wasm",
-
 			"Memory allocated successfully. Total usage: {} MB",
-
 			self.CurrentUsageMB()
 		);
 
@@ -113,9 +105,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

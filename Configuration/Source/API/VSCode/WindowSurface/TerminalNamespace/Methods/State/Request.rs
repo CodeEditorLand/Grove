@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Send one `terminal:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) async fn Request(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		let Some(Transport) = &self.transport else {
 			return Err(format!("{} requires a transport", Method));

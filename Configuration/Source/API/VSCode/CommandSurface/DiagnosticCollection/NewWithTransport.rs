@@ -10,20 +10,18 @@
 //! - Does not connect the transport.
 
 impl CommandSurfaceDiagnosticCollection {
-
 	/// Create a new diagnostic collection wired to a Mountain transport.
 	/// set/delete/clear/dispose calls are forwarded via `SendNoResponse`.
 	pub fn NewWithTransport(
-		name:Option<String>,
+		name: Option<String>,
 
-		transport:Arc<Transport>,
+		transport: Arc<Transport>,
 	) -> Self {
-		Self { name, transport:Some(transport) }
+		Self { name, transport: Some(transport) }
 	}
 }
 
 use std::sync::Arc;
 
 use super::CommandSurfaceDiagnosticCollection;
-
 use crate::Transport::Strategy::Transport::StrategyTransport as Transport;

@@ -63,7 +63,6 @@ mod Test;
 /// Commands namespace
 #[derive(Clone)]
 pub struct CommandSurfaceCommandNamespace {
-
 	/// Optional transport to Mountain for command forwarding.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) transport:
 		Option<Arc<Transport>>,
@@ -76,7 +75,6 @@ pub struct CommandSurfaceCommandNamespace {
 use std::{fmt, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json;
 
 use crate::{

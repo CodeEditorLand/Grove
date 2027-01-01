@@ -9,22 +9,18 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Handle an API call from an extension
 	pub async fn Call(
 		&self,
 
-		request:APICallRequest,
+		request: APICallRequest,
 	) -> Result<APICallResponse> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		dev_log!(
 			"extensions",
-
 			"Handling API call: {} from extension {}",
-
 			request.api_method,
-
 			request.extension_id
 		);
 
@@ -37,14 +33,13 @@ impl APIBridgeAPIBridgeImpl {
 
 		let Some(Entry) = Entry else {
 			return Ok(APICallResponse {
-				correlation_id:request.correlation_id,
-				data:None,
-				error:Some(format!(
+				correlation_id: request.correlation_id,
+				data: None,
+				error: Some(format!(
 					"API method not found: {}",
-
 					request.api_method
 				)),
-				success:false,
+				success: false,
 			});
 		};
 
@@ -53,9 +48,7 @@ impl APIBridgeAPIBridgeImpl {
 			Some(Builtin) => {
 				self.DispatchBuiltin(
 					&request.extension_id,
-
 					Builtin.as_ref(),
-
 					&request.arguments,
 				)
 				.await
@@ -70,7 +63,6 @@ impl APIBridgeAPIBridgeImpl {
 					None => {
 						Err(anyhow::anyhow!(
 							"Method '{}' has no handler",
-
 							request.api_method
 						))
 					},
@@ -94,7 +86,6 @@ impl APIBridgeAPIBridgeImpl {
 		// Update average latency across every dispatched call
 		stats.avg_latency_us = (stats.avg_latency_us * (stats.total_calls - 1)
 			+ elapsed_us)
-
 			/ stats.total_calls;
 
 		// Update method statistics
@@ -108,30 +99,27 @@ impl APIBridgeAPIBridgeImpl {
 
 		dev_log!(
 			"extensions",
-
 			"API call {} completed in {}µs",
-
 			request.api_method,
-
 			elapsed_us
 		);
 
 		match result {
 			Ok(data) => {
 				Ok(APICallResponse {
-					correlation_id:request.correlation_id,
-					data:Some(data),
-					error:None,
-					success:true,
+					correlation_id: request.correlation_id,
+					data: Some(data),
+					error: None,
+					success: true,
 				})
 			},
 
 			Err(e) => {
 				Ok(APICallResponse {
-					correlation_id:request.correlation_id,
-					data:None,
-					error:Some(e.to_string()),
-					success:false,
+					correlation_id: request.correlation_id,
+					data: None,
+					error: Some(e.to_string()),
+					success: false,
 				})
 			},
 		}
@@ -141,11 +129,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -177,8 +162,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

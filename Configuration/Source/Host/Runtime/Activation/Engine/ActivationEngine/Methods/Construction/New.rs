@@ -9,18 +9,16 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Create a new activation engine
 	pub fn new(
-		extension_manager:Arc<ExtensionManagerImpl>,
+		extension_manager: Arc<ExtensionManagerImpl>,
 
-		config:HostConfig,
+		config: HostConfig,
 	) -> Self {
 		let runtime = extension_manager.WASMRuntime();
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
 			Arc::clone(runtime),
-
 			runtime.config().clone(),
 		));
 
@@ -31,15 +29,15 @@ impl EngineActivationEngine {
 		Self {
 			activation_bound,
 
-			activation_history:Arc::new(RwLock::new(Vec::new())),
+			activation_history: Arc::new(RwLock::new(Vec::new())),
 
-			activation_slots:Arc::new(Semaphore::new(activation_bound)),
+			activation_slots: Arc::new(Semaphore::new(activation_bound)),
 
 			config,
 
-			event_handlers:Arc::new(BBTreeMap::new()),
+			event_handlers: Arc::new(BBTreeMap::new()),
 
-			events:Arc::new(GuestEventDispatcher::new()),
+			events: Arc::new(GuestEventDispatcher::new()),
 
 			extension_manager,
 
@@ -51,9 +49,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -82,8 +78,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

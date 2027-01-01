@@ -12,10 +12,10 @@
 //! - `Limit::DefaultConnectionTimeoutMilliseconds::Const: u64 = 5000` and
 //!   `Limit::DefaultRequestTimeoutMilliseconds::Const: u64 = 30000`: the
 //!   default connect and request timeouts.
-//! - `TransportConfig::TransportConfiguration`: timeout, retry and keepalive settings;
-//!   `Default` installs the two timeout constants, 3 retries, a 1 s retry delay
-//!   and a 30 s keepalive, and each `With*` method sets one field and returns
-//!   `self`.
+//! - `TransportConfig::TransportConfiguration`: timeout, retry and keepalive
+//!   settings; `Default` installs the two timeout constants, 3 retries, a 1 s
+//!   retry delay and a 30 s keepalive, and each `With*` method sets one field
+//!   and returns `self`.
 //! - `Factory::CreateDefaultTransport::Fn() -> Strategy::Transport`: the
 //!   default gRPC transport.
 //! - `Factory::CreategRPCTransport::Fn(Address: &str) ->

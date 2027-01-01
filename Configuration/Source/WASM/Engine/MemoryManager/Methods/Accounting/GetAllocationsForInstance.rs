@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Get all allocations for an instance
 	pub fn GetAllocationsForInstance(
 		&self,
 
-		instance_id:&str,
+		instance_id: &str,
 	) -> Vec<&MemoryAllocation> {
 		self.allocations
 			.iter()
@@ -29,9 +28,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

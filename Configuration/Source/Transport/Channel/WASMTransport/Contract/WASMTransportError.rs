@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractWASMTransportError`: module-not-found, function-not-found, not-connected, compilation
-//!   and timeout failures.
+//! - `ContractWASMTransportError`: module-not-found, function-not-found,
+//!   not-connected, compilation and timeout failures.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// WASM transport errors
 #[derive(Debug, thiserror::Error)]
 pub enum ContractWASMTransportError {
-
 	/// Module not found error
 	#[error("Module not found: {0}")]
 	ModuleNotFound(String),

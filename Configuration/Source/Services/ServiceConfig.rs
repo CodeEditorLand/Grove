@@ -15,16 +15,20 @@
 /// The enabled flag and name a service is configured with.
 #[derive(Debug, Clone)]
 pub struct ServiceConfiguration {
-
 	/// Whether the service is enabled.
-	pub enabled:bool,
+	pub enabled: bool,
 
 	/// The name the service is known by; may be empty.
-	pub name:String,
+	pub name: String,
 }
 
 // Kind subject for one service-configuration row.
-Common::Define_Notice_Kind!(ServiceConfigKind, "GroveServiceConfig", ServiceConfiguration, Columns = ["enabled", "name"]);
+Common::Define_Notice_Kind!(
+	ServiceConfigKind,
+	"GroveServiceConfig",
+	ServiceConfiguration,
+	Columns = ["enabled", "name"]
+);
 
 /// Canonical Container row for one service configuration.
 pub type ServiceConfigRow = Common::Notice::Container<ServiceConfigKind>;

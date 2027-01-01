@@ -9,7 +9,7 @@
 //! - See the item contract below for details.
 
 /// Maximum number of distinct per-option runtimes retained by one loader.
-pub(in crate::WASM::Engine::ModuleLoader) const Const:usize = 8;
+pub(in crate::WASM::Engine::ModuleLoader) const Const: usize = 8;
 
 use std::{
 	path::{Path, PathBuf},
@@ -17,11 +17,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

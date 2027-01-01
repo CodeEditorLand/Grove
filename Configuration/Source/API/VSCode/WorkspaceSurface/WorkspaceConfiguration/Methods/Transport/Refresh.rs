@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
 	pub async fn Refresh(&self) -> Result<(), String> {
@@ -26,7 +25,7 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 
 		let response = G!(t.send(&bytes).await |> Text)?;
 
-		let Value:serde_json::Value =
+		let Value: serde_json::Value =
 			G!(serde_json::from_slice(&response) |> Text)?;
 
 		let Some(Object) = Value.as_object() else {

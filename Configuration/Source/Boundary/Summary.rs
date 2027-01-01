@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BoundarySummaryType`: the report type borrowed from `Common::Boundary::Summary`.
+//! - `BoundarySummaryType`: the report type borrowed from
+//!   `Common::Boundary::Summary`.
 //!
 //! ## Limits
 //!

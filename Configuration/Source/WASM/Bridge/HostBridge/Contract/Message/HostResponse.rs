@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MessageHostResponse`: correlating message id, success flag, optional data and optional
-//!   error.
+//! - `MessageHostResponse`: correlating message id, success flag, optional data
+//!   and optional error.
 //!
 //! ## Limits
 //!
@@ -12,18 +12,17 @@
 /// Response sent from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MessageHostResponse {
-
 	/// Correlating message ID
-	pub message_id:String,
+	pub message_id: String,
 
 	/// Success flag
-	pub success:bool,
+	pub success: bool,
 
 	/// Response data
-	pub data:Option<Bytes>,
+	pub data: Option<Bytes>,
 
 	/// Error message if failed
-	pub error:Option<String>,
+	pub error: Option<String>,
 }
 
 use bytes::Bytes;

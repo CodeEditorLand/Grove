@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Create a new function export manager
-	pub fn new(bridge:Arc<HostBridge>) -> Self {
+	pub fn new(bridge: Arc<HostBridge>) -> Self {
 		Self {
-			config:ExportConfig::default(),
+			config: ExportConfig::default(),
 
-			registry:Arc::new(HostFunctionRegistry {
+			registry: Arc::new(HostFunctionRegistry {
 				bridge,
-				functions:Arc::new(BBTreeMap::new()),
+				functions: Arc::new(BBTreeMap::new()),
 			}),
 		}
 	}
@@ -26,27 +25,26 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
+			BridgeFunctionExport,
 			Contract::{
 				ExportConfig::ExportConfiguration as ExportConfig,
 				HostFunctionRegistry::ContractHostFunctionRegistry as HostFunctionRegistry,
 			},
-			BridgeFunctionExport,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -55,8 +53,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

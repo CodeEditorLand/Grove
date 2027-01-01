@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Read a handle's method, target id, owner and creation data.
 	pub(in crate::Host::Runtime::APIBridge) fn Handle_Info(
 		&self,
 
-		handle:&str,
+		handle: &str,
 	) -> Option<(String, String, String, serde_json::Value)> {
 		let mut Found = None;
 
@@ -22,11 +21,8 @@ impl APIBridgeAPIBridgeImpl {
 			if Key.as_str() == handle {
 				Found = Some((
 					Record.method.clone(),
-
 					Record.id.clone(),
-
 					Record.extension_id.clone(),
-
 					Record.data.clone(),
 				));
 			}
@@ -41,11 +37,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -71,8 +64,8 @@ use crate::{
 	Host::Runtime::APIBridge::APIBridgeImpl::APIBridgeAPIBridgeImpl,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

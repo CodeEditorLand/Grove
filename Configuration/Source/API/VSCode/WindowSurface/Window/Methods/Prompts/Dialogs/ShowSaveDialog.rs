@@ -10,13 +10,12 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show a save dialog and return the chosen path, or `None` when no UI
 	/// round-trip is available.
 	pub async fn ShowSaveDialog(
 		&self,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<Option<String>, String> {
 		match self.Request("dialog:showSaveDialog", options).await? {
 			Some(serde_json::Value::String(Path)) => Ok(Some(Path)),
@@ -26,7 +25,6 @@ impl WindowSurfaceWindow {
 					.get("canceled")
 					.and_then(serde_json::Value::as_bool)
 					.unwrap_or(false)
-
 				{
 					return Ok(None);
 				}

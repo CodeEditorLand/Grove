@@ -17,4 +17,4 @@
 //! until the guest returns or traps.
 
 /// Upper bound on guest activations that may run at the same time
-pub const MaxConcurrentActivations:usize = 100;
+pub const MaxConcurrentActivations: usize = 100;

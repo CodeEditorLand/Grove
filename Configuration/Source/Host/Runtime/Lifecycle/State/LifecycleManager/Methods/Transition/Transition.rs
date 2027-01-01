@@ -9,22 +9,18 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
-
 	/// Transition an extension to a new state
 	pub async fn transition(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		event:LifecycleEvent,
+		event: LifecycleEvent,
 	) -> Result<LifecycleState> {
 		dev_log!(
 			"lifecycle",
-
 			"Transitioning extension {} with event: {:?}",
-
 			extension_id,
-
 			event
 		);
 
@@ -47,9 +43,7 @@ impl StateLifecycleManager {
 		if !Supported {
 			return Err(anyhow::anyhow!(
 				"Event {:?} is not supported by extension {}",
-
 				event,
-
 				extension_id
 			));
 		}
@@ -64,9 +58,7 @@ impl StateLifecycleManager {
 		// callback rolls the state back to `current_state`.
 		self.PerformStateTransition(
 			extension_id,
-
 			event_clone.clone(),
-
 			new_state,
 		)
 		.await?;
@@ -82,29 +74,27 @@ impl StateLifecycleManager {
 			if let Err(e) = Callback(&event_clone, current_state, new_state) {
 				self.PerformStateTransition(
 					extension_id,
-
 					event_clone.clone(),
-
 					LifecycleState::Error,
 				)
 				.await?;
 
 				let record = LifecycleEventRecord {
-					duration_ms:Clock.Uptime().as_millis() as u64,
+					duration_ms: Clock.Uptime().as_millis() as u64,
 
-					error:Some(e.to_string()),
+					error: Some(e.to_string()),
 
-					event:event_clone,
+					event: event_clone,
 
-					extension_id:extension_id.to_string(),
+					extension_id: extension_id.to_string(),
 
-					new_state:LifecycleState::Error,
+					new_state: LifecycleState::Error,
 
-					previous_state:current_state,
+					previous_state: current_state,
 
-					success:false,
+					success: false,
 
-					timestamp:Hosted::Time::Now_Seconds::Fn(),
+					timestamp: Hosted::Time::Now_Seconds::Fn(),
 				};
 
 				self.event_history.write().await.push(record);
@@ -117,36 +107,31 @@ impl StateLifecycleManager {
 
 		// Record event
 		let record = LifecycleEventRecord {
-			duration_ms:elapsed_ms,
+			duration_ms: elapsed_ms,
 
-			error:None,
+			error: None,
 
-			event:event_clone,
+			event: event_clone,
 
-			extension_id:extension_id.to_string(),
+			extension_id: extension_id.to_string(),
 
 			new_state,
 
-			previous_state:current_state,
+			previous_state: current_state,
 
-			success:true,
+			success: true,
 
-			timestamp:Hosted::Time::Now_Seconds::Fn(),
+			timestamp: Hosted::Time::Now_Seconds::Fn(),
 		};
 
 		self.event_history.write().await.push(record);
 
 		dev_log!(
 			"lifecycle",
-
 			"Extension {} transitioned from {:?} to {:?} in {}ms",
-
 			extension_id,
-
 			current_state,
-
 			new_state,
-
 			elapsed_ms
 		);
 
@@ -157,7 +142,6 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

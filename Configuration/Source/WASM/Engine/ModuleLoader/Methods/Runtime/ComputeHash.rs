@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Compute a hash of the WASM bytes for caching
 	pub(in crate::WASM::Engine::ModuleLoader) fn ComputeHash(
 		&self,
 
-		wasm_bytes:&[u8],
+		wasm_bytes: &[u8],
 	) -> Option<String> {
 		Some(ComputeHashValue(wasm_bytes))
 	}
@@ -26,11 +25,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

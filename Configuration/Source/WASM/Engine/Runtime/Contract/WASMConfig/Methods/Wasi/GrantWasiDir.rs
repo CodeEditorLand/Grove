@@ -9,21 +9,20 @@
 //! - See the item contract below for details.
 
 impl WASMConfiguration {
-
 	/// Grant one host directory to WASI guests.
 	pub fn GrantWasiDir(
 		&mut self,
 
-		host_path:impl Into<PathBuf>,
+		host_path: impl Into<PathBuf>,
 
-		guest_path:impl Into<String>,
+		guest_path: impl Into<String>,
 
-		read_write:bool,
+		read_write: bool,
 	) -> &mut Self {
 		self.wasi_capabilities.preopened_dirs.push(WasiPreopenDir {
-			guest_path:guest_path.into(),
+			guest_path: guest_path.into(),
 
-			host_path:host_path.into(),
+			host_path: host_path.into(),
 
 			read_write,
 		});
@@ -42,11 +41,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -60,7 +56,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

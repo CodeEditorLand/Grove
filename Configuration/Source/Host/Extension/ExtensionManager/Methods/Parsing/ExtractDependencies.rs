@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
-
 	/// Extract dependencies from manifest
 	pub(in crate::Host::Extension::ExtensionManager) fn ExtractDependencies(
 		&self,
 
-		manifest:&serde_json::Value,
+		manifest: &serde_json::Value,
 	) -> Vec<String> {
 		Hosted::ExtensionCompatibility::Declared_Dependencies_Of(manifest)
 	}
@@ -26,9 +25,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

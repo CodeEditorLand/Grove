@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) async fn Request(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		parameters:serde_json::Value,
+		parameters: serde_json::Value,
 	) -> Result<Option<serde_json::Value>, String> {
 		let Some(t) = &self.transport else {
 			return Ok(None);
@@ -31,7 +30,7 @@ impl WorkspaceSurfaceWorkspace {
 			.send(&bytes)
 			.await) |> Spanned("{} send: {}", method))?;
 
-		let value:serde_json::Value = G!((serde_json::from_slice(&response)) |> Spanned("{} parse: {}", method))?;
+		let value: serde_json::Value = G!((serde_json::from_slice(&response)) |> Spanned("{} parse: {}", method))?;
 
 		if value.is_null() { Ok(None) } else { Ok(Some(value)) }
 	}
@@ -40,9 +39,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

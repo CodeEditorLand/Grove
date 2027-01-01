@@ -9,17 +9,15 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceAuthenticationNamespace {
-
 	/// Get the accounts known for `ProviderID`.
 	pub async fn GetAccounts(
 		&self,
 
-		ProviderID:&str,
+		ProviderID: &str,
 	) -> Result<Vec<serde_json::Value>, String> {
 		match self
 			.Request(
 				"authentication:getAccounts",
-
 				serde_json::json!({ "providerId": ProviderID }),
 			)
 			.await?
@@ -39,7 +37,6 @@ impl ExtensionSurfaceAuthenticationNamespace {
 			Other => {
 				Err(format!(
 					"authentication:getAccounts: unexpected reply shape {}",
-
 					Other
 				))
 			},

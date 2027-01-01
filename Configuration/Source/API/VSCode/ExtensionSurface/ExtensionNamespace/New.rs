@@ -10,15 +10,14 @@
 //! - Does not discover or load extensions.
 
 impl ExtensionSurfaceExtensionNamespace {
-
 	/// Create a new ExtensionNamespace instance
 	pub fn new() -> Self {
 		Self {
-			extensions:Arc::new(RwLock::new(BBTreeMap::new())),
+			extensions: Arc::new(RwLock::new(BBTreeMap::new())),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 		}
 	}
 }
@@ -28,5 +27,4 @@ use std::sync::{Arc, RwLock};
 use bbtree::unsync::BBTreeMap;
 
 use super::ExtensionSurfaceExtensionNamespace;
-
 use crate::API::VSCode::Contract::ProviderStore::ContractProviderStore as ProviderStore;

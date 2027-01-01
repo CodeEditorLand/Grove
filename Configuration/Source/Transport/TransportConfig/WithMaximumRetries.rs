@@ -10,9 +10,8 @@
 //! - Does not validate the retry count.
 
 impl TransportConfiguration {
-
 	/// Sets the maximum number of retries.
-	pub fn WithMaximumRetries(mut self, MaximumRetries:u32) -> Self {
+	pub fn WithMaximumRetries(mut self, MaximumRetries: u32) -> Self {
 		self.MaximumRetries = MaximumRetries;
 
 		self

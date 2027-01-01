@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
-
 	/// Get extensions in a specific state
 	pub async fn GetExtensionsInState(
 		&self,
 
-		state:LifecycleState,
+		state: LifecycleState,
 	) -> Vec<String> {
 		self.states
 			.range_cloned::<String, _>(..)
@@ -27,7 +26,6 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

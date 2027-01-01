@@ -9,13 +9,12 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceNotebooksNamespace {
-
 	/// Create a new NotebooksNamespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
 		Self {
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:Some(transport),
+			transport: Some(transport),
 		}
 	}
 }

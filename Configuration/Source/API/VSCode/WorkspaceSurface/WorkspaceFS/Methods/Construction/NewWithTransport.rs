@@ -9,19 +9,16 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
-
 	/// Create a filesystem namespace wired to a Mountain transport.
-	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
-		Self { transport:Some(transport) }
+	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
+		Self { transport: Some(transport) }
 	}
 }
 
 use std::sync::Arc;
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

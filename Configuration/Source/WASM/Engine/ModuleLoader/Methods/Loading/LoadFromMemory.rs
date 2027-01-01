@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl EngineModuleLoader {
-
 	/// Load a WASM module from memory
 	///
 	/// The compile runs on a blocking thread for the same reason it does in
@@ -23,15 +22,13 @@ impl EngineModuleLoader {
 	pub async fn LoadFromMemory(
 		&self,
 
-		wasm_bytes:&[u8],
+		wasm_bytes: &[u8],
 
-		source_type:ModuleSourceType,
+		source_type: ModuleSourceType,
 	) -> Result<CompiledModule> {
 		self.LoadFromMemoryWithOptions(
 			wasm_bytes,
-
 			source_type,
-
 			&ModuleLoadOptions::default(),
 		)
 		.await
@@ -44,11 +41,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

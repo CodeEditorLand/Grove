@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl Clone for LanguageSurfaceLanguageNamespace {
-
 	fn clone(&self) -> Self {
 		Self {
-			languages:Arc::clone(&self.languages),
+			languages: Arc::clone(&self.languages),
 
-			store:Arc::clone(&self.store),
+			store: Arc::clone(&self.store),
 
-			transport:self.transport.clone(),
+			transport: self.transport.clone(),
 		}
 	}
 }

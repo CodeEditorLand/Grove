@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LifecycleConfigurable`: associated `Config` type plus `configure` and `config` accessors;
-//!   `configure` returns `anyhow::Result<()>`.
+//! - `LifecycleConfigurable`: associated `Config` type plus `configure` and
+//!   `config` accessors; `configure` returns `anyhow::Result<()>`.
 //!
 //! ## Limits
 //!
@@ -11,12 +11,11 @@
 
 /// Trait for objects that can be configured.
 pub trait LifecycleConfigurable {
-
 	/// The configuration type.
 	type Config;
 
 	/// Configures the object with the given configuration.
-	fn configure(&mut self, config:Self::Config) -> anyhow::Result<()>;
+	fn configure(&mut self, config: Self::Config) -> anyhow::Result<()>;
 
 	/// Returns a reference to the current configuration.
 	fn config(&self) -> &Self::Config;

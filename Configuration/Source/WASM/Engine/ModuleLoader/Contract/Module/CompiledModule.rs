@@ -14,19 +14,18 @@
 /// travels back to the caller instead of being dropped on the floor: a caller
 /// that instantiates must not pay for a second compile of the same bytes.
 pub struct ModuleCompiledModule {
-
 	/// Metadata extracted from the compiled module
-	pub metadata:WASMModule,
+	pub metadata: WASMModule,
 
 	/// The compiled module, ready to instantiate
-	pub module:Module,
+	pub module: Module,
 
 	/// The runtime whose engine compiled `module`; instantiate with a store
 	/// from this runtime (or `InstantiateCompiled`).
-	pub runtime:Arc<WASMRuntime>,
+	pub runtime: Arc<WASMRuntime>,
 
 	/// The load options the module was compiled with.
-	pub options:ModuleLoadOptions,
+	pub options: ModuleLoadOptions,
 }
 
 use std::{
@@ -35,11 +34,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{Instance, Linker, Module, Store};
 
 use crate::{

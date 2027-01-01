@@ -9,22 +9,18 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
-
 	/// Deallocate memory for a WASM instance
 	pub fn DeallocateMemory(
 		&mut self,
 
-		instance_id:&str,
+		instance_id: &str,
 
-		memory_id:&str,
+		memory_id: &str,
 	) -> Result<bool> {
 		dev_log!(
 			"wasm",
-
 			"Deallocating memory {} for instance {}",
-
 			memory_id,
-
 			instance_id
 		);
 
@@ -43,9 +39,7 @@ impl EngineMemoryManager {
 
 				dev_log!(
 					"wasm",
-
 					"Memory deallocated successfully. Remaining usage: {} MB",
-
 					self.CurrentUsageMB()
 				);
 
@@ -55,11 +49,8 @@ impl EngineMemoryManager {
 			None => {
 				dev_log!(
 					"wasm",
-
 					"warn: memory allocation not found: {} for instance {}",
-
 					memory_id,
-
 					instance_id
 				);
 
@@ -75,9 +66,7 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

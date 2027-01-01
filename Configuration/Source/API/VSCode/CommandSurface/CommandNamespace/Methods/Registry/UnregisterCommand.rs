@@ -9,15 +9,13 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
-
 	/// Remove a locally registered command and forward the unregistration.
-	pub fn UnregisterCommand(&self, command_id:&str) -> bool {
+	pub fn UnregisterCommand(&self, command_id: &str) -> bool {
 		let removed = self.commands.remove(command_id).is_some();
 
 		if removed {
 			self.Notify(
 				"commands:unregisterCommand",
-
 				serde_json::json!({
 					"extension_id": "grove-extension",
 					"id": command_id,
@@ -35,8 +33,8 @@ use serde_json;
 
 use crate::{
 	API::VSCode::CommandSurface::CommandNamespace::{
-		Contract::Command::ContractCommandRow as Command,
 		CommandSurfaceCommandNamespace,
+		Contract::Command::ContractCommandRow as Command,
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 };

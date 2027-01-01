@@ -2,28 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `TransportStrategy::StrategyTransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`,
-//!   `IsConnected` and `TransportType`, with an associated `Error` type. `send`
-//!   and `SendNoResponse` perform real transport I/O; a strategy never returns
-//!   an empty success without a reply.
-//! - `TransportState::StrategyTransportState`: the lifecycle states `Disconnected`, `Connecting`,
-//!   `Connected`, `SendPending`, `Reply`, `Error` and `Closed`; `Display`
-//!   prints their lower-case names and `IsUsable` accepts `Connected`, `Reply`
-//!   and `Error` as states from which a send may start.
-//! - `TransportType::StrategyTransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and
-//!   `Unknown` variants; `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or
-//!   `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws`
-//!   and refuses anything else (mechanism: `Result`).
-//! - `Transport::StrategyTransport`: the enum wrapping the four strategy implementations;
-//!   `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
-//!   `IsConnected` delegate to the wrapped transport, and the `As*` accessors
-//!   return the matching variant or `None`. `Default` builds a gRPC transport
-//!   at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`) when the `grpc`
-//!   feature is enabled; without that feature it builds the platform IPC
+//! - `TransportStrategy::StrategyTransportStrategy`: `connect`, `send`,
+//!   `SendNoResponse`, `close`, `IsConnected` and `TransportType`, with an
+//!   associated `Error` type. `send` and `SendNoResponse` perform real
+//!   transport I/O; a strategy never returns an empty success without a reply.
+//! - `TransportState::StrategyTransportState`: the lifecycle states
+//!   `Disconnected`, `Connecting`, `Connected`, `SendPending`, `Reply`, `Error`
+//!   and `Closed`; `Display` prints their lower-case names and `IsUsable`
+//!   accepts `Connected`, `Reply` and `Error` as states from which a send may
+//!   start.
+//! - `TransportType::StrategyTransportType`: the `gRPC`, `IPC`, `WASM`,
+//!   `WebSocket` and `Unknown` variants; `Display` prints `grpc`, `ipc`,
+//!   `wasm`, `websocket` or `unknown`; `FromStr` accepts `grpc`, `ipc`, `wasm`,
+//!   `websocket` and `ws` and refuses anything else (mechanism: `Result`).
+//! - `Transport::StrategyTransport`: the enum wrapping the four strategy
+//!   implementations; `TransportType`, `connect`, `send`, `SendNoResponse`,
+//!   `close` and `IsConnected` delegate to the wrapped transport, and the `As*`
+//!   accessors return the matching variant or `None`. `Default` builds a gRPC
+//!   transport at `127.0.0.1:50050` (falling back to `0.0.0.0:50050`) when the
+//!   `grpc` feature is enabled; without that feature it builds the platform IPC
 //!   transport.
-//! - `TransportMessage::StrategyTransportMessage`: `new` assigns a UUID and Unix timestamp,
-//!   `ToBytes` and `FromBytes` serialize through JSON; `TransportStats::StrategyTransportStats`
-//!   records sent, received and error counts and the running average latency.
+//! - `TransportMessage::StrategyTransportMessage`: `new` assigns a UUID and
+//!   Unix timestamp, `ToBytes` and `FromBytes` serialize through JSON;
+//!   `TransportStats::StrategyTransportStats` records sent, received and error
+//!   counts and the running average latency.
 //! - `Request::RequestCorrelationID::Fn(Request)` and
 //!   `Request::RequestMethod::Fn(Request)`: read the JSON correlation id and
 //!   `method` fields used by the gRPC and IPC transports; the correlation id

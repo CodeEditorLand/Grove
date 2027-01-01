@@ -11,10 +11,9 @@
 //! - Intended for testing; it does not validate the host configuration.
 
 impl BuildRuntimeBuild {
-
 	/// Build a minimal extension host for testing
 	pub async fn BuildMinimalHost(
-		transport:Transport,
+		transport: Transport,
 	) -> Result<ExtensionHostImpl> {
 		dev_log!("grove", "Building minimal extension host");
 
@@ -24,11 +23,9 @@ impl BuildRuntimeBuild {
 
 		Self::BuildHost(
 			transport,
-
 			Arc::new(
 				WASMRuntime::new(WASMConfig::new(64, 10000, false)).await?,
 			),
-
 			host_config,
 		)
 		.await
@@ -40,7 +37,6 @@ use std::sync::Arc;
 use anyhow::Result;
 
 use super::BuildRuntimeBuild;
-
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,

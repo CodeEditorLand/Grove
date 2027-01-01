@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceL10nNamespace {
-
 	/// Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
 	/// `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
 	pub(in crate::API::VSCode::CommandSurface::L10nNamespace) fn LoadBundle(
@@ -32,7 +31,7 @@ impl CommandSurfaceL10nNamespace {
 
 		let Text = std::fs::read_to_string(&Path).ok()?;
 
-		let Value:serde_json::Value = serde_json::from_str(&Text).ok()?;
+		let Value: serde_json::Value = serde_json::from_str(&Text).ok()?;
 
 		let mut Object = Value.as_object().cloned()?;
 
@@ -40,7 +39,6 @@ impl CommandSurfaceL10nNamespace {
 			.get("contents")
 			.map(serde_json::Value::is_object)
 			.unwrap_or(false)
-
 		{
 			let _ =
 				Object.insert("contents".to_string(), serde_json::json!({}));

@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Insert or replace breakpoints in the local registry.
 	pub(in crate::API::VSCode::CommandSurface::DebugNamespace) fn StoreBreakpoints(
 		&self,
 
-		Breakpoints:&[serde_json::Value],
+		Breakpoints: &[serde_json::Value],
 	) {
 		let Ok(mut Local) = self.breakpoints.write() else {
 			return;
@@ -26,7 +25,6 @@ impl CommandSurfaceDebugNamespace {
 			if let Some(Existing) = Local
 				.iter_mut()
 				.find(|Existing| Self::Breakpoint_Key(*Existing) == Key)
-
 			{
 				*Existing = Breakpoint.clone();
 			} else {

@@ -10,10 +10,9 @@
 //! - Keeps the `anyhow::Error` error type of the inherent parser.
 
 impl std::str::FromStr for EventActivationEvent {
-
 	type Err = anyhow::Error;
 
-	fn from_str(s:&str) -> Result<Self, Self::Err> { Self::FromStr(s) }
+	fn from_str(s: &str) -> Result<Self, Self::Err> { Self::FromStr(s) }
 }
 
 use anyhow::Result;

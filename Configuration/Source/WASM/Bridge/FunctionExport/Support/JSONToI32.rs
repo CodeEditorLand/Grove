@@ -10,9 +10,8 @@
 
 /// Convert a JSON number or boolean to an `i32`.
 pub(in crate::WASM::Bridge::FunctionExport) fn Fn(
-	value:&serde_json::Value,
+	value: &serde_json::Value,
 ) -> Result<i32> {
-
 	match value {
 		serde_json::Value::Number(n) => {
 			match n.as_i64() {
@@ -33,7 +32,6 @@ pub(in crate::WASM::Bridge::FunctionExport) fn Fn(
 		_ => {
 			Err(anyhow::anyhow!(
 				"expected a JSON number or boolean for i32, got {}",
-
 				value
 			))
 		},

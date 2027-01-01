@@ -9,21 +9,20 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Create a new Workspace instance
 	pub fn new() -> Self {
 		Self {
-			documents:Arc::new(RwLock::new(Vec::new())),
+			documents: Arc::new(RwLock::new(Vec::new())),
 
-			folders:Arc::new(RwLock::new(Vec::new())),
+			folders: Arc::new(RwLock::new(Vec::new())),
 
-			fs:Arc::new(WorkspaceFS::new()),
+			fs: Arc::new(WorkspaceFS::new()),
 
-			store:Arc::new(ProviderStore::default()),
+			store: Arc::new(ProviderStore::default()),
 
-			transport:None,
+			transport: None,
 
-			trusted:Arc::new(RwLock::new(true)),
+			trusted: Arc::new(RwLock::new(true)),
 		}
 	}
 }
@@ -31,9 +30,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

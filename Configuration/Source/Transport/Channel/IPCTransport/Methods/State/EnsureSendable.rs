@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl ChannelIPCTransport {
-
 	/// Refuses a send when the transport has no usable connection.
 	pub(in crate::Transport::Channel::IPCTransport) fn EnsureSendable(
 		&self,
@@ -32,9 +31,7 @@ use std::{
 };
 
 use async_trait::async_trait;
-
 use bytes::Bytes;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
@@ -43,8 +40,8 @@ use tokio::{
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{
-			Contract::IPCTransportError::ContractIPCTransportError as IPCTransportError,
 			ChannelIPCTransport,
+			Contract::IPCTransportError::ContractIPCTransportError as IPCTransportError,
 		},
 		Strategy::{
 			Request::RequestCorrelationID::Fn as RequestCorrelationID,

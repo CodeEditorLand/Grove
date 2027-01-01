@@ -24,12 +24,11 @@ pub mod New;
 /// A range in a text document
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct GeometryRange {
-
 	/// The range's start position
-	pub start:Position,
+	pub start: Position,
 
 	/// The range's end position
-	pub end:Position,
+	pub end: Position,
 }
 
 use serde::{Deserialize, Serialize};

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
-
 	/// Send one `tasks:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) async fn Request(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		let Some(Transport) = &self.transport else {
 			return Err(format!("{} requires a transport", Method));

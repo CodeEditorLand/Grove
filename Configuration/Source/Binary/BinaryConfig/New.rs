@@ -10,17 +10,16 @@
 //! - Reads compile-time values only.
 
 impl BinaryConfiguration {
-
 	/// Create a new binary configuration
 	pub fn new() -> Self {
 		Self {
-			debug:cfg!(debug_assertions),
+			debug: cfg!(debug_assertions),
 
-			name:"grove".to_string(),
+			name: "grove".to_string(),
 
-			verbose:false,
+			verbose: false,
 
-			version:env!("CARGO_PKG_VERSION").to_string(),
+			version: env!("CARGO_PKG_VERSION").to_string(),
 		}
 	}
 }

@@ -49,22 +49,20 @@ mod Test {
 		for Row in Rows {
 			assert!(
 				Names.contains(&Row.Name.to_string()),
-
 				"built-in `{}` is registered",
-
 				Row.Name
 			);
 		}
 
 		let Response = Bridge
 			.Call(APICallRequest {
-				api_method:"env.appName".to_string(),
+				api_method: "env.appName".to_string(),
 
-				arguments:Vec::new(),
+				arguments: Vec::new(),
 
-				correlation_id:None,
+				correlation_id: None,
 
-				extension_id:"test".to_string(),
+				extension_id: "test".to_string(),
 			})
 			.await
 			.expect("call");
@@ -75,13 +73,13 @@ mod Test {
 
 		let Configuration = Bridge
 			.Call(APICallRequest {
-				api_method:"workspace.getConfiguration".to_string(),
+				api_method: "workspace.getConfiguration".to_string(),
 
-				arguments:vec![serde_json::json!("editor")],
+				arguments: vec![serde_json::json!("editor")],
 
-				correlation_id:None,
+				correlation_id: None,
 
-				extension_id:"test".to_string(),
+				extension_id: "test".to_string(),
 			})
 			.await
 			.expect("configuration call");
@@ -93,13 +91,13 @@ mod Test {
 		assert!(
 			Bridge
 				.Call(APICallRequest {
-					api_method:"commands.registerCommand".to_string(),
+					api_method: "commands.registerCommand".to_string(),
 
-					arguments:vec![serde_json::json!("water.command")],
+					arguments: vec![serde_json::json!("water.command")],
 
-					correlation_id:None,
+					correlation_id: None,
 
-					extension_id:"test".to_string(),
+					extension_id: "test".to_string(),
 				})
 				.await
 				.expect("register call")
@@ -117,13 +115,13 @@ mod Test {
 		assert!(
 			!Bridge
 				.Call(APICallRequest {
-					api_method:"no.such.method".to_string(),
+					api_method: "no.such.method".to_string(),
 
-					arguments:Vec::new(),
+					arguments: Vec::new(),
 
-					correlation_id:None,
+					correlation_id: None,
 
-					extension_id:"test".to_string(),
+					extension_id: "test".to_string(),
 				})
 				.await
 				.expect("call")
@@ -146,15 +144,15 @@ mod Test {
 		let Dispatch =
 			include_str!("APIBridgeImpl/Methods/Dispatch/DispatchBuiltin.rs");
 
-		let mut Arms:Vec<String> = Vec::new();
+		let mut Arms: Vec<String> = Vec::new();
 
 		for Line in Dispatch.lines() {
 			let Some(Rest) = Line.strip_prefix("\t\t\t") else {
 				continue;
 			};
 
-			// Match arms sit at exactly three tabs; indented literal lines inside arm
-			// bodies are data, not arm names.
+			// Match arms sit at exactly three tabs; indented literal lines
+			// inside arm bodies are data, not arm names.
 			if Rest.starts_with('\t') {
 				continue;
 			}
@@ -183,9 +181,7 @@ mod Test {
 		for Row in Rows {
 			assert!(
 				Arms.iter().any(|Arm| Arm == Row.Name),
-
 				"built-in method `{}` has no DispatchBuiltin arm",
-
 				Row.Name
 			);
 		}
@@ -193,7 +189,6 @@ mod Test {
 		for Arm in &Arms {
 			assert!(
 				Rows.iter().any(|Row| Row.Name == Arm.as_str()),
-
 				"DispatchBuiltin arm `{Arm}` has no built-in method row"
 			);
 		}
@@ -225,25 +220,20 @@ mod Test {
 	async fn test_method_registration() {
 		let bridge = APIBridgeImpl::new();
 
-		let result:Result<()> = bridge
+		let result: Result<()> = bridge
 			.RegisterMethod(
 				"test.method",
-
 				"Test method",
-
 				None,
-
 				None,
-
 				false,
-
 				None,
 			)
 			.await;
 
 		assert!(result.is_ok());
 
-		let methods:Vec<APIMethodInfo> = bridge.GetMethods().await;
+		let methods: Vec<APIMethodInfo> = bridge.GetMethods().await;
 
 		assert!(methods.iter().any(|m| m.name == "test.method"));
 	}
@@ -251,13 +241,13 @@ mod Test {
 	#[tokio::test]
 	async fn test_api_call_request() {
 		let request = APICallRequest {
-			api_method:"test.method".to_string(),
+			api_method: "test.method".to_string(),
 
-			arguments:vec![serde_json::json!("arg1")],
+			arguments: vec![serde_json::json!("arg1")],
 
-			correlation_id:Some("test-id".to_string()),
+			correlation_id: Some("test-id".to_string()),
 
-			extension_id:"test.ext".to_string(),
+			extension_id: "test.ext".to_string(),
 		};
 
 		assert_eq!(request.extension_id, "test.ext");
@@ -294,9 +284,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
-
 			"both owners must be retained, most recent last"
 		);
 
@@ -305,7 +293,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key).unwrap().len(),
-
 			2
 		);
 
@@ -314,7 +301,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -323,7 +309,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&Key),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -355,9 +340,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.provider_registrations.get_cloned(&SharedKey),
-
 			Some(vec!["ext.b".to_string()]),
-
 			"the other extension's route under the shared key must survive"
 		);
 
@@ -367,21 +350,21 @@ mod Test {
 	/// Registers `commands.registerCommand` through the bridge for one
 	/// extension and returns the handle id it minted.
 	async fn RegisterCommandFor(
-		Bridge:&APIBridgeImpl,
+		Bridge: &APIBridgeImpl,
 
-		ExtensionID:&str,
+		ExtensionID: &str,
 
-		CommandID:&str,
+		CommandID: &str,
 	) -> String {
 		let Response = Bridge
 			.Call(APICallRequest {
-				api_method:"commands.registerCommand".to_string(),
+				api_method: "commands.registerCommand".to_string(),
 
-				arguments:vec![serde_json::json!(CommandID)],
+				arguments: vec![serde_json::json!(CommandID)],
 
-				correlation_id:None,
+				correlation_id: None,
 
-				extension_id:ExtensionID.to_string(),
+				extension_id: ExtensionID.to_string(),
 			})
 			.await
 			.expect("register command call");
@@ -396,27 +379,26 @@ mod Test {
 
 	/// Disposes one bridge handle through the `api.dispose` built-in.
 	async fn DisposeThroughBridge(
-		Bridge:&APIBridgeImpl,
+		Bridge: &APIBridgeImpl,
 
-		ExtensionID:&str,
+		ExtensionID: &str,
 
-		Handle:&str,
+		Handle: &str,
 	) {
 		assert!(
 			Bridge
 				.Call(APICallRequest {
-					api_method:"api.dispose".to_string(),
+					api_method: "api.dispose".to_string(),
 
-					arguments:vec![serde_json::json!(Handle)],
+					arguments: vec![serde_json::json!(Handle)],
 
-					correlation_id:None,
+					correlation_id: None,
 
-					extension_id:ExtensionID.to_string(),
+					extension_id: ExtensionID.to_string(),
 				})
 				.await
 				.expect("dispose call")
 				.success,
-
 			"dispose must succeed"
 		);
 	}
@@ -437,9 +419,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
-
 			Some(vec!["ext.a".to_string(), "ext.b".to_string()]),
-
 			"both owners must be retained, most recent last"
 		);
 
@@ -456,7 +436,6 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&CommandID.to_string()),
-
 			Some(vec!["ext.a".to_string()])
 		);
 
@@ -465,7 +444,6 @@ mod Test {
 				.GetBridgeCommands()
 				.iter()
 				.any(|ID| ID.as_str() == CommandID),
-
 			"the shared command must stay listed while an owner remains"
 		);
 
@@ -484,7 +462,6 @@ mod Test {
 				.GetBridgeCommands()
 				.iter()
 				.any(|ID| ID.as_str() == CommandID),
-
 			"the command must be pruned once its last owner disposes"
 		);
 	}
@@ -512,9 +489,7 @@ mod Test {
 
 		assert_eq!(
 			Bridge.command_registrations.get_cloned(&SharedCommand.to_string()),
-
 			Some(vec!["ext.b".to_string()]),
-
 			"the other extension's command under the shared id must survive"
 		);
 
@@ -549,40 +524,32 @@ mod Test {
 
 		Bridge.RecordProviderRegistration(
 			"ext.tree",
-
 			"window.createTreeView",
-
 			"views.one",
 		);
 
 		assert_eq!(
 			Bridge
 				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
-
 			Some("ext.tree".to_string())
 		);
 
 		Bridge.RecordProviderRegistration(
 			"ext.other",
-
 			"window.registerTreeDataProvider",
-
 			"views.two",
 		);
 
 		assert_eq!(
 			Bridge.Provider_Owner("window.createTreeView", "views.two"),
-
 			Some("ext.other".to_string())
 		);
 
 		assert_eq!(
 			Bridge.Provider_Owner(
 				"window.registerTreeDataProvider",
-
 				"views.missing"
 			),
-
 			None
 		);
 	}
@@ -596,28 +563,26 @@ mod Test {
 		assert!(
 			Bridge
 				.Call(APICallRequest {
-					api_method:"window.createTreeView".to_string(),
+					api_method: "window.createTreeView".to_string(),
 
-					arguments:vec![
+					arguments: vec![
 						serde_json::json!("views.one"),
 						serde_json::json!({ "canSelectMany": true }),
 					],
 
-					correlation_id:None,
+					correlation_id: None,
 
-					extension_id:"ext.tree".to_string(),
+					extension_id: "ext.tree".to_string(),
 				})
 				.await
 				.expect("create tree view call")
 				.success,
-
 			"createTreeView must succeed"
 		);
 
 		assert_eq!(
 			Bridge
 				.Provider_Owner("window.registerTreeDataProvider", "views.one"),
-
 			Some("ext.tree".to_string())
 		);
 	}
@@ -630,33 +595,28 @@ mod Test {
 
 		for Method in [
 			"window.registerUriHandler",
-
 			"window.registerFileDecorationProvider",
-
 			"window.registerTerminalLinkProvider",
-
 			"window.createTextEditorDecorationType",
 		] {
 			let Response = Bridge
 				.Call(APICallRequest {
-					api_method:Method.to_string(),
+					api_method: Method.to_string(),
 
-					arguments:vec![
+					arguments: vec![
 						serde_json::json!({ "callback": "provider" }),
 					],
 
-					correlation_id:None,
+					correlation_id: None,
 
-					extension_id:"ext.provider".to_string(),
+					extension_id: "ext.provider".to_string(),
 				})
 				.await
 				.expect("provider registration call");
 
 			assert!(
 				Response.success,
-
 				"{} must succeed with an object argument",
-
 				Method
 			);
 
@@ -667,9 +627,7 @@ mod Test {
 					.get("handle")
 					.and_then(serde_json::Value::as_str)
 					.is_some(),
-
 				"{} must return a handle",
-
 				Method
 			);
 		}
@@ -683,16 +641,16 @@ mod Test {
 
 		let Response = Bridge
 			.Call(APICallRequest {
-				api_method:"window.createTerminal".to_string(),
+				api_method: "window.createTerminal".to_string(),
 
-				arguments:vec![serde_json::json!({
+				arguments: vec![serde_json::json!({
 					"name": "build",
 					"shellPath": "pwsh",
 				})],
 
-				correlation_id:None,
+				correlation_id: None,
 
-				extension_id:"ext.terminal".to_string(),
+				extension_id: "ext.terminal".to_string(),
 			})
 			.await
 			.expect("create terminal call");

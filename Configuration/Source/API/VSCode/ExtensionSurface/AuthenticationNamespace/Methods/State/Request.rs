@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceAuthenticationNamespace {
-
 	/// Send one `authentication:*` request and parse its JSON reply.
 	pub(in crate::API::VSCode::ExtensionSurface::AuthenticationNamespace) async fn Request(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 	) -> Result<serde_json::Value, String> {
 		let Some(Transport) = &self.transport else {
 			return Err(format!("{} requires a transport", Method));

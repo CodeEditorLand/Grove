@@ -9,23 +9,22 @@
 //! - See the item contract below for details.
 
 impl ProtocolConfiguration {
-
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {
-			connection_timeout_ms:DefaultConnectionTimeoutMilliseconds,
+			connection_timeout_ms: DefaultConnectionTimeoutMilliseconds,
 
-			enable_compression:false,
+			enable_compression: false,
 
-			enable_tls:false,
+			enable_tls: false,
 
-			heartbeat_interval_sec:DefaultHeartbeatIntervalSeconds,
+			heartbeat_interval_sec: DefaultHeartbeatIntervalSeconds,
 
-			message_buffer_size:DefaultMessageBufferSize,
+			message_buffer_size: DefaultMessageBufferSize,
 
-			mountain_endpoint:DefaultMountainEndpoint().to_string(),
+			mountain_endpoint: DefaultMountainEndpoint().to_string(),
 
-			version:SpineProtocolVersion.to_string(),
+			version: SpineProtocolVersion.to_string(),
 		}
 	}
 }

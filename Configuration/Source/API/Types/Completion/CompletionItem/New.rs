@@ -10,23 +10,22 @@
 //! - Carries no command, insert text or text-edit payload.
 
 impl CompletionCompletionItem {
-
 	/// Create a new completion item
-	pub fn new(label:String) -> Self {
+	pub fn new(label: String) -> Self {
 		Self {
-			detail:None,
+			detail: None,
 
-			documentation:None,
+			documentation: None,
 
-			filter_text:None,
+			filter_text: None,
 
-			kind:None,
+			kind: None,
 
 			label,
 
-			preselect:None,
+			preselect: None,
 
-			sort_text:None,
+			sort_text: None,
 		}
 	}
 }

@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// End a progress id (`progress:end`).
-	pub fn EndProgress(&self, id:&str) -> Result<(), String> {
+	pub fn EndProgress(&self, id: &str) -> Result<(), String> {
 		self.Notify("progress:end", serde_json::json!([id]));
 
 		Ok(())

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Subscribe to text-editor view-column changes.
 	pub fn OnDidChangeTextEditorViewColumn(&self) -> Disposable {
 		self.Subscribe("onDidChangeTextEditorViewColumn")

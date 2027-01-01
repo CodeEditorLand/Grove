@@ -11,28 +11,23 @@
 //!   call count or the recorded execution time.
 
 impl ChannelWASMTransport {
-
 	/// Call a function in a WASM module
 	pub async fn CallWASMFunction(
 		&self,
 
-		module_id:&str,
+		module_id: &str,
 
-		function_name:&str,
+		function_name: &str,
 
-		args:Vec<Bytes>,
+		args: Vec<Bytes>,
 	) -> anyhow::Result<Bytes> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		dev_log!(
 			"wasm",
-
 			"Calling WASM function: {}::{} with {} arguments",
-
 			module_id,
-
 			function_name,
-
 			args.len()
 		);
 
@@ -48,7 +43,7 @@ impl ChannelWASMTransport {
 			return Err(anyhow::anyhow!("Module not found: {}", module_id));
 		}
 
-		let outcome:anyhow::Result<Bytes> = (|| {
+		let outcome: anyhow::Result<Bytes> = (|| {
 			let mut Instances = self.instances.lock().map_err(|_| {
 				anyhow::anyhow!("Module instances lock poisoned")
 			})?;
@@ -63,9 +58,7 @@ impl ChannelWASMTransport {
 				.ok_or_else(|| {
 					anyhow::anyhow!(
 						"Function not found: {}::{}",
-
 						module_id,
-
 						function_name
 					)
 				})?;
@@ -78,7 +71,6 @@ impl ChannelWASMTransport {
 
 			let mut Results = vec![
 				wasmtime::Val::I32(0);
-
 				Function.ty(&*store).results().len()
 			];
 
@@ -86,11 +78,8 @@ impl ChannelWASMTransport {
 				|e| {
 					anyhow::anyhow!(
 						"WASM call failed: {}::{}: {}",
-
 						module_id,
-
 						function_name,
-
 						e
 					)
 				},
@@ -124,7 +113,6 @@ impl ChannelWASMTransport {
 
 				stats.RecordSent(
 					args.iter().map(|b| b.len() as u64).sum(),
-
 					ElapsedMicros,
 				);
 
@@ -154,26 +142,25 @@ impl ChannelWASMTransport {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use async_trait::async_trait;
-
 use base64::Engine;
-
 use bytes::Bytes;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Transport::{
 		Channel::WASMTransport::{
-			Contract::ModuleInstance::ContractModuleInstance as ModuleInstance,
 			ChannelWASMTransport,
+			Contract::ModuleInstance::ContractModuleInstance as ModuleInstance,
 		},
 		Strategy::{
 			TransportStats::StrategyTransportStats as TransportStats,
@@ -186,11 +173,11 @@ use crate::{
 		Bridge::{
 			GuestMemory::Store::StoreInstance::StoreStoreInstance as StoreInstance,
 			HostBridge::{
+				BridgeHostBridge as HostBridgeImpl,
 				Codec::{
 					MarshalArgsWithGuest::Fn as MarshalArgsWithGuest,
 					UnmarshalReturn::Fn as UnmarshalReturn,
 				},
-				BridgeHostBridge as HostBridgeImpl,
 			},
 		},
 		Engine::{

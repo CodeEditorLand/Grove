@@ -9,15 +9,14 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
-
 	/// Update a configuration value via Mountain `configuration:update`
 	/// (fire-and-forget). Returns an error when no transport is wired.
 	pub async fn update(
 		&self,
 
-		key:String,
+		key: String,
 
-		value:serde_json::Value,
+		value: serde_json::Value,
 	) -> Result<(), String> {
 		let t = G!(Let_Some(&self.transport, t, {
 			return Err("No transport wired".to_string());
@@ -36,7 +35,6 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let _ = t2.SendNoResponse(&bytes).await;
 			},

@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Send one request over the transport and parse its JSON reply.
 	///
 	/// Without a transport this returns `Ok(None)` so callers keep their
@@ -17,9 +16,9 @@ impl WindowSurfaceWindow {
 	pub(in crate::API::VSCode::WindowSurface::Window) async fn Request(
 		&self,
 
-		method:&str,
+		method: &str,
 
-		parameters:serde_json::Value,
+		parameters: serde_json::Value,
 	) -> Result<Option<serde_json::Value>, String> {
 		let Some(t) = &self.transport else {
 			return Ok(None);
@@ -34,7 +33,7 @@ impl WindowSurfaceWindow {
 			.send(&bytes)
 			.await) |> Spanned("{} send: {}", method))?;
 
-		let value:serde_json::Value = G!((serde_json::from_slice(&response)) |> Spanned("{} parse: {}", method))?;
+		let value: serde_json::Value = G!((serde_json::from_slice(&response)) |> Spanned("{} parse: {}", method))?;
 
 		if value.is_null() { Ok(None) } else { Ok(Some(value)) }
 	}

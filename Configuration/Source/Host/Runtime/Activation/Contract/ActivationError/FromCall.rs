@@ -11,13 +11,12 @@
 //!   walked.
 
 impl ContractActivationError {
-
 	/// Classify the error a guest call returned
 	///
 	/// `wasmtime` reports a trap as an `anyhow::Error` carrying a [`Trap`]
 	/// among its context layers, so the lookup walks the chain rather than
 	/// formatting the outermost message.
-	pub fn FromCall(error:impl Into<anyhow::Error>) -> Self {
+	pub fn FromCall(error: impl Into<anyhow::Error>) -> Self {
 		let error = error.into();
 
 		#[cfg(feature = "wasm")]

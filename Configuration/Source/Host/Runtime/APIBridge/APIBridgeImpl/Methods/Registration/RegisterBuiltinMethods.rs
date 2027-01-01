@@ -2,43 +2,41 @@
 //!
 //! ## Contract
 //!
-//! - Register every built-in method row from the typed `BuiltinMethods` row owner
-//!   with the shared dispatcher: each row installs one `APIMethodInfo` with the
-//!   row's name, description and built-in dispatch name.
-//! - `MUST` keep the typed `BuiltinMethods::Rows` the only built-in method list:
-//!   no tuple table and no per-method literal lives here, and every row names one
-//!   `DispatchBuiltin` arm (mechanism: `BuiltinMethods::Rows`).
+//! - Register every built-in method row from the typed `BuiltinMethods` row
+//!   owner with the shared dispatcher: each row installs one `APIMethodInfo`
+//!   with the row's name, description and built-in dispatch name.
+//! - `MUST` keep the typed `BuiltinMethods::Rows` the only built-in method
+//!   list: no tuple table and no per-method literal lives here, and every row
+//!   names one `DispatchBuiltin` arm (mechanism: `BuiltinMethods::Rows`).
 //!
 //! ## Limits
 //!
 //! - Registration only; dispatch stays in `DispatchBuiltin`.
 
 impl APIBridgeAPIBridgeImpl {
-
 	/// Register every built-in method row with the shared dispatcher.
 	pub(in crate::Host::Runtime::APIBridge) fn RegisterBuiltinMethods(&self) {
 		for Row in BuiltinMethods::Rows() {
 			let _ = self.api_methods.insert(
 				Row.Name.to_string(),
-
 				APIMethodInfo {
-					builtin:Some(Cow::Borrowed(Row.Name)),
+					builtin: Some(Cow::Borrowed(Row.Name)),
 
-					call_count:0,
+					call_count: 0,
 
-					description:Cow::Borrowed(Row.Description),
+					description: Cow::Borrowed(Row.Description),
 
-					handler:None,
+					handler: None,
 
-					is_async:true,
+					is_async: true,
 
-					name:Cow::Borrowed(Row.Name),
+					name: Cow::Borrowed(Row.Name),
 
-					parameters:None,
+					parameters: None,
 
-					returns:None,
+					returns: None,
 
-					total_time_us:0,
+					total_time_us: 0,
 				},
 			);
 		}
@@ -50,11 +48,8 @@ impl APIBridgeAPIBridgeImpl {
 use std::{borrow::Cow, sync::Arc};
 
 use anyhow::Result;
-
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -87,8 +82,8 @@ use crate::{
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	WASM::Bridge::EventDispatcher::{
-		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		BridgeEventDispatcher as GuestEventDispatcher,
+		EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 	},
 	dev_log,
 };

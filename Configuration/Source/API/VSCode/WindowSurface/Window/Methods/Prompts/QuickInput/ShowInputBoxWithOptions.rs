@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show an input box with the full VS Code options object.
 	///
 	/// Sends `quickInput:showInputBox` with one merged options argument
@@ -18,9 +17,9 @@ impl WindowSurfaceWindow {
 	pub async fn ShowInputBoxWithOptions(
 		&self,
 
-		prompt:String,
+		prompt: String,
 
-		options:Option<serde_json::Value>,
+		options: Option<serde_json::Value>,
 	) -> Result<Option<String>, String> {
 		let mut Options = match options {
 			Some(serde_json::Value::Object(Object)) => Object,
@@ -33,7 +32,6 @@ impl WindowSurfaceWindow {
 		match self
 			.Request(
 				"quickInput:showInputBox",
-
 				serde_json::Value::Object(Options),
 			)
 			.await?

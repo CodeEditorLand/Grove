@@ -11,12 +11,11 @@
 //! - Refuses a connection, serialization, request or deserialization failure.
 
 impl BuildServiceRegister {
-
 	/// Query service information from Mountain via SpineConnection.
 	pub async fn QueryService(
-		service_id:&str,
+		service_id: &str,
 
-		mountain_address:&str,
+		mountain_address: &str,
 	) -> Result<ServiceRegistration> {
 		dev_log!("grove", "Querying service information: {}", service_id);
 
@@ -30,7 +29,6 @@ impl BuildServiceRegister {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getServiceInfo",
-
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceID": service_id }),
 				)
@@ -53,13 +51,12 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	Binary::Build::ServiceRegister::{
-		Contract::ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
 		BuildServiceRegister,
+		Contract::ServiceRegistration::ContractServiceRegistration as ServiceRegistration,
 	},
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
-
 	/// Deliver one event to every registered guest.
 	pub async fn DispatchToAll(
 		&self,
 
-		event:&str,
+		event: &str,
 
-		payload:&serde_json::Value,
+		payload: &serde_json::Value,
 	) -> Vec<EventDispatchResult> {
 		let mut Results = Vec::new();
 
@@ -26,13 +25,13 @@ impl BridgeEventDispatcher {
 
 				Err(error) => {
 					Results.push(EventDispatchResult {
-						delivered:false,
-						duration_ms:0,
-						error:Some(error.to_string()),
-						event:event.to_string(),
+						delivered: false,
+						duration_ms: 0,
+						error: Some(error.to_string()),
+						event: event.to_string(),
 						extension_id,
-						handler:None,
-						status:None,
+						handler: None,
+						status: None,
 					});
 				},
 			}
@@ -45,17 +44,15 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{
 	WASM::{
 		Bridge::{
 			EventDispatcher::{
-				EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 				BridgeEventDispatcher,
+				EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			},
 			GuestMemory::{
 				Constants::{

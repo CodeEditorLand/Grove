@@ -14,29 +14,40 @@
 /// Activation record for tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EventActivationRecord {
-
 	/// Extension ID
-	pub extension_id:String,
+	pub extension_id: String,
 
 	/// Activation events
 	#[serde(rename = "events")]
-	pub Events:Vec<String>,
+	pub Events: Vec<String>,
 
 	/// Activation time (Unix timestamp)
-	pub timestamp:u64,
+	pub timestamp: u64,
 
 	/// Duration in milliseconds
-	pub duration_ms:u64,
+	pub duration_ms: u64,
 
 	/// Success flag
-	pub success:bool,
+	pub success: bool,
 
 	/// Error message (if failed)
-	pub error:Option<String>,
+	pub error: Option<String>,
 }
 
 // Kind subject for one activation history record row.
-Common::Define_Notice_Kind!(ActivationRecordKind, "GroveActivationRecord", EventActivationRecord, Columns = ["extension_id", "Events", "timestamp", "duration_ms", "success", "error"]);
+Common::Define_Notice_Kind!(
+	ActivationRecordKind,
+	"GroveActivationRecord",
+	EventActivationRecord,
+	Columns = [
+		"extension_id",
+		"Events",
+		"timestamp",
+		"duration_ms",
+		"success",
+		"error"
+	]
+);
 
 /// Canonical Container row for one activation history record.
 pub type ActivationRecordRow = Common::Notice::Container<ActivationRecordKind>;

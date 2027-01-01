@@ -9,7 +9,6 @@
 //! - Counter only.
 
 impl StrategyTransportStats {
-
 	/// Record an error
 	pub fn RecordError(&mut self) { self.errors += 1; }
 }

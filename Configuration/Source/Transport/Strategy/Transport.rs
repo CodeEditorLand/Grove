@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StrategyTransport`: wraps the four strategy implementations (gRPC, IPC, WASM,
-//!   WebSocket), each gated by its feature.
+//! - `StrategyTransport`: wraps the four strategy implementations (gRPC, IPC,
+//!   WASM, WebSocket), each gated by its feature.
 //! - `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
 //!   `IsConnected` delegate to the wrapped transport; the `As*` accessors
 //!   return the matching variant or `None`.
@@ -32,7 +32,6 @@ pub mod TransportType;
 /// Union type wrapping all supported transport implementations.
 #[derive(Debug)]
 pub enum StrategyTransport {
-
 	/// gRPC-based transport (Mountain/Air communication).
 	#[cfg(feature = "grpc")]
 	gRPC(gRPCTransport::ChannelgRPCTransport),
@@ -50,12 +49,9 @@ pub enum StrategyTransport {
 }
 
 use crate::Transport::Channel::IPCTransport::ChannelIPCTransport as IPCTransport;
-
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
-
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
-
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

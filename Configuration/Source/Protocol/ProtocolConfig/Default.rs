@@ -9,7 +9,6 @@
 //! - Same as `new`.
 
 impl Default for ProtocolConfiguration {
-
 	fn default() -> Self { Self::new() }
 }
 

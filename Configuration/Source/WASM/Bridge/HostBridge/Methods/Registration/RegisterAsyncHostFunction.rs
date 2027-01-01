@@ -9,35 +9,31 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
-
 	/// Register an async host function
 	pub async fn RegisterAsyncHostFunction(
 		&self,
 
-		name:&str,
+		name: &str,
 
-		signature:FunctionSignature,
+		signature: FunctionSignature,
 
-		callback:AsyncHostFunctionCallback,
+		callback: AsyncHostFunctionCallback,
 	) -> BridgeResult<()> {
 		dev_log!("wasm", "Registering async host function: {}", name);
 
 		let _ = self.host_functions.insert(
 			name.to_string(),
-
 			HostFunction {
-				async_callback:Some(callback),
-				callback:None,
-				name:name.to_string(),
+				async_callback: Some(callback),
+				callback: None,
+				name: name.to_string(),
 				signature,
 			},
 		);
 
 		dev_log!(
 			"wasm",
-
 			"Async host function registered successfully: {}",
-
 			name
 		);
 
@@ -48,13 +44,9 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bytes::Bytes;
-
 use serde::{Serialize, de::DeserializeOwned};
-
 use tokio::sync::{mpsc, oneshot};
-
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{
@@ -67,13 +59,13 @@ use crate::{
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge,
 			Contract::{
 				Callback::AsyncHostFunctionCallback::CallbackAsyncHostFunctionCallback as AsyncHostFunctionCallback,
 				Error::BridgeResult::ErrorBridgeResult as BridgeResult,
 				Function::ContractFunction as HostFunction,
 				Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 			},
-			BridgeHostBridge,
 		},
 	},
 	dev_log,

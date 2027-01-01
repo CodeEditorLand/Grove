@@ -16,7 +16,6 @@ mod Test {
 	fn test_grove_error_display() {
 		assert_eq!(
 			GroveError::ExtensionNotFound("test.ext".to_string()).to_string(),
-
 			"Extension not found: test.ext"
 		);
 
@@ -27,14 +26,14 @@ mod Test {
 	fn test_serializable_trait() {
 		#[derive(Serialize, Deserialize, PartialEq, Debug)]
 		struct TestStruct {
-			value:i32,
+			value: i32,
 		}
 
-		let test = TestStruct { value:42 };
+		let test = TestStruct { value: 42 };
 
 		let json = test.ToJSON().unwrap();
 
-		let deserialized:TestStruct = TestStruct::FromJSON(&json).unwrap();
+		let deserialized: TestStruct = TestStruct::FromJSON(&json).unwrap();
 
 		assert_eq!(test, deserialized);
 	}
@@ -49,9 +48,7 @@ mod Test {
 
 				if attempt_count < 3 { Err("Not ready") } else { Ok("Success") }
 			},
-
 			5,
-
 			100,
 		);
 

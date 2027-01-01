@@ -9,21 +9,23 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
-
 	/// Validate an extension manifest at `path`.
 	pub async fn ValidateExtension(
-		path:&PathBuf,
+		path: &PathBuf,
 
-		detailed:bool,
+		detailed: bool,
 	) -> Result<ValidationResultRow> {
 		dev_log!("extensions", "Validating extension at: {:?}", path);
 
 		// Check if path exists
 		if !path.exists() {
-			return Ok(ValidationResultRow::From_Body(String::from("invalid"), ValidationResult {
-				errors:vec![format!("Path does not exist: {:?}", path)],
-				is_valid:false,
-			}));
+			return Ok(ValidationResultRow::From_Body(
+				String::from("invalid"),
+				ValidationResult {
+					errors: vec![format!("Path does not exist: {:?}", path)],
+					is_valid: false,
+				},
+			));
 		}
 
 		let mut errors = Vec::new();
@@ -63,7 +65,10 @@ impl MainEntryRow {
 
 		let ID = if is_valid { "valid" } else { "invalid" };
 
-		Ok(ValidationResultRow::From_Body(String::from(ID), ValidationResult { errors, is_valid }))
+		Ok(ValidationResultRow::From_Body(
+			String::from(ID),
+			ValidationResult { errors, is_valid },
+		))
 	}
 }
 
@@ -77,7 +82,10 @@ use crate::{
 		Main::{
 			CLIArgs::CLIArgument as CLIArgs,
 			Entry::{
-				Contract::ValidationResult::{ContractValidationResult as ValidationResult, ValidationResultRow},
+				Contract::ValidationResult::{
+					ContractValidationResult as ValidationResult,
+					ValidationResultRow,
+				},
 				MainEntryRow,
 			},
 		},

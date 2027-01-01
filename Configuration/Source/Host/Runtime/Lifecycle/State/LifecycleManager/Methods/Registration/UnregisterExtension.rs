@@ -9,14 +9,11 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
-
 	/// Unregister an extension from lifecycle management
-	pub async fn UnregisterExtension(&self, extension_id:&str) -> Result<()> {
+	pub async fn UnregisterExtension(&self, extension_id: &str) -> Result<()> {
 		dev_log!(
 			"extensions",
-
 			"Unregistering extension from lifecycle management: {}",
-
 			extension_id
 		);
 
@@ -33,7 +30,6 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::sync::RwLock;
 
 use crate::{

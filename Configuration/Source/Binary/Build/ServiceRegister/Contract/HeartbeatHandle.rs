@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractHeartbeatHandle`: owns the stop signal and the spawned heartbeat task returned by
-//!   `Methods::StartHeartbeatLoop`.
+//! - `ContractHeartbeatHandle`: owns the stop signal and the spawned heartbeat
+//!   task returned by `Methods::StartHeartbeatLoop`.
 //! - `Struct::Stop(self)`: async; sends the stop signal, waits for the loop
 //!   task to exit (including any in-flight heartbeat) and consumes the handle.
 //!   The loop sends no further heartbeat once the stop signal is observed.
@@ -23,23 +23,21 @@ mod Test;
 
 /// Handle that stops the heartbeat loop and owns its spawned task.
 pub struct ContractHeartbeatHandle {
-
 	/// Sends the stop signal; `None` once stopped or dropped.
-	stop:Option<tokio::sync::oneshot::Sender<()>>,
+	stop: Option<tokio::sync::oneshot::Sender<()>>,
 
 	/// The spawned heartbeat task; `None` once awaited or aborted.
-	task:Option<tokio::task::JoinHandle<()>>,
+	task: Option<tokio::task::JoinHandle<()>>,
 }
 
 impl ContractHeartbeatHandle {
-
 	/// Builds a handle from the loop's stop signal and task.
 	pub(in crate::Binary::Build::ServiceRegister) fn new(
-		stop:tokio::sync::oneshot::Sender<()>,
+		stop: tokio::sync::oneshot::Sender<()>,
 
-		task:tokio::task::JoinHandle<()>,
+		task: tokio::task::JoinHandle<()>,
 	) -> Self {
-		Self { stop:Some(stop), task:Some(task) }
+		Self { stop: Some(stop), task: Some(task) }
 	}
 
 	/// Stops the heartbeat loop and waits for its task to exit.
@@ -55,7 +53,6 @@ impl ContractHeartbeatHandle {
 }
 
 impl Drop for ContractHeartbeatHandle {
-
 	fn drop(&mut self) {
 		if let Some(stop) = self.stop.take() {
 			let _ = stop.send(());

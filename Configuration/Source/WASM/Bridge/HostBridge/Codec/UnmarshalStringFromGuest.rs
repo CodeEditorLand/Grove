@@ -16,12 +16,11 @@
 ///
 /// Returns an error when the value is not `I32`, the guest memory read fails,
 /// or the bytes are not UTF-8.
-pub fn Fn<C:GuestMemoryContext>(
-	value:wasmtime::Val,
+pub fn Fn<C: GuestMemoryContext>(
+	value: wasmtime::Val,
 
-	context:&mut C,
+	context: &mut C,
 ) -> Result<String> {
-
 	match value {
 		wasmtime::Val::I32(pointer) if pointer >= 0 => {
 			context

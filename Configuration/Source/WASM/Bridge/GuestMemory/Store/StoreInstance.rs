@@ -13,13 +13,12 @@
 pub mod New;
 
 /// A `Store` paired with the `Instance` whose exports the host is accessing.
-pub struct StoreStoreInstance<'a, T:'static> {
-
+pub struct StoreStoreInstance<'a, T: 'static> {
 	/// Store owning the guest memory.
-	pub(in crate::WASM::Bridge::GuestMemory) store:&'a mut Store<T>,
+	pub(in crate::WASM::Bridge::GuestMemory) store: &'a mut Store<T>,
 
 	/// Instance whose exports are resolved.
-	pub(in crate::WASM::Bridge::GuestMemory) instance:&'a Instance,
+	pub(in crate::WASM::Bridge::GuestMemory) instance: &'a Instance,
 }
 
 use wasmtime::{Instance, Store};

@@ -9,23 +9,20 @@
 //! - See the item contract below for details.
 
 impl EngineRuntime {
-
 	/// Register an instance
 	///
 	/// # Errors
 	///
 	/// Returns an error when the registered instance count has reached
 	/// `max_instances`.
-	pub async fn RegisterInstance(&self, instance_id:String) -> Result<()> {
+	pub async fn RegisterInstance(&self, instance_id: String) -> Result<()> {
 		let mut instances = self.instances.write().await;
 
 		// Check the configured instance ceiling.
 		if instances.len() >= self.limits.max_instances {
 			return Err(anyhow::anyhow!(
 				"Maximum number of instances exceeded: {} (limit {})",
-
 				instances.len(),
-
 				self.limits.max_instances
 			));
 		}
@@ -53,11 +50,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -71,7 +65,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

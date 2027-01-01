@@ -9,14 +9,13 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Mark matching cached documents clean after a save/save-as.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn MarkDocumentsSaved(
 		&self,
 
-		uri:Option<&str>,
+		uri: Option<&str>,
 
-		include_untitled:bool,
+		include_untitled: bool,
 	) {
 		let Ok(mut Documents) = self.documents.write() else {
 			return;
@@ -38,7 +37,6 @@ impl WorkspaceSurfaceWorkspace {
 				if let Some(Object) = Document.as_object_mut() {
 					let _ = Object.insert(
 						"isDirty".to_string(),
-
 						serde_json::json!(false),
 					);
 				}
@@ -50,9 +48,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{

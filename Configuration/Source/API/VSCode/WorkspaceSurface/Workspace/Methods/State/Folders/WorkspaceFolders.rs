@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
-
 	/// Get workspace folders (sync) from the cache.
 	///
 	/// Returns the folders last fetched by `WorkspaceFoldersAsync` or set by
@@ -22,9 +21,7 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::{
@@ -35,7 +32,10 @@ use crate::{
 			Registration,
 		},
 		WorkspaceSurface::{
-			Workspace::{WorkspaceSurfaceWorkspace, WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder},
+			Workspace::{
+				WorkspaceFolder::WorkspaceWorkspaceFolder as WorkspaceFolder,
+				WorkspaceSurfaceWorkspace,
+			},
 			WorkspaceConfiguration::WorkspaceSurfaceWorkspaceConfiguration as WorkspaceConfiguration,
 			WorkspaceFS::WorkspaceSurfaceWorkspaceFS as WorkspaceFS,
 		},

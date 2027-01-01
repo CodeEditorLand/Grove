@@ -9,16 +9,14 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Show a workspace-folder picker and return the chosen folder.
 	pub async fn ShowWorkspaceFolderPick(
 		&self,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<Option<serde_json::Value>, String> {
 		self.Request(
 			"quickInput:showWorkspaceFolderPick",
-
 			serde_json::json!({ "options": options }),
 		)
 		.await

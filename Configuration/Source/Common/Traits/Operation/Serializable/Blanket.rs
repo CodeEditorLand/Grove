@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Serializable::OperationSerializable` for every `Serialize + Deserialize` type.
+//! - Implements `Serializable::OperationSerializable` for every `Serialize +
+//!   Deserialize` type.
 //!
 //! ## Limits
 //!
@@ -10,7 +11,10 @@
 
 /// Blanket implementation of `Serializable` for all `Serialize + Deserialize`
 /// types.
-impl<T> OperationSerializable for T where T: Serialize + for<'de> Deserialize<'de> {}
+impl<T> OperationSerializable for T where
+	T: Serialize + for<'de> Deserialize<'de>
+{
+}
 
 use serde::{Deserialize, Serialize};
 

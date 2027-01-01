@@ -9,19 +9,18 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
-
 	/// Create API error
 	pub fn CreateAPIError(
-		api_method:impl Into<String>,
+		api_method: impl Into<String>,
 
-		reason:impl Into<String>,
+		reason: impl Into<String>,
 	) -> Self {
 		Self::APIError {
-			api_method:api_method.into(),
+			api_method: api_method.into(),
 
-			error_code:None,
+			error_code: None,
 
-			reason:reason.into(),
+			reason: reason.into(),
 		}
 	}
 }

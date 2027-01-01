@@ -10,7 +10,6 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Ask Mountain to start debugging with `Config`; refuses when no
 	/// transport is wired.
 	///
@@ -21,7 +20,7 @@ impl CommandSurfaceDebugNamespace {
 	pub fn StartDebugging(
 		&self,
 
-		Config:serde_json::Value,
+		Config: serde_json::Value,
 	) -> Result<(), String> {
 		self.Forward("debug.startDebugging", "config", Config)
 	}

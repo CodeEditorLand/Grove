@@ -10,8 +10,7 @@
 //! - Does not include the context chain.
 
 impl fmt::Display for ContractActivationError {
-
-	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			#[cfg(feature = "wasm")]
 			Self::Trap(trap) => {
@@ -22,9 +21,7 @@ impl fmt::Display for ContractActivationError {
 			Self::InstantiationTrap(trap) => {
 				write!(
 					formatter,
-
 					"guest trapped during instantiation: {}",
-
 					trap
 				)
 			},

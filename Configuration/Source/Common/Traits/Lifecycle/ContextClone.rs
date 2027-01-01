@@ -11,12 +11,11 @@
 
 /// Trait for objects that can be cloned with additional context.
 pub trait LifecycleContextClone {
-
 	/// Clones the object with additional context data.
 	fn CloneWithContext(
 		&self,
 
-		context:&serde_json::Value,
+		context: &serde_json::Value,
 	) -> anyhow::Result<Self>
 	where
 		Self: Sized;

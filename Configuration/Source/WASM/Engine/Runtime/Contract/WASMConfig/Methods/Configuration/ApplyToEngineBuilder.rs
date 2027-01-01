@@ -9,12 +9,11 @@
 //! - See the item contract below for details.
 
 impl WASMConfiguration {
-
 	/// Apply this configuration to a WASMtime engine builder
 	pub(in crate::WASM::Engine::Runtime) fn ApplyToEngineBuilder(
 		&self,
 
-		mut builder:wasmtime::Config,
+		mut builder: wasmtime::Config,
 	) -> Result<wasmtime::Config> {
 		// Disable the component model; modules are core WASM only.
 		builder.wasm_component_model(false);
@@ -27,7 +26,6 @@ impl WASMConfiguration {
 		if self.enable_wasi {
 			dev_log!(
 				"wasm",
-
 				"[WASMRuntime] WASI support enabled, imports added in \
 				 CreateLinker"
 			);
@@ -56,7 +54,6 @@ impl WASMConfiguration {
 		if self.allow_host_memory {
 			dev_log!(
 				"wasm",
-
 				"warn: allow_host_memory requested but wasmtime guests cannot \
 				 address host memory; the flag has no effect"
 			);
@@ -92,7 +89,6 @@ impl WASMConfiguration {
 		if self.lazy_compilation {
 			dev_log!(
 				"wasm",
-
 				"warn: lazy_compilation requested but wasmtime 52 compiles \
 				 modules eagerly; the flag is advisory"
 			);
@@ -114,9 +110,7 @@ impl WASMConfiguration {
 							.map_err(|error| {
 							anyhow::anyhow!(
 								"Cannot resolve cache directory {:?}: {}",
-
 								directory,
-
 								error
 							)
 						})?
@@ -127,7 +121,6 @@ impl WASMConfiguration {
 			builder.cache(Some(Cache::new(cache_config).map_err(|error| {
 				anyhow::anyhow!(
 					"Failed to create wasmtime compilation cache: {}",
-
 					error
 				)
 			})?));
@@ -147,11 +140,8 @@ use std::{
 };
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
-
 use wasmtime::{
 	Cache,
 	CacheConfig,
@@ -165,7 +155,6 @@ use wasmtime::{
 	StoreLimitsBuilder,
 	WasmBacktraceDetails,
 };
-
 use wasmtime_wasi::{
 	FsPerms,
 	WasiCtxBuilder,

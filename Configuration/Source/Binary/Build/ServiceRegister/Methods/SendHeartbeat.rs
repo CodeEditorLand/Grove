@@ -10,12 +10,11 @@
 //! - Refuses a connection or request failure.
 
 impl BuildServiceRegister {
-
 	/// Heartbeat to keep service alive
 	pub async fn SendHeartbeat(
-		service_id:&str,
+		service_id: &str,
 
-		mountain_address:&str,
+		mountain_address: &str,
 	) -> Result<()> {
 		dev_log!("grove", "Sending heartbeat for service: {}", service_id);
 
@@ -39,7 +38,6 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

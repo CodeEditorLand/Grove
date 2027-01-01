@@ -10,25 +10,23 @@
 //! - Does not inspect the workspace or active editor.
 
 impl Default for EngineActivationContext {
-
 	fn default() -> Self {
 		Self {
-			active_editor:false,
+			active_editor: false,
 
-			additional_data:serde_json::Value::Null,
+			additional_data: serde_json::Value::Null,
 
-			current_file:None,
+			current_file: None,
 
-			Environment:BBTreeMap::new(),
+			Environment: BBTreeMap::new(),
 
-			language_id:None,
+			language_id: None,
 
-			workspace_path:None,
+			workspace_path: None,
 		}
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use super::EngineActivationContext;
-
-use bbtree::unsync::BBTreeMap;

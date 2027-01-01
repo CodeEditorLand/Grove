@@ -9,9 +9,10 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Get activation history
-	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::ActivationRecordRow> {
+	pub async fn GetActivationHistory(
+		&self,
+	) -> Vec<ActivationRecord::ActivationRecordRow> {
 		self.activation_history.read().await.clone()
 	}
 }
@@ -19,7 +20,6 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -48,8 +48,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

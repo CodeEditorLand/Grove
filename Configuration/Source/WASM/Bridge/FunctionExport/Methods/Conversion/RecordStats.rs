@@ -9,18 +9,17 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
-
 	/// Record one call in a function's `FunctionStats` when stats are on.
 	pub(in crate::WASM::Bridge::FunctionExport) fn RecordStats(
-		Stats:&Arc<BBTreeMap<String, RegisteredHostFunction>>,
+		Stats: &Arc<BBTreeMap<String, RegisteredHostFunction>>,
 
-		Key:&str,
+		Key: &str,
 
-		Enabled:bool,
+		Enabled: bool,
 
-		Micros:u64,
+		Micros: u64,
 
-		Failed:bool,
+		Failed: bool,
 	) {
 		if !Enabled {
 			return;
@@ -49,27 +48,29 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
+			BridgeFunctionExport,
 			Contract::{
-			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
+				FunctionStats::{
+					ContractFunctionStats as FunctionStats,
+					FunctionStatsRow,
+				},
 				RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			},
-			BridgeFunctionExport,
 		},
 		GuestMemory::{
 			Constants::DefaultMemoryExport::Const as DefaultMemoryExport,
 			Contract::GuestMemoryContext::ContractGuestMemoryContext as GuestMemoryContext,
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
+			BridgeHostBridge as HostBridge,
 			Contract::{
 				Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 				Signature::{
@@ -78,8 +79,6 @@ use crate::{
 					ReturnType::SignatureReturnType as ReturnType,
 				},
 			},
-			BridgeHostBridge as HostBridgeImpl,
-			BridgeHostBridge as HostBridge,
 		},
 	},
 	dev_log,

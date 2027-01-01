@@ -9,9 +9,8 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
-
 	/// Create a dispatcher with custom event/request export names.
-	pub fn WithExports(event_export:&str, request_export:&str) -> Self {
+	pub fn WithExports(event_export: &str, request_export: &str) -> Self {
 		let mut dispatcher = Self::new();
 
 		dispatcher.event_export = event_export.to_string();
@@ -25,9 +24,7 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-
 use serde::{Deserialize, Serialize};
-
 use wasmtime::{Instance, Val};
 
 use crate::{

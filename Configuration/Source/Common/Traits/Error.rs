@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `GroveError::ErrorGroveErrorEnumType`: this module's `thiserror` error enum for the trait
-//!   surface.
-//! - `GroveResult::ErrorGroveResultTypeType<<T>>`: alias for `Result<T, GroveError>`.
+//! - `GroveError::ErrorGroveErrorEnumType`: this module's `thiserror` error
+//!   enum for the trait surface.
+//! - `GroveResult::ErrorGroveResultTypeType<<T>>`: alias for `Result<T,
+//!   GroveError>`.
 //!
 //! ## Limits
 //!

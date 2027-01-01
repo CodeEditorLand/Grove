@@ -9,21 +9,18 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
-
 	/// Add breakpoints.
 	pub fn AddBreakpoints(
 		&self,
 
-		Breakpoints:Vec<serde_json::Value>,
+		Breakpoints: Vec<serde_json::Value>,
 	) -> Result<(), String> {
 		self.StoreBreakpoints(&Breakpoints);
 
 		if self.transport.is_some() {
 			self.Forward(
 				"debug:addBreakpoints",
-
 				"breakpoints",
-
 				serde_json::json!(Breakpoints),
 			)?;
 		}

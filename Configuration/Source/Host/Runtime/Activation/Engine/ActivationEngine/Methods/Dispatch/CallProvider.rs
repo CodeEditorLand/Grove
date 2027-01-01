@@ -9,20 +9,19 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
-
 	/// Call a provider callback on one activated extension's guest.
 	pub async fn CallProvider(
 		&self,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		provider:&str,
+		provider: &str,
 
-		id:&str,
+		id: &str,
 
-		callback:&str,
+		callback: &str,
 
-		args:serde_json::Value,
+		args: serde_json::Value,
 	) -> Result<Option<serde_json::Value>> {
 		self.events
 			.CallProvider(extension_id, provider, id, callback, args)
@@ -33,7 +32,6 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -62,8 +60,8 @@ use crate::{
 	},
 	WASM::{
 		Bridge::EventDispatcher::{
-			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 			BridgeEventDispatcher as GuestEventDispatcher,
+			EventDispatchResult::EventDispatcherEventDispatchResult as EventDispatchResult,
 		},
 		Engine::ModuleLoader::EngineModuleLoader as ModuleLoaderImpl,
 	},

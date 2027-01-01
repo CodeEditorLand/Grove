@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractWASMModuleInfo`: module id, name, size, function count and load timestamp.
+//! - `ContractWASMModuleInfo`: module id, name, size, function count and load
+//!   timestamp.
 //!
 //! ## Limits
 //!
@@ -11,25 +12,24 @@
 /// Information about a loaded WASM module
 #[derive(Debug, Clone)]
 pub struct ContractWASMModuleInfo {
-
 	/// Module ID
-	pub id:String,
+	pub id: String,
 
 	/// Module name (if available)
-	pub name:Option<String>,
+	pub name: Option<String>,
 
 	/// Path to module file
-	pub path:Option<PathBuf>,
+	pub path: Option<PathBuf>,
 
 	/// Module loaded timestamp
-	pub loaded_at:u64,
+	pub loaded_at: u64,
 
 	/// Function statistics
-	pub function_stats:BBTreeMap<String, FunctionCallStats>,
+	pub function_stats: BBTreeMap<String, FunctionCallStats>,
 }
 
 use std::path::PathBuf;
 
-use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::ContractFunctionCallStats as FunctionCallStats;
-
 use bbtree::unsync::BBTreeMap;
+
+use crate::Transport::Channel::WASMTransport::Contract::FunctionCallStats::ContractFunctionCallStats as FunctionCallStats;

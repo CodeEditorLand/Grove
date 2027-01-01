@@ -20,7 +20,6 @@ mod Test {
 				.GetFunctionNames()
 				.await
 				.len(),
-
 			0
 		);
 	}
@@ -30,21 +29,19 @@ mod Test {
 	async fn test_register_function() {
 		let export = FunctionExportImpl::new(Arc::new(HostBridgeImpl::new()));
 
-		let result:anyhow::Result<()> = export
+		let result: anyhow::Result<()> = export
 			.RegisterFunction(
 				"echo",
-
 				FunctionSignature {
-					is_async:false,
+					is_async: false,
 
-					name:"echo".to_string(),
+					name: "echo".to_string(),
 
-					param_types:vec![ParamType::I32],
+					param_types: vec![ParamType::I32],
 
-					return_type:Some(ReturnType::I32),
+					return_type: Some(ReturnType::I32),
 				},
-
-				|args:Vec<bytes::Bytes>| {
+				|args: Vec<bytes::Bytes>| {
 					Ok(args.get(0).cloned().unwrap_or(bytes::Bytes::new()))
 				},
 			)
@@ -60,25 +57,23 @@ mod Test {
 	async fn test_unregister_function() {
 		let export = FunctionExportImpl::new(Arc::new(HostBridgeImpl::new()));
 
-		let _:anyhow::Result<()> = export
+		let _: anyhow::Result<()> = export
 			.RegisterFunction(
 				"test",
-
 				FunctionSignature {
-					is_async:false,
+					is_async: false,
 
-					name:"test".to_string(),
+					name: "test".to_string(),
 
-					param_types:vec![ParamType::I32],
+					param_types: vec![ParamType::I32],
 
-					return_type:Some(ReturnType::I32),
+					return_type: Some(ReturnType::I32),
 				},
-
-				|_:Vec<bytes::Bytes>| Ok(bytes::Bytes::new()),
+				|_: Vec<bytes::Bytes>| Ok(bytes::Bytes::new()),
 			)
 			.await;
 
-		let result:bool = export.UnregisterFunction("test").await.unwrap();
+		let result: bool = export.UnregisterFunction("test").await.unwrap();
 
 		assert!(result);
 
@@ -101,7 +96,6 @@ mod Test {
 	fn test_function_stats_default() {
 		let stats = FunctionStatsRow::From_Body(
 			String::from("Grove.FunctionStats"),
-
 			FunctionStats::default(),
 		);
 
@@ -112,32 +106,27 @@ mod Test {
 
 	/// The FunctionExport ABI maps every `ParamType`/`ReturnType` variant to
 	/// its wasmtime value type, with `Void`/`None` producing no result.
-	fn ValTypeNames(Types:&[wasmtime::ValType]) -> Vec<String> {
+	fn ValTypeNames(Types: &[wasmtime::ValType]) -> Vec<String> {
 		Types.iter().map(|Each| format!("{Each:?}").to_uppercase()).collect()
 	}
 
 	#[test]
 	fn test_wasmtime_types_from_signature() {
 		let Signature = FunctionSignature {
-			is_async:false,
+			is_async: false,
 
-			name:"abi".to_string(),
+			name: "abi".to_string(),
 
-			param_types:vec![
+			param_types: vec![
 				ParamType::I32,
-
 				ParamType::Ptr,
-
 				ParamType::Length,
-
 				ParamType::I64,
-
 				ParamType::F32,
-
 				ParamType::F64,
 			],
 
-			return_type:Some(ReturnType::I64),
+			return_type: Some(ReturnType::I64),
 		};
 
 		let (Params, Results) =
@@ -145,7 +134,6 @@ mod Test {
 
 		assert_eq!(
 			ValTypeNames(&Params),
-
 			vec!["I32", "I32", "I32", "I64", "F32", "F64",]
 		);
 
@@ -153,27 +141,21 @@ mod Test {
 
 		for (Return, Expected) in [
 			(Some(ReturnType::I32), vec!["I32"]),
-
 			(Some(ReturnType::I64), vec!["I64"]),
-
 			(Some(ReturnType::F32), vec!["F32"]),
-
 			(Some(ReturnType::F64), vec!["F64"]),
-
 			(Some(ReturnType::String), vec!["I32"]),
-
 			(Some(ReturnType::Void), Vec::new()),
-
 			(None, Vec::new()),
 		] {
 			let Signature = FunctionSignature {
-				is_async:false,
+				is_async: false,
 
-				name:"return".to_string(),
+				name: "return".to_string(),
 
-				param_types:Vec::new(),
+				param_types: Vec::new(),
 
-				return_type:Return,
+				return_type: Return,
 			};
 
 			let (_, Results) =
@@ -199,7 +181,6 @@ mod Test {
 
 		assert_eq!(
 			JSONToI64(&serde_json::json!(9_000_000_000i64)).unwrap(),
-
 			9_000_000_000
 		);
 
@@ -218,11 +199,14 @@ mod Test {
 
 	use crate::WASM::Bridge::{
 		FunctionExport::{
+			BridgeFunctionExport as FunctionExportImpl,
 			Contract::{
 				ExportConfig::ExportConfiguration as ExportConfig,
-			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
+				FunctionStats::{
+					ContractFunctionStats as FunctionStats,
+					FunctionStatsRow,
+				},
 			},
-			BridgeFunctionExport as FunctionExportImpl,
 			Support::{
 				JSONToF64::Fn as JSONToF64,
 				JSONToI32::Fn as JSONToI32,
@@ -230,12 +214,12 @@ mod Test {
 			},
 		},
 		HostBridge::{
+			BridgeHostBridge as HostBridgeImpl,
 			Contract::Signature::{
 				FunctionSignature::SignatureFunctionSignature as FunctionSignature,
 				ParamType::SignatureParamType as ParamType,
 				ReturnType::SignatureReturnType as ReturnType,
 			},
-			BridgeHostBridge as HostBridgeImpl,
 		},
 	};
 }

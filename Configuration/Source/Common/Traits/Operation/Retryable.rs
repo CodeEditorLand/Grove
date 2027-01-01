@@ -12,7 +12,6 @@
 
 /// Trait for operations that can be retried on failure.
 pub trait OperationRetryable {
-
 	/// Executes an operation with retry logic.
 	///
 	/// ## Parameters
@@ -27,17 +26,15 @@ pub trait OperationRetryable {
 	fn ExecuteWithRetry<F, T, E>(
 		&self,
 
-		mut operation:F,
+		mut operation: F,
 
-		max_retries:u32,
+		max_retries: u32,
 
-		delay_ms:u64,
+		delay_ms: u64,
 	) -> anyhow::Result<T>
 	where
 		F: FnMut() -> Result<T, E> + Send,
-
 		E: std::fmt::Display + Send + 'static,
-
 		T: Send, {
 		let mut last_error = None;
 
@@ -59,9 +56,7 @@ pub trait OperationRetryable {
 
 		Err(anyhow::anyhow!(
 			"Operation failed after {} attempts: {}",
-
 			max_retries + 1,
-
 			last_error.unwrap_or_else(|| "Unknown error".to_string())
 		))
 	}

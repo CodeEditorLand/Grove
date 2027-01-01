@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
-
 	/// Subscribe to window state changes.
 	pub fn OnDidChangeWindowState(&self) -> Disposable {
 		self.Subscribe("onDidChangeWindowState")

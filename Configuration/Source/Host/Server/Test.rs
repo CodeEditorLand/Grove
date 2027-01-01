@@ -48,7 +48,6 @@ mod Test {
 
 		assert_eq!(
 			KindName(EventType::ConfigurationChanged as i32),
-
 			"CONFIGURATION_CHANGED"
 		);
 
@@ -58,9 +57,9 @@ mod Test {
 	#[test]
 	fn test_matches_filter_by_extension_and_event_type() {
 		let event = ExtensionEvent {
-			extension_id:Some(IdentifierOf("publisher.one", "1.0.0")),
+			extension_id: Some(IdentifierOf("publisher.one", "1.0.0")),
 
-			kind:EventType::Activated as i32,
+			kind: EventType::Activated as i32,
 
 			..Default::default()
 		};
@@ -68,7 +67,7 @@ mod Test {
 		assert!(MatchesFilter(&SubscribeRequest::default(), &event));
 
 		let by_id = SubscribeRequest {
-			extensions:vec![IdentifierOf("publisher.one", "")],
+			extensions: vec![IdentifierOf("publisher.one", "")],
 
 			..Default::default()
 		};
@@ -76,7 +75,7 @@ mod Test {
 		assert!(MatchesFilter(&by_id, &event));
 
 		let other_id = SubscribeRequest {
-			extensions:vec![IdentifierOf("publisher.two", "")],
+			extensions: vec![IdentifierOf("publisher.two", "")],
 
 			..Default::default()
 		};
@@ -84,7 +83,7 @@ mod Test {
 		assert!(!MatchesFilter(&other_id, &event));
 
 		let by_type = SubscribeRequest {
-			event_types:vec!["activated".to_string()],
+			event_types: vec!["activated".to_string()],
 
 			..Default::default()
 		};
@@ -92,7 +91,7 @@ mod Test {
 		assert!(MatchesFilter(&by_type, &event));
 
 		let other_type = SubscribeRequest {
-			event_types:vec!["ERROR".to_string()],
+			event_types: vec!["ERROR".to_string()],
 
 			..Default::default()
 		};
@@ -104,25 +103,21 @@ mod Test {
 	fn test_state_of_maps_every_extension_state() {
 		assert_eq!(
 			StateOf(ExtensionState::Loaded) as i32,
-
 			extension_status::State::Loaded as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Activated) as i32,
-
 			extension_status::State::Activated as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Deactivated) as i32,
-
 			extension_status::State::Deactivated as i32
 		);
 
 		assert_eq!(
 			StateOf(ExtensionState::Error) as i32,
-
 			extension_status::State::Error as i32
 		);
 	}

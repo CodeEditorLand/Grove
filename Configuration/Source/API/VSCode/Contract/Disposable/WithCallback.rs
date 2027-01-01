@@ -10,10 +10,9 @@
 //! - The callback runs at most once, on `dispose`.
 
 impl ContractDisposable {
-
 	/// Create a disposable with a callback invoked on `dispose()`.
-	pub fn WithCallback(callback:Box<dyn FnOnce() + Send + Sync>) -> Self {
-		Self { callback:Some(Arc::new(Mutex::new(Some(callback)))) }
+	pub fn WithCallback(callback: Box<dyn FnOnce() + Send + Sync>) -> Self {
+		Self { callback: Some(Arc::new(Mutex::new(Some(callback)))) }
 	}
 }
 

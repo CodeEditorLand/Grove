@@ -9,7 +9,6 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
-
 	/// Subscribe to terminal state changes.
 	pub fn OnDidChangeTerminalState(&self) -> Disposable {
 		self.Subscribe("onDidChangeTerminalState")

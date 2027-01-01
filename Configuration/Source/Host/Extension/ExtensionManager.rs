@@ -50,13 +50,12 @@ mod Test;
 
 /// Extension manager for handling extension lifecycle
 pub struct ExtensionExtensionManager {
-
 	/// WASM runtime for executing extensions
 	pub(in crate::Host::Extension::ExtensionManager) wasm_runtime:
 		Arc<WASMRuntime>,
 
 	/// Host configuration
-	pub(in crate::Host::Extension::ExtensionManager) config:HostConfig,
+	pub(in crate::Host::Extension::ExtensionManager) config: HostConfig,
 
 	/// Loaded extensions
 	pub(in crate::Host::Extension::ExtensionManager) extensions:
@@ -73,20 +72,23 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use anyhow::{Context, Result};
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::Contract::{
-			ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
+			ExtensionInfo::{
+				ContractExtensionInfoRowType as ExtensionInfo,
+				ExtensionInfoRow,
+			},
 			ExtensionState::ContractExtensionState as ExtensionState,
-			ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
+			ExtensionStats::{
+				ContractExtensionStats as ExtensionStats,
+				ExtensionStatsRow,
+			},
 		},
 	},
 	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,

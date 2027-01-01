@@ -9,4 +9,4 @@
 //! - A compile-time default only; `TransportConfig::Default` reads it.
 
 /// Default request timeout
-pub const Const:u64 = 30000;
+pub const Const: u64 = 30000;

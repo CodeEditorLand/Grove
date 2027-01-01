@@ -57,7 +57,6 @@ mod Test {
 	fn test_extension_stats_default() {
 		let stats = ExtensionStatsRow::From_Body(
 			String::from("Grove.ExtensionStats"),
-
 			ExtensionStats::default(),
 		);
 
@@ -74,7 +73,10 @@ mod Test {
 			Extension::ExtensionManager::{
 				Contract::{
 					ExtensionState::ContractExtensionState as ExtensionState,
-					ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
+					ExtensionStats::{
+						ContractExtensionStats as ExtensionStats,
+						ExtensionStatsRow,
+					},
 					ExtensionType::ContractExtensionType as ExtensionType,
 				},
 				ExtensionExtensionManager as ExtensionManagerImpl,

@@ -9,4 +9,4 @@
 //! - A compile-time default only.
 
 /// Default maximum number of retries.
-pub const Const:u32 = 3;
+pub const Const: u32 = 3;
