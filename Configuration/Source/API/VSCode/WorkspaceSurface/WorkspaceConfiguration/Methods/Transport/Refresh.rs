@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Fetch the whole section (or the whole configuration when no section is
 	/// set) from Mountain through `configuration:get` and replace the cache.
 	pub async fn Refresh(&self) -> Result<(), String> {

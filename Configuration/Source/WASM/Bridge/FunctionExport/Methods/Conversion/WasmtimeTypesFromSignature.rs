@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Convert our signature to the wasmtime `ValType` lists.
 	pub(in crate::WASM::Bridge::FunctionExport) fn WasmtimeTypesFromSignature(
 		sig:&FunctionSignature,
@@ -44,6 +45,7 @@ impl BridgeFunctionExport {
 					}
 				})
 				.collect(),
+
 			Results,
 		)
 	}
@@ -52,7 +54,9 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

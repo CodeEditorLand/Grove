@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register rename provider
 	pub fn RegisterRenameProvider(
 		&self,

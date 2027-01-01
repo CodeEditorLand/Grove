@@ -11,6 +11,7 @@
 
 /// Trait for objects that can be configured.
 pub trait LifecycleConfigurable {
+
 	/// The configuration type.
 	type Config;
 

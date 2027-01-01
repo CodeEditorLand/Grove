@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
+
 	/// Build the positional argument Mountain's `PathExtraction` accepts.
 	///
 	/// `file://` URIs travel as `{ external }` so the host strips the scheme
@@ -42,6 +43,7 @@ impl WorkspaceSurfaceWorkspaceFS {
 
 				return Err(format!(
 					"{}: URI scheme '{}' has no host file handler",
+
 					method, Prefix
 				));
 			},
@@ -56,7 +58,9 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

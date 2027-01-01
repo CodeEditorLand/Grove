@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Current active color theme.
 	pub fn ActiveColorTheme(&self) -> serde_json::Value {
 		self.color_theme.read().map(|Cache| Cache.clone()).unwrap_or_else(

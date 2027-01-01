@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceTestingNamespace {
+
 	/// Create a new TestingNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {

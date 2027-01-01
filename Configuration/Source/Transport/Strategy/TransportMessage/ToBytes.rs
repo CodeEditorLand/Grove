@@ -10,6 +10,7 @@
 //! - Returns an error if JSON serialization fails.
 
 impl StrategyTransportMessage {
+
 	/// Serialize the message to bytes.
 	///
 	/// # Errors

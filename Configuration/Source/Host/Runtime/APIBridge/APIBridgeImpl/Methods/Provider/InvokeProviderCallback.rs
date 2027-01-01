@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Route a provider callback to the extension that registered it.
 	///
 	/// `provider` is the registration built-in name (for example
@@ -33,12 +34,15 @@ impl APIBridgeAPIBridgeImpl {
 
 		let Some(Dispatcher) =
 			self.event_dispatcher.read().ok().and_then(|Slot| Slot.clone())
+
 		else {
 			dev_log!(
 				"extensions",
+
 				"warn: no event dispatcher wired; provider '{}' callback '{}' \
 				 not delivered",
 				provider,
+
 				callback
 			);
 
@@ -54,8 +58,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

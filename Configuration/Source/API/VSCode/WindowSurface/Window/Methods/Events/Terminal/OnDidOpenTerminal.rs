@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Subscribe to terminal-open events.
 	pub fn OnDidOpenTerminal(&self) -> Disposable {
 		self.Subscribe("onDidOpenTerminal")

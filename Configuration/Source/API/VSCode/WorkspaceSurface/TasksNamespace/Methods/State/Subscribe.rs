@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
+
 	/// Register one `tasks.<event>` subscription.
 	pub(in crate::API::VSCode::WorkspaceSurface::TasksNamespace) fn Subscribe(
 		&self,
@@ -19,14 +20,23 @@ impl WorkspaceSurfaceTasksNamespace {
 
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"taskEvent",
+
 			Event,
+
 			"",
+
 			&Method,
+
 			"tasks.unregisterEvent",
+
 			"TasksNamespace",
+
 			"subscribed to task event",
+
 			"unsubscribed from task event",
 		)
 	}

@@ -14,6 +14,7 @@
 
 #[async_trait]
 impl TransportStrategy for ChannelgRPCTransport {
+
 	type Error = gRPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -88,7 +89,9 @@ impl TransportStrategy for ChannelgRPCTransport {
 
 				dev_log!(
 					"grpc",
+
 					"gRPC request completed in {}µs",
+
 					LatencyMicroseconds
 				);
 
@@ -187,16 +190,20 @@ use std::sync::{
 };
 
 use async_trait::async_trait;
+
 use tokio::sync::{Mutex, RwLock};
+
 use tonic::transport::{Channel, Endpoint};
 
 use super::ChannelgRPCTransport;
+
 #[cfg(not(target_arch = "wasm32"))]
 use crate::Transport::Channel::gRPCTransport::Generated::{
 	ApiCallRequest,
 	ApiCallResponse,
 	grove_service_client::GroveServiceClient,
 };
+
 use crate::{
 	Transport::{
 		Channel::gRPCTransport::gRPCTransportError::gRPCTransportgRPCTransportError as gRPCTransportError,

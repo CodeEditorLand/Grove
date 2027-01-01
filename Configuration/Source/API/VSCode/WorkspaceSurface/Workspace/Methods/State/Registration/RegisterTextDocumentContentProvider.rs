@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
+
 	/// Register a text-document content provider for `scheme`.
 	pub fn RegisterTextDocumentContentProvider(
 		&self,
@@ -17,14 +18,23 @@ impl WorkspaceSurfaceWorkspace {
 	) -> Disposable {
 		Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"textDocumentContentProvider",
+
 			scheme,
+
 			"",
+
 			"workspace.registerTextDocumentContentProvider",
+
 			"workspace.unregisterTextDocumentContentProvider",
+
 			"Workspace",
+
 			"registered text document content provider",
+
 			"unregistered text document content provider",
 		)
 	}
@@ -33,7 +43,9 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

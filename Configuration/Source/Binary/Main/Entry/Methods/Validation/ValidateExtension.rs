@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
+
 	/// Validate an extension manifest at `path`.
 	pub async fn ValidateExtension(
 		path:&PathBuf,

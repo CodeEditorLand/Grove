@@ -15,11 +15,14 @@
 ///
 /// Returns an error when JSON serialization fails.
 pub fn Fn<T:Serialize>(data:&T) -> Result<Bytes> {
+
 	serde_json::to_vec(data)
 		.map(Bytes::from)
 		.map_err(|e| anyhow::anyhow!("Serialization error: {}", e))
 }
 
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::Serialize;

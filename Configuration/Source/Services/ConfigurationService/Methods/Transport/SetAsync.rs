@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Update `key` to `value` through the transport (`configuration:update`);
 	/// refuses when no transport is wired.
 	///
@@ -44,7 +45,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

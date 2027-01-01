@@ -90,6 +90,7 @@ pub mod WorkspaceFolder;
 /// Workspace namespace
 #[derive(Debug, Clone)]
 pub struct WorkspaceSurfaceWorkspace {
+
 	/// Optional transport to Mountain for configuration calls.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) transport:
 		Option<Arc<Transport>>,
@@ -117,7 +118,9 @@ pub struct WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

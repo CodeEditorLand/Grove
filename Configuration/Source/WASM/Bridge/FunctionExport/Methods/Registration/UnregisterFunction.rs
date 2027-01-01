@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Unregister a function
 	pub async fn UnregisterFunction(&self, name:&str) -> Result<bool> {
 		let removed = self.registry.functions.remove(name).is_some();
@@ -18,7 +19,9 @@ impl BridgeFunctionExport {
 		} else {
 			dev_log!(
 				"wasm",
+
 				"warn: attempted to unregister non-existent function: {}",
+
 				name
 			);
 		}
@@ -30,7 +33,9 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

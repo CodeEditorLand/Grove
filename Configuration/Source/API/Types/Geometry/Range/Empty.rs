@@ -10,6 +10,7 @@
 //! - Keeps the position as given.
 
 impl GeometryRange {
+
 	/// Create a range covering a single position
 	pub fn empty(position:Position) -> Self {
 		Self { end:position, start:position }
@@ -17,4 +18,5 @@ impl GeometryRange {
 }
 
 use super::GeometryRange;
+
 use crate::API::Types::Geometry::Position::GeometryPosition as Position;

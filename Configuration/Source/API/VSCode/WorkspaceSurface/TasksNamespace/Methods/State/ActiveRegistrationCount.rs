@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
+
 	/// Returns the number of active task provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

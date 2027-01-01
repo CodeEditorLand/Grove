@@ -12,6 +12,7 @@
 /// Extension information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractExtensionInfoRowType {
+
 	/// Extension ID (e.g., "publisher.extension-name")
 	pub id:String,
 

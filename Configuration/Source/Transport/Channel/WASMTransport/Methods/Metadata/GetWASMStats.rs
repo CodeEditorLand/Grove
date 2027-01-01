@@ -12,6 +12,7 @@
 //!   truncated to whole milliseconds.
 
 impl ChannelWASMTransport {
+
 	/// Get WASM runtime statistics from the live registries.
 	pub async fn GetWASMStats(&self) -> WASMStatsRow {
 		let memory_manager = self.memory_manager.read().await;
@@ -41,6 +42,7 @@ impl ChannelWASMTransport {
 
 		WASMStatsRow::From_Body(
 			String::from("Grove.WASMStats"),
+
 			WASMStats {
 				active_instances:self
 					.instances
@@ -67,9 +69,13 @@ use std::{path::PathBuf, sync::{
 	}};
 
 use async_trait::async_trait;
+
 use base64::Engine;
+
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

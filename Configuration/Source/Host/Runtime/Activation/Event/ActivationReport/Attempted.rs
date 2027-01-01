@@ -10,6 +10,7 @@
 
 /// How many extensions were attempted
 pub fn Fn(Report:&EventActivationReport) -> usize {
+
 	Report.activated.len() + Report.failed.len()
 }
 

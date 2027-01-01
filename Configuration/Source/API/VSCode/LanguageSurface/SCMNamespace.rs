@@ -24,6 +24,7 @@ mod Test;
 /// SCM namespace - the `vscode.scm` surface.
 #[derive(Debug)]
 pub struct LanguageSurfaceSCMNamespace {
+
 	/// Active source-control registrations.
 	store:Arc<ProviderStore>,
 

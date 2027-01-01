@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
+
 	/// Discover extensions in a specific path
 	pub(in crate::Host::Extension::ExtensionManager) async fn DiscoverInPath(
 		&self,
@@ -46,7 +47,9 @@ impl ExtensionExtensionManager {
 
 				dev_log!(
 					"extensions",
+
 					"Discovered extension: {:?}",
+
 					entry_path
 				);
 			}
@@ -66,7 +69,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

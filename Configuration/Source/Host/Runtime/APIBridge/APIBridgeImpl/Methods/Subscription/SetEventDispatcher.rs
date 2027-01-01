@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Wire or clear the live-guest event dispatcher.
 	pub fn SetEventDispatcher(
 		&self,
@@ -24,8 +25,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

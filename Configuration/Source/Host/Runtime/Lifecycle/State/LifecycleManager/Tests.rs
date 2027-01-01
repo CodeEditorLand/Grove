@@ -72,21 +72,25 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
+
 			LifecycleState::Suspending
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Suspend).await.unwrap(),
+
 			LifecycleState::Suspended
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Reload).await.unwrap(),
+
 			LifecycleState::Running
 		);
 
 		assert_eq!(
 			Manager.GetState("ext").await,
+
 			Some(LifecycleState::Running)
 		);
 
@@ -104,11 +108,13 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
+
 			LifecycleState::Stopping
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Stop).await.unwrap(),
+
 			LifecycleState::Stopped
 		);
 	}
@@ -121,11 +127,13 @@ mod Tests {
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
+
 			LifecycleState::Disposing
 		);
 
 		assert_eq!(
 			Manager.transition("ext", LifecycleEvent::Dispose).await.unwrap(),
+
 			LifecycleState::Disposed
 		);
 	}
@@ -145,6 +153,7 @@ mod Tests {
 
 		assert_eq!(
 			Manager.GetState("ext").await,
+
 			Some(LifecycleState::Created)
 		);
 

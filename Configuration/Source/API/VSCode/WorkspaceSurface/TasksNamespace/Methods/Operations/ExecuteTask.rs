@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
+
 	/// Ask Mountain to execute `Task`; refuses when no transport is wired.
 	///
 	/// # Errors
@@ -41,6 +42,7 @@ impl WorkspaceSurfaceTasksNamespace {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},

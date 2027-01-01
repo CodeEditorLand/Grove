@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Clone for WindowSurfaceTerminalNamespace {
+
 	fn clone(&self) -> Self {
 		Self {
 			store:Arc::clone(&self.store),
@@ -25,6 +26,7 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use super::WindowSurfaceTerminalNamespace;
+
 use crate::{
 	API::VSCode::Contract::{
 		Disposable::ContractDisposable as Disposable,

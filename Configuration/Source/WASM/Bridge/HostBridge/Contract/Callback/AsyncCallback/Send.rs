@@ -11,6 +11,7 @@
 //! - Single use: the sender is taken on the first `send`.
 
 impl CallbackAsyncCallback {
+
 	/// Send response through the callback
 	///
 	/// # Errors
@@ -35,6 +36,7 @@ impl CallbackAsyncCallback {
 use anyhow::Result;
 
 use super::CallbackAsyncCallback;
+
 use crate::WASM::Bridge::HostBridge::Contract::{
 	Error::BridgeError::ErrorBridgeError as BridgeError,
 	Message::HostResponse::MessageHostResponse as HostResponse,

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Whether this host runs on a mobile device.
 	pub fn IsMobile(&self) -> bool {
 		Hosted::Environment::Read::String("VSCODE_IS_MOBILE")

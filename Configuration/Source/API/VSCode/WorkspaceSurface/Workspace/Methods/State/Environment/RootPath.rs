@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
+
 	/// The first workspace folder root path.
 	pub fn RootPath(&self) -> Option<String> {
 		self.WorkspaceFolders()
@@ -21,7 +22,9 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

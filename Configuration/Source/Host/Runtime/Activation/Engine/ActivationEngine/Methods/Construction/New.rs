@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Create a new activation engine
 	pub fn new(
 		extension_manager:Arc<ExtensionManagerImpl>,
@@ -19,6 +20,7 @@ impl EngineActivationEngine {
 
 		let module_loader = Arc::new(ModuleLoaderImpl::new(
 			Arc::clone(runtime),
+
 			runtime.config().clone(),
 		));
 
@@ -49,7 +51,9 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

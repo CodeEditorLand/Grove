@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register implementation provider
 	pub fn RegisterImplementationProvider(
 		&self,

@@ -12,6 +12,7 @@
 //!   for.
 
 impl BuildRuntimeBuild {
+
 	/// Build a Grove extension host with the specified configuration.
 	pub async fn BuildHost(
 		transport:Transport,
@@ -26,7 +27,9 @@ impl BuildRuntimeBuild {
 		// asked for (memory_limit_mb, max_execution_time_ms, enable_wasi).
 		let host = ExtensionHostImpl::WithRuntime(
 			transport,
+
 			wasm_runtime,
+
 			host_config,
 		)
 		.await
@@ -43,6 +46,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 
 use super::BuildRuntimeBuild;
+
 use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,

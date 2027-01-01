@@ -9,6 +9,7 @@
 //! - Lowercase names only.
 
 impl fmt::Display for StrategyTransportState {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Disconnected => write!(f, "disconnected"),

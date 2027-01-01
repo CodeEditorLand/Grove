@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Get function statistics
 	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStatsRow> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())
@@ -18,7 +19,9 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

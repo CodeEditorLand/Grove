@@ -12,6 +12,7 @@
 /// Host statistics
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ContractHostStats {
+
 	/// Number of loaded extensions
 	pub loaded_extensions:usize,
 

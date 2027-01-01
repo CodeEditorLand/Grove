@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Store one value in the cache under the section-qualified key.
 	pub fn Prime(&self, key:String, value:serde_json::Value) {
 		let Full = self.Full_Key(&key);

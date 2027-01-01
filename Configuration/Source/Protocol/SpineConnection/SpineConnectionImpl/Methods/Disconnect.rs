@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl SpineConnectionSpineConnectionImpl {
+
 	/// Disconnect from the Spine service
 	pub async fn Disconnect(&mut self) -> Result<()> {
 		dev_log!("grpc", "Disconnecting from Spine");
@@ -32,10 +33,12 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 #[cfg(feature = "websocket")]
 use crate::Transport::Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy;
+
 use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,

@@ -10,6 +10,7 @@
 //! - Does not walk beyond the immediate source.
 
 impl std::error::Error for ContractActivationError {
+
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
 			#[cfg(feature = "wasm")]

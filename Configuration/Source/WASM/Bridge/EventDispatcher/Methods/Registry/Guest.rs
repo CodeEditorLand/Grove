@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// Look up the live guest handle for `extension_id`.
 	pub(in crate::WASM::Bridge::EventDispatcher) fn Guest(
 		&self,
@@ -25,7 +26,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

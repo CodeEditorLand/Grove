@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceChatNamespace {
+
 	/// Returns the number of active chat-participant registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register a document range semantic tokens provider.
 	pub fn RegisterDocumentRangeSemanticTokensProvider(
 		&self,

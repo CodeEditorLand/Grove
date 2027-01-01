@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl SpineConnectionSpineConnectionImpl {
+
 	/// Create a new Spine connection
 	///
 	/// # Arguments
@@ -28,6 +29,7 @@ impl SpineConnectionSpineConnectionImpl {
 
 			metrics:Arc::new(RwLock::new(ConnectionMetricsRow::From_Body(
 				String::from("Grove.ConnectionMetrics"),
+
 				ConnectionMetrics::default(),
 			))),
 
@@ -42,6 +44,7 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

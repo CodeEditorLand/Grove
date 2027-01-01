@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
+
 	/// Create API error
 	pub fn CreateAPIError(
 		api_method:impl Into<String>,

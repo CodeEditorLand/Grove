@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
 	/// reverse request to the guest that registered the matching provider.
 	///
@@ -39,8 +40,11 @@ impl APIBridgeAPIBridgeImpl {
 
 		self.InvokeProviderCallback(
 			provider,
+
 			&handle,
+
 			method,
+
 			Provider_Request_Arguments(args),
 		)
 		.await
@@ -50,8 +54,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

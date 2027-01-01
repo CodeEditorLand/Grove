@@ -10,6 +10,7 @@
 //! - A clock before the Unix epoch records `0`.
 
 impl StrategyTransportMessage {
+
 	/// Create a new transport message
 	pub fn new(message_type:impl Into<String>, payload:Bytes) -> Self {
 		Self {

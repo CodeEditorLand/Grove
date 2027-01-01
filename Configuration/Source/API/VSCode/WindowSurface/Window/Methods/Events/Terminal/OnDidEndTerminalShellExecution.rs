@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Subscribe to terminal shell-execution ends.
 	pub fn OnDidEndTerminalShellExecution(&self) -> Disposable {
 		self.Subscribe("onDidEndTerminalShellExecution")

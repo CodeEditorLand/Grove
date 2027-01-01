@@ -10,6 +10,7 @@
 //! - Does not validate the range or message.
 
 impl DiagnosticDiagnostic {
+
 	/// Create a new diagnostic
 	pub fn new(range:Range, message:String) -> Self {
 		Self {
@@ -31,4 +32,5 @@ impl DiagnosticDiagnostic {
 }
 
 use super::DiagnosticDiagnostic;
+
 use crate::API::Types::Geometry::Range::GeometryRange as Range;

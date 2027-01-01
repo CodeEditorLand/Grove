@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// Call a guest's request/response callback.
 	///
 	/// The request is serialised as JSON straight into guest memory and
@@ -33,6 +34,7 @@ impl BridgeEventDispatcher {
 		let guest = self.Guest(extension_id).ok_or_else(|| {
 			anyhow::anyhow!(
 				"No active WASM guest for extension '{}'",
+
 				extension_id
 			)
 		})?;
@@ -51,10 +53,12 @@ impl BridgeEventDispatcher {
 
 		Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			move || -> Result<Option<serde_json::Value>> {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
 						"guest lock poisoned for extension {}",
+
 						extension_id
 					)
 				})?;
@@ -65,6 +69,7 @@ impl BridgeEventDispatcher {
 
 				let Some(handler) =
 					instance.get_func(&mut *store, &request_export)
+
 				else {
 					return Ok(None);
 				};
@@ -79,7 +84,9 @@ impl BridgeEventDispatcher {
 
 					context.AllocateAndWrite(
 						&allocator_export,
+
 						&memory_export,
+
 						&request_json,
 					)?
 				};
@@ -88,10 +95,13 @@ impl BridgeEventDispatcher {
 
 				let call_result = handler.call(
 					&mut *store,
+
 					&[
 						Val::I32(request_ptr as i32),
+
 						Val::I32(request_len as i32),
 					],
+
 					&mut results,
 				);
 
@@ -123,6 +133,7 @@ impl BridgeEventDispatcher {
 											"guest response length {} exceeds \
 											 the {} byte ceiling",
 											response_len,
+
 											MaxTransferBytes
 										));
 									}
@@ -130,12 +141,15 @@ impl BridgeEventDispatcher {
 									let response_bytes = {
 										let mut context = StoreInstance::new(
 											&mut *store,
+
 											instance,
 										);
 
 										context.ReadBytes(
 											&memory_export,
+
 											response_ptr,
+
 											response_len,
 										)?
 									};
@@ -148,6 +162,7 @@ impl BridgeEventDispatcher {
 											.map_err(|error| {
 												anyhow::anyhow!(
 													"guest response is not valid JSON: {}",
+
 													error
 												)
 											})?;
@@ -158,15 +173,19 @@ impl BridgeEventDispatcher {
 
 							if let Some(free_func) =
 								instance.get_func(&mut *store, &free_export)
+
 							{
 								let mut ignored = [Val::I32(0)];
 
 								let _ = free_func.call(
 									&mut *store,
+
 									&[
 										Val::I32(response_ptr as i32),
+
 										Val::I32(response_len as i32),
 									],
+
 									&mut ignored,
 								);
 							}
@@ -178,15 +197,21 @@ impl BridgeEventDispatcher {
 					Err(error) => {
 						dev_log!(
 							"wasm",
+
 							"warn: request handler '{}' trapped for {}: {}",
+
 							request_export,
+
 							extension_id,
+
 							error
 						);
 
 						Err(anyhow::anyhow!(
 							"guest request handler '{}' trapped: {}",
+
 							request_export,
+
 							error
 						))
 					},
@@ -196,15 +221,19 @@ impl BridgeEventDispatcher {
 				// response could not be read or parsed.
 				if let Some(free_func) =
 					instance.get_func(&mut *store, &free_export)
+
 				{
 					let mut ignored = [Val::I32(0)];
 
 					let _ = free_func.call(
 						&mut *store,
+
 						&[
 							Val::I32(request_ptr as i32),
+
 							Val::I32(request_len as i32),
 						],
+
 						&mut ignored,
 					);
 				}
@@ -223,7 +252,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

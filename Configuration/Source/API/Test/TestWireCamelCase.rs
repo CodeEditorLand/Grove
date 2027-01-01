@@ -22,6 +22,7 @@ use crate::API::{
 /// A completion item emits `sortText`/`filterText` and accepts the old keys.
 #[test]
 fn completion_item_emits_camel_case_text_fields() {
+
 	let Item = CompletionItem {
 		label:"l".to_string(),
 
@@ -65,6 +66,7 @@ fn completion_item_emits_camel_case_text_fields() {
 /// A diagnostic emits `relatedInformation` and accepts the old key.
 #[test]
 fn diagnostic_emits_camel_case_related_information() {
+
 	let Message = Diagnostic {
 		range:Range {
 			start:Position { line:0, character:0 },
@@ -107,6 +109,7 @@ fn diagnostic_emits_camel_case_related_information() {
 /// A text edit emits `newText` and accepts the old key.
 #[test]
 fn text_edit_emits_camel_case_new_text() {
+
 	let Edit = TextEdit {
 		range:Range {
 			start:Position { line:0, character:0 },
@@ -138,6 +141,7 @@ fn text_edit_emits_camel_case_new_text() {
 /// An extension emits `isActive` and accepts the old key.
 #[test]
 fn extension_emits_camel_case_is_active() {
+
 	let Record = Extension {
 		id:"publisher.name".to_string(),
 

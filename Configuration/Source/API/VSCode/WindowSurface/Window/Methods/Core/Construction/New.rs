@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Create a new Window instance
 	pub fn new() -> Self {
 		Self {

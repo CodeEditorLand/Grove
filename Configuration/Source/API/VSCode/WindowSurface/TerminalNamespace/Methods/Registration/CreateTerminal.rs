@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
+
 	/// Create a terminal with `Name` and `Shell`; returns a `Disposable` that
 	/// removes the registration and forwards disposal.
 	pub fn CreateTerminal(&self, Name:&str, Shell:&str) -> Disposable {
@@ -29,8 +30,11 @@ impl WindowSurfaceTerminalNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[TerminalNamespace] created terminal handle={} name={}",
+
 			Handle,
+
 			Name
 		);
 
@@ -50,6 +54,7 @@ impl WindowSurfaceTerminalNamespace {
 
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
+
 					async move {
 						let _ = TransportClone.SendNoResponse(&Bytes).await;
 					},
@@ -80,7 +85,9 @@ impl WindowSurfaceTerminalNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[TerminalNamespace] disposed terminal handle={}",
+
 				Handle
 			);
 
@@ -98,6 +105,7 @@ impl WindowSurfaceTerminalNamespace {
 
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
+
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},

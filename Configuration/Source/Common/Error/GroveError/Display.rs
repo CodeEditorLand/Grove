@@ -9,6 +9,7 @@
 //! - Text only; no structured fields.
 
 impl fmt::Display for ErrorGroveErrorEnum {
+
 	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::ExtensionNotFound { extension_id, message } => {
@@ -16,7 +17,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 					Some(msg) => {
 						write!(
 							f,
+
 							"Extension not found: {} - {}",
+
 							extension_id, msg
 						)
 					},
@@ -32,7 +35,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 					Some(path) => {
 						write!(
 							f,
+
 							"Failed to load extension #{:?}: {} - {}",
+
 							path, extension_id, reason
 						)
 					},
@@ -40,7 +45,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 					None => {
 						write!(
 							f,
+
 							"Failed to load extension {}: {}",
+
 							extension_id, reason
 						)
 					},
@@ -50,7 +57,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 			Self::ActivationFailed { extension_id, reason } => {
 				write!(
 					f,
+
 					"Activation failed for extension {}: {}",
+
 					extension_id, reason
 				)
 			},
@@ -58,7 +67,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 			Self::DeactivationFailed { extension_id, reason } => {
 				write!(
 					f,
+
 					"Deactivation failed for extension {}: {}",
+
 					extension_id, reason
 				)
 			},
@@ -68,7 +79,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 					Some(id) => {
 						write!(
 							f,
+
 							"WASM runtime error for module {}: {}",
+
 							id, reason
 						)
 					},
@@ -84,7 +97,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 					Some(path) => {
 						write!(
 							f,
+
 							"WASM compilation failed for {:?}: {}",
+
 							path, reason
 						)
 					},
@@ -122,7 +137,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 			Self::SerializationError { type_name, reason } => {
 				write!(
 					f,
+
 					"Serialization error for type '{}': {}",
+
 					type_name, reason
 				)
 			},
@@ -130,7 +147,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 			Self::DeserializationError { type_name, reason } => {
 				write!(
 					f,
+
 					"Deserialization error for type '{}': {}",
+
 					type_name, reason
 				)
 			},
@@ -138,7 +157,9 @@ impl fmt::Display for ErrorGroveErrorEnum {
 			Self::Timeout { operation, timeout_ms } => {
 				write!(
 					f,
+
 					"Timeout after {}ms for operation: {}",
+
 					timeout_ms, operation
 				)
 			},

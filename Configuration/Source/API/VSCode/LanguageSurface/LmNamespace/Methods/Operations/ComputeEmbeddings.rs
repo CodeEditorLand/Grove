@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
+
 	/// Compute embeddings through the host.
 	pub async fn ComputeEmbeddings(
 		&self,
@@ -18,6 +19,7 @@ impl LanguageSurfaceLmNamespace {
 		match self
 			.Request(
 				"lm:computeEmbeddings",
+
 				serde_json::json!({ "input": Input }),
 			)
 			.await?

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
+
 	/// Returns the number of active language-model provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

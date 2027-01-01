@@ -24,6 +24,7 @@ mod Test;
 /// Tasks namespace - the `vscode.tasks` surface.
 #[derive(Debug)]
 pub struct WorkspaceSurfaceTasksNamespace {
+
 	/// Active task provider registrations.
 	store:Arc<ProviderStore>,
 

@@ -11,6 +11,7 @@
 /// API call request from an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractAPICallRequest {
+
 	/// Extension ID
 	pub extension_id:String,
 
@@ -27,8 +28,11 @@ pub struct ContractAPICallRequest {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

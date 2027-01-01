@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
+
 	/// Create a new TerminalNamespace wired to a Mountain transport.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {

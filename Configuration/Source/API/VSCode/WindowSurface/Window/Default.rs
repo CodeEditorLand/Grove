@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Default for WindowSurfaceWindow {
+
 	fn default() -> Self { Self::new() }
 }
 

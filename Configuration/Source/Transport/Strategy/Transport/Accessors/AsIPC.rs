@@ -10,6 +10,7 @@
 //! - Returns `None` for every other variant.
 
 impl StrategyTransport {
+
 	/// Returns the IPC transport reference if this is an IPC transport.
 	pub fn AsIPC(&self) -> Option<&IPCTransport> {
 		match self {
@@ -24,9 +25,12 @@ use crate::Transport::{
 	Channel::IPCTransport::ChannelIPCTransport as IPCTransport,
 	Strategy::Transport::StrategyTransport,
 };
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

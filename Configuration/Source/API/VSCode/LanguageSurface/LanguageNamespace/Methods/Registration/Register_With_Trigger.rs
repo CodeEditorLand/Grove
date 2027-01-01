@@ -16,6 +16,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Internal helper: insert a registration (optionally with trigger
 	/// characters) and return a disposable handle.
 	pub(in crate::API::VSCode::LanguageSurface::LanguageNamespace) fn register_with_trigger(
@@ -43,6 +44,7 @@ impl LanguageSurfaceLanguageNamespace {
 				if let Some(Language) = &Filter.language {
 					let _ = Object.insert(
 						"language".to_string(),
+
 						serde_json::json!(Language),
 					);
 				}
@@ -50,6 +52,7 @@ impl LanguageSurfaceLanguageNamespace {
 				if let Some(Scheme) = &Filter.scheme {
 					let _ = Object.insert(
 						"scheme".to_string(),
+
 						serde_json::json!(Scheme),
 					);
 				}
@@ -57,6 +60,7 @@ impl LanguageSurfaceLanguageNamespace {
 				if let Some(Pattern) = &Filter.pattern {
 					let _ = Object.insert(
 						"pattern".to_string(),
+
 						serde_json::json!(Pattern),
 					);
 				}
@@ -76,6 +80,7 @@ impl LanguageSurfaceLanguageNamespace {
 				Some(Wire) => {
 					(
 						format!("register_{}", Wire),
+
 						format!("unregister_{}", Wire),
 					)
 				},
@@ -83,6 +88,7 @@ impl LanguageSurfaceLanguageNamespace {
 				None => {
 					(
 						format!("register_{}", ProviderTypeOwned),
+
 						format!("unregister_{}", ProviderTypeOwned),
 					)
 				},
@@ -90,7 +96,9 @@ impl LanguageSurfaceLanguageNamespace {
 
 		let Handle = self.store.insert_with_trigger(
 			&ProviderTypeOwned,
+
 			&SelectorStr,
+
 			&TriggerStr,
 		);
 
@@ -98,10 +106,15 @@ impl LanguageSurfaceLanguageNamespace {
 
 		dev_log!(
 			"extensions",
+
 			"[LanguageNamespace] registered {} handle={} selector={} triggers={}",
+
 			ProviderTypeOwned,
+
 			Handle,
+
 			SelectorStr,
+
 			TriggerStr
 		);
 
@@ -127,6 +140,7 @@ impl LanguageSurfaceLanguageNamespace {
 
 						let _ = Hosted::Execution::Spawn::Owned(
 							Hosted::Execution::Lane::ExecutionLane::Background,
+
 							async move {
 								let _ = TransportClone.SendNoResponse(&Bytes).await;
 							},
@@ -150,8 +164,11 @@ impl LanguageSurfaceLanguageNamespace {
 
 			dev_log!(
 				"extensions",
+
 				"[LanguageNamespace] disposed {} handle={}",
+
 				DisposableType,
+
 				Handle
 			);
 
@@ -169,6 +186,7 @@ impl LanguageSurfaceLanguageNamespace {
 
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
+
 						async move {
 							let _ = TransportClone.SendNoResponse(&Bytes).await;
 						},

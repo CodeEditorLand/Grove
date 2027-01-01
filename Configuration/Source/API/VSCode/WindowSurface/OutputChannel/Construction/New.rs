@@ -9,6 +9,7 @@
 //! - Does not forward notifications.
 
 impl WindowSurfaceOutputChannel {
+
 	/// Create a new output channel
 	///
 	/// # Arguments

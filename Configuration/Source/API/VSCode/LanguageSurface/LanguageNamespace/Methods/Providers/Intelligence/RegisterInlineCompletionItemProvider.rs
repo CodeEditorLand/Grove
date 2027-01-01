@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register an inline completion item provider.
 	pub fn RegisterInlineCompletionItemProvider(
 		&self,

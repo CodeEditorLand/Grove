@@ -31,12 +31,16 @@ Common::Notice::Define_Closed_Module!(Shape, Default = Api, Bridge, Api, Event, 
 /// One typed built-in API method row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Row {
+
 	/// Built-in method name as dispatched by `DispatchBuiltin`.
 	pub Name:&'static str,
+
 	/// One-line method description surfaced by `GetMethods`.
 	pub Description:&'static str,
+
 	/// Built-in method family.
 	pub Shape:Shape::Enum,
+
 	/// Provenance identity of this row.
 	pub Origin:&'static str,
 }
@@ -44,6 +48,7 @@ pub struct Row {
 /// One typed built-in method table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Table {
+
 	/// Ordered built-in method rows.
 	pub Rows:&'static [Row],
 }
@@ -52,16 +57,19 @@ include!("../../../../../../../Generated/BuiltinMethods.rs");
 
 /// The one built-in method row owner.
 pub const Const:Table = Table {
+
 	Rows:Const_Rows,
 };
 
 /// Every built-in method row, in registration order.
 pub fn Rows() -> &'static [Row] {
+
 	Const.Rows
 }
 
 /// Validate that every row has a name, description, known origin and unique name.
 pub fn Validate(Table:&Table) -> Result<(), String> {
+
 	for (Index, Row) in Table.Rows.iter().enumerate() {
 		if Row.Name.trim().is_empty() {
 			return Err(format!("built-in method row {Index} has no name"));
@@ -70,15 +78,19 @@ pub fn Validate(Table:&Table) -> Result<(), String> {
 		if Row.Description.trim().is_empty() {
 			return Err(format!(
 				"built-in method `{}` has no description",
+
 				Row.Name
 			));
 		}
 
 		if !Row.Origin.starts_with("Upstream.VSCodeDTSSurface/")
+
 			&& !Row.Origin.starts_with("Grove.APIBridge.Policy/")
+
 		{
 			return Err(format!(
 				"built-in method `{}` has unknown origin `{}`",
+
 				Row.Name, Row.Origin
 			));
 		}
@@ -86,9 +98,11 @@ pub fn Validate(Table:&Table) -> Result<(), String> {
 		if Table.Rows[..Index]
 			.iter()
 			.any(|Other| Other.Name == Row.Name)
+
 		{
 			return Err(format!(
 				"built-in method `{}` is registered twice",
+
 				Row.Name
 			));
 		}

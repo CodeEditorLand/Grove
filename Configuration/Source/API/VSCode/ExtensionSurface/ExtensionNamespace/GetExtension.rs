@@ -10,6 +10,7 @@
 //! - Matches the exact id string; it does not normalise case.
 
 impl ExtensionSurfaceExtensionNamespace {
+
 	/// Get an extension by id.
 	pub fn GetExtension(&self, extension_id:String) -> Option<Extension> {
 		self.extensions
@@ -20,4 +21,5 @@ impl ExtensionSurfaceExtensionNamespace {
 }
 
 use super::ExtensionSurfaceExtensionNamespace;
+
 use crate::API::VSCode::ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension;

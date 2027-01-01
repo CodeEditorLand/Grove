@@ -23,6 +23,7 @@ mod Test;
 
 /// Handle that stops the heartbeat loop and owns its spawned task.
 pub struct ContractHeartbeatHandle {
+
 	/// Sends the stop signal; `None` once stopped or dropped.
 	stop:Option<tokio::sync::oneshot::Sender<()>>,
 
@@ -31,6 +32,7 @@ pub struct ContractHeartbeatHandle {
 }
 
 impl ContractHeartbeatHandle {
+
 	/// Builds a handle from the loop's stop signal and task.
 	pub(in crate::Binary::Build::ServiceRegister) fn new(
 		stop:tokio::sync::oneshot::Sender<()>,
@@ -53,6 +55,7 @@ impl ContractHeartbeatHandle {
 }
 
 impl Drop for ContractHeartbeatHandle {
+
 	fn drop(&mut self) {
 		if let Some(stop) = self.stop.take() {
 			let _ = stop.send(());

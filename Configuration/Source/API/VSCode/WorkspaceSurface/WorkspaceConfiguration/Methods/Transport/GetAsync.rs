@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Get a configuration value via Mountain `configuration:get`; returns an
 	/// error on missing transport, serialization, transport or deserialization
 	/// failure.

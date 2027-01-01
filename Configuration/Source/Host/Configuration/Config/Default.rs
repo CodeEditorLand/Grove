@@ -11,12 +11,14 @@
 //! - Does not read the user's settings or discover extensions.
 
 impl Default for ConfigurationConfiguration {
+
 	fn default() -> Self {
 		Self {
 			api_logging:false,
 
 			discovery_paths:vec![
 				"~/.vscode/extensions".to_string(),
+
 				"~/.grove/extensions".to_string(),
 			],
 
@@ -30,4 +32,5 @@ impl Default for ConfigurationConfiguration {
 }
 
 use super::ConfigurationConfiguration;
+
 use crate::Host::Configuration::Concurrency::MaxConcurrentActivations;

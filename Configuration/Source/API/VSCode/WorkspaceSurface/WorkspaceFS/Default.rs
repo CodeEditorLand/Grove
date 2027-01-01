@@ -9,6 +9,7 @@
 //! - Same as `new`.
 
 impl Default for WorkspaceSurfaceWorkspaceFS {
+
 	fn default() -> Self { Self::new() }
 }
 

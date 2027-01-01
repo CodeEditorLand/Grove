@@ -10,6 +10,7 @@
 //! - Same defaults for every loader.
 
 impl Default for OptionsModuleLoadOptions {
+
 	fn default() -> Self {
 		Self {
 			cache_dir:None,

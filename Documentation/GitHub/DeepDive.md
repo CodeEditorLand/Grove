@@ -92,7 +92,7 @@ graph TB
 | `Configuration/Source/Library.rs`                                         | Crate root; declares the modules and denies `unsafe_code`                                                                |
 | `Configuration/Source/Main.rs`                                            | Binary entry; initializes shared telemetry, parses the verb and dispatches                                               |
 | `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳 with one optional verb                                                      |
-| `Configuration/Source/CLI/Verb.rs`                                        | Closed verb enum: `Standalone`, `Service`, `Validate`, `Build`, `List`                                                   |
+| `Configuration/Source/CLI/Verb.rs`                                        | Closed verb enum: `Standalone`, `Service`, `Host`, `Validate`, `Build`, `List`                                           |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                                                                 |
 | `Configuration/Source/CLI/Run/Modes/RunStandalone.rs`                     | Builds the standalone host, transport and WASI grants                                                                    |
 | `Configuration/Source/CLI/Run/Modes/RunService.rs`                        | Registers with [`Mountain`][Mountain] ⛰️ and keeps running                                                               |
@@ -271,7 +271,7 @@ sequenceDiagram
 
 | Option                          | CLI flag / API                                               | Default                                                                                                              | Description                                                                                                                                                                           |
 | ------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Verb                            | First positional argument                                    | Required                                                                                                             | `Standalone`, `Service`, `Validate`, `Build` or `List`                                                                                                                                |
+| Verb                            | First positional argument                                    | Required                                                                                                             | `Standalone`, `Service`, `Host`, `Validate`, `Build` or `List` (`Host` is compiled only with `grpc` and `wasm` on non-wasm32 targets)                                                 |
 | Extension path                  | `--Extension`                                                | Unset                                                                                                                | Extension directory or manifest for `Standalone`                                                                                                                                      |
 | Transport                       | `--Transport`                                                | `grpc`, `ipc`, `wasm` accepted                                                                                       | Standalone transport; any other value is refused                                                                                                                                      |
 | gRPC address                    | `--gRPCAddress`                                              | `127.0.0.1:50051`                                                                                                    | Standalone gRPC address                                                                                                                                                               |
@@ -351,14 +351,14 @@ Telemetry is OTLP-only and opt-in for development.
 
 ## Related Documentation 📚
 
-- [Architecture](./Architecture.md) - layer map, transports and runtime limits
-- [README](./README.md) - Element index, current shape and source map
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md)
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md)
+- [Architecture][Architecture] - layer map, transports and runtime limits
+- [README][README] - Element index, current shape and source map
+- [Common][CommonArchitecture] 🧑🏻‍🏭
+- [Mountain][MountainArchitecture] ⛰️
+- [Cocoon][CocoonArchitecture] 🦋
+- [Vine][VineArchitecture] 🌿
+- [InterComponentProtocol][InterComponentProtocol]
+- [RustInfrastructure][RustInfrastructure]
 
 ---
 
@@ -371,22 +371,56 @@ Telemetry is OTLP-only and opt-in for development.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/DeepDive.md
+[README]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
+[CommonArchitecture]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[VineArchitecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md

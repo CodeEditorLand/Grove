@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
+
 	/// Subscribe to active-terminal changes.
 	pub fn OnDidChangeActiveTerminal(&self) -> Disposable {
 		self.Subscribe("onDidChangeActiveTerminal")

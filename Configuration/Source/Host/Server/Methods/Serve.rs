@@ -15,6 +15,7 @@
 
 /// Serve the Grove host adapter until Ctrl+C, then shut the host down.
 pub async fn Fn(server:Arc<HostServer>, address:String) -> anyhow::Result<()> {
+
 	let bind:std::net::SocketAddr = address.parse().with_context(|| {
 		format!("invalid Grove host listen address '{}'", address)
 	})?;

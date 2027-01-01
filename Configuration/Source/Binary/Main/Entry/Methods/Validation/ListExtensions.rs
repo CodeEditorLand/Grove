@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl MainEntryRow {
+
 	/// List discovered extensions with name, version and path.
 	pub async fn ListExtensions(detailed:bool) -> Result<Vec<BinaryExtensionInfoRow>> {
 		dev_log!("extensions", "Listing extensions");
@@ -35,6 +36,7 @@ impl MainEntryRow {
 			};
 
 			let Ok(JSON) = serde_json::from_str::<serde_json::Value>(&Text)
+
 			else {
 				continue;
 			};
@@ -54,9 +56,13 @@ impl MainEntryRow {
 			if detailed {
 				dev_log!(
 					"extensions",
+
 					"Extension: {}@{} ({})",
+
 					Name,
+
 					Version,
+
 					Path.display()
 				);
 			}

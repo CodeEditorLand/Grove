@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Check if extension should activate for given event
 	pub(in crate::Host::Runtime::Activation::Engine::ActivationEngine) fn ShouldActivate(
 		&self,
@@ -33,6 +34,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

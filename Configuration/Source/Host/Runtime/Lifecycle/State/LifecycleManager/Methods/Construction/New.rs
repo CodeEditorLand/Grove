@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Create a new lifecycle manager
 	pub fn new() -> Self {
 		Self {
@@ -26,7 +27,9 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

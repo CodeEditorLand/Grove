@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceTerminalNamespace {
+
 	/// Update one local terminal record by its provider handle.
 	pub(in crate::API::VSCode::WindowSurface::TerminalNamespace) fn UpdateLocalTerminal(
 		&self,

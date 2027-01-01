@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// Remove the live guest for `extension_id`, dropping its store.
 	pub fn UnregisterGuest(&self, extension_id:&str) -> bool {
 		let removed = match self.guests.lock() {
@@ -20,7 +21,9 @@ impl BridgeEventDispatcher {
 		if removed {
 			dev_log!(
 				"wasm",
+
 				"Unregistered live WASM guest for extension {}",
+
 				extension_id
 			);
 		}
@@ -32,7 +35,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

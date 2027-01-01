@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Transition an extension to a new state
 	pub async fn transition(
 		&self,
@@ -19,8 +20,11 @@ impl StateLifecycleManager {
 	) -> Result<LifecycleState> {
 		dev_log!(
 			"lifecycle",
+
 			"Transitioning extension {} with event: {:?}",
+
 			extension_id,
+
 			event
 		);
 
@@ -43,7 +47,9 @@ impl StateLifecycleManager {
 		if !Supported {
 			return Err(anyhow::anyhow!(
 				"Event {:?} is not supported by extension {}",
+
 				event,
+
 				extension_id
 			));
 		}
@@ -58,7 +64,9 @@ impl StateLifecycleManager {
 		// callback rolls the state back to `current_state`.
 		self.PerformStateTransition(
 			extension_id,
+
 			event_clone.clone(),
+
 			new_state,
 		)
 		.await?;
@@ -74,7 +82,9 @@ impl StateLifecycleManager {
 			if let Err(e) = Callback(&event_clone, current_state, new_state) {
 				self.PerformStateTransition(
 					extension_id,
+
 					event_clone.clone(),
+
 					LifecycleState::Error,
 				)
 				.await?;
@@ -128,10 +138,15 @@ impl StateLifecycleManager {
 
 		dev_log!(
 			"lifecycle",
+
 			"Extension {} transitioned from {:?} to {:?} in {}ms",
+
 			extension_id,
+
 			current_state,
+
 			new_state,
+
 			elapsed_ms
 		);
 
@@ -142,6 +157,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

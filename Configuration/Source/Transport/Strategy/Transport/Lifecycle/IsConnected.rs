@@ -9,6 +9,7 @@
 //! - Predicate only.
 
 impl StrategyTransport {
+
 	/// Check if the transport is connected
 	pub fn IsConnected(&self) -> bool {
 		match self {
@@ -33,9 +34,12 @@ use crate::Transport::{
 		TransportStrategy::StrategyTransportStrategy as TransportStrategy,
 	},
 };
+
 #[cfg(feature = "grpc")]
 use crate::Transport::Channel::gRPCTransport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport::ChannelWASMTransport as WASMTransportImpl;
+
 #[cfg(feature = "websocket")]
 use crate::Transport::Channel::MistTransport::websocket::MistTransport;

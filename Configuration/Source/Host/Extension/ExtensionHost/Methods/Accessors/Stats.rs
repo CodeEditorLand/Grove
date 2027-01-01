@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionHost {
+
 	/// Get host statistics
 	pub async fn stats(&self) -> HostStatsRow {
 		let active_extensions = self.active_extensions.read().await.len();
@@ -20,6 +21,7 @@ impl ExtensionExtensionHost {
 
 		HostStatsRow::From_Body(
 			String::from("Grove.HostStats"),
+
 			HostStats {
 				active_extensions,
 
@@ -42,8 +44,11 @@ impl ExtensionExtensionHost {
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::json;
+
 use tokio::sync::RwLock;
 
 use crate::{

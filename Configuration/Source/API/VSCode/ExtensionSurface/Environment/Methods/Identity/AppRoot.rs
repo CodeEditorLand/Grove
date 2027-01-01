@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Get the app root from `VSCODE_APP_ROOT`; `None` when unset.
 	pub fn AppRoot(&self) -> Option<String> {
 		Hosted::Environment::Read::String("VSCODE_APP_ROOT")

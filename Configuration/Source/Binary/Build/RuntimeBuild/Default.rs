@@ -9,6 +9,7 @@
 //! - Carries no state.
 
 impl Default for BuildRuntimeBuild {
+
 	fn default() -> Self { Self }
 }
 

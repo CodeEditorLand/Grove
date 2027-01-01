@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Trigger a lifecycle event for an extension
 	pub async fn TriggerEvent(
 		&self,
@@ -19,8 +20,11 @@ impl StateLifecycleManager {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"Triggering lifecycle event for {}: {:?}",
+
 			extension_id,
+
 			event
 		);
 
@@ -33,6 +37,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// Deliver one event to every registered guest.
 	pub async fn DispatchToAll(
 		&self,
@@ -44,7 +45,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

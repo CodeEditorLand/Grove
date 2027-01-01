@@ -13,6 +13,7 @@ pub mod Default;
 /// Text selection range
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSelection {
+
 	/// Starting line number (0-based)
 	pub start_line:u32,
 
@@ -29,8 +30,11 @@ pub struct SessionSelection {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

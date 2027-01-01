@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Check if running on macOS (compile-time target).
 	pub fn IsMac(&self) -> bool { Hosted::Platform::Is_MacOS::Const }
 }

@@ -19,6 +19,7 @@ pub mod New;
 /// Workspace edit
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeometryWorkspaceEdit {
+
 	/// Holds changes to existing resources
 	pub changes:Option<BBTreeMap<String, Vec<TextEdit>>>,
 }

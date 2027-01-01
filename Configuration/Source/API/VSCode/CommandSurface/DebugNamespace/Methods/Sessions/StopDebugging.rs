@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
+
 	/// Ask Mountain to stop debugging; refuses when no transport is wired.
 	///
 	/// # Errors

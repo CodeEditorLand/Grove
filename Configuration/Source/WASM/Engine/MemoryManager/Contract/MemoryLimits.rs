@@ -31,6 +31,7 @@ pub mod ValidateRequest;
 /// Memory limits for WASM instances
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractMemoryLimits {
+
 	/// Maximum memory per instance in MB
 	pub max_memory_mb:u64,
 
@@ -51,4 +52,5 @@ pub struct ContractMemoryLimits {
 }
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};

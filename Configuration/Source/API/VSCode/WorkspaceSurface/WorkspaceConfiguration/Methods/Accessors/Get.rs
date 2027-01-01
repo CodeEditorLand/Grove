@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Get a configuration value from the cache (sync); refuses a key the cache
 	/// does not hold. Use `Refresh` or `Prime` to fill the cache.
 	pub fn get<T:serde::de::DeserializeOwned>(
@@ -30,6 +31,7 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 				serde_json::from_value(Value).map_err(|e| {
 					format!(
 						"Configuration value for '{}' does not deserialize: {}",
+
 						Full, e
 					)
 				})

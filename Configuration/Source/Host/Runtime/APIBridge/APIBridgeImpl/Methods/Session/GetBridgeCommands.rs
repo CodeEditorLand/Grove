@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Commands registered through the bridge, sorted by id.
 	pub fn GetBridgeCommands(&self) -> Vec<String> {
 		let mut IDs:Vec<String> = Vec::new();
@@ -21,6 +22,7 @@ impl APIBridgeAPIBridgeImpl {
 
 		let _ = self.text_editor_command_registrations.scan::<String, ()>(
 			..,
+
 			|ID, _| {
 				IDs.push(ID.clone());
 
@@ -39,8 +41,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

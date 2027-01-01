@@ -26,6 +26,7 @@ pub mod Common;
 /// The Grove verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
+
 	/// Run Grove in standalone mode
 	#[command(name = "Standalone")]
 	Standalone {

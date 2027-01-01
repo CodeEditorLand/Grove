@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CompletionItemProviderTrait for SessionEmptyCompletionProvider {
+
 	fn ProvideCompletionItems(
 		&self,
 
@@ -27,11 +28,15 @@ impl CompletionItemProviderTrait for SessionEmptyCompletionProvider {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use super::SessionEmptyCompletionProvider;
+
 use crate::{
 	API::{
 		Types::{

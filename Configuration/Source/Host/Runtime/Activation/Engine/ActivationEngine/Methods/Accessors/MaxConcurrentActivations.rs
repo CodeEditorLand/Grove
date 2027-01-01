@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Number of guest activations this engine will run at once
 	///
 	/// The same value sizes the permit pool, so this is the bound the
@@ -19,6 +20,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

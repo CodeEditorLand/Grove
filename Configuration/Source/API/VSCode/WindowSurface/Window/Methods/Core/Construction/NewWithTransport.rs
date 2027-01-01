@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Create a Window instance with a transport for notification forwarding
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self {

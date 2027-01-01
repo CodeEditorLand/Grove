@@ -11,6 +11,7 @@
 //!   runtime, not the host.
 
 impl BuildRuntimeBuild {
+
 	/// Validate build configuration; fails when `max_extensions` is `0`.
 	pub fn ValidateConfig(config:&HostConfig) -> Result<()> {
 		if config.max_extensions == 0 {
@@ -28,4 +29,5 @@ impl BuildRuntimeBuild {
 use anyhow::Result;
 
 use super::BuildRuntimeBuild;
+
 use crate::Host::Configuration::Config::ConfigurationConfiguration as HostConfig;

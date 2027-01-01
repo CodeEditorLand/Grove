@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Clear all registered functions
 	pub async fn clear(&self) {
 		dev_log!("wasm", "Clearing all registered host functions");
@@ -30,7 +31,9 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

@@ -6,8 +6,8 @@ that runs WASM-compiled VS Code extensions and presents the same VS Code API
 surface as [Cocoon][Cocoon] 🦋. [Grove][Grove] 🌳 is not a store and does not
 replace [Cocoon][Cocoon] 🦋's Node host for npm extensions.
 
-Refer to [Architecture.md](./Architecture.md) for the layer map and
-[DeepDive.md](./DeepDive.md) for module-level details.
+Refer to [Architecture.md][Architecture] for the layer map and
+[DeepDive.md][DeepDive] for module-level details.
 
 ---
 
@@ -24,10 +24,11 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 - **Rust/WASM host.** `Configuration/Source/Library.rs` declares the
   `LibraryGrove` library (`cdylib` + `rlib`) and `Configuration/Source/Main.rs`
-  is the [`Grove`][Grove] 🌳 binary. The crate denies `unsafe_code`, warns on
+  is the [Grove][Grove] 🌳 binary. The crate denies `unsafe_code`, warns on
   `missing_docs` and `clippy::all`, and uses the Land PascalCase module style.
-- **CLI surface.** `Configuration/Source/CLI/Verb.rs` declares five verbs:
-  `Standalone`, `Service`, `Validate`, `Build` and `List`. `CLI::Run::Fn`
+- **CLI surface.** `Configuration/Source/CLI/Verb.rs` declares six verbs:
+  `Standalone`, `Service`, `Host`, `Validate`, `Build` and `List`; `Host` is
+  compiled only with `grpc` and `wasm` on non-wasm32 targets. `CLI::Run::Fn`
   dispatches them exhaustively. Every verb carries `--Verbose` (`-v`,
   repeatable) and `--LogFormat plain|json`.
 - **Host lifecycle.** `ExtensionHost` owns the extension manager, activation
@@ -43,11 +44,11 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   compiles, caches and instantiates modules; `HostBridge`, `FunctionExport`,
   `EventDispatcher` and `GuestMemory` own the host/guest ABI. WASI preview1
   grants are denied by default and added explicitly.
-- **Transports.** `Transport::StrategyTransport` wraps `gRPC` (`grpc` feature), `IPC` (always
-  compiled), `WASM` (`wasm` feature) and [`Mist`][Mist] 🌫️ `WebSocket`
-  (`websocket` feature). `Transport::default()` builds gRPC at `127.0.0.1:50050`
-  when `grpc` is enabled, otherwise IPC. `Standalone --Transport` accepts
-  `grpc`, `ipc` or `wasm`.
+- **Transports.** `Transport::StrategyTransport` wraps `gRPC` (`grpc` feature),
+  `IPC` (always compiled), `WASM` (`wasm` feature) and [Mist][Mist] 🌫️
+  `WebSocket` (`websocket` feature). `Transport::default()` builds gRPC at
+  `127.0.0.1:50050` when `grpc` is enabled, otherwise IPC.
+  `Standalone --Transport` accepts `grpc`, `ipc` or `wasm`.
 - **VS Code API facade.** `API::VSCode` exposes the typed facade and
   `APIBridgeImpl` registers built-in methods across `env`, `commands`,
   `extensions`, `workspace`, `window`, `languages`, `tasks`, `debug`, `scm`,
@@ -73,7 +74,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `Configuration/Source/Library.rs`                                         | Crate root; module declarations and crate attributes                                 |
 | `Configuration/Source/Main.rs`                                            | Binary entry; telemetry initialization, verb parse and dispatch                      |
-| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳                                         |
+| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [Grove][Grove] 🌳                                           |
 | `Configuration/Source/CLI/Verb.rs`                                        | Closed five-verb enum                                                                |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                             |
 | `Configuration/Source/CLI/Run/Modes/`                                     | `RunStandalone`, `RunService`, `RunValidation`, `RunBuild`, `RunList`, `KeepRunning` |
@@ -119,9 +120,9 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - [Mountain][Mountain] ⛰️ owns policy, state, process supervision and the health
   monitor. [Grove][Grove] 🌳 is an extension host that [Mountain][Mountain] ⛰️
   and the CLI can drive; it is not a store.
-- [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
+- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
   and [Sky][Sky] 🌌. [Grove][Grove] 🌳 implements its own VS Code API facade and
-  does not read [Rest][Rest] ⛱️'s compiled tree.
+  does not read [`Rest`][Rest] ⛱️'s compiled tree.
 - [Cocoon][Cocoon] 🦋 remains the Node.js host for npm-based extensions.
   [Grove][Grove] 🌳 is the separate Rust/WASM host; the two share the VS Code
   API surface and activation semantics so extensions can move between them.
@@ -136,14 +137,15 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Related Documentation 📚
 
-- [Architecture.md](./Architecture.md) - layer map, transports, runtime limits
-  and CLI modes
-- [DeepDive.md](./DeepDive.md) - module contracts, activation, API bridge and
-  data flow
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿
+- [Architecture.md][Architecture] - layer map, transports, runtime limits and
+  CLI modes
+- [DeepDive.md][DeepDive] - module contracts, activation, API bridge and data
+  flow
+- [Common][Common] 🧑🏻‍🏭
+- [Mountain][Mountain] ⛰️
+- [Cocoon][Cocoon] 🦋
+- [Vine][Vine] 🌿
+- [Land README][LandREADME] - Land overview and Element index
 
 ---
 
@@ -156,22 +158,45 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
-[Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/DeepDive.md
+[README]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
+[ElementREADME]: https://github.com/CodeEditorLand/Grove/blob/Current/README.md
+[LandREADME]: https://github.com/CodeEditorLand/Land/blob/Current/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker

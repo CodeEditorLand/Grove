@@ -15,6 +15,7 @@
 
 #[async_trait]
 impl TransportStrategy for ChannelIPCTransport {
+
 	type Error = IPCTransportError;
 
 	async fn connect(&self) -> Result<(), Self::Error> {
@@ -44,6 +45,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			let Stream = match tokio::time::timeout(
 				self.Configuration.ConnectionTimeout,
+
 				tokio::net::UnixStream::connect(&SocketPath),
 			)
 			.await
@@ -55,6 +57,7 @@ impl TransportStrategy for ChannelIPCTransport {
 
 					return Err(IPCTransportError::ConnectionFailed(format!(
 						"failed to connect to socket {:?}: {}",
+
 						SocketPath, Error
 					)));
 				},
@@ -73,7 +76,9 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
+
 				"IPC connection established: {:?}",
+
 				SocketPath
 			);
 		}
@@ -100,6 +105,7 @@ impl TransportStrategy for ChannelIPCTransport {
 			loop {
 				match tokio::net::windows::named_pipe::ClientOptions::new()
 					.open(PipeName.as_str())
+
 				{
 					Ok(Client) => {
 						*self.Connection.lock().await = Some(Client);
@@ -109,7 +115,9 @@ impl TransportStrategy for ChannelIPCTransport {
 
 						dev_log!(
 							"transport",
+
 							"IPC connection established: {}",
+
 							PipeName
 						);
 
@@ -142,6 +150,7 @@ impl TransportStrategy for ChannelIPCTransport {
 						return Err(IPCTransportError::ConnectionFailed(
 							format!(
 								"failed to open named pipe {}: {}",
+
 								PipeName, Error
 							),
 						));
@@ -173,7 +182,9 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
+
 				"Sending IPC request ({} bytes)",
+
 				request.len()
 			);
 
@@ -233,7 +244,9 @@ impl TransportStrategy for ChannelIPCTransport {
 
 			dev_log!(
 				"transport",
+
 				"Sending IPC notification ({} bytes)",
+
 				data.len()
 			);
 
@@ -261,6 +274,7 @@ impl TransportStrategy for ChannelIPCTransport {
 					ConnectionGuard
 						.as_mut()
 						.ok_or(IPCTransportError::NotConnected)?,
+
 					&Envelope,
 				)
 				.await
@@ -342,13 +356,16 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use bytes::Bytes;
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},
 };
 
 use super::ChannelIPCTransport;
+
 use crate::{
 	Transport::{
 		Channel::IPCTransport::{

@@ -10,6 +10,7 @@
 //! - Does not inspect the workspace or active editor.
 
 impl Default for EngineActivationContext {
+
 	fn default() -> Self {
 		Self {
 			active_editor:false,

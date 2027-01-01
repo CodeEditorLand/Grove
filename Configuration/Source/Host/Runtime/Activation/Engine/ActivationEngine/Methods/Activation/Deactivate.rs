@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Deactivate an extension
 	pub async fn deactivate(&self, extension_id:&str) -> Result<()> {
 		dev_log!("extensions", "Deactivating extension: {}", extension_id);
@@ -33,6 +34,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

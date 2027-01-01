@@ -13,6 +13,7 @@
 /// Service registration result
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractServiceRegistrationResult {
+
 	/// Registration success
 	pub success:bool,
 

@@ -18,6 +18,7 @@
 /// Propagates any error from `IPCTransport::ChannelIPCTransport::New`, which fails on
 /// platforms that are neither Unix nor Windows.
 pub fn Fn() -> Result<Transport> {
+
 	Ok(Transport::IPC(IPCTransport::ChannelIPCTransport::New()?))
 }
 

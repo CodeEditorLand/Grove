@@ -14,6 +14,7 @@
 //!   owner becomes the routed one.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Remove one extension's provider registration route under `method:id`.
 	pub(in crate::Host::Runtime::APIBridge) fn RemoveProviderRegistration(
 		&self,
@@ -50,8 +51,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

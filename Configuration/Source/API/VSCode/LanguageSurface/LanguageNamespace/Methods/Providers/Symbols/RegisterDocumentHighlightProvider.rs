@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register document highlight provider
 	pub fn RegisterDocumentHighlightProvider(
 		&self,

@@ -17,6 +17,7 @@
 //! - The channel capacity is 256 events; slower subscribers lag and skip.
 
 impl HostServer {
+
 	/// Broadcast one extension event to the subscribers of `GroveEventStream`.
 	pub(in crate::Host::Server) fn Publish(
 		&self,
@@ -51,6 +52,7 @@ impl HostServer {
 
 /// Stream of broadcast extension events filtered for one subscription.
 pub struct EventStream {
+
 	/// Broadcast receiver created for the subscription.
 	pub(in crate::Host::Server) receiver:
 		tokio::sync::broadcast::Receiver<ExtensionEvent>,
@@ -60,6 +62,7 @@ pub struct EventStream {
 }
 
 impl tonic::codegen::tokio_stream::Stream for EventStream {
+
 	type Item = Result<ExtensionEvent, tonic::Status>;
 
 	fn poll_next(
@@ -99,6 +102,7 @@ impl tonic::codegen::tokio_stream::Stream for EventStream {
 
 #[tonic::async_trait]
 impl GroveEventStream for HostService {
+
 	type SubscribeEventsStream = EventStream;
 
 	async fn subscribe_events(
@@ -107,7 +111,9 @@ impl GroveEventStream for HostService {
 		request:tonic::Request<SubscribeRequest>,
 	) -> std::result::Result<
 		tonic::Response<Self::SubscribeEventsStream>,
+
 		tonic::Status,
+
 	> {
 		Ok(tonic::Response::new(EventStream {
 			filter:request.into_inner(),

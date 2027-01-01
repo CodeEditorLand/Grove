@@ -3,8 +3,10 @@
 /// Asserts a default `WASMStats` starts with zero modules and instances.
 #[test]
 fn Fn() {
+
 	let stats = WASMStatsRow::From_Body(
 		String::from("Grove.WASMStats"),
+
 		WASMWASMStats::default(),
 	);
 

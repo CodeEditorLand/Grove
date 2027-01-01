@@ -18,6 +18,7 @@ pub mod FromStr;
 /// Transport type enumeration
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StrategyTransportType {
+
 	/// gRPC transport
 	gRPC,
 

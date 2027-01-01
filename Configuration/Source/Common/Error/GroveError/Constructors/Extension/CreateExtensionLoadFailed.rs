@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
+
 	/// Create extension load failed error
 	pub fn CreateExtensionLoadFailed(
 		extension_id:impl Into<String>,

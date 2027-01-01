@@ -58,6 +58,7 @@ pub mod Methods;
 
 /// Dispatches host events and provider callbacks into live WASM guests.
 pub struct BridgeEventDispatcher {
+
 	/// Live guests keyed by extension id.
 	pub(in crate::WASM::Bridge::EventDispatcher) guests:
 		Arc<Mutex<BBTreeMap<String, Arc<Mutex<WASMInstance>>>>>,
@@ -81,8 +82,11 @@ pub struct BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

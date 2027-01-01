@@ -17,10 +17,13 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 
 	size:u32,
 ) -> Result<u32> {
+
 	if size > MaxTransferBytes {
 		return Err(anyhow::anyhow!(
 			"guest allocation of {} bytes exceeds the {} byte ceiling",
+
 			size,
+
 			MaxTransferBytes
 		));
 	}
@@ -41,6 +44,7 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 		Val::I32(pointer) => {
 			Err(anyhow::anyhow!(
 				"guest allocator returned negative pointer {}",
+
 				pointer
 			))
 		},
@@ -48,6 +52,7 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 		other => {
 			Err(anyhow::anyhow!(
 				"guest allocator returned unsupported value {:?}",
+
 				other
 			))
 		},
@@ -55,6 +60,7 @@ pub(in crate::WASM::Bridge::GuestMemory) fn Fn<T:'static>(
 }
 
 use anyhow::Result;
+
 use wasmtime::{AsContextMut, Func, Val};
 
 use crate::WASM::Bridge::GuestMemory::Constants::MaxTransferBytes::Const as MaxTransferBytes;

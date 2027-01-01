@@ -11,6 +11,7 @@
 /// Message from host to WASM
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MessageWASMMessage {
+
 	/// Target function in WASM
 	pub function:String,
 

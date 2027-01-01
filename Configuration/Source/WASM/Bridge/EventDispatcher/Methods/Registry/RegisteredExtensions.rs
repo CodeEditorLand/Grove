@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// List extension ids with a live guest.
 	pub fn RegisteredExtensions(&self) -> Vec<String> {
 		let mut IDs = Vec::new();
@@ -28,7 +29,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

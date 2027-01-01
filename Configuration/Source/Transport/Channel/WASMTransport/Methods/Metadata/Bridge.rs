@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ChannelWASMTransport {
+
 	/// Get a reference to the host bridge
 	pub fn bridge(&self) -> &Arc<HostBridgeImpl> { &self.bridge }
 }
@@ -19,9 +20,13 @@ use std::{path::PathBuf, sync::{
 	}};
 
 use async_trait::async_trait;
+
 use base64::Engine;
+
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

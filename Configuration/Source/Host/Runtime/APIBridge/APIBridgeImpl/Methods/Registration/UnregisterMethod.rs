@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Unregister an API method
 	pub async fn UnregisterMethod(&self, name:&str) -> Result<bool> {
 		let removed = self.api_methods.remove(name).is_some();
@@ -24,8 +25,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

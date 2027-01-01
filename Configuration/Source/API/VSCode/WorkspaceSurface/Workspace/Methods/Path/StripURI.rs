@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
+
 	/// Strip a `file://` URI scheme and trailing slash.
 	pub(in crate::API::VSCode::WorkspaceSurface::Workspace) fn StripURI(
 		uri:&str,
@@ -27,7 +28,9 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

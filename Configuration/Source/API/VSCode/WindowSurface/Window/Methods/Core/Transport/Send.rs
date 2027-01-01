@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Spawn one fire-and-forget notification.
 	pub(in crate::API::VSCode::WindowSurface::Window) fn Send(
 		transport:&Arc<Transport>,
@@ -25,6 +26,7 @@ impl WindowSurfaceWindow {
 
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
+
 				async move {
 					let _ = t.SendNoResponse(&bytes).await;
 				},

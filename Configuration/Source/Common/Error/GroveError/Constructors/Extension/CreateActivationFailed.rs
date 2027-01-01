@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
+
 	/// Create activation failed error
 	pub fn CreateActivationFailed(
 		extension_id:impl Into<String>,

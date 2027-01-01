@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Fetch the active editor from Mountain and cache it.
 	pub async fn ActiveTextEditorAsync(
 		&self,

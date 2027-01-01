@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
+
 	/// Register an editor command whose implementation lives in the host
 	/// bridge's extension guest.
 	pub fn RegisterHostTextEditorCommand(

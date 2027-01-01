@@ -14,6 +14,7 @@
 ///
 /// Returns the mode's error, or a refusal when no verb was given.
 pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
+
 	match Verb {
 		Some(CLIVerbEnum::Standalone {
 			Common,
@@ -34,16 +35,27 @@ pub async fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
 
 			RunStandalone(
 				Extension,
+
 				Transport,
+
 				gRPCAddress,
+
 				Wasi,
+
 				MemoryLimitMb,
+
 				MaxExecutionTimeMs,
+
 				PreopenedDir,
+
 				PreopenedDirRw,
+
 				WasiEnv,
+
 				AllowNetwork,
+
 				CacheDir,
+
 				EnableCache,
 			)
 			.await

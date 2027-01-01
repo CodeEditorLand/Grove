@@ -15,6 +15,7 @@ pub mod New;
 /// A location inside a resource.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct GeometryLocation {
+
 	/// The resource identifier of this location
 	pub uri:String,
 

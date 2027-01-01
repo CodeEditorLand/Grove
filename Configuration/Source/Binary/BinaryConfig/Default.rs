@@ -9,6 +9,7 @@
 //! - Delegates to `New::Struct::new`.
 
 impl Default for BinaryConfiguration {
+
 	fn default() -> Self { Self::new() }
 }
 

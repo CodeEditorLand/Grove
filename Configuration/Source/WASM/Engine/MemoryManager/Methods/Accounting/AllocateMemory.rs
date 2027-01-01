@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineMemoryManager {
+
 	/// Allocate memory for a WASM instance
 	///
 	/// # Errors
@@ -27,9 +28,13 @@ impl EngineMemoryManager {
 	) -> Result<u64> {
 		dev_log!(
 			"wasm",
+
 			"Allocating {} bytes for instance {} (type: {})",
+
 			requested_bytes,
+
 			instance_id,
+
 			memory_type
 		);
 
@@ -44,6 +49,7 @@ impl EngineMemoryManager {
 		if self.allocations.len() >= self.limits.max_memories {
 			return Err(anyhow::anyhow!(
 				"Maximum number of memory allocations reached: {}",
+
 				self.limits.max_memories
 			));
 		}
@@ -91,7 +97,9 @@ impl EngineMemoryManager {
 
 		dev_log!(
 			"wasm",
+
 			"Memory allocated successfully. Total usage: {} MB",
+
 			self.CurrentUsageMB()
 		);
 
@@ -105,7 +113,9 @@ use std::sync::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Memory, MemoryType};
 
 use crate::{

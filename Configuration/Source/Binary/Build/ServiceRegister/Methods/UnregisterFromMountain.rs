@@ -10,6 +10,7 @@
 //! - Refuses a connection or request failure.
 
 impl BuildServiceRegister {
+
 	/// Unregister Grove from Mountain
 	pub async fn UnregisterFromMountain(
 		service_id:&str,
@@ -18,7 +19,9 @@ impl BuildServiceRegister {
 	) -> Result<()> {
 		dev_log!(
 			"grove",
+
 			"Unregistering service from Mountain: {}",
+
 			service_id
 		);
 
@@ -32,6 +35,7 @@ impl BuildServiceRegister {
 		connection
 			.SendRequest(
 				"grove:unregisterService",
+
 				serde_json::to_vec(
 					&serde_json::json!({ "serviceID": service_id }),
 				)
@@ -45,6 +49,7 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

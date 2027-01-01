@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Call a provider callback on one activated extension's guest.
 	pub async fn CallProvider(
 		&self,
@@ -32,6 +33,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

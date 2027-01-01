@@ -9,6 +9,7 @@
 //! - Serialization failures are discarded.
 
 impl WindowSurfaceOutputChannel {
+
 	/// Append a string to the channel: logs locally and forwards
 	/// `output:append`.
 	pub fn append(&self, value:&str) {
@@ -16,6 +17,7 @@ impl WindowSurfaceOutputChannel {
 
 		self.Notify(
 			"output:append",
+
 			serde_json::json!({ "channel": self.name, "line": value }),
 		);
 	}

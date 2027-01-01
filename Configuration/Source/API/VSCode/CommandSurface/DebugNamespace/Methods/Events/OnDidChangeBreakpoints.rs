@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
+
 	/// Subscribe to breakpoint changes.
 	pub fn OnDidChangeBreakpoints(&self) -> Disposable {
 		self.Subscribe("onDidChangeBreakpoints")

@@ -12,6 +12,7 @@
 //! - Does not connect the transport.
 
 impl ExtensionSurfaceVSCodeAPI {
+
 	/// Create a VS Code API facade wired to a Mountain transport.
 	/// Provider registrations will be forwarded to Mountain via
 	/// `SendNoResponse`.
@@ -89,6 +90,7 @@ impl ExtensionSurfaceVSCodeAPI {
 use std::sync::Arc;
 
 use super::ExtensionSurfaceVSCodeAPI;
+
 use crate::{
 	API::VSCode::{
 		CommandSurface::{

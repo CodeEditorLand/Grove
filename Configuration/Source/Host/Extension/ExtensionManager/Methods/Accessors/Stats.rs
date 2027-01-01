@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
+
 	/// Get extension manager statistics
 	pub async fn stats(&self) -> ExtensionStatsRow {
 		self.stats.read().await.clone()
@@ -21,7 +22,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

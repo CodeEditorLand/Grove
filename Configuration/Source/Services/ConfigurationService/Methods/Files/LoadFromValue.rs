@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Load configuration from a value
 	pub async fn LoadFromValue(
 		&self,
@@ -25,6 +26,7 @@ impl ServicesConfigurationService {
 					for (key, val) in object {
 						let Row = ConfigurationValueRow::From_Body(
 							format!("Grove.ConfigurationValue/{key}"),
+
 							ConfigurationValue {
 								modified_at:now,
 								scope,
@@ -54,7 +56,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

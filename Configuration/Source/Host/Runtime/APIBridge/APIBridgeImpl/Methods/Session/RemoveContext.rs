@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Remove an API context
 	pub async fn RemoveContext(&self, context_id:&str) -> Result<bool> {
 		let removed = self.contexts.remove(context_id).is_some();
@@ -34,8 +35,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

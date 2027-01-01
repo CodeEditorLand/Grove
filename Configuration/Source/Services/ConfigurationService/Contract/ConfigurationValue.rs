@@ -11,6 +11,7 @@
 /// Configuration value
 #[derive(Debug, Clone)]
 pub struct ContractConfigurationValue {
+
 	/// Value
 	pub value:Value,
 

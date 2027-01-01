@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl EngineActivationEngine {
+
 	/// Append one entry to the activation history
 	///
 	/// Returns the timestamp the record was stamped with, which the event
@@ -30,6 +31,7 @@ impl EngineActivationEngine {
 
 		let record = ActivationRecord::ActivationRecordRow::From_Body(
 			format!("Grove.ActivationRecord/{extension_id}/{timestamp}"),
+
 			ActivationRecord::EventActivationRecord {
 				duration_ms,
 
@@ -54,6 +56,7 @@ impl EngineActivationEngine {
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

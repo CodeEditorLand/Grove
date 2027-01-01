@@ -19,6 +19,7 @@
 //!   it does not cancel a request already sent to Mountain.
 
 impl MainEntryRow {
+
 	/// Run as a service
 	pub(in crate::Binary::Main::Entry) async fn RunService(
 		args:CLIArgs,
@@ -29,8 +30,11 @@ impl MainEntryRow {
 
 		let host = RuntimeBuild::BuildHostWithDefaults(
 			transport,
+
 			args.wasi,
+
 			args.memory_limit_mb,
+
 			args.max_execution_time_ms,
 		)
 		.await
@@ -122,6 +126,7 @@ impl MainEntryRow {
 		{
 			dev_log!(
 				"websocket",
+
 				"websocket feature not enabled, skipping Mountain registration"
 			);
 		}

@@ -15,6 +15,7 @@
 /// Host function definition
 #[derive(Debug)]
 pub struct ContractFunction {
+
 	/// Function name
 	pub name:String,
 

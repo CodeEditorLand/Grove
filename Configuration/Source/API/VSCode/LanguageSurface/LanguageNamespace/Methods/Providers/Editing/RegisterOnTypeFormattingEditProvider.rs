@@ -12,6 +12,7 @@
 //!   selector filters and trigger characters are forwarded.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register on-type formatting provider, forwarding its trigger
 	/// characters.
 	pub fn RegisterOnTypeFormattingEditProvider(
@@ -23,7 +24,9 @@ impl LanguageSurfaceLanguageNamespace {
 	) -> Disposable {
 		self.register_with_trigger(
 			"onTypeFormatting",
+
 			&selector,
+
 			Some(&trigger_characters),
 		)
 	}

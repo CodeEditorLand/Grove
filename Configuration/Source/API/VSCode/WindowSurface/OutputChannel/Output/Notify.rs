@@ -11,6 +11,7 @@
 //! - Never blocks the caller and does not track delivery.
 
 impl WindowSurfaceOutputChannel {
+
 	/// Send one `SendNoResponse` JSON notification for this channel when a
 	/// transport is wired; serialization failures are discarded.
 	pub(in crate::API::VSCode::WindowSurface::OutputChannel) fn Notify(
@@ -35,6 +36,7 @@ impl WindowSurfaceOutputChannel {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let _ = t.SendNoResponse(&bytes).await;
 			},

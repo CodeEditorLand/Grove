@@ -9,6 +9,7 @@
 //! - Leaves optional fields unset; callers own recovery.
 
 impl ErrorGroveErrorEnum {
+
 	/// Create connection error
 	pub fn CreateConnectionError(
 		endpoint:impl Into<String>,

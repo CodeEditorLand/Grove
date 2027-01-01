@@ -9,6 +9,7 @@
 //! - Same as `new`.
 
 impl Default for BridgeEventDispatcher {
+
 	fn default() -> Self { Self::new() }
 }
 

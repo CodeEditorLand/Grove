@@ -9,8 +9,10 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Register a configuration watcher
 	pub async fn RegisterWatcher<F>(&self, key:String, callback:F)
+
 	where
 		F: Fn(String, Value) -> Result<()> + Send + Sync + 'static, {
 		let key_clone = key.clone();
@@ -24,7 +26,9 @@ impl ServicesConfigurationService {
 
 		dev_log!(
 			"config",
+
 			"Registered configuration watcher for: {}",
+
 			key_clone
 		);
 	}
@@ -36,7 +40,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

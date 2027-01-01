@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl Clone for WorkspaceSurfaceTasksNamespace {
+
 	fn clone(&self) -> Self {
 		Self {
 			executions:Arc::clone(&self.executions),
@@ -25,6 +26,7 @@ use std::sync::{Arc, RwLock};
 use serde_json;
 
 use super::WorkspaceSurfaceTasksNamespace;
+
 use crate::{
 	API::VSCode::Contract::{
 		Disposable::ContractDisposable as Disposable,

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
+
 	/// Create a new extension manager
 	pub fn new(wasm_runtime:Arc<WASMRuntime>, config:HostConfig) -> Self {
 		Self {
@@ -18,6 +19,7 @@ impl ExtensionExtensionManager {
 
 			stats:Arc::new(RwLock::new(ExtensionStatsRow::From_Body(
 				String::from("Grove.ExtensionStats"),
+
 				ExtensionStats::default(),
 			))),
 
@@ -32,8 +34,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

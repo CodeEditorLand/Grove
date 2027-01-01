@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
+
 	/// Register an async host function
 	pub async fn RegisterAsyncHostFunction(
 		&self,
@@ -23,6 +24,7 @@ impl BridgeHostBridge {
 
 		let _ = self.host_functions.insert(
 			name.to_string(),
+
 			HostFunction {
 				async_callback:Some(callback),
 				callback:None,
@@ -33,7 +35,9 @@ impl BridgeHostBridge {
 
 		dev_log!(
 			"wasm",
+
 			"Async host function registered successfully: {}",
+
 			name
 		);
 
@@ -44,9 +48,13 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

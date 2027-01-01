@@ -10,6 +10,7 @@
 //! - A handle without a callback is a no-op.
 
 impl ContractDisposable {
+
 	/// Dispose the resource, invoking the registered callback at most once
 	/// across every clone.
 	pub fn dispose(self) {
@@ -19,6 +20,7 @@ impl ContractDisposable {
 
 		if let Some(Callback) =
 			Shared.lock().ok().and_then(|mut Slot| Slot.take())
+
 		{
 			Callback();
 		}

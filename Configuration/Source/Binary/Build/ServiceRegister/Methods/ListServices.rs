@@ -11,6 +11,7 @@
 //! - Refuses a connection, serialization, request or deserialization failure.
 
 impl BuildServiceRegister {
+
 	/// List all registered services from Mountain via SpineConnection.
 	pub async fn ListServices(
 		mountain_address:&str,
@@ -27,6 +28,7 @@ impl BuildServiceRegister {
 		let response_bytes = connection
 			.SendRequest(
 				"grove:getAllServices",
+
 				serde_json::to_vec(&serde_json::json!({}))
 					.context("list_services: serialise")?,
 			)
@@ -43,6 +45,7 @@ impl BuildServiceRegister {
 }
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

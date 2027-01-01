@@ -10,6 +10,7 @@
 //! - Carries no command, insert text or text-edit payload.
 
 impl CompletionCompletionItem {
+
 	/// Create a new completion item
 	pub fn new(label:String) -> Self {
 		Self {

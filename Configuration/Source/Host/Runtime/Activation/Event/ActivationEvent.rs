@@ -24,6 +24,7 @@ pub mod ToString;
 /// Extension activation event types
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EventActivationEvent {
+
 	/// Activate when the extension host starts up
 	Startup,
 

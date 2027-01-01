@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Update a configuration value via Mountain `configuration:update`
 	/// (fire-and-forget). Returns an error when no transport is wired.
 	pub async fn update(
@@ -35,6 +36,7 @@ impl WorkspaceSurfaceWorkspaceConfiguration {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let _ = t2.SendNoResponse(&bytes).await;
 			},

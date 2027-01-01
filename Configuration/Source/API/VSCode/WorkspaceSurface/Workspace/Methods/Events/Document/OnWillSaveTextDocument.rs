@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
+
 	/// Subscribe to will-save events.
 	pub fn OnWillSaveTextDocument(&self) -> Disposable {
 		self.Subscribe("onWillSaveTextDocument")
@@ -18,7 +19,9 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeEventDispatcher {
+
 	/// Deliver one event notification to one guest.
 	///
 	/// # Errors
@@ -28,6 +29,7 @@ impl BridgeEventDispatcher {
 		let guest = self.Guest(extension_id).ok_or_else(|| {
 			anyhow::anyhow!(
 				"No active WASM guest for extension '{}'",
+
 				extension_id
 			)
 		})?;
@@ -50,10 +52,12 @@ impl BridgeEventDispatcher {
 
 		let mut result = Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			move || -> Result<EventDispatchResult> {
 				let mut guest = guest.lock().map_err(|_| {
 					anyhow::anyhow!(
 						"guest lock poisoned for extension {}",
+
 						extension_id
 					)
 				})?;
@@ -64,6 +68,7 @@ impl BridgeEventDispatcher {
 
 				let Some(handler) =
 					instance.get_func(&mut *store, &event_export)
+
 				else {
 					return Ok(EventDispatchResult {
 						delivered:false,
@@ -93,15 +98,20 @@ impl BridgeEventDispatcher {
 
 					let event_ptr = context.AllocateAndWrite(
 						&allocator_export,
+
 						&memory_export,
+
 						event_bytes,
 					)?;
 
 					(
 						event_ptr,
+
 						context.AllocateAndWrite(
 							&allocator_export,
+
 							&memory_export,
+
 							&payload_json,
 						)?,
 					)
@@ -111,12 +121,17 @@ impl BridgeEventDispatcher {
 
 				let call_result = handler.call(
 					&mut *store,
+
 					&[
 						Val::I32(event_ptr as i32),
+
 						Val::I32(event_len as i32),
+
 						Val::I32(payload_ptr as i32),
+
 						Val::I32(payload_len as i32),
 					],
+
 					&mut results,
 				);
 
@@ -125,24 +140,31 @@ impl BridgeEventDispatcher {
 				// the call outcome.
 				if let Some(free_func) =
 					instance.get_func(&mut *store, &free_export)
+
 				{
 					let mut ignored = [Val::I32(0)];
 
 					let _ = free_func.call(
 						&mut *store,
+
 						&[
 							Val::I32(event_ptr as i32),
+
 							Val::I32(event_len as i32),
 						],
+
 						&mut ignored,
 					);
 
 					let _ = free_func.call(
 						&mut *store,
+
 						&[
 							Val::I32(payload_ptr as i32),
+
 							Val::I32(payload_len as i32),
 						],
+
 						&mut ignored,
 					);
 				}
@@ -169,10 +191,15 @@ impl BridgeEventDispatcher {
 					Err(error) => {
 						dev_log!(
 							"wasm",
+
 							"warn: event '{}' handler '{}' trapped for {}: {}",
+
 							event,
+
 							event_export,
+
 							extension_id,
+
 							error
 						);
 
@@ -204,7 +231,9 @@ impl BridgeEventDispatcher {
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Instance, Val};
 
 use crate::{

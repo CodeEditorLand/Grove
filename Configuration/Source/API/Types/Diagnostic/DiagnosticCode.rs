@@ -14,6 +14,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum DiagnosticDiagnosticCode {
+
 	/// Numeric code
 	Number(i64),
 

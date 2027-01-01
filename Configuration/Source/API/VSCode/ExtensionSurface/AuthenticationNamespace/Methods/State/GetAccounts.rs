@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceAuthenticationNamespace {
+
 	/// Get the accounts known for `ProviderID`.
 	pub async fn GetAccounts(
 		&self,
@@ -18,6 +19,7 @@ impl ExtensionSurfaceAuthenticationNamespace {
 		match self
 			.Request(
 				"authentication:getAccounts",
+
 				serde_json::json!({ "providerId": ProviderID }),
 			)
 			.await?
@@ -37,6 +39,7 @@ impl ExtensionSurfaceAuthenticationNamespace {
 			Other => {
 				Err(format!(
 					"authentication:getAccounts: unexpected reply shape {}",
+
 					Other
 				))
 			},

@@ -10,6 +10,7 @@
 
 /// List all loaded extensions.
 pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
+
 	crate::dev_log!("extensions", "Listing extensions...");
 
 	let extension_rows:Vec<BinaryExtensionInfoRow> = Entry::ListExtensions(detailed).await?;
@@ -27,7 +28,9 @@ pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
 			} else {
 				Hosted::BestEffort_Stdout!(
 					"  {} ({})\n",
+
 					ext.name,
+
 					ext.version
 				);
 			}

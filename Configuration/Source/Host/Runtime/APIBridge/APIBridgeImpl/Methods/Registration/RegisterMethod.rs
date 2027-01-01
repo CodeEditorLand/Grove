@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Register a custom API method
 	pub async fn RegisterMethod(
 		&self,
@@ -28,19 +29,24 @@ impl APIBridgeAPIBridgeImpl {
 				dyn Fn(&str, &[serde_json::Value]) -> Result<serde_json::Value>
 					+ Send
 					+ Sync,
+
 			>,
+
 		>,
 	) -> Result<()> {
 		if self.api_methods.contains_key(name) {
 			dev_log!(
 				"extensions",
+
 				"warn: API method already registered: {}",
+
 				name
 			);
 		}
 
 		let _ = self.api_methods.insert(
 			name.to_string(),
+
 			APIMethodInfo {
 				builtin:None,
 
@@ -71,8 +77,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::{borrow::Cow, sync::Arc};
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

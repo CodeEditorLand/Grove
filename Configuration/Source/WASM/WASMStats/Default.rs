@@ -9,6 +9,7 @@
 //! - Does not sample any runtime.
 
 impl Default for WASMWASMStats {
+
 	fn default() -> Self {
 		Self {
 			active_instances:0,

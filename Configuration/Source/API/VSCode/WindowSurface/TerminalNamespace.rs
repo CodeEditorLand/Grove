@@ -24,6 +24,7 @@ mod Test;
 /// Terminal namespace - the `vscode.window.createTerminal` surface.
 #[derive(Debug)]
 pub struct WindowSurfaceTerminalNamespace {
+
 	/// Active terminal registrations.
 	store:Arc<ProviderStore>,
 

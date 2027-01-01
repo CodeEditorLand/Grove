@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Set a configuration value
 	pub async fn set(
 		&self,
@@ -21,13 +22,17 @@ impl ServicesConfigurationService {
 	) -> Result<()> {
 		dev_log!(
 			"config",
+
 			"Setting configuration value: {} = {:?}",
+
 			key,
+
 			value
 		);
 
 		let config_value = ConfigurationValueRow::From_Body(
 			format!("Grove.ConfigurationValue/{key}"),
+
 			ConfigurationValue {
 				modified_at:Hosted::Time::Now_Seconds::Fn(),
 
@@ -54,7 +59,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

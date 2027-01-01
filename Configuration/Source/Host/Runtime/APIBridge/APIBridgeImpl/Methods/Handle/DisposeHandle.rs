@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Dispose one live handle and undo the state it created.
 	///
 	/// Returns `false` for an unknown or already-disposed handle.
@@ -75,13 +76,17 @@ impl APIBridgeAPIBridgeImpl {
 
 		self.RemoveProviderRegistration(
 			&Record.method,
+
 			&Record.id,
+
 			&Record.extension_id,
 		);
 
 		self.RemoveProviderRegistration(
 			&Record.method,
+
 			handle,
+
 			&Record.extension_id,
 		);
 
@@ -94,8 +99,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

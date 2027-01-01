@@ -18,6 +18,7 @@ pub mod FromU32;
 /// Message types for Spine protocol
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProtocolMessageType {
+
 	/// Heartbeat message
 	Heartbeat = 0,
 

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Read `key` through the transport (`configuration:get`); refuses when
 	/// no transport is wired or the reply does not parse.
 	///
@@ -49,7 +50,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

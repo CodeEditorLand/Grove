@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Retain a provider registration under its derived provider id and return
 	/// the JSON handle object.
 	pub(in crate::Host::Runtime::APIBridge) fn Provider_Handle(
@@ -26,9 +27,13 @@ impl APIBridgeAPIBridgeImpl {
 
 		self.Handle_Result(
 			extension_id,
+
 			method,
+
 			&ID,
+
 			disposable,
+
 			serde_json::json!({}),
 		)
 	}
@@ -37,8 +42,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

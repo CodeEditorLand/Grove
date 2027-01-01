@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceDebugNamespace {
+
 	/// Snapshot the locally tracked breakpoints.
 	pub fn LocalBreakpoints(&self) -> Vec<serde_json::Value> {
 		self.breakpoints

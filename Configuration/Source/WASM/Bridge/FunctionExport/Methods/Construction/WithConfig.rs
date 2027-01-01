@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Create with custom configuration
 	pub fn WithConfig(bridge:Arc<HostBridge>, config:ExportConfig) -> Self {
 		Self {
@@ -25,8 +26,11 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

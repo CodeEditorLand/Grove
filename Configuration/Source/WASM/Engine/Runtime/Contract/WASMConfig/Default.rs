@@ -10,6 +10,7 @@
 //! - Same defaults for every runtime.
 
 impl Default for WASMConfiguration {
+
 	fn default() -> Self {
 		Self {
 			allow_host_memory:false,
@@ -40,6 +41,7 @@ impl Default for WASMConfiguration {
 }
 
 use super::WASMConfiguration;
+
 use crate::WASM::{
 	Engine::Runtime::Contract::WasiCapabilities::ContractWasiCapabilities as WasiCapabilities,
 	Limit::{

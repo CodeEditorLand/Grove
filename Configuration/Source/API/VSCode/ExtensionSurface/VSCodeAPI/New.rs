@@ -9,6 +9,7 @@
 //! - Registrations are stored locally only.
 
 impl ExtensionSurfaceVSCodeAPI {
+
 	/// Create a new VS Code API facade (no transport - registrations stored
 	/// locally only)
 	pub fn new() -> Self {
@@ -55,6 +56,7 @@ impl ExtensionSurfaceVSCodeAPI {
 use std::sync::Arc;
 
 use super::ExtensionSurfaceVSCodeAPI;
+
 use crate::API::VSCode::{
 	CommandSurface::{
 		CommandNamespace::CommandSurfaceCommandNamespace as CommandNamespace,

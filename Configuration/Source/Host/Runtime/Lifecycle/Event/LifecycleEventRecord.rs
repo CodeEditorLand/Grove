@@ -17,6 +17,7 @@
 /// Record of a lifecycle event
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EventLifecycleEventRecord {
+
 	/// Extension ID
 	pub extension_id:String,
 

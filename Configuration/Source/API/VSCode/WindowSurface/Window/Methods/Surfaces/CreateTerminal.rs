@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Create a terminal through the terminal namespace.
 	pub fn CreateTerminal(&self, name:&str, shell:&str) -> Disposable {
 		match &self.transport {

@@ -9,6 +9,7 @@
 //! - Does not print the open stream.
 
 impl std::fmt::Debug for ChannelIPCTransport {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("IPCTransport")
@@ -21,4 +22,5 @@ impl std::fmt::Debug for ChannelIPCTransport {
 }
 
 use super::ChannelIPCTransport;
+
 use crate::Transport::Strategy::TransportStrategy::StrategyTransportStrategy as TransportStrategy;

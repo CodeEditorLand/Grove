@@ -10,6 +10,7 @@
 //! - Refuses an unknown numeric message type (mechanism: `Option`).
 
 impl ProtocolMessageType {
+
 	/// Convert from u32
 	pub fn FromU32(value:u32) -> Option<Self> {
 		match value {

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Retain one namespace `Disposable` under a fresh handle id.
 	pub(in crate::Host::Runtime::APIBridge) fn RetainHandle(
 		&self,
@@ -27,6 +28,7 @@ impl APIBridgeAPIBridgeImpl {
 
 		let _ = self.handles.insert(
 			Handle.clone(),
+
 			BridgeHandle {
 				data:data.clone(),
 				disposable,
@@ -44,8 +46,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

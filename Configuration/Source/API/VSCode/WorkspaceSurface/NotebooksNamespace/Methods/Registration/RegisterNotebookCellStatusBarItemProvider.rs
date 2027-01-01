@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceNotebooksNamespace {
+
 	/// Register a notebook cell status bar item provider.
 	pub fn RegisterNotebookCellStatusBarItemProvider(
 		&self,
@@ -17,14 +18,23 @@ impl WorkspaceSurfaceNotebooksNamespace {
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(
 			&self.store,
+
 			&self.transport,
+
 			"notebookCellStatusBarItemProvider",
+
 			ID,
+
 			"",
+
 			"notebooks.registerNotebookCellStatusBarItemProvider",
+
 			"notebooks.unregisterNotebookCellStatusBarItemProvider",
+
 			"NotebooksNamespace",
+
 			"registered notebook cell status bar item provider",
+
 			"unregistered notebook cell status bar item provider",
 		)
 	}

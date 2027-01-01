@@ -11,6 +11,7 @@
 /// API call response to an extension
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractAPICallResponse {
+
 	/// Success flag
 	pub success:bool,
 
@@ -27,8 +28,11 @@ pub struct ContractAPICallResponse {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

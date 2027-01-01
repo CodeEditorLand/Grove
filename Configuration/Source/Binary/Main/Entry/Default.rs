@@ -9,6 +9,7 @@
 //! - Stateless.
 
 impl Default for MainEntryRow {
+
 	fn default() -> Self { Self }
 }
 

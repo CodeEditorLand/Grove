@@ -19,7 +19,9 @@ mod Test {
 	async fn test_heartbeat_loop_stops_promptly_through_handle() {
 		let Handle = ServiceRegister::StartHeartbeatLoop(
 			"test-service",
+
 			3600,
+
 			"ws://127.0.0.1:5051",
 		)
 		.await
@@ -36,7 +38,9 @@ mod Test {
 		assert!(
 			ServiceRegister::StartHeartbeatLoop(
 				"test-service",
+
 				0,
+
 				"ws://127.0.0.1:5051",
 			)
 			.await

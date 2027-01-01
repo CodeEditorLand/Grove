@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Set the language of a text document.
 	pub fn SetTextDocumentLanguage(
 		&self,
@@ -37,6 +38,7 @@ impl LanguageSurfaceLanguageNamespace {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let _ = TransportClone.SendNoResponse(&Bytes).await;
 			},

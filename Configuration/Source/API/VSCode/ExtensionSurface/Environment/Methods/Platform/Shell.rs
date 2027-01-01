@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Get the default shell path.
 	pub fn Shell(&self) -> String {
 		Hosted::Environment::Read::String(

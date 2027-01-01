@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register folding range provider
 	pub fn RegisterFoldingRangeProvider(
 		&self,

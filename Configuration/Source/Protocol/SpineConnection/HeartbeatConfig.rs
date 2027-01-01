@@ -14,6 +14,7 @@ pub mod Default;
 /// Heartbeat configuration for connection monitoring
 #[derive(Clone, Debug)]
 pub struct HeartbeatConfiguration {
+
 	/// Interval between heartbeats in seconds
 	pub interval_seconds:u64,
 

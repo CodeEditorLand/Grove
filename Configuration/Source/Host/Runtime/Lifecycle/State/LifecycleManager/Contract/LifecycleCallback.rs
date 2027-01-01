@@ -16,6 +16,7 @@ pub type ContractLifecycleCallback = Arc<
 	dyn Fn(&LifecycleEvent, LifecycleState, LifecycleState) -> Result<()>
 		+ Send
 		+ Sync,
+
 >;
 
 use std::sync::Arc;

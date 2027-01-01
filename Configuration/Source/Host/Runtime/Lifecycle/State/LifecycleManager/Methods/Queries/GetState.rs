@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Get the current state of an extension
 	pub async fn GetState(&self, extension_id:&str) -> Option<LifecycleState> {
 		self.states.read(extension_id, |_, state| *state)
@@ -18,6 +19,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

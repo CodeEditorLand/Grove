@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Subscribe to terminal state changes.
 	pub fn OnDidChangeTerminalState(&self) -> Disposable {
 		self.Subscribe("onDidChangeTerminalState")

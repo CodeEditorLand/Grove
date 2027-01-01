@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
+
 	/// Update the state of a loaded extension: refuses an unknown id and
 	/// increments the activation or deactivation counter for the new state.
 	pub async fn UpdateState(
@@ -36,9 +37,11 @@ impl ExtensionExtensionManager {
 				}
 			})
 			.is_none()
+
 		{
 			return Err(anyhow::anyhow!(
 				"Extension not found: {}",
+
 				extension_id
 			));
 		}
@@ -63,7 +66,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

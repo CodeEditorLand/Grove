@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Create a new API bridge whose built-ins share `transport`.
 	pub fn NewWithTransport(transport:Arc<Transport>) -> Self {
 		Self::WithAPI(Arc::new(VSCodeAPI::NewWithTransport(transport)))
@@ -18,8 +19,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

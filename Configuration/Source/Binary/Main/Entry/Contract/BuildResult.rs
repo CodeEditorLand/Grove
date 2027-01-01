@@ -14,6 +14,7 @@ pub mod Success;
 /// Build result
 #[derive(Debug, Clone)]
 pub struct ContractBuildResult {
+
 	/// Whether build succeeded
 	pub success:bool,
 

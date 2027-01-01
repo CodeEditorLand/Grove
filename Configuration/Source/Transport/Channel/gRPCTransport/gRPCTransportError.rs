@@ -20,6 +20,7 @@ pub mod IsConnectionLost;
 /// gRPC transport error variants.
 #[derive(Debug, thiserror::Error)]
 pub enum gRPCTransportgRPCTransportError {
+
 	/// Failed to establish connection to gRPC server
 	#[error("Connection failed: {0}")]
 	ConnectionFailed(String),

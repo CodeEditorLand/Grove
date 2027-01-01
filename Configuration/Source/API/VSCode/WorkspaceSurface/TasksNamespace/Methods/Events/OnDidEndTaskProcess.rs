@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceTasksNamespace {
+
 	/// Subscribe to task-process ends.
 	pub fn OnDidEndTaskProcess(&self) -> Disposable {
 		self.Subscribe("onDidEndTaskProcess")

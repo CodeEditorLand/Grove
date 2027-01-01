@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Register a document drop edit provider.
 	pub fn RegisterDocumentDropEditProvider(
 		&self,

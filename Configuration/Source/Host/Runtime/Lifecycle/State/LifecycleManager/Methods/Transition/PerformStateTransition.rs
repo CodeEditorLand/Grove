@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Perform actual state transition
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) async fn PerformStateTransition(
 		&self,
@@ -24,9 +25,13 @@ impl StateLifecycleManager {
 
 		dev_log!(
 			"lifecycle",
+
 			"Performing state transition for extension {}: {:?} -> {:?}",
+
 			extension_id,
+
 			event,
+
 			new_state
 		);
 
@@ -46,6 +51,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

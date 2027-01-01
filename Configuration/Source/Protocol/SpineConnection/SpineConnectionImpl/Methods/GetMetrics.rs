@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl SpineConnectionSpineConnectionImpl {
+
 	/// Get the connection metrics
 	pub async fn GetMetrics(&self) -> ConnectionMetricsRow {
 		self.metrics.read().await.clone()
@@ -18,6 +19,7 @@ impl SpineConnectionSpineConnectionImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

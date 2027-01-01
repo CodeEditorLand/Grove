@@ -14,4 +14,5 @@ pub type ContractCommandCallback = Box<
 	dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value, String>
 		+ Send
 		+ Sync,
+
 >;

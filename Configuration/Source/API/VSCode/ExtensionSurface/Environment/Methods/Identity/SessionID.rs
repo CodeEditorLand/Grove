@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Get the current session identifier.
 	pub fn SessionID(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_SESSION_ID")

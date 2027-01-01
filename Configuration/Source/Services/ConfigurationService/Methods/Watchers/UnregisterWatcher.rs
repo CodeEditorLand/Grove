@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ServicesConfigurationService {
+
 	/// Unregister a configuration watcher
 	pub async fn UnregisterWatcher(&self, key:String) -> Result<bool> {
 		Ok(self
@@ -25,7 +26,9 @@ use std::{path::{Path, PathBuf}, sync::{
 	}};
 
 use anyhow::{Context, Result};
+
 use serde_json::Value;
+
 use tokio::sync::RwLock;
 
 use crate::{

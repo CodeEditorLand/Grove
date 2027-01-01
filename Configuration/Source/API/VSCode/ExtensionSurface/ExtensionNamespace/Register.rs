@@ -10,6 +10,7 @@
 //! - Does not validate the extension id.
 
 impl ExtensionSurfaceExtensionNamespace {
+
 	/// Register (or replace) an extension by its id.
 	pub fn Register(&self, extension:Extension) {
 		if let Ok(mut Map) = self.extensions.write() {
@@ -19,4 +20,5 @@ impl ExtensionSurfaceExtensionNamespace {
 }
 
 use super::ExtensionSurfaceExtensionNamespace;
+
 use crate::API::VSCode::ExtensionSurface::Extension::ExtensionSurfaceExtension as Extension;

@@ -9,6 +9,7 @@
 //! - Predicate only.
 
 impl ContractBuildResult {
+
 	/// Check if build succeeded
 	pub fn success(&self) -> bool { self.success }
 }

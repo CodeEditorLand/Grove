@@ -9,6 +9,7 @@
 //! - Delegates to `Default`.
 
 impl TransportConfiguration {
+
 	/// Creates a new `TransportConfig` with default values.
 	pub fn New() -> Self { Self::default() }
 }

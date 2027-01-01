@@ -22,6 +22,7 @@ pub mod RecordGrowth;
 /// Memory statistics
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractMemoryStats {
+
 	/// Total memory allocated in bytes
 	pub total_allocated:u64,
 

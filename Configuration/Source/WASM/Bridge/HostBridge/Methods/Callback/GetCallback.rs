@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeHostBridge {
+
 	/// Get callback by token
 	pub async fn GetCallback(&self, token:u64) -> Option<AsyncCallback> {
 		self.async_callbacks.remove(&token)
@@ -18,9 +19,13 @@ impl BridgeHostBridge {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use bytes::Bytes;
+
 use serde::{Serialize, de::DeserializeOwned};
+
 use tokio::sync::{mpsc, oneshot};
+
 use wasmtime::{Caller, Extern, Func, Linker, Store};
 
 use crate::{

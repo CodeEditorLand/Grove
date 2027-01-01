@@ -2,6 +2,7 @@
 
 /// Generate the server and client into `OUT_DIR` from `Proto/Grove.proto`.
 pub(super) fn Fn() -> anyhow::Result<()> {
+
 	let manifest_dir = PathBuf::from(
 		Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")
 			.ok_or(std::env::VarError::NotPresent)?,

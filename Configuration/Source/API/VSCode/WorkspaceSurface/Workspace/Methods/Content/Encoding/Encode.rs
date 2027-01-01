@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspace {
+
 	/// Encode `content` to bytes.
 	///
 	/// Uses the host's `workspace:encode` round-trip when wired; without a
@@ -26,6 +27,7 @@ impl WorkspaceSurfaceWorkspace {
 		match self
 			.Request(
 				"workspace:encode",
+
 				serde_json::json!({ "content": content, "options": options }),
 			)
 			.await
@@ -37,6 +39,7 @@ impl WorkspaceSurfaceWorkspace {
 					None => {
 						dev_log!(
 							"workspace",
+
 							"[Encode] unrecognized reply shape; using UTF-8 \
 							 fallback"
 						);
@@ -51,6 +54,7 @@ impl WorkspaceSurfaceWorkspace {
 			Err(e) => {
 				dev_log!(
 					"workspace",
+
 					"[Encode] host encode unavailable ({}); using local \
 					 codec",
 					e
@@ -65,7 +69,9 @@ impl WorkspaceSurfaceWorkspace {
 use std::sync::{Arc, RwLock};
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

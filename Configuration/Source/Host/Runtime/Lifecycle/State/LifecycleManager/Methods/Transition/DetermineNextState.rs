@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Determine the next state based on current state and event
 	pub(in crate::Host::Runtime::Lifecycle::State::LifecycleManager) fn DetermineNextState(
 		&self,
@@ -54,6 +55,7 @@ impl StateLifecycleManager {
 				LifecycleState::Stopped
 				| LifecycleState::Suspended
 				| LifecycleState::Error,
+
 				LifecycleEvent::Dispose,
 			) => Ok(LifecycleState::Disposing),
 
@@ -66,7 +68,9 @@ impl StateLifecycleManager {
 			_ => {
 				Err(anyhow::anyhow!(
 					"Invalid transition from {:?} with event {:?}",
+
 					current_state,
+
 					event
 				))
 			},
@@ -77,6 +81,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

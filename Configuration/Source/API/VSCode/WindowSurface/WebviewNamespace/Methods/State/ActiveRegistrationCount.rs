@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWebviewNamespace {
+
 	/// Returns the number of active webview-panel registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

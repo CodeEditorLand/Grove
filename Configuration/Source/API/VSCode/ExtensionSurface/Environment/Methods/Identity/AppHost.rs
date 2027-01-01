@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceEnvironment {
+
 	/// Get the application host kind (`desktop`, `web` or `cli`).
 	pub fn AppHost(&self) -> String {
 		Hosted::Environment::Read::String("VSCODE_APP_HOST")

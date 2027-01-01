@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionExtensionManager {
+
 	/// Extract capabilities from manifest
 	pub(in crate::Host::Extension::ExtensionManager) fn ExtractCapabilities(
 		&self,
@@ -29,7 +30,9 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

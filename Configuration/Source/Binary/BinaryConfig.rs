@@ -27,6 +27,7 @@ pub mod WithVerbose;
 /// Binary configuration
 #[derive(Debug, Clone)]
 pub struct BinaryConfiguration {
+
 	/// Binary name
 	pub name:String,
 

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceFS {
+
 	/// Send one request over the transport and parse its JSON reply.
 	pub(in crate::API::VSCode::WorkspaceSurface::WorkspaceFS) async fn Request(
 		&self,
@@ -39,7 +40,9 @@ impl WorkspaceSurfaceWorkspaceFS {
 use std::sync::Arc;
 
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 use crate::{

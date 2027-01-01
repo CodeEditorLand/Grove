@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
+
 	/// Ask the host whether a file is ignored for language-model purposes.
 	pub async fn FileIsIgnored(&self, URI:&str) -> Result<bool, String> {
 		match self
@@ -30,6 +31,7 @@ impl LanguageSurfaceLmNamespace {
 			Other => {
 				Err(format!(
 					"lm:fileIsIgnored: unexpected reply shape {}",
+
 					Other
 				))
 			},

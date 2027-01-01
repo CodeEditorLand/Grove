@@ -12,6 +12,7 @@
 /// Protocol error types
 #[derive(Debug, thiserror::Error)]
 pub enum ProtocolProtocolError {
+
 	/// Connection error
 	#[error("Connection error: {0}")]
 	ConnectionError(String),

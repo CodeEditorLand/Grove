@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ExtensionSurfaceAuthenticationNamespace {
+
 	/// Returns the number of active authentication-provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLmNamespace {
+
 	/// Select chat models matching `Selector`.
 	pub async fn SelectChatModels(
 		&self,
@@ -18,6 +19,7 @@ impl LanguageSurfaceLmNamespace {
 		match self
 			.Request(
 				"lm:selectChatModels",
+
 				serde_json::json!({ "selector": Selector }),
 			)
 			.await?
@@ -37,6 +39,7 @@ impl LanguageSurfaceLmNamespace {
 			Other => {
 				Err(format!(
 					"lm:selectChatModels: unexpected reply shape {}",
+
 					Other
 				))
 			},

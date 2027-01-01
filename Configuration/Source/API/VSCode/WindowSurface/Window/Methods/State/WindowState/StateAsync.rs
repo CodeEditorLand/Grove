@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Fetch window state from the native host and cache it.
 	///
 	/// Probes `nativeHost:isFullScreen` and `nativeHost:isMaximized`; a

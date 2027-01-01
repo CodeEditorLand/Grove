@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceChatNamespace {
+
 	/// Create a new ChatNamespace instance (local storage only).
 	pub fn new() -> Self {
 		Self { store:Arc::new(ProviderStore::default()), transport:None }

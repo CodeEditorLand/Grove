@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Open the text document at `uri` and return the editor description.
 	pub async fn ShowTextDocument(
 		&self,

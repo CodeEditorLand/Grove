@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceTestingNamespace {
+
 	/// Returns the number of active test-controller registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

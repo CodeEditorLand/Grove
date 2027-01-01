@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl LanguageSurfaceLanguageNamespace {
+
 	/// Returns the number of active provider registrations.
 	pub fn ActiveRegistrationCount(&self) -> usize { self.store.len() }
 }

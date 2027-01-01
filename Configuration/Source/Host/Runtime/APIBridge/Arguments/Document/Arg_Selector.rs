@@ -14,6 +14,7 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 
 	Index:usize,
 ) -> DocumentSelector {
+
 	match Args.get(Index) {
 		Some(Value) => {
 			serde_json::from_value::<DocumentSelector>(Value.clone())
@@ -27,8 +28,11 @@ pub(in crate::Host::Runtime::APIBridge) fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

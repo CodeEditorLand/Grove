@@ -3,6 +3,7 @@
 /// The builders set the verbose and debug flags.
 #[test]
 fn Fn() {
+
 	let config =
 		BinaryConfig::BinaryConfiguration::default().WithVerbose(true).WithDebug(true);
 

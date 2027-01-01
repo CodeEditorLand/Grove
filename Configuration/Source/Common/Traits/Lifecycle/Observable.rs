@@ -10,6 +10,7 @@
 
 /// Trait for objects that can emit events.
 pub trait LifecycleObservable {
+
 	/// The event type.
 	type Event;
 

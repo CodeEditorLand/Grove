@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl StateLifecycleManager {
+
 	/// Get event history
 	pub async fn GetEventHistory(&self) -> Vec<LifecycleEventRecord> {
 		self.event_history.read().await.clone()
@@ -18,6 +19,7 @@ impl StateLifecycleManager {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use tokio::sync::RwLock;
 
 use crate::{

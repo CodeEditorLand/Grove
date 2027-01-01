@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Show an input box with the full VS Code options object.
 	///
 	/// Sends `quickInput:showInputBox` with one merged options argument
@@ -32,6 +33,7 @@ impl WindowSurfaceWindow {
 		match self
 			.Request(
 				"quickInput:showInputBox",
+
 				serde_json::Value::Object(Options),
 			)
 			.await?

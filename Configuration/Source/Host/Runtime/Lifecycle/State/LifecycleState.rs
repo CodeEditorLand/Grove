@@ -14,6 +14,7 @@
 /// Lifecycle state for extensions
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StateLifecycleState {
+
 	/// Extension has been created but not initialized
 	Created,
 

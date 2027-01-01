@@ -30,6 +30,7 @@ pub mod Replace;
 /// A text change for a document range.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeometryTextEdit {
+
 	/// The range of the text document to be manipulated
 	pub range:Range,
 

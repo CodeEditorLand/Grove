@@ -30,10 +30,13 @@ pub async fn Fn(
 
 	MaxExecutionTimeMilliseconds:u64,
 ) -> Result<Transport> {
+
 	Ok(Transport::WASM(
 		WASMTransport::ChannelWASMTransport::new(
 			EnableWASI,
+
 			MemoryLimitMegabytes,
+
 			MaxExecutionTimeMilliseconds,
 		)
 		.await?,
@@ -43,5 +46,6 @@ pub async fn Fn(
 use anyhow::Result;
 
 use crate::Transport::Strategy::Transport::StrategyTransport as Transport;
+
 #[cfg(feature = "wasm")]
 use crate::Transport::Channel::WASMTransport;

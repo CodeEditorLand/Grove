@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl BridgeFunctionExport {
+
 	/// Register a host function for export to WASM
 	///
 	/// # Errors
@@ -38,6 +39,7 @@ impl BridgeFunctionExport {
 		if Count >= self.config.max_functions {
 			return Err(anyhow::anyhow!(
 				"Maximum number of exported functions reached: {}",
+
 				self.config.max_functions
 			));
 		}
@@ -52,6 +54,7 @@ impl BridgeFunctionExport {
 
 		let _ = self.registry.functions.insert(
 			name.to_string(),
+
 			RegisteredHostFunction {
 				callback:Some(callback),
 				name:name.to_string(),
@@ -59,6 +62,7 @@ impl BridgeFunctionExport {
 				signature,
 			stats:FunctionStatsRow::From_Body(
 				format!("Grove.FunctionStats/{name}"),
+
 				FunctionStats::default(),
 			),
 			},
@@ -73,7 +77,9 @@ impl BridgeFunctionExport {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use serde::{Deserialize, Serialize};
+
 use wasmtime::{Caller, Linker, Val};
 
 use crate::{

@@ -57,6 +57,7 @@ mod Test {
 	fn test_extension_stats_default() {
 		let stats = ExtensionStatsRow::From_Body(
 			String::from("Grove.ExtensionStats"),
+
 			ExtensionStats::default(),
 		);
 

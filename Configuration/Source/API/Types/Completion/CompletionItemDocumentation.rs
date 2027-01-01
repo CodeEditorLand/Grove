@@ -15,6 +15,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CompletionCompletionItemDocumentation {
+
 	/// Markdown string
 	String(String),
 

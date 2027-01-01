@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WorkspaceSurfaceWorkspaceConfiguration {
+
 	/// Snapshot the cached section values as a JSON object.
 	pub fn Snapshot(&self) -> serde_json::Value {
 		serde_json::Value::Object(

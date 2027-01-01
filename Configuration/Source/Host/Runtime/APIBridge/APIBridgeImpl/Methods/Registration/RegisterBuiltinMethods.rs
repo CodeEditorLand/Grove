@@ -14,11 +14,13 @@
 //! - Registration only; dispatch stays in `DispatchBuiltin`.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Register every built-in method row with the shared dispatcher.
 	pub(in crate::Host::Runtime::APIBridge) fn RegisterBuiltinMethods(&self) {
 		for Row in BuiltinMethods::Rows() {
 			let _ = self.api_methods.insert(
 				Row.Name.to_string(),
+
 				APIMethodInfo {
 					builtin:Some(Cow::Borrowed(Row.Name)),
 
@@ -48,8 +50,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::{borrow::Cow, sync::Arc};
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

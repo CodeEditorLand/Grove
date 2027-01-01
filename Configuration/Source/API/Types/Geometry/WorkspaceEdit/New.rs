@@ -9,6 +9,7 @@
 //! - Holds no file operations.
 
 impl GeometryWorkspaceEdit {
+
 	/// Create a new workspace edit
 	pub fn new() -> Self {
 		Self { changes:Some(BBTreeMap::new()) }

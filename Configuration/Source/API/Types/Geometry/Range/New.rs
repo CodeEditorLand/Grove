@@ -9,9 +9,11 @@
 //! - Does not order the endpoints.
 
 impl GeometryRange {
+
 	/// Create a new range
 	pub fn new(start:Position, end:Position) -> Self { Self { end, start } }
 }
 
 use super::GeometryRange;
+
 use crate::API::Types::Geometry::Position::GeometryPosition as Position;

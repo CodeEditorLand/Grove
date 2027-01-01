@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl APIBridgeAPIBridgeImpl {
+
 	/// Retain a create/register result and build its JSON handle object.
 	///
 	/// The returned object carries the original `id`, a unique `handle`,
@@ -30,9 +31,13 @@ impl APIBridgeAPIBridgeImpl {
 	) -> serde_json::Value {
 		let Handle = self.RetainHandle(
 			extension_id,
+
 			method,
+
 			id,
+
 			disposable,
+
 			extra.clone(),
 		);
 
@@ -67,8 +72,11 @@ impl APIBridgeAPIBridgeImpl {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

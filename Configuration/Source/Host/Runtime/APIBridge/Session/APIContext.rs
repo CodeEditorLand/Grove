@@ -11,6 +11,7 @@
 /// API context representing an extension's API session
 #[derive(Debug, Clone)]
 pub struct SessionAPIContext {
+
 	/// Extension ID
 	pub extension_id:String,
 
@@ -33,8 +34,11 @@ pub struct SessionAPIContext {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use base64::Engine;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

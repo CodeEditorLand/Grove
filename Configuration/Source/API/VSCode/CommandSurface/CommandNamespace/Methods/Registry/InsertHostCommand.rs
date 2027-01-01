@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl CommandSurfaceCommandNamespace {
+
 	/// Insert a host-routed command marker and forward its registration.
 	pub(in crate::API::VSCode::CommandSurface::CommandNamespace) fn InsertHostCommand(
 		&self,
@@ -21,9 +22,11 @@ impl CommandSurfaceCommandNamespace {
 
 		let Command = self.Insert(
 			command_id.clone(),
+
 			Box::new(move |_| {
 				Err::<serde_json::Value, String>(format!(
 					"Command '{}' is routed through the host bridge",
+
 					ID
 				))
 			}),
@@ -31,6 +34,7 @@ impl CommandSurfaceCommandNamespace {
 
 		self.Notify(
 			method,
+
 			serde_json::json!({
 				"extension_id": "grove-extension",
 				"id": command_id,

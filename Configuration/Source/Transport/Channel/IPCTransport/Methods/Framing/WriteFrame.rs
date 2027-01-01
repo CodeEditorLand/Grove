@@ -15,10 +15,13 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 
 	Payload:&[u8],
 ) -> Result<(), IPCTransportError> {
+
 	if Payload.len() > MaximumFrameBytes {
 		return Err(IPCTransportError::SendFailed(format!(
 			"frame of {} bytes exceeds maximum {}",
+
 			Payload.len(),
+
 			MaximumFrameBytes
 		)));
 	}
@@ -37,6 +40,7 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 		.map_err(|Error| {
 			IPCTransportError::SendFailed(format!(
 				"failed to write frame header: {}",
+
 				Error
 			))
 		})?;
@@ -44,6 +48,7 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection.write_all(Payload).await.map_err(|Error| {
 		IPCTransportError::SendFailed(format!(
 			"failed to write frame body: {}",
+
 			Error
 		))
 	})?;
@@ -51,6 +56,7 @@ pub(in crate::Transport::Channel::IPCTransport) async fn Fn(
 	Connection.flush().await.map_err(|Error| {
 		IPCTransportError::SendFailed(format!(
 			"failed to flush frame: {}",
+
 			Error
 		))
 	})?;
@@ -68,7 +74,9 @@ use std::{
 };
 
 use async_trait::async_trait;
+
 use bytes::Bytes;
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	sync::{Mutex, RwLock},

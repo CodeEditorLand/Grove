@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl ProtocolConfiguration {
+
 	/// Create a new protocol configuration
 	pub fn new() -> Self {
 		Self {

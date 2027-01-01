@@ -22,6 +22,7 @@ pub mod WithMetadata;
 /// Transport message wrapper
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StrategyTransportMessage {
+
 	/// Message type identifier
 	pub message_type:String,
 
@@ -39,4 +40,5 @@ pub struct StrategyTransportMessage {
 }
 
 use bytes::Bytes;
+
 use serde::{Deserialize, Serialize};

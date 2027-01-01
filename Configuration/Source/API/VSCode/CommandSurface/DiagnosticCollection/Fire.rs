@@ -11,6 +11,7 @@
 //! - Never blocks the caller and does not track delivery.
 
 impl CommandSurfaceDiagnosticCollection {
+
 	/// Forward a notification to Mountain if a transport is wired.
 	pub(super) fn fire(&self, method:&str, params:serde_json::Value) {
 		match &self.transport {
@@ -24,6 +25,7 @@ impl CommandSurfaceDiagnosticCollection {
 
 						let _ = Hosted::Execution::Spawn::Owned(
 							Hosted::Execution::Lane::ExecutionLane::Background,
+
 							async move {
 								let _ = t.SendNoResponse(&bytes).await;
 							},

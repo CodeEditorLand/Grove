@@ -10,6 +10,7 @@
 //! - Reads compile-time environment values only.
 
 impl GroveMetadata {
+
 	/// Creates a new `Struct` with the current build information.
 	pub fn new() -> Self {
 		Self {
@@ -21,4 +22,5 @@ impl GroveMetadata {
 }
 
 use super::GroveMetadata;
+
 use crate::Version::Const as Version;

@@ -11,6 +11,7 @@
 
 /// Host function registry for WASM exports
 pub struct ContractHostFunctionRegistry {
+
 	/// Registered host functions
 	pub(in crate::WASM::Bridge::FunctionExport) functions:
 		Arc<BBTreeMap<String, RegisteredHostFunction>>,

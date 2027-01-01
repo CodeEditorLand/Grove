@@ -17,6 +17,7 @@
 /// and parsed `package.json` object.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExtensionSurfaceExtension {
+
 	/// The canonical extension identifier in the form of `publisher.name`
 	pub id:String,
 

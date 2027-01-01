@@ -9,6 +9,7 @@
 //! - See the item contract below for details.
 
 impl WindowSurfaceWindow {
+
 	/// Show an information message
 	pub async fn ShowInformationMessage(
 		&self,

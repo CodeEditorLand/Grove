@@ -11,6 +11,7 @@
 /// Extension info for listing
 #[derive(Debug, Clone)]
 pub struct ContractExtensionInfoRow {
+
 	/// Extension name
 	pub name:String,
 
