@@ -12,8 +12,11 @@ impl Default for SessionSelection {
 	fn default() -> Self {
 		Self {
 			end_character: 0,
+
 			end_line: 0,
+
 			start_character: 0,
+
 			start_line: 0,
 		}
 	}

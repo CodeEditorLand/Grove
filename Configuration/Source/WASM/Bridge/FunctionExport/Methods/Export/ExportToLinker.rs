@@ -17,6 +17,7 @@ impl BridgeFunctionExport {
 	/// `Linker::func_new` rejects the function.
 	pub async fn ExportToLinker<T>(
 		&self,
+
 		linker: &mut Linker<T>,
 	) -> Result<()>
 	where

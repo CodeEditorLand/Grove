@@ -12,6 +12,7 @@ impl APIBridgeAPIBridgeImpl {
 	/// Create an API context for an extension
 	pub async fn CreateContext(
 		&self,
+
 		extension_id: &str,
 	) -> Result<APIContext> {
 		let context_id =

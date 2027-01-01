@@ -134,7 +134,7 @@ Configuration/Source/
 | `Configuration/Source/Library.rs`                                         | Crate root; declares the modules and denies `unsafe_code`                                                                |
 | `Configuration/Source/Main.rs`                                            | Binary entry; initializes shared telemetry, parses the verb and dispatches                                               |
 | `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳 with one optional verb                                                      |
-| `Configuration/Source/CLI/Verb.rs`                                        | Closed six-verb enum: `Standalone`, `Service`, `Host` (`grpc` + `wasm`, non-wasm32), `Validate`, `Build`, `List`           |
+| `Configuration/Source/CLI/Verb.rs`                                        | Closed six-verb enum: `Standalone`, `Service`, `Host` (`grpc` + `wasm`, non-wasm32), `Validate`, `Build`, `List`         |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                                                                 |
 | `Configuration/Source/CLI/Run/Modes/RunStandalone.rs`                     | Builds the standalone host, transport and WASI grants                                                                    |
 | `Configuration/Source/CLI/Run/Modes/RunService.rs`                        | Registers with [`Mountain`][Mountain] ⛰️ and keeps running                                                               |
@@ -212,12 +212,12 @@ graph LR
 [`Grove`][Grove] 🌳 supports four transport strategies behind one
 `TransportStrategy` trait:
 
-| Strategy            | Feature gate         | Wire                                                                                                                                                                 | Use case                                        |
-| ------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Strategy            | Feature gate         | Wire                                                                                                                                                                 | Use case                                          |
+| ------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | **gRPC**            | `grpc` (default)     | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; correlation id echoed; `success` must be true                                                                  | Remote extension host / [`Mountain`][Mountain] ⛰️ |
-| **IPC**             | Always compiled      | Unix socket `grove-ipc.sock` or Windows named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap; one request in flight | Same-machine communication                      |
-| **WASM**            | `wasm` (default)     | `module_id:function_name:base64_args`; calls a guest export; string and structured arguments need `memory` and `__grove_alloc`                                       | Direct in-process module calls                  |
-| [**Mist**][Mist] 🌫️ | `websocket` (opt-in) | JSON-RPC over the [`Mist`][Mist] `WebSocket`; shared secret from `MountainWebSocketSecret`; 100/200/400/1000/2000 ms reconnect backoff; one retry                    | Event-driven Mountain/Sky traffic               |
+| **IPC**             | Always compiled      | Unix socket `grove-ipc.sock` or Windows named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap; one request in flight | Same-machine communication                        |
+| **WASM**            | `wasm` (default)     | `module_id:function_name:base64_args`; calls a guest export; string and structured arguments need `memory` and `__grove_alloc`                                       | Direct in-process module calls                    |
+| [**Mist**][Mist] 🌫️ | `websocket` (opt-in) | JSON-RPC over the [`Mist`][Mist] `WebSocket`; shared secret from `MountainWebSocketSecret`; 100/200/400/1000/2000 ms reconnect backoff; one retry                    | Event-driven Mountain/Sky traffic                 |
 
 ### Transport Selection 🎯
 

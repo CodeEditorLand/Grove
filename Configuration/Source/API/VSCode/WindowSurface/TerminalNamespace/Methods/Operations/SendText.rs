@@ -13,7 +13,9 @@ impl WindowSurfaceTerminalNamespace {
 	/// `terminal:sendText` when a transport is wired.
 	pub async fn SendText(
 		&self,
+
 		handle: u32,
+
 		text: &str,
 	) -> Result<(), String> {
 		let Text = text.to_string();

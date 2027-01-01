@@ -13,6 +13,7 @@ impl CommandSurfaceCommandNamespace {
 	pub fn NewWithTransport(transport: Arc<Transport>) -> Self {
 		Self {
 			commands: Arc::new(BBTreeMap::new()),
+
 			transport: Some(transport),
 		}
 	}

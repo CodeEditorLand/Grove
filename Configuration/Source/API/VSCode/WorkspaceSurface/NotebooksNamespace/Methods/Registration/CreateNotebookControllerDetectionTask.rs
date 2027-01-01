@@ -12,6 +12,7 @@ impl WorkspaceSurfaceNotebooksNamespace {
 	/// Create a notebook controller detection task.
 	pub fn CreateNotebookControllerDetectionTask(
 		&self,
+
 		ID: &str,
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(

@@ -12,7 +12,9 @@ impl WorkspaceSurfaceNotebooksNamespace {
 	/// Create a notebook controller.
 	pub fn CreateNotebookController(
 		&self,
+
 		ID: &str,
+
 		Label: &str,
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(

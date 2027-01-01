@@ -17,6 +17,7 @@ impl BridgeHostBridge {
 	/// dropped before a response arrived.
 	pub async fn AwaitResponse(
 		&self,
+
 		token: u64,
 	) -> BridgeResult<HostResponse> {
 		let Receiver = {

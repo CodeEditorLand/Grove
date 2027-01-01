@@ -12,6 +12,7 @@ impl Clone for LanguageSurfaceLmNamespace {
 	fn clone(&self) -> Self {
 		Self {
 			store: Arc::clone(&self.store),
+
 			transport: self.transport.clone(),
 		}
 	}

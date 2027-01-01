@@ -17,6 +17,7 @@ impl ErrorGroveErrorEnum {
 	) -> Self {
 		Self::ConnectionError {
 			endpoint: endpoint.into(),
+
 			reason: reason.into(),
 		}
 	}

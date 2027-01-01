@@ -1,7 +1,7 @@
 # Changelog - [`Grove`][Grove] 🌳
 
-[`Grove`][Grove] 🌳 is our Rust/WASM extension-host sidecar - the future home for
-extensions we want to run sandboxed in WebAssembly instead of the Node.js
+[`Grove`][Grove] 🌳 is our Rust/WASM extension-host sidecar - the future home
+for extensions we want to run sandboxed in WebAssembly instead of the Node.js
 [`Cocoon`][Cocoon] 🦋 process. This file records what we built in our voice,
 version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -15,12 +15,12 @@ transport the rest of the fleet uses."
 ### Added
 
 - **Language-provider registration system** (`dfa6dad`, 2026-04-05) -
-  [`Grove`][Grove] 🌳 can now accept `register*Provider` calls from a hosted WASM
-  extension and hold the provider registry in process.
-- **Provider-registration forwarding to [`Mountain`][Mountain] ⛰️ via transport**
-  (`cb994d4`, 2026-04-06). The registry from `dfa6dad` now round-trips so the
-  workbench sees [`Grove`][Grove] 🌳's provider list the same way it sees
-  [`Cocoon`][Cocoon] 🦋's.
+  [`Grove`][Grove] 🌳 can now accept `register*Provider` calls from a hosted
+  WASM extension and hold the provider registry in process.
+- **Provider-registration forwarding to [`Mountain`][Mountain] ⛰️ via
+  transport** (`cb994d4`, 2026-04-06). The registry from `dfa6dad` now
+  round-trips so the workbench sees [`Grove`][Grove] 🌳's provider list the same
+  way it sees [`Cocoon`][Cocoon] 🦋's.
 - **Comprehensive README expansion** (`ef66c60`, 2026-04-05) - first pass at
   user-facing documentation now that the host actually does something.
 
@@ -40,8 +40,9 @@ transport the rest of the fleet uses."
 - **Transport-layer PascalCase migration** completed (`5b390de`, `c10204d`,
   2026-04-04), obsolete snake_case stubs removed (`c3a3f0a`).
 - **`TransportConfig` from [`Common`][Common] 🧑🏻‍🏭 library properly stored in
-  `TransportAdapter`** (`5b5f89d`, 2026-04-06) - [`Grove`][Grove] 🌳 now consumes
-  [`Common`][Common] 🧑🏻‍🏭's transport vocabulary instead of carrying its own.
+  `TransportAdapter`** (`5b5f89d`, 2026-04-06) - [`Grove`][Grove] 🌳 now
+  consumes [`Common`][Common] 🧑🏻‍🏭's transport vocabulary instead of carrying its
+  own.
 - **`LAND_DEV_LOG` env var renamed to `Trace`** (`0f25ffc`, 2026-04-28) for the
   user-facing knob.
 
@@ -87,8 +88,8 @@ integration-test suite, all inside February 2026.
 - **WASM error handling refined**, Rust deps updated (`a3d3f8a`, 2026-02-27).
 - **Unused-variable warnings and dead code cleared** (`88e037d`, 2026-02-27).
 - **Workbench fix** (`133eeea`, 2026-02-14) - the consumer side in
-  [`Mountain`][Mountain] ⛰️ learned to talk to [`Grove`][Grove] 🌳 cleanly during
-  the editor-launch boot path.
+  [`Mountain`][Mountain] ⛰️ learned to talk to [`Grove`][Grove] 🌳 cleanly
+  during the editor-launch boot path.
 
 ### Added / Changed (March 2026)
 
@@ -103,18 +104,19 @@ integration-test suite, all inside February 2026.
 
 ## [v1.x] - Pre-Scaffold (April - September 2025)
 
-[`Grove`][Grove] 🌳 existed as a placeholder repository through 2025. Four commits
-across the year (`7987ab6` 2025-04-16, `e9371dd` 2025-06-02, `4a4656e`
+[`Grove`][Grove] 🌳 existed as a placeholder repository through 2025. Four
+commits across the year (`7987ab6` 2025-04-16, `e9371dd` 2025-06-02, `4a4656e`
 2025-06-08, `98c62c5` 2025-09-09) - all unlabelled scaffolding pushes. No
 published source surface. The real implementation arrived in v2.0 with the
 February 2026 buildout above.
 
 ## [v0.0] - Project Inception
 
-Empty repository created. [`Grove`][Grove] 🌳 sat in the architecture diagrams as
-"the future Rust/WASM extension host" while we built out [`Cocoon`][Cocoon] 🦋
-(the Node.js extension host) and the rest of the fleet. The 14-commit buildout
-on **2026-02-08** (`a408d36` through `15ba658`) was the first real work.
+Empty repository created. [`Grove`][Grove] 🌳 sat in the architecture diagrams
+as "the future Rust/WASM extension host" while we built out
+[`Cocoon`][Cocoon] 🦋 (the Node.js extension host) and the rest of the fleet.
+The 14-commit buildout on **2026-02-08** (`a408d36` through `15ba658`) was the
+first real work.
 
 ---
 

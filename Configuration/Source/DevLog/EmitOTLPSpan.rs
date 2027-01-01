@@ -15,8 +15,11 @@
 /// `Console::Telemetry` exporter does the POST.
 pub fn Fn(
 	Name: &str,
+
 	StartNano: u64,
+
 	EndNano: u64,
+
 	Attributes: &[(&str, &str)],
 ) {
 	#[cfg(debug_assertions)]

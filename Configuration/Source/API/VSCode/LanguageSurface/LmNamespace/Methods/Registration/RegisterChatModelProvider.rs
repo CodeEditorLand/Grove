@@ -13,7 +13,9 @@ impl LanguageSurfaceLmNamespace {
 	/// a `Disposable` that removes the registration and forwards disposal.
 	pub fn RegisterChatModelProvider(
 		&self,
+
 		ID: &str,
+
 		Label: &str,
 	) -> Disposable {
 		crate::API::VSCode::Contract::Registration::Register::Fn(

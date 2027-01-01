@@ -12,6 +12,7 @@ impl BridgeFunctionExport {
 	/// Get function statistics
 	pub async fn GetFunctionStats(
 		&self,
+
 		name: &str,
 	) -> Option<FunctionStatsRow> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())

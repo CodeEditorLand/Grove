@@ -12,6 +12,7 @@ impl WindowSurfaceWindow {
 	/// Register a webview panel serializer for `view_type`.
 	pub fn RegisterWebviewPanelSerializer(
 		&self,
+
 		view_type: &str,
 	) -> Disposable {
 		Registration::Register::Fn(
