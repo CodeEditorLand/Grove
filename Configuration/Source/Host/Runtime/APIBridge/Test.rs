@@ -151,6 +151,12 @@ mod Test {
 				continue;
 			};
 
+			// Match arms sit at exactly three tabs; indented literal lines inside arm
+			// bodies are data, not arm names.
+			if Rest.starts_with('\t') {
+				continue;
+			}
+
 			let Rest = Rest.trim_start();
 
 			if !(Rest.starts_with('"') || Rest.starts_with('|')) {
