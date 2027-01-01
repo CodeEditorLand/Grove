@@ -5,7 +5,7 @@
 //! - `Emoji: &str`: the emoji the index card leads with.
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders the emoji, then
 //!   a Markdown link to `Model.URL` labelled with `Model.Name`.
-//! - `MUST` take the name and link from `TemplateCore::Model::Struct`; neither
+//! - `MUST` take the name and link from `TemplateCore::Model::TemplateCoreModelRow`; neither
 //!   is typed into the template.
 //!
 //! ## Limits
