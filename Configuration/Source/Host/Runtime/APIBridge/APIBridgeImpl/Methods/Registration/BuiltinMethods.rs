@@ -1,0 +1,362 @@
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Registration::BuiltinMethods: the typed built-in API method rows
+//!
+//! ## Contract
+//!
+//! - `Shape::Enum` is the closed built-in method family: `Bridge` (`api.dispose`),
+//!   `Event` (`*.onDid*`/`*.onWill*` subscriptions), `Handle` (per-object handle
+//!   methods) and `Api` (namespace methods and properties).
+//! - `Row` is one typed built-in method row (`Name`, `Description`, `Shape`);
+//!   `Const: Table` is the one built-in method surface and `Rows()` returns its
+//!   rows.
+//! - `Validate(Table)` refuses an empty name, an empty description or a repeated
+//!   name; `RegisterBuiltinMethods` registers one `APIMethodInfo` per row and
+//!   the APIBridge test proves every row names a `DispatchBuiltin` arm and every
+//!   arm names a row.
+//!
+//! ## Limits
+//!
+//! - Method names and descriptions are authored built-in surface policy rows;
+//!   they do not derive from the upstream vscode.d.ts/extHost facts yet.
+
+// Closed built-in API method family.
+Common::Notice::Define_Closed_Module!(Shape, Default = Api, Bridge, Api, Event, Handle);
+
+/// One typed built-in API method row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Row {
+	/// Built-in method name as dispatched by `DispatchBuiltin`.
+	pub Name:&'static str,
+	/// One-line method description surfaced by `GetMethods`.
+	pub Description:&'static str,
+	/// Built-in method family.
+	pub Shape:Shape::Enum,
+}
+
+/// One typed built-in method table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Table {
+	/// Ordered built-in method rows.
+	pub Rows:&'static [Row],
+}
+
+/// The one built-in method row owner.
+pub const Const:Table = Table {
+	Rows:&[
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+		},
+	],
+};
+
+/// Every built-in method row, in registration order.
+pub fn Rows() -> &'static [Row] {
+	Const.Rows
+}
+
+/// Validate that every row has a name and description and that names are unique.
+pub fn Validate(Table:&Table) -> Result<(), String> {
+	for (Index, Row) in Table.Rows.iter().enumerate() {
+		if Row.Name.trim().is_empty() {
+			return Err(format!("built-in method row {Index} has no name"));
+		}
+
+		if Row.Description.trim().is_empty() {
+			return Err(format!(
+				"built-in method `{}` has no description",
+				Row.Name
+			));
+		}
+
+		if Table.Rows[..Index]
+			.iter()
+			.any(|Other| Other.Name == Row.Name)
+		{
+			return Err(format!(
+				"built-in method `{}` is registered twice",
+				Row.Name
+			));
+		}
+	}
+
+	Ok(())
+}

@@ -41,6 +41,19 @@ mod Test {
 
 		assert!(Names.contains(&"languages.match".to_string()));
 
+		let Rows =
+			crate::Host::Runtime::APIBridge::APIBridgeImpl::Methods::Registration::BuiltinMethods::Rows();
+
+		assert_eq!(Names.len(), Rows.len());
+
+		for Row in Rows {
+			assert!(
+				Names.contains(&Row.Name.to_string()),
+				"built-in `{}` is registered",
+				Row.Name
+			);
+		}
+
 		let Response = Bridge
 			.Call(APICallRequest {
 				api_method:"env.appName".to_string(),
@@ -114,6 +127,65 @@ mod Test {
 				.expect("call")
 				.success
 		);
+	}
+
+	/// Every built-in method row names exactly one `DispatchBuiltin` match arm
+	/// and every arm names a row, so the typed owner cannot drift from the
+	/// dispatcher and no hand list can reappear beside it.
+	#[test]
+	fn builtin_rows_match_dispatch_arms() {
+		use crate::Host::Runtime::APIBridge::APIBridgeImpl::Methods::Registration::BuiltinMethods;
+
+		BuiltinMethods::Validate(&BuiltinMethods::Const)
+			.expect("built-in rows validate");
+
+		let Rows = BuiltinMethods::Rows();
+
+		let Dispatch =
+			include_str!("APIBridgeImpl/Methods/Dispatch/DispatchBuiltin.rs");
+
+		let mut Arms:Vec<String> = Vec::new();
+
+		for Line in Dispatch.lines() {
+			let Some(Rest) = Line.strip_prefix("\t\t\t") else {
+				continue;
+			};
+
+			let Rest = Rest.trim_start();
+
+			if !(Rest.starts_with('"') || Rest.starts_with('|')) {
+				continue;
+			}
+
+			let Rest = Rest.strip_prefix('|').unwrap_or(Rest).trim_start();
+
+			let mut Parts = Rest.split('"');
+
+			let _ = Parts.next();
+
+			while let Some(Name) = Parts.next() {
+				if Parts.next().is_none() {
+					break;
+				}
+
+				Arms.push(Name.to_string());
+			}
+		}
+
+		for Row in Rows {
+			assert!(
+				Arms.iter().any(|Arm| Arm == Row.Name),
+				"built-in method `{}` has no DispatchBuiltin arm",
+				Row.Name
+			);
+		}
+
+		for Arm in &Arms {
+			assert!(
+				Rows.iter().any(|Row| Row.Name == Arm.as_str()),
+				"DispatchBuiltin arm `{Arm}` has no built-in method row"
+			);
+		}
 	}
 
 	#[tokio::test]
