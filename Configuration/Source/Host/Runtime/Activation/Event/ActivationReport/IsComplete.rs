@@ -2,15 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::IsComplete(&self) -> bool`: true when `failed` is empty.
+//! - `Fn(&EventActivationReport) -> bool`: true when `failed` is empty.
 //!
 //! ## Limits
 //!
 //! - An empty report counts as complete.
 
-impl EventActivationReport {
-	/// Whether every attempted extension activated
-	pub fn IsComplete(&self) -> bool { self.failed.is_empty() }
-}
+/// Whether every attempted extension activated
+pub fn Fn(Report:&EventActivationReport) -> bool { Report.failed.is_empty() }
 
 use super::EventActivationReport;

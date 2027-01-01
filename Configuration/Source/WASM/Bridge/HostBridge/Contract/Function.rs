@@ -8,6 +8,9 @@
 //! ## Limits
 //!
 //! - At most one of the callbacks is set by the bridge's registration methods.
+//! - Classification: operational mechanism payload (host-function registration
+//!   record carrying the optional fn-pointer callbacks and signature), not a
+//!   Container row; `BridgeHostBridge` stores it in its live registry.
 
 /// Host function definition
 #[derive(Debug)]

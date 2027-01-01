@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::New() -> Self`: returns an empty report.
+//! - `Fn() -> EventActivationReport`: returns an empty report.
 //!
 //! ## Limits
 //!
-//! - Delegates to `Default`.
+//! - Delegates to `Default`; the report is a boundary payload (not a
+//!   Container row), so the builder stays a free function over the body.
 
-impl EventActivationReport {
-	/// An empty report
-	pub fn New() -> Self { Self::default() }
-}
+/// An empty report
+pub fn Fn() -> EventActivationReport { EventActivationReport::default() }
 
 use super::EventActivationReport;

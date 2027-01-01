@@ -37,7 +37,7 @@ impl MainEntryRow {
 
 				let report = host.ActivateAll().await?;
 
-				if !report.IsComplete() {
+				if !ActivationReport::IsComplete::Fn(&report) {
 					for failure in &report.failed {
 						dev_log!(
 							"extensions",
@@ -56,7 +56,7 @@ impl MainEntryRow {
 					return Err(anyhow::anyhow!(
 						"{} of {} extension(s) failed to activate: {}",
 						report.failed.len(),
-						report.Attempted(),
+						ActivationReport::Attempted::Fn(&report),
 						ids.join(", ")
 					));
 				}
@@ -95,6 +95,7 @@ use crate::{
 		Build::RuntimeBuild::BuildRuntimeBuild as RuntimeBuild,
 		Main::{CLIArgs::CLIArgument as CLIArgs, Entry::MainEntryRow},
 	},
+	Host::Runtime::Activation::Event::ActivationReport,
 	Transport::Strategy::Transport::StrategyTransport as Transport,
 	dev_log,
 };

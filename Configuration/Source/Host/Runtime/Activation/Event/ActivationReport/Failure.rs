@@ -10,6 +10,8 @@
 //!
 //! - Downcasting succeeds only when the producer stored an `ActivationError`; a
 //!   string-formatted reason does not downcast.
+//! - Classification: boundary payload (one failed extension with its live
+//!   `anyhow::Error`), not a Container row.
 
 /// One extension that failed to activate, with the typed reason it failed.
 #[derive(Debug)]

@@ -20,7 +20,7 @@ impl ExtensionExtensionHost {
 
 		let extensions = self.extension_manager.ListExtensions().await;
 
-		let mut report = ActivationReport::EventActivationReport::New();
+		let mut report = ActivationReport::New::Fn();
 
 		for extension_id in extensions {
 			match self.activate(&extension_id).await {

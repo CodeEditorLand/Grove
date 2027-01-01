@@ -26,6 +26,11 @@
 //!   peer).
 //! - `LoadExtension` stages an in-memory manifest and binary under the system
 //!   temporary directory; staged directories are not removed on unload.
+//! - Classification: live operational adapter state (`HostServer`), its tonic
+//!   service value (`HostService`) and a loaded-module handle (`LoadedModule`,
+//!   holding the loader that compiled the module) are operational
+//!   stores/mechanisms (broadcast channel, shared maps, module registry, clock),
+//!   not Container rows; they are not `Clone` and own their runtime state.
 //!
 //! ## Hierarchy
 //!
