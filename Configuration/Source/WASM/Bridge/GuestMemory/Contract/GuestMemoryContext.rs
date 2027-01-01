@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the
+//! - `ContractGuestMemoryContext`: exposes `ReadBytes`, `WriteBytes` and `Allocate`, plus the
 //!   composite helpers `AllocateAndWrite`, `AllocateLengthPrefixedString` and
 //!   `ReadLengthPrefixedString`.
 //! - `Caller` and `StoreInstance` implement the trait: the former looks exports

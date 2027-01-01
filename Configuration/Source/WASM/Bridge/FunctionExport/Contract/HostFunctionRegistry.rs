@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: registered host functions keyed by name, plus the associated
+//! - `ContractHostFunctionRegistry`: registered host functions keyed by name, plus the associated
 //!   host bridge handle.
 //!
 //! ## Limits

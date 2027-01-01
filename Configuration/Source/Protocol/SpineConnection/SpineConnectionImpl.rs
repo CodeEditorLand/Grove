@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: protocol config, connection state, heartbeat config, last
+//! - `SpineConnectionSpineConnectionImpl`: protocol config, connection state, heartbeat config, last
 //!   heartbeat timestamp and metrics.
 //! - `Methods::New::new(<Config>) -> Self`: starts `Disconnected` with default
 //!   heartbeat config and zeroed metrics.

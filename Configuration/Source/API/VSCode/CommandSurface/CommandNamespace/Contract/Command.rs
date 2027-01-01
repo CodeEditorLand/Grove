@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the unique command identifier.
+//! - `ContractCommandRow`: the unique command identifier.
 //!
 //! ## Limits
 //!

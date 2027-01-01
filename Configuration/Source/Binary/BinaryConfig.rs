@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `name`, `version`, `verbose` and `debug` flags.
+//! - `BinaryConfiguration`: `name`, `version`, `verbose` and `debug` flags.
 //! - `Struct::new() -> Self` / `Default`: builds the `grove` configuration with
 //!   `CARGO_PKG_VERSION` and `debug` set from `cfg!(debug_assertions)`.
 //! - `Struct::WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>) -> Self`: set
@@ -14,7 +14,7 @@
 //! - Classification: internal binary configuration row; `BinaryConfigurationKind`
 //!   binds the body and `BinaryConfigurationRow = Common::Notice::Container<
 //!   BinaryConfigurationKind>` is the canonical Container row; body builders
-//!   (`new`/`Default`/`WithVerbose`/`WithDebug`) remain on `Struct`.
+//!   (`new`/`Default`/`WithVerbose`/`WithDebug`) remain on `BinaryConfiguration`.
 
 pub mod Default;
 

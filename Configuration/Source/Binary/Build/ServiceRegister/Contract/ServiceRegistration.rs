@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: service name, type, version, endpoint, capabilities and
+//! - `ContractServiceRegistration`: service name, type, version, endpoint, capabilities and
 //!   metadata.
 //!
 //! ## Limits

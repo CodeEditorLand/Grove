@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: `Send + Sync` accessors for the `package.json` metadata fields.
+//! - `ExtensionExtensionMetadata`: `Send + Sync` accessors for the `package.json` metadata fields.
 //!
 //! ## Limits
 //!

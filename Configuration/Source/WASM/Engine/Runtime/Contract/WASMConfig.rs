@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: memory limit, max execution time, WASI, debug, threads,
+//! - `WASMConfiguration`: memory limit, max execution time, WASI, debug, threads,
 //!   host-memory, fuel, lazy-compilation, cache and optimization flags, plus
 //!   the WASI capability grants.
 //! - `Default` uses `DefaultMemoryLimitMB`,

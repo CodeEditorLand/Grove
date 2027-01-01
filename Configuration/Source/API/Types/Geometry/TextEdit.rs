@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `range` and its replacement `new_text`, serialized as `range`
+//! - `GeometryTextEdit`: a `range` and its replacement `new_text`, serialized as `range`
 //!   and `newText`.
 //! - `Struct::new(<Range>, <NewText>) -> Self` and `Struct::replace(<Range>,
 //!   <NewText>) -> Self`: replace the range's text.

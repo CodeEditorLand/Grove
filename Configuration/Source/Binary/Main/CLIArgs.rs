@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: carries `mode`, optional `extension`, `transport`,
+//! - `CLIArgument`: carries `mode`, optional `extension`, `transport`,
 //!   `grpc_address`, `mountain_address`, `wasi`, `memory_limit_mb`,
 //!   `max_execution_time_ms` and `verbose`.
 //! - `Default`: sets `mode` to `standalone`, `transport` to `wasm`, addresses

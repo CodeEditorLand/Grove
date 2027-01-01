@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `fn(Vec<Bytes>) -> Result<Bytes>`.
+//! - `CallbackHostFunctionCallback`: `fn(Vec<Bytes>) -> Result<Bytes>`.
 //!
 //! ## Limits
 //!

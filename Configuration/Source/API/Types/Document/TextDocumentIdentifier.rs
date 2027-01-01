@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a document `uri`.
+//! - `DocumentTextDocumentIdentifier`: a document `uri`.
 //! - `Struct::new(<URI>) -> Self`: builds the identifier.
 //!
 //! ## Limits

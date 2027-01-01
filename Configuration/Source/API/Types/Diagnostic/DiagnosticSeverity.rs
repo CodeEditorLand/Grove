@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the severity codes, `Error = 0`, `Warning = 1`, `Information = 2`,
+//! - `DiagnosticDiagnosticSeverity`: the severity codes, `Error = 0`, `Warning = 1`, `Information = 2`,
 //!   `Hint = 3`.
 //! - `MUST` serialize and deserialize as variant name strings.
 //!

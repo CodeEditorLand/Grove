@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: adapter state shared by the tonic services: the live
+//! - `HostServer`: adapter state shared by the tonic services: the live
 //!   `ExtensionHost`, the event broadcast channel, per-extension configuration
 //!   maps, the loaded WASM module registry and the start instant.
 //! - `HostService`: the tonic service value implementing `GroveService` and

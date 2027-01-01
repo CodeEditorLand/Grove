@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: owns the extension manager, module loader, host config,
+//! - `EngineActivationEngine`: owns the extension manager, module loader, host config,
 //!   activation bound, permit pool, event handlers, activation history and
 //!   live-guest dispatcher.
 //! - `Methods::Construction::New::new(<ExtensionManager>, <Config>) -> Self`:

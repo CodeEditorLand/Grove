@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the store that owns the instance and the instantiated module.
+//! - `ContractModuleInstance`: the store that owns the instance and the instantiated module.
 //! - `Debug` prints `ModuleInstance { .. }` without the store or instance.
 //!
 //! ## Limits

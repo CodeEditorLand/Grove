@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: thiserror error covering extension, activation, transport, WASM,
+//! - `ErrorGroveErrorEnumType`: thiserror error covering extension, activation, transport, WASM,
 //!   API, configuration, I/O, serialization, timeout, argument and
 //!   implementation failures.
 //!

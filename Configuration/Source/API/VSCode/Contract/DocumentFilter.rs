@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds optional `language`, `scheme` and `pattern` filters,
+//! - `ContractDocumentFilter`: holds optional `language`, `scheme` and `pattern` filters,
 //!   serialized under those names.
 //! - `MUST` treat each field as optional: an unset field imposes no constraint.
 //!

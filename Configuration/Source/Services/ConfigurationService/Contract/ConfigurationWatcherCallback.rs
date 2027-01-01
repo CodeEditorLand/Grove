@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>`.
+//! - `ContractConfigurationWatcherCallback`: `Arc<RwLock<dyn Fn(String, Value) -> Result<()> + Send + Sync>>`.
 //!
 //! ## Limits
 //!

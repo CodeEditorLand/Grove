@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: documentation content as a `kind` and a `value` string.
+//! - `CompletionCompletionItemDocumentationValue`: documentation content as a `kind` and a `value` string.
 //!
 //! ## Limits
 //!

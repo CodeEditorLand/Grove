@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: id, display name, description, version, publisher, path, entry
+//! - `ContractExtensionInfoRowType`: id, display name, description, version, publisher, path, entry
 //!   point, type, state, activation events, capabilities and dependencies.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `I32`, `I64`, `F32`, `F64`, `Ptr` and `Length`.
+//! - `SignatureParamType`: `I32`, `I64`, `F32`, `F64`, `Ptr` and `Length`.
 //!
 //! ## Limits
 //!

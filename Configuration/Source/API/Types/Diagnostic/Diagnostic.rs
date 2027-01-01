@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a message with range, optional severity, code, source, tags and
+//! - `DiagnosticDiagnostic`: a message with range, optional severity, code, source, tags and
 //!   related information.
 //! - `Struct::new(<Range>, <Message>) -> Self`: builds a diagnostic with only
 //!   the range and message set and every optional field `None`.

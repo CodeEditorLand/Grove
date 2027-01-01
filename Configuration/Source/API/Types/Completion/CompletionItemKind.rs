@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the completion item kind codes, from `Text = 1` through
+//! - `CompletionCompletionItemKind`: the completion item kind codes, from `Text = 1` through
 //!   `TypeParameter = 25`.
 //! - `MUST` serialize and deserialize as variant name strings.
 //!

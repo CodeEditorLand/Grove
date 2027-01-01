@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: connection, serialization, deserialization, invalid-message,
+//! - `ProtocolProtocolError`: connection, serialization, deserialization, invalid-message,
 //!   timeout and protocol failures.
 //!
 //! ## Limits

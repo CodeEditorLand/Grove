@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: optional `overwrite` and `ignore_if_exists` flags for file
+//! - `FileCreateFileOptions`: optional `overwrite` and `ignore_if_exists` flags for file
 //!   creation.
 //! - `MUST` serialize the flags under `overwrite` and `ignoreIfExists`.
 //!

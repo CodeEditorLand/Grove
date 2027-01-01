@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a related `location` paired with its `message`.
+//! - `DiagnosticDiagnosticRelatedInformation`: a related `location` paired with its `message`.
 //!
 //! ## Limits
 //!

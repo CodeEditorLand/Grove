@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: function-not-found, invalid-signature, serialization,
+//! - `ErrorBridgeError`: function-not-found, invalid-signature, serialization,
 //!   deserialization, host-function, timeout and bridge-closed failures.
 //!
 //! ## Limits

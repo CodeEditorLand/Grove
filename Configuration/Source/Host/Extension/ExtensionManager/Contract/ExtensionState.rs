@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: Discovered, Loading, Loaded, Activating, Active, Deactivating,
+//! - `ContractExtensionState`: Discovered, Loading, Loaded, Activating, Active, Deactivating,
 //!   Inactive, Failed and Unloaded extension states.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: extension id, event name, delivered flag, optional handler,
+//! - `EventDispatcherEventDispatchResult`: extension id, event name, delivered flag, optional handler,
 //!   optional guest status, optional error and duration in milliseconds.
 //!
 //! ## Limits

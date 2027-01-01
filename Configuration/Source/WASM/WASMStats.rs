@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: counts of loaded modules, active instances, total memory, total
+//! - `WASMWASMStats`: counts of loaded modules, active instances, total memory, total
 //!   execution time and function calls.
 //! - `Default`: starts every field at zero.
 //!

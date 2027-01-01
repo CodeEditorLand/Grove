@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `uri` and optional `CreateFileOptions`.
+//! - `FileFileCreate`: a `uri` and optional `CreateFileOptions`.
 //! - `MUST` serialize the options field under `options`.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: total loaded/activated/deactivated/failed counts and total
+//! - `ContractExtensionStats`: total loaded/activated/deactivated/failed counts and total
 //!   activation time in milliseconds; `Default` zeroes them.
 //!
 //! ## Limits

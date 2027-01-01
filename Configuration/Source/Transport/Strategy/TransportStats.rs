@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: sent, received and error counts, byte counters, running average
+//! - `StrategyTransportStats`: sent, received and error counts, byte counters, running average
 //!   latency and uptime seconds.
 //! - `RecordSent`, `RecordReceived` and `RecordError` update the counters.
 //!

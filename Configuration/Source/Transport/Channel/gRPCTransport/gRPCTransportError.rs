@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: connection, send, receive, not-connected, timeout and generic gRPC
+//! - `gRPCTransportgRPCTransportError`: connection, send, receive, not-connected, timeout and generic gRPC
 //!   failures.
 //! - `IsConnectionLost`: true for `NotConnected` and `ConnectionFailed`.
-//! - `FromTransportError` / `FromStatus`: map tonic errors into `Enum`.
+//! - `FromTransportError` / `FromStatus`: map tonic errors into `gRPCTransportgRPCTransportError`.
 //!
 //! ## Limits
 //!

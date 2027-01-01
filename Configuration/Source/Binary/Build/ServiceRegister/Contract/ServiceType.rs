@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: ExtensionHost (0), Configuration (1), Logging, FileSystem,
+//! - `ContractServiceType`: ExtensionHost (0), Configuration (1), Logging, FileSystem,
 //!   Terminal, LanguageServer, DebugAdapter, Custom (99).
 //!
 //! ## Limits

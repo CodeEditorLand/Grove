@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: associated `Event` type plus `subscribe` and `unsubscribe`.
+//! - `LifecycleObservable`: associated `Event` type plus `subscribe` and `unsubscribe`.
 //!
 //! ## Limits
 //!

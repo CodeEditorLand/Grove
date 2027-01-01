@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: host directory path and guest-visible mount path.
+//! - `WasiPreopenDirectory`: host directory path and guest-visible mount path.
 //!
 //! ## Limits
 //!

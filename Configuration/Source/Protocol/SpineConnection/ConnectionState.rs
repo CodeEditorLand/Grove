@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Disconnected`, `Connecting`, `Connected` and `Error`.
+//! - `SpineConnectionConnectionState`: `Disconnected`, `Connecting`, `Connected` and `Error`.
 //!
 //! ## Limits
 //!

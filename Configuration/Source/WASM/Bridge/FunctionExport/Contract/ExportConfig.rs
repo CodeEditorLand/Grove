@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `auto_export`, `enable_stats`, `max_functions`, `name_prefix`
+//! - `ExportConfiguration`: `auto_export`, `enable_stats`, `max_functions`, `name_prefix`
 //!   and `guest_allocator`.
 //! - `Default` enables export and stats, allows 1000 functions, prefixes
 //!   `host_` and uses `__grove_alloc` for string returns.

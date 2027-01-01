@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: completion trigger kind with discriminants `0`-`2`, serialized as
+//! - `CompletionItemProviderCompletionTriggerKind`: completion trigger kind with discriminants `0`-`2`, serialized as
 //!   `Invoke`, `TriggerCharacter` and `TriggerForIncompleteCompletions`.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: connection and request timeouts, maximum retries, retry delay,
+//! - `TransportConfiguration`: connection and request timeouts, maximum retries, retry delay,
 //!   keepalive flag and keepalive interval.
 //! - `Default`: installs the two `Limit` timeout constants, 3 retries, a 1 s
 //!   retry delay, keepalive on and a 30 s keepalive interval.

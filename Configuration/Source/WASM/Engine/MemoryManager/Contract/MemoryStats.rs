@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: total allocated bytes/MB, allocation and deallocation counts and
+//! - `ContractMemoryStats`: total allocated bytes/MB, allocation and deallocation counts and
 //!   peak usage bytes/MB.
 //! - `RecordAllocation`, `RecordDeallocation` and `RecordGrowth` update the
 //!   counters and peak usage; `Default` zeroes them.

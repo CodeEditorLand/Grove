@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap root parser named `Grove` with one optional
+//! - `CLIRootRow`: the clap root parser named `Grove` with one optional
 //!   `CLI::Verb::CLIVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Run::Fn::Fn` refuses it because
 //!   every mode needs a verb (mechanism: `Option` field).

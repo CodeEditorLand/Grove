@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: version, Mountain endpoint, connection timeout, heartbeat
+//! - `ProtocolConfiguration`: version, Mountain endpoint, connection timeout, heartbeat
 //!   interval, message buffer size, TLS and compression flags.
 //! - `Default`: version `1.0.0`, endpoint `ws://127.0.0.1:5051`, 5000 ms
 //!   timeout, 30 s heartbeat and 8192-byte buffer; TLS and compression

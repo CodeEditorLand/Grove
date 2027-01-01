@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: name, parameter types, optional return type and async flag.
+//! - `SignatureFunctionSignature`: name, parameter types, optional return type and async flag.
 //!
 //! ## Limits
 //!

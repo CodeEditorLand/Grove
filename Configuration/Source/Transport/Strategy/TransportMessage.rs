@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: message type identifier, message ID, timestamp, payload and
+//! - `StrategyTransportMessage`: message type identifier, message ID, timestamp, payload and
 //!   optional metadata.
 //! - `new` assigns a UUID and Unix timestamp, `WithMetadata` sets metadata,
 //!   `ToBytes` and `FromBytes` serialize through JSON.

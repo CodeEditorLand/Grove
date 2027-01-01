@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: Created, Initializing, Ready, Running, ShuttingDown, Terminated
+//! - `ContractHostState`: Created, Initializing, Ready, Running, ShuttingDown, Terminated
 //!   and Error host states.
 //!
 //! ## Limits

@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - Delegates to `Empty::Struct::empty` and `Zero::Struct::zero`.
+//! - Delegates to `Empty::ProviderEmpty::empty` and `Zero::Struct::zero`.
 
 impl Default for GeometryRange {
 	fn default() -> Self { Self::empty(Position::zero()) }

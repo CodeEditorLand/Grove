@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `I32`, `I64`, `F32`, `F64`, `String` and `Void`.
+//! - `SignatureReturnType`: `I32`, `I64`, `F32`, `F64`, `String` and `Void`.
 //! - `String` is the host-function string-return ABI: the exported wrapper
 //!   returns an `i32` pointer to a length-prefixed guest string allocated
 //!   through `__grove_alloc`.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: name, signature, optional sync callback and optional async
+//! - `ContractFunction`: name, signature, optional sync callback and optional async
 //!   callback.
 //!
 //! ## Limits

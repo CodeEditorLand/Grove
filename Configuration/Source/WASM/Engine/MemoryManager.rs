@@ -12,7 +12,7 @@
 //!   `ValidateRequest::Fn(requested_bytes, current_usage) -> Result<()>`:
 //!   refuses a sum that overflows `u64` or exceeds `MaxMemoryBytes` (mechanism:
 //!   `Result`).
-//! - `Struct`: tracks allocations in a `Vec` and statistics in an
+//! - `EngineMemoryManager`: tracks allocations in a `Vec` and statistics in an
 //!   `Arc<MemoryStats>`; `Methods::Accounting::AllocateMemory` refuses a failed
 //!   `ValidateRequest` or `allocations.len() >= max_memories` (mechanism:
 //!   `Result`); `GrowMemory` refuses a missing allocation or failed validation

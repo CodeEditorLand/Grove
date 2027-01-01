@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: extension record with `id` (`publisher.name`), `extension_path`,
+//! - `ExtensionSurfaceExtension`: extension record with `id` (`publisher.name`), `extension_path`,
 //!   `is_active` and `package_json`, serialized as `id`, `extensionPath`,
 //!   `isActive` and `packageJSON`.
 //! - `MUST` serialize `is_active` as `isActive` (mechanism: `#[serde(rename =

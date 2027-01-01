@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `is_valid` flag and validation error list.
+//! - `ContractValidationResult`: `is_valid` flag and validation error list.
 //!
 //! ## Limits
 //!

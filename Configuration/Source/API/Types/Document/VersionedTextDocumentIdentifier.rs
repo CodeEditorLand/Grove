@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a document `uri` and `version`.
+//! - `DocumentVersionedTextDocumentIdentifier`: a document `uri` and `version`.
 //! - `Struct::new(<URI>, <Version>) -> Self`: builds the identifier.
 //!
 //! ## Limits

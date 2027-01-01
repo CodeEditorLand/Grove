@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `lazy_compilation`, `enable_cache`, `cache_dir`,
+//! - `OptionsModuleLoadOptions`: `lazy_compilation`, `enable_cache`, `cache_dir`,
 //!   `custom_linker`, `validate` and `optimized` flags.
 //! - `Default` enables validation and caching, requests optimized compilation
 //!   and leaves the cache directory unset.

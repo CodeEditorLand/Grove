@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the namespace state; each method has its own leaf under
+//! - `WindowSurfaceWebviewNamespace`: the namespace state; each method has its own leaf under
 //!   `Methods`.
 //! - `Methods`: the namespace methods grouped by category.
 //! - `Clone`/`Debug`/`Default`: the trait impls when present.

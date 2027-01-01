@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the tag codes, `Unnecessary = 1` and `Deprecated = 2`.
+//! - `DiagnosticDiagnosticTag`: the tag codes, `Unnecessary = 1` and `Deprecated = 2`.
 //! - `MUST` serialize and deserialize as variant name strings.
 //!
 //! ## Limits

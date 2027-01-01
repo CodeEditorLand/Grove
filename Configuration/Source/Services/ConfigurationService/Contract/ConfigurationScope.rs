@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Global`, `Workspace` and `Extension`.
+//! - `ContractConfigurationScope`: `Global`, `Workspace` and `Extension`.
 //!
 //! ## Limits
 //!

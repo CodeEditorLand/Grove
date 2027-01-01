@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable error enum covering extension, WASM, transport,
+//! - `ErrorGroveErrorEnum`: serializable error enum covering extension, WASM, transport,
 //!   connection, API, configuration, I/O, serialization, timeout, argument,
 //!   implementation, permission, resource and internal failures.
 //! - `error_code(&self) -> &'static str`: returns a stable category code per

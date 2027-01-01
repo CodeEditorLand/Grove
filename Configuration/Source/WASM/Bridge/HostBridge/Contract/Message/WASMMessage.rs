@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: target function and arguments.
+//! - `MessageWASMMessage`: target function and arguments.
 //!
 //! ## Limits
 //!

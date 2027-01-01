@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: correlating message id, success flag, optional data and optional
+//! - `MessageHostResponse`: correlating message id, success flag, optional data and optional
 //!   error.
 //!
 //! ## Limits

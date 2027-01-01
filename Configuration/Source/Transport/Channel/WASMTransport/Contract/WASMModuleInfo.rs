@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: module id, name, size, function count and load timestamp.
+//! - `ContractWASMModuleInfo`: module id, name, size, function count and load timestamp.
 //!
 //! ## Limits
 //!

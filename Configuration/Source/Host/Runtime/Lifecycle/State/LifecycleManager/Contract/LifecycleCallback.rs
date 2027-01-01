@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `Arc<dyn Fn(&LifecycleEvent, LifecycleState, LifecycleState) ->
+//! - `ContractLifecycleCallback`: `Arc<dyn Fn(&LifecycleEvent, LifecycleState, LifecycleState) ->
 //!   Result<()> + Send + Sync>`.
 //!
 //! ## Limits

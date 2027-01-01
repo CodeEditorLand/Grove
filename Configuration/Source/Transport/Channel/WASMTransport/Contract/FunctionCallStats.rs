@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: call count, total execution microseconds, last call timestamp
+//! - `ContractFunctionCallStats`: call count, total execution microseconds, last call timestamp
 //!   and error count.
 //! - `RecordCall` increments the counters and records the time; `RecordError`
 //!   increments the error count; `Default` zeroes them.

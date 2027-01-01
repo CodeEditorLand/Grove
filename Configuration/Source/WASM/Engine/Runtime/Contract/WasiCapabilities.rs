@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: deny-by-default WASI preview1 grants: preopened directories,
+//! - `ContractWasiCapabilities`: deny-by-default WASI preview1 grants: preopened directories,
 //!   environment variables, arguments, stdio inheritance, host env/args
 //!   inheritance and network access.
 //!

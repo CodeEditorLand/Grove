@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: `ToJSON`, `ToJSONPretty` and `FromJSON` returning
+//! - `OperationSerializable`: `ToJSON`, `ToJSONPretty` and `FromJSON` returning
 //!   `anyhow::Result`.
 //! - `Blanket::Trait`: blanket-implemented for every `Serialize + Deserialize`
 //!   type.

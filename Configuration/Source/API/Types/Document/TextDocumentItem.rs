@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a document `uri`, `language_id`, `version` and `text`.
+//! - `DocumentTextDocumentItem`: a document `uri`, `language_id`, `version` and `text`.
 //! - `Struct::new(<URI>, <LanguageID>, <Version>, <Text>) -> Self`: builds the
 //!   item.
 //! - `MUST` serialize `language_id` under `languageId`.

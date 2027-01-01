@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: loaded/active extension counts, API call count, uptime seconds,
+//! - `ContractHostStats`: loaded/active extension counts, API call count, uptime seconds,
 //!   total activation time and WASM memory usage; `Default` zeroes them.
 //!
 //! ## Limits

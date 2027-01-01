@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: private helper implementing `Retryable` for the trait-module
+//! - `OperationRetryableTrait`: private helper implementing `Retryable` for the trait-module
 //!   tests.
 //!
 //! ## Limits

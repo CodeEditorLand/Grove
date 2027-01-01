@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the resource limiter (`StoreLimits`) and the WASI preview1
+//! - `ContractStoreData`: the resource limiter (`StoreLimits`) and the WASI preview1
 //!   context for one guest store.
 //!
 //! ## Limits

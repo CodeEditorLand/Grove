@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: `Send + Sync` accessors for the extension ID, version, publisher,
+//! - `ExtensionExtensionContext`: `Send + Sync` accessors for the extension ID, version, publisher,
 //!   display name, description and development-mode flag.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: connection, send, receive, timeout and not-supported failures.
+//! - `ContractIPCTransportError`: connection, send, receive, timeout and not-supported failures.
 //!
 //! ## Limits
 //!

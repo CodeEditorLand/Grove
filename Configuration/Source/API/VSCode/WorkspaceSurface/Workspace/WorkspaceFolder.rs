@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: URI, name and ordinal index of one workspace folder.
+//! - `WorkspaceWorkspaceFolder`: URI, name and ordinal index of one workspace folder.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: an optional `work_done_token`.
+//! - `DocumentWorkDoneProgressParams`: an optional `work_done_token`.
 //! - `MUST` serialize the token under `workDoneToken`.
 //!
 //! ## Limits

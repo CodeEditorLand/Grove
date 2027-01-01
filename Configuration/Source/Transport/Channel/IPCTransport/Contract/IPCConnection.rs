@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: a Unix domain socket on Unix, a named-pipe client on Windows and
+//! - `ContractIPCConnectionTypeType`: a Unix domain socket on Unix, a named-pipe client on Windows and
 //!   `()` on other platforms.
 //!
 //! ## Limits

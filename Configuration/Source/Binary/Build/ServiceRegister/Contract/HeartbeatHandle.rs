@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: owns the stop signal and the spawned heartbeat task returned by
+//! - `ContractHeartbeatHandle`: owns the stop signal and the spawned heartbeat task returned by
 //!   `Methods::StartHeartbeatLoop`.
 //! - `Struct::Stop(self)`: async; sends the stop signal, waits for the loop
 //!   task to exit (including any in-flight heartbeat) and consumes the handle.

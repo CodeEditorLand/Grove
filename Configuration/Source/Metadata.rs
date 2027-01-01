@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `version` and `build_timestamp` metadata.
+//! - `GroveMetadata`: `version` and `build_timestamp` metadata.
 //! - `Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
 //!   `VERGEN_BUILD_TIMESTAMP`.
 //! - `Struct::version(&self) -> &'static str`: returns the version string.

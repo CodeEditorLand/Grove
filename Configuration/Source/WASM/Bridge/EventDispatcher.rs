@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: owns the live `WASMInstance`s of activated extensions, keyed by
+//! - `BridgeEventDispatcher`: owns the live `WASMInstance`s of activated extensions, keyed by
 //!   extension id. `Methods::Registry::RegisterGuest(extension_id, guest)`
 //!   stores or replaces one; `UnregisterGuest(extension_id)` drops it;
 //!   `RegisteredExtensions()` lists the registered ids.

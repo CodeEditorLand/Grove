@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: name, signature, optional callback, registration timestamp and
+//! - `ContractRegisteredHostFunction`: name, signature, optional callback, registration timestamp and
 //!   call statistics.
 //!
 //! ## Limits

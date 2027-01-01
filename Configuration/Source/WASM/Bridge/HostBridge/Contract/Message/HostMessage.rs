@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: message id, function name, serialized arguments and optional
+//! - `MessageHostMessage`: message id, function name, serialized arguments and optional
 //!   callback token.
 //!
 //! ## Limits

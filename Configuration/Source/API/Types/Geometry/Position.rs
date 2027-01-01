@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a zero-based `line` and `character` pair ordered
+//! - `GeometryPosition`: a zero-based `line` and `character` pair ordered
 //!   lexicographically by line then character.
 //! - `Struct::new(<Line>, <Character>) -> Self`: builds the pair.
 //! - `Struct::zero() -> Self`: returns line 0, character 0; `Default` uses it.

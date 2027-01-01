@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: total, successful and failed request counts, uptime seconds and
+//! - `SpineConnectionConnectionMetrics`: total, successful and failed request counts, uptime seconds and
 //!   reconnection attempts.
 //!
 //! ## Limits

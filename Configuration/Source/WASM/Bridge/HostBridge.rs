@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: registers synchronous and asynchronous host functions under a
+//! - `BridgeHostBridge`: registers synchronous and asynchronous host functions under a
 //!   name, invokes them by name, and tracks async callback tokens.
 //! - `Methods::Registration`: `RegisterHostFunction(name, signature, callback)`
 //!   and `RegisterAsyncHostFunction(name, signature, callback)` store the

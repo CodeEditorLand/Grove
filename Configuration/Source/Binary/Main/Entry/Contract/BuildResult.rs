@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: success flag, output path and compile time in milliseconds.
+//! - `ContractBuildResult`: success flag, output path and compile time in milliseconds.
 //! - `Success::success(&self) -> bool`: returns the success flag.
 //!
 //! ## Limits

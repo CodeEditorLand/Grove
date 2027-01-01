@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: module-not-found, function-not-found, not-connected, compilation
+//! - `ContractWASMTransportError`: module-not-found, function-not-found, not-connected, compilation
 //!   and timeout failures.
 //!
 //! ## Limits

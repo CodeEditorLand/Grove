@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `files` list of created files/folders.
+//! - `FileCreateFileParams`: the `files` list of created files/folders.
 //! - `MUST` serialize `files` as an array of `FileCreate` values.
 //!
 //! ## Limits

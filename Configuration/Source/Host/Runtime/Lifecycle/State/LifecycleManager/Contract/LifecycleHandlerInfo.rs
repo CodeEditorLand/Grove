@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: extension id, current state, supported events and last state
+//! - `ContractLifecycleHandlerInfo`: extension id, current state, supported events and last state
 //!   change timestamp.
 //!
 //! ## Limits

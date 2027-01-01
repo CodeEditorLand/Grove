@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Grove verbs, one variant per command spelling
+//! - `CLIVerbEnum`: the closed set of Grove verbs, one variant per command spelling
 //!   (`Standalone`, `Service`, `Host`, `Validate`, `Build`, `List`). `Host`
 //!   exists only with the `grpc` and `wasm` features on non-wasm32 targets.
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`

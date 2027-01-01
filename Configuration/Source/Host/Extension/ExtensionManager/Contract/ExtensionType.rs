@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: WASM, Native, JavaScript and Unknown extension kinds.
+//! - `ContractExtensionType`: WASM, Native, JavaScript and Unknown extension kinds.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Verbose` (a repeatable `-v` count) and `LogFormat` (`plain` or
+//! - `VerbCommon`: `Verbose` (a repeatable `-v` count) and `LogFormat` (`plain` or
 //!   `json`, default `plain`).
 //! - `MUST` write out every long flag explicitly (mechanism: `#[arg(long =
 //!   "...")]`; no `rename_all`).

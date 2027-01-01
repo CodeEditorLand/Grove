@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown` variants.
+//! - `StrategyTransportType`: the `gRPC`, `IPC`, `WASM`, `WebSocket` and `Unknown` variants.
 //! - `Display` prints `grpc`, `ipc`, `wasm`, `websocket` or `unknown`;
 //!   `FromStr` accepts `grpc`, `ipc`, `wasm`, `websocket` and `ws` and refuses
 //!   anything else (mechanism: `Result`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: success flag, service id, message and timestamp.
+//! - `ContractServiceRegistrationResult`: success flag, service id, message and timestamp.
 //!
 //! ## Limits
 //! - Classification: external serde wire DTO for the gRPC service-registration

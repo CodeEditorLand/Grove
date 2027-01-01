@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: extension name, version, path and active flag.
+//! - `ContractExtensionInfoRow`: extension name, version, path and active flag.
 //!
 //! ## Limits
 //!

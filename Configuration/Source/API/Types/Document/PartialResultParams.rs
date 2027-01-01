@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: an optional `partial_result_token`.
+//! - `DocumentPartialResultParams`: an optional `partial_result_token`.
 //! - `MUST` serialize the token under `partialResultToken`.
 //!
 //! ## Limits

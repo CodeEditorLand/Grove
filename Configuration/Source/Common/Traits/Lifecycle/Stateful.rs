@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: associated `State: Clone` plus `state`, `SetState` and
+//! - `LifecycleStateful`: associated `State: Clone` plus `state`, `SetState` and
 //!   `RestoreState`.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: `connect`, `send`, `SendNoResponse`, `close`, `IsConnected` and
+//! - `StrategyTransportStrategy`: `connect`, `send`, `SendNoResponse`, `close`, `IsConnected` and
 //!   `TransportType`, with an associated `Error` type.
 //! - `send` and `SendNoResponse` perform real transport I/O; a strategy never
 //!   returns an empty success without a reply.

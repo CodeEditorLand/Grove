@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `trigger_kind` and optional `trigger_character` that caused
+//! - `CompletionItemProviderCompletionContext`: the `trigger_kind` and optional `trigger_character` that caused
 //!   a completion request.
 //! - `MUST` serialize the fields under `triggerKind` and `triggerCharacter`.
 //!

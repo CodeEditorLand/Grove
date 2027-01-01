@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: JSON value, scope and last-modified timestamp.
+//! - `ContractConfigurationValue`: JSON value, scope and last-modified timestamp.
 //!
 //! ## Limits
 //!

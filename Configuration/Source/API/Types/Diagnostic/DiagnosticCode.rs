@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: untagged diagnostic code, either a numeric `Number(i64)` or a
+//! - `DiagnosticDiagnosticCode`: untagged diagnostic code, either a numeric `Number(i64)` or a
 //!   `String`.
 //! - `MUST` serialize and deserialize as an untagged number-or-string value.
 //!

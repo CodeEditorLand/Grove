@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` and `Contract::HostFunctionRegistry::ContractHostFunctionRegistry`: register host
+//! - `BridgeFunctionExport` and `Contract::HostFunctionRegistry::ContractHostFunctionRegistry`: register host
 //!   functions by name with a `FunctionSignature` and a `HostFunctionCallback`,
 //!   keep them in a `BBTreeMap`, and track `FunctionStats` per entry.
 //! - `Methods::Registration::RegisterFunction(name, signature, callback) ->

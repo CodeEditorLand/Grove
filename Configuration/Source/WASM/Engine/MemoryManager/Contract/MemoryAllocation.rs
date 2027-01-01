@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: id, owning instance, memory type, size, maximum size, allocation
+//! - `ContractMemoryAllocation`: id, owning instance, memory type, size, maximum size, allocation
 //!   timestamp and shared flag.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: VS Code `FileType` bits, creation and modification timestamps
+//! - `WorkspaceFSFileStat`: VS Code `FileType` bits, creation and modification timestamps
 //!   and size in bytes; `type` serializes under the `type` wire name.
 //!
 //! ## Limits

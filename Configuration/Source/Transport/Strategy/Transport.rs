@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: wraps the four strategy implementations (gRPC, IPC, WASM,
+//! - `StrategyTransport`: wraps the four strategy implementations (gRPC, IPC, WASM,
 //!   WebSocket), each gated by its feature.
 //! - `TransportType`, `connect`, `send`, `SendNoResponse`, `close` and
 //!   `IsConnected` delegate to the wrapped transport; the `As*` accessors

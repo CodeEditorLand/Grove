@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: an inclusive `start` and `end` `Position`.
+//! - `GeometryRange`: an inclusive `start` and `end` `Position`.
 //! - `Struct::new(<Start>, <End>) -> Self`: builds a range from the endpoints.
 //! - `Struct::empty(<Position>) -> Self`: returns a range whose start and end
 //!   are the position; `Default` uses `Position::zero()`.
