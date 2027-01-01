@@ -75,7 +75,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
 | `Configuration/Source/Library.rs`                                         | Crate root; module declarations and crate attributes                                 |
 | `Configuration/Source/Main.rs`                                            | Binary entry; telemetry initialization, verb parse and dispatch                      |
 | `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Grove`][Grove] 🌳                                           |
-| `Configuration/Source/CLI/Verb.rs`                                        | Closed five-verb enum                                                                |
+| `Configuration/Source/CLI/Verb.rs`                                        | Closed six-verb enum                                                                 |
 | `Configuration/Source/CLI/Run/Fn.rs`                                      | Exhaustive verb dispatch                                                             |
 | `Configuration/Source/CLI/Run/Modes/`                                     | `RunStandalone`, `RunService`, `RunValidation`, `RunBuild`, `RunList`, `KeepRunning` |
 | `Configuration/Source/Binary/Build/RuntimeBuild.rs`                       | Host construction over a transport and live runtime                                  |
