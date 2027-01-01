@@ -18,7 +18,7 @@ pub struct ContractValidationResult {
 	pub errors:Vec<String>,
 }
 
-/// Kind subject for one Grove extension validation result row.
+// Kind subject for one Grove extension validation result row.
 Common::Define_Notice_Kind!(ValidationResultKind, "GroveValidationResult", ContractValidationResult, Columns = ["is_valid", "errors"]);
 
 /// Canonical Container row for one Grove extension validation result.

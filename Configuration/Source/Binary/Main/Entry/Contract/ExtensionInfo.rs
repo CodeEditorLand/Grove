@@ -24,7 +24,7 @@ pub struct ContractExtensionInfoRow {
 	pub is_active:bool,
 }
 
-/// Kind subject for one Grove binary extension listing row.
+// Kind subject for one Grove binary extension listing row.
 Common::Define_Notice_Kind!(BinaryExtensionInfoKind, "GroveBinaryExtensionInfo", ContractExtensionInfoRow, Columns = ["name", "version", "path", "is_active"]);
 
 /// Canonical Container row for one Grove binary extension listing.

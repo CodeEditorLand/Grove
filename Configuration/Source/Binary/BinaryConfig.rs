@@ -40,7 +40,7 @@ pub struct BinaryConfiguration {
 	pub debug:bool,
 }
 
-/// Kind subject for one Grove binary configuration row.
+// Kind subject for one Grove binary configuration row.
 Common::Define_Notice_Kind!(BinaryConfigurationKind, "GroveBinaryConfiguration", BinaryConfiguration, Columns = ["name", "version", "verbose", "debug"]);
 
 /// Canonical Container row for one Grove binary configuration.
