@@ -131,7 +131,7 @@ read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
 3. **Support Multiple Transports** - Communicate with [`Mountain`][Mountain] ⛰️
    via `gRPC`, `IPC`, `WASM` host functions, or the [`Mist`][Mist] 🌫️ WebSocket
    transport.
-4. **Maintaining [Cocoon][Cocoon] 🦋 Compatibility** - Share the same `VS Code`
+4. **Maintaining [`Cocoon`][Cocoon] 🦋 Compatibility** - Share the same `VS Code`
    API surface and activation semantics so extensions can move between the
    `Node.js` and native hosting environments.
 
@@ -346,7 +346,7 @@ graph LR
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `IPC`             | Unix domain socket `grove-ipc.sock` or `Windows` named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap                                         | Local single-machine communication                       |
 | [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via [`Mist`][Mist] 🌫️ | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature); shared secret from `MountainWebSocketSecret`; reconnect backoff                                                                  | Event-driven, decoupled workflows                        |
-| [Grove][Grove] 🌳 → [Cocoon][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
+| [Grove][Grove] 🌳 → [`Cocoon`][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
 | Extension → `WASMtime`                                            | `WASM` host functions via `HostBridge` / `FunctionExport`; guest events via `EventDispatcher`                                                                                                  | Sandboxed extension execution                            |
 | `APIBridge` → `API::VSCode`                                       | Direct call                                                                                                                                                                                    | Typed `VS Code` API wrappers                             |
 | `DevLog` → `Console::Telemetry`                                   | Debug-only `OTLP` span export, dev opt-in                                                                                                                                                      | Local trace visibility                                   |

@@ -3,8 +3,8 @@
 [Grove][Grove] 🌳 is the native Rust/WebAssembly extension-host Element of
 CodeEditorLand. It provides the `extension-host` capability: a Wasmtime sandbox
 that runs WASM-compiled VS Code extensions and presents the same VS Code API
-surface as [Cocoon][Cocoon] 🦋. [Grove][Grove] 🌳 is not a store and does not
-replace [Cocoon][Cocoon] 🦋's Node host for npm extensions.
+surface as [`Cocoon`][Cocoon] 🦋. [Grove][Grove] 🌳 is not a store and does not
+replace [`Cocoon`][Cocoon] 🦋's Node host for npm extensions.
 
 Refer to [Architecture.md][Architecture] for the layer map and
 [DeepDive.md][DeepDive] for module-level details.
@@ -120,16 +120,16 @@ Refer to [Architecture.md][Architecture] for the layer map and
 - [Mountain][Mountain] ⛰️ owns policy, state, process supervision and the health
   monitor. [Grove][Grove] 🌳 is an extension host that [Mountain][Mountain] ⛰️
   and the CLI can drive; it is not a store.
-- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
+- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [`Cocoon`][Cocoon] 🦋
   and [`Sky`][Sky] 🌌. [Grove][Grove] 🌳 implements its own VS Code API facade and
   does not read [`Rest`][Rest] ⛱️'s compiled tree.
-- [Cocoon][Cocoon] 🦋 remains the Node.js host for npm-based extensions.
+- [`Cocoon`][Cocoon] 🦋 remains the Node.js host for npm-based extensions.
   [Grove][Grove] 🌳 is the separate Rust/WASM host; the two share the VS Code
   API surface and activation semantics so extensions can move between them.
 - Wasmtime is the technical sandbox: a guest can use only the WASI directories,
   environment variables, network access and host functions granted to it.
 - The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
-  [Cocoon][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
+  [`Cocoon`][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
   TLS-wrapped. [Grove][Grove] 🌳's own gRPC transport uses
   `Grove.GroveService/ExtensionAPICall`.
 - Telemetry is OTLP-only and dev-opt-in; `DevLog` spans are emitted in debug
@@ -141,9 +141,9 @@ Refer to [Architecture.md][Architecture] for the layer map and
   CLI modes
 - [DeepDive.md][DeepDive] - module contracts, activation, API bridge and data
   flow
-- [Common][Common] 🧑🏻‍🏭
+- [`Common`][Common] 🧑🏻‍🏭
 - [Mountain][Mountain] ⛰️
-- [Cocoon][Cocoon] 🦋
+- [`Cocoon`][Cocoon] 🦋
 - [Vine][Vine] 🌿
 - [Land README][LandREADME] - Land overview and Element index
 

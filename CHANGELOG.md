@@ -2,7 +2,7 @@
 
 [Grove][Grove] 🌳 is our Rust/WASM extension-host sidecar - the future home for
 extensions we want to run sandboxed in WebAssembly instead of the Node.js
-[Cocoon][Cocoon] 🦋 process. This file records what we built in our voice,
+[`Cocoon`][Cocoon] 🦋 process. This file records what we built in our voice,
 version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
@@ -20,7 +20,7 @@ transport the rest of the fleet uses."
 - **Provider-registration forwarding to [Mountain][Mountain] ⛰️ via transport**
   (`cb994d4`, 2026-04-06). The registry from `dfa6dad` now round-trips so the
   workbench sees [Grove][Grove] 🌳's provider list the same way it sees
-  [Cocoon][Cocoon] 🦋's.
+  [`Cocoon`][Cocoon] 🦋's.
 - **Comprehensive README expansion** (`ef66c60`, 2026-04-05) - first pass at
   user-facing documentation now that the host actually does something.
 
@@ -39,9 +39,9 @@ transport the rest of the fleet uses."
   the gRPC contract now matches the Rust side.
 - **Transport-layer PascalCase migration** completed (`5b390de`, `c10204d`,
   2026-04-04), obsolete snake_case stubs removed (`c3a3f0a`).
-- **`TransportConfig` from [Common][Common] 🧑🏻‍🏭 library properly stored in
+- **`TransportConfig` from [`Common`][Common] 🧑🏻‍🏭 library properly stored in
   `TransportAdapter`** (`5b5f89d`, 2026-04-06) - [Grove][Grove] 🌳 now consumes
-  [Common][Common] 🧑🏻‍🏭's transport vocabulary instead of carrying its own.
+  [`Common`][Common] 🧑🏻‍🏭's transport vocabulary instead of carrying its own.
 - **`LAND_DEV_LOG` env var renamed to `Trace`** (`0f25ffc`, 2026-04-28) for the
   user-facing knob.
 
@@ -61,8 +61,8 @@ integration-test suite, all inside February 2026.
 - **Rust/WASM extension-host scaffold** (`a408d36`, 2026-02-08).
 - **Binary runtime, CLI, and [Mountain][Mountain] ⛰️ service registration**
   (`ca02de2`, 2026-02-08) - the sidecar can now be spawned by
-  [Mountain][Mountain] ⛰️ the same way [Cocoon][Cocoon] 🦋 is.
-- **[Common][Common] 🧑🏻‍🏭 module**: core error types, shared traits, utility
+  [Mountain][Mountain] ⛰️ the same way [`Cocoon`][Cocoon] 🦋 is.
+- **[`Common`][Common] 🧑🏻‍🏭 module**: core error types, shared traits, utility
   modules (`219323e`, 2026-02-08).
 - **VS Code API facade and core types** (`14b552b`, 2026-02-08).
 - **Host orchestration, activation, and lifecycle management** (`0804b36`,
@@ -96,8 +96,8 @@ integration-test suite, all inside February 2026.
 - **Workspace dependencies standardised** across the crate (`b026f4c`,
   2026-03-04).
 - **Project-wide naming-convention standardisation** (`e93aa69`, 2026-03-04).
-- **[Common][Common] 🧑🏻‍🏭 Transport Adapter** implemented to bridge
-  [Grove][Grove] 🌳 transports through [Common][Common] 🧑🏻‍🏭's vocabulary
+- **[`Common`][Common] 🧑🏻‍🏭 Transport Adapter** implemented to bridge
+  [Grove][Grove] 🌳 transports through [`Common`][Common] 🧑🏻‍🏭's vocabulary
   (`6f5d8a1`, 2026-03-13).
 - **Consistent code formatting and indentation** sweep (`43b0109`, 2026-03-11).
 
@@ -112,7 +112,7 @@ February 2026 buildout above.
 ## [v0.0] - Project Inception
 
 Empty repository created. [Grove][Grove] 🌳 sat in the architecture diagrams as
-"the future Rust/WASM extension host" while we built out [Cocoon][Cocoon] 🦋
+"the future Rust/WASM extension host" while we built out [`Cocoon`][Cocoon] 🦋
 (the Node.js extension host) and the rest of the fleet. The 14-commit buildout
 on **2026-02-08** (`a408d36` through `15ba658`) was the first real work.
 
