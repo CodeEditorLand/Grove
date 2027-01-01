@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> anyhow::Result<()>`: brings up the shared telemetry pipe,
-//!   parses the PascalCase verb surface with `CLI::Root::Struct::parse` and
+//!   parses the PascalCase verb surface with `CLI::Root::CLIRootRow::parse` and
 //!   dispatches through `CLI::Run::Fn::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit non-zero
 //!   (mechanism: `match` + `process::exit`).

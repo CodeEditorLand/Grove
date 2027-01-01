@@ -10,7 +10,7 @@
 
 impl BridgeFunctionExport {
 	/// Get function statistics
-	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStats> {
+	pub async fn GetFunctionStats(&self, name:&str) -> Option<FunctionStatsRow> {
 		self.registry.functions.read(name, |_, f| f.stats.clone())
 	}
 }
@@ -24,7 +24,7 @@ use wasmtime::{Caller, Linker, Val};
 use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
-			Contract::FunctionStats::ContractFunctionStats as FunctionStats,
+			Contract::FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
 			BridgeFunctionExport,
 		},
 		GuestMemory::{

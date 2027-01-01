@@ -28,4 +28,10 @@ pub struct ContractExtensionStats {
 	pub errors:u64,
 }
 
+// Kind subject for one extension-manager statistics snapshot row.
+Common::Define_Notice_Kind!(ExtensionStatsKind, "GroveExtensionStats", ContractExtensionStats, Columns = ["total_loaded", "total_activated", "total_deactivated", "total_activation_time_ms", "errors"]);
+
+/// Canonical Container row for one extension-manager statistics snapshot.
+pub type ExtensionStatsRow = Common::Notice::Container<ExtensionStatsKind>;
+
 use serde::{Deserialize, Serialize};

@@ -31,4 +31,10 @@ pub struct WASMWASMStats {
 	pub function_calls:u64,
 }
 
+// Kind subject for one WASM runtime statistics snapshot row.
+Common::Define_Notice_Kind!(WASMStatsKind, "GroveWASMStats", WASMWASMStats, Columns = ["modules_loaded", "active_instances", "total_memory_mb", "total_execution_time_ms", "function_calls"]);
+
+/// Canonical Container row for one WASM runtime statistics snapshot.
+pub type WASMStatsRow = Common::Notice::Container<WASMStatsKind>;
+
 use serde::{Deserialize, Serialize};

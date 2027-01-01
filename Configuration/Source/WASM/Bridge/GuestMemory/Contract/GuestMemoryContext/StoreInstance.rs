@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `GuestMemoryContext::Trait` for `StoreInstance<'a, T>` by
+//! - Implements `GuestMemoryContext::ContractGuestMemoryContext` for `StoreInstance<'a, T>` by
 //!   resolving exports through `Instance::get_memory`/`Instance::get_func` over
 //!   a `Store<T>`.
 //!

@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `CompletionItemProvider::Trait`
+//! - Nothing at this level: declaration file; `CompletionItemProvider::CompletionItemProviderCompletionItemProvider`
 //!   owns the provider contract.
 
 pub mod CompletionItemProvider;

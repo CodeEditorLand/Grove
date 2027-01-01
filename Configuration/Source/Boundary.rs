@@ -10,7 +10,7 @@
 //!   `Common::Boundary`.
 //! - `Scan::Scan_Text::Fn`, `Scan::Deps_Of::Fn`, `Scan::Facades_Of::Fn`: the
 //!   text and manifest scanners delegated to `Common::Boundary`.
-//! - `Summary::Type`: the report type borrowed from `Common::Boundary`.
+//! - `Summary::BoundarySummaryType`: the report type borrowed from `Common::Boundary`.
 //! - `Report::Fn(GroveRoot)` scans the Grove tree without the silent-null scan
 //!   (Grove has no `Store` dependency); `Check::Fn(GroveRoot)` refuses as
 //!   `grove_boundary refused: <detail>`.

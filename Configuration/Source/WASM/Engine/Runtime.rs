@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::WASMConfig::Struct`: memory limit, max execution time, WASI,
+//! - `Contract::WASMConfig::WASMConfiguration`: memory limit, max execution time, WASI,
 //!   debug, threads, host-memory and fuel flags; `Default` uses
 //!   `DefaultMemoryLimitMB`, `DefaultMaxExecutionTimeMilliseconds`, WASI on,
 //!   fuel on, threads and host memory off, debug from `cfg!(debug_assertions)`.
-//! - `Contract::WasiCapabilities::Struct`: the deny-by-default WASI preview1
+//! - `Contract::WasiCapabilities::ContractWasiCapabilities`: the deny-by-default WASI preview1
 //!   grants; preopened directories, environment variables, arguments, stdio
 //!   inheritance, host env/args inheritance and network access are all
 //!   off/empty by default. `GrantWasiDir`, `GrantWasiEnv`, `GrantWasiArg`,

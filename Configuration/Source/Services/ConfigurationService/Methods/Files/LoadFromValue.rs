@@ -23,14 +23,16 @@ impl ServicesConfigurationService {
 
 				if let Ok(mut Config) = self.config.write() {
 					for (key, val) in object {
-						let _ = Config.insert(
-							key,
+						let Row = ConfigurationValueRow::From_Body(
+							format!("Grove.ConfigurationValue/{key}"),
 							ConfigurationValue {
 								modified_at:now,
 								scope,
 								value:val,
 							},
 						);
+
+						let _ = Config.insert(key, Row);
 					}
 				}
 			},
@@ -60,7 +62,7 @@ use crate::{
 		ConfigurationService::{
 			Contract::{
 				ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
-				ConfigurationValue::ContractConfigurationValue as ConfigurationValue,
+			ConfigurationValue::{ConfigurationValueRow, ContractConfigurationValue as ConfigurationValue},
 			},
 			ServicesConfigurationService,
 		},

@@ -13,7 +13,7 @@
 
 impl ChannelWASMTransport {
 	/// Get WASM runtime statistics from the live registries.
-	pub async fn GetWASMStats(&self) -> WASMStats {
+	pub async fn GetWASMStats(&self) -> WASMStatsRow {
 		let memory_manager = self.memory_manager.read().await;
 
 		let (modules_loaded, function_calls, total_time_us) =
@@ -39,22 +39,25 @@ impl ChannelWASMTransport {
 				Err(_) => (0usize, 0u64, 0u128),
 			};
 
-		WASMStats {
-			active_instances:self
-				.instances
-				.lock()
-				.map(|Instances| Instances.len())
-				.unwrap_or(0),
+		WASMStatsRow::From_Body(
+			String::from("Grove.WASMStats"),
+			WASMStats {
+				active_instances:self
+					.instances
+					.lock()
+					.map(|Instances| Instances.len())
+					.unwrap_or(0),
 
-			function_calls,
+				function_calls,
 
-			modules_loaded,
+				modules_loaded,
 
-			total_execution_time_ms:u64::try_from(total_time_us / 1_000)
-				.unwrap_or(u64::MAX),
+				total_execution_time_ms:u64::try_from(total_time_us / 1_000)
+					.unwrap_or(u64::MAX),
 
-			total_memory_mb:memory_manager.CurrentUsageMB() as u64,
-		}
+				total_memory_mb:memory_manager.CurrentUsageMB() as u64,
+			},
+		)
 	}
 }
 
@@ -103,7 +106,7 @@ use crate::{
 				EngineRuntime as WASMRuntime,
 			},
 		},
-		WASMStats::WASMWASMStats as WASMStats,
+			WASMStats::{WASMStatsRow, WASMWASMStats as WASMStats},
 	},
 	dev_log,
 };

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::AsgRPC(&self) -> Option<&gRPCTransport::Struct>`: returns the gRPC
+//! - `Enum::AsgRPC(&self) -> Option<&gRPCTransport::ChannelgRPCTransport>`: returns the gRPC
 //!   transport when this is the gRPC variant.
 //!
 //! ## Limits

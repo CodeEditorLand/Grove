@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::Trait` for `Struct`: `connect` dials the
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` dials the
 //!   endpoint, `send` issues one `ExtensionAPICall` RPC and returns the
 //!   correlated reply, `SendNoResponse` performs the same RPC and discards the
 //!   reply, `close` drops the channel, `IsConnected` reads the relaxed atomic

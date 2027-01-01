@@ -34,4 +34,10 @@ pub struct ContractHostStats {
 	pub uptime_seconds:u64,
 }
 
+// Kind subject for one host statistics snapshot row.
+Common::Define_Notice_Kind!(HostStatsKind, "GroveHostStats", ContractHostStats, Columns = ["loaded_extensions", "active_extensions", "total_activations", "total_activation_time_ms", "api_calls", "errors", "uptime_seconds"]);
+
+/// Canonical Container row for one host statistics snapshot.
+pub type HostStatsRow = Common::Notice::Container<HostStatsKind>;
+
 use serde::{Deserialize, Serialize};

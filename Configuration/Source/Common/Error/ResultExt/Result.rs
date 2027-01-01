@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `ResultExt::Trait` for `Result<T, E>` where `E:
+//! - Implements `ResultExt::ErrorResultExt` for `Result<T, E>` where `E:
 //!   std::error::Error + Send + Sync + 'static`.
 //!
 //! ## Limits

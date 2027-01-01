@@ -16,7 +16,10 @@ impl ExtensionExtensionManager {
 
 			extensions:Arc::new(BBTreeMap::new()),
 
-			stats:Arc::new(RwLock::new(ExtensionStats::default())),
+			stats:Arc::new(RwLock::new(ExtensionStatsRow::From_Body(
+				String::from("Grove.ExtensionStats"),
+				ExtensionStats::default(),
+			))),
 
 			wasm_runtime,
 		}
@@ -37,7 +40,7 @@ use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionStats::ContractExtensionStats as ExtensionStats,
+			Contract::ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
 			ExtensionExtensionManager,
 		},
 	},

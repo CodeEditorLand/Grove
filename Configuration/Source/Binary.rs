@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the `Build`, `Main` and `BinaryConfig` children.
-//! - `BinaryConfig::Struct::new() -> Self` / `Default`: builds the `grove`
+//! - `BinaryConfig::BinaryConfiguration::new() -> Self` / `Default`: builds the `grove`
 //!   configuration with `CARGO_PKG_VERSION` and `debug` set from
 //!   `cfg!(debug_assertions)`.
-//! - `BinaryConfig::Struct::WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>)
+//! - `BinaryConfig::BinaryConfiguration::WithVerbose(<Flag>) -> Self` and `WithDebug(<Flag>)
 //!   -> Self`: set the flag and return the config.
 //!
 //! ## Limits

@@ -22,11 +22,14 @@ mod Test {
 
 	#[test]
 	fn test_host_stats_default() {
-		let stats = HostStats::default();
+		let stats = HostStatsRow::From_Body(
+			String::from("Grove.HostStats"),
+			HostStats::default(),
+		);
 
-		assert_eq!(stats.loaded_extensions, 0);
+		assert_eq!(stats.Body.loaded_extensions, 0);
 
-		assert_eq!(stats.active_extensions, 0);
+		assert_eq!(stats.Body.active_extensions, 0);
 	}
 
 	#[test]
@@ -42,7 +45,7 @@ mod Test {
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionHost::Contract::{
 			HostState::ContractHostState as HostState,
-			HostStats::ContractHostStats as HostStats,
+			HostStats::{ContractHostStats as HostStats, HostStatsRow},
 		},
 	};
 }

@@ -516,7 +516,7 @@ pipe), or the [`Mist`][Mist] 🌫️ WebSocket transport for event-driven work
 It shares the same `VS Code` API surface as [`Cocoon`][Cocoon] 🦋, enabling
 extension porting between the `Node.js` and native hosting environments.
 
-The `Transport::Strategy::Transport::Enum` abstracts all communication
+The `Transport::Strategy::Transport::StrategyTransport` abstracts all communication
 strategies behind one interface, allowing deployment flexibility - standalone
 process, distributed via `gRPC`, or integrated with [`Mountain`][Mountain] ⛰️'s
 `Spine` protocol.
@@ -648,8 +648,8 @@ does not re-establish a dropped connection.
 ```rust
 use std::path::PathBuf;
 
-use LibraryGrove::Host::Extension::ExtensionHost::Struct as ExtensionHost;
-use LibraryGrove::Transport::Strategy::Transport::Enum as Transport;
+use LibraryGrove::Host::Extension::ExtensionHost::ExtensionExtensionHost as ExtensionHost;
+use LibraryGrove::Transport::Strategy::Transport::StrategyTransport as Transport;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

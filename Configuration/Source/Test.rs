@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Covers `Version::Const` and `Metadata::Struct::new().version()`.
+//! - Covers `Version::Const` and `Metadata::GroveMetadata::new().version()`.
 //! - Leaves: `TestVersion`, `TestGroveInfo`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!

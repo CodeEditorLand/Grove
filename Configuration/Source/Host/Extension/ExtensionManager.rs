@@ -59,11 +59,11 @@ pub struct ExtensionExtensionManager {
 
 	/// Loaded extensions
 	pub(in crate::Host::Extension::ExtensionManager) extensions:
-		Arc<BBTreeMap<String, ExtensionInfo>>,
+		Arc<BBTreeMap<String, ExtensionInfoRow>>,
 
 	/// Extension statistics
 	pub(in crate::Host::Extension::ExtensionManager) stats:
-		Arc<RwLock<ExtensionStats>>,
+		Arc<RwLock<ExtensionStatsRow>>,
 }
 
 use std::{
@@ -80,9 +80,9 @@ use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::Contract::{
-			ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+			ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
 			ExtensionState::ContractExtensionState as ExtensionState,
-			ExtensionStats::ContractExtensionStats as ExtensionStats,
+			ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
 		},
 	},
 	WASM::Engine::Runtime::EngineRuntime as WASMRuntime,

@@ -10,7 +10,7 @@
 
 impl SpineConnectionSpineConnectionImpl {
 	/// Get the connection metrics
-	pub async fn GetMetrics(&self) -> ConnectionMetrics {
+	pub async fn GetMetrics(&self) -> ConnectionMetricsRow {
 		self.metrics.read().await.clone()
 	}
 }
@@ -24,7 +24,7 @@ use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionMetrics::{ConnectionMetricsRow, SpineConnectionConnectionMetrics as ConnectionMetrics},
 			ConnectionState::SpineConnectionConnectionState as ConnectionState,
 			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,

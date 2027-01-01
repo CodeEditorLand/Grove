@@ -58,6 +58,12 @@ pub struct ContractExtensionInfoRowType {
 	pub activated_at:Option<u64>,
 }
 
+// Kind subject for one extension discovery record row.
+Common::Define_Notice_Kind!(ExtensionInfoKind, "GroveExtensionInfo", ContractExtensionInfoRowType, Columns = ["id", "display_name", "description", "version", "publisher", "path", "entry_point", "activation_events", "extension_type", "state", "capabilities", "dependencies", "manifest", "loaded_at", "activated_at"]);
+
+/// Canonical Container row for one extension discovery record.
+pub type ExtensionInfoRow = Common::Notice::Container<ExtensionInfoKind>;
+
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};

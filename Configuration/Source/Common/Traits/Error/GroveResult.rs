@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - Alias only; `GroveError::Enum` owns the error variants.
+//! - Alias only; `GroveError::ErrorGroveErrorEnumType` owns the error variants.
 
 /// Result type for Grove operations.
 pub type ErrorGroveResultTypeType<T> = Result<T, GroveError>;

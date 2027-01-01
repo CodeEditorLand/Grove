@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(GroveRoot) -> Result<Summary::Type, String>`: scans the Grove tree
+//! - `Fn(GroveRoot) -> Result<Summary::BoundarySummaryType, String>`: scans the Grove tree
 //!   through `Common::Boundary::Report_With(GroveRoot, false)` (no silent-null
 //!   scan).
 //!

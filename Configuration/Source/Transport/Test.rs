@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Covers `TransportConfig::Struct::default`, the `With*` builders and
+//! - Covers `TransportConfig::TransportConfiguration::default`, the `With*` builders and
 //!   `Factory::CreateDefaultTransport::Fn`.
 //! - Leaves: `TestTransportConfigDefault`, `TestTransportConfigBuilder`,
 //!   `TestTransportDefault`.

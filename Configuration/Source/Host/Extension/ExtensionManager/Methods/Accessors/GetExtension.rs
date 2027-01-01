@@ -14,7 +14,7 @@ impl ExtensionExtensionManager {
 		&self,
 
 		extension_id:&str,
-	) -> Option<ExtensionInfo> {
+	) -> Option<ExtensionInfoRow> {
 		self.extensions.get_cloned(extension_id)
 	}
 }
@@ -32,7 +32,7 @@ use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+			Contract::ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
 			ExtensionExtensionManager,
 		},
 	},

@@ -85,7 +85,7 @@ mod Test {
 				.is_err()
 		);
 
-		assert_eq!(Connection.GetMetrics().await.total_requests, 0);
+		assert_eq!(Connection.GetMetrics().await.Body.total_requests, 0);
 	}
 
 	/// Asserts a build without the `websocket` feature refuses to connect

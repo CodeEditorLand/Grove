@@ -10,7 +10,7 @@
 
 impl ExtensionExtensionHost {
 	/// Get host statistics
-	pub async fn stats(&self) -> HostStats {
+	pub async fn stats(&self) -> HostStatsRow {
 		let active_extensions = self.active_extensions.read().await.len();
 
 		let loaded_extensions =
@@ -18,21 +18,24 @@ impl ExtensionExtensionHost {
 
 		let extension_stats = self.extension_manager.stats().await;
 
-		HostStats {
-			active_extensions,
+		HostStatsRow::From_Body(
+			String::from("Grove.HostStats"),
+			HostStats {
+				active_extensions,
 
-			api_calls:self.api_bridge.stats().await.total_calls,
+				api_calls:self.api_bridge.stats().await.total_calls,
 
-			errors:extension_stats.errors,
+				errors:extension_stats.Body.errors,
 
-			loaded_extensions,
+				loaded_extensions,
 
-			total_activation_time_ms:extension_stats.total_activation_time_ms,
+				total_activation_time_ms:extension_stats.Body.total_activation_time_ms,
 
-			total_activations:extension_stats.total_activated as u64,
+				total_activations:extension_stats.Body.total_activated as u64,
 
-			uptime_seconds:self.started_at.Uptime().as_secs(),
-		}
+				uptime_seconds:self.started_at.Uptime().as_secs(),
+			},
+		)
 	}
 }
 
@@ -47,7 +50,10 @@ use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::{
-			ExtensionHost::{Contract::HostStats::ContractHostStats as HostStats, ExtensionExtensionHost},
+			ExtensionHost::{
+				Contract::HostStats::{ContractHostStats as HostStats, HostStatsRow},
+				ExtensionExtensionHost,
+			},
 			ExtensionManager::ExtensionExtensionManager as ExtensionManagerImpl,
 		},
 		Runtime::{

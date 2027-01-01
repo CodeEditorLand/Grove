@@ -224,7 +224,7 @@ graph LR
 ```rust
 pub enum Enum {
     #[cfg(feature = "grpc")]
-    gRPC(gRPCTransport::Struct),
+    gRPC(gRPCTransport::ChannelgRPCTransport),
     IPC(IPCTransport),
     #[cfg(feature = "wasm")]
     WASM(WASMTransportImpl),

@@ -10,7 +10,7 @@
 
 impl EngineActivationEngine {
 	/// Get activation history
-	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::EventActivationRecord> {
+	pub async fn GetActivationHistory(&self) -> Vec<ActivationRecord::ActivationRecordRow> {
 		self.activation_history.read().await.clone()
 	}
 }

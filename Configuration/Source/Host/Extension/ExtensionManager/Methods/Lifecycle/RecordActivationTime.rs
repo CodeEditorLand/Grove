@@ -13,8 +13,8 @@ impl ExtensionExtensionManager {
 	pub async fn RecordActivationTime(&self, millis:u64) {
 		let mut Stats = self.stats.write().await;
 
-		Stats.total_activation_time_ms =
-			Stats.total_activation_time_ms.saturating_add(millis);
+		Stats.Body.total_activation_time_ms =
+			Stats.Body.total_activation_time_ms.saturating_add(millis);
 	}
 }
 

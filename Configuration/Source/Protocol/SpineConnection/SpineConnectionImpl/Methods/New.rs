@@ -26,7 +26,10 @@ impl SpineConnectionSpineConnectionImpl {
 
 			last_heartbeat:Arc::new(RwLock::new(chrono::Utc::now())),
 
-			metrics:Arc::new(RwLock::new(ConnectionMetrics::default())),
+			metrics:Arc::new(RwLock::new(ConnectionMetricsRow::From_Body(
+				String::from("Grove.ConnectionMetrics"),
+				ConnectionMetrics::default(),
+			))),
 
 			state:Arc::new(RwLock::new(ConnectionState::Disconnected)),
 
@@ -45,7 +48,7 @@ use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+			ConnectionMetrics::{ConnectionMetricsRow, SpineConnectionConnectionMetrics as ConnectionMetrics},
 			ConnectionState::SpineConnectionConnectionState as ConnectionState,
 			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 			SpineConnectionImpl::SpineConnectionSpineConnectionImpl,

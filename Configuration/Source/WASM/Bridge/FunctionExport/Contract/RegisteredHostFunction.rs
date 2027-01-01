@@ -26,11 +26,11 @@ pub(in crate::WASM::Bridge::FunctionExport) struct ContractRegisteredHostFunctio
 	pub(in crate::WASM::Bridge::FunctionExport) registered_at:u64,
 
 	/// Call statistics
-	pub(in crate::WASM::Bridge::FunctionExport) stats:FunctionStats,
+	pub(in crate::WASM::Bridge::FunctionExport) stats:FunctionStatsRow,
 }
 
 use crate::WASM::Bridge::{
-	FunctionExport::Contract::FunctionStats::ContractFunctionStats as FunctionStats,
+	FunctionExport::Contract::FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
 	HostBridge::Contract::{
 		Callback::HostFunctionCallback::CallbackHostFunctionCallback as HostFunctionCallback,
 		Signature::FunctionSignature::SignatureFunctionSignature as FunctionSignature,

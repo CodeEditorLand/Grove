@@ -94,11 +94,14 @@ mod Test {
 	/// Asserts a default `FunctionStats` starts at zero calls and errors.
 	#[test]
 	fn test_function_stats_default() {
-		let stats = FunctionStats::default();
+		let stats = FunctionStatsRow::From_Body(
+			String::from("Grove.FunctionStats"),
+			FunctionStats::default(),
+		);
 
-		assert_eq!(stats.call_count, 0);
+		assert_eq!(stats.Body.call_count, 0);
 
-		assert_eq!(stats.error_count, 0);
+		assert_eq!(stats.Body.error_count, 0);
 	}
 
 	/// The FunctionExport ABI maps every `ParamType`/`ReturnType` variant to
@@ -198,7 +201,7 @@ mod Test {
 		FunctionExport::{
 			Contract::{
 				ExportConfig::ExportConfiguration as ExportConfig,
-				FunctionStats::ContractFunctionStats as FunctionStats,
+			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
 			},
 			BridgeFunctionExport as FunctionExportImpl,
 			Support::{

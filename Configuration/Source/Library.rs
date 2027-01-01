@@ -5,8 +5,8 @@
 //! - Crate root: declares `Template`, `Assembly`, `Boundary`, `Binary`, `CLI`,
 //!   `API`, `Common`, `Services`, `DevLog`, `Host`, `Protocol`, `Transport` and
 //!   `WASM`, plus the metadata leaves `Version`, `Metadata` and `Init`.
-//! - `Metadata::Struct::new() -> Self`: embeds `CARGO_PKG_VERSION` and
-//!   `VERGEN_BUILD_TIMESTAMP`; `Metadata::Struct::version()` returns the
+//! - `Metadata::GroveMetadata::new() -> Self`: embeds `CARGO_PKG_VERSION` and
+//!   `VERGEN_BUILD_TIMESTAMP`; `Metadata::GroveMetadata::version()` returns the
 //!   version.
 //! - `Init::Fn() -> Result<()>`: logs the version and returns `Ok(())`; it
 //!   never fails.

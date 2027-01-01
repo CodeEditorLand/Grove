@@ -53,6 +53,7 @@ impl EngineActivationEngine {
 		// Parse activation events
 		let activation_events:Result<Vec<ActivationEvent::EventActivationEvent>> =
 			extension_info
+				.Body
 				.activation_events
 				.iter()
 				.map(|e| ActivationEvent::EventActivationEvent::FromStr(e))
@@ -75,7 +76,7 @@ impl EngineActivationEngine {
 				// not a list of successes only.
 				self.RecordActivation(
 					extension_id,
-					&extension_info.activation_events,
+					&extension_info.Body.activation_events,
 					Clock.Uptime().as_millis() as u64,
 					false,
 					Some(format!("{:#}", error)),
@@ -99,7 +100,7 @@ impl EngineActivationEngine {
 		let activation_timestamp = self
 			.RecordActivation(
 				extension_id,
-				&extension_info.activation_events,
+					&extension_info.Body.activation_events,
 				elapsed_ms,
 				activation_result.success,
 				activation_result.error.clone(),
@@ -133,7 +134,7 @@ impl EngineActivationEngine {
 		);
 
 		Ok(ActivationResult {
-			contributes:extension_info.capabilities.clone(),
+					contributes:extension_info.Body.capabilities.clone(),
 			error:activation_result.error,
 			extension_id:extension_id.to_string(),
 			success:activation_result.success,

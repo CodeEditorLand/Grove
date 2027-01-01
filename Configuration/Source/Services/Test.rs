@@ -14,12 +14,16 @@
 /// Asserts a constructed `ServiceConfig` preserves `enabled` and `name`.
 #[test]
 fn test_service_config() {
-	let config =
-		ServiceConfig { enabled:true, name:"test-service".to_string() };
+	let config = ServiceConfigRow::From_Body(
+		String::from("Grove.ServiceConfig/test-service"),
+		ServiceConfig { enabled:true, name:"test-service".to_string() },
+	);
 
-	assert_eq!(config.name, "test-service");
+	assert_eq!(config.Body.name, "test-service");
 
-	assert!(config.enabled);
+	assert!(config.Body.enabled);
 }
 
 use crate::Services::ServiceConfig::ServiceConfiguration as ServiceConfig;
+
+use crate::Services::ServiceConfig::ServiceConfigRow;

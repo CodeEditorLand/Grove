@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - Alias only; `BridgeError::Enum` owns the variants.
+//! - Alias only; `BridgeError::ErrorBridgeError` owns the variants.
 
 /// Type-safe result for operations
 pub type ErrorBridgeResult<T> = Result<T, BridgeError>;

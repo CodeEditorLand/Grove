@@ -14,12 +14,12 @@ impl EngineActivationEngine {
 		&self,
 
 		extension_id:&str,
-	) -> Vec<ActivationRecord::EventActivationRecord> {
+	) -> Vec<ActivationRecord::ActivationRecordRow> {
 		self.activation_history
 			.read()
 			.await
 			.iter()
-			.filter(|r| r.extension_id == extension_id)
+			.filter(|r| r.Body.extension_id == extension_id)
 			.cloned()
 			.collect()
 	}

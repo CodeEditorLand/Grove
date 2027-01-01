@@ -8,7 +8,7 @@
 //! - `MUST` carry failures in `failed` so a half-failed batch cannot be read as
 //!   complete.
 //! - Refuses a dropped failure: every failed attempt is an entry in `failed`
-//!   with its extension id and `anyhow::Error` (mechanism: `Failure::Struct`
+//!   with its extension id and `anyhow::Error` (mechanism: `Failure::ActivationReportFailure`
 //!   field).
 //!
 //! ## Limits

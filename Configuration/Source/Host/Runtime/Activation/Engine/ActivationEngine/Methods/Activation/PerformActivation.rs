@@ -41,7 +41,7 @@ impl EngineActivationEngine {
 			}
 		));
 
-		match extension_info.extension_type {
+		match extension_info.Body.extension_type {
 			ExtensionType::WASM => {
 				// The loader reads, validates and compiles on a blocking
 				// thread and hands back the compiled `Module`, so no cranelift
@@ -49,7 +49,7 @@ impl EngineActivationEngine {
 				// once per activation instead of once here and once below.
 				let compiled = self
 					.module_loader
-					.LoadFromFile(&extension_info.entry_point)
+					.LoadFromFile(&extension_info.Body.entry_point)
 					.await
 					.with_context(|| {
 						format!("Failed to load WASM for {}", extension_id)

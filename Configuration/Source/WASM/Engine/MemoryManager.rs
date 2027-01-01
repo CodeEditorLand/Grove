@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::MemoryLimits::Struct`: `max_memory_mb`, `initial_memory_mb`,
+//! - `Contract::MemoryLimits::ContractMemoryLimits`: `max_memory_mb`, `initial_memory_mb`,
 //!   `max_table_size`, `max_memories`, `max_tables` and `max_instances`;
 //!   `Default` is 512 MB max, 64 MB initial, table size 1024, 10 memories, 10
 //!   tables and 100 instances; `new(max_memory_mb, initial_memory_mb,

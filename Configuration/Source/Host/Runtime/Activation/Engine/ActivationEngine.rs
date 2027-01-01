@@ -61,7 +61,7 @@ pub struct EngineActivationEngine {
 	event_handlers:Arc<BBTreeMap<String, ActivationHandler::ActivationHandler>>,
 
 	/// Activation history
-	activation_history:Arc<RwLock<Vec<ActivationRecord::EventActivationRecord>>>,
+	activation_history:Arc<RwLock<Vec<ActivationRecord::ActivationRecordRow>>>,
 
 	/// Live WASM guests and host-to-guest event/callback delivery.
 	events:Arc<GuestEventDispatcher>,

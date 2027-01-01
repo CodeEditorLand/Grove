@@ -43,7 +43,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   compiles, caches and instantiates modules; `HostBridge`, `FunctionExport`,
   `EventDispatcher` and `GuestMemory` own the host/guest ABI. WASI preview1
   grants are denied by default and added explicitly.
-- **Transports.** `Transport::Enum` wraps `gRPC` (`grpc` feature), `IPC` (always
+- **Transports.** `Transport::StrategyTransport` wraps `gRPC` (`grpc` feature), `IPC` (always
   compiled), `WASM` (`wasm` feature) and [`Mist`][Mist] 🌫️ `WebSocket`
   (`websocket` feature). `Transport::default()` builds gRPC at `127.0.0.1:50050`
   when `grpc` is enabled, otherwise IPC. `Standalone --Transport` accepts

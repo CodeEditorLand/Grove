@@ -56,7 +56,7 @@ impl ExtensionExtensionManager {
 			G!(manifest |> Key("version") |> Texted |> Or("0.0.0") |> Genic);
 
 		// Create extension info
-		let extension_info = ExtensionInfo {
+		let extension_info = ExtensionInfoRow::From_Body(format!("Grove.ExtensionInfo/{extension_id}"), ExtensionInfo {
 			activated_at:None,
 
 			activation_events:self.ExtractActivationEvents(&manifest),
@@ -86,7 +86,7 @@ impl ExtensionExtensionManager {
 			state:ExtensionState::Loaded,
 
 			version,
-		};
+		});
 
 		// Register extension
 		let _ = self.extensions.insert(extension_id.clone(), extension_info);
@@ -94,7 +94,7 @@ impl ExtensionExtensionManager {
 		// Update statistics
 		let mut stats = self.stats.write().await;
 
-		stats.total_loaded += 1;
+		stats.Body.total_loaded += 1;
 
 		dev_log!(
 			"extensions",
@@ -120,7 +120,7 @@ use crate::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+			ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
 				ExtensionState::ContractExtensionState as ExtensionState,
 				ExtensionType::ContractExtensionType as ExtensionType,
 			},

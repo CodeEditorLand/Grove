@@ -16,7 +16,7 @@ impl ServicesConfigurationService {
 			.map(|Config| {
 				Config
 					.iter()
-					.map(|(k, v)| (k.clone(), v.value.clone()))
+			.map(|(k, v)| (k.clone(), v.Body.value.clone()))
 					.collect()
 			})
 			.unwrap_or_default()

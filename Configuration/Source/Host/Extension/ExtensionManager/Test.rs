@@ -55,11 +55,14 @@ mod Test {
 
 	#[test]
 	fn test_extension_stats_default() {
-		let stats = ExtensionStats::default();
+		let stats = ExtensionStatsRow::From_Body(
+			String::from("Grove.ExtensionStats"),
+			ExtensionStats::default(),
+		);
 
-		assert_eq!(stats.total_loaded, 0);
+		assert_eq!(stats.Body.total_loaded, 0);
 
-		assert_eq!(stats.total_activated, 0);
+		assert_eq!(stats.Body.total_activated, 0);
 	}
 
 	use std::sync::Arc;
@@ -70,7 +73,7 @@ mod Test {
 			Extension::ExtensionManager::{
 				Contract::{
 					ExtensionState::ContractExtensionState as ExtensionState,
-					ExtensionStats::ContractExtensionStats as ExtensionStats,
+					ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
 					ExtensionType::ContractExtensionType as ExtensionType,
 				},
 				ExtensionExtensionManager as ExtensionManagerImpl,

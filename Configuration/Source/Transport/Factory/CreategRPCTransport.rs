@@ -15,7 +15,7 @@
 ///
 /// # Errors
 ///
-/// Propagates any error from `gRPCTransport::Struct::New`; that constructor
+/// Propagates any error from `gRPCTransport::ChannelgRPCTransport::New`; that constructor
 /// currently never fails.
 pub fn Fn(Address:&str) -> Result<Transport> {
 	#[cfg(feature = "grpc")]

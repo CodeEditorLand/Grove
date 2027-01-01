@@ -10,7 +10,7 @@
 
 impl ExtensionExtensionManager {
 	/// Get extension manager statistics
-	pub async fn stats(&self) -> ExtensionStats {
+	pub async fn stats(&self) -> ExtensionStatsRow {
 		self.stats.read().await.clone()
 	}
 }
@@ -28,7 +28,7 @@ use crate::{
 	Host::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
-			Contract::ExtensionStats::ContractExtensionStats as ExtensionStats,
+			Contract::ExtensionStats::{ContractExtensionStats as ExtensionStats, ExtensionStatsRow},
 			ExtensionExtensionManager,
 		},
 	},

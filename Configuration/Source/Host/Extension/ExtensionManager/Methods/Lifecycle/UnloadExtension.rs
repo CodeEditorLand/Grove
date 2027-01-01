@@ -23,7 +23,7 @@ impl ExtensionExtensionManager {
 
 		let mut Stats = self.stats.write().await;
 
-		Stats.total_loaded = Stats.total_loaded.saturating_sub(1);
+		Stats.Body.total_loaded = Stats.Body.total_loaded.saturating_sub(1);
 
 		dev_log!("extensions", "Extension unloaded: {}", extension_id);
 

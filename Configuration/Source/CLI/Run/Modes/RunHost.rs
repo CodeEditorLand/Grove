@@ -5,7 +5,7 @@
 //! - Runs Grove as a gRPC host server: builds the outbound transport and the
 //!   WASM runtime from the CLI's WASI and cache options, builds the extension
 //!   host over them, optionally loads and activates `Extension`, wraps the host
-//!   in `Host::Server::Struct`, and serves `GroveService` + `GroveEventStream`
+//!   in `Host::Server::HostServer`, and serves `GroveService` + `GroveEventStream`
 //!   on `ListenAddress` until Ctrl+C; the host is shut down after the server
 //!   stops.
 //! - `transport_type` selects the outbound peer transport (`"grpc"`, `"ipc"`,

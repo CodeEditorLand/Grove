@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::Trait` for `Struct`: `connect` sets the
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` sets the
 //!   connected flag, `close` clears it, `send` parses
 //!   `module_id:function_name:<base64_arg>[,<base64_arg>...]` and calls
 //!   `CallWASMFunction` with one `Bytes` argument per comma-separated base64

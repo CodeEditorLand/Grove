@@ -27,3 +27,9 @@ pub struct SpineConnectionConnectionMetrics {
 	/// Number of reconnection attempts
 	pub reconnections:u64,
 }
+
+// Kind subject for one connection-metrics row.
+Common::Define_Notice_Kind!(ConnectionMetricsKind, "GroveConnectionMetrics", SpineConnectionConnectionMetrics, Columns = ["total_requests", "successful_requests", "failed_requests", "uptime_seconds", "reconnections"]);
+
+/// Canonical Container row for one connection-metrics snapshot.
+pub type ConnectionMetricsRow = Common::Notice::Container<ConnectionMetricsKind>;

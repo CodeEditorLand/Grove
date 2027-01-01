@@ -25,10 +25,10 @@ impl ExtensionExtensionManager {
 		if self
 			.extensions
 			.update(extension_id, |_, info| {
-				info.state = state;
+				info.Body.state = state;
 
 				if state == ExtensionState::Activated {
-					info.activated_at = Some(Hosted::Time::Now_Seconds::Fn());
+					info.Body.activated_at = Some(Hosted::Time::Now_Seconds::Fn());
 
 					Activated = true;
 				} else if state == ExtensionState::Deactivated {
@@ -46,11 +46,11 @@ impl ExtensionExtensionManager {
 		if Activated {
 			let mut stats = self.stats.write().await;
 
-			stats.total_activated += 1;
+			stats.Body.total_activated += 1;
 		} else if Deactivated {
 			let mut stats = self.stats.write().await;
 
-			stats.total_deactivated += 1;
+			stats.Body.total_deactivated += 1;
 		}
 
 		Ok(())

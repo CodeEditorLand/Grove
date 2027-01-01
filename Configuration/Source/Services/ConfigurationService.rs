@@ -60,7 +60,7 @@ pub struct ServicesConfigurationService {
 
 	/// Configuration data
 	pub(in crate::Services::ConfigurationService) config:
-		Arc<std::sync::RwLock<BBTreeMap<String, ConfigurationValue>>>,
+	Arc<std::sync::RwLock<BBTreeMap<String, ConfigurationValueRow>>>,
 
 	/// Configuration paths
 	pub(in crate::Services::ConfigurationService) config_paths:
@@ -92,7 +92,7 @@ use tokio::sync::RwLock;
 use crate::{
 	Services::ConfigurationService::Contract::{
 		ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
-		ConfigurationValue::ContractConfigurationValue as ConfigurationValue,
+	ConfigurationValue::{ConfigurationValueRow, ContractConfigurationValue as ConfigurationValue},
 		ConfigurationWatcherCallback::ContractConfigurationWatcherCallback as ConfigurationWatcherCallback,
 	},
 	Transport::Strategy::Transport::StrategyTransport as Transport,

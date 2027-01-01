@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `GuestMemoryContext::Trait` for `wasmtime::Caller<'a, T>` by
+//! - Implements `GuestMemoryContext::ContractGuestMemoryContext` for `wasmtime::Caller<'a, T>` by
 //!   resolving exports through `Caller::get_export`.
 //!
 //! ## Limits

@@ -28,17 +28,18 @@ impl BridgeFunctionExport {
 		let Now = Hosted::Time::Now_Seconds::Fn();
 
 		let _ = Stats.update(Key, |_, Entry| {
-			Entry.stats.call_count += 1;
+			Entry.stats.Body.call_count += 1;
 
-			Entry.stats.total_execution_ns = Entry
+			Entry.stats.Body.total_execution_ns = Entry
 				.stats
+				.Body
 				.total_execution_ns
 				.saturating_add(Micros.saturating_mul(1_000));
 
-			Entry.stats.last_call_at = Some(Now);
+			Entry.stats.Body.last_call_at = Some(Now);
 
 			if Failed {
-				Entry.stats.error_count += 1;
+				Entry.stats.Body.error_count += 1;
 			}
 		});
 	}
@@ -55,7 +56,7 @@ use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
 			Contract::{
-				FunctionStats::ContractFunctionStats as FunctionStats,
+			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
 				RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			},
 			BridgeFunctionExport,

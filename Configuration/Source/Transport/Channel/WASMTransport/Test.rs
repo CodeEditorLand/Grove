@@ -58,9 +58,9 @@ mod Test {
 
 		let stats = transport.GetWASMStats().await;
 
-		assert_eq!(stats.modules_loaded, 0);
+		assert_eq!(stats.Body.modules_loaded, 0);
 
-		assert_eq!(stats.active_instances, 0);
+		assert_eq!(stats.Body.active_instances, 0);
 	}
 
 	/// Asserts `CallWASMFunction` invokes a loaded module's exported `add`
@@ -160,14 +160,14 @@ mod Test {
 
 		let stats = transport.GetWASMStats().await;
 
-		assert_eq!(stats.modules_loaded, 1);
+		assert_eq!(stats.Body.modules_loaded, 1);
 
-		assert_eq!(stats.active_instances, 1);
+		assert_eq!(stats.Body.active_instances, 1);
 
-		assert_eq!(stats.function_calls, 2);
+		assert_eq!(stats.Body.function_calls, 2);
 
 		assert_eq!(
-			stats.total_execution_time_ms,
+			stats.Body.total_execution_time_ms,
 			Recorded.total_time_us / 1_000
 		);
 	}
@@ -216,7 +216,7 @@ mod Test {
 			assert_eq!(Stats.messages_sent, 0);
 		}
 
-		assert_eq!(transport.GetWASMStats().await.function_calls, 0);
+		assert_eq!(transport.GetWASMStats().await.Body.function_calls, 0);
 	}
 
 	/// Asserts loading the same module id twice is refused and leaves the
@@ -250,11 +250,11 @@ mod Test {
 
 		let stats = transport.GetWASMStats().await;
 
-		assert_eq!(stats.modules_loaded, 1);
+		assert_eq!(stats.Body.modules_loaded, 1);
 
-		assert_eq!(stats.active_instances, 1);
+		assert_eq!(stats.Body.active_instances, 1);
 
-		assert_eq!(stats.function_calls, 1);
+		assert_eq!(stats.Body.function_calls, 1);
 	}
 
 	/// Asserts the transport `send` path forwards every comma-separated

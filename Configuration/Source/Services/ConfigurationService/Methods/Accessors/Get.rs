@@ -16,7 +16,7 @@ impl ServicesConfigurationService {
 		self.config
 			.read()
 			.ok()
-			.and_then(|Config| Config.get(key).map(|v| v.value.clone()))
+			.and_then(|Config| Config.get(key).map(|v| v.Body.value.clone()))
 	}
 }
 

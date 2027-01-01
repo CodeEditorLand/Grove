@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Covers `BinaryConfig::Struct::default` and the `WithVerbose`/`WithDebug`
+//! - Covers `BinaryConfig::BinaryConfiguration::default` and the `WithVerbose`/`WithDebug`
 //!   builders.
 //! - Leaves: `TestBinaryConfigDefault`, `TestBinaryConfigBuilder`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.

@@ -27,10 +27,10 @@
 //! - `Codec::MarshalArgsWithGuest(args, context) -> Result<Vec<wasmtime::Val>>`
 //!   marshals strings, arrays and objects as guest pointers to length-prefixed
 //!   UTF-8 JSON buffers allocated through the guest's exported allocator; it
-//!   needs a `GuestMemory::Contract::GuestMemoryContext::Trait` (a `Caller` or
+//!   needs a `GuestMemory::Contract::GuestMemoryContext::ContractGuestMemoryContext` (a `Caller` or
 //!   a `StoreInstance`). `Codec::UnmarshalStringFromGuest(val, context)` reads
 //!   a length-prefixed guest string back out.
-//! - `Contract::Signature::ReturnType::Enum::String` is the host-function
+//! - `Contract::Signature::ReturnType::SignatureReturnType::String` is the host-function
 //!   string-return ABI: the exported wrapper returns an `i32` pointer to a
 //!   length-prefixed guest string.
 //!

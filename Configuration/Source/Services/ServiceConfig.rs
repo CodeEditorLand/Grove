@@ -21,3 +21,9 @@ pub struct ServiceConfiguration {
 	/// The name the service is known by; may be empty.
 	pub name:String,
 }
+
+// Kind subject for one service-configuration row.
+Common::Define_Notice_Kind!(ServiceConfigKind, "GroveServiceConfig", ServiceConfiguration, Columns = ["enabled", "name"]);
+
+/// Canonical Container row for one service configuration.
+pub type ServiceConfigRow = Common::Notice::Container<ServiceConfigKind>;

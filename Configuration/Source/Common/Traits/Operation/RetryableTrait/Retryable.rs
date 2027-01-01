@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Retryable::Trait` for the private `RetryableTrait::Struct`
+//! - Implements `Retryable::OperationRetryable` for the private `RetryableTrait::OperationRetryableTrait`
 //!   helper.
 //!
 //! ## Limits

@@ -34,4 +34,10 @@ pub struct EventActivationRecord {
 	pub error:Option<String>,
 }
 
+// Kind subject for one activation history record row.
+Common::Define_Notice_Kind!(ActivationRecordKind, "GroveActivationRecord", EventActivationRecord, Columns = ["extension_id", "Events", "timestamp", "duration_ms", "success", "error"]);
+
+/// Canonical Container row for one activation history record.
+pub type ActivationRecordRow = Common::Notice::Container<ActivationRecordKind>;
+
 use serde::{Deserialize, Serialize};

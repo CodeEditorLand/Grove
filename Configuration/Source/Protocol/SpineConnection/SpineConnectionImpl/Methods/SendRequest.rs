@@ -33,14 +33,14 @@ impl SpineConnectionSpineConnectionImpl {
 
 		dev_log!("grpc", "Sending request: {}", method);
 
-		self.metrics.write().await.total_requests += 1;
+		self.metrics.write().await.Body.total_requests += 1;
 
 		#[cfg(feature = "websocket")]
 		{
 			let Transport = self.transport.read().await.clone();
 
 			let Some(Transport) = Transport else {
-				self.metrics.write().await.failed_requests += 1;
+				self.metrics.write().await.Body.failed_requests += 1;
 
 				return Err(anyhow::anyhow!(
 					"Not connected to Spine transport"
@@ -68,13 +68,13 @@ impl SpineConnectionSpineConnectionImpl {
 
 			match Transport.send(&RequestBytes).await {
 				Ok(Response) => {
-					self.metrics.write().await.successful_requests += 1;
+				self.metrics.write().await.Body.successful_requests += 1;
 
 					Ok(Response)
 				},
 
 				Err(error) => {
-					self.metrics.write().await.failed_requests += 1;
+				self.metrics.write().await.Body.failed_requests += 1;
 
 					Err(anyhow::anyhow!(
 						"Spine request '{}' failed: {}",
@@ -89,7 +89,7 @@ impl SpineConnectionSpineConnectionImpl {
 		{
 			let _ = (&payload, method);
 
-			self.metrics.write().await.failed_requests += 1;
+				self.metrics.write().await.Body.failed_requests += 1;
 
 			Err(anyhow::anyhow!(
 				"Spine transport unavailable: Grove was built without the \

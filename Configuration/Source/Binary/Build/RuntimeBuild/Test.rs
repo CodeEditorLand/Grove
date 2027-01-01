@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Covers `RuntimeBuild::Struct::default` and `Struct::ValidateConfig`.
+//! - Covers `RuntimeBuild::BuildRuntimeBuild::default` and `Struct::ValidateConfig`.
 //! - Leaves: `TestRuntimeBuildDefault`, `TestValidateConfig`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!

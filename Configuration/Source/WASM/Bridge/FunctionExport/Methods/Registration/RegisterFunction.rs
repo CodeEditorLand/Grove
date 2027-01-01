@@ -57,7 +57,10 @@ impl BridgeFunctionExport {
 				name:name.to_string(),
 				registered_at,
 				signature,
-				stats:FunctionStats::default(),
+			stats:FunctionStatsRow::From_Body(
+				format!("Grove.FunctionStats/{name}"),
+				FunctionStats::default(),
+			),
 			},
 		);
 
@@ -77,7 +80,7 @@ use crate::{
 	WASM::Bridge::{
 		FunctionExport::{
 			Contract::{
-				FunctionStats::ContractFunctionStats as FunctionStats,
+			FunctionStats::{ContractFunctionStats as FunctionStats, FunctionStatsRow},
 				RegisteredHostFunction::ContractRegisteredHostFunction as RegisteredHostFunction,
 			},
 			BridgeFunctionExport,

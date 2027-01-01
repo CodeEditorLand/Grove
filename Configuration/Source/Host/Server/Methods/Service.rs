@@ -239,9 +239,9 @@ impl GroveService for HostService {
 		match self.server.host.ExtensionManager().GetExtension(&id).await {
 			Some(info) => {
 				Ok(tonic::Response::new(ExtensionStatusResponse {
-					metadata:Some(MetadataOf(&info)),
+					metadata:Some(MetadataOf(&info.Body)),
 
-					status:Some(StatusOf(&info)),
+					status:Some(StatusOf(&info.Body)),
 
 					..Default::default()
 				}))
@@ -274,9 +274,9 @@ impl GroveService for HostService {
 
 		for id in ids {
 			if let Some(info) = manager.GetExtension(&id).await {
-				extensions.push(ManifestOf(&info));
+				extensions.push(ManifestOf(&info.Body));
 
-				statuses.push(StatusOf(&info));
+				statuses.push(StatusOf(&info.Body));
 			}
 		}
 
@@ -418,9 +418,9 @@ impl GroveService for HostService {
 		let stats = self.server.host.stats().await;
 
 		Ok(tonic::Response::new(HealthCheckResponse {
-			extensions_active:stats.active_extensions as i32,
+			extensions_active:stats.Body.active_extensions as i32,
 
-			extensions_loaded:stats.loaded_extensions as i32,
+			extensions_loaded:stats.Body.loaded_extensions as i32,
 
 			healthy:matches!(
 				state,
@@ -429,7 +429,7 @@ impl GroveService for HostService {
 
 			status_message:format!("{:?}", state),
 
-			uptime_seconds:stats.uptime_seconds,
+			uptime_seconds:stats.Body.uptime_seconds,
 
 			version:env!("CARGO_PKG_VERSION").to_string(),
 

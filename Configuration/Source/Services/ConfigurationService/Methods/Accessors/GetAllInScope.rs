@@ -20,8 +20,8 @@ impl ServicesConfigurationService {
 			.map(|Config| {
 				Config
 					.iter()
-					.filter(|(_, v)| v.scope == scope)
-					.map(|(k, v)| (k.clone(), v.value.clone()))
+			.filter(|(_, v)| v.Body.scope == scope)
+			.map(|(k, v)| (k.clone(), v.Body.value.clone()))
 					.collect()
 			})
 			.unwrap_or_default()

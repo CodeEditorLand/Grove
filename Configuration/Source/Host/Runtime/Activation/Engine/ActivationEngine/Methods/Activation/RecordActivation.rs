@@ -26,21 +26,24 @@ impl EngineActivationEngine {
 
 		error:Option<String>,
 	) -> u64 {
-		let record = ActivationRecord::EventActivationRecord {
-			duration_ms,
+		let timestamp = Hosted::Time::Now_Seconds::Fn();
 
-			error,
+		let record = ActivationRecord::ActivationRecordRow::From_Body(
+			format!("Grove.ActivationRecord/{extension_id}/{timestamp}"),
+			ActivationRecord::EventActivationRecord {
+				duration_ms,
 
-			Events:Events.to_vec(),
+				error,
 
-			extension_id:extension_id.to_string(),
+				Events:Events.to_vec(),
 
-			success,
+				extension_id:extension_id.to_string(),
 
-			timestamp:Hosted::Time::Now_Seconds::Fn(),
-		};
+				success,
 
-		let timestamp = record.timestamp;
+				timestamp,
+			},
+		);
 
 		self.activation_history.write().await.push(record);
 

@@ -44,7 +44,7 @@ pub struct SpineConnectionSpineConnectionImpl {
 
 	/// Connection metrics
 	pub(in crate::Protocol::SpineConnection) metrics:
-		Arc<RwLock<ConnectionMetrics>>,
+	Arc<RwLock<ConnectionMetricsRow>>,
 
 	/// Live Mist WebSocket transport dialed by `Connect`, when the
 	/// `websocket` feature is enabled.
@@ -73,7 +73,7 @@ use crate::{
 	Protocol::{
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 		SpineConnection::{
-			ConnectionMetrics::SpineConnectionConnectionMetrics as ConnectionMetrics,
+	ConnectionMetrics::{ConnectionMetricsRow, SpineConnectionConnectionMetrics as ConnectionMetrics},
 			ConnectionState::SpineConnectionConnectionState as ConnectionState,
 			HeartbeatConfig::HeartbeatConfiguration as HeartbeatConfig,
 		},

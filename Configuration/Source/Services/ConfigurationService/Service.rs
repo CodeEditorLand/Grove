@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Services::Service::Trait` for `Struct`: `name` returns the
+//! - Implements `Services::Service::ServicesService` for `Struct`: `name` returns the
 //!   configured name, `start`/`stop` flip the running flag and `IsRunning`
 //!   reads it.
 //!

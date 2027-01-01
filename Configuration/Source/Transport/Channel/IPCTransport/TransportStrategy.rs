@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `TransportStrategy::Trait` for `Struct`: `connect` dials the
+//! - Implements `TransportStrategy::StrategyTransportStrategy` for `Struct`: `connect` dials the
 //!   existing socket/pipe, `send` writes one request frame and returns the
 //!   correlated reply payload, `SendNoResponse` writes one notification frame,
 //!   `close` drops the stream, `IsConnected` reads the relaxed atomic and

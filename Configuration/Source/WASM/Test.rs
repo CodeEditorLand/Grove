@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Covers `WASMConfig::default` against `Limit::DefaultMemoryLimitMB::Const`
-//!   and `WASMStats::Struct::default`.
+//!   and `WASMStats::WASMWASMStats::default`.
 //! - Leaves: `TestDefaultConfig`, `TestStatsDefault`.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!

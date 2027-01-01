@@ -14,11 +14,11 @@ impl ExtensionExtensionManager {
 		&self,
 
 		state:ExtensionState,
-	) -> Vec<ExtensionInfo> {
+	) -> Vec<ExtensionInfoRow> {
 		self.extensions
 			.range_cloned::<String, _>(..)
 			.map(|(_, ext)| ext)
-			.filter(|ext| ext.state == state)
+			.filter(|ext| ext.Body.state == state)
 			.collect()
 	}
 }
@@ -37,7 +37,7 @@ use crate::{
 		Configuration::Config::ConfigurationConfiguration as HostConfig,
 		Extension::ExtensionManager::{
 			Contract::{
-				ExtensionInfo::ContractExtensionInfoRowType as ExtensionInfo,
+				ExtensionInfo::{ContractExtensionInfoRowType as ExtensionInfo, ExtensionInfoRow},
 				ExtensionState::ContractExtensionState as ExtensionState,
 			},
 			ExtensionExtensionManager,

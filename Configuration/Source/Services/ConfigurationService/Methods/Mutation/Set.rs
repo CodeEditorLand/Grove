@@ -26,13 +26,16 @@ impl ServicesConfigurationService {
 			value
 		);
 
-		let config_value = ConfigurationValue {
-			modified_at:Hosted::Time::Now_Seconds::Fn(),
+		let config_value = ConfigurationValueRow::From_Body(
+			format!("Grove.ConfigurationValue/{key}"),
+			ConfigurationValue {
+				modified_at:Hosted::Time::Now_Seconds::Fn(),
 
-			scope,
+				scope,
 
-			value:value.clone(),
-		};
+				value:value.clone(),
+			},
+		);
 
 		if let Ok(mut Config) = self.config.write() {
 			let _ = Config.insert(key.clone(), config_value);
@@ -59,7 +62,7 @@ use crate::{
 		ConfigurationService::{
 			Contract::{
 				ConfigurationScope::ContractConfigurationScope as ConfigurationScope,
-				ConfigurationValue::ContractConfigurationValue as ConfigurationValue,
+			ConfigurationValue::{ConfigurationValueRow, ContractConfigurationValue as ConfigurationValue},
 			},
 			ServicesConfigurationService,
 		},
