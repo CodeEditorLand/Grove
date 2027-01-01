@@ -24,14 +24,12 @@ pub(in crate::CLI::Run) async fn Fn(
 
 	crate::dev_log!("wasm", "Optimization level: {}", opt_level);
 
-	if {
-		let Eliminated:BuildResult =
-			Entry::BuildWASMModule(source, output, opt_level, Target).await?;
+	let Build_Result_Row =
+		Entry::BuildWASMModule(source, output, opt_level, Target).await?;
 
-		Eliminated
-	}
-	.success()
-	{
+	let Build_Result = Build_Result_Row.Project();
+
+	if Build_Result.success() {
 		crate::dev_log!("wasm", "WASM module built successfully");
 	} else {
 		crate::dev_log!("wasm", "error: WASM module build failed");

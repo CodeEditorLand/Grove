@@ -20,8 +20,10 @@ pub(in crate::CLI::Run) async fn Fn(
 		manifest_path
 	);
 
-	let result:ValidationResult =
+	let result_row:ValidationResultRow =
 		Entry::ValidateExtension(&manifest_path, detailed).await?;
+
+	let result = result_row.Project();
 
 	if result.is_valid {
 		crate::dev_log!("extensions", "Extension manifest is valid");
@@ -50,7 +52,7 @@ use crate::{
 			Contract::{
 				BuildResult::ContractBuildResult as BuildResult,
 				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
-				ValidationResult::ContractValidationResult as ValidationResult,
+				ValidationResult::{ContractValidationResult as ValidationResult, ValidationResultRow},
 			},
 			MainEntryRow as Entry,
 		},

@@ -12,7 +12,9 @@
 pub(in crate::CLI::Run) async fn Fn(detailed:bool) -> anyhow::Result<()> {
 	crate::dev_log!("extensions", "Listing extensions...");
 
-	let extensions:Vec<ExtensionInfo> = Entry::ListExtensions(detailed).await?;
+	let extension_rows:Vec<BinaryExtensionInfoRow> = Entry::ListExtensions(detailed).await?;
+
+	let extensions:Vec<ExtensionInfo> = extension_rows.into_iter().map(|Row| Row.Project()).collect();
 
 	if extensions.is_empty() {
 		crate::dev_log!("extensions", "No extensions loaded");
@@ -43,7 +45,7 @@ use crate::{
 		Main::Entry::{
 			Contract::{
 				BuildResult::ContractBuildResult as BuildResult,
-				ExtensionInfo::ContractExtensionInfoRow as ExtensionInfo,
+				ExtensionInfo::{BinaryExtensionInfoRow, ContractExtensionInfoRow as ExtensionInfo},
 				ValidationResult::ContractValidationResult as ValidationResult,
 			},
 			MainEntryRow as Entry,
