@@ -49,7 +49,7 @@ The Native `Rust`/`WebAssembly` Extension Host for Land 🏞️
 [**Grove**][Grove] 🌳 is the native `Rust`/`WebAssembly` extension host for the
 [**Land**][Land] 🏞️ Code Editor. It provides the `extension-host` capability: a
 `Wasmtime` sandbox that runs `WASM`-compiled `VS Code` extensions and presents
-the same `VS Code` API surface as [**Cocoon**][Cocoon] 🦋. [Grove][Grove] 🌳 is
+the same `VS Code` API surface as [**Cocoon**][Cocoon] 🦋. [`Grove`][Grove] 🌳 is
 not a store and does not replace [`Cocoon`][Cocoon] 🦋's `Node.js` host for npm
 extensions.
 
@@ -98,30 +98,30 @@ capability-based, not a policy."_
 [**Grove**][Grove] 🌳 is the native `Rust`/`WebAssembly` extension host for the
 [**Land**][Land] 🏞️ Code Editor. It provides the `extension-host` capability: a
 `Wasmtime` sandbox that runs `WASM`-compiled `VS Code` extensions and shares the
-`VS Code` API surface with [**Cocoon**][Cocoon] 🦋. [Grove][Grove] 🌳 is not a
+`VS Code` API surface with [**Cocoon**][Cocoon] 🦋. [`Grove`][Grove] 🌳 is not a
 store and does not replace [`Cocoon`][Cocoon] 🦋's `Node.js` host for npm
 extensions. It supports `gRPC`, `IPC`, direct `WASM` and [`Mist`][Mist] 🌫️
 `WebSocket` transports. It implements the `VS Code` API surface for versions
 1.80.0 to 1.90.0, currently 1.85.0.
 
 [`Cocoon`][Cocoon] 🦋 is the `Node.js` host for npm-based extensions;
-[Grove][Grove] 🌳 is the separate `Rust`/`WASM` host. The two share the
+[`Grove`][Grove] 🌳 is the separate `Rust`/`WASM` host. The two share the
 `VS Code` API surface and activation semantics, so extensions can move between
 them. Non-`WASM` extensions (`Native`, `JavaScript` and `Unknown`) are
-classified by [Grove][Grove] 🌳 and deferred to the [`Cocoon`][Cocoon] 🦋/`Node`
-host rather than activated by [Grove][Grove] 🌳 itself.
+classified by [`Grove`][Grove] 🌳 and deferred to the [`Cocoon`][Cocoon] 🦋/`Node`
+host rather than activated by [`Grove`][Grove] 🌳 itself.
 
-For [**Land**][Land] 🏞️ users, [Grove][Grove] 🌳 adds a native path for
+For [**Land**][Land] 🏞️ users, [`Grove`][Grove] 🌳 adds a native path for
 extensions that need more than the `Node.js` host provides. Each extension runs
 in a `Wasmtime` sandbox with memory and time limits. It can only use the
 capabilities it is granted.
 
 `VS Code` extensions run with full `Node.js` capabilities in a shared process. A
 malicious or buggy extension can access any file, make any network request, and
-read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
+read another extension's state. [`Grove`][Grove] 🌳 enforces sandboxing in the
 `Wasmtime` runtime: an extension can only touch what you explicitly grant.
 
-**[Grove][Grove] 🌳 is engineered to:**
+**[`Grove`][Grove] 🌳 is engineered to:**
 
 1. **Provide Native Extension Hosting** - Execute `WASM`-compiled `VS Code`
    extensions through the `Wasmtime` engine and the `ExtensionHost` lifecycle.
@@ -154,7 +154,7 @@ read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
 
 - **Multiple Transport Strategies.**
 
-    [Grove][Grove] 🌳 can reach [**Mountain**][Mountain] ⛰️ over `gRPC`, `IPC`,
+    [`Grove`][Grove] 🌳 can reach [**Mountain**][Mountain] ⛰️ over `gRPC`, `IPC`,
     direct `WASM` calls, or the [**Mist**][Mist] 🌫️ `WebSocket` transport behind
     the `websocket` feature. `gRPC` and `WASM` are Cargo features; `IPC` is
     always compiled. `Transport::default` builds a gRPC transport at
@@ -210,7 +210,7 @@ read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
 
 - **`Spine` Protocol.**
 
-    [Grove][Grove] 🌳 models the `Spine` connection to
+    [`Grove`][Grove] 🌳 models the `Spine` connection to
     [**Mountain**][Mountain] ⛰️ with connection state, heartbeats and metrics
     through `Protocol::SpineConnection` and `ProtocolConfig`. The protocol
     defaults to version 1.0.0 at `127.0.0.1:50050`, with a 5 s connect timeout,
@@ -232,7 +232,7 @@ read another extension's state. [Grove][Grove] 🌳 enforces sandboxing in the
 
 - **Element Assembly.**
 
-    [Grove][Grove] 🌳's Element assembly declares `Module`, `WASMRuntime`,
+    [`Grove`][Grove] 🌳's Element assembly declares `Module`, `WASMRuntime`,
     `ExtensionHost`, `Transport` and `Policy` materials. It requires a socket
     and provides the `extension-host` capability.
 
@@ -343,10 +343,10 @@ graph LR
 
 | Path                                                              | Protocol / Mechanism                                                                                                                                                                           | Use Case                                                 |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
-| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via `IPC`             | Unix domain socket `grove-ipc.sock` or `Windows` named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap                                         | Local single-machine communication                       |
-| [Grove][Grove] 🌳 → [Mountain][Mountain] ⛰️ via [`Mist`][Mist] 🌫️ | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature); shared secret from `MountainWebSocketSecret`; reconnect backoff                                                                  | Event-driven, decoupled workflows                        |
-| [Grove][Grove] 🌳 → [`Cocoon`][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
+| [`Grove`][Grove] 🌳 → [`Mountain`][Mountain] ⛰️ via `gRPC`            | `tonic` HTTP/2 `Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` defaults to `127.0.0.1:50051`; `Transport::default()` builds gRPC at `127.0.0.1:50050` when `grpc` is enabled | Distributed deployment, remote extensions                |
+| [`Grove`][Grove] 🌳 → [`Mountain`][Mountain] ⛰️ via `IPC`             | Unix domain socket `grove-ipc.sock` or `Windows` named pipe `\\.\pipe\grove-ipc`; 4-byte big-endian length + JSON `TransportMessage`; 64 MiB frame cap                                         | Local single-machine communication                       |
+| [`Grove`][Grove] 🌳 → [`Mountain`][Mountain] ⛰️ via [`Mist`][Mist] 🌫️ | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature); shared secret from `MountainWebSocketSecret`; reconnect backoff                                                                  | Event-driven, decoupled workflows                        |
+| [`Grove`][Grove] 🌳 → [`Cocoon`][Cocoon] 🦋                           | Shared `VS Code` API surface                                                                                                                                                                   | Extension portability between native and `Node.js` hosts |
 | Extension → `WASMtime`                                            | `WASM` host functions via `HostBridge` / `FunctionExport`; guest events via `EventDispatcher`                                                                                                  | Sandboxed extension execution                            |
 | `APIBridge` → `API::VSCode`                                       | Direct call                                                                                                                                                                                    | Typed `VS Code` API wrappers                             |
 | `DevLog` → `Console::Telemetry`                                   | Debug-only `OTLP` span export, dev opt-in                                                                                                                                                      | Local trace visibility                                   |
@@ -393,7 +393,7 @@ graph LR
 | gRPC Transport            | `Configuration/Source/Transport/Channel/gRPCTransport.rs`      | Lazily connected `tonic` channel; `Grove.GroveService/ExtensionAPICall`.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | IPC Transport             | `Configuration/Source/Transport/Channel/IPCTransport.rs`       | Unix domain socket or `Windows` named pipe transport.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | WASM Transport            | `Configuration/Source/Transport/Channel/WASMTransport.rs`      | Direct module calls through the `WASM` runtime.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| [Mist][Mist] 🌫️ Transport | `Configuration/Source/Transport/Channel/MistTransport.rs`      | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature) with shared-secret auth and reconnect backoff.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [`Mist`][Mist] 🌫️ Transport | `Configuration/Source/Transport/Channel/MistTransport.rs`      | JSON-RPC over [`Mist`][Mist] WebSocket (`websocket` feature) with shared-secret auth and reconnect backoff.                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Transport Factory         | `Configuration/Source/Transport/Factory/`                      | `CreateDefaultTransport`, `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`.                                                                                                                                                                                                                                                                                                                                                                                      |
 | Transport Config          | `Configuration/Source/Transport/TransportConfig/`              | `TransportConfig` defaults and builders (timeouts, keepalive, retries).                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Protocol                  | `Configuration/Source/Protocol/SpineConnection.rs`             | `SpineConnection`, connection state, heartbeat config and metrics.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -499,7 +499,7 @@ Element/Grove/
 
 ## In the Land Project 🔌
 
-[Grove][Grove] 🌳 serves as the native `Rust`/`WASM` extension host alongside
+[`Grove`][Grove] 🌳 serves as the native `Rust`/`WASM` extension host alongside
 [`Cocoon`][Cocoon] 🦋 (the `Node.js` host). Together they provide the two
 execution environments for the Land 🏞️ editor's extension system:
 
@@ -508,7 +508,7 @@ execution environments for the Land 🏞️ editor's extension system:
 | [**Grove**][Grove] 🌳   | `Rust`, `WASM`             | `WASMtime`      | Capability-based sandbox  |
 | [**Cocoon**][Cocoon] 🦋 | `TypeScript`, `JavaScript` | `Node.js` child | Child-process supervision |
 
-[Grove][Grove] 🌳 communicates with [`Mountain`][Mountain] ⛰️ via `gRPC`
+[`Grove`][Grove] 🌳 communicates with [`Mountain`][Mountain] ⛰️ via `gRPC`
 (`Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` default
 `127.0.0.1:50051`, `Transport::default()` gRPC at `127.0.0.1:50050`, Protocol
 endpoint default `127.0.0.1:50050`), `IPC` (Unix socket or `Windows` named
@@ -523,14 +523,14 @@ standalone process, distributed via `gRPC`, or integrated with
 
 ### Integration 🔗
 
-| Consumer                    | How [Grove][Grove] 🌳 is Used                                                                                                                                                                                                         |
+| Consumer                    | How [`Grove`][Grove] 🌳 is Used                                                                                                                                                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Connects via the `GroveService` gRPC protocol (`Proto/Grove.proto`), `IPC`, or [`Mist`][Mist] 🌫️; `Service --MountainAddress` default `127.0.0.1:50050`; `Transport::default()` gRPC at `127.0.0.1:50050`.                            |
-| [**Common**][Common] 🧑🏻‍🏭     | Supplies shared telemetry (`Common::Telemetry`), DTO/error conventions and workspace vocabulary; [Grove][Grove] 🌳 initializes telemetry at boot.                                                                                     |
+| [**Common**][Common] 🧑🏻‍🏭     | Supplies shared telemetry (`Common::Telemetry`), DTO/error conventions and workspace vocabulary; [`Grove`][Grove] 🌳 initializes telemetry at boot.                                                                                     |
 | [**Cocoon**][Cocoon] 🦋     | Sibling `Node.js` host sharing the `VS Code` API surface and activation semantics.                                                                                                                                                    |
 | [**Mist**][Mist] 🌫️         | WebSocket JSON-RPC transport behind the `websocket` feature with shared-secret auth and reconnect backoff.                                                                                                                            |
-| [**Vine**][Vine] 🌿         | Separate gRPC contract between [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋: loopback-only, token-authenticated and optionally TLS-wrapped; [Grove][Grove] 🌳's own gRPC transport uses `Grove.GroveService/ExtensionAPICall`. |
-| [**Rest**][Rest] ⛱️         | Owns the compiled `VS Code` tree consumed by [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌; [Grove][Grove] 🌳 implements its own `VS Code` API facade and does not read [`Rest`][Rest]'s compiled tree.                                     |
+| [**Vine**][Vine] 🌿         | Separate gRPC contract between [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋: loopback-only, token-authenticated and optionally TLS-wrapped; [`Grove`][Grove] 🌳's own gRPC transport uses `Grove.GroveService/ExtensionAPICall`. |
+| [**Rest**][Rest] ⛱️         | Owns the compiled `VS Code` tree consumed by [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌; [`Grove`][Grove] 🌳 implements its own `VS Code` API facade and does not read [`Rest`][Rest]'s compiled tree.                                     |
 | **WASM extensions**         | Compiled extensions run in the `WASMtime` runtime through `ModuleLoader`, `MemoryManager`, `HostBridge` and `EventDispatcher`.                                                                                                        |
 
 ---
@@ -681,7 +681,7 @@ async fn main() -> anyhow::Result<()> {
 
 ## Security 🔒
 
-[Grove][Grove] 🌳 enforces security at multiple layers:
+[`Grove`][Grove] 🌳 enforces security at multiple layers:
 
 | Layer              | Mechanism                                                                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -698,7 +698,7 @@ async fn main() -> anyhow::Result<()> {
 
 ## Compatibility 🔌
 
-[Grove][Grove] 🌳 is designed to be compatible with:
+[`Grove`][Grove] 🌳 is designed to be compatible with:
 
 | Target                      | Integration                                                                                                                                                                            |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -707,7 +707,7 @@ async fn main() -> anyhow::Result<()> {
 | [**Mountain**][Mountain] ⛰️ | Integrates via the `GroveService` gRPC protocol defined in `Proto/Grove.proto`, `IPC`, or [`Mist`][Mist] 🌫️                                                                            |
 | [**Common**][Common] 🧑🏻‍🏭     | Uses shared telemetry, DTO and error contracts                                                                                                                                         |
 | [**Mist**][Mist] 🌫️         | Connects via `MistTransport` for event-driven pub/sub workflows (`websocket` feature)                                                                                                  |
-| [**Rest**][Rest] ⛱️         | Owns the compiled `VS Code` tree consumed by [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌; [Grove][Grove] 🌳 implements its own API facade and does not read [`Rest`][Rest]'s compiled tree |
+| [**Rest**][Rest] ⛱️         | Owns the compiled `VS Code` tree consumed by [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌; [`Grove`][Grove] 🌳 implements its own API facade and does not read [`Rest`][Rest]'s compiled tree |
 | [**Vine**][Vine] 🌿         | Separate gRPC contract between [`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋: loopback-only, token-authenticated and optionally TLS-wrapped                                      |
 | **Platforms**               | `macOS`, `Linux` and `Windows` (Unix socket vs named pipe IPC)                                                                                                                         |
 
