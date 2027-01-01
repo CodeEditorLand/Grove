@@ -19,7 +19,7 @@ pub struct ContractValidationResult {
 }
 
 /// Kind subject for one Grove extension validation result row.
-Common::Notice::Define_Notice_Kind!(ValidationResultKind, "GroveValidationResult", ContractValidationResult, Columns = ["is_valid", "errors"]);
+Common::Define_Notice_Kind!(ValidationResultKind, "GroveValidationResult", ContractValidationResult, Columns = ["is_valid", "errors"]);
 
 /// Canonical Container row for one Grove extension validation result.
 pub type ValidationResultRow = Common::Notice::Container<ValidationResultKind>;

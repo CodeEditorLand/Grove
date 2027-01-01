@@ -25,7 +25,7 @@ pub struct ContractBuildResult {
 }
 
 /// Kind subject for one Grove WASM build result row.
-Common::Notice::Define_Notice_Kind!(BuildResultKind, "GroveBuildResult", ContractBuildResult, Columns = ["success", "output_path", "compile_time_ms"]);
+Common::Define_Notice_Kind!(BuildResultKind, "GroveBuildResult", ContractBuildResult, Columns = ["success", "output_path", "compile_time_ms"]);
 
 /// Canonical Container row for one Grove WASM build result.
 pub type BuildResultRow = Common::Notice::Container<BuildResultKind>;

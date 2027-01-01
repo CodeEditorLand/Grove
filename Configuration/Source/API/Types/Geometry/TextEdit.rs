@@ -17,7 +17,7 @@
 //!
 //! - Does not apply the edit or check that the range matches the document.
 //! - Classification: external VSCode API DTO (serde `range`/`newText` wire
-//!   shape) — boundary payload preserved verbatim, not a Container row.
+//!   shape) - boundary payload preserved verbatim, not a Container row.
 
 pub mod Delete;
 

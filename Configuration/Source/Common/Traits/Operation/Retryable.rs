@@ -16,9 +16,9 @@ pub trait OperationRetryable {
 	///
 	/// ## Parameters
 	///
-	/// * `operation` — The operation to execute.
-	/// * `max_retries` — Maximum number of retry attempts.
-	/// * `delay_ms` — Delay between retries in milliseconds.
+	/// * `operation` - The operation to execute.
+	/// * `max_retries` - Maximum number of retry attempts.
+	/// * `delay_ms` - Delay between retries in milliseconds.
 	///
 	/// ## Returns
 	///
