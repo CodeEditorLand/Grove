@@ -15,7 +15,7 @@ impl APIBridgeAPIBridgeImpl {
 
 		request: APICallRequest,
 	) -> Result<APICallResponse> {
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		dev_log!(
 			"extensions",

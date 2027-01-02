@@ -24,7 +24,7 @@ impl StateLifecycleManager {
 			event
 		);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		// Get current state
 		let current_state =

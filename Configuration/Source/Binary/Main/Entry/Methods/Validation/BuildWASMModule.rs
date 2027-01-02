@@ -25,11 +25,13 @@ impl MainEntryRow {
 
 		dev_log!("wasm", "Output: {:?}", output);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
-		let bytes = std::fs::read(&source).with_context(|| {
-			format!("Failed to read WASM source: {}", source.display())
-		})?;
+		let bytes = Hosted::File::Reads::Bytes::Fn(&source)
+			.map_err(anyhow::Error::msg)
+			.with_context(|| {
+				format!("Failed to read WASM source: {}", source.display())
+			})?;
 
 		crate::WASM::Engine::Runtime::EngineRuntime::new(
 			crate::WASM::Engine::Runtime::Contract::WASMConfig::WASMConfiguration::default(
@@ -44,18 +46,22 @@ impl MainEntryRow {
 
 		if let Some(parent) = output.parent() {
 			if !parent.as_os_str().is_empty() {
-				std::fs::create_dir_all(parent).with_context(|| {
-					format!(
-						"Failed to create WASM output directory: {}",
-						parent.display()
-					)
-				})?;
+				Hosted::File::Writes::Ensure::Fn(parent)
+					.map_err(anyhow::Error::msg)
+					.with_context(|| {
+						format!(
+							"Failed to create WASM output directory: {}",
+							parent.display()
+						)
+					})?;
 			}
 		}
 
-		std::fs::write(&output, &bytes).with_context(|| {
-			format!("Failed to write WASM output: {}", output.display())
-		})?;
+		Hosted::File::Writes::WriteAtomicBytes::Fn(&output, &bytes)
+			.map_err(anyhow::Error::msg)
+			.with_context(|| {
+				format!("Failed to write WASM output: {}", output.display())
+			})?;
 
 		let ID = output.display().to_string();
 

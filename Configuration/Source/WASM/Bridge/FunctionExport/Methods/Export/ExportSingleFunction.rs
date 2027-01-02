@@ -68,7 +68,7 @@ impl BridgeFunctionExport {
 
 				      results: &mut [Val]|
 				      -> wasmtime::Result<()> {
-					let Clock = Hosted::Time::System_Clock::New();
+					let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 					let args_bytes = match Self::ConvertArgsFromGuest(
 						&Signature,

@@ -21,7 +21,7 @@ impl ExtensionExtensionHost {
 	) -> Result<ActivationResult> {
 		dev_log!("extensions", "Activating extension: {}", extension_id);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let result = self
 			.activation_engine

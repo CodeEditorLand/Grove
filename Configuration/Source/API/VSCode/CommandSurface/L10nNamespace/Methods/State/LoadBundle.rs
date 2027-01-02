@@ -30,7 +30,8 @@ impl CommandSurfaceL10nNamespace {
 				})
 			})?;
 
-		let Text = std::fs::read_to_string(&Path).ok()?;
+		let Text =
+			Hosted::File::Reads::ReadOptional::Fn(std::path::Path::new(&Path))?;
 
 		let Value: serde_json::Value = serde_json::from_str(&Text).ok()?;
 

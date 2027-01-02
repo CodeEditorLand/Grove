@@ -21,7 +21,7 @@ impl ChannelWASMTransport {
 
 		args: Vec<Bytes>,
 	) -> anyhow::Result<Bytes> {
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		dev_log!(
 			"wasm",

@@ -51,7 +51,7 @@ impl EngineMemoryManager {
 		// Create allocation record
 		let allocation = MemoryAllocation {
 			allocated_at: Hosted::Time::Unix_Millis::Checked(
-				Hosted::Time::System_Clock::System_Time_Now(),
+				Hosted::Time::System_Clock::System_Clock::System_Time_Now(),
 			)
 			.map(|Millis| Millis / 1000)
 			.ok_or_else(|| {

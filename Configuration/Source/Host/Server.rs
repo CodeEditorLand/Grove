@@ -76,7 +76,7 @@ pub struct HostServer {
 		Arc<Mutex<BBTreeMap<String, LoadedModule>>>,
 
 	/// When the adapter was constructed.
-	pub(in crate::Host::Server) started_at: Hosted::Time::System_Clock,
+	pub(in crate::Host::Server) started_at: Hosted::Time::System_Clock::System_Clock,
 }
 
 /// Tonic service value implementing `GroveService` and `GroveEventStream`.

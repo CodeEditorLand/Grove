@@ -62,7 +62,7 @@ impl TransportStrategy for ChannelgRPCTransport {
 	}
 
 	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
 
@@ -116,7 +116,7 @@ impl TransportStrategy for ChannelgRPCTransport {
 	}
 
 	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error> {
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let _Operation = self.Operation.lock().await;
 

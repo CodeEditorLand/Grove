@@ -109,7 +109,7 @@ pub struct ExtensionExtensionHost {
 
 	/// When the host was constructed (for `HostStats::uptime_seconds`)
 	pub(in crate::Host::Extension::ExtensionHost) started_at:
-		Hosted::Time::System_Clock,
+		Hosted::Time::System_Clock::System_Clock,
 
 	/// Active extensions
 	pub(in crate::Host::Extension::ExtensionHost) active_extensions:

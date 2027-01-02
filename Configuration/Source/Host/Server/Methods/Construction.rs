@@ -25,7 +25,7 @@ impl HostServer {
 
 			modules: Arc::new(Mutex::new(BBTreeMap::new())),
 
-			started_at: Hosted::Time::System_Clock::New(),
+			started_at: Hosted::Time::System_Clock::System_Clock::New(),
 		}
 	}
 }

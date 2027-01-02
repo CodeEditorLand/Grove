@@ -33,7 +33,7 @@ impl TransportStrategy for ChannelWASMTransport {
 	}
 
 	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		G!(Guard(self.IsConnected(), WASMTransportError::NotConnected));
 

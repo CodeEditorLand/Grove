@@ -32,7 +32,7 @@ impl MainEntryRow {
 		for Path in manager.DiscoverExtensions().await? {
 			let Manifest = Path.join("package.json");
 
-			let Ok(Text) = std::fs::read_to_string(&Manifest) else {
+			let Ok(Text) = Hosted::File::Reads::Read::Fn(&Manifest) else {
 				continue;
 			};
 

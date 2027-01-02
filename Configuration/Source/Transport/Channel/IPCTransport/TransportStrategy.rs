@@ -92,7 +92,7 @@ impl TransportStrategy for ChannelIPCTransport {
 				},
 			};
 
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let Deadline =
 				Clock.Uptime() + self.Configuration.ConnectionTimeout;
@@ -163,7 +163,7 @@ impl TransportStrategy for ChannelIPCTransport {
 	async fn send(&self, request: &[u8]) -> Result<Vec<u8>, Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let _Operation = self.Operation.lock().await;
 
@@ -223,7 +223,7 @@ impl TransportStrategy for ChannelIPCTransport {
 	async fn SendNoResponse(&self, data: &[u8]) -> Result<(), Self::Error> {
 		#[cfg(any(unix, windows))]
 		{
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let _Operation = self.Operation.lock().await;
 

@@ -46,7 +46,7 @@ impl BridgeEventDispatcher {
 
 		let payload_json = serde_json::to_vec(payload)?;
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let mut result = Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::ExecutionLane::Background,
