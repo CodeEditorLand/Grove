@@ -11,8 +11,10 @@
 //!   `commands.*`, `extensions.*`, `workspace.*`, `window.*`, `languages.*`,
 //!   `tasks.*`, `debug.*`, `scm.*`, `comments.*`, `notebooks.*`, `lm.*`,
 //!   `authentication.*`, `tests.*`, `chat.*` and `l10n.*`. Every name is
-//!   dispatched through `DispatchBuiltin`, which calls the matching `VSCodeAPI`
-//!   namespace (including async round-trips).
+//!   dispatched through `DispatchBuiltin`, whose ordered typed `Table` routes each
+//!   pattern to its one-arm family leaf and calls the matching `VSCodeAPI`
+//!   namespace (including async round-trips); `BuiltinMethods::Contains` guards
+//!   the lookup before the table.
 //! - The built-in surface includes `workspace.fs.*` (readFile/writeFile/stat/
 //!   readDirectory/createDirectory/delete/rename/copy), `workspace.encode`/
 //!   `decode`, `env.clipboard.readText`/`writeText`, `env.openExternal`,

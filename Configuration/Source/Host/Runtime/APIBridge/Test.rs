@@ -129,54 +129,27 @@ mod Test {
 		);
 	}
 
-	/// Every built-in method row names exactly one `DispatchBuiltin` match arm
-	/// and every arm names a row, so the typed owner cannot drift from the
-	/// dispatcher and no hand list can reappear beside it.
+	/// Every built-in method row names exactly one typed `DispatchBuiltin` table
+	/// pattern and every table pattern names a row, so the typed owner cannot
+	/// drift from the dispatcher and no hand list can reappear beside it.
 	#[test]
 	fn builtin_rows_match_dispatch_arms() {
-		use crate::Host::Runtime::APIBridge::APIBridgeImpl::Methods::Registration::BuiltinMethods;
+		use crate::Host::Runtime::APIBridge::APIBridgeImpl::Methods::{
+			Dispatch::DispatchBuiltin::Table,
+			Registration::BuiltinMethods,
+		};
 
 		BuiltinMethods::Validate(&BuiltinMethods::Const)
 			.expect("built-in rows validate");
 
 		let Rows = BuiltinMethods::Rows();
 
-		let Dispatch =
-			include_str!("APIBridgeImpl/Methods/Dispatch/DispatchBuiltin.rs");
-
-		let mut Arms: Vec<String> = Vec::new();
-
-		for Line in Dispatch.lines() {
-			let Some(Rest) = Line.strip_prefix("\t\t\t") else {
-				continue;
-			};
-
-			// Match arms sit at exactly three tabs; indented literal lines
-			// inside arm bodies are data, not arm names.
-			if Rest.starts_with('\t') {
-				continue;
-			}
-
-			let Rest = Rest.trim_start();
-
-			if !(Rest.starts_with('"') || Rest.starts_with('|')) {
-				continue;
-			}
-
-			let Rest = Rest.strip_prefix('|').unwrap_or(Rest).trim_start();
-
-			let mut Parts = Rest.split('"');
-
-			let _ = Parts.next();
-
-			while let Some(Name) = Parts.next() {
-				if Parts.next().is_none() {
-					break;
-				}
-
-				Arms.push(Name.to_string());
-			}
-		}
+		let Arms: Vec<String> = Table::Const
+			.iter()
+			.flat_map(|Entry| {
+				Entry.Patterns.iter().map(|Name| (*Name).to_string())
+			})
+			.collect();
 
 		for Row in Rows {
 			assert!(
