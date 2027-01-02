@@ -43,6 +43,7 @@ Console = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Mist = { workspace = true, optional = true }
+Spatial = { workspace = true }
 
 # --- External crates ---
 anyhow = { workspace = true }

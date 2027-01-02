@@ -17,7 +17,7 @@ impl WorkspaceSurfaceWorkspace {
 
 		#[cfg(windows)]
 		{
-			Path = Hosted::Path::Strip_Drive_Root::Fn(&Path).to_string();
+			Path = Spatial::Path::Strip_Drive_Root::Fn(&Path).to_string();
 		}
 
 		Path.trim_end_matches('/').to_string()
