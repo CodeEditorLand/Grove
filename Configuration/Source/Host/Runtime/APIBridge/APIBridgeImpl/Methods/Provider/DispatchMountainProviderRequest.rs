@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Provider::DispatchMountainProviderRequest: Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Provider::DispatchMountainProviderRequest: dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*` reverse request to the guest that registered the matching provider
 //!
 //! ## Contract
 //!
-//! - Dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`.
+//! - dispatch one Mountain `$provide*`/`$prepare*`/`$resolve*`/`$release*`
+//!   reverse request to the guest that registered the matching provider.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::Workspace::Methods::Path::AsRelativePath: Return `Path` relative to the first cached workspace folder whose root
+//! # VSCode::WorkspaceSurface::Workspace::Methods::Path::AsRelativePath: return `Path` relative to the first cached workspace folder whose root is a prefix of it; otherwise return `Path` unchanged
 //!
 //! ## Contract
 //!
-//! - Return `Path` relative to the first cached workspace folder whose root.
+//! - return `Path` relative to the first cached workspace folder whose root
+//!   is a prefix of it; otherwise return `Path` unchanged.
 //!
 //! ## Limits
 //!

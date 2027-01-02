@@ -1,8 +1,9 @@
-//! # Transport::Channel::IPCTransport::Methods::Construction::New: Creates a new IPC transport using the platform default socket path or
+//! # Transport::Channel::IPCTransport::Methods::Construction::New: creates a new IPC transport using the platform default socket path or pipe name
 //!
 //! ## Contract
 //!
-//! - Creates a new IPC transport using the platform default socket path or.
+//! - creates a new IPC transport using the platform default socket path or
+//!   pipe name.
 //!
 //! ## Limits
 //!

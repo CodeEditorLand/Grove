@@ -1,8 +1,9 @@
-//! # WASM::Bridge::HostBridge::Methods::Registration::SnapshotSyncFunctions: Snapshot the synchronous host functions as `(name, signature, callback)`
+//! # WASM::Bridge::HostBridge::Methods::Registration::SnapshotSyncFunctions: snapshot the synchronous host functions as `(name, signature, callback)` triples for the linker
 //!
 //! ## Contract
 //!
-//! - Snapshot the synchronous host functions as `(name, signature, callback)`.
+//! - snapshot the synchronous host functions as `(name, signature, callback)`
+//!   triples for the linker.
 //!
 //! ## Limits
 //!

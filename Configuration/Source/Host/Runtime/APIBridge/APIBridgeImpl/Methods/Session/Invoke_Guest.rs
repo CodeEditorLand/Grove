@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Session::Invoke_Guest: Call the extension guest's `on_request` directly with a request
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Session::Invoke_Guest: call the extension guest's `on_request` directly with a request envelope
 //!
 //! ## Contract
 //!
-//! - Call the extension guest's `on_request` directly with a request.
+//! - call the extension guest's `on_request` directly with a request
+//!   envelope.
 //!
 //! ## Limits
 //!

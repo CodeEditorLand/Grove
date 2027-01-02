@@ -1,4 +1,4 @@
-//! # Binary::Build::ServiceRegister::Methods::UpdateRegistration: Update service information: connect, send `grove:updateService` with the
+//! # Binary::Build::ServiceRegister::Methods::UpdateRegistration: update service information: connect, send `grove:updateService` with the service id and registration, and deserialize the reply
 //!
 //! ## Contract
 //!

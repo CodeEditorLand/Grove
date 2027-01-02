@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::HandleState::Event_Handle: Retain an event subscription's namespace `Disposable` under its derived
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::HandleState::Event_Handle: retain an event subscription's namespace `Disposable` under its derived event id and return the JSON handle object
 //!
 //! ## Contract
 //!
-//! - Retain an event subscription's namespace `Disposable` under its derived.
+//! - retain an event subscription's namespace `Disposable` under its derived
+//!   event id and return the JSON handle object.
 //!
 //! ## Limits
 //!

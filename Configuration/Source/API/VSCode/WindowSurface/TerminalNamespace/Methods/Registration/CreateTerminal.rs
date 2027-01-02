@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Registration::CreateTerminal: Create a terminal with `Name` and `Shell`; returns a `Disposable` that
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Registration::CreateTerminal: create a terminal with `Name` and `Shell`; returns a `Disposable` that removes the registration and forwards disposal
 //!
 //! ## Contract
 //!
-//! - Create a terminal with `Name` and `Shell`; returns a `Disposable` that.
+//! - create a terminal with `Name` and `Shell`; returns a `Disposable` that
+//!   removes the registration and forwards disposal.
 //!
 //! ## Limits
 //!

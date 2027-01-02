@@ -1,8 +1,9 @@
-//! # API::VSCode::WorkspaceSurface::NotebooksNamespace::Methods::Registration::RegisterNotebookSerializer: Register a notebook serializer with `ID` and `Label`; returns a
+//! # API::VSCode::WorkspaceSurface::NotebooksNamespace::Methods::Registration::RegisterNotebookSerializer: register a notebook serializer with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards the disposal
 //!
 //! ## Contract
 //!
-//! - Register a notebook serializer with `ID` and `Label`; returns a.
+//! - register a notebook serializer with `ID` and `Label`; returns a
+//!   `Disposable` that removes the registration and forwards the disposal.
 //!
 //! ## Limits
 //!

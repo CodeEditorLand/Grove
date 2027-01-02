@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Session::RemoveExtension: Purge every subscription, provider registration, command and retained
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Session::RemoveExtension: purge every subscription, provider registration, command and retained handle owned by `extension_id`, disposing the handles
 //!
 //! ## Contract
 //!
-//! - Purge every subscription, provider registration, command and retained.
+//! - purge every subscription, provider registration, command and retained
+//!   handle owned by `extension_id`, disposing the handles.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,10 @@
-//! # Host::Runtime::APIBridge::Session::EmptyCompletionProvider: Placeholder completion provider used by the
+//! # Host::Runtime::APIBridge::Session::EmptyCompletionProvider: placeholder completion provider used by the `languages.registerCompletionItemProvider` bridge built-in; the provider object itself is not transported
 //!
 //! ## Contract
 //!
-//! - Placeholder completion provider used by the.
+//! - placeholder completion provider used by the
+//!   `languages.registerCompletionItemProvider` bridge built-in; the provider
+//!   object itself is not transported.
 //!
 //! ## Limits
 //!

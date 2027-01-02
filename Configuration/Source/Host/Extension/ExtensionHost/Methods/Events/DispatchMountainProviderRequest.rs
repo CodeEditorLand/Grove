@@ -1,8 +1,9 @@
-//! # Host::Extension::ExtensionHost::Methods::Events::DispatchMountainProviderRequest: Dispatch one Mountain provider reverse request to the guest that
+//! # Host::Extension::ExtensionHost::Methods::Events::DispatchMountainProviderRequest: dispatch one Mountain provider reverse request to the guest that registered the matching provider
 //!
 //! ## Contract
 //!
-//! - Dispatch one Mountain provider reverse request to the guest that.
+//! - dispatch one Mountain provider reverse request to the guest that
+//!   registered the matching provider.
 //!
 //! ## Limits
 //!

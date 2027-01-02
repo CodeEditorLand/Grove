@@ -1,8 +1,10 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::GetAsync: Get a configuration value via Mountain `configuration:get`; returns an
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::GetAsync: get a configuration value via Mountain `configuration:get`; returns an error on missing transport, serialization, transport or deserialization failure
 //!
 //! ## Contract
 //!
-//! - Get a configuration value via Mountain `configuration:get`; returns an.
+//! - get a configuration value via Mountain `configuration:get`; returns an
+//!   error on missing transport, serialization, transport or deserialization
+//!   failure.
 //!
 //! ## Limits
 //!

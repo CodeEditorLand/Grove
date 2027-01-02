@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::Refresh: Fetch the whole section (or the whole configuration when no section is
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::Refresh: fetch the whole section (or the whole configuration when no section is set) from Mountain through `configuration:get` and replace the cache
 //!
 //! ## Contract
 //!
-//! - Fetch the whole section (or the whole configuration when no section is.
+//! - fetch the whole section (or the whole configuration when no section is
+//!   set) from Mountain through `configuration:get` and replace the cache.
 //!
 //! ## Limits
 //!

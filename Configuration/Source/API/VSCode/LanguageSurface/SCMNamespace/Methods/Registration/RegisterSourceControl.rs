@@ -1,8 +1,9 @@
-//! # API::VSCode::LanguageSurface::SCMNamespace::Methods::Registration::RegisterSourceControl: Register a source control with `ID` and `Label`; returns a `Disposable`
+//! # API::VSCode::LanguageSurface::SCMNamespace::Methods::Registration::RegisterSourceControl: register a source control with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards the disposal
 //!
 //! ## Contract
 //!
-//! - Register a source control with `ID` and `Label`; returns a `Disposable`.
+//! - register a source control with `ID` and `Label`; returns a `Disposable`
+//!   that removes the registration and forwards the disposal.
 //!
 //! ## Limits
 //!

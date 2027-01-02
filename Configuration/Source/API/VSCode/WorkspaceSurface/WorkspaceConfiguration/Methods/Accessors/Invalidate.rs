@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Invalidate: Drop any cached value for `key` (section-qualified and bare) so later
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Invalidate: drop any cached value for `key` (section-qualified and bare) so later synchronous reads do not serve a stale value
 //!
 //! ## Contract
 //!
-//! - Drop any cached value for `key` (section-qualified and bare) so later.
+//! - drop any cached value for `key` (section-qualified and bare) so later
+//!   synchronous reads do not serve a stale value.
 //!
 //! ## Limits
 //!

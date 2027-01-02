@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Dispatch::ExecuteMethod: Execute an API method by dispatching to its built-in or registered
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Dispatch::ExecuteMethod: execute an API method by dispatching to its built-in or registered handler
 //!
 //! ## Contract
 //!
-//! - Execute an API method by dispatching to its built-in or registered.
+//! - execute an API method by dispatching to its built-in or registered
+//!   handler.
 //!
 //! ## Limits
 //!

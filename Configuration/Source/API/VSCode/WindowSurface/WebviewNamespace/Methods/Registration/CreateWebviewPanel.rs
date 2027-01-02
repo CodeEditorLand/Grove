@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::WebviewNamespace::Methods::Registration::CreateWebviewPanel: Create a webview panel with `ID` and `Title`; returns a `Disposable`
+//! # API::VSCode::WindowSurface::WebviewNamespace::Methods::Registration::CreateWebviewPanel: create a webview panel with `ID` and `Title`; returns a `Disposable` that removes the registration and forwards the disposal
 //!
 //! ## Contract
 //!
-//! - Create a webview panel with `ID` and `Title`; returns a `Disposable`.
+//! - create a webview panel with `ID` and `Title`; returns a `Disposable`
+//!   that removes the registration and forwards the disposal.
 //!
 //! ## Limits
 //!

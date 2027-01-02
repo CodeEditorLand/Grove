@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::HandleState::Provider_Handle: Retain a provider registration under its derived provider id and return
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::HandleState::Provider_Handle: retain a provider registration under its derived provider id and return the JSON handle object
 //!
 //! ## Contract
 //!
-//! - Retain a provider registration under its derived provider id and return.
+//! - retain a provider registration under its derived provider id and return
+//!   the JSON handle object.
 //!
 //! ## Limits
 //!

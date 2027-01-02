@@ -1,8 +1,9 @@
-//! # Host::Runtime::Lifecycle::State::LifecycleManager::Methods::Registration::RegisterCallback: Register a transition callback for `extension_id`, invoked after each
+//! # Host::Runtime::Lifecycle::State::LifecycleManager::Methods::Registration::RegisterCallback: register a transition callback for `extension_id`, invoked after each successful transition
 //!
 //! ## Contract
 //!
-//! - Register a transition callback for `extension_id`, invoked after each.
+//! - register a transition callback for `extension_id`, invoked after each
+//!   successful transition.
 //!
 //! ## Limits
 //!

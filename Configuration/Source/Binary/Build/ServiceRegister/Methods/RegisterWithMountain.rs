@@ -1,8 +1,9 @@
-//! # Binary::Build::ServiceRegister::Methods::RegisterWithMountain: Register Grove with Mountain: connect to `mountain_address`, send
+//! # Binary::Build::ServiceRegister::Methods::RegisterWithMountain: register Grove with Mountain: connect to `mountain_address`, send `grove:registerService` and deserialize the reply
 //!
 //! ## Contract
 //!
-//! - Register Grove with Mountain: connect to `mountain_address`, send.
+//! - register Grove with Mountain: connect to `mountain_address`, send
+//!   `grove:registerService` and deserialize the reply.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # Services::ConfigurationService::Methods::Transport::SetAsync: Update `key` to `value` through the transport (`configuration:update`);
+//! # Services::ConfigurationService::Methods::Transport::SetAsync: update `key` to `value` through the transport (`configuration:update`); refuses when no transport is wired
 //!
 //! ## Contract
 //!
-//! - Update `key` to `value` through the transport (`configuration:update`);.
+//! - update `key` to `value` through the transport (`configuration:update`);
+//!   refuses when no transport is wired.
 //!
 //! ## Limits
 //!

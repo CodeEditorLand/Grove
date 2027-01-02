@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::ChatNamespace::Methods::Registration::RegisterChatParticipant: Register a chat participant with `ID` and `Label`; returns a
+//! # API::VSCode::WindowSurface::ChatNamespace::Methods::Registration::RegisterChatParticipant: register a chat participant with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards disposal
 //!
 //! ## Contract
 //!
-//! - Register a chat participant with `ID` and `Label`; returns a.
+//! - register a chat participant with `ID` and `Label`; returns a
+//!   `Disposable` that removes the registration and forwards disposal.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # API::VSCode::CommandSurface::L10nNamespace::Methods::State::LoadBundle: Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
+//! # API::VSCode::CommandSurface::L10nNamespace::Methods::State::LoadBundle: load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://` `VSCODE_L10N_URI`; returns `None` when no readable bundle exists
 //!
 //! ## Contract
 //!
-//! - Load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`.
+//! - load a JSON bundle from `VSCODE_L10N_BUNDLE` or a `file://`
+//!   `VSCODE_L10N_URI`; returns `None` when no readable bundle exists.
 //!
 //! ## Limits
 //!

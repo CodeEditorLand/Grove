@@ -1,8 +1,9 @@
-//! # API::VSCode::ExtensionSurface::AuthenticationNamespace::Methods::Registration::RegisterAuthenticationProvider: Register an authentication provider with `ID` and `Label`; returns a
+//! # API::VSCode::ExtensionSurface::AuthenticationNamespace::Methods::Registration::RegisterAuthenticationProvider: register an authentication provider with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards disposal
 //!
 //! ## Contract
 //!
-//! - Register an authentication provider with `ID` and `Label`; returns a.
+//! - register an authentication provider with `ID` and `Label`; returns a
+//!   `Disposable` that removes the registration and forwards disposal.
 //!
 //! ## Limits
 //!

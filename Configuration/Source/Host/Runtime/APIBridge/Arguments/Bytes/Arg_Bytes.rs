@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Bytes::Arg_Bytes: Extract a byte argument: an array of bytes, a base64 string or an object
+//! # Host::Runtime::APIBridge::Arguments::Bytes::Arg_Bytes: extract a byte argument: an array of bytes, a base64 string or an object with `base64`/`bytes`/`data`/`content`
 //!
 //! ## Contract
 //!
-//! - Extract a byte argument: an array of bytes, a base64 string or an object.
+//! - extract a byte argument: an array of bytes, a base64 string or an object
+//!   with `base64`/`bytes`/`data`/`content`.
 //!
 //! ## Limits
 //!

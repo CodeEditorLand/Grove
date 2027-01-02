@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Registration_Of: Map a Mountain ext-host provider request method to the Grove
+//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Registration_Of: map a Mountain ext-host provider request method to the Grove provider-registration built-in that owns its callback routing
 //!
 //! ## Contract
 //!
-//! - Map a Mountain ext-host provider request method to the Grove.
+//! - map a Mountain ext-host provider request method to the Grove
+//!   provider-registration built-in that owns its callback routing.
 //!
 //! ## Limits
 //!

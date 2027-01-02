@@ -1,8 +1,9 @@
-//! # Transport::Channel::gRPCTransport::Methods::State::MarkConnectionLost: Drops the channel and clears the connected flag after a
+//! # Transport::Channel::gRPCTransport::Methods::State::MarkConnectionLost: drops the channel and clears the connected flag after a connection-level failure
 //!
 //! ## Contract
 //!
-//! - Drops the channel and clears the connected flag after a.
+//! - drops the channel and clears the connected flag after a connection-level
+//!   failure.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Document::Arg_Items: Extract an item argument as JSON values: a single string/object or an
+//! # Host::Runtime::APIBridge::Arguments::Document::Arg_Items: extract an item argument as JSON values: a single string/object or an array of items
 //!
 //! ## Contract
 //!
-//! - Extract an item argument as JSON values: a single string/object or an.
+//! - extract an item argument as JSON values: a single string/object or an
+//!   array of items.
 //!
 //! ## Limits
 //!

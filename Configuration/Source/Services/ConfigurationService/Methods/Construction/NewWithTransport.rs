@@ -1,8 +1,9 @@
-//! # Services::ConfigurationService::Methods::Construction::NewWithTransport: Create a configuration service wired to a Mountain transport;
+//! # Services::ConfigurationService::Methods::Construction::NewWithTransport: create a configuration service wired to a Mountain transport; `GetAsync` and `SetAsync` then forward to Mountain
 //!
 //! ## Contract
 //!
-//! - Create a configuration service wired to a Mountain transport;.
+//! - create a configuration service wired to a Mountain transport; `GetAsync`
+//!   and `SetAsync` then forward to Mountain.
 //!
 //! ## Limits
 //!

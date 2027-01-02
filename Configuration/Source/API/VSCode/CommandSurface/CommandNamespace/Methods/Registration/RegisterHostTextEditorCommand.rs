@@ -1,8 +1,9 @@
-//! # VSCode::CommandSurface::CommandNamespace::Methods::Registration::RegisterHostTextEditorCommand: Register an editor command whose implementation lives in the host
+//! # VSCode::CommandSurface::CommandNamespace::Methods::Registration::RegisterHostTextEditorCommand: register an editor command whose implementation lives in the host bridge's extension guest
 //!
 //! ## Contract
 //!
-//! - Register an editor command whose implementation lives in the host.
+//! - register an editor command whose implementation lives in the host
+//!   bridge's extension guest.
 //!
 //! ## Limits
 //!

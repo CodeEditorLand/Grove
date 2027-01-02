@@ -1,4 +1,4 @@
-//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Subscription::RemoveProviderRegistration: Remove one provider registration key when it still belongs to
+//! # Host::Runtime::APIBridge::APIBridgeImpl::Methods::Subscription::RemoveProviderRegistration: remove one extension's provider registration under `method:id`
 //!
 //! ## Contract
 //!

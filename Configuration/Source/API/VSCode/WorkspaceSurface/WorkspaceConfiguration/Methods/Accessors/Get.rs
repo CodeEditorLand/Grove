@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Get: Get a configuration value from the cache (sync); refuses a key the cache
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Get: get a configuration value from the cache (sync); refuses a key the cache does not hold
 //!
 //! ## Contract
 //!
-//! - Get a configuration value from the cache (sync); refuses a key the cache.
+//! - get a configuration value from the cache (sync); refuses a key the cache
+//!   does not hold.
 //!
 //! ## Limits
 //!

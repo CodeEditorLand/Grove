@@ -1,8 +1,9 @@
-//! # WASM::Bridge::FunctionExport::Methods::Export::ExportSingleFunction: Export a single function to the linker with the ABI its signature
+//! # WASM::Bridge::FunctionExport::Methods::Export::ExportSingleFunction: export a single function to the linker with the ABI its signature declares
 //!
 //! ## Contract
 //!
-//! - Export a single function to the linker with the ABI its signature.
+//! - export a single function to the linker with the ABI its signature
+//!   declares.
 //!
 //! ## Limits
 //!

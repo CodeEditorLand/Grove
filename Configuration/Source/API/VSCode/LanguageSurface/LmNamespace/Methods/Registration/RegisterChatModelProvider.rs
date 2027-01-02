@@ -1,8 +1,9 @@
-//! # API::VSCode::LanguageSurface::LmNamespace::Methods::Registration::RegisterChatModelProvider: Register a language-model chat provider with `ID` and `Label`; returns
+//! # API::VSCode::LanguageSurface::LmNamespace::Methods::Registration::RegisterChatModelProvider: register a language-model chat provider with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards disposal
 //!
 //! ## Contract
 //!
-//! - Register a language-model chat provider with `ID` and `Label`; returns.
+//! - register a language-model chat provider with `ID` and `Label`; returns a
+//!   `Disposable` that removes the registration and forwards disposal.
 //!
 //! ## Limits
 //!

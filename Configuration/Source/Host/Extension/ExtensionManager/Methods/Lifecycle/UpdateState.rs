@@ -1,8 +1,9 @@
-//! # Host::Extension::ExtensionManager::Methods::Lifecycle::UpdateState: Update the state of a loaded extension: refuses an unknown id and
+//! # Host::Extension::ExtensionManager::Methods::Lifecycle::UpdateState: update the state of a loaded extension: refuses an unknown id and increments the activation or deactivation counter for the new state
 //!
 //! ## Contract
 //!
-//! - Update the state of a loaded extension: refuses an unknown id and.
+//! - update the state of a loaded extension: refuses an unknown id and
+//!   increments the activation or deactivation counter for the new state.
 //!
 //! ## Limits
 //!

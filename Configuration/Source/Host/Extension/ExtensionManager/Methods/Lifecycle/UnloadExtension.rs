@@ -1,8 +1,9 @@
-//! # Host::Extension::ExtensionManager::Methods::Lifecycle::UnloadExtension: Unload an extension: refuses an unknown id and decrements
+//! # Host::Extension::ExtensionManager::Methods::Lifecycle::UnloadExtension: unload an extension: refuses an unknown id and decrements `stats.total_loaded` for the removed entry
 //!
 //! ## Contract
 //!
-//! - Unload an extension: refuses an unknown id and decrements.
+//! - unload an extension: refuses an unknown id and decrements
+//!   `stats.total_loaded` for the removed entry.
 //!
 //! ## Limits
 //!

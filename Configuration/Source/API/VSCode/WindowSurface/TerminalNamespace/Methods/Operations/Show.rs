@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::Show: Show a terminal handle, updating local state and forwarding
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::Show: show a terminal handle, updating local state and forwarding `terminal:show` when a transport is wired
 //!
 //! ## Contract
 //!
-//! - Show a terminal handle, updating local state and forwarding.
+//! - show a terminal handle, updating local state and forwarding
+//!   `terminal:show` when a transport is wired.
 //!
 //! ## Limits
 //!

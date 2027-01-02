@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::Hide: Hide a terminal handle, updating local state and forwarding
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::Hide: hide a terminal handle, updating local state and forwarding `terminal:hide` when a transport is wired
 //!
 //! ## Contract
 //!
-//! - Hide a terminal handle, updating local state and forwarding.
+//! - hide a terminal handle, updating local state and forwarding
+//!   `terminal:hide` when a transport is wired.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::SendText: Send text to a terminal handle, updating local state and forwarding
+//! # API::VSCode::WindowSurface::TerminalNamespace::Methods::Operations::SendText: send text to a terminal handle, updating local state and forwarding `terminal:sendText` when a transport is wired
 //!
 //! ## Contract
 //!
-//! - Send text to a terminal handle, updating local state and forwarding.
+//! - send text to a terminal handle, updating local state and forwarding
+//!   `terminal:sendText` when a transport is wired.
 //!
 //! ## Limits
 //!

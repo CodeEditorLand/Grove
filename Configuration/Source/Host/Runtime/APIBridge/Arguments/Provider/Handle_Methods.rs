@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Provider::Handle_Methods: The guest-facing method names of one handle type mapped to the per-object
+//! # Host::Runtime::APIBridge::Arguments::Provider::Handle_Methods: the guest-facing method names of one handle type mapped to the per-object built-in names that implement them
 //!
 //! ## Contract
 //!
-//! - The guest-facing method names of one handle type mapped to the per-object.
+//! - the guest-facing method names of one handle type mapped to the
+//!   per-object built-in names that implement them.
 //!
 //! ## Limits
 //!

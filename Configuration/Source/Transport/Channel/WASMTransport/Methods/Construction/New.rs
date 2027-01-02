@@ -1,8 +1,9 @@
-//! # Transport::Channel::WASMTransport::Methods::Construction::New: Creates a WASM transport with the given WASI flag, memory limit and
+//! # Transport::Channel::WASMTransport::Methods::Construction::New: creates a WASM transport with the given WASI flag, memory limit and execution-time budget, using the default transport configuration
 //!
 //! ## Contract
 //!
-//! - Creates a WASM transport with the given WASI flag, memory limit and.
+//! - creates a WASM transport with the given WASI flag, memory limit and
+//!   execution-time budget, using the default transport configuration.
 //!
 //! ## Limits
 //!

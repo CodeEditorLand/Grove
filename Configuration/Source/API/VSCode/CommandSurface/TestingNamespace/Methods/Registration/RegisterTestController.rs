@@ -1,8 +1,9 @@
-//! # API::VSCode::CommandSurface::TestingNamespace::Methods::Registration::RegisterTestController: Register a test controller with `ID` and `Label`; returns a
+//! # API::VSCode::CommandSurface::TestingNamespace::Methods::Registration::RegisterTestController: register a test controller with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards disposal
 //!
 //! ## Contract
 //!
-//! - Register a test controller with `ID` and `Label`; returns a.
+//! - register a test controller with `ID` and `Label`; returns a `Disposable`
+//!   that removes the registration and forwards disposal.
 //!
 //! ## Limits
 //!

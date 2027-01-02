@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Scalar::Arg_Strings: Extract an argument as `Vec<String>`, accepting a string or an array of
+//! # Host::Runtime::APIBridge::Arguments::Scalar::Arg_Strings: extract an argument as `Vec<String>`, accepting a string or an array of strings/objects with a `label` field
 //!
 //! ## Contract
 //!
-//! - Extract an argument as `Vec<String>`, accepting a string or an array of.
+//! - extract an argument as `Vec<String>`, accepting a string or an array of
+//!   strings/objects with a `label` field.
 //!
 //! ## Limits
 //!

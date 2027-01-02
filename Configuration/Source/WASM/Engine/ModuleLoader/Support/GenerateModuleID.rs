@@ -1,8 +1,9 @@
-//! # WASM::Engine::ModuleLoader::Support::GenerateModuleID: Build a module id from the module name, or from a UUID when the name is
+//! # WASM::Engine::ModuleLoader::Support::GenerateModuleID: build a module id from the module name, or from a UUID when the name is absent
 //!
 //! ## Contract
 //!
-//! - Build a module id from the module name, or from a UUID when the name is.
+//! - build a module id from the module name, or from a UUID when the name is
+//!   absent.
 //!
 //! ## Limits
 //!

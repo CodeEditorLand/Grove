@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Full_Key: Section-qualified key: `<Section>.<Key>` when a section is set, else
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Accessors::Full_Key: section-qualified key: `<Section>.<Key>` when a section is set, else `<Key>`
 //!
 //! ## Contract
 //!
-//! - Section-qualified key: `<Section>.<Key>` when a section is set, else.
+//! - section-qualified key: `<Section>.<Key>` when a section is set, else
+//!   `<Key>`.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # Services::ConfigurationService::Methods::Transport::GetAsync: Read `key` through the transport (`configuration:get`); refuses when
+//! # Services::ConfigurationService::Methods::Transport::GetAsync: read `key` through the transport (`configuration:get`); refuses when no transport is wired or the reply does not parse
 //!
 //! ## Contract
 //!
-//! - Read `key` through the transport (`configuration:get`); refuses when.
+//! - read `key` through the transport (`configuration:get`); refuses when no
+//!   transport is wired or the reply does not parse.
 //!
 //! ## Limits
 //!

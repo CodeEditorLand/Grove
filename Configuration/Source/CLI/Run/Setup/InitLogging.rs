@@ -1,8 +1,9 @@
-//! # CLI::Run::Setup::InitLogging: Install the tracing subscriber: `verbose` 0/1/2/3+ selects max level
+//! # CLI::Run::Setup::InitLogging: install the tracing subscriber: `verbose` 0/1/2/3+ selects max level `WARN`/`INFO`/`DEBUG`/`TRACE`; `format == "json"` emits JSON lines
 //!
 //! ## Contract
 //!
-//! - Install the tracing subscriber: `verbose` 0/1/2/3+ selects max level.
+//! - install the tracing subscriber: `verbose` 0/1/2/3+ selects max level
+//!   `WARN`/`INFO`/`DEBUG`/`TRACE`; `format == "json"` emits JSON lines.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Arguments: Normalize a Mountain provider request's arguments into the positional
+//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Arguments: normalize a Mountain provider request's arguments into the positional array passed to the guest
 //!
 //! ## Contract
 //!
-//! - Normalize a Mountain provider request's arguments into the positional.
+//! - normalize a Mountain provider request's arguments into the positional
+//!   array passed to the guest.
 //!
 //! ## Limits
 //!

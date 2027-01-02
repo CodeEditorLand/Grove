@@ -1,8 +1,9 @@
-//! # CLI::Run::Setup::Parse_PreopenedDir: Parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or
+//! # CLI::Run::Setup::Parse_PreopenedDir: parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or `HOST=GUEST`) into `(host_path, guest_path)`
 //!
 //! ## Contract
 //!
-//! - Parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or.
+//! - parses one `--PreopenedDir`/`--PreopenedDirRw` grant (`HOST` or
+//!   `HOST=GUEST`) into `(host_path, guest_path)`.
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # WASM::Engine::ModuleLoader::Methods::Instantiation::InstantiateCompiledWithExports: Instantiate a compiled module with host exports against the runtime that
+//! # WASM::Engine::ModuleLoader::Methods::Instantiation::InstantiateCompiledWithExports: instantiate a compiled module with host exports against the runtime that compiled it
 //!
 //! ## Contract
 //!
-//! - Instantiate a compiled module with host exports against the runtime that.
+//! - instantiate a compiled module with host exports against the runtime that
+//!   compiled it.
 //!
 //! ## Limits
 //!

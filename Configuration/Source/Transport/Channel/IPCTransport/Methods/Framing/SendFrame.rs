@@ -1,8 +1,9 @@
-//! # Transport::Channel::IPCTransport::Methods::Framing::SendFrame: Writes one request frame and returns the payload of the correlated
+//! # Transport::Channel::IPCTransport::Methods::Framing::SendFrame: writes one request frame and returns the payload of the correlated reply frame
 //!
 //! ## Contract
 //!
-//! - Writes one request frame and returns the payload of the correlated.
+//! - writes one request frame and returns the payload of the correlated reply
+//!   frame.
 //!
 //! ## Limits
 //!

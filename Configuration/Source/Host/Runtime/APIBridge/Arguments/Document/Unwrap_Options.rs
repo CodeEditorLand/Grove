@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Document::Unwrap_Options: Unwrap a dialog options argument: either the options object itself or a
+//! # Host::Runtime::APIBridge::Arguments::Document::Unwrap_Options: unwrap a dialog options argument: either the options object itself or a `{ options: ... }` wrapper
 //!
 //! ## Contract
 //!
-//! - Unwrap a dialog options argument: either the options object itself or a.
+//! - unwrap a dialog options argument: either the options object itself or a
+//!   `{ options: ... }` wrapper.
 //!
 //! ## Limits
 //!

@@ -1,4 +1,4 @@
-//! # Transport::Channel::WASMTransport::Methods::Execution::LoadModule: Load a WASM module: compile it, instantiate it in a fresh store and
+//! # Transport::Channel::WASMTransport::Methods::Execution::LoadModule: load a WASM module: compile it, instantiate it in a fresh store and record its metadata
 //!
 //! ## Contract
 //!

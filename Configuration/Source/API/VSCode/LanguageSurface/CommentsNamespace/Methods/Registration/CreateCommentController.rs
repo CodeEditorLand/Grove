@@ -1,8 +1,9 @@
-//! # API::VSCode::LanguageSurface::CommentsNamespace::Methods::Registration::CreateCommentController: Create a comment controller with `ID` and `Label`; returns a
+//! # API::VSCode::LanguageSurface::CommentsNamespace::Methods::Registration::CreateCommentController: create a comment controller with `ID` and `Label`; returns a `Disposable` that removes the registration and forwards the disposal
 //!
 //! ## Contract
 //!
-//! - Create a comment controller with `ID` and `Label`; returns a.
+//! - create a comment controller with `ID` and `Label`; returns a
+//!   `Disposable` that removes the registration and forwards the disposal.
 //!
 //! ## Limits
 //!

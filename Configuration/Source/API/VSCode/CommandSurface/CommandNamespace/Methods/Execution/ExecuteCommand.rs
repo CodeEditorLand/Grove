@@ -1,8 +1,9 @@
-//! # VSCode::CommandSurface::CommandNamespace::Methods::Execution::ExecuteCommand: Execute a command: runs a locally registered callback when one exists,
+//! # VSCode::CommandSurface::CommandNamespace::Methods::Execution::ExecuteCommand: execute a command: runs a locally registered callback when one exists, otherwise forwards `commands:execute` to Mountain
 //!
 //! ## Contract
 //!
-//! - Execute a command: runs a locally registered callback when one exists,.
+//! - execute a command: runs a locally registered callback when one exists,
+//!   otherwise forwards `commands:execute` to Mountain.
 //!
 //! ## Limits
 //!

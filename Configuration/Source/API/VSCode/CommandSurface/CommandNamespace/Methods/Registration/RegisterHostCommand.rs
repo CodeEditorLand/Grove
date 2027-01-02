@@ -1,8 +1,9 @@
-//! # VSCode::CommandSurface::CommandNamespace::Methods::Registration::RegisterHostCommand: Register a command whose implementation lives in the host bridge's
+//! # VSCode::CommandSurface::CommandNamespace::Methods::Registration::RegisterHostCommand: register a command whose implementation lives in the host bridge's extension guest
 //!
 //! ## Contract
 //!
-//! - Register a command whose implementation lives in the host bridge's.
+//! - register a command whose implementation lives in the host bridge's
+//!   extension guest.
 //!
 //! ## Limits
 //!

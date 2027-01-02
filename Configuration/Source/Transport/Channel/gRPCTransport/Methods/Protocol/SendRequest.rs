@@ -1,8 +1,9 @@
-//! # Transport::Channel::gRPCTransport::Methods::Protocol::SendRequest: Performs one `ExtensionAPICall` RPC and returns the correlated reply
+//! # Transport::Channel::gRPCTransport::Methods::Protocol::SendRequest: performs one `ExtensionAPICall` RPC and returns the correlated reply bytes
 //!
 //! ## Contract
 //!
-//! - Performs one `ExtensionAPICall` RPC and returns the correlated reply.
+//! - performs one `ExtensionAPICall` RPC and returns the correlated reply
+//!   bytes.
 //!
 //! ## Limits
 //!

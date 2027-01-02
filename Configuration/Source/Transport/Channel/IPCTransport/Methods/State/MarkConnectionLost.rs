@@ -1,8 +1,9 @@
-//! # Transport::Channel::IPCTransport::Methods::State::MarkConnectionLost: Drops the stream and clears the connected flag after a socket, framing
+//! # Transport::Channel::IPCTransport::Methods::State::MarkConnectionLost: drops the stream and clears the connected flag after a socket, framing or correlation failure
 //!
 //! ## Contract
 //!
-//! - Drops the stream and clears the connected flag after a socket, framing.
+//! - drops the stream and clears the connected flag after a socket, framing
+//!   or correlation failure.
 //!
 //! ## Limits
 //!

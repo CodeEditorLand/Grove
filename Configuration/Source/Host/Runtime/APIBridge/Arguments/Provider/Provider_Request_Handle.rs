@@ -1,8 +1,9 @@
-//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Handle: Read the provider handle from the first argument of a Mountain provider
+//! # Host::Runtime::APIBridge::Arguments::Provider::Provider_Request_Handle: read the provider handle from the first argument of a Mountain provider request
 //!
 //! ## Contract
 //!
-//! - Read the provider handle from the first argument of a Mountain provider.
+//! - read the provider handle from the first argument of a Mountain provider
+//!   request.
 //!
 //! ## Limits
 //!

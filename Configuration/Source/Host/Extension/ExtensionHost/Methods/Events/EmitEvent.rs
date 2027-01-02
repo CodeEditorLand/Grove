@@ -1,8 +1,9 @@
-//! # Host::Extension::ExtensionHost::Methods::Events::EmitEvent: Deliver one host event to the extensions subscribed through the API
+//! # Host::Extension::ExtensionHost::Methods::Events::EmitEvent: deliver one host event to the extensions subscribed through the API bridge
 //!
 //! ## Contract
 //!
-//! - Deliver one host event to the extensions subscribed through the API.
+//! - deliver one host event to the extensions subscribed through the API
+//!   bridge.
 //!
 //! ## Limits
 //!

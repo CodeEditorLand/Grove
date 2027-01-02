@@ -1,8 +1,9 @@
-//! # API::VSCode::WorkspaceSurface::TasksNamespace::Methods::Registration::RegisterTaskProvider: Register a task provider for `Type`; returns a `Disposable` that
+//! # API::VSCode::WorkspaceSurface::TasksNamespace::Methods::Registration::RegisterTaskProvider: register a task provider for `Type`; returns a `Disposable` that removes the registration and forwards the unregistration
 //!
 //! ## Contract
 //!
-//! - Register a task provider for `Type`; returns a `Disposable` that.
+//! - register a task provider for `Type`; returns a `Disposable` that removes
+//!   the registration and forwards the unregistration.
 //!
 //! ## Limits
 //!

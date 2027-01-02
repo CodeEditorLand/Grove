@@ -1,8 +1,9 @@
-//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::Update: Update a configuration value via Mountain `configuration:update`
+//! # VSCode::WorkspaceSurface::WorkspaceConfiguration::Methods::Transport::Update: update a configuration value via Mountain `configuration:update` (fire-and-forget)
 //!
 //! ## Contract
 //!
-//! - Update a configuration value via Mountain `configuration:update`.
+//! - update a configuration value via Mountain `configuration:update`
+//!   (fire-and-forget).
 //!
 //! ## Limits
 //!

@@ -1,8 +1,9 @@
-//! # Binary::Main::Entry::Methods::Validation::BuildWASMModule: Build a WASM module: read the source bytes, compile them with Wasmtime,
+//! # Binary::Main::Entry::Methods::Validation::BuildWASMModule: build a WASM module: read the source bytes, compile them with Wasmtime, and copy them to the output path
 //!
 //! ## Contract
 //!
-//! - Build a WASM module: read the source bytes, compile them with Wasmtime,.
+//! - build a WASM module: read the source bytes, compile them with Wasmtime,
+//!   and copy them to the output path.
 //!
 //! ## Limits
 //!
