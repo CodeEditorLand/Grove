@@ -15,7 +15,9 @@ impl ExtensionExtensionManager {
 
 		manifest: &serde_json::Value,
 	) -> Vec<String> {
-		Hosted::ExtensionCompatibility::Dependency::Declared_Dependencies_Of::Fn(manifest)
+		Hosted::ExtensionCompatibility::Dependency::Declared_Dependencies_Of::Fn(
+			manifest,
+		)
 	}
 }
 
