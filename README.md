@@ -514,8 +514,8 @@ execution environments for the Land 🏞️ editor's extension system:
 
 [`Grove`][Grove] 🌳 communicates with [`Mountain`][Mountain] ⛰️ via `gRPC`
 (`Grove.GroveService/ExtensionAPICall`; `Standalone --gRPCAddress` default
-`127.0.0.1:50051`, `Transport::default()` gRPC at `127.0.0.1:50050`, Protocol
-endpoint default `127.0.0.1:50050`), `IPC` (Unix socket or `Windows` named
+`127.0.0.1:50051`, `Transport::default()` gRPC at `127.0.0.1:50050`, protocol
+endpoint default `ws://127.0.0.1:5051`), `IPC` (Unix socket or `Windows` named
 pipe), or the [`Mist`][Mist] 🌫️ WebSocket transport for event-driven workflows.
 It shares the same `VS Code` API surface as [`Cocoon`][Cocoon] 🦋, enabling
 extension porting between the `Node.js` and native hosting environments.

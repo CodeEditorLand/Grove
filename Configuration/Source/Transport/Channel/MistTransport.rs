@@ -9,8 +9,10 @@
 //!   reply; `SendNoResponse` sends a notification; `close` clears the client.
 //! - `MUST` attach the shared secret from `MountainWebSocketSecret` when the
 //!   variable is set and parses as hex; otherwise dial without a secret.
-//! - `MUST` reconnect with 100/200/400/1000/2000 ms backoff on a dropped
-//!   connection and retry the invoke or notify once.
+//! - `MUST` reconnect with the shared Common Mist base schedule
+//!   (`Common::Transport::Policy::Limit::Mist::ReconnectBase`, 5 attempts:
+//!   100/200/400/1000/2000 ms) on a dropped connection and retry the invoke or
+//!   notify once.
 //! - Refuses a payload that is not valid JSON when `serde_json::from_slice`
 //!   fails (mechanism: `Result`, `JSON` variant); a missing or non-string
 //!   `method` falls back to the empty string and a missing `params` to null.
@@ -95,8 +97,8 @@ pub mod websocket {
 			}
 		}
 
-		/// Reconnects with exponential backoff (100/200/400/1000/2000 ms,
-		/// 5 attempts), storing and returning the fresh client. Propagates
+		/// Reconnects with the shared Common Mist base schedule (100/200/400/1000/2000
+		/// ms, 5 attempts), storing and returning the fresh client. Propagates
 		/// the last connect error once the attempts are exhausted.
 		async fn Reconnect(
 			&self,
@@ -104,11 +106,9 @@ pub mod websocket {
 			Arc<Mist::WebSocket::Client::WebSocketClient>,
 			MistTransportError,
 		> {
-			const BackoffMilliseconds: [u64; 5] = [100, 200, 400, 1000, 2000];
-
 			let mut LastError: Option<anyhow::Error> = None;
 
-			for Delay in BackoffMilliseconds {
+			for Delay in ReconnectBase::Const {
 				tokio::time::sleep(std::time::Duration::from_millis(Delay))
 					.await;
 
@@ -266,6 +266,8 @@ pub mod websocket {
 
 	use async_trait::async_trait;
 	use tokio::sync::Mutex;
+
+	use Common::Transport::Policy::Limit::Mist::ReconnectBase;
 
 	use crate::Transport::Strategy::{
 		TransportStrategy::StrategyTransportStrategy as TransportStrategy,
