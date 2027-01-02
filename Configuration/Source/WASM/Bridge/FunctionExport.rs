@@ -21,9 +21,6 @@
 //!   `func_new` failures (mechanism: `Result`).
 //! - `Methods::Registration::{GetFunctionNames, GetFunctionStats,
 //!   UnregisterFunction, Clear}` read or mutate the registry.
-//!
-//! ## ABI
-//!
 //! - `Methods::Export::ExportSingleFunction` builds a dynamic
 //!   `wasmtime::FuncType` from the registered `FunctionSignature` and registers
 //!   a `Linker::func_new` wrapper: `I32`/`Ptr`/`Length` map to `i32`, `I64` to
