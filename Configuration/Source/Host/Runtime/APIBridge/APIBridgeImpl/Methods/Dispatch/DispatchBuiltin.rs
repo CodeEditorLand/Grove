@@ -3,6 +3,9 @@
 //! ## Contract
 //!
 //! - Dispatch one built-in method through the shared facade.
+//! - `MUST` guard a method outside the generated `BuiltinMethods` rows through
+//!   `BuiltinMethods::Contains(method)` and take the same not-dispatched error
+//!   path before the behavior arms; the arms and their error paths stay exact.
 //!
 //! ## Limits
 //!
@@ -25,6 +28,13 @@ impl APIBridgeAPIBridgeImpl {
 			let ID = Arg_Provider_ID(args, method);
 
 			self.RecordProviderRegistration(extension_id, method, &ID);
+		}
+
+		if !BuiltinMethods::Contains(method) {
+			return Err(anyhow::anyhow!(
+				"Built-in API method is not dispatched: {}",
+				method
+			));
 		}
 
 		let API = &self.api;
@@ -3531,6 +3541,7 @@ use crate::{
 	},
 	Host::Runtime::APIBridge::{
 		APIBridgeImpl::APIBridgeAPIBridgeImpl,
+		APIBridgeImpl::Methods::Registration::BuiltinMethods,
 		Arguments::{
 			Bytes::Arg_Bytes::Fn as Arg_Bytes,
 			Document::{

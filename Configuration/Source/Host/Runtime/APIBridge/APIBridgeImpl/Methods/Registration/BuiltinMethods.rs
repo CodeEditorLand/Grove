@@ -19,6 +19,10 @@
 //!   origin and a repeated name; `RegisterBuiltinMethods` registers one
 //!   `APIMethodInfo` per row and the APIBridge test proves every row names a
 //!   `DispatchBuiltin` arm and every arm names a row.
+//! - `Contains(Name)` is the typed known-method lookup over the generated
+//!   rows; `DispatchBuiltin` guards through it before its behavior arms, so a
+//!   method outside the generated surface takes the same not-dispatched error
+//!   path without a second hand list.
 //!
 //! ## Limits
 //!
@@ -66,6 +70,9 @@ pub const Const: Table = Table { Rows: Const_Rows };
 
 /// Every built-in method row, in registration order.
 pub fn Rows() -> &'static [Row] { Const.Rows }
+
+/// Whether one method name is a generated built-in method row.
+pub fn Contains(Name: &str) -> bool { Rows().iter().any(|Row| Row.Name == Name) }
 
 /// Validate that every row has a name, description, known origin and unique
 /// name.
