@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `New`, `WithCompression`, `WithConnectionTimeout`,
-//!   `WithHeartbeatInterval`, `WithMountainEndpoint` and `WithTLS`.
+//! - Declares `New` and `WithMountainEndpoint`.
 //! - `MUST NOT` define a method in this file; each child owns one.
 //!
 //! ## Limits
@@ -12,12 +11,4 @@
 
 pub mod New;
 
-pub mod WithCompression;
-
-pub mod WithConnectionTimeout;
-
-pub mod WithHeartbeatInterval;
-
 pub mod WithMountainEndpoint;
-
-pub mod WithTLS;

@@ -213,10 +213,13 @@ read another extension's state. [`Grove`][Grove] 🌳 enforces sandboxing in t
 
     [`Grove`][Grove] 🌳 models the `Spine` connection to
     [**Mountain**][Mountain] ⛰️ with connection state, heartbeats and metrics
-    through `Protocol::SpineConnection` and `ProtocolConfig`. The protocol
-    defaults to version 1.0.0 at `127.0.0.1:50050`, with a 5 s connect timeout,
-    30 s heartbeat and 8 KiB buffer; TLS and compression are off. The protocol
-    layer models the connection; the `gRPC` transport is the wire path.
+    through `Protocol::SpineConnection` and `ProtocolConfig`. `ProtocolConfig`
+    carries the protocol version `1.0.0` and the Mountain endpoint
+    `ws://127.0.0.1:5051` (the generated DebugREPL row Mountain's Mist
+    WebSocket serves on); heartbeat timing (30 s interval, 3 missed beats) is
+    `SpineConnection::HeartbeatConfig`, and connect/request timeouts and
+    keepalive are `TransportConfig`. The protocol layer models the connection;
+    the `gRPC` transport is the wire path.
 
 - **Development Logging and Telemetry.**
 
@@ -398,7 +401,7 @@ graph LR
 | Transport Factory           | `Configuration/Source/Transport/Factory/`                      | `CreateDefaultTransport`, `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`.                                                                                                                                                                                                                                                                                                                                                                                      |
 | Transport Config            | `Configuration/Source/Transport/TransportConfig/`              | `TransportConfig` defaults and builders (timeouts, keepalive, retries).                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Protocol                    | `Configuration/Source/Protocol/SpineConnection.rs`             | `SpineConnection`, connection state, heartbeat config and metrics.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Protocol Config             | `Configuration/Source/Protocol/ProtocolConfig.rs`              | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Protocol Config             | `Configuration/Source/Protocol/ProtocolConfig.rs`              | Protocol version and Mountain endpoint fields.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Protocol Constants          | `Configuration/Source/Protocol/Constants.rs`                   | Protocol defaults.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Configuration Service       | `Configuration/Source/Services/ConfigurationService.rs`        | Extension-level configuration service.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Service Trait               | `Configuration/Source/Services/Service.rs`                     | `Service` trait (`name`, `start`, `stop`, `IsRunning`).                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -472,7 +475,7 @@ Element/Grove/
 │       │       └── Limit/             # Default connection and request timeouts
 │       ├── Protocol.rs
 │       │   ├── SpineConnection.rs     # Spine connection state and metrics
-│       │   ├── ProtocolConfig.rs      # Protocol endpoint and defaults
+│       │   ├── ProtocolConfig.rs      # Protocol version and Mountain endpoint
 │       │   ├── MessageType.rs
 │       │   ├── Constants.rs
 │       │   └── ProtocolError.rs
@@ -692,7 +695,7 @@ async fn main() -> anyhow::Result<()> {
 | **Resources**      | `enable_fuel_metering` (default true) plus the epoch ticker enforcing `max_execution_time_ms` (default 30 s)                          |
 | **WASI**           | WASI preview1 grants are denied by default; directories, environment variables, arguments and network access are granted explicitly   |
 | **Host functions** | Explicit registration through `WASM::Bridge::FunctionExport::HostFunctionRegistry` and typed `HostBridge` signatures                  |
-| **Protocol auth**  | `MistTransport` reads `MountainWebSocketSecret` for shared-secret WebSocket auth; `ProtocolConfig` supports TLS and compression flags |
+| **Protocol auth**  | `MistTransport` reads `MountainWebSocketSecret` for shared-secret WebSocket auth; the protocol configuration carries only version and endpoint |
 | **Type safety**    | Full `Rust` type system across the host-WASM boundary                                                                                 |
 
 ---

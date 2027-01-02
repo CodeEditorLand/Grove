@@ -103,7 +103,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
 | `Configuration/Source/Transport/Channel/`                                 | `gRPCTransport`, `IPCTransport`, `WASMTransport`, `MistTransport`                    |
 | `Configuration/Source/Transport/Factory/`                                 | Transport constructors                                                               |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | Spine connection state and metrics                                                   |
-| `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint and defaults                                                       |
+| `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol version and Mountain endpoint defaults                                                       |
 | `Configuration/Source/Common/Error.rs`                                    | Error and result types                                                               |
 | `Configuration/Source/Common/Traits.rs`                                   | Shared extension and metadata traits                                                 |
 | `Configuration/Source/Services/ConfigurationService.rs`                   | Extension configuration service                                                      |

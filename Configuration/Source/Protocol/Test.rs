@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Covers default config, config builders and message type conversion.
+//! - Covers default config, the endpoint builder and message type conversion.
 //! - `MUST NOT` ship: the module compiles only under `#[cfg(test)]`.
 //!
 //! ## Limits
@@ -15,26 +15,19 @@ mod Test {
 	fn test_protocol_config_default() {
 		let config = ProtocolConfig::default();
 
-		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint());
+		assert_eq!(config.version, "1.0.0");
 
-		assert_eq!(
-			config.connection_timeout_ms,
-			DefaultConnectionTimeoutMilliseconds
-		);
+		assert_eq!(config.mountain_endpoint, DefaultMountainEndpoint());
 	}
 
 	#[test]
 	fn test_protocol_config_builder() {
 		let config = ProtocolConfig::default()
-			.WithMountainEndpoint("127.0.0.1:60000".to_string())
-			.WithConnectionTimeout(10000)
-			.WithHeartbeatInterval(60);
+			.WithMountainEndpoint("127.0.0.1:60000".to_string());
 
 		assert_eq!(config.mountain_endpoint, "127.0.0.1:60000");
 
-		assert_eq!(config.connection_timeout_ms, 10000);
-
-		assert_eq!(config.heartbeat_interval_sec, 60);
+		assert_eq!(config.version, "1.0.0");
 	}
 
 	#[test]
@@ -47,10 +40,7 @@ mod Test {
 	}
 
 	use crate::Protocol::{
-		Constants::{
-			DefaultConnectionTimeoutMilliseconds::Const as DefaultConnectionTimeoutMilliseconds,
-			DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
-		},
+		Constants::DefaultMountainEndpoint::Fn as DefaultMountainEndpoint,
 		MessageType::ProtocolMessageType as MessageType,
 		ProtocolConfig::ProtocolConfiguration as ProtocolConfig,
 	};

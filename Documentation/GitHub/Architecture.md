@@ -172,7 +172,7 @@ Configuration/Source/
 | `Configuration/Source/Transport/Channel/MistTransport.rs`                 | JSON-RPC over [`Mist`][Mist] 🌫️ `WebSocket` (`websocket` feature)                                                        |
 | `Configuration/Source/Transport/Factory/`                                 | `CreategRPCTransport`, `CreateIPCTransport`, `CreateWASMTransport`, `CreateWebSocketTransport`, `CreateDefaultTransport` |
 | `Configuration/Source/Protocol/SpineConnection.rs`                        | `Spine` connection state, heartbeat config and metrics                                                                   |
-| `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol endpoint, timeout, heartbeat, buffer, TLS and compression fields                                                |
+| `Configuration/Source/Protocol/ProtocolConfig.rs`                         | Protocol version and Mountain endpoint fields                                                |
 | `Configuration/Source/Protocol/MessageType.rs`                            | Protocol message type enum                                                                                               |
 | `Configuration/Source/Protocol/Constants.rs`                              | Protocol defaults                                                                                                        |
 | `Configuration/Source/Common/Error.rs`                                    | `GroveError` and `GroveResult`                                                                                           |

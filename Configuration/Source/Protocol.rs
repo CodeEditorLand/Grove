@@ -5,11 +5,11 @@
 //! - Declares the children `Constants`, `MessageType`, `ProtocolConfig`,
 //!   `ProtocolError`, `SpineConnection` and the test module.
 //! - `Constants`: the protocol default constants (`SpineProtocolVersion`,
-//!   `DefaultMountainEndpoint`, `DefaultConnectionTimeoutMilliseconds`,
-//!   `DefaultHeartbeatIntervalSeconds`, `DefaultMessageBufferSize`).
-//! - `ProtocolConfig::ProtocolConfiguration`: `Default` uses version `1.0.0`,
-//!   endpoint `ws://127.0.0.1:5051`, 5000 ms timeout, 30 s heartbeat and
-//!   8192-byte buffer; TLS and compression disabled.
+//!   `DefaultMountainEndpoint`).
+//! - `ProtocolConfig::ProtocolConfiguration`: `Default` uses version `1.0.0`
+//!   and endpoint `ws://127.0.0.1:5051`; heartbeat timing lives in
+//!   `SpineConnection::HeartbeatConfig` and transport timeouts in
+//!   `Transport::TransportConfig`/`Transport::Limit`.
 //! - `MessageType::ProtocolMessageType`: `AsU32` and `FromU32` map the seven
 //!   variants to `0..=6`; `FromU32` returns `None` outside that range.
 //! - Refuses an unknown numeric message type (mechanism: `Option`).

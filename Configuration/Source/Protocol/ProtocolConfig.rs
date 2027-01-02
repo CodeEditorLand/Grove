@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `ProtocolConfiguration`: version, Mountain endpoint, connection timeout,
-//!   heartbeat interval, message buffer size, TLS and compression flags.
-//! - `Default`: version `1.0.0`, endpoint `ws://127.0.0.1:5051`, 5000 ms
-//!   timeout, 30 s heartbeat and 8192-byte buffer; TLS and compression
-//!   disabled.
-//! - `Methods::New::new()` and the `With*` builders set the fields.
+//! - `ProtocolConfiguration`: the protocol version and Mountain endpoint.
+//! - `Default`: version `1.0.0` and endpoint `ws://127.0.0.1:5051`
+//!   (`DefaultMountainEndpoint` from the generated DebugREPL row).
+//! - `Methods::New::new()` and the `WithMountainEndpoint` builder set the
+//!   fields.
+//! - Heartbeat timing belongs to `SpineConnection::HeartbeatConfig`
+//!   (`HeartbeatConfiguration`, 30 s interval, 3 missed); transport timeouts
+//!   and keepalive belong to `Transport::TransportConfig`/`Transport::Limit`.
+//!   This record carries no duplicate timeout, heartbeat, buffer, TLS or
+//!   compression settings.
 //!
 //! ## Limits
 //!
@@ -25,19 +29,4 @@ pub struct ProtocolConfiguration {
 
 	/// Mountain endpoint
 	pub mountain_endpoint: String,
-
-	/// Connection timeout
-	pub connection_timeout_ms: u64,
-
-	/// Heartbeat interval
-	pub heartbeat_interval_sec: u64,
-
-	/// Message buffer size
-	pub message_buffer_size: usize,
-
-	/// Enable TLS
-	pub enable_tls: bool,
-
-	/// Enable compression
-	pub enable_compression: bool,
 }
